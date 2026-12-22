@@ -3169,16 +3169,16 @@ public class SearchParameter extends CanonicalResource {
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Defines how the part works")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
         /**
          * A sub-expression that defines how to extract values for this component from the output of the main SearchParameter.expression.
          */
         @Child(name = "expression", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Sub-expression relative to main expression")
-        protected volatile StringType expression;
+        protected StringType expression;
 
-        private static final long serialVersionUID = -1009054992L;
+        private static final long serialVersionUID = 427110116L;
 
     /**
      * Constructor
@@ -3224,13 +3224,8 @@ public class SearchParameter extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -3289,13 +3284,8 @@ public class SearchParameter extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -3508,7 +3498,7 @@ public class SearchParameter extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this search parameter, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this search parameter when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -3522,7 +3512,7 @@ public class SearchParameter extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the search parameter")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -3530,28 +3520,28 @@ public class SearchParameter extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the search parameter. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this search parameter (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the search parameter.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this search parameter (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * Where this search parameter is originally defined. If a derivedFrom is provided, then the details in the search parameter must be consistent with the definition from which it is defined. i.e. the parameter should have the same meaning, and (usually) the functionality should be a proper subset of the underlying search parameter.
      */
     @Child(name = "derivedFrom", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Original definition for the search parameter")
-    protected volatile CanonicalType derivedFrom;
+    protected CanonicalType derivedFrom;
 
     /**
      * The status of this search parameter. Enables tracking the life-cycle of the content.
@@ -3559,28 +3549,28 @@ public class SearchParameter extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this search parameter is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the search parameter was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the search parameter changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the search parameter.
      */
     @Child(name = "publisher", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -3594,7 +3584,7 @@ public class SearchParameter extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=12, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the search parameter")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate search parameter instances.
@@ -3616,28 +3606,28 @@ public class SearchParameter extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this search parameter is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the search parameter and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the search parameter.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The label that is recommended to be used in the URL or the parameter name in a parameters resource for this search parameter.  In some cases, servers may need to use a different CapabilityStatement searchParam.name to differentiate between multiple SearchParameters that happen to have the same code.
      */
     @Child(name = "code", type = {CodeType.class}, order=18, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Recommended name for parameter in search url")
-    protected volatile CodeType code;
+    protected CodeType code;
 
     /**
      * Additional label that are recommended to be used in the URL or the parameter name in a parameters resource for this search parameter. Typically used to provide backwards-compatibility for renamed search parameters and translations into localized languages.
@@ -3660,14 +3650,14 @@ public class SearchParameter extends CanonicalResource {
     @Child(name = "type", type = {CodeType.class}, order=21, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="number | date | string | token | reference | composite | quantity | uri | special | resource")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-param-type")
-    protected volatile Enumeration<SearchParamType> type;
+    protected Enumeration<SearchParamType> type;
 
     /**
      * A FHIRPath expression that returns a set of elements for the search parameter.
      */
     @Child(name = "expression", type = {StringType.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="FHIRPath expression that extracts the values")
-    protected volatile StringType expression;
+    protected StringType expression;
 
     /**
      * How the search parameter relates to the set of elements returned by evaluating the expression query.
@@ -3675,14 +3665,14 @@ public class SearchParameter extends CanonicalResource {
     @Child(name = "processingMode", type = {CodeType.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="normal | phonetic | other")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-processingmode")
-    protected volatile Enumeration<SearchProcessingModeType> processingMode;
+    protected Enumeration<SearchProcessingModeType> processingMode;
 
     /**
      * FHIRPath expression that defines/sets a complex constraint for when this SearchParameter is applicable.
      */
     @Child(name = "constraint", type = {StringType.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="FHIRPath expression that constraints the usage of this SearchParameter")
-    protected volatile StringType constraint;
+    protected StringType constraint;
 
     /**
      * Types of resource (if a resource is referenced). This must be a resource, or a type with a [Structure Type Characterstics (Constraint Control)](https://build.fhir.org/ig/HL7/fhir-extensions/StructureDefinition-structuredefinition-type-characteristics.html) of [can-be-target (Can Be Target)](https://build.fhir.org/ig/HL7/fhir-extensions/CodeSystem-type-characteristics-code.html#type-characteristics-code-can-be-target).
@@ -3697,14 +3687,14 @@ public class SearchParameter extends CanonicalResource {
      */
     @Child(name = "multipleOr", type = {BooleanType.class}, order=26, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Allow multiple values per parameter (or)")
-    protected volatile BooleanType multipleOr;
+    protected BooleanType multipleOr;
 
     /**
      * Whether multiple parameters are allowed - e.g. more than one parameter with the same name. The search matches if all the parameters match.
      */
     @Child(name = "multipleAnd", type = {BooleanType.class}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Allow multiple parameters (and)")
-    protected volatile BooleanType multipleAnd;
+    protected BooleanType multipleAnd;
 
     /**
      * Comparators supported for the search parameter.
@@ -3736,7 +3726,7 @@ public class SearchParameter extends CanonicalResource {
     @Description(shortDefinition="For Composite resources to define the parts")
     protected List<SearchParameterComponentComponent> componentList;
 
-    private static final long serialVersionUID = 1054876730L;
+    private static final long serialVersionUID = 382499406L;
 
   /**
    * Constructor
@@ -3787,13 +3777,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3844,15 +3829,10 @@ public class SearchParameter extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3920,13 +3900,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3992,13 +3967,8 @@ public class SearchParameter extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4020,13 +3990,8 @@ public class SearchParameter extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4070,13 +4035,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -4135,13 +4095,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -4204,13 +4159,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.derivedFrom;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.derivedFrom = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.derivedFrom = v;
         }
       }
       return v;
@@ -4273,13 +4223,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -4338,13 +4283,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -4403,13 +4343,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -4472,13 +4407,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -4533,15 +4463,10 @@ public class SearchParameter extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -4609,13 +4534,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -4666,15 +4586,10 @@ public class SearchParameter extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4734,15 +4649,10 @@ public class SearchParameter extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -4810,13 +4720,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -4879,13 +4784,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -4948,13 +4848,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -5017,13 +4912,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -5074,15 +4964,10 @@ public class SearchParameter extends CanonicalResource {
       List<CodeType> l = this.aliasCodeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.aliasCodeList;
-          if (l == null) {
-            l = new BaseList<CodeType>(this);
-            this.aliasCodeList = l;
-          }
-        }
+        l = new BaseList<CodeType>(this);
+        this.aliasCodeList = l;
       }
       return l;
     }
@@ -5145,15 +5030,10 @@ public class SearchParameter extends CanonicalResource {
       List<UriType> l = this.baseList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.baseList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.baseList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.baseList = l;
       }
       return l;
     }
@@ -5224,13 +5104,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -5289,13 +5164,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expression;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.expression = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.expression = v;
         }
       }
       return v;
@@ -5358,13 +5228,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.processingMode;
-            if (v == null) {
-              v = new Enumeration<SearchProcessingModeType>(modelContext, new SearchProcessingModeTypeEnumFactory(modelContext));
-              this.processingMode = v;
-            }
-          }
+          v = new Enumeration<SearchProcessingModeType>(modelContext, new SearchProcessingModeTypeEnumFactory(modelContext));
+          this.processingMode = v;
         }
       }
       return v;
@@ -5427,13 +5292,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.constraint;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.constraint = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.constraint = v;
         }
       }
       return v;
@@ -5488,15 +5348,10 @@ public class SearchParameter extends CanonicalResource {
       List<UriType> l = this.targetList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.targetList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.targetList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.targetList = l;
       }
       return l;
     }
@@ -5567,13 +5422,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.multipleOr;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.multipleOr = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.multipleOr = v;
         }
       }
       return v;
@@ -5632,13 +5482,8 @@ public class SearchParameter extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.multipleAnd;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.multipleAnd = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.multipleAnd = v;
         }
       }
       return v;
@@ -5689,15 +5534,10 @@ public class SearchParameter extends CanonicalResource {
       List<Enumeration<SearchComparator>> l = this.comparatorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<SearchComparator>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.comparatorList;
-          if (l == null) {
-            l = new BaseList<Enumeration<SearchComparator>>(this);
-            this.comparatorList = l;
-          }
-        }
+        l = new BaseList<Enumeration<SearchComparator>>(this);
+        this.comparatorList = l;
       }
       return l;
     }
@@ -5760,15 +5600,10 @@ public class SearchParameter extends CanonicalResource {
       List<Enumeration<SearchModifierAllCodes>> l = this.modifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<SearchModifierAllCodes>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modifierList;
-          if (l == null) {
-            l = new BaseList<Enumeration<SearchModifierAllCodes>>(this);
-            this.modifierList = l;
-          }
-        }
+        l = new BaseList<Enumeration<SearchModifierAllCodes>>(this);
+        this.modifierList = l;
       }
       return l;
     }
@@ -5831,15 +5666,10 @@ public class SearchParameter extends CanonicalResource {
       List<StringType> l = this.chainList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.chainList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.chainList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.chainList = l;
       }
       return l;
     }
@@ -5902,15 +5732,10 @@ public class SearchParameter extends CanonicalResource {
       List<SearchParameterComponentComponent> l = this.componentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SearchParameterComponentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.componentList;
-          if (l == null) {
-            l = new BaseList<SearchParameterComponentComponent>(this);
-            this.componentList = l;
-          }
-        }
+        l = new BaseList<SearchParameterComponentComponent>(this);
+        this.componentList = l;
       }
       return l;
     }

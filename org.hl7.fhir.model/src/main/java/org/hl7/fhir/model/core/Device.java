@@ -385,42 +385,42 @@ public class Device extends DomainResource {
          */
         @Child(name = "deviceIdentifier", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Mandatory fixed portion of UDI")
-        protected volatile StringType deviceIdentifier;
+        protected StringType deviceIdentifier;
 
         /**
          * Establishes the namespace for the issuing agency's system (e.g, GS1's GTIN, ICCBBA's ISBT-128) used to create the device identifier.
          */
         @Child(name = "deviceIdentifierSystem", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The namespace for the device identifier value")
-        protected volatile UriType deviceIdentifierSystem;
+        protected UriType deviceIdentifierSystem;
 
         /**
          * Organization that is charged with issuing UDIs for devices. For example, the US FDA issuers include:  1) GS1: http://hl7.org/fhir/NamingSystem/gs1-di,  2) HIBCC: http://hl7.org/fhir/NamingSystem/hibcc-diI,  3) ICCBBA for blood containers: http://hl7.org/fhir/NamingSystem/iccbba-blood-di,  4) ICCBA for other devices: http://hl7.org/fhir/NamingSystem/iccbba-other-di # Informationsstelle für Arzneispezialitäten (IFA GmbH) (EU only): http://hl7.org/fhir/NamingSystem/ifa-gmbh-di.
          */
         @Child(name = "issuer", type = {UriType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="UDI Issuing Organization")
-        protected volatile UriType issuer;
+        protected UriType issuer;
 
         /**
          * The identity of the authoritative source for UDI generation within a jurisdiction. All UDIs are globally unique within a single namespace with the appropriate repository uri as the system. For example, UDIs of devices managed in the U.S. by the FDA, the value is http://hl7.org/fhir/NamingSystem/us-fda-udi or in the European Union by the European Commission http://hl7.org/fhir/NamingSystem/eu-ec-udi.
          */
         @Child(name = "jurisdiction", type = {UriType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Regional UDI authority")
-        protected volatile UriType jurisdiction;
+        protected UriType jurisdiction;
 
         /**
          * The full UDI carrier of the Automatic Identification and Data Capture (AIDC) technology representation as printed on the packaging of the device - e.g., a barcode , 2D Matrix, or RFID. Some AIDC representations contain non-printable characters and cannot be represented in a string format.  For this reason, AIDC format SHALL be base64Binary encoded.
          */
         @Child(name = "carrierAIDC", type = {Base64BinaryType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="UDI Machine Readable value")
-        protected volatile Base64BinaryType carrierAIDC;
+        protected Base64BinaryType carrierAIDC;
 
         /**
          * The full UDI carrier as the human readable form (HRF) representation as printed on the packaging of the device.
          */
         @Child(name = "carrierHRF", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="UDI Human Readable value")
-        protected volatile StringType carrierHRF;
+        protected StringType carrierHRF;
 
         /**
          * A coded entry to indicate how the data was entered.
@@ -428,9 +428,9 @@ public class Device extends DomainResource {
         @Child(name = "entryType", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="barcode | rfid | manual | card | self-reported | electronic-transmission | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/udi-entry-type")
-        protected volatile Enumeration<UDIEntryType> entryType;
+        protected Enumeration<UDIEntryType> entryType;
 
-        private static final long serialVersionUID = 1384821376L;
+        private static final long serialVersionUID = 1464521182L;
 
     /**
      * Constructor
@@ -476,13 +476,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.deviceIdentifier;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.deviceIdentifier = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.deviceIdentifier = v;
             }
           }
           return v;
@@ -541,13 +536,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.deviceIdentifierSystem;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.deviceIdentifierSystem = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.deviceIdentifierSystem = v;
             }
           }
           return v;
@@ -610,13 +600,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.issuer;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.issuer = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.issuer = v;
             }
           }
           return v;
@@ -675,13 +660,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.jurisdiction;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.jurisdiction = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.jurisdiction = v;
             }
           }
           return v;
@@ -744,13 +724,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.carrierAIDC;
-                if (v == null) {
-                  v = new Base64BinaryType(modelContext);
-                  this.carrierAIDC = v;
-                }
-              }
+              v = new Base64BinaryType(modelContext);
+              this.carrierAIDC = v;
             }
           }
           return v;
@@ -813,13 +788,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.carrierHRF;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.carrierHRF = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.carrierHRF = v;
             }
           }
           return v;
@@ -882,13 +852,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.entryType;
-                if (v == null) {
-                  v = new Enumeration<UDIEntryType>(modelContext, new UDIEntryTypeEnumFactory(modelContext));
-                  this.entryType = v;
-                }
-              }
+              v = new Enumeration<UDIEntryType>(modelContext, new UDIEntryTypeEnumFactory(modelContext));
+              this.entryType = v;
             }
           }
           return v;
@@ -1236,7 +1201,7 @@ public class Device extends DomainResource {
          */
         @Child(name = "value", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The term that names the device")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * Indicates the kind of name. RegisteredName | UserFriendlyName | PatientReportedName.
@@ -1244,16 +1209,16 @@ public class Device extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="registered-name | user-friendly-name | patient-reported-name")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/device-nametype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Indicates the default or preferred name to be displayed.
          */
         @Child(name = "display", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The preferred device name")
-        protected volatile BooleanType display;
+        protected BooleanType display;
 
-        private static final long serialVersionUID = -1020553442L;
+        private static final long serialVersionUID = -738799030L;
 
     /**
      * Constructor
@@ -1299,13 +1264,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1364,13 +1324,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1407,13 +1362,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -1654,30 +1604,30 @@ public class Device extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The type of the device version, e.g. manufacturer, approved, internal")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-versiontype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The hardware or software module of the device to which the version applies.
          */
         @Child(name = "component", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The hardware or software module of the device to which the version applies")
-        protected volatile Identifier component;
+        protected Identifier component;
 
         /**
          * The date the version was installed on the device.
          */
         @Child(name = "installDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date the version was installed on the device")
-        protected volatile DateTimeType installDate;
+        protected DateTimeType installDate;
 
         /**
          * The version text.
          */
         @Child(name = "value", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The version text")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -239019573L;
+        private static final long serialVersionUID = -191223139L;
 
     /**
      * Constructor
@@ -1722,13 +1672,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1765,13 +1710,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.component;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.component = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.component = v;
             }
           }
           return v;
@@ -1808,13 +1748,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.installDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.installDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.installDate = v;
             }
           }
           return v;
@@ -1877,13 +1812,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -2151,7 +2081,7 @@ public class Device extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Describes the common type of the standard, specification, or formal guidance.  communication | performance | measurement")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/device-specification-category")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Code that identifies the specific standard, specification, protocol, formal guidance, regulation, legislation, or certification scheme to which the device adheres.
@@ -2159,16 +2089,16 @@ public class Device extends DomainResource {
         @Child(name = "specification", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies the standard, specification, or formal guidance that the device adheres to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-specification-type")
-        protected volatile CodeableConcept specification;
+        protected CodeableConcept specification;
 
         /**
          * Identifies the specific form or variant of the standard, specification, or formal guidance. This may be a 'version number', release, document edition, publication year, or other label.
          */
         @Child(name = "version", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific form or variant of the standard")
-        protected volatile StringType version;
+        protected StringType version;
 
-        private static final long serialVersionUID = 1810162469L;
+        private static final long serialVersionUID = -883522585L;
 
     /**
      * Constructor
@@ -2213,13 +2143,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -2256,13 +2181,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.specification;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.specification = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.specification = v;
             }
           }
           return v;
@@ -2299,13 +2219,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -2552,16 +2467,16 @@ public class Device extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that specifies the property being represented")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-property-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The value of the property specified by the associated property.type code.
          */
         @Child(name = "value", type = {Quantity.class, CodeableConcept.class, StringType.class, BooleanType.class, IntegerType.class, Range.class, Attachment.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the property")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -2607,13 +2522,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2653,13 +2563,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -2681,13 +2586,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2709,13 +2609,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2737,13 +2632,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2765,13 +2655,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2793,13 +2678,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2821,13 +2701,8 @@ public class Device extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -3061,16 +2936,16 @@ public class Device extends DomainResource {
         @Child(name = "type", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The additive substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableReference type;
+        protected CodeableReference type;
 
         /**
          * The quantity of the additive substance in the container; may be volume, dimensions, or other appropriate measurements, depending on the container and additive substance type.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of additive substance within container")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
-        private static final long serialVersionUID = 1842781556L;
+        private static final long serialVersionUID = -567263002L;
 
     /**
      * Constructor
@@ -3115,13 +2990,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -3158,13 +3028,8 @@ public class Device extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -3362,7 +3227,7 @@ public class Device extends DomainResource {
      */
     @Child(name = "definition", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The reference to the definition for the device")
-    protected volatile CanonicalType definition;
+    protected CanonicalType definition;
 
     /**
      * Unique Device Identifier (UDI) placed on a device label or package. Note that the Device may include multiple UDIs if it is sold in multiple jurisdictions.
@@ -3377,7 +3242,7 @@ public class Device extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-status")
-    protected volatile Enumeration<FHIRDeviceStatus> status;
+    protected Enumeration<FHIRDeviceStatus> status;
 
     /**
      * The availability of the device.
@@ -3385,49 +3250,49 @@ public class Device extends DomainResource {
     @Child(name = "availabilityStatus", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="lost | damaged | destroyed | available")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/device-availability-status")
-    protected volatile CodeableConcept availabilityStatus;
+    protected CodeableConcept availabilityStatus;
 
     /**
      * A production identifier of the donor, donation, or pooling event associated with the biological material incorporated into the device.
      */
     @Child(name = "biologicalSourceEvent", type = {Identifier.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A production identifier of the donor, donation, or pooling event associated with the biological material incorporated into the device")
-    protected volatile Identifier biologicalSourceEvent;
+    protected Identifier biologicalSourceEvent;
 
     /**
      * A name of the manufacturer or entity legally responsible for the device.
      */
     @Child(name = "manufacturer", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Name of device manufacturer")
-    protected volatile StringType manufacturer;
+    protected StringType manufacturer;
 
     /**
      * The date and time when the device was manufactured.
      */
     @Child(name = "manufactureDate", type = {DateTimeType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A production identifier that indicates the date when the device was made")
-    protected volatile DateTimeType manufactureDate;
+    protected DateTimeType manufactureDate;
 
     /**
      * The date and time beyond which this device is no longer valid or should not be used (if applicable).
      */
     @Child(name = "expirationDate", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A production identifier that indicates the date and time of expiry of this device (if applicable)")
-    protected volatile DateTimeType expirationDate;
+    protected DateTimeType expirationDate;
 
     /**
      * Lot number assigned by the manufacturer.
      */
     @Child(name = "lotNumber", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A production identifier that indicates the Lot number of manufacture")
-    protected volatile StringType lotNumber;
+    protected StringType lotNumber;
 
     /**
      * The serial number assigned by the organization when the device was manufactured.
      */
     @Child(name = "serialNumber", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A production identifier that indicates the Serial number assigned by the manufacturer")
-    protected volatile StringType serialNumber;
+    protected StringType serialNumber;
 
     /**
      * This represents the manufacturer's name of the device as provided by the device, from a UDI label, or by a person describing the Device.  This typically would be used when a person provides the name(s) or when the device represents one of the names available from DeviceDefinition.
@@ -3441,14 +3306,14 @@ public class Device extends DomainResource {
      */
     @Child(name = "modelNumber", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The manufacturer's model number for the device")
-    protected volatile StringType modelNumber;
+    protected StringType modelNumber;
 
     /**
      * The part number or catalog number of the device.
      */
     @Child(name = "partNumber", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The part number or catalog number of the device")
-    protected volatile StringType partNumber;
+    protected StringType partNumber;
 
     /**
      * Devices may be associated with one or more categories.
@@ -3506,7 +3371,7 @@ public class Device extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Where the device is found")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * Descriptive information, usage information or implantation information that is not captured in an existing element.
@@ -3528,9 +3393,9 @@ public class Device extends DomainResource {
      */
     @Child(name = "parent", type = {Device.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The higher level or encompassing device that this device is a logical part of")
-    protected volatile Reference parent;
+    protected Reference parent;
 
-    private static final long serialVersionUID = 1599573725L;
+    private static final long serialVersionUID = -1057736607L;
 
   /**
    * Constructor
@@ -3556,15 +3421,10 @@ public class Device extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3632,13 +3492,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.definition = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.definition = v;
         }
       }
       return v;
@@ -3693,15 +3548,10 @@ public class Device extends DomainResource {
       List<DeviceUdiCarrierComponent> l = this.udiCarrierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceUdiCarrierComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.udiCarrierList;
-          if (l == null) {
-            l = new BaseList<DeviceUdiCarrierComponent>(this);
-            this.udiCarrierList = l;
-          }
-        }
+        l = new BaseList<DeviceUdiCarrierComponent>(this);
+        this.udiCarrierList = l;
       }
       return l;
     }
@@ -3769,13 +3619,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FHIRDeviceStatus>(modelContext, new FHIRDeviceStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FHIRDeviceStatus>(modelContext, new FHIRDeviceStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3838,13 +3683,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.availabilityStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.availabilityStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.availabilityStatus = v;
         }
       }
       return v;
@@ -3881,13 +3721,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.biologicalSourceEvent;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.biologicalSourceEvent = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.biologicalSourceEvent = v;
         }
       }
       return v;
@@ -3924,13 +3759,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manufacturer;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.manufacturer = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.manufacturer = v;
         }
       }
       return v;
@@ -3993,13 +3823,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manufactureDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.manufactureDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.manufactureDate = v;
         }
       }
       return v;
@@ -4062,13 +3887,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expirationDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.expirationDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.expirationDate = v;
         }
       }
       return v;
@@ -4131,13 +3951,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lotNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.lotNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.lotNumber = v;
         }
       }
       return v;
@@ -4200,13 +4015,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.serialNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.serialNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.serialNumber = v;
         }
       }
       return v;
@@ -4261,15 +4071,10 @@ public class Device extends DomainResource {
       List<DeviceNameComponent> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceNameComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<DeviceNameComponent>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<DeviceNameComponent>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -4337,13 +4142,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.modelNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.modelNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.modelNumber = v;
         }
       }
       return v;
@@ -4406,13 +4206,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.partNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.partNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.partNumber = v;
         }
       }
       return v;
@@ -4467,15 +4262,10 @@ public class Device extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -4535,15 +4325,10 @@ public class Device extends DomainResource {
       List<CodeableConcept> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -4603,15 +4388,10 @@ public class Device extends DomainResource {
       List<DeviceDeviceVersionComponent> l = this.deviceVersionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDeviceVersionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.deviceVersionList;
-          if (l == null) {
-            l = new BaseList<DeviceDeviceVersionComponent>(this);
-            this.deviceVersionList = l;
-          }
-        }
+        l = new BaseList<DeviceDeviceVersionComponent>(this);
+        this.deviceVersionList = l;
       }
       return l;
     }
@@ -4671,15 +4451,10 @@ public class Device extends DomainResource {
       List<DeviceConformsToComponent> l = this.conformsToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceConformsToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conformsToList;
-          if (l == null) {
-            l = new BaseList<DeviceConformsToComponent>(this);
-            this.conformsToList = l;
-          }
-        }
+        l = new BaseList<DeviceConformsToComponent>(this);
+        this.conformsToList = l;
       }
       return l;
     }
@@ -4739,15 +4514,10 @@ public class Device extends DomainResource {
       List<DevicePropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DevicePropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<DevicePropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<DevicePropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -4807,15 +4577,10 @@ public class Device extends DomainResource {
       List<DeviceAdditiveComponent> l = this.additiveList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceAdditiveComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additiveList;
-          if (l == null) {
-            l = new BaseList<DeviceAdditiveComponent>(this);
-            this.additiveList = l;
-          }
-        }
+        l = new BaseList<DeviceAdditiveComponent>(this);
+        this.additiveList = l;
       }
       return l;
     }
@@ -4875,15 +4640,10 @@ public class Device extends DomainResource {
       List<ContactPoint> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -4951,13 +4711,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -4986,15 +4741,10 @@ public class Device extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -5054,15 +4804,10 @@ public class Device extends DomainResource {
       List<CodeableConcept> l = this.safetyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.safetyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.safetyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.safetyList = l;
       }
       return l;
     }
@@ -5130,13 +4875,8 @@ public class Device extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.parent;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.parent = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.parent = v;
         }
       }
       return v;

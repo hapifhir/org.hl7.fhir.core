@@ -187,16 +187,16 @@ public class Ingredient extends DomainResource {
         @Child(name = "role", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="allowed | possible | actual")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ingredient-manufacturer-role")
-        protected volatile Enumeration<IngredientManufacturerRole> role;
+        protected Enumeration<IngredientManufacturerRole> role;
 
         /**
          * An organization that manufactures this ingredient.
          */
         @Child(name = "manufacturer", type = {Organization.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An organization that manufactures this ingredient")
-        protected volatile Reference manufacturer;
+        protected Reference manufacturer;
 
-        private static final long serialVersionUID = 1485574689L;
+        private static final long serialVersionUID = 1795411373L;
 
     /**
      * Constructor
@@ -241,13 +241,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new Enumeration<IngredientManufacturerRole>(modelContext, new IngredientManufacturerRoleEnumFactory(modelContext));
-                  this.role = v;
-                }
-              }
+              v = new Enumeration<IngredientManufacturerRole>(modelContext, new IngredientManufacturerRoleEnumFactory(modelContext));
+              this.role = v;
             }
           }
           return v;
@@ -310,13 +305,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.manufacturer;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.manufacturer = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.manufacturer = v;
             }
           }
           return v;
@@ -510,7 +500,7 @@ public class Ingredient extends DomainResource {
         @Child(name = "code", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code or full resource that represents the ingredient substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-codes")
-        protected volatile CodeableReference code;
+        protected CodeableReference code;
 
         /**
          * The quantity of substance in the unit of presentation, or in the volume (or mass) of the single pharmaceutical product or manufactured item. The allowed repetitions do not represent different strengths, but are different representations - mathematically equivalent - of a single strength.
@@ -519,7 +509,7 @@ public class Ingredient extends DomainResource {
         @Description(shortDefinition="The quantity of substance, per presentation, or per volume or mass, and type of quantity")
         protected List<IngredientSubstanceStrengthComponent> strengthList;
 
-        private static final long serialVersionUID = -24813137L;
+        private static final long serialVersionUID = 1280804751L;
 
     /**
      * Constructor
@@ -564,13 +554,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -599,15 +584,10 @@ public class Ingredient extends DomainResource {
           List<IngredientSubstanceStrengthComponent> l = this.strengthList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IngredientSubstanceStrengthComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.strengthList;
-              if (l == null) {
-                l = new BaseList<IngredientSubstanceStrengthComponent>(this);
-                this.strengthList = l;
-              }
-            }
+            l = new BaseList<IngredientSubstanceStrengthComponent>(this);
+            this.strengthList = l;
           }
           return l;
         }
@@ -835,42 +815,42 @@ public class Ingredient extends DomainResource {
          */
         @Child(name = "presentation", type = {Ratio.class, RatioRange.class, CodeableConcept.class, Quantity.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The quantity of substance in the unit of presentation")
-        protected volatile DataType presentation;
+        protected DataType presentation;
 
         /**
          * A textual representation of either the whole of the presentation strength or a part of it - with the rest being in Strength.presentation as a ratio.
          */
         @Child(name = "textPresentation", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Text of either the whole presentation strength or a part of it (rest being in Strength.presentation as a ratio)")
-        protected volatile StringType textPresentation;
+        protected StringType textPresentation;
 
         /**
          * The strength per unitary volume (or mass).
          */
         @Child(name = "concentration", type = {Ratio.class, RatioRange.class, CodeableConcept.class, Quantity.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The strength per unitary volume (or mass)")
-        protected volatile DataType concentration;
+        protected DataType concentration;
 
         /**
          * A textual representation of either the whole of the concentration strength or a part of it - with the rest being in Strength.concentration as a ratio.
          */
         @Child(name = "textConcentration", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Text of either the whole concentration strength or a part of it (rest being in Strength.concentration as a ratio)")
-        protected volatile StringType textConcentration;
+        protected StringType textConcentration;
 
         /**
          * A code that indicates if the strength is, for example, based on the ingredient substance as stated or on the substance base (when the ingredient is a salt).
          */
         @Child(name = "basis", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code that indicates if the strength is, for example, based on the ingredient substance as stated or on the substance base (when the ingredient is a salt)")
-        protected volatile CodeableConcept basis;
+        protected CodeableConcept basis;
 
         /**
          * For when strength is measured at a particular point or distance. There are products where strength is measured at a particular point. For example, the strength of the ingredient in some inhalers is measured at a particular position relative to the point of aerosolization.
          */
         @Child(name = "measurementPoint", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When strength is measured at a particular point or distance")
-        protected volatile StringType measurementPoint;
+        protected StringType measurementPoint;
 
         /**
          * The country or countries for which the strength range applies.
@@ -887,7 +867,7 @@ public class Ingredient extends DomainResource {
         @Description(shortDefinition="Strength expressed in terms of a reference substance")
         protected List<IngredientSubstanceStrengthReferenceStrengthComponent> referenceStrengthList;
 
-        private static final long serialVersionUID = -1146655282L;
+        private static final long serialVersionUID = -842593164L;
 
     /**
      * Constructor
@@ -924,13 +904,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.presentation;
-              if (v == null) {
-                v = new Ratio();
-                this.presentation = v;
-              }
-            }
+            v = new Ratio();
+            this.presentation = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -952,13 +927,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.presentation;
-              if (v == null) {
-                v = new RatioRange();
-                this.presentation = v;
-              }
-            }
+            v = new RatioRange();
+            this.presentation = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -980,13 +950,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.presentation;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.presentation = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.presentation = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1008,13 +973,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.presentation;
-              if (v == null) {
-                v = new Quantity();
-                this.presentation = v;
-              }
-            }
+            v = new Quantity();
+            this.presentation = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1058,13 +1018,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.textPresentation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.textPresentation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.textPresentation = v;
             }
           }
           return v;
@@ -1130,13 +1085,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.concentration;
-              if (v == null) {
-                v = new Ratio();
-                this.concentration = v;
-              }
-            }
+            v = new Ratio();
+            this.concentration = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1158,13 +1108,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.concentration;
-              if (v == null) {
-                v = new RatioRange();
-                this.concentration = v;
-              }
-            }
+            v = new RatioRange();
+            this.concentration = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -1186,13 +1131,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.concentration;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.concentration = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.concentration = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1214,13 +1154,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.concentration;
-              if (v == null) {
-                v = new Quantity();
-                this.concentration = v;
-              }
-            }
+            v = new Quantity();
+            this.concentration = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1264,13 +1199,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.textConcentration;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.textConcentration = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.textConcentration = v;
             }
           }
           return v;
@@ -1333,13 +1263,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.basis;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.basis = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.basis = v;
             }
           }
           return v;
@@ -1376,13 +1301,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measurementPoint;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.measurementPoint = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.measurementPoint = v;
             }
           }
           return v;
@@ -1437,15 +1357,10 @@ public class Ingredient extends DomainResource {
           List<CodeableConcept> l = this.countryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.countryList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.countryList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.countryList = l;
           }
           return l;
         }
@@ -1505,15 +1420,10 @@ public class Ingredient extends DomainResource {
           List<IngredientSubstanceStrengthReferenceStrengthComponent> l = this.referenceStrengthList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IngredientSubstanceStrengthReferenceStrengthComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.referenceStrengthList;
-              if (l == null) {
-                l = new BaseList<IngredientSubstanceStrengthReferenceStrengthComponent>(this);
-                this.referenceStrengthList = l;
-              }
-            }
+            l = new BaseList<IngredientSubstanceStrengthReferenceStrengthComponent>(this);
+            this.referenceStrengthList = l;
           }
           return l;
         }
@@ -1942,21 +1852,21 @@ public class Ingredient extends DomainResource {
         @Child(name = "substance", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Relevant reference substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-codes")
-        protected volatile CodeableReference substance;
+        protected CodeableReference substance;
 
         /**
          * Strength expressed in terms of a reference substance.
          */
         @Child(name = "strength", type = {Ratio.class, RatioRange.class, Quantity.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Strength expressed in terms of a reference substance")
-        protected volatile DataType strength;
+        protected DataType strength;
 
         /**
          * For when strength is measured at a particular point or distance.
          */
         @Child(name = "measurementPoint", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When strength is measured at a particular point or distance")
-        protected volatile StringType measurementPoint;
+        protected StringType measurementPoint;
 
         /**
          * The country or countries for which the strength range applies.
@@ -1966,7 +1876,7 @@ public class Ingredient extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/country")
         protected List<CodeableConcept> countryList;
 
-        private static final long serialVersionUID = -1854902469L;
+        private static final long serialVersionUID = 1150868111L;
 
     /**
      * Constructor
@@ -2012,13 +1922,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.substance;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.substance = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.substance = v;
             }
           }
           return v;
@@ -2058,13 +1963,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new Ratio();
-                this.strength = v;
-              }
-            }
+            v = new Ratio();
+            this.strength = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -2086,13 +1986,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new RatioRange();
-                this.strength = v;
-              }
-            }
+            v = new RatioRange();
+            this.strength = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -2114,13 +2009,8 @@ public class Ingredient extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new Quantity();
-                this.strength = v;
-              }
-            }
+            v = new Quantity();
+            this.strength = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -2164,13 +2054,8 @@ public class Ingredient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measurementPoint;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.measurementPoint = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.measurementPoint = v;
             }
           }
           return v;
@@ -2225,15 +2110,10 @@ public class Ingredient extends DomainResource {
           List<CodeableConcept> l = this.countryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.countryList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.countryList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.countryList = l;
           }
           return l;
         }
@@ -2533,7 +2413,7 @@ public class Ingredient extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * The product which this ingredient is a constituent part of.
@@ -2548,7 +2428,7 @@ public class Ingredient extends DomainResource {
     @Child(name = "role", type = {CodeableConcept.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Purpose of the ingredient within the product, e.g. active, inactive")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ingredient-role")
-    protected volatile CodeableConcept role;
+    protected CodeableConcept role;
 
     /**
      * A classification of the ingredient identifying its precise purpose(s) in the drug product. This extends the Ingredient.role to add more detail. Example: antioxidant, alkalizing agent.
@@ -2563,21 +2443,21 @@ public class Ingredient extends DomainResource {
      */
     @Child(name = "group", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A classification of the ingredient according to where in the physical item it tends to be used, such the outer shell of a tablet, inner body or ink")
-    protected volatile CodeableConcept group;
+    protected CodeableConcept group;
 
     /**
      * If the ingredient is a known or suspected allergen. Note that this is a property of the substance, so if a reference to a SubstanceDefinition is used to describe that (rather than just a code), the allergen information should go there, not here.
      */
     @Child(name = "allergenicIndicator", type = {BooleanType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If the ingredient is a known or suspected allergen")
-    protected volatile BooleanType allergenicIndicator;
+    protected BooleanType allergenicIndicator;
 
     /**
      * A place for providing any notes that are relevant to the component, e.g. removed during process, adjusted for loss on drying.
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A place for providing any notes that are relevant to the component, e.g. removed during process, adjusted for loss on drying")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
     /**
      * The organization(s) that manufacture this ingredient. Can be used to indicate:         1) Organizations we are aware of that manufacture this ingredient         2) Specific Manufacturer(s) currently being used         3) Set of organisations allowed to manufacture this ingredient for this product         Users must be clear on the application of context relevant to their use case.
@@ -2591,9 +2471,9 @@ public class Ingredient extends DomainResource {
      */
     @Child(name = "substance", type = {}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The substance that comprises this ingredient")
-    protected volatile IngredientSubstanceComponent substance;
+    protected IngredientSubstanceComponent substance;
 
-    private static final long serialVersionUID = -371905843L;
+    private static final long serialVersionUID = -2067729057L;
 
   /**
    * Constructor
@@ -2632,15 +2512,10 @@ public class Ingredient extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2708,13 +2583,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2765,15 +2635,10 @@ public class Ingredient extends DomainResource {
       List<Reference> l = this.for_List;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.for_List;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.for_List = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.for_List = l;
       }
       return l;
     }
@@ -2841,13 +2706,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.role;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.role = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.role = v;
         }
       }
       return v;
@@ -2876,15 +2736,10 @@ public class Ingredient extends DomainResource {
       List<CodeableConcept> l = this.functionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.functionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.functionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.functionList = l;
       }
       return l;
     }
@@ -2952,13 +2807,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.group;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.group = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.group = v;
         }
       }
       return v;
@@ -2995,13 +2845,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.allergenicIndicator;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.allergenicIndicator = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.allergenicIndicator = v;
         }
       }
       return v;
@@ -3060,13 +2905,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;
@@ -3121,15 +2961,10 @@ public class Ingredient extends DomainResource {
       List<IngredientManufacturerComponent> l = this.manufacturerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<IngredientManufacturerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.manufacturerList;
-          if (l == null) {
-            l = new BaseList<IngredientManufacturerComponent>(this);
-            this.manufacturerList = l;
-          }
-        }
+        l = new BaseList<IngredientManufacturerComponent>(this);
+        this.manufacturerList = l;
       }
       return l;
     }
@@ -3197,13 +3032,8 @@ public class Ingredient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.substance;
-            if (v == null) {
-              v = new IngredientSubstanceComponent(this.modelContext);
-              this.substance = v;
-            }
-          }
+          v = new IngredientSubstanceComponent(this.modelContext);
+          this.substance = v;
         }
       }
       return v;

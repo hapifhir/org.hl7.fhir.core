@@ -66,30 +66,30 @@ public class CDSHookOrderSignContext extends CDSHookContext implements IComposit
      */
     @Child(name = "userId", type = {UrlType.class}, order=0, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The id of the current user. Must be in the format [ResourceType]/[id].")
-    protected volatile UrlType userId;
+    protected UrlType userId;
 
     /**
      * The FHIR Patient.id of the current patient in context
      */
     @Child(name = "patientId", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The FHIR Patient.id of the current patient in context")
-    protected volatile IdType patientId;
+    protected IdType patientId;
 
     /**
      * The FHIR Encounter.id of the current encounter in context
      */
     @Child(name = "encounterId", type = {IdType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The FHIR Encounter.id of the current encounter in context")
-    protected volatile IdType encounterId;
+    protected IdType encounterId;
 
     /**
      * FHIR Bundle of MedicationRequest, NutritionOrder, ServiceRequest, VisionPrescription with draft status
      */
     @Child(name = "draftOrders", type = {Bundle.class}, order=3, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="FHIR Bundle of MedicationRequest, NutritionOrder, ServiceRequest, VisionPrescription with draft status")
-    protected volatile Bundle draftOrders;
+    protected Bundle draftOrders;
 
-    private static final long serialVersionUID = 440808541L;
+    private static final long serialVersionUID = -1572677599L;
 
   /**
    * Constructor
@@ -134,13 +134,8 @@ public class CDSHookOrderSignContext extends CDSHookContext implements IComposit
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.userId;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.userId = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.userId = v;
         }
       }
       return v;
@@ -199,13 +194,8 @@ public class CDSHookOrderSignContext extends CDSHookContext implements IComposit
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patientId;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.patientId = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.patientId = v;
         }
       }
       return v;
@@ -264,13 +254,8 @@ public class CDSHookOrderSignContext extends CDSHookContext implements IComposit
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounterId;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.encounterId = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.encounterId = v;
         }
       }
       return v;
@@ -333,13 +318,8 @@ public class CDSHookOrderSignContext extends CDSHookContext implements IComposit
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.draftOrders;
-            if (v == null) {
-              v = new Bundle(this.modelContext);
-              this.draftOrders = v;
-            }
-          }
+          v = new Bundle(this.modelContext);
+          this.draftOrders = v;
         }
       }
       return v;

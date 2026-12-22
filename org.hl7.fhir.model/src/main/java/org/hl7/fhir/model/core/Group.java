@@ -665,28 +665,28 @@ public class Group extends CanonicalResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Kind of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/example-characteristic-codes")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The value of the trait that holds (or does not hold - see 'exclude') for members of the group.
          */
         @Child(name = "value", type = {CodeableConcept.class, BooleanType.class, Quantity.class, Range.class, Reference.class, UriType.class, Expression.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Value held by characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * If true, indicates the characteristic is one that is NOT held by members of the group.
          */
         @Child(name = "exclude", type = {BooleanType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Group includes or excludes")
-        protected volatile BooleanType exclude;
+        protected BooleanType exclude;
 
         /**
          * A short, natural language description of the characteristic that could be used to communicate the criteria to an end-user.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Natural language description of the characteristic")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The method modifies the Group.characteristic.code and indicates how the value is to be determined.
@@ -701,14 +701,14 @@ public class Group extends CanonicalResource {
          */
         @Child(name = "formula", type = {Expression.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Formal algorithm to derive the value")
-        protected volatile Expression formula;
+        protected Expression formula;
 
         /**
          * The entity who is expected to evaluate the characteristic value for candidate group members.
          */
         @Child(name = "determiner", type = {Practitioner.class, PractitionerRole.class, Organization.class, Device.class, DeviceDefinition.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who determines the value")
-        protected volatile Reference determiner;
+        protected Reference determiner;
 
         /**
          * Defines the reference point for comparison when other than 0.
@@ -716,28 +716,28 @@ public class Group extends CanonicalResource {
         @Child(name = "offset", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=true, summary=true)
         @Description(shortDefinition="Reference point for comparison")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/characteristic-offset")
-        protected volatile CodeableConcept offset;
+        protected CodeableConcept offset;
 
         /**
          * Number of occurrences meeting the characteristic.
          */
         @Child(name = "instances", type = {UnsignedIntType.class, Range.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Number of occurrences")
-        protected volatile DataType instances;
+        protected DataType instances;
 
         /**
          * Length of time in which the characteristic is met.
          */
         @Child(name = "duration", type = {Duration.class, Range.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How long")
-        protected volatile DataType duration;
+        protected DataType duration;
 
         /**
          * The period over which the characteristic is tested; e.g. the patient had an operation during the month of June.
          */
         @Child(name = "period", type = {Period.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When (in calendar time)")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * The relative time in which the characteristic is determined.
@@ -746,7 +746,7 @@ public class Group extends CanonicalResource {
         @Description(shortDefinition="When (with respect to an event)")
         protected List<RelativeTime> relativeTimeList;
 
-        private static final long serialVersionUID = -1277888108L;
+        private static final long serialVersionUID = 1021226834L;
 
     /**
      * Constructor
@@ -793,13 +793,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -839,13 +834,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -867,13 +857,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -895,13 +880,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -923,13 +903,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -951,13 +926,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -979,13 +949,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1007,13 +972,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -1057,13 +1017,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.exclude;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.exclude = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.exclude = v;
             }
           }
           return v;
@@ -1122,13 +1077,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1183,15 +1133,10 @@ public class Group extends CanonicalResource {
           List<CodeableConcept> l = this.methodList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.methodList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.methodList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.methodList = l;
           }
           return l;
         }
@@ -1259,13 +1204,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.formula;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.formula = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.formula = v;
             }
           }
           return v;
@@ -1302,13 +1242,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.determiner;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.determiner = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.determiner = v;
             }
           }
           return v;
@@ -1345,13 +1280,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.offset;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.offset = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.offset = v;
             }
           }
           return v;
@@ -1391,13 +1321,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.instances;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.instances = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.instances = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1419,13 +1344,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.instances;
-              if (v == null) {
-                v = new Range();
-                this.instances = v;
-              }
-            }
+            v = new Range();
+            this.instances = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1472,13 +1392,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.duration;
-              if (v == null) {
-                v = new Duration();
-                this.duration = v;
-              }
-            }
+            v = new Duration();
+            this.duration = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1500,13 +1415,8 @@ public class Group extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.duration;
-              if (v == null) {
-                v = new Range();
-                this.duration = v;
-              }
-            }
+            v = new Range();
+            this.duration = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1550,13 +1460,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1585,15 +1490,10 @@ public class Group extends CanonicalResource {
           List<RelativeTime> l = this.relativeTimeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelativeTime>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relativeTimeList;
-              if (l == null) {
-                l = new BaseList<RelativeTime>(this);
-                this.relativeTimeList = l;
-              }
-            }
+            l = new BaseList<RelativeTime>(this);
+            this.relativeTimeList = l;
           }
           return l;
         }
@@ -2138,7 +2038,7 @@ public class Group extends CanonicalResource {
          */
         @Child(name = "entity", type = {CareTeam.class, Device.class, Group.class, HealthcareService.class, Location.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Medication.class, MedicinalProductDefinition.class, Substance.class, SubstanceDefinition.class, BiologicallyDerivedProduct.class, NutritionProduct.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to the group member")
-        protected volatile Reference entity;
+        protected Reference entity;
 
         /**
          * A code that describes how a user is involved in the group. Some groups (e.g. exposure-group) typically don't have variance between members, or it is not tracked, while for other groups (e.g. family, household) this may be meaningful.
@@ -2153,16 +2053,16 @@ public class Group extends CanonicalResource {
          */
         @Child(name = "period", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Period member belonged to the group")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * A flag to indicate that the member is no longer in the group, but previously may have been a member.
          */
         @Child(name = "inactive", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If member is no longer in group")
-        protected volatile BooleanType inactive;
+        protected BooleanType inactive;
 
-        private static final long serialVersionUID = 1089511509L;
+        private static final long serialVersionUID = -1852634801L;
 
     /**
      * Constructor
@@ -2207,13 +2107,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.entity;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.entity = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.entity = v;
             }
           }
           return v;
@@ -2242,15 +2137,10 @@ public class Group extends CanonicalResource {
           List<CodeableConcept> l = this.involvementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.involvementList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.involvementList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.involvementList = l;
           }
           return l;
         }
@@ -2318,13 +2208,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -2361,13 +2246,8 @@ public class Group extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.inactive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.inactive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.inactive = v;
             }
           }
           return v;
@@ -2637,7 +2517,7 @@ public class Group extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this Group, represented as an absolute URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * Business identifiers assigned to this participant by one of the applications involved.  These identifiers remain constant as the resource is updated and propagates from server to server.
@@ -2651,7 +2531,7 @@ public class Group extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the Group")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -2659,21 +2539,21 @@ public class Group extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A label assigned to the group for human identification and communication.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Label for Group")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the Group.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this Group (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The current state of this Group.
@@ -2681,28 +2561,28 @@ public class Group extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this Group is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the Group was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the Group changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the Group.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -2716,7 +2596,7 @@ public class Group extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the group")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate Groups.
@@ -2730,21 +2610,21 @@ public class Group extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this Group is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the Group and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the Group.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * Identifies the broad classification of the kind of resources the group includes.
@@ -2752,7 +2632,7 @@ public class Group extends CanonicalResource {
     @Child(name = "type", type = {CodeType.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="person | animal | practitioner | device | careteam | healthcareservice | location | organization | relatedperson | specimen | medication | medicinalproductdefinition | substance | substancedefinition | biologicallyDerivedProduct | nutritionProduct")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/group-type")
-    protected volatile Enumeration<GroupType> type;
+    protected Enumeration<GroupType> type;
 
     /**
      * Basis for membership in the Group:  * 'definitional': The Group.characteristics specified are both necessary and sufficient to determine membership. All entities that meet the criteria are considered to be members of the group, whether referenced by the group or not. If members are present, they are individuals that happen to be known as meeting the Group.characteristics. The list cannot be presumed to be complete. * 'conceptual': The Group.characteristics specified are both necessary and sufficient to determine membership. The 'conceptual' Group is a 'definitional' Group in which the Group.type is not bound to FHIR types. * 'enumerated': The Group.characteristics are necessary but not sufficient to determine membership. Membership is determined by being listed as one of the Group.member.
@@ -2760,7 +2640,7 @@ public class Group extends CanonicalResource {
     @Child(name = "membership", type = {CodeType.class}, order=17, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="definitional | conceptual | enumerated")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/group-membership-basis")
-    protected volatile Enumeration<GroupMembershipBasis> membership;
+    protected Enumeration<GroupMembershipBasis> membership;
 
     /**
      * A code that describes the use of the group. The use of the group usually dictates what kind of entities can be members of the group.
@@ -2768,21 +2648,21 @@ public class Group extends CanonicalResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Use of the Group (and by implication, kind of members)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/group-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * A count of the number of resource instances that are part of the group.
      */
     @Child(name = "quantity", type = {UnsignedIntType.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of members")
-    protected volatile UnsignedIntType quantity;
+    protected UnsignedIntType quantity;
 
     /**
      * Entity responsible for defining and maintaining Group characteristics and/or registered members.
      */
     @Child(name = "managingEntity", type = {Organization.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class}, order=20, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Entity that is the custodian of the Group's definition")
-    protected volatile Reference managingEntity;
+    protected Reference managingEntity;
 
     /**
      * Used to specify how two or more characteristics are combined.  * 'all-of': Each of the characteristics must be met. This is functionally equivalent to combining all characteristics with an AND operator. * 'any-of': At least one of the characteristics must be met. This is functionally equivalent to combining all characteristics with an OR operator. * 'at-least': At least n of the characteristics must be met. Use Group.combinationThreshold to specify the value of n. * 'at-most': At most n of the characteristics must be met. Use Group.combinationThreshold to specify the value of n. *  'except-subset': The characteristics expressed as exclusion criteria are used as exceptions to meeting the characteristics expressed as inclusion criteria.
@@ -2790,14 +2670,14 @@ public class Group extends CanonicalResource {
     @Child(name = "combinationMethod", type = {CodeType.class}, order=21, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="all-of | any-of | at-least | at-most | except-subset")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/group-characteristic-combination")
-    protected volatile Enumeration<GroupCharacteristicCombination> combinationMethod;
+    protected Enumeration<GroupCharacteristicCombination> combinationMethod;
 
     /**
      * Provides the value of "n" when "at-least" or "at-most" codes are used for combinationMethod.
      */
     @Child(name = "combinationThreshold", type = {PositiveIntType.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Provides the value of \"n\" when \"at-least\" or \"at-most\" codes are used")
-    protected volatile PositiveIntType combinationThreshold;
+    protected PositiveIntType combinationThreshold;
 
     /**
      * Identifies traits whose presence r absence is shared by members of the group.
@@ -2813,7 +2693,7 @@ public class Group extends CanonicalResource {
     @Description(shortDefinition="Who or what is in group")
     protected List<GroupMemberComponent> memberList;
 
-    private static final long serialVersionUID = -1922011056L;
+    private static final long serialVersionUID = 1033820846L;
 
   /**
    * Constructor
@@ -2847,13 +2727,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -2908,15 +2783,10 @@ public class Group extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2984,13 +2854,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3056,13 +2921,8 @@ public class Group extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3084,13 +2944,8 @@ public class Group extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3134,13 +2989,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3203,13 +3053,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3272,13 +3117,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3341,13 +3181,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -3406,13 +3241,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3475,13 +3305,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -3536,15 +3361,10 @@ public class Group extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -3612,13 +3432,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3673,15 +3488,10 @@ public class Group extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -3749,13 +3559,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -3818,13 +3623,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -3887,13 +3687,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -3956,13 +3751,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<GroupType>(modelContext, new GroupTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<GroupType>(modelContext, new GroupTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -4025,13 +3815,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.membership;
-            if (v == null) {
-              v = new Enumeration<GroupMembershipBasis>(modelContext, new GroupMembershipBasisEnumFactory(modelContext));
-              this.membership = v;
-            }
-          }
+          v = new Enumeration<GroupMembershipBasis>(modelContext, new GroupMembershipBasisEnumFactory(modelContext));
+          this.membership = v;
         }
       }
       return v;
@@ -4094,13 +3879,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -4137,13 +3917,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.quantity;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.quantity = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.quantity = v;
         }
       }
       return v;
@@ -4202,13 +3977,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingEntity;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingEntity = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingEntity = v;
         }
       }
       return v;
@@ -4245,13 +4015,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.combinationMethod;
-            if (v == null) {
-              v = new Enumeration<GroupCharacteristicCombination>(modelContext, new GroupCharacteristicCombinationEnumFactory(modelContext));
-              this.combinationMethod = v;
-            }
-          }
+          v = new Enumeration<GroupCharacteristicCombination>(modelContext, new GroupCharacteristicCombinationEnumFactory(modelContext));
+          this.combinationMethod = v;
         }
       }
       return v;
@@ -4314,13 +4079,8 @@ public class Group extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.combinationThreshold;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.combinationThreshold = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.combinationThreshold = v;
         }
       }
       return v;
@@ -4371,15 +4131,10 @@ public class Group extends CanonicalResource {
       List<GroupCharacteristicComponent> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GroupCharacteristicComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<GroupCharacteristicComponent>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<GroupCharacteristicComponent>(this);
+        this.characteristicList = l;
       }
       return l;
     }
@@ -4439,15 +4194,10 @@ public class Group extends CanonicalResource {
       List<GroupMemberComponent> l = this.memberList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GroupMemberComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.memberList;
-          if (l == null) {
-            l = new BaseList<GroupMemberComponent>(this);
-            this.memberList = l;
-          }
-        }
+        l = new BaseList<GroupMemberComponent>(this);
+        this.memberList = l;
       }
       return l;
     }
@@ -4511,7 +4261,7 @@ public class Group extends CanonicalResource {
      * @return {@link #jurisdiction} (A legal or geographic region in which the authority that maintains the resource is operating.  In general, the jurisdiction is also found in the useContext.  The useContext may reference additional jurisdictions because the defining jurisdiction does not necessarily limit the jurisdictions of use.)
      */
     public List<CodeableConcept> getJurisdictionList() { 
-      return new ArrayList<>();
+      return unimplementedList("jurisdiction"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining

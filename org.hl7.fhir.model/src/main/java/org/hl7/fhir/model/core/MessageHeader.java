@@ -186,23 +186,23 @@ public class MessageHeader extends DomainResource {
          */
         @Child(name = "endpoint", type = {UrlType.class, Endpoint.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Actual destination address or Endpoint resource")
-        protected volatile DataType endpoint;
+        protected DataType endpoint;
 
         /**
          * Human-readable name for the target system.
          */
         @Child(name = "name", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of system")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Allows data conveyed by a message to be addressed to a particular person or department when routing to a specific application isn't sufficient.
          */
         @Child(name = "receiver", type = {Device.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Intended \"real-world\" recipient for the data")
-        protected volatile Reference receiver;
+        protected Reference receiver;
 
-        private static final long serialVersionUID = 1463893146L;
+        private static final long serialVersionUID = 1493236436L;
 
     /**
      * Constructor
@@ -239,13 +239,8 @@ public class MessageHeader extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.endpoint;
-              if (v == null) {
-                v = new UrlType();
-                this.endpoint = v;
-              }
-            }
+            v = new UrlType();
+            this.endpoint = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -267,13 +262,8 @@ public class MessageHeader extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.endpoint;
-              if (v == null) {
-                v = new Reference();
-                this.endpoint = v;
-              }
-            }
+            v = new Reference();
+            this.endpoint = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -317,13 +307,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -386,13 +371,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.receiver;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.receiver = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.receiver = v;
             }
           }
           return v;
@@ -620,44 +600,44 @@ public class MessageHeader extends DomainResource {
          */
         @Child(name = "endpoint", type = {UrlType.class, Endpoint.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Actual source address or Endpoint resource")
-        protected volatile DataType endpoint;
+        protected DataType endpoint;
 
         /**
          * Human-readable name for the source system.
          */
         @Child(name = "name", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of system")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * May include configuration or other information useful in debugging.
          */
         @Child(name = "software", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of software running the system")
-        protected volatile StringType software;
+        protected StringType software;
 
         /**
          * Can convey versions of multiple systems in situations where a message passes through multiple hands.
          */
         @Child(name = "version", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Version of software running")
-        protected volatile StringType version;
+        protected StringType version;
 
         /**
          * An e-mail, phone, website or other contact point to use to resolve issues with message communications.
          */
         @Child(name = "contact", type = {ContactPoint.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Human contact for problems")
-        protected volatile ContactPoint contact;
+        protected ContactPoint contact;
 
         /**
          * Identifies the sending entity to allow the use of a trust relationship.
          */
         @Child(name = "sender", type = {Device.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Real world sender of the message")
-        protected volatile Reference sender;
+        protected Reference sender;
 
-        private static final long serialVersionUID = 816700986L;
+        private static final long serialVersionUID = 1022031338L;
 
     /**
      * Constructor
@@ -694,13 +674,8 @@ public class MessageHeader extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.endpoint;
-              if (v == null) {
-                v = new UrlType();
-                this.endpoint = v;
-              }
-            }
+            v = new UrlType();
+            this.endpoint = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -722,13 +697,8 @@ public class MessageHeader extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.endpoint;
-              if (v == null) {
-                v = new Reference();
-                this.endpoint = v;
-              }
-            }
+            v = new Reference();
+            this.endpoint = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -772,13 +742,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -841,13 +806,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.software;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.software = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.software = v;
             }
           }
           return v;
@@ -910,13 +870,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -979,13 +934,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contact;
-                if (v == null) {
-                  v = new ContactPoint(this.modelContext);
-                  this.contact = v;
-                }
-              }
+              v = new ContactPoint(this.modelContext);
+              this.contact = v;
             }
           }
           return v;
@@ -1022,13 +972,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sender;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.sender = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.sender = v;
             }
           }
           return v;
@@ -1334,7 +1279,7 @@ public class MessageHeader extends DomainResource {
          */
         @Child(name = "identifier", type = {Identifier.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Bundle.identifier of original message")
-        protected volatile Identifier identifier;
+        protected Identifier identifier;
 
         /**
          * Code that identifies the type of response to the message - whether it was successful or not, and whether it should be resent or not.
@@ -1342,16 +1287,16 @@ public class MessageHeader extends DomainResource {
         @Child(name = "code", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="ok | transient-error | fatal-error")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/response-code")
-        protected volatile Enumeration<ResponseType> code;
+        protected Enumeration<ResponseType> code;
 
         /**
          * Full details of any issues found in the message.
          */
         @Child(name = "details", type = {OperationOutcome.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specific list of hints/warnings/errors")
-        protected volatile Reference details;
+        protected Reference details;
 
-        private static final long serialVersionUID = 1340734733L;
+        private static final long serialVersionUID = -2047415251L;
 
     /**
      * Constructor
@@ -1397,13 +1342,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifier;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.identifier = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.identifier = v;
             }
           }
           return v;
@@ -1440,13 +1380,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Enumeration<ResponseType>(modelContext, new ResponseTypeEnumFactory(modelContext));
-                  this.code = v;
-                }
-              }
+              v = new Enumeration<ResponseType>(modelContext, new ResponseTypeEnumFactory(modelContext));
+              this.code = v;
             }
           }
           return v;
@@ -1505,13 +1440,8 @@ public class MessageHeader extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.details;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.details = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.details = v;
             }
           }
           return v;
@@ -1731,7 +1661,7 @@ public class MessageHeader extends DomainResource {
     @Child(name = "event", type = {Coding.class, UriType.class, CanonicalType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The real world event that triggered this messsage")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/message-events")
-    protected volatile DataType event;
+    protected DataType event;
 
     /**
      * The destination application which the message is intended for.
@@ -1745,7 +1675,7 @@ public class MessageHeader extends DomainResource {
      */
     @Child(name = "source", type = {}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Message source application")
-    protected volatile MessageSourceComponent source;
+    protected MessageSourceComponent source;
 
     /**
      * Coded indication of the cause for the event - indicates  a reason for the occurrence of the event that is a focus of this message.
@@ -1753,14 +1683,14 @@ public class MessageHeader extends DomainResource {
     @Child(name = "reason", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Cause of event")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/message-reason-encounter")
-    protected volatile CodeableConcept reason;
+    protected CodeableConcept reason;
 
     /**
      * Information about the message that this message is a response to.  Only present if this message is a response.
      */
     @Child(name = "response", type = {}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this is a reply to prior message")
-    protected volatile MessageHeaderResponseComponent response;
+    protected MessageHeaderResponseComponent response;
 
     /**
      * The actual data of the message - a reference to the root/focus class of the event. This is allowed to be a Parameters resource.
@@ -1774,9 +1704,9 @@ public class MessageHeader extends DomainResource {
      */
     @Child(name = "definition", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Link to the definition for this message")
-    protected volatile CanonicalType definition;
+    protected CanonicalType definition;
 
-    private static final long serialVersionUID = -1155724753L;
+    private static final long serialVersionUID = 86945349L;
 
   /**
    * Constructor
@@ -1825,13 +1755,8 @@ public class MessageHeader extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.event;
-          if (v == null) {
-            v = new Coding();
-            this.event = v;
-          }
-        }
+        v = new Coding();
+        this.event = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1853,13 +1778,8 @@ public class MessageHeader extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.event;
-          if (v == null) {
-            v = new UriType();
-            this.event = v;
-          }
-        }
+        v = new UriType();
+        this.event = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1881,13 +1801,8 @@ public class MessageHeader extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.event;
-          if (v == null) {
-            v = new CanonicalType();
-            this.event = v;
-          }
-        }
+        v = new CanonicalType();
+        this.event = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1923,15 +1838,10 @@ public class MessageHeader extends DomainResource {
       List<MessageDestinationComponent> l = this.destinationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MessageDestinationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.destinationList;
-          if (l == null) {
-            l = new BaseList<MessageDestinationComponent>(this);
-            this.destinationList = l;
-          }
-        }
+        l = new BaseList<MessageDestinationComponent>(this);
+        this.destinationList = l;
       }
       return l;
     }
@@ -1999,13 +1909,8 @@ public class MessageHeader extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new MessageSourceComponent(this.modelContext);
-              this.source = v;
-            }
-          }
+          v = new MessageSourceComponent(this.modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -2042,13 +1947,8 @@ public class MessageHeader extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.reason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.reason = v;
         }
       }
       return v;
@@ -2085,13 +1985,8 @@ public class MessageHeader extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.response;
-            if (v == null) {
-              v = new MessageHeaderResponseComponent(this.modelContext);
-              this.response = v;
-            }
-          }
+          v = new MessageHeaderResponseComponent(this.modelContext);
+          this.response = v;
         }
       }
       return v;
@@ -2120,15 +2015,10 @@ public class MessageHeader extends DomainResource {
       List<Reference> l = this.focusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focusList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.focusList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.focusList = l;
       }
       return l;
     }
@@ -2196,13 +2086,8 @@ public class MessageHeader extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.definition = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.definition = v;
         }
       }
       return v;

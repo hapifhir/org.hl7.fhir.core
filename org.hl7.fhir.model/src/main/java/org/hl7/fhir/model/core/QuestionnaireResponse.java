@@ -234,7 +234,7 @@ public class QuestionnaireResponse extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific item from Questionnaire")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * A reference to an [ElementDefinition](elementdefinition.html) that provides the details for the item.
@@ -248,7 +248,7 @@ public class QuestionnaireResponse extends DomainResource {
          */
         @Child(name = "text", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name for group or question text")
-        protected volatile StringType text;
+        protected StringType text;
 
         /**
          * The respondent's answer(s) to the question.
@@ -264,7 +264,7 @@ public class QuestionnaireResponse extends DomainResource {
         @Description(shortDefinition="Child items of group item")
         protected List<QuestionnaireResponseItemComponent> itemList;
 
-        private static final long serialVersionUID = 862847957L;
+        private static final long serialVersionUID = 594429551L;
 
     /**
      * Constructor
@@ -309,13 +309,8 @@ public class QuestionnaireResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -366,15 +361,10 @@ public class QuestionnaireResponse extends DomainResource {
           List<UriType> l = this.definitionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.definitionList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.definitionList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.definitionList = l;
           }
           return l;
         }
@@ -445,13 +435,8 @@ public class QuestionnaireResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -506,15 +491,10 @@ public class QuestionnaireResponse extends DomainResource {
           List<QuestionnaireResponseItemAnswerComponent> l = this.answerList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireResponseItemAnswerComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.answerList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireResponseItemAnswerComponent>(this);
-                this.answerList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireResponseItemAnswerComponent>(this);
+            this.answerList = l;
           }
           return l;
         }
@@ -574,15 +554,10 @@ public class QuestionnaireResponse extends DomainResource {
           List<QuestionnaireResponseItemComponent> l = this.itemList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireResponseItemComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.itemList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireResponseItemComponent>(this);
-                this.itemList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireResponseItemComponent>(this);
+            this.itemList = l;
           }
           return l;
         }
@@ -909,7 +884,7 @@ public class QuestionnaireResponse extends DomainResource {
         @Child(name = "value", type = {BooleanType.class, DecimalType.class, IntegerType.class, DateType.class, DateTimeType.class, TimeType.class, StringType.class, UriType.class, Attachment.class, Coding.class, Quantity.class, Reference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Single-valued answer to the question")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answers")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * Nested groups and/or questions found within this particular answer.
@@ -918,7 +893,7 @@ public class QuestionnaireResponse extends DomainResource {
         @Description(shortDefinition="Child items of question")
         protected List<QuestionnaireResponseItemComponent> itemList;
 
-        private static final long serialVersionUID = -87029090L;
+        private static final long serialVersionUID = -1819805570L;
 
     /**
      * Constructor
@@ -966,13 +941,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -994,13 +964,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1022,13 +987,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1050,13 +1010,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1078,13 +1033,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1106,13 +1056,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1134,13 +1079,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1162,13 +1102,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1190,13 +1125,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1218,13 +1148,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1246,13 +1171,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1274,13 +1194,8 @@ public class QuestionnaireResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1316,15 +1231,10 @@ public class QuestionnaireResponse extends DomainResource {
           List<QuestionnaireResponseItemComponent> l = this.itemList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireResponseItemComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.itemList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireResponseItemComponent>(this);
-                this.itemList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireResponseItemComponent>(this);
+            this.itemList = l;
           }
           return l;
         }
@@ -1629,7 +1539,7 @@ public class QuestionnaireResponse extends DomainResource {
      */
     @Child(name = "questionnaire", type = {CanonicalType.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical URL of Questionnaire being answered")
-    protected volatile CanonicalType questionnaire;
+    protected CanonicalType questionnaire;
 
     /**
      * The current state of the questionnaire response.
@@ -1637,42 +1547,42 @@ public class QuestionnaireResponse extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="in-progress | completed | amended | entered-in-error | stopped | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answers-status")
-    protected volatile Enumeration<QuestionnaireResponseStatus> status;
+    protected Enumeration<QuestionnaireResponseStatus> status;
 
     /**
      * The subject of the questionnaire response.  This could be a patient, organization, practitioner, device, etc.  This is who/what the answers apply to, but is not necessarily the source of information.
      */
     @Child(name = "subject", type = {Reference.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The subject of the questions")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter during which this questionnaire response was created or to which the creation of this record is tightly associated.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter the questionnaire response is part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date and/or time that this questionnaire response was last modified by the user - e.g. changing answers or revising status.
      */
     @Child(name = "authored", type = {DateTimeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date the answers were gathered")
-    protected volatile DateTimeType authored;
+    protected DateTimeType authored;
 
     /**
      * The individual or device that received the answers to the questions in the QuestionnaireResponse and recorded them in the system.
      */
     @Child(name = "author", type = {Device.class, Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class, Group.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The individual or device that received and recorded the answers")
-    protected volatile Reference author;
+    protected Reference author;
 
     /**
      * The individual or device that answered the questions about the subject.
      */
     @Child(name = "source", type = {Device.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The individual or device that answered the questions")
-    protected volatile Reference source;
+    protected Reference source;
 
     /**
      * A group or question item from the original questionnaire for which answers are provided.
@@ -1681,7 +1591,7 @@ public class QuestionnaireResponse extends DomainResource {
     @Description(shortDefinition="Groups and questions")
     protected List<QuestionnaireResponseItemComponent> itemList;
 
-    private static final long serialVersionUID = 1365865338L;
+    private static final long serialVersionUID = -1955480860L;
 
   /**
    * Constructor
@@ -1719,15 +1629,10 @@ public class QuestionnaireResponse extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1787,15 +1692,10 @@ public class QuestionnaireResponse extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1855,15 +1755,10 @@ public class QuestionnaireResponse extends DomainResource {
       List<Reference> l = this.partOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.partOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.partOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.partOfList = l;
       }
       return l;
     }
@@ -1931,13 +1826,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.questionnaire;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.questionnaire = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.questionnaire = v;
         }
       }
       return v;
@@ -1996,13 +1886,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<QuestionnaireResponseStatus>(modelContext, new QuestionnaireResponseStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<QuestionnaireResponseStatus>(modelContext, new QuestionnaireResponseStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2061,13 +1946,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -2104,13 +1984,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2147,13 +2022,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authored;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.authored = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.authored = v;
         }
       }
       return v;
@@ -2216,13 +2086,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.author;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.author = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.author = v;
         }
       }
       return v;
@@ -2259,13 +2124,8 @@ public class QuestionnaireResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.source = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -2294,15 +2154,10 @@ public class QuestionnaireResponse extends DomainResource {
       List<QuestionnaireResponseItemComponent> l = this.itemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<QuestionnaireResponseItemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.itemList;
-          if (l == null) {
-            l = new BaseList<QuestionnaireResponseItemComponent>(this);
-            this.itemList = l;
-          }
-        }
+        l = new BaseList<QuestionnaireResponseItemComponent>(this);
+        this.itemList = l;
       }
       return l;
     }

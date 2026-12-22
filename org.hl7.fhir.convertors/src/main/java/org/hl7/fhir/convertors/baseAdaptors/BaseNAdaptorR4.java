@@ -148,18 +148,42 @@ public class BaseNAdaptorR4 extends Base {
     }
   }
 
+  /**
+   * The wrapped object's map can't be read in one step, so this reads the names, then each value: a name 
+   * cleared in between reads as null, so a null value whose name is no longer present is left out (a null 
+   * value that is present is kept, as R6 keeps it)
+   */
   @Override
   public Map<String, Object> getUserDataSnapshot() {
     Map<String, Object> res = new HashMap<>();
-    for (String n : wrapped.getUserDataNames()) {
-      res.put(n, wrapped.getUserData(n));
+    for (String n : getUserDataNames()) {
+      Object v = wrapped.getUserData(n);
+      if (v != null || wrapped.hasUserData(n)) {
+        res.put(n, v);
+      }
     }
     return res;
   }
 
+  /** a copy, as R6 returns: the wrapped object's live key set would change under the caller */
   @Override
   public Set<String> getUserDataNames() {
-    return wrapped.getUserDataNames();
+    return new HashSet<>(wrapped.getUserDataNames());
+  }
+
+  /**
+   * Not supported: the adaptor's content and user data are the wrapped object's, which can't be frozen, so 
+   * a frozen adaptor would still be changed by every mutator (they all delegate to the wrapped object)
+   */
+  @Override
+  public void freeze() {
+    throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
+  }
+
+  /** Not supported: see freeze() */
+  @Override
+  public void freezeUserData() {
+    throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
   }
 
   @Override

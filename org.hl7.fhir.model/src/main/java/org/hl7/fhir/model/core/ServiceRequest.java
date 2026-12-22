@@ -68,7 +68,7 @@ public class ServiceRequest extends DomainResource {
         @Child(name = "parameterFocus", type = {CodeableConcept.class, Device.class, DeviceRequest.class, Medication.class, MedicationRequest.class, BiologicallyDerivedProduct.class, Substance.class, SubstanceDefinition.class, MedicinalProductDefinition.class, CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The device, substance, medication, or other item the order details apply to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/servicerequest-parameter-focus")
-        protected volatile DataType parameterFocus;
+        protected DataType parameterFocus;
 
         /**
          * The parameter details for the service being requested.
@@ -77,7 +77,7 @@ public class ServiceRequest extends DomainResource {
         @Description(shortDefinition="The parameter details for the service being requested")
         protected List<ServiceRequestOrderDetailParameterComponent> parameterList;
 
-        private static final long serialVersionUID = -790147009L;
+        private static final long serialVersionUID = 1290913375L;
 
     /**
      * Constructor
@@ -125,13 +125,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.parameterFocus;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.parameterFocus = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.parameterFocus = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -153,13 +148,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.parameterFocus;
-              if (v == null) {
-                v = new Reference();
-                this.parameterFocus = v;
-              }
-            }
+            v = new Reference();
+            this.parameterFocus = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -181,13 +171,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.parameterFocus;
-              if (v == null) {
-                v = new CanonicalType();
-                this.parameterFocus = v;
-              }
-            }
+            v = new CanonicalType();
+            this.parameterFocus = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -223,15 +208,10 @@ public class ServiceRequest extends DomainResource {
           List<ServiceRequestOrderDetailParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ServiceRequestOrderDetailParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<ServiceRequestOrderDetailParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<ServiceRequestOrderDetailParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -475,16 +455,16 @@ public class ServiceRequest extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The detail of the order being requested")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-orderdetail-parameter-code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Indicates a value for the order detail.
          */
         @Child(name = "value", type = {Quantity.class, Ratio.class, Range.class, BooleanType.class, CodeableConcept.class, StringType.class, Period.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The value for the order detail")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -950959511L;
+        private static final long serialVersionUID = 1357959523L;
 
     /**
      * Constructor
@@ -530,13 +510,8 @@ public class ServiceRequest extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -576,13 +551,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -604,13 +574,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -632,13 +597,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -660,13 +620,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -688,13 +643,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -716,13 +666,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -744,13 +689,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -983,9 +923,9 @@ public class ServiceRequest extends DomainResource {
          */
         @Child(name = "instruction", type = {MarkdownType.class, DocumentReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Patient or consumer-oriented instructions")
-        protected volatile DataType instruction;
+        protected DataType instruction;
 
-        private static final long serialVersionUID = 627366355L;
+        private static final long serialVersionUID = 153855987L;
 
     /**
      * Constructor
@@ -1022,13 +962,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.instruction;
-              if (v == null) {
-                v = new MarkdownType();
-                this.instruction = v;
-              }
-            }
+            v = new MarkdownType();
+            this.instruction = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1050,13 +985,8 @@ public class ServiceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.instruction;
-              if (v == null) {
-                v = new Reference();
-                this.instruction = v;
-              }
-            }
+            v = new Reference();
+            this.instruction = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1257,7 +1187,7 @@ public class ServiceRequest extends DomainResource {
      */
     @Child(name = "requisition", type = {Identifier.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Composite Request ID")
-    protected volatile Identifier requisition;
+    protected Identifier requisition;
 
     /**
      * The status of the order.
@@ -1265,7 +1195,7 @@ public class ServiceRequest extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | on-hold | entered-in-error | ended | completed | revoked | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-status")
-    protected volatile Enumeration<RequestStatus> status;
+    protected Enumeration<RequestStatus> status;
 
     /**
      * Provides reason why the service request status is what it is. The statusReason can be used to explain the service request status.
@@ -1281,7 +1211,7 @@ public class ServiceRequest extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * A code that classifies the service for searching, sorting and display purposes (e.g. "Surgical Procedure").
@@ -1297,14 +1227,14 @@ public class ServiceRequest extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * Set this to true if the record is saying that the service/procedure should NOT be performed.
      */
     @Child(name = "doNotPerform", type = {BooleanType.class}, order=9, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="True if service/procedure should not be performed")
-    protected volatile BooleanType doNotPerform;
+    protected BooleanType doNotPerform;
 
     /**
      * A code or reference that identifies a particular service (i.e., procedure, diagnostic investigation, or panel of investigations) that has been requested.
@@ -1312,7 +1242,7 @@ public class ServiceRequest extends DomainResource {
     @Child(name = "code", type = {CodeableReference.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What is being requested/ordered")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-code")
-    protected volatile CodeableReference code;
+    protected CodeableReference code;
 
     /**
      * Additional details and instructions about how the services are to be delivered. For example, an order for a urinary catheter may have an order detail for an external or indwelling catheter, or an order for a bandage may require additional instructions specifying how the bandage should be applied. Questions or additional information to be gathered from a patient may be included here.
@@ -1326,14 +1256,14 @@ public class ServiceRequest extends DomainResource {
      */
     @Child(name = "quantity", type = {Quantity.class, Ratio.class, Range.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Service amount")
-    protected volatile DataType quantity;
+    protected DataType quantity;
 
     /**
      * On whom or what the service is to be performed. This is usually a human patient, but can also be requested on animals, groups of humans or animals, devices such as dialysis machines, or even locations (typically for environmental scans).
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Location.class, Device.class}, order=13, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Individual or Entity the service is ordered for")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The actual focus of a service request when it is not the subject of record representing something or someone associated with the subject such as a spouse, parent, fetus, or donor. The focus of a service request could also be an existing condition,  an intervention, the subject's diet,  another service request on the subject,  or a body structure such as tumor or implanted device.
@@ -1347,21 +1277,21 @@ public class ServiceRequest extends DomainResource {
      */
     @Child(name = "encounter", type = {Encounter.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter in which the request was created")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date/time at which the requested service should occur.
      */
     @Child(name = "occurrence", type = {DateTimeType.class, Period.class, Timing.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When service should occur")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * Indicates that the service (e.g., procedure, lab test) should be performed when needed (Boolean option).
      */
     @Child(name = "asNeeded", type = {BooleanType.class}, order=17, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Perform the service \"as needed\"")
-    protected volatile BooleanType asNeeded;
+    protected BooleanType asNeeded;
 
     /**
      * Indicates specific criteria that need to be met to perform the service (e.g., lab results or symptoms).
@@ -1376,14 +1306,14 @@ public class ServiceRequest extends DomainResource {
      */
     @Child(name = "authoredOn", type = {DateTimeType.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date request signed")
-    protected volatile DateTimeType authoredOn;
+    protected DateTimeType authoredOn;
 
     /**
      * The individual who initiated the request and has responsibility for its activation.
      */
     @Child(name = "requester", type = {Practitioner.class, PractitionerRole.class, Organization.class, Patient.class, RelatedPerson.class, Device.class, Group.class}, order=20, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who/what is requesting service")
-    protected volatile Reference requester;
+    protected Reference requester;
 
     /**
      * Desired type of performer for doing the requested service.
@@ -1391,7 +1321,7 @@ public class ServiceRequest extends DomainResource {
     @Child(name = "performerType", type = {CodeableConcept.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Performer role")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-role")
-    protected volatile CodeableConcept performerType;
+    protected CodeableConcept performerType;
 
     /**
      * The desired performer for doing the requested service.  For example, the surgeon, dermatopathologist, endoscopist, etc.
@@ -1459,7 +1389,7 @@ public class ServiceRequest extends DomainResource {
     @Description(shortDefinition="Request provenance")
     protected List<Reference> relevantHistoryList;
 
-    private static final long serialVersionUID = 1771267685L;
+    private static final long serialVersionUID = -409109891L;
 
   /**
    * Constructor
@@ -1498,15 +1428,10 @@ public class ServiceRequest extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1566,15 +1491,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1634,15 +1554,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.replacesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.replacesList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.replacesList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.replacesList = l;
       }
       return l;
     }
@@ -1710,13 +1625,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requisition;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.requisition = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.requisition = v;
         }
       }
       return v;
@@ -1753,13 +1663,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1810,15 +1715,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableConcept> l = this.statusReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.statusReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.statusReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.statusReasonList = l;
       }
       return l;
     }
@@ -1886,13 +1786,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -1943,15 +1838,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -2019,13 +1909,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -2088,13 +1973,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doNotPerform;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.doNotPerform = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.doNotPerform = v;
         }
       }
       return v;
@@ -2153,13 +2033,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -2188,15 +2063,10 @@ public class ServiceRequest extends DomainResource {
       List<ServiceRequestOrderDetailComponent> l = this.orderDetailList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ServiceRequestOrderDetailComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.orderDetailList;
-          if (l == null) {
-            l = new BaseList<ServiceRequestOrderDetailComponent>(this);
-            this.orderDetailList = l;
-          }
-        }
+        l = new BaseList<ServiceRequestOrderDetailComponent>(this);
+        this.orderDetailList = l;
       }
       return l;
     }
@@ -2267,13 +2137,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.quantity;
-          if (v == null) {
-            v = new Quantity();
-            this.quantity = v;
-          }
-        }
+        v = new Quantity();
+        this.quantity = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -2295,13 +2160,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.quantity;
-          if (v == null) {
-            v = new Ratio();
-            this.quantity = v;
-          }
-        }
+        v = new Ratio();
+        this.quantity = v;
       }
       if (!(v instanceof Ratio))
         throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -2323,13 +2183,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.quantity;
-          if (v == null) {
-            v = new Range();
-            this.quantity = v;
-          }
-        }
+        v = new Range();
+        this.quantity = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2373,13 +2228,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -2408,15 +2258,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.focusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focusList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.focusList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.focusList = l;
       }
       return l;
     }
@@ -2484,13 +2329,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2530,13 +2370,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2558,13 +2393,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Period();
-            this.occurrence = v;
-          }
-        }
+        v = new Period();
+        this.occurrence = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2586,13 +2416,8 @@ public class ServiceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Timing();
-            this.occurrence = v;
-          }
-        }
+        v = new Timing();
+        this.occurrence = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -2636,13 +2461,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asNeeded;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.asNeeded = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.asNeeded = v;
         }
       }
       return v;
@@ -2693,15 +2513,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableConcept> l = this.asNeededForList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.asNeededForList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.asNeededForList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.asNeededForList = l;
       }
       return l;
     }
@@ -2769,13 +2584,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authoredOn;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.authoredOn = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.authoredOn = v;
         }
       }
       return v;
@@ -2838,13 +2648,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requester;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requester = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requester = v;
         }
       }
       return v;
@@ -2881,13 +2686,8 @@ public class ServiceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performerType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.performerType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.performerType = v;
         }
       }
       return v;
@@ -2916,15 +2716,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -2984,15 +2779,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableReference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -3052,15 +2842,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -3120,15 +2905,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.insuranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.insuranceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.insuranceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.insuranceList = l;
       }
       return l;
     }
@@ -3188,15 +2968,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableReference> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
@@ -3256,15 +3031,10 @@ public class ServiceRequest extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -3324,15 +3094,10 @@ public class ServiceRequest extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -3392,15 +3157,10 @@ public class ServiceRequest extends DomainResource {
       List<ServiceRequestPatientInstructionComponent> l = this.patientInstructionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ServiceRequestPatientInstructionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.patientInstructionList;
-          if (l == null) {
-            l = new BaseList<ServiceRequestPatientInstructionComponent>(this);
-            this.patientInstructionList = l;
-          }
-        }
+        l = new BaseList<ServiceRequestPatientInstructionComponent>(this);
+        this.patientInstructionList = l;
       }
       return l;
     }
@@ -3460,15 +3220,10 @@ public class ServiceRequest extends DomainResource {
       List<Reference> l = this.relevantHistoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relevantHistoryList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.relevantHistoryList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.relevantHistoryList = l;
       }
       return l;
     }

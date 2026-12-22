@@ -290,23 +290,23 @@ public class Location extends DomainResource {
          */
         @Child(name = "longitude", type = {DecimalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Longitude with WGS84 datum")
-        protected volatile DecimalType longitude;
+        protected DecimalType longitude;
 
         /**
          * Latitude. The value domain and the interpretation are the same as for the text of the latitude element in KML (see notes on Location main page).
          */
         @Child(name = "latitude", type = {DecimalType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Latitude with WGS84 datum")
-        protected volatile DecimalType latitude;
+        protected DecimalType latitude;
 
         /**
          * Altitude. The value domain and the interpretation are the same as for the text of the altitude element in KML (see notes on Location main page).
          */
         @Child(name = "altitude", type = {DecimalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Altitude with WGS84 datum")
-        protected volatile DecimalType altitude;
+        protected DecimalType altitude;
 
-        private static final long serialVersionUID = 1837340013L;
+        private static final long serialVersionUID = -458705455L;
 
     /**
      * Constructor
@@ -352,13 +352,8 @@ public class Location extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.longitude;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.longitude = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.longitude = v;
             }
           }
           return v;
@@ -437,13 +432,8 @@ public class Location extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.latitude;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.latitude = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.latitude = v;
             }
           }
           return v;
@@ -522,13 +512,8 @@ public class Location extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.altitude;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.altitude = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.altitude = v;
             }
           }
           return v;
@@ -799,7 +784,7 @@ public class Location extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | suspended | inactive")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/location-status")
-    protected volatile Enumeration<LocationStatus> status;
+    protected Enumeration<LocationStatus> status;
 
     /**
      * The operational status covers operation values most relevant to beds (but can also apply to rooms/units/chairs/etc. such as an isolation unit/dialysis chair). This typically covers concepts such as contamination, housekeeping, and other activities like maintenance.
@@ -807,7 +792,7 @@ public class Location extends DomainResource {
     @Child(name = "operationalStatus", type = {Coding.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The operational status of the location (typically only for a bed/room)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0116")
-    protected volatile Coding operationalStatus;
+    protected Coding operationalStatus;
 
     /**
      * A coded representation of this Location, where the codes may be found in a geospatial system.
@@ -822,7 +807,7 @@ public class Location extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the location as used by humans")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A list of alternate names that the location is known as, or was known as, in the past.
@@ -836,7 +821,7 @@ public class Location extends DomainResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Additional details about the location that could be displayed as further information to identify the location beyond its name")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * Indicates whether a resource instance represents a specific location or a class of locations.
@@ -844,7 +829,7 @@ public class Location extends DomainResource {
     @Child(name = "mode", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="instance | kind")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/location-mode")
-    protected volatile Enumeration<LocationMode> mode;
+    protected Enumeration<LocationMode> mode;
 
     /**
      * Indicates the type of services that are available at this location.
@@ -866,7 +851,7 @@ public class Location extends DomainResource {
      */
     @Child(name = "address", type = {Address.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Physical location")
-    protected volatile Address address;
+    protected Address address;
 
     /**
      * Form of the location, e.g. building, room, vehicle, road, virtual.
@@ -874,28 +859,28 @@ public class Location extends DomainResource {
     @Child(name = "form", type = {CodeableConcept.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Form of the location")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/location-form")
-    protected volatile CodeableConcept form;
+    protected CodeableConcept form;
 
     /**
      * The absolute geographic location of the Location, expressed using the WGS84 datum (This is the same co-ordinate system used in KML).
      */
     @Child(name = "position", type = {}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The absolute geographic location")
-    protected volatile LocationPositionComponent position;
+    protected LocationPositionComponent position;
 
     /**
      * The organization responsible for the provisioning and upkeep of the location.
      */
     @Child(name = "managingOrganization", type = {Organization.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization responsible for provisioning and upkeep")
-    protected volatile Reference managingOrganization;
+    protected Reference managingOrganization;
 
     /**
      * Another Location of which this Location is physically a part of.
      */
     @Child(name = "partOf", type = {Location.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Another Location this one is physically a part of")
-    protected volatile Reference partOf;
+    protected Reference partOf;
 
     /**
      * Collection of characteristics (attributes).
@@ -910,7 +895,7 @@ public class Location extends DomainResource {
      */
     @Child(name = "hoursOfOperation", type = {Availability.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What days/times during a week is this location usually open (including exceptions)")
-    protected volatile Availability hoursOfOperation;
+    protected Availability hoursOfOperation;
 
     /**
      * Connection details of a virtual service (e.g. shared conference call facility with dedicated number/details).
@@ -926,7 +911,7 @@ public class Location extends DomainResource {
     @Description(shortDefinition="Technical endpoints providing access to services operated for the location")
     protected List<Reference> endpointList;
 
-    private static final long serialVersionUID = 183840649L;
+    private static final long serialVersionUID = -569143751L;
 
   /**
    * Constructor
@@ -952,15 +937,10 @@ public class Location extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1028,13 +1008,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<LocationStatus>(modelContext, new LocationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<LocationStatus>(modelContext, new LocationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1097,13 +1072,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.operationalStatus;
-            if (v == null) {
-              v = new Coding(this.modelContext);
-              this.operationalStatus = v;
-            }
-          }
+          v = new Coding(this.modelContext);
+          this.operationalStatus = v;
         }
       }
       return v;
@@ -1132,15 +1102,10 @@ public class Location extends DomainResource {
       List<CodeableConcept> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -1208,13 +1173,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1269,15 +1229,10 @@ public class Location extends DomainResource {
       List<StringType> l = this.aliasList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.aliasList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.aliasList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.aliasList = l;
       }
       return l;
     }
@@ -1348,13 +1303,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -1417,13 +1367,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.mode;
-            if (v == null) {
-              v = new Enumeration<LocationMode>(modelContext, new LocationModeEnumFactory(modelContext));
-              this.mode = v;
-            }
-          }
+          v = new Enumeration<LocationMode>(modelContext, new LocationModeEnumFactory(modelContext));
+          this.mode = v;
         }
       }
       return v;
@@ -1478,15 +1423,10 @@ public class Location extends DomainResource {
       List<CodeableConcept> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -1546,15 +1486,10 @@ public class Location extends DomainResource {
       List<ExtendedContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExtendedContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ExtendedContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ExtendedContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -1622,13 +1557,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.address;
-            if (v == null) {
-              v = new Address(this.modelContext);
-              this.address = v;
-            }
-          }
+          v = new Address(this.modelContext);
+          this.address = v;
         }
       }
       return v;
@@ -1665,13 +1595,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.form;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.form = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.form = v;
         }
       }
       return v;
@@ -1708,13 +1633,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.position;
-            if (v == null) {
-              v = new LocationPositionComponent(this.modelContext);
-              this.position = v;
-            }
-          }
+          v = new LocationPositionComponent(this.modelContext);
+          this.position = v;
         }
       }
       return v;
@@ -1751,13 +1671,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingOrganization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingOrganization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingOrganization = v;
         }
       }
       return v;
@@ -1794,13 +1709,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.partOf;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.partOf = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.partOf = v;
         }
       }
       return v;
@@ -1829,15 +1739,10 @@ public class Location extends DomainResource {
       List<CodeableConcept> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.characteristicList = l;
       }
       return l;
     }
@@ -1905,13 +1810,8 @@ public class Location extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.hoursOfOperation;
-            if (v == null) {
-              v = new Availability(this.modelContext);
-              this.hoursOfOperation = v;
-            }
-          }
+          v = new Availability(this.modelContext);
+          this.hoursOfOperation = v;
         }
       }
       return v;
@@ -1940,15 +1840,10 @@ public class Location extends DomainResource {
       List<VirtualServiceDetail> l = this.virtualServiceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<VirtualServiceDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.virtualServiceList;
-          if (l == null) {
-            l = new BaseList<VirtualServiceDetail>(this);
-            this.virtualServiceList = l;
-          }
-        }
+        l = new BaseList<VirtualServiceDetail>(this);
+        this.virtualServiceList = l;
       }
       return l;
     }
@@ -2008,15 +1903,10 @@ public class Location extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }

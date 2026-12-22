@@ -218,16 +218,16 @@ public class Account extends DomainResource {
          */
         @Child(name = "coverage", type = {Coverage.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The party(s), such as insurances, that may contribute to the payment of this account")
-        protected volatile Reference coverage;
+        protected Reference coverage;
 
         /**
          * The priority of the coverage in the context of this account.
          */
         @Child(name = "priority", type = {PositiveIntType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The priority of the coverage in the context of this account")
-        protected volatile PositiveIntType priority;
+        protected PositiveIntType priority;
 
-        private static final long serialVersionUID = 2116191383L;
+        private static final long serialVersionUID = -1048965741L;
 
     /**
      * Constructor
@@ -272,13 +272,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.coverage;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.coverage = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.coverage = v;
             }
           }
           return v;
@@ -315,13 +310,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.priority;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.priority = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.priority = v;
             }
           }
           return v;
@@ -535,51 +525,51 @@ public class Account extends DomainResource {
          */
         @Child(name = "party", type = {Patient.class, RelatedPerson.class, Organization.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Responsible entity")
-        protected volatile Reference party;
+        protected Reference party;
 
         /**
          * A guarantor may be placed on credit hold or otherwise have their role temporarily suspended.
          */
         @Child(name = "onHold", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Credit or other hold applied")
-        protected volatile BooleanType onHold;
+        protected BooleanType onHold;
 
         /**
          * The timeframe during which the guarantor accepts responsibility for the account.
          */
         @Child(name = "period", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Guarantee account during")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Reference to a specific Account belonging to the guarantor to use.
          */
         @Child(name = "account", type = {Account.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A specific Account for the guarantor")
-        protected volatile Reference account;
+        protected Reference account;
 
         /**
          * The amount (as a percentage) of the charges the guarantor is responsible.
          */
         @Child(name = "responsibility", type = {Quantity.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Responsible percentage of charges")
-        protected volatile Quantity responsibility;
+        protected Quantity responsibility;
 
         /**
          * The maximum amount the guarantee will pay.
          */
         @Child(name = "limit", type = {Money.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Responsible financial limit")
-        protected volatile Money limit;
+        protected Money limit;
 
         /**
          * The order in which guarantors will be held responsible.
          */
         @Child(name = "rank", type = {PositiveIntType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Rank order of guarantor")
-        protected volatile PositiveIntType rank;
+        protected PositiveIntType rank;
 
-        private static final long serialVersionUID = -1946591452L;
+        private static final long serialVersionUID = 1826858392L;
 
     /**
      * Constructor
@@ -613,13 +603,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -656,13 +641,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onHold;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.onHold = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.onHold = v;
             }
           }
           return v;
@@ -721,13 +701,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -764,13 +739,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.account;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.account = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.account = v;
             }
           }
           return v;
@@ -807,13 +777,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.responsibility;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.responsibility = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.responsibility = v;
             }
           }
           return v;
@@ -850,13 +815,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.limit;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.limit = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.limit = v;
             }
           }
           return v;
@@ -893,13 +853,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rank;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.rank = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.rank = v;
             }
           }
           return v;
@@ -1245,7 +1200,7 @@ public class Account extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Ranking of the diagnosis (for each type)")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * The diagnosis relevant to the account.
@@ -1253,14 +1208,14 @@ public class Account extends DomainResource {
         @Child(name = "condition", type = {CodeableReference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The diagnosis relevant to the account")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-code")
-        protected volatile CodeableReference condition;
+        protected CodeableReference condition;
 
         /**
          * Ranking of the diagnosis (for each type).
          */
         @Child(name = "dateOfDiagnosis", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date of the diagnosis (when coded diagnosis)")
-        protected volatile DateTimeType dateOfDiagnosis;
+        protected DateTimeType dateOfDiagnosis;
 
         /**
          * Type that this diagnosis has relevant to the account (e.g. admission, billing, discharge …).
@@ -1275,7 +1230,7 @@ public class Account extends DomainResource {
          */
         @Child(name = "onAdmission", type = {BooleanType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Diagnosis present on Admission")
-        protected volatile BooleanType onAdmission;
+        protected BooleanType onAdmission;
 
         /**
          * The package code can be used to group diagnoses that may be priced or delivered as a single product. Such as DRGs.
@@ -1284,7 +1239,7 @@ public class Account extends DomainResource {
         @Description(shortDefinition="Package Code specific for billing")
         protected List<CodeableConcept> packageCodeList;
 
-        private static final long serialVersionUID = -566314418L;
+        private static final long serialVersionUID = 1378925354L;
 
     /**
      * Constructor
@@ -1329,13 +1284,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -1394,13 +1344,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.condition;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.condition = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.condition = v;
             }
           }
           return v;
@@ -1437,13 +1382,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.dateOfDiagnosis;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.dateOfDiagnosis = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.dateOfDiagnosis = v;
             }
           }
           return v;
@@ -1498,15 +1438,10 @@ public class Account extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -1574,13 +1509,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onAdmission;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.onAdmission = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.onAdmission = v;
             }
           }
           return v;
@@ -1631,15 +1561,10 @@ public class Account extends DomainResource {
           List<CodeableConcept> l = this.packageCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.packageCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.packageCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.packageCodeList = l;
           }
           return l;
         }
@@ -1976,7 +1901,7 @@ public class Account extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Ranking of the procedure (for each type)")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * The procedure relevant to the account.
@@ -1984,14 +1909,14 @@ public class Account extends DomainResource {
         @Child(name = "code", type = {CodeableReference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The procedure relevant to the account")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-code")
-        protected volatile CodeableReference code;
+        protected CodeableReference code;
 
         /**
          * Date of the procedure when using a coded procedure. If using a reference to a procedure, then the date on the procedure should be used.
          */
         @Child(name = "dateOfService", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date of the procedure (when coded procedure)")
-        protected volatile DateTimeType dateOfService;
+        protected DateTimeType dateOfService;
 
         /**
          * How this procedure value should be used in charging the account.
@@ -2014,7 +1939,7 @@ public class Account extends DomainResource {
         @Description(shortDefinition="Any devices that were associated with the procedure")
         protected List<Reference> deviceList;
 
-        private static final long serialVersionUID = 306381249L;
+        private static final long serialVersionUID = 150223053L;
 
     /**
      * Constructor
@@ -2059,13 +1984,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -2124,13 +2044,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2167,13 +2082,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.dateOfService;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.dateOfService = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.dateOfService = v;
             }
           }
           return v;
@@ -2228,15 +2138,10 @@ public class Account extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -2296,15 +2201,10 @@ public class Account extends DomainResource {
           List<CodeableConcept> l = this.packageCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.packageCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.packageCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.packageCodeList = l;
           }
           return l;
         }
@@ -2364,15 +2264,10 @@ public class Account extends DomainResource {
           List<Reference> l = this.deviceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.deviceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.deviceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.deviceList = l;
           }
           return l;
         }
@@ -2715,7 +2610,7 @@ public class Account extends DomainResource {
         @Child(name = "aggregate", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who is expected to pay this part of the balance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/account-aggregate")
-        protected volatile CodeableConcept aggregate;
+        protected CodeableConcept aggregate;
 
         /**
          * The term of the account balances - The balance value is the amount that was outstanding for this age.
@@ -2723,23 +2618,23 @@ public class Account extends DomainResource {
         @Child(name = "term", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="current | 30 | 60 | 90 | 120")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/account-balance-term")
-        protected volatile CodeableConcept term;
+        protected CodeableConcept term;
 
         /**
          * The amount is only an estimated value - this is likely common for `current` term balances, but not with known terms (that were generated by a backend process).
          */
         @Child(name = "estimate", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Estimated balance")
-        protected volatile BooleanType estimate;
+        protected BooleanType estimate;
 
         /**
          * The actual balance value calculated for the age defined in the term property.
          */
         @Child(name = "amount", type = {Money.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Calculated amount")
-        protected volatile Money amount;
+        protected Money amount;
 
-        private static final long serialVersionUID = 1958074081L;
+        private static final long serialVersionUID = 1976457385L;
 
     /**
      * Constructor
@@ -2784,13 +2679,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.aggregate;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.aggregate = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.aggregate = v;
             }
           }
           return v;
@@ -2827,13 +2717,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.term;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.term = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.term = v;
             }
           }
           return v;
@@ -2870,13 +2755,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.estimate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.estimate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.estimate = v;
             }
           }
           return v;
@@ -2935,13 +2815,8 @@ public class Account extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -3193,7 +3068,7 @@ public class Account extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error | on-hold | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/account-status")
-    protected volatile Enumeration<AccountStatus> status;
+    protected Enumeration<AccountStatus> status;
 
     /**
      * The BillingStatus tracks the lifecycle of the account through the billing process. It indicates how transactions are treated when they are allocated to the account.
@@ -3201,7 +3076,7 @@ public class Account extends DomainResource {
     @Child(name = "billingStatus", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Tracks the lifecycle of the account through the billing process")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/account-billing-status")
-    protected volatile CodeableConcept billingStatus;
+    protected CodeableConcept billingStatus;
 
     /**
      * Categorizes the account for reporting and searching purposes.
@@ -3209,14 +3084,14 @@ public class Account extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="E.g. patient, expense, depreciation")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/account-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * Name used for the account when displaying it to humans in reports, etc.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human-readable label")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Identifies the entity which incurs the expenses. While the immediate recipients of services or goods might be entities related to the subject, the expenses were ultimately incurred by the subject of the Account.
@@ -3230,7 +3105,7 @@ public class Account extends DomainResource {
      */
     @Child(name = "servicePeriod", type = {Period.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Transaction window")
-    protected volatile Period servicePeriod;
+    protected Period servicePeriod;
 
     /**
      * An account that collects the charges for a specific set of services offered over a limited time period.  For example, a hospital account might contain all charges related to a given admission, including any inpatient appointments, and possibly re-admissions, of the billing for those re-admissions should be grouped with the initial admission for the purpose of claim submission.
@@ -3251,14 +3126,14 @@ public class Account extends DomainResource {
      */
     @Child(name = "owner", type = {Organization.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Entity managing the Account")
-    protected volatile Reference owner;
+    protected Reference owner;
 
     /**
      * Provides additional information about what the account tracks and how it is used.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Explanation of purpose/use")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The parties responsible for balancing the account if other payment options fall short.
@@ -3286,7 +3161,7 @@ public class Account extends DomainResource {
      */
     @Child(name = "parent", type = {Account.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reference to an associated parent Account")
-    protected volatile Reference parent;
+    protected Reference parent;
 
     /**
      * The default currency for the account.
@@ -3294,7 +3169,7 @@ public class Account extends DomainResource {
     @Child(name = "currency", type = {CodeableConcept.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The base or default currency")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/currencies")
-    protected volatile CodeableConcept currency;
+    protected CodeableConcept currency;
 
     /**
      * The calculated account balances - these are calculated and processed by the finance system.  The balances with a `term` that is not current are usually generated/updated by an invoicing or similar process.
@@ -3308,9 +3183,9 @@ public class Account extends DomainResource {
      */
     @Child(name = "calculatedAt", type = {InstantType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Time the balance amount was calculated")
-    protected volatile InstantType calculatedAt;
+    protected InstantType calculatedAt;
 
-    private static final long serialVersionUID = 1310546236L;
+    private static final long serialVersionUID = 1263233666L;
 
   /**
    * Constructor
@@ -3347,15 +3222,10 @@ public class Account extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3423,13 +3293,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<AccountStatus>(modelContext, new AccountStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<AccountStatus>(modelContext, new AccountStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3488,13 +3353,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.billingStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.billingStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.billingStatus = v;
         }
       }
       return v;
@@ -3531,13 +3391,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3574,13 +3429,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3635,15 +3485,10 @@ public class Account extends DomainResource {
       List<Reference> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -3711,13 +3556,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.servicePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.servicePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.servicePeriod = v;
         }
       }
       return v;
@@ -3746,15 +3586,10 @@ public class Account extends DomainResource {
       List<Reference> l = this.coversList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.coversList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.coversList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.coversList = l;
       }
       return l;
     }
@@ -3814,15 +3649,10 @@ public class Account extends DomainResource {
       List<CoverageComponent> l = this.coverageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CoverageComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.coverageList;
-          if (l == null) {
-            l = new BaseList<CoverageComponent>(this);
-            this.coverageList = l;
-          }
-        }
+        l = new BaseList<CoverageComponent>(this);
+        this.coverageList = l;
       }
       return l;
     }
@@ -3890,13 +3720,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.owner;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.owner = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.owner = v;
         }
       }
       return v;
@@ -3933,13 +3758,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3994,15 +3814,10 @@ public class Account extends DomainResource {
       List<GuarantorComponent> l = this.guarantorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GuarantorComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.guarantorList;
-          if (l == null) {
-            l = new BaseList<GuarantorComponent>(this);
-            this.guarantorList = l;
-          }
-        }
+        l = new BaseList<GuarantorComponent>(this);
+        this.guarantorList = l;
       }
       return l;
     }
@@ -4062,15 +3877,10 @@ public class Account extends DomainResource {
       List<AccountDiagnosisComponent> l = this.diagnosisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AccountDiagnosisComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.diagnosisList;
-          if (l == null) {
-            l = new BaseList<AccountDiagnosisComponent>(this);
-            this.diagnosisList = l;
-          }
-        }
+        l = new BaseList<AccountDiagnosisComponent>(this);
+        this.diagnosisList = l;
       }
       return l;
     }
@@ -4130,15 +3940,10 @@ public class Account extends DomainResource {
       List<AccountProcedureComponent> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AccountProcedureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<AccountProcedureComponent>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<AccountProcedureComponent>(this);
+        this.procedureList = l;
       }
       return l;
     }
@@ -4206,13 +4011,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.parent;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.parent = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.parent = v;
         }
       }
       return v;
@@ -4249,13 +4049,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.currency;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.currency = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.currency = v;
         }
       }
       return v;
@@ -4284,15 +4079,10 @@ public class Account extends DomainResource {
       List<AccountBalanceComponent> l = this.balanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AccountBalanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.balanceList;
-          if (l == null) {
-            l = new BaseList<AccountBalanceComponent>(this);
-            this.balanceList = l;
-          }
-        }
+        l = new BaseList<AccountBalanceComponent>(this);
+        this.balanceList = l;
       }
       return l;
     }
@@ -4360,13 +4150,8 @@ public class Account extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.calculatedAt;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.calculatedAt = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.calculatedAt = v;
         }
       }
       return v;

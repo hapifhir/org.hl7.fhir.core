@@ -69,16 +69,16 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What term?")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-definition-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Provides a definition for the term as used within the measure.
          */
         @Child(name = "definition", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Meaning of the term")
-        protected volatile MarkdownType definition;
+        protected MarkdownType definition;
 
-        private static final long serialVersionUID = 131538740L;
+        private static final long serialVersionUID = -783808134L;
 
     /**
      * Constructor
@@ -112,13 +112,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -155,13 +150,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -379,14 +369,14 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for group in measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for the group.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of the group. This title is expected in the corresponding MeasureReport.group.title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Indicates a meaning for the group. This can be as simple as a unique identifier, or it can establish meaning in a broader context by drawing from a terminology, allowing groups to be correlated across measures.
@@ -394,14 +384,14 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Meaning of the group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-group-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this population group.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Summary description")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Indicates whether the measure is used to examine a process, an outcome over time, a patient-reported outcome, or a structure measure such as utilization.
@@ -417,7 +407,7 @@ public class Measure extends MetadataResource {
         @Child(name = "subject", type = {CodeableConcept.class, Group.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Patient, Practitioner, RelatedPerson, Organization, Location, Device")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-        protected volatile DataType subject;
+        protected DataType subject;
 
         /**
          * The population basis specifies the type of elements in the population. For a subject-based measure, this is boolean (because the subject and the population basis are the same, and the population criteria define yes/no values for each individual in the population). For measures that have a population basis that is different than the subject, this element specifies the type of the population basis. For example, an encounter-based measure has a subject of Patient and a population basis of Encounter, and the population criteria all return lists of Encounters.
@@ -425,7 +415,7 @@ public class Measure extends MetadataResource {
         @Child(name = "basis", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Population basis")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-        protected volatile Enumeration<FHIRTypes> basis;
+        protected Enumeration<FHIRTypes> basis;
 
         /**
          * Specifies population basis requirements (i.e. what constitutes a case, or what is being counted) as a DataRequirement. If multiple basisRequirements are specified, criteria expressions may return data that satisfies ANY basisRequirement. A data element satisfies a basisRequirement if the instance `is` of the type, conforms to ALL the specified profiles, and matches ALL the codeFilters. basisRequirements SHALL specify type, MAY specify profile and codeFilter, and SHALL NOT specify dateFilter, valueFilter, limit, or sort. If basis is specified, any basisRequirement SHALL be consistent with the specified basis (i.e. the type of each basisRequirement SHALL be the same type as, or a subtype of the basis type).
@@ -440,7 +430,7 @@ public class Measure extends MetadataResource {
         @Child(name = "scoring", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="proportion | ratio | continuous-variable | cohort | composite")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-scoring")
-        protected volatile CodeableConcept scoring;
+        protected CodeableConcept scoring;
 
         /**
          * Defines the expected units of measure for the measure score. This element SHOULD be specified as a UCUM unit.
@@ -448,14 +438,14 @@ public class Measure extends MetadataResource {
         @Child(name = "scoringUnit", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="What units?")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-scoring-unit")
-        protected volatile CodeableConcept scoringUnit;
+        protected CodeableConcept scoringUnit;
 
         /**
          * When the score is a decimal value this should be used to specify the expected minimum number of digits after the decimal point to use for the precision of the value. When a scoringUnit is also specified, this value is the expected minimum number of digits after the decimal point when the score is expressed in the units specified.
          */
         @Child(name = "scoringPrecision", type = {PositiveIntType.class}, order=11, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How many decimals (The number of decimal places to include in the score when the score is a decimal-valued result)")
-        protected volatile PositiveIntType scoringPrecision;
+        protected PositiveIntType scoringPrecision;
 
         /**
          * If this is a composite measure, the scoring method used to combine the component measures to determine the composite score.
@@ -463,7 +453,7 @@ public class Measure extends MetadataResource {
         @Child(name = "compositeScoring", type = {CodeableConcept.class}, order=12, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="opportunity | all-or-nothing | linear | weighted")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/composite-measure-scoring")
-        protected volatile CodeableConcept compositeScoring;
+        protected CodeableConcept compositeScoring;
 
         /**
          * If this is a composite measure, a component of the composite.
@@ -477,7 +467,7 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "rateAggregation", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How is rate aggregation performed for this measure")
-        protected volatile MarkdownType rateAggregation;
+        protected MarkdownType rateAggregation;
 
         /**
          * Information on whether an increase or decrease in score is the preferred result (e.g., a higher score indicates better quality OR a lower score indicates better quality OR quality is within a range). Exercise caution when using any values besides increase or decrease for improvementNotation.
@@ -485,14 +475,14 @@ public class Measure extends MetadataResource {
         @Child(name = "improvementNotation", type = {CodeableConcept.class}, order=15, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="increase | decrease")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-improvement-notation")
-        protected volatile CodeableConcept improvementNotation;
+        protected CodeableConcept improvementNotation;
 
         /**
          * Narrative text to explain the improvement notation and how to interpret it.
          */
         @Child(name = "improvementNotationGuidance", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Explanation of improvement notation")
-        protected volatile MarkdownType improvementNotationGuidance;
+        protected MarkdownType improvementNotationGuidance;
 
         /**
          * A reference to a Library resource containing the formal logic used by the measure group.
@@ -515,7 +505,7 @@ public class Measure extends MetadataResource {
         @Description(shortDefinition="Stratifier criteria for the measure")
         protected List<MeasureGroupStratifierComponent> stratifierList;
 
-        private static final long serialVersionUID = -1639908703L;
+        private static final long serialVersionUID = 1509791351L;
 
     /**
      * Constructor
@@ -549,13 +539,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -618,13 +603,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -687,13 +667,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -730,13 +705,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -791,15 +761,10 @@ public class Measure extends MetadataResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -870,13 +835,8 @@ public class Measure extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.subject;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.subject = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.subject = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -898,13 +858,8 @@ public class Measure extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.subject;
-              if (v == null) {
-                v = new Reference();
-                this.subject = v;
-              }
-            }
+            v = new Reference();
+            this.subject = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -948,13 +903,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.basis;
-                if (v == null) {
-                  v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
-                  this.basis = v;
-                }
-              }
+              v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
+              this.basis = v;
             }
           }
           return v;
@@ -1009,15 +959,10 @@ public class Measure extends MetadataResource {
           List<DataRequirement> l = this.basisRequirementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DataRequirement>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.basisRequirementList;
-              if (l == null) {
-                l = new BaseList<DataRequirement>(this);
-                this.basisRequirementList = l;
-              }
-            }
+            l = new BaseList<DataRequirement>(this);
+            this.basisRequirementList = l;
           }
           return l;
         }
@@ -1085,13 +1030,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scoring;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.scoring = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.scoring = v;
             }
           }
           return v;
@@ -1128,13 +1068,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scoringUnit;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.scoringUnit = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.scoringUnit = v;
             }
           }
           return v;
@@ -1171,13 +1106,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scoringPrecision;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.scoringPrecision = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.scoringPrecision = v;
             }
           }
           return v;
@@ -1236,13 +1166,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compositeScoring;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.compositeScoring = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.compositeScoring = v;
             }
           }
           return v;
@@ -1271,15 +1196,10 @@ public class Measure extends MetadataResource {
           List<MeasureGroupComponentComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureGroupComponentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<MeasureGroupComponentComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<MeasureGroupComponentComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -1347,13 +1267,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rateAggregation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.rateAggregation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.rateAggregation = v;
             }
           }
           return v;
@@ -1416,13 +1331,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.improvementNotation;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.improvementNotation = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.improvementNotation = v;
             }
           }
           return v;
@@ -1459,13 +1369,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.improvementNotationGuidance;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.improvementNotationGuidance = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.improvementNotationGuidance = v;
             }
           }
           return v;
@@ -1520,15 +1425,10 @@ public class Measure extends MetadataResource {
           List<CanonicalType> l = this.libraryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.libraryList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.libraryList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.libraryList = l;
           }
           return l;
         }
@@ -1591,15 +1491,10 @@ public class Measure extends MetadataResource {
           List<MeasureGroupPopulationComponent> l = this.populationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureGroupPopulationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.populationList;
-              if (l == null) {
-                l = new BaseList<MeasureGroupPopulationComponent>(this);
-                this.populationList = l;
-              }
-            }
+            l = new BaseList<MeasureGroupPopulationComponent>(this);
+            this.populationList = l;
           }
           return l;
         }
@@ -1659,15 +1554,10 @@ public class Measure extends MetadataResource {
           List<MeasureGroupStratifierComponent> l = this.stratifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureGroupStratifierComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.stratifierList;
-              if (l == null) {
-                l = new BaseList<MeasureGroupStratifierComponent>(this);
-                this.stratifierList = l;
-              }
-            }
+            l = new BaseList<MeasureGroupStratifierComponent>(this);
+            this.stratifierList = l;
           }
           return l;
         }
@@ -2373,23 +2263,23 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "measure", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What measure?")
-        protected volatile CanonicalType measure;
+        protected CanonicalType measure;
 
         /**
          * Specifies the id of a particular group within the measure referenced by the related artifact resource.
          */
         @Child(name = "groupId", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What group?")
-        protected volatile StringType groupId;
+        protected StringType groupId;
 
         /**
          * What is the weight of the contribution of this measure to the overall score.
          */
         @Child(name = "weight", type = {DecimalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What weight?")
-        protected volatile DecimalType weight;
+        protected DecimalType weight;
 
-        private static final long serialVersionUID = -465693935L;
+        private static final long serialVersionUID = 258100093L;
 
     /**
      * Constructor
@@ -2423,13 +2313,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measure;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.measure = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.measure = v;
             }
           }
           return v;
@@ -2492,13 +2377,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.groupId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.groupId = v;
             }
           }
           return v;
@@ -2561,13 +2441,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.weight;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.weight = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.weight = v;
             }
           }
           return v;
@@ -2832,14 +2707,14 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for population in measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for the group's population.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of the group's population. This title is expected in the corresponding MeasureReport.group.population.title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The type of population criteria.
@@ -2847,35 +2722,35 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="initial-population | numerator | numerator-exclusion | denominator | denominator-exclusion | denominator-exception | measure-population | measure-population-exclusion | measure-observation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-population")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this population criteria.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this population criteria")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * An expression that specifies the criteria for the population, typically the name of an expression in a library.
          */
         @Child(name = "criteria", type = {Expression.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The criteria that defines this population")
-        protected volatile Expression criteria;
+        protected Expression criteria;
 
         /**
          * A Group resource that defines this population as a set of characteristics.
          */
         @Child(name = "groupDefinition", type = {Group.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A group resource that defines this population")
-        protected volatile Reference groupDefinition;
+        protected Reference groupDefinition;
 
         /**
          * The id of a population element in this measure that provides the input for this population criteria. In most cases, the scoring structure of the measure implies specific relationships (e.g. the Numerator uses the Denominator as the source in a proportion scoring). In some cases, however, multiple possible choices exist and must be resolved explicitly. For example in a ratio measure with multiple initial populations, the denominator must specify which population should be used as the starting point.
          */
         @Child(name = "inputPopulationId", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Which population")
-        protected volatile StringType inputPopulationId;
+        protected StringType inputPopulationId;
 
         /**
          * Specifies which method should be used to aggregate measure observation values. For most scoring types, this is implied by scoring (e.g. a proportion measure counts members of the populations). For continuous variables, however, this information must be specified to ensure correct calculation.
@@ -2883,9 +2758,9 @@ public class Measure extends MetadataResource {
         @Child(name = "aggregateMethod", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Aggregation method for a measure score (e.g. sum, average, median, minimum, maximum, count)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-aggregate-method")
-        protected volatile CodeableConcept aggregateMethod;
+        protected CodeableConcept aggregateMethod;
 
-        private static final long serialVersionUID = -242217016L;
+        private static final long serialVersionUID = -1432276116L;
 
     /**
      * Constructor
@@ -2919,13 +2794,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -2988,13 +2858,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -3057,13 +2922,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3100,13 +2960,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3169,13 +3024,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.criteria;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.criteria = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.criteria = v;
             }
           }
           return v;
@@ -3212,13 +3062,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupDefinition;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.groupDefinition = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.groupDefinition = v;
             }
           }
           return v;
@@ -3255,13 +3100,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.inputPopulationId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.inputPopulationId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.inputPopulationId = v;
             }
           }
           return v;
@@ -3324,13 +3164,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.aggregateMethod;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.aggregateMethod = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.aggregateMethod = v;
             }
           }
           return v;
@@ -3680,14 +3515,14 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for stratifier in measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for the stratifier of the group.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of a group's stratifier. This title is expected in the corresponding MeasureReport.group.title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Indicates a meaning for the stratifier. This can be as simple as a unique identifier, or it can establish meaning in a broader context by drawing from a terminology, allowing stratifiers to be correlated across measures.
@@ -3695,28 +3530,28 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Meaning of the stratifier")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-stratifier-type-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this stratifier criteria.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this stratifier")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * An expression that specifies a criteria-based stratifier for the measure. This is typically the name of an expression defined within a referenced library, and SHALL use the same basis as other population criteria for the population group.
          */
         @Child(name = "criteria", type = {Expression.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How the measure should be stratified")
-        protected volatile Expression criteria;
+        protected Expression criteria;
 
         /**
          * A Group resource that defines this population as a set of characteristics.
          */
         @Child(name = "groupDefinition", type = {Group.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A group resource that defines this population")
-        protected volatile Reference groupDefinition;
+        protected Reference groupDefinition;
 
         /**
          * A component of a value-based stratifier for the measure report, specified as either the name of a valid CQL expression defined within a referenced library or a valid FHIR Resource Path.
@@ -3725,7 +3560,7 @@ public class Measure extends MetadataResource {
         @Description(shortDefinition="Stratifier criteria component for the measure")
         protected List<MeasureGroupStratifierComponentComponent> componentList;
 
-        private static final long serialVersionUID = 1497314170L;
+        private static final long serialVersionUID = 1943322906L;
 
     /**
      * Constructor
@@ -3759,13 +3594,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -3828,13 +3658,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -3897,13 +3722,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3940,13 +3760,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -4009,13 +3824,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.criteria;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.criteria = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.criteria = v;
             }
           }
           return v;
@@ -4052,13 +3862,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupDefinition;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.groupDefinition = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.groupDefinition = v;
             }
           }
           return v;
@@ -4087,15 +3892,10 @@ public class Measure extends MetadataResource {
           List<MeasureGroupStratifierComponentComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureGroupStratifierComponentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<MeasureGroupStratifierComponentComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<MeasureGroupStratifierComponentComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -4454,7 +4254,7 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for stratifier component in measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates a meaning for the stratifier component. This can be as simple as a unique identifier, or it can establish meaning in a broader context by drawing from a terminology, allowing stratifiers to be correlated across measures.
@@ -4462,44 +4262,44 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Meaning of the stratifier component")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-stratifier-type-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this stratifier criteria component.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this stratifier component")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * An expression that returns the value of this component of the stratifier for a member of the population. This is typically the name of an expression defined within a referenced library, but it may also be a path to a stratifier element, evaluated from the perspective of the measure subject. If this is a non-subject-based measure, the expression may be a reference to a function that takes an argument of the type of the measure basis, allowing the stratifier value to be determined for each member of the population. Criteria-based stratifiers allow for inclusion in multiple strata (i.e. strata are not mutually exclusive). When a value-based criterium returns multiple values, each value separately indicates inclusion in a stratrum and does NOT indicate a new stratum that is a combination of the values.
          */
         @Child(name = "criteria", type = {Expression.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Component of how the measure should be stratified")
-        protected volatile Expression criteria;
+        protected Expression criteria;
 
         /**
          * A Group resource that defines this population as a set of characteristics.
          */
         @Child(name = "groupDefinition", type = {Group.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A group resource that defines this population")
-        protected volatile Reference groupDefinition;
+        protected Reference groupDefinition;
 
         /**
          * A value set defining the set of possible values for stratum in this stratifier. If criteria and valueSet are both present, they SHALL be consistent (i.e. criteria expressions SHALL produce stratum values that are codes in the value set referenced by this element). Note that this MAY be strictly at the code level (e.g. an Age Range code that is just the string value `01Y--05Y` with the system ignored).
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What stratum values?")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * Indicates what units, if any, stratifier values are expected to be expressed in. This element SHOULD be specified in UCUM units or calendar units.
          */
         @Child(name = "unit", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What units?")
-        protected volatile StringType unit;
+        protected StringType unit;
 
-        private static final long serialVersionUID = 1515103100L;
+        private static final long serialVersionUID = -1627103774L;
 
     /**
      * Constructor
@@ -4533,13 +4333,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -4602,13 +4397,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -4645,13 +4435,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -4714,13 +4499,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.criteria;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.criteria = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.criteria = v;
             }
           }
           return v;
@@ -4757,13 +4537,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupDefinition;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.groupDefinition = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.groupDefinition = v;
             }
           }
           return v;
@@ -4800,13 +4575,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -4869,13 +4639,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -5224,7 +4989,7 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for supplementalData in measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates a meaning for the supplemental data. This can be as simple as a unique identifier, or it can establish meaning in a broader context by drawing from a terminology, allowing supplemental data to be correlated across measures.
@@ -5232,7 +4997,7 @@ public class Measure extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Meaning of the supplemental data")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-supplemental-data-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * An indicator of the intended usage for the supplemental data element. Supplemental data indicates the data is additional information requested to augment the measure information. Risk adjustment factor indicates the data is additional information used to calculate risk adjustment factors when applying a risk model to the measure calculation.
@@ -5247,30 +5012,30 @@ public class Measure extends MetadataResource {
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this supplemental data")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The criteria for the supplemental data. This is typically the name of a valid expression defined within a referenced library, but it may also be a path to a specific data element. The criteria defines the data to be returned for this element.
          */
         @Child(name = "criteria", type = {Expression.class}, order=5, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Expression describing additional data to be reported")
-        protected volatile Expression criteria;
+        protected Expression criteria;
 
         /**
          * A value set defining the set of possible values for supplemental data in this element. If criteria and valueSet are both present, they SHALL be consistent (i.e. criteria expressions SHALL produce supplemental data values that are codes in the value set referenced by this element). Note that this MAY be strictly at the code level (e.g. an Age Range code that is just the string value `01Y--05Y` with the system ignored).
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What supplemental data values?")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * Indicates what units, if any, supplemental data values are expected to be expressed in. This element SHOULD be specified in UCUM units or calendar units.
          */
         @Child(name = "unit", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What units?")
-        protected volatile StringType unit;
+        protected StringType unit;
 
-        private static final long serialVersionUID = 693475361L;
+        private static final long serialVersionUID = -18073289L;
 
     /**
      * Constructor
@@ -5315,13 +5080,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -5384,13 +5144,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -5419,15 +5174,10 @@ public class Measure extends MetadataResource {
           List<CodeableConcept> l = this.usageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.usageList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.usageList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.usageList = l;
           }
           return l;
         }
@@ -5495,13 +5245,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -5564,13 +5309,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.criteria;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.criteria = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.criteria = v;
             }
           }
           return v;
@@ -5607,13 +5347,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -5676,13 +5411,8 @@ public class Measure extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -6033,7 +5763,7 @@ public class Measure extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this measure, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this measure when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -6047,7 +5777,7 @@ public class Measure extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the measure")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -6055,28 +5785,28 @@ public class Measure extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the measure. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this measure (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the measure.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this measure (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * An explanatory or alternate title for the measure giving additional information about its content.
      */
     @Child(name = "subtitle", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Subordinate title of the measure")
-    protected volatile StringType subtitle;
+    protected StringType subtitle;
 
     /**
      * The status of this measure. Enables tracking the life-cycle of the content.
@@ -6084,14 +5814,14 @@ public class Measure extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this measure is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The intended subjects for the measure. If this element is not provided, a Patient subject is assumed, but the subject of the measure can be anything.
@@ -6099,21 +5829,21 @@ public class Measure extends MetadataResource {
     @Child(name = "subject", type = {CodeableConcept.class, Group.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="E.g. Patient, Practitioner, RelatedPerson, Organization, Location, Device")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-    protected volatile DataType subject;
+    protected DataType subject;
 
     /**
      * The date  (and optionally time) when the measure was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the measure changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the measure.
      */
     @Child(name = "publisher", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -6127,7 +5857,7 @@ public class Measure extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the measure")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate measure instances.
@@ -6149,49 +5879,49 @@ public class Measure extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this measure is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A detailed description, from a clinical perspective, of how the measure is used.
      */
     @Child(name = "usage", type = {MarkdownType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Describes the clinical usage of the measure")
-    protected volatile MarkdownType usage;
+    protected MarkdownType usage;
 
     /**
      * A copyright statement relating to the measure and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the measure.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the measure was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the measure was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the measure content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the measure is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * The frequency that this measure should be reported, usually specified by the program it is being submitted to.
@@ -6199,7 +5929,7 @@ public class Measure extends MetadataResource {
     @Child(name = "reportingFrequency", type = {Quantity.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The frequency in which this measure should be reported (e.g. 1 '/a' - yearly, 4 '/a' - quarterly)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/frequency-unit")
-    protected volatile Quantity reportingFrequency;
+    protected Quantity reportingFrequency;
 
     /**
      * Descriptive topics related to the content of the measure. Topics provide a high-level         categorization grouping types of measures that can be useful for filtering and         searching.
@@ -6256,35 +5986,35 @@ public class Measure extends MetadataResource {
      */
     @Child(name = "disclaimer", type = {MarkdownType.class}, order=31, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Disclaimer for use of the measure or its referenced content")
-    protected volatile MarkdownType disclaimer;
+    protected MarkdownType disclaimer;
 
     /**
      * A description of the risk adjustment factors that may impact the resulting score for the measure and how they may be accounted for when computing and reporting measure results.
      */
     @Child(name = "riskAdjustment", type = {MarkdownType.class}, order=32, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How risk adjustment is applied for this measure")
-    protected volatile MarkdownType riskAdjustment;
+    protected MarkdownType riskAdjustment;
 
     /**
      * Describes how to combine the information calculated, based on logic in each of several populations, into one summarized result.
      */
     @Child(name = "rateAggregation", type = {MarkdownType.class}, order=33, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How is rate aggregation performed for this measure")
-    protected volatile MarkdownType rateAggregation;
+    protected MarkdownType rateAggregation;
 
     /**
      * Provides a detailed justification of the need for the measure including statements pertaining to importance criterion: impact, gap in care, and evidence.
      */
     @Child(name = "rationale", type = {MarkdownType.class}, order=34, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Justification for the measure in terms of impact, gap in care, and evidence")
-    protected volatile MarkdownType rationale;
+    protected MarkdownType rationale;
 
     /**
      * Provides a summary of relevant clinical guidelines or other clinical recommendations supporting the measure.
      */
     @Child(name = "clinicalRecommendationStatement", type = {MarkdownType.class}, order=35, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Summary of clinical guidelines")
-    protected volatile MarkdownType clinicalRecommendationStatement;
+    protected MarkdownType clinicalRecommendationStatement;
 
     /**
      * Provides a description of an individual term used within the measure.
@@ -6307,7 +6037,7 @@ public class Measure extends MetadataResource {
     @Description(shortDefinition="What other data should be reported with the measure")
     protected List<MeasureSupplementalDataComponent> supplementalDataList;
 
-    private static final long serialVersionUID = 1303855292L;
+    private static final long serialVersionUID = 903216350L;
 
   /**
    * Constructor
@@ -6352,13 +6082,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -6413,15 +6138,10 @@ public class Measure extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -6489,13 +6209,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -6561,13 +6276,8 @@ public class Measure extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6589,13 +6299,8 @@ public class Measure extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -6639,13 +6344,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -6708,13 +6408,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -6777,13 +6472,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subtitle;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.subtitle = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.subtitle = v;
         }
       }
       return v;
@@ -6846,13 +6536,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6911,13 +6596,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -6979,13 +6659,8 @@ public class Measure extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.subject = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.subject = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -7007,13 +6682,8 @@ public class Measure extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new Reference();
-            this.subject = v;
-          }
-        }
+        v = new Reference();
+        this.subject = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -7057,13 +6727,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -7126,13 +6791,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -7187,15 +6847,10 @@ public class Measure extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -7263,13 +6918,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -7324,15 +6974,10 @@ public class Measure extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -7392,15 +7037,10 @@ public class Measure extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -7468,13 +7108,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -7537,13 +7172,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.usage;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.usage = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.usage = v;
         }
       }
       return v;
@@ -7606,13 +7236,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -7675,13 +7300,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -7744,13 +7364,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -7813,13 +7428,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -7882,13 +7492,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -7925,13 +7530,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reportingFrequency;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.reportingFrequency = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.reportingFrequency = v;
         }
       }
       return v;
@@ -7960,15 +7560,10 @@ public class Measure extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -8028,15 +7623,10 @@ public class Measure extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -8096,15 +7686,10 @@ public class Measure extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -8164,15 +7749,10 @@ public class Measure extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -8232,15 +7812,10 @@ public class Measure extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -8300,15 +7875,10 @@ public class Measure extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -8368,15 +7938,10 @@ public class Measure extends MetadataResource {
       List<CanonicalType> l = this.libraryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.libraryList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.libraryList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.libraryList = l;
       }
       return l;
     }
@@ -8447,13 +8012,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.disclaimer;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.disclaimer = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.disclaimer = v;
         }
       }
       return v;
@@ -8516,13 +8076,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.riskAdjustment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.riskAdjustment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.riskAdjustment = v;
         }
       }
       return v;
@@ -8585,13 +8140,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.rateAggregation;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.rateAggregation = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.rateAggregation = v;
         }
       }
       return v;
@@ -8654,13 +8204,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.rationale;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.rationale = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.rationale = v;
         }
       }
       return v;
@@ -8723,13 +8268,8 @@ public class Measure extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.clinicalRecommendationStatement;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.clinicalRecommendationStatement = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.clinicalRecommendationStatement = v;
         }
       }
       return v;
@@ -8784,15 +8324,10 @@ public class Measure extends MetadataResource {
       List<MeasureTermComponent> l = this.termList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MeasureTermComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.termList;
-          if (l == null) {
-            l = new BaseList<MeasureTermComponent>(this);
-            this.termList = l;
-          }
-        }
+        l = new BaseList<MeasureTermComponent>(this);
+        this.termList = l;
       }
       return l;
     }
@@ -8852,15 +8387,10 @@ public class Measure extends MetadataResource {
       List<MeasureGroupComponent> l = this.groupList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MeasureGroupComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.groupList;
-          if (l == null) {
-            l = new BaseList<MeasureGroupComponent>(this);
-            this.groupList = l;
-          }
-        }
+        l = new BaseList<MeasureGroupComponent>(this);
+        this.groupList = l;
       }
       return l;
     }
@@ -8920,15 +8450,10 @@ public class Measure extends MetadataResource {
       List<MeasureSupplementalDataComponent> l = this.supplementalDataList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MeasureSupplementalDataComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supplementalDataList;
-          if (l == null) {
-            l = new BaseList<MeasureSupplementalDataComponent>(this);
-            this.supplementalDataList = l;
-          }
-        }
+        l = new BaseList<MeasureSupplementalDataComponent>(this);
+        this.supplementalDataList = l;
       }
       return l;
     }

@@ -223,28 +223,28 @@ public class AppointmentResponse extends DomainResource {
      */
     @Child(name = "appointment", type = {Appointment.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Appointment this response relates to")
-    protected volatile Reference appointment;
+    protected Reference appointment;
 
     /**
      * Indicates that the response is proposing a different time that was initially requested.  The new proposed time will be indicated in the start and end properties.
      */
     @Child(name = "proposedNewTime", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Indicator for a counter proposal")
-    protected volatile BooleanType proposedNewTime;
+    protected BooleanType proposedNewTime;
 
     /**
      * Date/Time that the appointment is to take place, or requested new start time.
      */
     @Child(name = "start", type = {InstantType.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Time from appointment, or requested new start time")
-    protected volatile InstantType start;
+    protected InstantType start;
 
     /**
      * This may be either the same as the appointment request to confirm the details of the appointment, or alternately a new time to request a re-negotiation of the end time.
      */
     @Child(name = "end", type = {InstantType.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Time from appointment, or requested new end time")
-    protected volatile InstantType end;
+    protected InstantType end;
 
     /**
      * Role of participant in the appointment.
@@ -259,7 +259,7 @@ public class AppointmentResponse extends DomainResource {
      */
     @Child(name = "actor", type = {Patient.class, Group.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Device.class, HealthcareService.class, Location.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Person(s), Location, HealthcareService, or Device")
-    protected volatile Reference actor;
+    protected Reference actor;
 
     /**
      * Participation status of the participant. When the status is declined or tentative if the start/end times are different to the appointment, then these times should be interpreted as a requested time change. When the status is accepted, the times can either be the time of the appointment (as a confirmation of the time) or can be empty.
@@ -267,37 +267,37 @@ public class AppointmentResponse extends DomainResource {
     @Child(name = "participantStatus", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="accepted | declined | tentative | needs-action | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/appointmentresponse-status")
-    protected volatile Enumeration<AppointmentResponseStatus> participantStatus;
+    protected Enumeration<AppointmentResponseStatus> participantStatus;
 
     /**
      * Additional comments about the appointment.
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Additional comments")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
     /**
      * Indicates that this AppointmentResponse applies to all occurrences in a recurring request.
      */
     @Child(name = "recurring", type = {BooleanType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="This response is for all occurrences in a recurring request")
-    protected volatile BooleanType recurring;
+    protected BooleanType recurring;
 
     /**
      * The original date within a recurring request. This could be used in place of the recurrenceId to be more direct (or where the template is provided through the simple list of dates in `Appointment.occurrenceDate`).
      */
     @Child(name = "occurrenceDate", type = {DateType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Original date within a recurring request")
-    protected volatile DateType occurrenceDate;
+    protected DateType occurrenceDate;
 
     /**
      * The recurrence ID (sequence number) of the specific appointment when responding to a recurring request.
      */
     @Child(name = "recurrenceId", type = {PositiveIntType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The recurrence ID of the specific recurring request")
-    protected volatile PositiveIntType recurrenceId;
+    protected PositiveIntType recurrenceId;
 
-    private static final long serialVersionUID = 362353937L;
+    private static final long serialVersionUID = -2065011101L;
 
   /**
    * Constructor
@@ -335,15 +335,10 @@ public class AppointmentResponse extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -411,13 +406,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.appointment;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.appointment = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.appointment = v;
         }
       }
       return v;
@@ -454,13 +444,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.proposedNewTime;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.proposedNewTime = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.proposedNewTime = v;
         }
       }
       return v;
@@ -519,13 +504,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.start;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.start = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.start = v;
         }
       }
       return v;
@@ -588,13 +568,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.end;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.end = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.end = v;
         }
       }
       return v;
@@ -649,15 +624,10 @@ public class AppointmentResponse extends DomainResource {
       List<CodeableConcept> l = this.participantTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.participantTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.participantTypeList = l;
       }
       return l;
     }
@@ -725,13 +695,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.actor;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.actor = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.actor = v;
         }
       }
       return v;
@@ -768,13 +733,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.participantStatus;
-            if (v == null) {
-              v = new Enumeration<AppointmentResponseStatus>(modelContext, new AppointmentResponseStatusEnumFactory(modelContext));
-              this.participantStatus = v;
-            }
-          }
+          v = new Enumeration<AppointmentResponseStatus>(modelContext, new AppointmentResponseStatusEnumFactory(modelContext));
+          this.participantStatus = v;
         }
       }
       return v;
@@ -833,13 +793,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;
@@ -902,13 +857,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recurring;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.recurring = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.recurring = v;
         }
       }
       return v;
@@ -967,13 +917,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.occurrenceDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.occurrenceDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.occurrenceDate = v;
         }
       }
       return v;
@@ -1036,13 +981,8 @@ public class AppointmentResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recurrenceId;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.recurrenceId = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.recurrenceId = v;
         }
       }
       return v;

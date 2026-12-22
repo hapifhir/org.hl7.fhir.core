@@ -338,7 +338,7 @@ public class DeviceMetric extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The method of calibration")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/metric-calibration-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Describes the state of the calibration.
@@ -346,16 +346,16 @@ public class DeviceMetric extends DomainResource {
         @Child(name = "state", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Calibration state of the metric (e.g., calibration needed)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/metric-calibration-state")
-        protected volatile CodeableConcept state;
+        protected CodeableConcept state;
 
         /**
          * Describes the time last calibration has been performed.
          */
         @Child(name = "time", type = {InstantType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Describes the time last calibration has been performed")
-        protected volatile InstantType time;
+        protected InstantType time;
 
-        private static final long serialVersionUID = 105265418L;
+        private static final long serialVersionUID = -2103747672L;
 
     /**
      * Constructor
@@ -389,13 +389,8 @@ public class DeviceMetric extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -432,13 +427,8 @@ public class DeviceMetric extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.state;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.state = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.state = v;
             }
           }
           return v;
@@ -475,13 +465,8 @@ public class DeviceMetric extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.time;
-                if (v == null) {
-                  v = new InstantType(modelContext);
-                  this.time = v;
-                }
-              }
+              v = new InstantType(modelContext);
+              this.time = v;
             }
           }
           return v;
@@ -732,7 +717,7 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/metric-status")
-    protected volatile Enumeration<DeviceMetricStatus> status;
+    protected Enumeration<DeviceMetricStatus> status;
 
     /**
      * Indicates current operational state of the device. For example: On, Off, Standby, etc.
@@ -740,7 +725,7 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "operationalStatus", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="on | off | standby | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/metric-operational-status")
-    protected volatile Enumeration<DeviceMetricOperationalStatus> operationalStatus;
+    protected Enumeration<DeviceMetricOperationalStatus> operationalStatus;
 
     /**
      * Indicates the category of the observation generation process. A DeviceMetric can be, for example, a setting, measurement, or calculation.
@@ -748,7 +733,7 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "category", type = {CodeableConcept.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The kind of metric represented")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/metric-category")
-    protected volatile CodeableConcept category;
+    protected CodeableConcept category;
 
     /**
      * Describes the type of the metric. For example: Heart Rate, PEEP Setting, etc.
@@ -756,14 +741,14 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identity of metric, for example Heart Rate or PEEP Setting")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicemetric-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The device to which this DeviceMetric applies. The referenced device could be a top-level device or a component of a device.
      */
     @Child(name = "device", type = {Device.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The device to which this DeviceMetric applies")
-    protected volatile Reference device;
+    protected Reference device;
 
     /**
      * Describes the unit that an observed value determined for this metric will have. For example: Percent, Seconds, etc.
@@ -771,7 +756,7 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "unit", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Unit of Measure for the Metric")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ucum-units")
-    protected volatile CodeableConcept unit;
+    protected CodeableConcept unit;
 
     /**
      * The preferred color associated with the metric (e.g., display color). This is often used to aid clinicians to track and identify parameter types by color. In practice, consider a Patient Monitor that has ECG/HR and Pleth; the metrics are displayed in different characteristic colors, such as HR in blue, BP in green, and PR and SpO2 in magenta.
@@ -779,14 +764,14 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "color", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Preferred color for displaying the metric")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/color-codes")
-    protected volatile CodeableConcept color;
+    protected CodeableConcept color;
 
     /**
      * The frequency at which the metric is taken or recorded. Devices measure metrics at a wide range of frequencies; for example, an ECG might sample measurements in the millisecond range, while an NIBP might trigger only once an hour. Less often, the measurementFrequency is based on a unit other than time, such as distance (e.g., for a measuring wheel). The update period could be different than the measurement frequency, if the device does not update the published observed value with the same frequency as it was measured.
      */
     @Child(name = "measurementFrequency", type = {Quantity.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Indicates how often the metric is taken or recorded")
-    protected volatile Quantity measurementFrequency;
+    protected Quantity measurementFrequency;
 
     /**
      * Indicates whether the metric is derived (measured) by a continuous means or by an intermittent means.
@@ -794,7 +779,7 @@ public class DeviceMetric extends DomainResource {
     @Child(name = "availability", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The continuity of the metric (e.g., measurement)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/metric-availability")
-    protected volatile CodeableConcept availability;
+    protected CodeableConcept availability;
 
     /**
      * Describes the calibrations that have been performed or that are required to be performed.
@@ -803,7 +788,7 @@ public class DeviceMetric extends DomainResource {
     @Description(shortDefinition="Describes the calibrations that have been performed or that are required to be performed")
     protected List<DeviceMetricCalibrationComponent> calibrationList;
 
-    private static final long serialVersionUID = -1335625665L;
+    private static final long serialVersionUID = -243116435L;
 
   /**
    * Constructor
@@ -843,15 +828,10 @@ public class DeviceMetric extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -919,13 +899,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DeviceMetricStatus>(modelContext, new DeviceMetricStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DeviceMetricStatus>(modelContext, new DeviceMetricStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -984,13 +959,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.operationalStatus;
-            if (v == null) {
-              v = new Enumeration<DeviceMetricOperationalStatus>(modelContext, new DeviceMetricOperationalStatusEnumFactory(modelContext));
-              this.operationalStatus = v;
-            }
-          }
+          v = new Enumeration<DeviceMetricOperationalStatus>(modelContext, new DeviceMetricOperationalStatusEnumFactory(modelContext));
+          this.operationalStatus = v;
         }
       }
       return v;
@@ -1053,13 +1023,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.category;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.category = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.category = v;
         }
       }
       return v;
@@ -1096,13 +1061,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -1139,13 +1099,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.device;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.device = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.device = v;
         }
       }
       return v;
@@ -1182,13 +1137,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.unit;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.unit = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.unit = v;
         }
       }
       return v;
@@ -1225,13 +1175,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.color;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.color = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.color = v;
         }
       }
       return v;
@@ -1268,13 +1213,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.measurementFrequency;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.measurementFrequency = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.measurementFrequency = v;
         }
       }
       return v;
@@ -1311,13 +1251,8 @@ public class DeviceMetric extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.availability;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.availability = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.availability = v;
         }
       }
       return v;
@@ -1346,15 +1281,10 @@ public class DeviceMetric extends DomainResource {
       List<DeviceMetricCalibrationComponent> l = this.calibrationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceMetricCalibrationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.calibrationList;
-          if (l == null) {
-            l = new BaseList<DeviceMetricCalibrationComponent>(this);
-            this.calibrationList = l;
-          }
-        }
+        l = new BaseList<DeviceMetricCalibrationComponent>(this);
+        this.calibrationList = l;
       }
       return l;
     }

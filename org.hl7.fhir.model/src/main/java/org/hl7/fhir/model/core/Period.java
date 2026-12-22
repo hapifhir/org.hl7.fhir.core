@@ -63,16 +63,16 @@ public class Period extends DataType implements ICompositeType {
      */
     @Child(name = "start", type = {DateTimeType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Starting time with inclusive boundary")
-    protected volatile DateTimeType start;
+    protected DateTimeType start;
 
     /**
      * The end of the period. If the end of the period is missing, it means no end was known or planned at the time the instance was created. The start may be in the past, and the end date in the future, which means that period is expected/planned to end at that time.
      */
     @Child(name = "end", type = {DateTimeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="End time with inclusive boundary, if not ongoing")
-    protected volatile DateTimeType end;
+    protected DateTimeType end;
 
-    private static final long serialVersionUID = 646810361L;
+    private static final long serialVersionUID = 1626691945L;
 
   /**
    * Constructor
@@ -106,13 +106,8 @@ public class Period extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.start;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.start = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.start = v;
         }
       }
       return v;
@@ -175,13 +170,8 @@ public class Period extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.end;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.end = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.end = v;
         }
       }
       return v;
@@ -399,8 +389,8 @@ public class Period extends DataType implements ICompositeType {
      * </p>  
    */
   public Period setStart( Date theDate,  TemporalPrecisionEnum thePrecision) { 
-    start = new DateTimeType(theDate, thePrecision);  
-    return this;  
+    // through the element setter: it checks the Period isn't frozen and gives the value the model context
+    return setStartElement(new DateTimeType(theDate, thePrecision));
   } 
 
    /**
@@ -412,8 +402,8 @@ public class Period extends DataType implements ICompositeType {
      * </p>  
    */
   public Period setEnd( Date theDate,  TemporalPrecisionEnum thePrecision) { 
-    end = new DateTimeType(theDate, thePrecision);  
-    return this;  
+    // through the element setter: it checks the Period isn't frozen and gives the value the model context
+    return setEndElement(new DateTimeType(theDate, thePrecision));
   }
 // end addition
 

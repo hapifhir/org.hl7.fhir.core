@@ -322,30 +322,30 @@ public class MessageDefinition extends CanonicalResource {
         @Child(name = "code", type = {UriType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of resource")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-independent-resource-types")
-        protected volatile UriType code;
+        protected UriType code;
 
         /**
          * A profile that reflects constraints for the focal resource (and potentially for related resources).
          */
         @Child(name = "profile", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Profile that must be adhered to by focus")
-        protected volatile CanonicalType profile;
+        protected CanonicalType profile;
 
         /**
          * Identifies the minimum number of resources of this type that must be pointed to by a message in order for it to be valid against this MessageDefinition.
          */
         @Child(name = "min", type = {UnsignedIntType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Minimum number of focuses of this type")
-        protected volatile UnsignedIntType min;
+        protected UnsignedIntType min;
 
         /**
          * Identifies the maximum number of resources of this type that must be pointed to by a message in order for it to be valid against this MessageDefinition.
          */
         @Child(name = "max", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Maximum number of focuses of this type")
-        protected volatile StringType max;
+        protected StringType max;
 
-        private static final long serialVersionUID = 376407793L;
+        private static final long serialVersionUID = -903254873L;
 
     /**
      * Constructor
@@ -391,13 +391,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -456,13 +451,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.profile;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.profile = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.profile = v;
             }
           }
           return v;
@@ -525,13 +515,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.min;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.min = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.min = v;
             }
           }
           return v;
@@ -590,13 +575,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.max;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.max = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.max = v;
             }
           }
           return v;
@@ -866,16 +846,16 @@ public class MessageDefinition extends CanonicalResource {
          */
         @Child(name = "message", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to allowed message definition response")
-        protected volatile CanonicalType message;
+        protected CanonicalType message;
 
         /**
          * Provides a description of the circumstances in which this response should be used (as opposed to one of the alternative responses).
          */
         @Child(name = "situation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When should this response be used")
-        protected volatile MarkdownType situation;
+        protected MarkdownType situation;
 
-        private static final long serialVersionUID = -2050224106L;
+        private static final long serialVersionUID = 1739452986L;
 
     /**
      * Constructor
@@ -920,13 +900,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.message;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.message = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.message = v;
             }
           }
           return v;
@@ -985,13 +960,8 @@ public class MessageDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.situation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.situation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.situation = v;
             }
           }
           return v;
@@ -1206,7 +1176,7 @@ public class MessageDefinition extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The cannonical URL for a given MessageDefinition")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this message definition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -1220,7 +1190,7 @@ public class MessageDefinition extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the message definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -1228,21 +1198,21 @@ public class MessageDefinition extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the message definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this message definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the message definition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this message definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * A MessageDefinition that is superseded by this definition.
@@ -1257,28 +1227,28 @@ public class MessageDefinition extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this message definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the message definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the message definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the message definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -1292,7 +1262,7 @@ public class MessageDefinition extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the message definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate message definition instances.
@@ -1314,28 +1284,28 @@ public class MessageDefinition extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Why this message definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the message definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the message definition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The MessageDefinition that is the basis for the contents of this resource.
      */
     @Child(name = "base", type = {CanonicalType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Definition this one is based on")
-    protected volatile CanonicalType base;
+    protected CanonicalType base;
 
     /**
      * Identifies a protocol or workflow that this MessageDefinition represents a step in.
@@ -1350,7 +1320,7 @@ public class MessageDefinition extends CanonicalResource {
     @Child(name = "event", type = {Coding.class, UriType.class}, order=20, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Event code  or link to the EventDefinition")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/message-events")
-    protected volatile DataType event;
+    protected DataType event;
 
     /**
      * The impact of the content of the message.
@@ -1358,7 +1328,7 @@ public class MessageDefinition extends CanonicalResource {
     @Child(name = "category", type = {CodeType.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="consequence | currency | notification")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/message-significance-category")
-    protected volatile Enumeration<MessageSignificanceCategory> category;
+    protected Enumeration<MessageSignificanceCategory> category;
 
     /**
      * Identifies the resource (or resources) that are being addressed by the event.  For example, the Encounter for an admit message or two Account records for a merge.
@@ -1373,7 +1343,7 @@ public class MessageDefinition extends CanonicalResource {
     @Child(name = "responseRequired", type = {CodeType.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="always | on-error | never | on-success")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/messageheader-response-request")
-    protected volatile Enumeration<MessageheaderResponseRequest> responseRequired;
+    protected Enumeration<MessageheaderResponseRequest> responseRequired;
 
     /**
      * Indicates what types of messages may be sent as an application-level response to this message.
@@ -1382,7 +1352,7 @@ public class MessageDefinition extends CanonicalResource {
     @Description(shortDefinition="Responses to this message")
     protected List<MessageDefinitionAllowedResponseComponent> allowedResponseList;
 
-    private static final long serialVersionUID = 113681925L;
+    private static final long serialVersionUID = 79633603L;
 
   /**
    * Constructor
@@ -1429,13 +1399,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -1490,15 +1455,10 @@ public class MessageDefinition extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1566,13 +1526,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -1638,13 +1593,8 @@ public class MessageDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1666,13 +1616,8 @@ public class MessageDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1716,13 +1661,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1785,13 +1725,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -1846,15 +1781,10 @@ public class MessageDefinition extends CanonicalResource {
       List<CanonicalType> l = this.replacesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.replacesList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.replacesList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.replacesList = l;
       }
       return l;
     }
@@ -1925,13 +1855,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1990,13 +1915,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -2055,13 +1975,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2120,13 +2035,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -2181,15 +2091,10 @@ public class MessageDefinition extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -2257,13 +2162,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2318,15 +2218,10 @@ public class MessageDefinition extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -2386,15 +2281,10 @@ public class MessageDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -2462,13 +2352,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -2531,13 +2416,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -2600,13 +2480,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -2669,13 +2544,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.base;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.base = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.base = v;
         }
       }
       return v;
@@ -2730,15 +2600,10 @@ public class MessageDefinition extends CanonicalResource {
       List<CanonicalType> l = this.parentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parentList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.parentList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.parentList = l;
       }
       return l;
     }
@@ -2812,13 +2677,8 @@ public class MessageDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.event;
-          if (v == null) {
-            v = new Coding();
-            this.event = v;
-          }
-        }
+        v = new Coding();
+        this.event = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2840,13 +2700,8 @@ public class MessageDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.event;
-          if (v == null) {
-            v = new UriType();
-            this.event = v;
-          }
-        }
+        v = new UriType();
+        this.event = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2890,13 +2745,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.category;
-            if (v == null) {
-              v = new Enumeration<MessageSignificanceCategory>(modelContext, new MessageSignificanceCategoryEnumFactory(modelContext));
-              this.category = v;
-            }
-          }
+          v = new Enumeration<MessageSignificanceCategory>(modelContext, new MessageSignificanceCategoryEnumFactory(modelContext));
+          this.category = v;
         }
       }
       return v;
@@ -2951,15 +2801,10 @@ public class MessageDefinition extends CanonicalResource {
       List<MessageDefinitionFocusComponent> l = this.focusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MessageDefinitionFocusComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focusList;
-          if (l == null) {
-            l = new BaseList<MessageDefinitionFocusComponent>(this);
-            this.focusList = l;
-          }
-        }
+        l = new BaseList<MessageDefinitionFocusComponent>(this);
+        this.focusList = l;
       }
       return l;
     }
@@ -3027,13 +2872,8 @@ public class MessageDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.responseRequired;
-            if (v == null) {
-              v = new Enumeration<MessageheaderResponseRequest>(modelContext, new MessageheaderResponseRequestEnumFactory(modelContext));
-              this.responseRequired = v;
-            }
-          }
+          v = new Enumeration<MessageheaderResponseRequest>(modelContext, new MessageheaderResponseRequestEnumFactory(modelContext));
+          this.responseRequired = v;
         }
       }
       return v;
@@ -3088,15 +2928,10 @@ public class MessageDefinition extends CanonicalResource {
       List<MessageDefinitionAllowedResponseComponent> l = this.allowedResponseList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MessageDefinitionAllowedResponseComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.allowedResponseList;
-          if (l == null) {
-            l = new BaseList<MessageDefinitionAllowedResponseComponent>(this);
-            this.allowedResponseList = l;
-          }
-        }
+        l = new BaseList<MessageDefinitionAllowedResponseComponent>(this);
+        this.allowedResponseList = l;
       }
       return l;
     }

@@ -64,7 +64,7 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
      */
     @Child(name = "value", type = {DecimalType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Numerical value (with implicit precision)")
-    protected volatile DecimalType value;
+    protected DecimalType value;
 
     /**
      * How the value should be understood and represented - whether the actual value is greater than, less than, or approximately equal to the stated value due to measurement issues; e.g. if the comparator is "<" , then the real value is < stated value.
@@ -72,30 +72,30 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
     @Child(name = "comparator", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="< | <= | >= | > | ~ | ad - how to understand the value")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/quantity-comparator")
-    protected volatile Enumeration<QuantityComparator> comparator;
+    protected Enumeration<QuantityComparator> comparator;
 
     /**
      * A human-readable form of the unit.
      */
     @Child(name = "unit", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Unit representation")
-    protected volatile StringType unit;
+    protected StringType unit;
 
     /**
      * The identification of the system that provides the coded form of the unit.
      */
     @Child(name = "system", type = {UriType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="System that defines coded unit form")
-    protected volatile UriType system;
+    protected UriType system;
 
     /**
      * A computer processable form of the unit in some unit representation system.
      */
     @Child(name = "code", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coded form of the unit")
-    protected volatile CodeType code;
+    protected CodeType code;
 
-    private static final long serialVersionUID = -137263743L;
+    private static final long serialVersionUID = 1083928779L;
 
   /**
    * Constructor
@@ -184,13 +184,8 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.value;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.value = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.value = v;
         }
       }
       return v;
@@ -273,13 +268,8 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comparator;
-            if (v == null) {
-              v = new Enumeration<QuantityComparator>(modelContext, new QuantityComparatorEnumFactory(modelContext));
-              this.comparator = v;
-            }
-          }
+          v = new Enumeration<QuantityComparator>(modelContext, new QuantityComparatorEnumFactory(modelContext));
+          this.comparator = v;
         }
       }
       return v;
@@ -342,13 +332,8 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.unit;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.unit = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.unit = v;
         }
       }
       return v;
@@ -411,13 +396,8 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.system;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.system = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.system = v;
         }
       }
       return v;
@@ -480,13 +460,8 @@ public class Quantity extends DataType implements ICompositeType, ICoding {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.code = v;
         }
       }
       return v;

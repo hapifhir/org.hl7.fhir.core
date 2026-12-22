@@ -66,7 +66,7 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
      */
     @Child(name = "patientId", type = {IdType.class}, order=0, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The FHIR Patient.id of the current patient in context")
-    protected volatile IdType patientId;
+    protected IdType patientId;
 
     /**
      * Collection of the FHIR local references for the Request resource(s) for which fulfillment is sought E.g. `ServiceRequest/123`
@@ -80,7 +80,7 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
      */
     @Child(name = "performer", type = {UrlType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who orders are dispatched to in form [ResourceType]/[ResourceId]")
-    protected volatile UrlType performer;
+    protected UrlType performer;
 
     /**
      * FHIR Bundle of Task resources
@@ -89,7 +89,7 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
     @Description(shortDefinition="FHIR Bundle of Task resources")
     protected List<Resource> fulfillmentTasksList;
 
-    private static final long serialVersionUID = -516852969L;
+    private static final long serialVersionUID = -1258838285L;
 
   /**
    * Constructor
@@ -133,13 +133,8 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patientId;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.patientId = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.patientId = v;
         }
       }
       return v;
@@ -190,15 +185,10 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
       List<StringType> l = this.dispatchedOrdersList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dispatchedOrdersList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.dispatchedOrdersList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.dispatchedOrdersList = l;
       }
       return l;
     }
@@ -269,13 +259,8 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performer;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.performer = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.performer = v;
         }
       }
       return v;
@@ -330,15 +315,10 @@ public class CDSHookOrderDispatchContext extends CDSHookContext implements IComp
       List<Resource> l = this.fulfillmentTasksList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Resource>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.fulfillmentTasksList;
-          if (l == null) {
-            l = new BaseList<Resource>(this);
-            this.fulfillmentTasksList = l;
-          }
-        }
+        l = new BaseList<Resource>(this);
+        this.fulfillmentTasksList = l;
       }
       return l;
     }

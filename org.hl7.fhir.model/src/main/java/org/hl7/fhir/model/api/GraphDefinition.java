@@ -309,14 +309,14 @@ public class GraphDefinition extends CanonicalResource {
          */
         @Child(name = "nodeId", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Internal ID - target for link references")
-        protected volatile IdType nodeId;
+        protected IdType nodeId;
 
         /**
          * Information about why this node is of interest in this graph definition.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Why this node is specified")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Type of resource this link refers to.
@@ -324,16 +324,16 @@ public class GraphDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of resource this link refers to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-independent-all-resource-types")
-        protected volatile CodeType type;
+        protected CodeType type;
 
         /**
          * Profile for the target resource.
          */
         @Child(name = "profile", type = {CanonicalType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Profile for the target resource")
-        protected volatile CanonicalType profile;
+        protected CanonicalType profile;
 
-        private static final long serialVersionUID = -1762250233L;
+        private static final long serialVersionUID = 2000963665L;
 
     /**
      * Constructor
@@ -377,13 +377,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.nodeId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.nodeId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.nodeId = v;
             }
           }
           return v;
@@ -442,13 +437,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -511,13 +501,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -576,13 +561,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.profile;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.profile = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.profile = v;
             }
           }
           return v;
@@ -847,56 +827,56 @@ public class GraphDefinition extends CanonicalResource {
          */
         @Child(name = "description", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Why this link is specified")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Minimum occurrences for this link.
          */
         @Child(name = "min", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Minimum occurrences for this link")
-        protected volatile IntegerType min;
+        protected IntegerType min;
 
         /**
          * Maximum occurrences for this link.
          */
         @Child(name = "max", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Maximum occurrences for this link")
-        protected volatile StringType max;
+        protected StringType max;
 
         /**
          * The source node for this link.
          */
         @Child(name = "sourceId", type = {IdType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Source Node for this link")
-        protected volatile IdType sourceId;
+        protected IdType sourceId;
 
         /**
          * A FHIRPath expression that identifies one of FHIR References to other resources.
          */
         @Child(name = "path", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Path in the resource that contains the link")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * Which slice (if profiled).
          */
         @Child(name = "sliceName", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Which slice (if profiled)")
-        protected volatile StringType sliceName;
+        protected StringType sliceName;
 
         /**
          * The target node for this link.
          */
         @Child(name = "targetId", type = {IdType.class}, order=7, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Target Node for this link")
-        protected volatile IdType targetId;
+        protected IdType targetId;
 
         /**
          * A set of parameters to look up.
          */
         @Child(name = "params", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Criteria for reverse lookup")
-        protected volatile StringType params;
+        protected StringType params;
 
         /**
          * Compartment Consistency Rules.
@@ -905,7 +885,7 @@ public class GraphDefinition extends CanonicalResource {
         @Description(shortDefinition="Compartment Consistency Rules")
         protected List<GraphDefinitionLinkCompartmentComponent> compartmentList;
 
-        private static final long serialVersionUID = 1966018724L;
+        private static final long serialVersionUID = 305649902L;
 
     /**
      * Constructor
@@ -949,13 +929,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1018,13 +993,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.min;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.min = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.min = v;
             }
           }
           return v;
@@ -1083,13 +1053,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.max;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.max = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.max = v;
             }
           }
           return v;
@@ -1152,13 +1117,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.sourceId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.sourceId = v;
             }
           }
           return v;
@@ -1217,13 +1177,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -1286,13 +1241,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sliceName;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.sliceName = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.sliceName = v;
             }
           }
           return v;
@@ -1355,13 +1305,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.targetId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.targetId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.targetId = v;
             }
           }
           return v;
@@ -1420,13 +1365,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.params;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.params = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.params = v;
             }
           }
           return v;
@@ -1481,15 +1421,10 @@ public class GraphDefinition extends CanonicalResource {
           List<GraphDefinitionLinkCompartmentComponent> l = this.compartmentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<GraphDefinitionLinkCompartmentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.compartmentList;
-              if (l == null) {
-                l = new BaseList<GraphDefinitionLinkCompartmentComponent>(this);
-                this.compartmentList = l;
-              }
-            }
+            l = new BaseList<GraphDefinitionLinkCompartmentComponent>(this);
+            this.compartmentList = l;
           }
           return l;
         }
@@ -1888,7 +1823,7 @@ public class GraphDefinition extends CanonicalResource {
         @Child(name = "use", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="where | requires")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/graph-compartment-use")
-        protected volatile Enumeration<GraphCompartmentUseValueSet> use;
+        protected Enumeration<GraphCompartmentUseValueSet> use;
 
         /**
          * identical | matching | different | no-rule | custom.
@@ -1896,7 +1831,7 @@ public class GraphDefinition extends CanonicalResource {
         @Child(name = "rule", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="identical | matching | different | custom")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/graph-compartment-rule")
-        protected volatile Enumeration<GraphCompartmentRuleValueSet> rule;
+        protected Enumeration<GraphCompartmentRuleValueSet> rule;
 
         /**
          * Identifies the compartment.
@@ -1904,23 +1839,23 @@ public class GraphDefinition extends CanonicalResource {
         @Child(name = "code", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Patient | Encounter | RelatedPerson | Practitioner | Device | EpisodeOfCare")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/compartment-type")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Custom rule, as a FHIRPath expression.
          */
         @Child(name = "expression", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Custom rule, as a FHIRPath expression")
-        protected volatile StringType expression;
+        protected StringType expression;
 
         /**
          * Documentation for FHIRPath expression.
          */
         @Child(name = "description", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation for FHIRPath expression")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = 202827965L;
+        private static final long serialVersionUID = -852179557L;
 
     /**
      * Constructor
@@ -1965,13 +1900,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.use;
-                if (v == null) {
-                  v = new Enumeration<GraphCompartmentUseValueSet>(modelContext, new GraphCompartmentUseValueSetEnumFactory(modelContext));
-                  this.use = v;
-                }
-              }
+              v = new Enumeration<GraphCompartmentUseValueSet>(modelContext, new GraphCompartmentUseValueSetEnumFactory(modelContext));
+              this.use = v;
             }
           }
           return v;
@@ -2030,13 +1960,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rule;
-                if (v == null) {
-                  v = new Enumeration<GraphCompartmentRuleValueSet>(modelContext, new GraphCompartmentRuleValueSetEnumFactory(modelContext));
-                  this.rule = v;
-                }
-              }
+              v = new Enumeration<GraphCompartmentRuleValueSet>(modelContext, new GraphCompartmentRuleValueSetEnumFactory(modelContext));
+              this.rule = v;
             }
           }
           return v;
@@ -2095,13 +2020,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2160,13 +2080,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -2229,13 +2144,8 @@ public class GraphDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2526,7 +2436,7 @@ public class GraphDefinition extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this graph definition, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this GraphDefinition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -2540,7 +2450,7 @@ public class GraphDefinition extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the graph definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -2548,21 +2458,21 @@ public class GraphDefinition extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the graph definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this graph definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the capability statement.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this graph definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this graph definition. Enables tracking the life-cycle of the content.
@@ -2570,28 +2480,28 @@ public class GraphDefinition extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
+    protected Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this graph definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the graph definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the graph definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the graph definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -2605,7 +2515,7 @@ public class GraphDefinition extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the graph definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate graph definition instances.
@@ -2627,28 +2537,28 @@ public class GraphDefinition extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this graph definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the graph definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the graph definition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The Node at which instances of this graph start. If there is no nominated start, the graph can start at any of the nodes.
      */
     @Child(name = "start", type = {IdType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Starting Node")
-    protected volatile IdType start;
+    protected IdType start;
 
     /**
      * Potential target for the link.
@@ -2664,7 +2574,7 @@ public class GraphDefinition extends CanonicalResource {
     @Description(shortDefinition="Links this graph makes rules about")
     protected List<GraphDefinitionLinkComponent> linkList;
 
-    private static final long serialVersionUID = 1530524457L;
+    private static final long serialVersionUID = -1754255009L;
 
   /**
    * Constructor
@@ -2708,13 +2618,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -2769,15 +2674,10 @@ public class GraphDefinition extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2845,13 +2745,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -2917,13 +2812,8 @@ public class GraphDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2945,13 +2835,8 @@ public class GraphDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2995,13 +2880,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3060,13 +2940,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3129,13 +3004,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3194,13 +3064,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -3259,13 +3124,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3328,13 +3188,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -3389,15 +3244,10 @@ public class GraphDefinition extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -3465,13 +3315,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3526,15 +3371,10 @@ public class GraphDefinition extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -3594,15 +3434,10 @@ public class GraphDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -3670,13 +3505,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -3739,13 +3569,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -3808,13 +3633,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -3877,13 +3697,8 @@ public class GraphDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.start;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.start = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.start = v;
         }
       }
       return v;
@@ -3938,15 +3753,10 @@ public class GraphDefinition extends CanonicalResource {
       List<GraphDefinitionNodeComponent> l = this.nodeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GraphDefinitionNodeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nodeList;
-          if (l == null) {
-            l = new BaseList<GraphDefinitionNodeComponent>(this);
-            this.nodeList = l;
-          }
-        }
+        l = new BaseList<GraphDefinitionNodeComponent>(this);
+        this.nodeList = l;
       }
       return l;
     }
@@ -4006,15 +3816,10 @@ public class GraphDefinition extends CanonicalResource {
       List<GraphDefinitionLinkComponent> l = this.linkList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GraphDefinitionLinkComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.linkList;
-          if (l == null) {
-            l = new BaseList<GraphDefinitionLinkComponent>(this);
-            this.linkList = l;
-          }
-        }
+        l = new BaseList<GraphDefinitionLinkComponent>(this);
+        this.linkList = l;
       }
       return l;
     }

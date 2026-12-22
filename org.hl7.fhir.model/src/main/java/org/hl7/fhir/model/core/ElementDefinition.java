@@ -1135,14 +1135,14 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Text description of how slicing works (or not)")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * If the matching elements have to occur in the same order as defined in the profile.
          */
         @Child(name = "ordered", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="If elements must be in same order as slices")
-        protected volatile BooleanType ordered;
+        protected BooleanType ordered;
 
         /**
          * Whether additional slices are allowed or not. When the slices are ordered, profile authors can also say that additional slices are only allowed at the end.
@@ -1150,9 +1150,9 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         @Child(name = "rules", type = {CodeType.class}, order=4, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="closed | open | openAtEnd")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/resource-slicing-rules")
-        protected volatile Enumeration<SlicingRules> rules;
+        protected Enumeration<SlicingRules> rules;
 
-        private static final long serialVersionUID = 96965039L;
+        private static final long serialVersionUID = 325295915L;
 
     /**
      * Constructor
@@ -1189,15 +1189,10 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           List<ElementDefinitionSlicingDiscriminatorComponent> l = this.discriminatorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ElementDefinitionSlicingDiscriminatorComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.discriminatorList;
-              if (l == null) {
-                l = new BaseList<ElementDefinitionSlicingDiscriminatorComponent>(this);
-                this.discriminatorList = l;
-              }
-            }
+            l = new BaseList<ElementDefinitionSlicingDiscriminatorComponent>(this);
+            this.discriminatorList = l;
           }
           return l;
         }
@@ -1265,13 +1260,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1334,13 +1324,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ordered;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.ordered = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.ordered = v;
             }
           }
           return v;
@@ -1399,13 +1384,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rules;
-                if (v == null) {
-                  v = new Enumeration<SlicingRules>(modelContext, new SlicingRulesEnumFactory(modelContext));
-                  this.rules = v;
-                }
-              }
+              v = new Enumeration<SlicingRules>(modelContext, new SlicingRulesEnumFactory(modelContext));
+              this.rules = v;
             }
           }
           return v;
@@ -1717,16 +1697,16 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="value | exists | type | profile | position")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/discriminator-type")
-        protected volatile Enumeration<DiscriminatorType> type;
+        protected Enumeration<DiscriminatorType> type;
 
         /**
          * A FHIRPath expression, using [the simple subset of FHIRPath](fhirpath.html#simple), that is used to identify the element on which discrimination is based.
          */
         @Child(name = "path", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Path to element value")
-        protected volatile StringType path;
+        protected StringType path;
 
-        private static final long serialVersionUID = 1759135153L;
+        private static final long serialVersionUID = -1947442435L;
 
     /**
      * Constructor
@@ -1772,13 +1752,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<DiscriminatorType>(modelContext, new DiscriminatorTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<DiscriminatorType>(modelContext, new DiscriminatorTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1837,13 +1812,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -2064,23 +2034,23 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Path that identifies the base element")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * Minimum cardinality of the base element identified by the path.
          */
         @Child(name = "min", type = {UnsignedIntType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Min cardinality of the base element")
-        protected volatile UnsignedIntType min;
+        protected UnsignedIntType min;
 
         /**
          * Maximum cardinality of the base element identified by the path.
          */
         @Child(name = "max", type = {StringType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Max cardinality of the base element")
-        protected volatile StringType max;
+        protected StringType max;
 
-        private static final long serialVersionUID = -750443242L;
+        private static final long serialVersionUID = 1174555292L;
 
     /**
      * Constructor
@@ -2127,13 +2097,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -2192,13 +2157,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.min;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.min = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.min = v;
             }
           }
           return v;
@@ -2257,13 +2217,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.max;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.max = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.max = v;
             }
           }
           return v;
@@ -2504,7 +2459,7 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         @Child(name = "code", type = {UriType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Data type or Resource (reference to definition)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/elementdefinition-types")
-        protected volatile UriType code;
+        protected UriType code;
 
         /**
          * Identifies a profile structure or implementation Guide that applies to the datatype this element refers to. If any profiles are specified, then the content must conform to at least one of them. The URL can be a local reference - to a contained StructureDefinition, or a reference to another StructureDefinition or Implementation Guide by a canonical URL. When an implementation guide is specified, the type SHALL conform to at least one profile defined in the implementation guide.
@@ -2534,9 +2489,9 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
         @Child(name = "versioning", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="either | independent | specific")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/reference-version-rules")
-        protected volatile Enumeration<ReferenceVersionRules> versioning;
+        protected Enumeration<ReferenceVersionRules> versioning;
 
-        private static final long serialVersionUID = 165954664L;
+        private static final long serialVersionUID = 1809078420L;
 
     /**
      * Constructor
@@ -2581,13 +2536,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2638,15 +2588,10 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           List<CanonicalType> l = this.profileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.profileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.profileList = l;
           }
           return l;
         }
@@ -2709,15 +2654,10 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           List<CanonicalType> l = this.targetProfileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetProfileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.targetProfileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.targetProfileList = l;
           }
           return l;
         }
@@ -2780,15 +2720,10 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           List<Enumeration<AggregationMode>> l = this.aggregationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<AggregationMode>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.aggregationList;
-              if (l == null) {
-                l = new BaseList<Enumeration<AggregationMode>>(this);
-                this.aggregationList = l;
-              }
-            }
+            l = new BaseList<Enumeration<AggregationMode>>(this);
+            this.aggregationList = l;
           }
           return l;
         }
@@ -2859,13 +2794,8 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.versioning;
-                if (v == null) {
-                  v = new Enumeration<ReferenceVersionRules>(modelContext, new ReferenceVersionRulesEnumFactory(modelContext));
-                  this.versioning = v;
-                }
-              }
+              v = new Enumeration<ReferenceVersionRules>(modelContext, new ReferenceVersionRulesEnumFactory(modelContext));
+              this.versioning = v;
             }
           }
           return v;
@@ -3264,16 +3194,16 @@ public boolean hasTarget() {
          */
         @Child(name = "label", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes the purpose of this example")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * The actual value for the element, which must be one of the types allowed for this element.
          */
         @Child(name = "value", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Value of Example (one of allowed types)")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1413020118L;
+        private static final long serialVersionUID = -860755114L;
 
     /**
      * Constructor
@@ -3319,13 +3249,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -3387,13 +3312,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3415,13 +3335,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3443,13 +3358,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3471,13 +3381,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3499,13 +3404,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3527,13 +3427,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3555,13 +3450,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3583,13 +3473,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3611,13 +3496,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new InstantType();
-                this.value = v;
-              }
-            }
+            v = new InstantType();
+            this.value = v;
           }
           if (!(v instanceof InstantType))
             throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3639,13 +3519,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3667,13 +3542,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Integer64Type();
-                this.value = v;
-              }
-            }
+            v = new Integer64Type();
+            this.value = v;
           }
           if (!(v instanceof Integer64Type))
             throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -3695,13 +3565,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3723,13 +3588,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new OidType();
-                this.value = v;
-              }
-            }
+            v = new OidType();
+            this.value = v;
           }
           if (!(v instanceof OidType))
             throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3751,13 +3611,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new PositiveIntType();
-                this.value = v;
-              }
-            }
+            v = new PositiveIntType();
+            this.value = v;
           }
           if (!(v instanceof PositiveIntType))
             throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3779,13 +3634,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3807,13 +3657,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3835,13 +3680,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.value = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.value = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3863,13 +3703,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3891,13 +3726,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UrlType();
-                this.value = v;
-              }
-            }
+            v = new UrlType();
+            this.value = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3919,13 +3749,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UuidType();
-                this.value = v;
-              }
-            }
+            v = new UuidType();
+            this.value = v;
           }
           if (!(v instanceof UuidType))
             throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3947,13 +3772,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Address();
-                this.value = v;
-              }
-            }
+            v = new Address();
+            this.value = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -3975,13 +3795,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Age();
-                this.value = v;
-              }
-            }
+            v = new Age();
+            this.value = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -4003,13 +3818,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Annotation();
-                this.value = v;
-              }
-            }
+            v = new Annotation();
+            this.value = v;
           }
           if (!(v instanceof Annotation))
             throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -4031,13 +3841,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -4059,13 +3864,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4087,13 +3887,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableReference();
-                this.value = v;
-              }
-            }
+            v = new CodeableReference();
+            this.value = v;
           }
           if (!(v instanceof CodeableReference))
             throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4115,13 +3910,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4143,13 +3933,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactPoint();
-                this.value = v;
-              }
-            }
+            v = new ContactPoint();
+            this.value = v;
           }
           if (!(v instanceof ContactPoint))
             throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -4171,13 +3956,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Count();
-                this.value = v;
-              }
-            }
+            v = new Count();
+            this.value = v;
           }
           if (!(v instanceof Count))
             throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -4199,13 +3979,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Distance();
-                this.value = v;
-              }
-            }
+            v = new Distance();
+            this.value = v;
           }
           if (!(v instanceof Distance))
             throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -4227,13 +4002,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Duration();
-                this.value = v;
-              }
-            }
+            v = new Duration();
+            this.value = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -4255,13 +4025,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new HumanName();
-                this.value = v;
-              }
-            }
+            v = new HumanName();
+            this.value = v;
           }
           if (!(v instanceof HumanName))
             throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -4283,13 +4048,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Identifier();
-                this.value = v;
-              }
-            }
+            v = new Identifier();
+            this.value = v;
           }
           if (!(v instanceof Identifier))
             throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -4311,13 +4071,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Money();
-                this.value = v;
-              }
-            }
+            v = new Money();
+            this.value = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -4339,13 +4094,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -4367,13 +4117,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4395,13 +4140,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4423,13 +4163,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -4451,13 +4186,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RatioRange();
-                this.value = v;
-              }
-            }
+            v = new RatioRange();
+            this.value = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -4479,13 +4209,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4507,13 +4232,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new SampledData();
-                this.value = v;
-              }
-            }
+            v = new SampledData();
+            this.value = v;
           }
           if (!(v instanceof SampledData))
             throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -4535,13 +4255,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Signature();
-                this.value = v;
-              }
-            }
+            v = new Signature();
+            this.value = v;
           }
           if (!(v instanceof Signature))
             throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -4563,13 +4278,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Timing();
-                this.value = v;
-              }
-            }
+            v = new Timing();
+            this.value = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -4591,13 +4301,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ContactDetail))
             throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -4619,13 +4324,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DataRequirement();
-                this.value = v;
-              }
-            }
+            v = new DataRequirement();
+            this.value = v;
           }
           if (!(v instanceof DataRequirement))
             throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -4647,13 +4347,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -4675,13 +4370,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ParameterDefinition();
-                this.value = v;
-              }
-            }
+            v = new ParameterDefinition();
+            this.value = v;
           }
           if (!(v instanceof ParameterDefinition))
             throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -4703,13 +4393,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RelatedArtifact();
-                this.value = v;
-              }
-            }
+            v = new RelatedArtifact();
+            this.value = v;
           }
           if (!(v instanceof RelatedArtifact))
             throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -4731,13 +4416,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TriggerDefinition();
-                this.value = v;
-              }
-            }
+            v = new TriggerDefinition();
+            this.value = v;
           }
           if (!(v instanceof TriggerDefinition))
             throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -4759,13 +4439,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UsageContext();
-                this.value = v;
-              }
-            }
+            v = new UsageContext();
+            this.value = v;
           }
           if (!(v instanceof UsageContext))
             throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -4787,13 +4462,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Availability();
-                this.value = v;
-              }
-            }
+            v = new Availability();
+            this.value = v;
           }
           if (!(v instanceof Availability))
             throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -4815,13 +4485,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ExtendedContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ExtendedContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ExtendedContactDetail))
             throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -4843,13 +4508,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new VirtualServiceDetail();
-                this.value = v;
-              }
-            }
+            v = new VirtualServiceDetail();
+            this.value = v;
           }
           if (!(v instanceof VirtualServiceDetail))
             throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -4871,13 +4531,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Dosage();
-                this.value = v;
-              }
-            }
+            v = new Dosage();
+            this.value = v;
           }
           if (!(v instanceof Dosage))
             throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -4899,13 +4554,8 @@ public boolean hasTarget() {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Meta();
-                this.value = v;
-              }
-            }
+            v = new Meta();
+            this.value = v;
           }
           if (!(v instanceof Meta))
             throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -5377,14 +5027,14 @@ public boolean hasTarget() {
          */
         @Child(name = "key", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Target of 'condition' reference above")
-        protected volatile IdType key;
+        protected IdType key;
 
         /**
          * Description of why this constraint is necessary or appropriate.
          */
         @Child(name = "requirements", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Why this constraint is necessary or appropriate")
-        protected volatile MarkdownType requirements;
+        protected MarkdownType requirements;
 
         /**
          * Identifies the impact constraint violation has on the conformance of the instance.
@@ -5392,37 +5042,37 @@ public boolean hasTarget() {
         @Child(name = "severity", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="error | warning")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/constraint-severity")
-        protected volatile Enumeration<ConstraintSeverity> severity;
+        protected Enumeration<ConstraintSeverity> severity;
 
         /**
          * If true, indicates that the warning or best practice guideline should be suppressed.
          */
         @Child(name = "suppress", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Suppress warning or hint in profile")
-        protected volatile BooleanType suppress;
+        protected BooleanType suppress;
 
         /**
          * Text that can be used to describe the constraint in messages identifying that the constraint has been violated.
          */
         @Child(name = "human", type = {StringType.class}, order=5, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Human description of constraint")
-        protected volatile StringType human;
+        protected StringType human;
 
         /**
          * A [FHIRPath](fhirpath.html) expression of constraint that can be executed to see if this constraint is met.
          */
         @Child(name = "expression", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="FHIRPath expression of constraint")
-        protected volatile StringType expression;
+        protected StringType expression;
 
         /**
          * A reference to the original source of the constraint, for traceability purposes.
          */
         @Child(name = "source", type = {CanonicalType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference to original source of constraint")
-        protected volatile CanonicalType source;
+        protected CanonicalType source;
 
-        private static final long serialVersionUID = -107330519L;
+        private static final long serialVersionUID = 1728867117L;
 
     /**
      * Constructor
@@ -5469,13 +5119,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -5534,13 +5179,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirements;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.requirements = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.requirements = v;
             }
           }
           return v;
@@ -5603,13 +5243,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.severity;
-                if (v == null) {
-                  v = new Enumeration<ConstraintSeverity>(modelContext, new ConstraintSeverityEnumFactory(modelContext));
-                  this.severity = v;
-                }
-              }
+              v = new Enumeration<ConstraintSeverity>(modelContext, new ConstraintSeverityEnumFactory(modelContext));
+              this.severity = v;
             }
           }
           return v;
@@ -5668,13 +5303,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.suppress;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.suppress = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.suppress = v;
             }
           }
           return v;
@@ -5733,13 +5363,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.human;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.human = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.human = v;
             }
           }
           return v;
@@ -5798,13 +5423,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -5867,13 +5487,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.source;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.source = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.source = v;
             }
           }
           return v;
@@ -6222,21 +5837,21 @@ public boolean hasTarget() {
         @Child(name = "strength", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="required | extensible | preferred | example | descriptive")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/binding-strength")
-        protected volatile Enumeration<BindingStrength> strength;
+        protected Enumeration<BindingStrength> strength;
 
         /**
          * Free-text guidance on the codes that are appropriate for this element.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Guidance on the codes to be used")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Refers to the value set that identifies the set of codes the binding refers to.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Source of value set")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * Additional bindings that help applications implementing this element. Additional bindings do not replace the main binding but provide more information and/or context.
@@ -6245,7 +5860,7 @@ public boolean hasTarget() {
         @Description(shortDefinition="Additional Bindings - more rules about the binding")
         protected List<ElementDefinitionBindingAdditionalComponent> additionalList;
 
-        private static final long serialVersionUID = -1534851655L;
+        private static final long serialVersionUID = 801248229L;
 
     /**
      * Constructor
@@ -6290,13 +5905,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.strength;
-                if (v == null) {
-                  v = new Enumeration<BindingStrength>(modelContext, new BindingStrengthEnumFactory(modelContext));
-                  this.strength = v;
-                }
-              }
+              v = new Enumeration<BindingStrength>(modelContext, new BindingStrengthEnumFactory(modelContext));
+              this.strength = v;
             }
           }
           return v;
@@ -6355,13 +5965,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -6424,13 +6029,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -6485,15 +6085,10 @@ public boolean hasTarget() {
           List<ElementDefinitionBindingAdditionalComponent> l = this.additionalList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ElementDefinitionBindingAdditionalComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalList;
-              if (l == null) {
-                l = new BaseList<ElementDefinitionBindingAdditionalComponent>(this);
-                this.additionalList = l;
-              }
-            }
+            l = new BaseList<ElementDefinitionBindingAdditionalComponent>(this);
+            this.additionalList = l;
           }
           return l;
         }
@@ -6788,7 +6383,7 @@ public boolean hasTarget() {
          */
         @Child(name = "key", type = {IdType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Unique identifier so additional bindings to be matched across profiles")
-        protected volatile IdType key;
+        protected IdType key;
 
         /**
          * The use of this additional binding.
@@ -6796,28 +6391,28 @@ public boolean hasTarget() {
         @Child(name = "purpose", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="maximum | minimum | required | extensible | candidate | current | current-extensible | best-practice | preferred | ui | starter | component")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/additional-binding-purpose")
-        protected volatile Enumeration<AdditionalBindingPurposeVS> purpose;
+        protected Enumeration<AdditionalBindingPurposeVS> purpose;
 
         /**
          * The valueSet that is being bound for the purpose.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The value set for the additional binding")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * Documentation of the purpose of use of the binding, providing additional information about how it is intended to be used.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Documentation of the purpose of use of the binding")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * Concise documentation - for summary tables.
          */
         @Child(name = "shortDoco", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Concise documentation - for summary tables")
-        protected volatile StringType shortDoco;
+        protected StringType shortDoco;
 
         /**
          * Qualifies the usage of the binding. Typically bindings are qualified by jurisdiction, but they may also be qualified by gender, workflow status, clinical domain etc. The information to decide whether a usage context applies is usually outside the resource, determined by context, and this might present challenges for validation tooling.
@@ -6831,9 +6426,9 @@ public boolean hasTarget() {
          */
         @Child(name = "any", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether binding can applies to all repeats, or just one")
-        protected volatile BooleanType any;
+        protected BooleanType any;
 
-        private static final long serialVersionUID = -1611663648L;
+        private static final long serialVersionUID = 333513952L;
 
     /**
      * Constructor
@@ -6879,13 +6474,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -6948,13 +6538,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.purpose;
-                if (v == null) {
-                  v = new Enumeration<AdditionalBindingPurposeVS>(modelContext, new AdditionalBindingPurposeVSEnumFactory(modelContext));
-                  this.purpose = v;
-                }
-              }
+              v = new Enumeration<AdditionalBindingPurposeVS>(modelContext, new AdditionalBindingPurposeVSEnumFactory(modelContext));
+              this.purpose = v;
             }
           }
           return v;
@@ -7013,13 +6598,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -7078,13 +6658,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -7147,13 +6722,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.shortDoco;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.shortDoco = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.shortDoco = v;
             }
           }
           return v;
@@ -7208,15 +6778,10 @@ public boolean hasTarget() {
           List<UsageContext> l = this.usageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.usageList;
-              if (l == null) {
-                l = new BaseList<UsageContext>(this);
-                this.usageList = l;
-              }
-            }
+            l = new BaseList<UsageContext>(this);
+            this.usageList = l;
           }
           return l;
         }
@@ -7284,13 +6849,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.any;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.any = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.any = v;
             }
           }
           return v;
@@ -7639,7 +7199,7 @@ public boolean hasTarget() {
          */
         @Child(name = "identity", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference to mapping declaration")
-        protected volatile IdType identity;
+        protected IdType identity;
 
         /**
          * Identifies the computable language in which mapping.map is expressed.
@@ -7647,23 +7207,23 @@ public boolean hasTarget() {
         @Child(name = "language", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Computable language of mapping")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-        protected volatile CodeType language;
+        protected CodeType language;
 
         /**
          * Expresses what part of the target specification corresponds to this element.
          */
         @Child(name = "map", type = {StringType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Details of the mapping")
-        protected volatile StringType map;
+        protected StringType map;
 
         /**
          * Comments that provide information about the mapping or its use.
          */
         @Child(name = "comment", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Comments about the mapping or its use")
-        protected volatile MarkdownType comment;
+        protected MarkdownType comment;
 
-        private static final long serialVersionUID = 1005921461L;
+        private static final long serialVersionUID = 1230163385L;
 
     /**
      * Constructor
@@ -7709,13 +7269,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identity;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.identity = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.identity = v;
             }
           }
           return v;
@@ -7774,13 +7329,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -7843,13 +7393,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.map;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.map = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.map = v;
             }
           }
           return v;
@@ -7908,13 +7453,8 @@ public boolean hasTarget() {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -8182,7 +7722,7 @@ public boolean hasTarget() {
      */
     @Child(name = "path", type = {StringType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Path of the element in the hierarchy of elements")
-    protected volatile StringType path;
+    protected StringType path;
 
     /**
      * Codes that define how this element is represented in instances, when the deviation varies from the normal case. No extensions are allowed on elements with a representation of 'xmlAttr', no matter what FHIR serialization format is used.
@@ -8197,21 +7737,21 @@ public boolean hasTarget() {
      */
     @Child(name = "sliceName", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this particular element (in a set of slices)")
-    protected volatile StringType sliceName;
+    protected StringType sliceName;
 
     /**
      * If true, indicates that this slice definition is constraining a slice definition with the same name in an inherited profile. If false, the slice is not overriding any slice in an inherited profile. If missing, the slice might or might not be overriding a slice in an inherited profile, depending on the sliceName.
      */
     @Child(name = "sliceIsConstraining", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this slice definition constrains an inherited slice definition (or not)")
-    protected volatile BooleanType sliceIsConstraining;
+    protected BooleanType sliceIsConstraining;
 
     /**
      * A single preferred label which is the text to display beside the element indicating its meaning or to use to prompt for the element in a user display or form.
      */
     @Child(name = "label", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="String to display with or prompt for element")
-    protected volatile StringType label;
+    protected StringType label;
 
     /**
      * A code that has the same meaning as the element in a particular terminology.
@@ -8226,35 +7766,35 @@ public boolean hasTarget() {
      */
     @Child(name = "slicing", type = {}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="This element is sliced - slices follow")
-    protected volatile ElementDefinitionSlicingComponent slicing;
+    protected ElementDefinitionSlicingComponent slicing;
 
     /**
      * A concise description of what this element means (e.g. for use in autogenerated summaries).
      */
     @Child(name = "short", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Concise definition for space-constrained presentation")
-    protected volatile StringType short_;
+    protected StringType short_;
 
     /**
      * Provides a complete explanation of the meaning of the data element for human readability.  For the case of elements derived from existing elements (e.g. constraints), the definition SHALL be consistent with the base definition, but convey the meaning of the element in the particular context of use of the resource. (Note: The text you are reading is specified in ElementDefinition.definition).
      */
     @Child(name = "definition", type = {MarkdownType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Full formal definition as narrative text")
-    protected volatile MarkdownType definition;
+    protected MarkdownType definition;
 
     /**
      * Explanatory notes and implementation guidance about the data element, including notes about how to use the data properly, exceptions to proper use, etc. (Note: The text you are reading is specified in ElementDefinition.comment).
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Comments about the use of this element")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
     /**
      * This element is for traceability of why the element was created and why the constraints exist as they do. This may be used to point to source materials or specifications that drove the structure of this element.
      */
     @Child(name = "requirements", type = {MarkdownType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Requirements satisfied by this element/structure and its constraints")
-    protected volatile MarkdownType requirements;
+    protected MarkdownType requirements;
 
     /**
      * Identifies additional names by which this element might also be known.
@@ -8268,28 +7808,28 @@ public boolean hasTarget() {
      */
     @Child(name = "min", type = {UnsignedIntType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Minimum Cardinality")
-    protected volatile UnsignedIntType min;
+    protected UnsignedIntType min;
 
     /**
      * The maximum number of times this element is permitted to appear in the instance.
      */
     @Child(name = "max", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Maximum Cardinality (a number or *)")
-    protected volatile StringType max;
+    protected StringType max;
 
     /**
      * Information about the base definition of the element, provided to make it unnecessary for tools to trace the deviation of the element through the derived and related profiles. When the element definition is not the original definition of an element - e.g. either in a constraint on another type, or for elements from a super type in a snap shot - then the information in provided in the element definition may be different to the base definition. On the original definition of the element, it will be same.
      */
     @Child(name = "base", type = {}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Base definition information for tools")
-    protected volatile ElementDefinitionBaseComponent base;
+    protected ElementDefinitionBaseComponent base;
 
     /**
      * Identifies an element defined elsewhere in the definition whose content rules should be applied to the current element. ContentReferences bring across all the rules that are in the ElementDefinition for the element, including definitions, cardinality constraints, bindings, invariants etc.
      */
     @Child(name = "contentReference", type = {UriType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to definition of content for the element")
-    protected volatile UriType contentReference;
+    protected UriType contentReference;
 
     /**
      * The data type or resource that the value of this element is permitted to be.
@@ -8303,35 +7843,35 @@ public boolean hasTarget() {
      */
     @Child(name = "defaultValue", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=17, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specified value if missing from instance")
-    protected volatile DataType defaultValue;
+    protected DataType defaultValue;
 
     /**
      * The Implicit meaning that is to be understood when this element is missing (e.g. 'when this element is missing, the period is ongoing').
      */
     @Child(name = "meaningWhenMissing", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Implicit meaning when this element is missing")
-    protected volatile MarkdownType meaningWhenMissing;
+    protected MarkdownType meaningWhenMissing;
 
     /**
      * If present, indicates that the order of the repeating element has meaning and describes what that meaning is.  If absent, it means that the order of the element has no meaning.
      */
     @Child(name = "orderMeaning", type = {StringType.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What the order of the elements means")
-    protected volatile StringType orderMeaning;
+    protected StringType orderMeaning;
 
     /**
      * Specifies a value that SHALL be exactly the value  for this element in the instance, if present. For purposes of comparison, non-significant whitespace is ignored, and all values must be an exact match (case and accent sensitive). Missing elements/attributes must also be missing.
      */
     @Child(name = "fixed", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=20, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Value must be exactly this")
-    protected volatile DataType fixed;
+    protected DataType fixed;
 
     /**
      * Specifies a value that each occurrence of the element in the instance SHALL follow - that is, any value in the pattern must be found in the instance, if the element has a value. Other additional values may be found too. This is effectively constraint by example.    When pattern[x] is used to constrain a primitive, it means that the value provided in the pattern[x] must match the instance value exactly.  When an element within a pattern[x] is used to constrain an array, it means that each element provided in the pattern[x] must (recursively) match at least one element from the instance array.  When pattern[x] is used to constrain a complex object, it means that each property in the pattern must be present in the complex object, and its value must recursively match -- i.e.,  1. If primitive: it must match exactly the pattern value 2. If a complex object: it must match (recursively) the pattern value 3. If an array: it must match (recursively) the pattern value  If a pattern[x] is declared on a repeating element, the pattern applies to all repetitions.  If the desire is for a pattern to apply to only one element or a subset of elements, slicing must be used. See [Examples of Patterns](elementdefinition-examples.html#pattern-examples) for examples of pattern usage and the effect it will have.
      */
     @Child(name = "pattern", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Value must have at least these property values")
-    protected volatile DataType pattern;
+    protected DataType pattern;
 
     /**
      * A sample value for this element demonstrating the type of information that would typically be found in the element.
@@ -8345,21 +7885,21 @@ public boolean hasTarget() {
      */
     @Child(name = "minValue", type = {DateType.class, DateTimeType.class, InstantType.class, TimeType.class, DecimalType.class, IntegerType.class, Integer64Type.class, PositiveIntType.class, UnsignedIntType.class, Quantity.class}, order=23, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Minimum Allowed Value (for some types)")
-    protected volatile DataType minValue;
+    protected DataType minValue;
 
     /**
      * The maximum allowed value for the element. The value is inclusive. This is allowed for the types date, dateTime, instant, time, decimal, integer, and Quantity.
      */
     @Child(name = "maxValue", type = {DateType.class, DateTimeType.class, InstantType.class, TimeType.class, DecimalType.class, IntegerType.class, Integer64Type.class, PositiveIntType.class, UnsignedIntType.class, Quantity.class}, order=24, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Maximum Allowed Value (for some types)")
-    protected volatile DataType maxValue;
+    protected DataType maxValue;
 
     /**
      * Indicates the maximum length in characters that is permitted to be present in conformant instances and which is expected to be supported by conformant consumers that support the element. ```maxLength``` SHOULD only be used on primitive data types that have a have a length (see [Tupe Characteristics](datatypes.html#other) and [Structure Type Characterstics (Constraint Control)](https://build.fhir.org/ig/HL7/fhir-extensions/StructureDefinition-structuredefinition-type-characteristics.html)).
      */
     @Child(name = "maxLength", type = {IntegerType.class}, order=25, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Max length for string type data")
-    protected volatile IntegerType maxLength;
+    protected IntegerType maxLength;
 
     /**
      * A reference to an invariant that may make additional statements about the cardinality or value in the instance.
@@ -8380,7 +7920,7 @@ public boolean hasTarget() {
      */
     @Child(name = "mustHaveValue", type = {BooleanType.class}, order=28, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For primitives, that a value must be present - not replaced by an extension")
-    protected volatile BooleanType mustHaveValue;
+    protected BooleanType mustHaveValue;
 
     /**
      * Specifies a list of extensions that can appear in place of a value (for primitive types) or non-extension child elements (for complex types and backbone elements).
@@ -8394,35 +7934,35 @@ public boolean hasTarget() {
      */
     @Child(name = "mustSupport", type = {BooleanType.class}, order=30, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If the element must be supported (discouraged - see obligations)")
-    protected volatile BooleanType mustSupport;
+    protected BooleanType mustSupport;
 
     /**
      * If true, the value of this element affects the interpretation of the element or resource that contains it, and the value of the element cannot be ignored. Typically, this is used for status, negation and qualification codes. The effect of this is that the element cannot be ignored by systems: they SHALL either recognize the element and process it, and/or a pre-determination has been made that it is not relevant to their particular system. When used on the root element in an extension definition, this indicates whether or not the extension is a modifier extension.
      */
     @Child(name = "isModifier", type = {BooleanType.class}, order=31, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this modifies the meaning of other elements")
-    protected volatile BooleanType isModifier;
+    protected BooleanType isModifier;
 
     /**
      * Explains how that element affects the interpretation of the resource or element that contains it.
      */
     @Child(name = "isModifierReason", type = {StringType.class}, order=32, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason that this element is marked as a modifier")
-    protected volatile StringType isModifierReason;
+    protected StringType isModifierReason;
 
     /**
      * Whether the element should be included if a client requests a search with the parameter _summary=true.
      */
     @Child(name = "isSummary", type = {BooleanType.class}, order=33, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Include when _summary = true?")
-    protected volatile BooleanType isSummary;
+    protected BooleanType isSummary;
 
     /**
      * Binds to a value set if this element is coded (code, Coding, CodeableConcept, Quantity), or the data types (string, uri).
      */
     @Child(name = "binding", type = {}, order=34, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="ValueSet details if this is coded")
-    protected volatile ElementDefinitionBindingComponent binding;
+    protected ElementDefinitionBindingComponent binding;
 
     /**
      * Identifies a concept from an external specification that roughly corresponds to this element.
@@ -8431,7 +7971,7 @@ public boolean hasTarget() {
     @Description(shortDefinition="Map element to another set of definitions")
     protected List<ElementDefinitionMappingComponent> mappingList;
 
-    private static final long serialVersionUID = 1501693968L;
+    private static final long serialVersionUID = -288749982L;
 
   /**
    * Constructor
@@ -8476,13 +8016,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.path;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.path = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.path = v;
         }
       }
       return v;
@@ -8533,15 +8068,10 @@ public boolean hasTarget() {
       List<Enumeration<PropertyRepresentation>> l = this.representationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<PropertyRepresentation>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.representationList;
-          if (l == null) {
-            l = new BaseList<Enumeration<PropertyRepresentation>>(this);
-            this.representationList = l;
-          }
-        }
+        l = new BaseList<Enumeration<PropertyRepresentation>>(this);
+        this.representationList = l;
       }
       return l;
     }
@@ -8612,13 +8142,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sliceName;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.sliceName = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.sliceName = v;
         }
       }
       return v;
@@ -8681,13 +8206,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sliceIsConstraining;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.sliceIsConstraining = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.sliceIsConstraining = v;
         }
       }
       return v;
@@ -8746,13 +8266,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.label;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.label = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.label = v;
         }
       }
       return v;
@@ -8807,15 +8322,10 @@ public boolean hasTarget() {
       List<Coding> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -8883,13 +8393,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.slicing;
-            if (v == null) {
-              v = new ElementDefinitionSlicingComponent(this.modelContext);
-              this.slicing = v;
-            }
-          }
+          v = new ElementDefinitionSlicingComponent(this.modelContext);
+          this.slicing = v;
         }
       }
       return v;
@@ -8926,13 +8431,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.short_;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.short_ = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.short_ = v;
         }
       }
       return v;
@@ -8995,13 +8495,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.definition = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.definition = v;
         }
       }
       return v;
@@ -9064,13 +8559,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;
@@ -9133,13 +8623,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requirements;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.requirements = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.requirements = v;
         }
       }
       return v;
@@ -9194,15 +8679,10 @@ public boolean hasTarget() {
       List<StringType> l = this.aliasList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.aliasList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.aliasList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.aliasList = l;
       }
       return l;
     }
@@ -9273,13 +8753,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.min;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.min = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.min = v;
         }
       }
       return v;
@@ -9338,13 +8813,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.max;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.max = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.max = v;
         }
       }
       return v;
@@ -9407,13 +8877,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.base;
-            if (v == null) {
-              v = new ElementDefinitionBaseComponent(this.modelContext);
-              this.base = v;
-            }
-          }
+          v = new ElementDefinitionBaseComponent(this.modelContext);
+          this.base = v;
         }
       }
       return v;
@@ -9450,13 +8915,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contentReference;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.contentReference = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.contentReference = v;
         }
       }
       return v;
@@ -9511,15 +8971,10 @@ public boolean hasTarget() {
       List<TypeRefComponent> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TypeRefComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<TypeRefComponent>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<TypeRefComponent>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -9590,13 +9045,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Base64BinaryType();
-            this.defaultValue = v;
-          }
-        }
+        v = new Base64BinaryType();
+        this.defaultValue = v;
       }
       if (!(v instanceof Base64BinaryType))
         throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9618,13 +9068,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new BooleanType();
-            this.defaultValue = v;
-          }
-        }
+        v = new BooleanType();
+        this.defaultValue = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9646,13 +9091,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new CanonicalType();
-            this.defaultValue = v;
-          }
-        }
+        v = new CanonicalType();
+        this.defaultValue = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9674,13 +9114,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new CodeType();
-            this.defaultValue = v;
-          }
-        }
+        v = new CodeType();
+        this.defaultValue = v;
       }
       if (!(v instanceof CodeType))
         throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9702,13 +9137,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new DateType();
-            this.defaultValue = v;
-          }
-        }
+        v = new DateType();
+        this.defaultValue = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9730,13 +9160,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new DateTimeType();
-            this.defaultValue = v;
-          }
-        }
+        v = new DateTimeType();
+        this.defaultValue = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9758,13 +9183,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new DecimalType();
-            this.defaultValue = v;
-          }
-        }
+        v = new DecimalType();
+        this.defaultValue = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9786,13 +9206,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new IdType();
-            this.defaultValue = v;
-          }
-        }
+        v = new IdType();
+        this.defaultValue = v;
       }
       if (!(v instanceof IdType))
         throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9814,13 +9229,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new InstantType();
-            this.defaultValue = v;
-          }
-        }
+        v = new InstantType();
+        this.defaultValue = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9842,13 +9252,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new IntegerType();
-            this.defaultValue = v;
-          }
-        }
+        v = new IntegerType();
+        this.defaultValue = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9870,13 +9275,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Integer64Type();
-            this.defaultValue = v;
-          }
-        }
+        v = new Integer64Type();
+        this.defaultValue = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -9898,13 +9298,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new MarkdownType();
-            this.defaultValue = v;
-          }
-        }
+        v = new MarkdownType();
+        this.defaultValue = v;
       }
       if (!(v instanceof MarkdownType))
         throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9926,13 +9321,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new OidType();
-            this.defaultValue = v;
-          }
-        }
+        v = new OidType();
+        this.defaultValue = v;
       }
       if (!(v instanceof OidType))
         throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9954,13 +9344,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.defaultValue = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.defaultValue = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9982,13 +9367,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new StringType();
-            this.defaultValue = v;
-          }
-        }
+        v = new StringType();
+        this.defaultValue = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10010,13 +9390,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new TimeType();
-            this.defaultValue = v;
-          }
-        }
+        v = new TimeType();
+        this.defaultValue = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10038,13 +9413,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.defaultValue = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.defaultValue = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10066,13 +9436,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new UriType();
-            this.defaultValue = v;
-          }
-        }
+        v = new UriType();
+        this.defaultValue = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10094,13 +9459,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new UrlType();
-            this.defaultValue = v;
-          }
-        }
+        v = new UrlType();
+        this.defaultValue = v;
       }
       if (!(v instanceof UrlType))
         throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10122,13 +9482,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new UuidType();
-            this.defaultValue = v;
-          }
-        }
+        v = new UuidType();
+        this.defaultValue = v;
       }
       if (!(v instanceof UuidType))
         throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -10150,13 +9505,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Address();
-            this.defaultValue = v;
-          }
-        }
+        v = new Address();
+        this.defaultValue = v;
       }
       if (!(v instanceof Address))
         throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -10178,13 +9528,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Age();
-            this.defaultValue = v;
-          }
-        }
+        v = new Age();
+        this.defaultValue = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -10206,13 +9551,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Annotation();
-            this.defaultValue = v;
-          }
-        }
+        v = new Annotation();
+        this.defaultValue = v;
       }
       if (!(v instanceof Annotation))
         throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -10234,13 +9574,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Attachment();
-            this.defaultValue = v;
-          }
-        }
+        v = new Attachment();
+        this.defaultValue = v;
       }
       if (!(v instanceof Attachment))
         throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -10262,13 +9597,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.defaultValue = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.defaultValue = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -10290,13 +9620,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new CodeableReference();
-            this.defaultValue = v;
-          }
-        }
+        v = new CodeableReference();
+        this.defaultValue = v;
       }
       if (!(v instanceof CodeableReference))
         throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -10318,13 +9643,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Coding();
-            this.defaultValue = v;
-          }
-        }
+        v = new Coding();
+        this.defaultValue = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -10346,13 +9666,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new ContactPoint();
-            this.defaultValue = v;
-          }
-        }
+        v = new ContactPoint();
+        this.defaultValue = v;
       }
       if (!(v instanceof ContactPoint))
         throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -10374,13 +9689,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Count();
-            this.defaultValue = v;
-          }
-        }
+        v = new Count();
+        this.defaultValue = v;
       }
       if (!(v instanceof Count))
         throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -10402,13 +9712,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Distance();
-            this.defaultValue = v;
-          }
-        }
+        v = new Distance();
+        this.defaultValue = v;
       }
       if (!(v instanceof Distance))
         throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -10430,13 +9735,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Duration();
-            this.defaultValue = v;
-          }
-        }
+        v = new Duration();
+        this.defaultValue = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -10458,13 +9758,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new HumanName();
-            this.defaultValue = v;
-          }
-        }
+        v = new HumanName();
+        this.defaultValue = v;
       }
       if (!(v instanceof HumanName))
         throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -10486,13 +9781,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Identifier();
-            this.defaultValue = v;
-          }
-        }
+        v = new Identifier();
+        this.defaultValue = v;
       }
       if (!(v instanceof Identifier))
         throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -10514,13 +9804,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Money();
-            this.defaultValue = v;
-          }
-        }
+        v = new Money();
+        this.defaultValue = v;
       }
       if (!(v instanceof Money))
         throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -10542,13 +9827,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Period();
-            this.defaultValue = v;
-          }
-        }
+        v = new Period();
+        this.defaultValue = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -10570,13 +9850,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Quantity();
-            this.defaultValue = v;
-          }
-        }
+        v = new Quantity();
+        this.defaultValue = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -10598,13 +9873,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Range();
-            this.defaultValue = v;
-          }
-        }
+        v = new Range();
+        this.defaultValue = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -10626,13 +9896,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Ratio();
-            this.defaultValue = v;
-          }
-        }
+        v = new Ratio();
+        this.defaultValue = v;
       }
       if (!(v instanceof Ratio))
         throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -10654,13 +9919,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new RatioRange();
-            this.defaultValue = v;
-          }
-        }
+        v = new RatioRange();
+        this.defaultValue = v;
       }
       if (!(v instanceof RatioRange))
         throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -10682,13 +9942,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Reference();
-            this.defaultValue = v;
-          }
-        }
+        v = new Reference();
+        this.defaultValue = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -10710,13 +9965,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new SampledData();
-            this.defaultValue = v;
-          }
-        }
+        v = new SampledData();
+        this.defaultValue = v;
       }
       if (!(v instanceof SampledData))
         throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -10738,13 +9988,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Signature();
-            this.defaultValue = v;
-          }
-        }
+        v = new Signature();
+        this.defaultValue = v;
       }
       if (!(v instanceof Signature))
         throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -10766,13 +10011,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Timing();
-            this.defaultValue = v;
-          }
-        }
+        v = new Timing();
+        this.defaultValue = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -10794,13 +10034,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new ContactDetail();
-            this.defaultValue = v;
-          }
-        }
+        v = new ContactDetail();
+        this.defaultValue = v;
       }
       if (!(v instanceof ContactDetail))
         throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -10822,13 +10057,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new DataRequirement();
-            this.defaultValue = v;
-          }
-        }
+        v = new DataRequirement();
+        this.defaultValue = v;
       }
       if (!(v instanceof DataRequirement))
         throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -10850,13 +10080,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Expression();
-            this.defaultValue = v;
-          }
-        }
+        v = new Expression();
+        this.defaultValue = v;
       }
       if (!(v instanceof Expression))
         throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -10878,13 +10103,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new ParameterDefinition();
-            this.defaultValue = v;
-          }
-        }
+        v = new ParameterDefinition();
+        this.defaultValue = v;
       }
       if (!(v instanceof ParameterDefinition))
         throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -10906,13 +10126,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new RelatedArtifact();
-            this.defaultValue = v;
-          }
-        }
+        v = new RelatedArtifact();
+        this.defaultValue = v;
       }
       if (!(v instanceof RelatedArtifact))
         throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -10934,13 +10149,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new TriggerDefinition();
-            this.defaultValue = v;
-          }
-        }
+        v = new TriggerDefinition();
+        this.defaultValue = v;
       }
       if (!(v instanceof TriggerDefinition))
         throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -10962,13 +10172,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new UsageContext();
-            this.defaultValue = v;
-          }
-        }
+        v = new UsageContext();
+        this.defaultValue = v;
       }
       if (!(v instanceof UsageContext))
         throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -10990,13 +10195,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Availability();
-            this.defaultValue = v;
-          }
-        }
+        v = new Availability();
+        this.defaultValue = v;
       }
       if (!(v instanceof Availability))
         throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -11018,13 +10218,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new ExtendedContactDetail();
-            this.defaultValue = v;
-          }
-        }
+        v = new ExtendedContactDetail();
+        this.defaultValue = v;
       }
       if (!(v instanceof ExtendedContactDetail))
         throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -11046,13 +10241,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new VirtualServiceDetail();
-            this.defaultValue = v;
-          }
-        }
+        v = new VirtualServiceDetail();
+        this.defaultValue = v;
       }
       if (!(v instanceof VirtualServiceDetail))
         throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -11074,13 +10264,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Dosage();
-            this.defaultValue = v;
-          }
-        }
+        v = new Dosage();
+        this.defaultValue = v;
       }
       if (!(v instanceof Dosage))
         throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -11102,13 +10287,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.defaultValue;
-          if (v == null) {
-            v = new Meta();
-            this.defaultValue = v;
-          }
-        }
+        v = new Meta();
+        this.defaultValue = v;
       }
       if (!(v instanceof Meta))
         throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -11152,13 +10332,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.meaningWhenMissing;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.meaningWhenMissing = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.meaningWhenMissing = v;
         }
       }
       return v;
@@ -11221,13 +10396,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.orderMeaning;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.orderMeaning = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.orderMeaning = v;
         }
       }
       return v;
@@ -11293,13 +10463,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Base64BinaryType();
-            this.fixed = v;
-          }
-        }
+        v = new Base64BinaryType();
+        this.fixed = v;
       }
       if (!(v instanceof Base64BinaryType))
         throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11321,13 +10486,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new BooleanType();
-            this.fixed = v;
-          }
-        }
+        v = new BooleanType();
+        this.fixed = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11349,13 +10509,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new CanonicalType();
-            this.fixed = v;
-          }
-        }
+        v = new CanonicalType();
+        this.fixed = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11377,13 +10532,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new CodeType();
-            this.fixed = v;
-          }
-        }
+        v = new CodeType();
+        this.fixed = v;
       }
       if (!(v instanceof CodeType))
         throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11405,13 +10555,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new DateType();
-            this.fixed = v;
-          }
-        }
+        v = new DateType();
+        this.fixed = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11433,13 +10578,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new DateTimeType();
-            this.fixed = v;
-          }
-        }
+        v = new DateTimeType();
+        this.fixed = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11461,13 +10601,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new DecimalType();
-            this.fixed = v;
-          }
-        }
+        v = new DecimalType();
+        this.fixed = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11489,13 +10624,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new IdType();
-            this.fixed = v;
-          }
-        }
+        v = new IdType();
+        this.fixed = v;
       }
       if (!(v instanceof IdType))
         throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11517,13 +10647,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new InstantType();
-            this.fixed = v;
-          }
-        }
+        v = new InstantType();
+        this.fixed = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11545,13 +10670,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new IntegerType();
-            this.fixed = v;
-          }
-        }
+        v = new IntegerType();
+        this.fixed = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11573,13 +10693,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Integer64Type();
-            this.fixed = v;
-          }
-        }
+        v = new Integer64Type();
+        this.fixed = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -11601,13 +10716,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new MarkdownType();
-            this.fixed = v;
-          }
-        }
+        v = new MarkdownType();
+        this.fixed = v;
       }
       if (!(v instanceof MarkdownType))
         throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11629,13 +10739,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new OidType();
-            this.fixed = v;
-          }
-        }
+        v = new OidType();
+        this.fixed = v;
       }
       if (!(v instanceof OidType))
         throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11657,13 +10762,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.fixed = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.fixed = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11685,13 +10785,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new StringType();
-            this.fixed = v;
-          }
-        }
+        v = new StringType();
+        this.fixed = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11713,13 +10808,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new TimeType();
-            this.fixed = v;
-          }
-        }
+        v = new TimeType();
+        this.fixed = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11741,13 +10831,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.fixed = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.fixed = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11769,13 +10854,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new UriType();
-            this.fixed = v;
-          }
-        }
+        v = new UriType();
+        this.fixed = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11797,13 +10877,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new UrlType();
-            this.fixed = v;
-          }
-        }
+        v = new UrlType();
+        this.fixed = v;
       }
       if (!(v instanceof UrlType))
         throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11825,13 +10900,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new UuidType();
-            this.fixed = v;
-          }
-        }
+        v = new UuidType();
+        this.fixed = v;
       }
       if (!(v instanceof UuidType))
         throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11853,13 +10923,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Address();
-            this.fixed = v;
-          }
-        }
+        v = new Address();
+        this.fixed = v;
       }
       if (!(v instanceof Address))
         throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -11881,13 +10946,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Age();
-            this.fixed = v;
-          }
-        }
+        v = new Age();
+        this.fixed = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -11909,13 +10969,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Annotation();
-            this.fixed = v;
-          }
-        }
+        v = new Annotation();
+        this.fixed = v;
       }
       if (!(v instanceof Annotation))
         throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -11937,13 +10992,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Attachment();
-            this.fixed = v;
-          }
-        }
+        v = new Attachment();
+        this.fixed = v;
       }
       if (!(v instanceof Attachment))
         throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -11965,13 +11015,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.fixed = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.fixed = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -11993,13 +11038,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new CodeableReference();
-            this.fixed = v;
-          }
-        }
+        v = new CodeableReference();
+        this.fixed = v;
       }
       if (!(v instanceof CodeableReference))
         throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -12021,13 +11061,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Coding();
-            this.fixed = v;
-          }
-        }
+        v = new Coding();
+        this.fixed = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -12049,13 +11084,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new ContactPoint();
-            this.fixed = v;
-          }
-        }
+        v = new ContactPoint();
+        this.fixed = v;
       }
       if (!(v instanceof ContactPoint))
         throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -12077,13 +11107,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Count();
-            this.fixed = v;
-          }
-        }
+        v = new Count();
+        this.fixed = v;
       }
       if (!(v instanceof Count))
         throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -12105,13 +11130,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Distance();
-            this.fixed = v;
-          }
-        }
+        v = new Distance();
+        this.fixed = v;
       }
       if (!(v instanceof Distance))
         throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -12133,13 +11153,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Duration();
-            this.fixed = v;
-          }
-        }
+        v = new Duration();
+        this.fixed = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -12161,13 +11176,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new HumanName();
-            this.fixed = v;
-          }
-        }
+        v = new HumanName();
+        this.fixed = v;
       }
       if (!(v instanceof HumanName))
         throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -12189,13 +11199,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Identifier();
-            this.fixed = v;
-          }
-        }
+        v = new Identifier();
+        this.fixed = v;
       }
       if (!(v instanceof Identifier))
         throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -12217,13 +11222,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Money();
-            this.fixed = v;
-          }
-        }
+        v = new Money();
+        this.fixed = v;
       }
       if (!(v instanceof Money))
         throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -12245,13 +11245,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Period();
-            this.fixed = v;
-          }
-        }
+        v = new Period();
+        this.fixed = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -12273,13 +11268,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Quantity();
-            this.fixed = v;
-          }
-        }
+        v = new Quantity();
+        this.fixed = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -12301,13 +11291,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Range();
-            this.fixed = v;
-          }
-        }
+        v = new Range();
+        this.fixed = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -12329,13 +11314,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Ratio();
-            this.fixed = v;
-          }
-        }
+        v = new Ratio();
+        this.fixed = v;
       }
       if (!(v instanceof Ratio))
         throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -12357,13 +11337,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new RatioRange();
-            this.fixed = v;
-          }
-        }
+        v = new RatioRange();
+        this.fixed = v;
       }
       if (!(v instanceof RatioRange))
         throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -12385,13 +11360,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Reference();
-            this.fixed = v;
-          }
-        }
+        v = new Reference();
+        this.fixed = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -12413,13 +11383,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new SampledData();
-            this.fixed = v;
-          }
-        }
+        v = new SampledData();
+        this.fixed = v;
       }
       if (!(v instanceof SampledData))
         throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -12441,13 +11406,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Signature();
-            this.fixed = v;
-          }
-        }
+        v = new Signature();
+        this.fixed = v;
       }
       if (!(v instanceof Signature))
         throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -12469,13 +11429,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Timing();
-            this.fixed = v;
-          }
-        }
+        v = new Timing();
+        this.fixed = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -12497,13 +11452,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new ContactDetail();
-            this.fixed = v;
-          }
-        }
+        v = new ContactDetail();
+        this.fixed = v;
       }
       if (!(v instanceof ContactDetail))
         throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -12525,13 +11475,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new DataRequirement();
-            this.fixed = v;
-          }
-        }
+        v = new DataRequirement();
+        this.fixed = v;
       }
       if (!(v instanceof DataRequirement))
         throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -12553,13 +11498,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Expression();
-            this.fixed = v;
-          }
-        }
+        v = new Expression();
+        this.fixed = v;
       }
       if (!(v instanceof Expression))
         throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -12581,13 +11521,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new ParameterDefinition();
-            this.fixed = v;
-          }
-        }
+        v = new ParameterDefinition();
+        this.fixed = v;
       }
       if (!(v instanceof ParameterDefinition))
         throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -12609,13 +11544,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new RelatedArtifact();
-            this.fixed = v;
-          }
-        }
+        v = new RelatedArtifact();
+        this.fixed = v;
       }
       if (!(v instanceof RelatedArtifact))
         throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -12637,13 +11567,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new TriggerDefinition();
-            this.fixed = v;
-          }
-        }
+        v = new TriggerDefinition();
+        this.fixed = v;
       }
       if (!(v instanceof TriggerDefinition))
         throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -12665,13 +11590,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new UsageContext();
-            this.fixed = v;
-          }
-        }
+        v = new UsageContext();
+        this.fixed = v;
       }
       if (!(v instanceof UsageContext))
         throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -12693,13 +11613,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Availability();
-            this.fixed = v;
-          }
-        }
+        v = new Availability();
+        this.fixed = v;
       }
       if (!(v instanceof Availability))
         throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -12721,13 +11636,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new ExtendedContactDetail();
-            this.fixed = v;
-          }
-        }
+        v = new ExtendedContactDetail();
+        this.fixed = v;
       }
       if (!(v instanceof ExtendedContactDetail))
         throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -12749,13 +11659,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new VirtualServiceDetail();
-            this.fixed = v;
-          }
-        }
+        v = new VirtualServiceDetail();
+        this.fixed = v;
       }
       if (!(v instanceof VirtualServiceDetail))
         throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -12777,13 +11682,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Dosage();
-            this.fixed = v;
-          }
-        }
+        v = new Dosage();
+        this.fixed = v;
       }
       if (!(v instanceof Dosage))
         throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -12805,13 +11705,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.fixed;
-          if (v == null) {
-            v = new Meta();
-            this.fixed = v;
-          }
-        }
+        v = new Meta();
+        this.fixed = v;
       }
       if (!(v instanceof Meta))
         throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -12858,13 +11753,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Base64BinaryType();
-            this.pattern = v;
-          }
-        }
+        v = new Base64BinaryType();
+        this.pattern = v;
       }
       if (!(v instanceof Base64BinaryType))
         throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12886,13 +11776,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new BooleanType();
-            this.pattern = v;
-          }
-        }
+        v = new BooleanType();
+        this.pattern = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12914,13 +11799,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new CanonicalType();
-            this.pattern = v;
-          }
-        }
+        v = new CanonicalType();
+        this.pattern = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12942,13 +11822,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new CodeType();
-            this.pattern = v;
-          }
-        }
+        v = new CodeType();
+        this.pattern = v;
       }
       if (!(v instanceof CodeType))
         throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12970,13 +11845,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new DateType();
-            this.pattern = v;
-          }
-        }
+        v = new DateType();
+        this.pattern = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12998,13 +11868,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new DateTimeType();
-            this.pattern = v;
-          }
-        }
+        v = new DateTimeType();
+        this.pattern = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13026,13 +11891,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new DecimalType();
-            this.pattern = v;
-          }
-        }
+        v = new DecimalType();
+        this.pattern = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13054,13 +11914,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new IdType();
-            this.pattern = v;
-          }
-        }
+        v = new IdType();
+        this.pattern = v;
       }
       if (!(v instanceof IdType))
         throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13082,13 +11937,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new InstantType();
-            this.pattern = v;
-          }
-        }
+        v = new InstantType();
+        this.pattern = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13110,13 +11960,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new IntegerType();
-            this.pattern = v;
-          }
-        }
+        v = new IntegerType();
+        this.pattern = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13138,13 +11983,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Integer64Type();
-            this.pattern = v;
-          }
-        }
+        v = new Integer64Type();
+        this.pattern = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -13166,13 +12006,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new MarkdownType();
-            this.pattern = v;
-          }
-        }
+        v = new MarkdownType();
+        this.pattern = v;
       }
       if (!(v instanceof MarkdownType))
         throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13194,13 +12029,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new OidType();
-            this.pattern = v;
-          }
-        }
+        v = new OidType();
+        this.pattern = v;
       }
       if (!(v instanceof OidType))
         throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13222,13 +12052,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.pattern = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.pattern = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13250,13 +12075,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new StringType();
-            this.pattern = v;
-          }
-        }
+        v = new StringType();
+        this.pattern = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13278,13 +12098,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new TimeType();
-            this.pattern = v;
-          }
-        }
+        v = new TimeType();
+        this.pattern = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13306,13 +12121,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.pattern = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.pattern = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13334,13 +12144,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new UriType();
-            this.pattern = v;
-          }
-        }
+        v = new UriType();
+        this.pattern = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13362,13 +12167,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new UrlType();
-            this.pattern = v;
-          }
-        }
+        v = new UrlType();
+        this.pattern = v;
       }
       if (!(v instanceof UrlType))
         throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13390,13 +12190,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new UuidType();
-            this.pattern = v;
-          }
-        }
+        v = new UuidType();
+        this.pattern = v;
       }
       if (!(v instanceof UuidType))
         throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -13418,13 +12213,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Address();
-            this.pattern = v;
-          }
-        }
+        v = new Address();
+        this.pattern = v;
       }
       if (!(v instanceof Address))
         throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -13446,13 +12236,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Age();
-            this.pattern = v;
-          }
-        }
+        v = new Age();
+        this.pattern = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -13474,13 +12259,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Annotation();
-            this.pattern = v;
-          }
-        }
+        v = new Annotation();
+        this.pattern = v;
       }
       if (!(v instanceof Annotation))
         throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -13502,13 +12282,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Attachment();
-            this.pattern = v;
-          }
-        }
+        v = new Attachment();
+        this.pattern = v;
       }
       if (!(v instanceof Attachment))
         throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -13530,13 +12305,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.pattern = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.pattern = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -13558,13 +12328,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new CodeableReference();
-            this.pattern = v;
-          }
-        }
+        v = new CodeableReference();
+        this.pattern = v;
       }
       if (!(v instanceof CodeableReference))
         throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -13586,13 +12351,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Coding();
-            this.pattern = v;
-          }
-        }
+        v = new Coding();
+        this.pattern = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -13614,13 +12374,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new ContactPoint();
-            this.pattern = v;
-          }
-        }
+        v = new ContactPoint();
+        this.pattern = v;
       }
       if (!(v instanceof ContactPoint))
         throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -13642,13 +12397,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Count();
-            this.pattern = v;
-          }
-        }
+        v = new Count();
+        this.pattern = v;
       }
       if (!(v instanceof Count))
         throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -13670,13 +12420,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Distance();
-            this.pattern = v;
-          }
-        }
+        v = new Distance();
+        this.pattern = v;
       }
       if (!(v instanceof Distance))
         throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -13698,13 +12443,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Duration();
-            this.pattern = v;
-          }
-        }
+        v = new Duration();
+        this.pattern = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -13726,13 +12466,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new HumanName();
-            this.pattern = v;
-          }
-        }
+        v = new HumanName();
+        this.pattern = v;
       }
       if (!(v instanceof HumanName))
         throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -13754,13 +12489,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Identifier();
-            this.pattern = v;
-          }
-        }
+        v = new Identifier();
+        this.pattern = v;
       }
       if (!(v instanceof Identifier))
         throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -13782,13 +12512,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Money();
-            this.pattern = v;
-          }
-        }
+        v = new Money();
+        this.pattern = v;
       }
       if (!(v instanceof Money))
         throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -13810,13 +12535,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Period();
-            this.pattern = v;
-          }
-        }
+        v = new Period();
+        this.pattern = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -13838,13 +12558,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Quantity();
-            this.pattern = v;
-          }
-        }
+        v = new Quantity();
+        this.pattern = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -13866,13 +12581,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Range();
-            this.pattern = v;
-          }
-        }
+        v = new Range();
+        this.pattern = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -13894,13 +12604,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Ratio();
-            this.pattern = v;
-          }
-        }
+        v = new Ratio();
+        this.pattern = v;
       }
       if (!(v instanceof Ratio))
         throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -13922,13 +12627,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new RatioRange();
-            this.pattern = v;
-          }
-        }
+        v = new RatioRange();
+        this.pattern = v;
       }
       if (!(v instanceof RatioRange))
         throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -13950,13 +12650,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Reference();
-            this.pattern = v;
-          }
-        }
+        v = new Reference();
+        this.pattern = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -13978,13 +12673,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new SampledData();
-            this.pattern = v;
-          }
-        }
+        v = new SampledData();
+        this.pattern = v;
       }
       if (!(v instanceof SampledData))
         throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -14006,13 +12696,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Signature();
-            this.pattern = v;
-          }
-        }
+        v = new Signature();
+        this.pattern = v;
       }
       if (!(v instanceof Signature))
         throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -14034,13 +12719,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Timing();
-            this.pattern = v;
-          }
-        }
+        v = new Timing();
+        this.pattern = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -14062,13 +12742,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new ContactDetail();
-            this.pattern = v;
-          }
-        }
+        v = new ContactDetail();
+        this.pattern = v;
       }
       if (!(v instanceof ContactDetail))
         throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -14090,13 +12765,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new DataRequirement();
-            this.pattern = v;
-          }
-        }
+        v = new DataRequirement();
+        this.pattern = v;
       }
       if (!(v instanceof DataRequirement))
         throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -14118,13 +12788,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Expression();
-            this.pattern = v;
-          }
-        }
+        v = new Expression();
+        this.pattern = v;
       }
       if (!(v instanceof Expression))
         throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -14146,13 +12811,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new ParameterDefinition();
-            this.pattern = v;
-          }
-        }
+        v = new ParameterDefinition();
+        this.pattern = v;
       }
       if (!(v instanceof ParameterDefinition))
         throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -14174,13 +12834,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new RelatedArtifact();
-            this.pattern = v;
-          }
-        }
+        v = new RelatedArtifact();
+        this.pattern = v;
       }
       if (!(v instanceof RelatedArtifact))
         throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -14202,13 +12857,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new TriggerDefinition();
-            this.pattern = v;
-          }
-        }
+        v = new TriggerDefinition();
+        this.pattern = v;
       }
       if (!(v instanceof TriggerDefinition))
         throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -14230,13 +12880,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new UsageContext();
-            this.pattern = v;
-          }
-        }
+        v = new UsageContext();
+        this.pattern = v;
       }
       if (!(v instanceof UsageContext))
         throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -14258,13 +12903,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Availability();
-            this.pattern = v;
-          }
-        }
+        v = new Availability();
+        this.pattern = v;
       }
       if (!(v instanceof Availability))
         throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -14286,13 +12926,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new ExtendedContactDetail();
-            this.pattern = v;
-          }
-        }
+        v = new ExtendedContactDetail();
+        this.pattern = v;
       }
       if (!(v instanceof ExtendedContactDetail))
         throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -14314,13 +12949,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new VirtualServiceDetail();
-            this.pattern = v;
-          }
-        }
+        v = new VirtualServiceDetail();
+        this.pattern = v;
       }
       if (!(v instanceof VirtualServiceDetail))
         throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -14342,13 +12972,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Dosage();
-            this.pattern = v;
-          }
-        }
+        v = new Dosage();
+        this.pattern = v;
       }
       if (!(v instanceof Dosage))
         throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -14370,13 +12995,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.pattern;
-          if (v == null) {
-            v = new Meta();
-            this.pattern = v;
-          }
-        }
+        v = new Meta();
+        this.pattern = v;
       }
       if (!(v instanceof Meta))
         throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -14412,15 +13032,10 @@ public boolean hasTarget() {
       List<ElementDefinitionExampleComponent> l = this.exampleList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ElementDefinitionExampleComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.exampleList;
-          if (l == null) {
-            l = new BaseList<ElementDefinitionExampleComponent>(this);
-            this.exampleList = l;
-          }
-        }
+        l = new BaseList<ElementDefinitionExampleComponent>(this);
+        this.exampleList = l;
       }
       return l;
     }
@@ -14491,13 +13106,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new DateType();
-            this.minValue = v;
-          }
-        }
+        v = new DateType();
+        this.minValue = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14519,13 +13129,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new DateTimeType();
-            this.minValue = v;
-          }
-        }
+        v = new DateTimeType();
+        this.minValue = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14547,13 +13152,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new InstantType();
-            this.minValue = v;
-          }
-        }
+        v = new InstantType();
+        this.minValue = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14575,13 +13175,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new TimeType();
-            this.minValue = v;
-          }
-        }
+        v = new TimeType();
+        this.minValue = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14603,13 +13198,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new DecimalType();
-            this.minValue = v;
-          }
-        }
+        v = new DecimalType();
+        this.minValue = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14631,13 +13221,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new IntegerType();
-            this.minValue = v;
-          }
-        }
+        v = new IntegerType();
+        this.minValue = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14659,13 +13244,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new Integer64Type();
-            this.minValue = v;
-          }
-        }
+        v = new Integer64Type();
+        this.minValue = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -14687,13 +13267,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.minValue = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.minValue = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14715,13 +13290,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.minValue = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.minValue = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14743,13 +13313,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.minValue;
-          if (v == null) {
-            v = new Quantity();
-            this.minValue = v;
-          }
-        }
+        v = new Quantity();
+        this.minValue = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -14796,13 +13361,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new DateType();
-            this.maxValue = v;
-          }
-        }
+        v = new DateType();
+        this.maxValue = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14824,13 +13384,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new DateTimeType();
-            this.maxValue = v;
-          }
-        }
+        v = new DateTimeType();
+        this.maxValue = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14852,13 +13407,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new InstantType();
-            this.maxValue = v;
-          }
-        }
+        v = new InstantType();
+        this.maxValue = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14880,13 +13430,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new TimeType();
-            this.maxValue = v;
-          }
-        }
+        v = new TimeType();
+        this.maxValue = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14908,13 +13453,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new DecimalType();
-            this.maxValue = v;
-          }
-        }
+        v = new DecimalType();
+        this.maxValue = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14936,13 +13476,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new IntegerType();
-            this.maxValue = v;
-          }
-        }
+        v = new IntegerType();
+        this.maxValue = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -14964,13 +13499,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new Integer64Type();
-            this.maxValue = v;
-          }
-        }
+        v = new Integer64Type();
+        this.maxValue = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -14992,13 +13522,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.maxValue = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.maxValue = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -15020,13 +13545,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.maxValue = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.maxValue = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -15048,13 +13568,8 @@ public boolean hasTarget() {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.maxValue;
-          if (v == null) {
-            v = new Quantity();
-            this.maxValue = v;
-          }
-        }
+        v = new Quantity();
+        this.maxValue = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -15098,13 +13613,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.maxLength;
-            if (v == null) {
-              v = new IntegerType(modelContext);
-              this.maxLength = v;
-            }
-          }
+          v = new IntegerType(modelContext);
+          this.maxLength = v;
         }
       }
       return v;
@@ -15155,15 +13665,10 @@ public boolean hasTarget() {
       List<IdType> l = this.conditionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<IdType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conditionList;
-          if (l == null) {
-            l = new BaseList<IdType>(this);
-            this.conditionList = l;
-          }
-        }
+        l = new BaseList<IdType>(this);
+        this.conditionList = l;
       }
       return l;
     }
@@ -15226,15 +13731,10 @@ public boolean hasTarget() {
       List<ElementDefinitionConstraintComponent> l = this.constraintList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ElementDefinitionConstraintComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.constraintList;
-          if (l == null) {
-            l = new BaseList<ElementDefinitionConstraintComponent>(this);
-            this.constraintList = l;
-          }
-        }
+        l = new BaseList<ElementDefinitionConstraintComponent>(this);
+        this.constraintList = l;
       }
       return l;
     }
@@ -15302,13 +13802,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.mustHaveValue;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.mustHaveValue = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.mustHaveValue = v;
         }
       }
       return v;
@@ -15359,15 +13854,10 @@ public boolean hasTarget() {
       List<CanonicalType> l = this.valueAlternativesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.valueAlternativesList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.valueAlternativesList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.valueAlternativesList = l;
       }
       return l;
     }
@@ -15438,13 +13928,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.mustSupport;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.mustSupport = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.mustSupport = v;
         }
       }
       return v;
@@ -15503,13 +13988,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.isModifier;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.isModifier = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.isModifier = v;
         }
       }
       return v;
@@ -15568,13 +14048,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.isModifierReason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.isModifierReason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.isModifierReason = v;
         }
       }
       return v;
@@ -15637,13 +14112,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.isSummary;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.isSummary = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.isSummary = v;
         }
       }
       return v;
@@ -15702,13 +14172,8 @@ public boolean hasTarget() {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.binding;
-            if (v == null) {
-              v = new ElementDefinitionBindingComponent(this.modelContext);
-              this.binding = v;
-            }
-          }
+          v = new ElementDefinitionBindingComponent(this.modelContext);
+          this.binding = v;
         }
       }
       return v;
@@ -15737,15 +14202,10 @@ public boolean hasTarget() {
       List<ElementDefinitionMappingComponent> l = this.mappingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ElementDefinitionMappingComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mappingList;
-          if (l == null) {
-            l = new BaseList<ElementDefinitionMappingComponent>(this);
-            this.mappingList = l;
-          }
-        }
+        l = new BaseList<ElementDefinitionMappingComponent>(this);
+        this.mappingList = l;
       }
       return l;
     }

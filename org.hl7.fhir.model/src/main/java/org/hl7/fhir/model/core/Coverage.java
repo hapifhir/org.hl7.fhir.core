@@ -186,16 +186,16 @@ public class Coverage extends DomainResource {
          */
         @Child(name = "party", type = {Patient.class, RelatedPerson.class, Organization.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Parties performing self-payment")
-        protected volatile Reference party;
+        protected Reference party;
 
         /**
          *  Description of the financial responsibility.
          */
         @Child(name = "responsibility", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Party's responsibility")
-        protected volatile StringType responsibility;
+        protected StringType responsibility;
 
-        private static final long serialVersionUID = 758959918L;
+        private static final long serialVersionUID = -1422918958L;
 
     /**
      * Constructor
@@ -240,13 +240,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -283,13 +278,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.responsibility;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.responsibility = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.responsibility = v;
             }
           }
           return v;
@@ -509,30 +499,30 @@ public class Coverage extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of class such as 'group' or 'plan'")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/coverage-class")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The alphanumeric identifier associated with the insurer issued label.
          */
         @Child(name = "value", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Value associated with the type")
-        protected volatile Identifier value;
+        protected Identifier value;
 
         /**
          * The coded term associated with the insurer issued label.
          */
         @Child(name = "code", type = {Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code associated with the type")
-        protected volatile Coding code;
+        protected Coding code;
 
         /**
          * A short description for the class.
          */
         @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Human readable description of the value")
-        protected volatile StringType name;
+        protected StringType name;
 
-        private static final long serialVersionUID = 1013589918L;
+        private static final long serialVersionUID = -1981628142L;
 
     /**
      * Constructor
@@ -577,13 +567,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -620,13 +605,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.value = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -663,13 +643,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -706,13 +681,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -985,7 +955,7 @@ public class Coverage extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Cost category")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/coverage-copay-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Code to identify the general type of benefits under which products and services are provided.
@@ -993,7 +963,7 @@ public class Coverage extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Is a flag to indicate whether the benefits refer to in-network providers or out-of-network providers.
@@ -1001,7 +971,7 @@ public class Coverage extends DomainResource {
         @Child(name = "network", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="In or out of network")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-network")
-        protected volatile CodeableConcept network;
+        protected CodeableConcept network;
 
         /**
          * Indicates if the benefits apply to an individual or to the family.
@@ -1009,7 +979,7 @@ public class Coverage extends DomainResource {
         @Child(name = "unit", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Individual or family")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-unit")
-        protected volatile CodeableConcept unit;
+        protected CodeableConcept unit;
 
         /**
          * The term or period of the values such as 'maximum lifetime benefit' or 'maximum annual visits'.
@@ -1017,14 +987,14 @@ public class Coverage extends DomainResource {
         @Child(name = "term", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Annual or lifetime")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-term")
-        protected volatile CodeableConcept term;
+        protected CodeableConcept term;
 
         /**
          * The amount due from the patient for the cost category.
          */
         @Child(name = "value", type = {Quantity.class, Money.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The amount or percentage due from the beneficiary")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * A suite of codes indicating exceptions or reductions to patient costs and their effective periods.
@@ -1033,7 +1003,7 @@ public class Coverage extends DomainResource {
         @Description(shortDefinition="Exceptions for patient payments")
         protected List<ExceptionComponent> exceptionList;
 
-        private static final long serialVersionUID = 612251614L;
+        private static final long serialVersionUID = -1929944230L;
 
     /**
      * Constructor
@@ -1067,13 +1037,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1110,13 +1075,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -1153,13 +1113,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.network;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.network = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.network = v;
             }
           }
           return v;
@@ -1196,13 +1151,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -1239,13 +1189,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.term;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.term = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.term = v;
             }
           }
           return v;
@@ -1285,13 +1230,8 @@ public class Coverage extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1313,13 +1253,8 @@ public class Coverage extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Money();
-                this.value = v;
-              }
-            }
+            v = new Money();
+            this.value = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -1355,15 +1290,10 @@ public class Coverage extends DomainResource {
           List<ExceptionComponent> l = this.exceptionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExceptionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.exceptionList;
-              if (l == null) {
-                l = new BaseList<ExceptionComponent>(this);
-                this.exceptionList = l;
-              }
-            }
+            l = new BaseList<ExceptionComponent>(this);
+            this.exceptionList = l;
           }
           return l;
         }
@@ -1733,16 +1663,16 @@ public class Coverage extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Exception category")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/coverage-financial-exception")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The timeframe the exception is in force.
          */
         @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The effective period of the exception")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = -411004617L;
+        private static final long serialVersionUID = -1796076349L;
 
     /**
      * Constructor
@@ -1787,13 +1717,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1830,13 +1755,8 @@ public class Coverage extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -2035,14 +1955,14 @@ public class Coverage extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fm-status")
-    protected volatile Enumeration<FinancialResourceStatusCodes> status;
+    protected Enumeration<FinancialResourceStatusCodes> status;
 
     /**
      * Used to indicate why the status has changed.
      */
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for status change")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * The nature of the coverage be it insurance, or cash payment such as self-pay.
@@ -2050,7 +1970,7 @@ public class Coverage extends DomainResource {
     @Child(name = "kind", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="insurance | self-pay | other")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/coverage-kind")
-    protected volatile Enumeration<Kind> kind;
+    protected Enumeration<Kind> kind;
 
     /**
      * Link to the paying party and optionally what specifically they will be responsible to pay.
@@ -2065,21 +1985,21 @@ public class Coverage extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coverage category such as medical or accident")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/coverage-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The party who 'owns' the insurance policy.
      */
     @Child(name = "policyHolder", type = {Patient.class, RelatedPerson.class, Organization.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Owner of the policy")
-    protected volatile Reference policyHolder;
+    protected Reference policyHolder;
 
     /**
      * The party who has signed-up for or 'owns' the contractual relationship to the policy or to whom the benefit of the policy for services rendered to them or their family is due.
      */
     @Child(name = "subscriber", type = {Patient.class, RelatedPerson.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Subscriber to the policy")
-    protected volatile Reference subscriber;
+    protected Reference subscriber;
 
     /**
      * The insurer assigned ID for the Subscriber.
@@ -2093,14 +2013,14 @@ public class Coverage extends DomainResource {
      */
     @Child(name = "beneficiary", type = {Patient.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Party receiving treatment")
-    protected volatile Reference beneficiary;
+    protected Reference beneficiary;
 
     /**
      * A designator for a dependent under the coverage.
      */
     @Child(name = "dependent", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Dependent number")
-    protected volatile StringType dependent;
+    protected StringType dependent;
 
     /**
      * The relationship of beneficiary (patient) to the subscriber.
@@ -2108,21 +2028,21 @@ public class Coverage extends DomainResource {
     @Child(name = "relationship", type = {CodeableConcept.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Beneficiary relationship to the subscriber")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscriber-relationship")
-    protected volatile CodeableConcept relationship;
+    protected CodeableConcept relationship;
 
     /**
      * Time period during which the coverage is in force. A missing start date indicates the start date isn't known, a missing end date means the coverage is continuing to be in force. When non-contiguous periods of coverage need to be documented it is recommended that this is accomplished through the use of an extension,rather than complicating coverage period calculations for many users of the Coverage resource.
      */
     @Child(name = "period", type = {Period.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coverage start and end dates")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * The program or plan underwriter, payer, insurance company.
      */
     @Child(name = "insurer", type = {Organization.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Issuer of the policy")
-    protected volatile Reference insurer;
+    protected Reference insurer;
 
     /**
      * A suite of underwriter specific classifiers.
@@ -2136,14 +2056,14 @@ public class Coverage extends DomainResource {
      */
     @Child(name = "order", type = {PositiveIntType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Relative order of the coverage")
-    protected volatile PositiveIntType order;
+    protected PositiveIntType order;
 
     /**
      * The insurer-specific identifier for the insurer-defined network of providers to which the beneficiary may seek treatment which will be covered at the 'in-network' rate, otherwise 'out of network' terms and conditions apply.
      */
     @Child(name = "network", type = {Organization.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Insurer network")
-    protected volatile Reference network;
+    protected Reference network;
 
     /**
      * A suite of codes indicating the cost category and associated amount which have been detailed in the policy and may have been  included on the health card.
@@ -2157,9 +2077,9 @@ public class Coverage extends DomainResource {
      */
     @Child(name = "subrogation", type = {BooleanType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reimbursement to insurer")
-    protected volatile BooleanType subrogation;
+    protected BooleanType subrogation;
 
-    private static final long serialVersionUID = -1015173684L;
+    private static final long serialVersionUID = 258855202L;
 
   /**
    * Constructor
@@ -2198,15 +2118,10 @@ public class Coverage extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2274,13 +2189,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2339,13 +2249,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -2382,13 +2287,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<Kind>(modelContext, new KindEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<Kind>(modelContext, new KindEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -2439,15 +2339,10 @@ public class Coverage extends DomainResource {
       List<CoveragePaymentByComponent> l = this.paymentByList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CoveragePaymentByComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.paymentByList;
-          if (l == null) {
-            l = new BaseList<CoveragePaymentByComponent>(this);
-            this.paymentByList = l;
-          }
-        }
+        l = new BaseList<CoveragePaymentByComponent>(this);
+        this.paymentByList = l;
       }
       return l;
     }
@@ -2515,13 +2410,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -2558,13 +2448,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.policyHolder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.policyHolder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.policyHolder = v;
         }
       }
       return v;
@@ -2601,13 +2486,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subscriber;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subscriber = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subscriber = v;
         }
       }
       return v;
@@ -2636,15 +2516,10 @@ public class Coverage extends DomainResource {
       List<Identifier> l = this.subscriberIdList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subscriberIdList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.subscriberIdList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.subscriberIdList = l;
       }
       return l;
     }
@@ -2712,13 +2587,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.beneficiary;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.beneficiary = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.beneficiary = v;
         }
       }
       return v;
@@ -2755,13 +2625,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dependent;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.dependent = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.dependent = v;
         }
       }
       return v;
@@ -2824,13 +2689,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.relationship;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.relationship = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.relationship = v;
         }
       }
       return v;
@@ -2867,13 +2727,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -2910,13 +2765,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.insurer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.insurer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.insurer = v;
         }
       }
       return v;
@@ -2945,15 +2795,10 @@ public class Coverage extends DomainResource {
       List<ClassComponent> l = this.class_List;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ClassComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.class_List;
-          if (l == null) {
-            l = new BaseList<ClassComponent>(this);
-            this.class_List = l;
-          }
-        }
+        l = new BaseList<ClassComponent>(this);
+        this.class_List = l;
       }
       return l;
     }
@@ -3021,13 +2866,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.order;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.order = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.order = v;
         }
       }
       return v;
@@ -3086,13 +2926,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.network;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.network = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.network = v;
         }
       }
       return v;
@@ -3121,15 +2956,10 @@ public class Coverage extends DomainResource {
       List<CostToBeneficiaryComponent> l = this.costToBeneficiaryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CostToBeneficiaryComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.costToBeneficiaryList;
-          if (l == null) {
-            l = new BaseList<CostToBeneficiaryComponent>(this);
-            this.costToBeneficiaryList = l;
-          }
-        }
+        l = new BaseList<CostToBeneficiaryComponent>(this);
+        this.costToBeneficiaryList = l;
       }
       return l;
     }
@@ -3197,13 +3027,8 @@ public class Coverage extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subrogation;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.subrogation = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.subrogation = v;
         }
       }
       return v;

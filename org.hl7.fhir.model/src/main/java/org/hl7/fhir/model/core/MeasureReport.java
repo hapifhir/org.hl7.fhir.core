@@ -440,21 +440,21 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific group from Measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for of the group.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of a group. Note- this value is copied from this element in Measure")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The date the Measure Report was calculated.
          */
         @Child(name = "calculatedDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date the Measure Report was calculated")
-        protected volatile DateTimeType calculatedDate;
+        protected DateTimeType calculatedDate;
 
         /**
          * The meaning of the population group as defined in the measure definition. This element SHALL be populated with at least the codings in the code of the corresponding group in the Measure being reported.
@@ -462,14 +462,14 @@ public class MeasureReport extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Meaning of the group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-group-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this population group. This element SHOULD be populated based on the description of the corresponding group in the Measure being reported.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Summary description")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Indicates whether the measure is used to examine a process, an outcome over time, a patient-reported outcome, or a structure measure such as utilization.
@@ -477,14 +477,14 @@ public class MeasureReport extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="process | outcome | structure | patient-reported-outcome")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Optional subject identifying the individual or individuals the report is for.
          */
         @Child(name = "subject", type = {CareTeam.class, Device.class, Group.class, HealthcareService.class, Location.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="What individual(s) the report is for")
-        protected volatile Reference subject;
+        protected Reference subject;
 
         /**
          * Indicates how the calculation is performed for the measure, including proportion, ratio, continuous-variable, and cohort. The value set is extensible, allowing additional measure scoring types to be represented. It is expected to be the same as the scoring element on the referenced Measure.
@@ -492,7 +492,7 @@ public class MeasureReport extends DomainResource {
         @Child(name = "scoring", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="What scoring method (e.g. proportion, ratio, continuous-variable)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-scoring")
-        protected volatile CodeableConcept scoring;
+        protected CodeableConcept scoring;
 
         /**
          * If this is a composite measure, the scoring method used to combine the component measures to determine the composite score.
@@ -500,7 +500,7 @@ public class MeasureReport extends DomainResource {
         @Child(name = "compositeScoring", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="opportunity | all-or-nothing | linear | weighted")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/composite-measure-scoring")
-        protected volatile CodeableConcept compositeScoring;
+        protected CodeableConcept compositeScoring;
 
         /**
          * Whether improvement in the measure is noted by an increase or decrease in the measure score. Exercise caution when using any values besides increase or decrease for improvementNotation.
@@ -508,14 +508,14 @@ public class MeasureReport extends DomainResource {
         @Child(name = "improvementNotation", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="increase | decrease")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-improvement-notation")
-        protected volatile CodeableConcept improvementNotation;
+        protected CodeableConcept improvementNotation;
 
         /**
          * Narrative text to explain the improvement notation and how to interpret it.
          */
         @Child(name = "improvementNotationGuidance", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Explanation of improvement notation")
-        protected volatile MarkdownType improvementNotationGuidance;
+        protected MarkdownType improvementNotationGuidance;
 
         /**
          * The populations that make up the population group, one for each type of population appropriate for the measure. Each group in the MeasureReport SHALL have populations as defined in the corresponding group of the Measure being reported.
@@ -529,7 +529,7 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "measureScore", type = {Quantity.class, DateTimeType.class, CodeableConcept.class, Period.class, Range.class, Duration.class, BooleanType.class, Ratio.class}, order=13, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="What score this group achieved")
-        protected volatile DataType measureScore;
+        protected DataType measureScore;
 
         /**
          * The stratification results for this measure group, calculated as defined by the stratifier element of the measure being reported. Each group in the MeasureReport SHALL have stratifiers as defined in the corresponding group of the Measure being reported.
@@ -538,7 +538,7 @@ public class MeasureReport extends DomainResource {
         @Description(shortDefinition="Stratification results")
         protected List<MeasureReportGroupStratifierComponent> stratifierList;
 
-        private static final long serialVersionUID = -967498880L;
+        private static final long serialVersionUID = -98392716L;
 
     /**
      * Constructor
@@ -572,13 +572,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -641,13 +636,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -710,13 +700,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.calculatedDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.calculatedDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.calculatedDate = v;
             }
           }
           return v;
@@ -779,13 +764,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -822,13 +802,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -891,13 +866,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -934,13 +904,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subject;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subject = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subject = v;
             }
           }
           return v;
@@ -977,13 +942,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scoring;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.scoring = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.scoring = v;
             }
           }
           return v;
@@ -1020,13 +980,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compositeScoring;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.compositeScoring = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.compositeScoring = v;
             }
           }
           return v;
@@ -1063,13 +1018,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.improvementNotation;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.improvementNotation = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.improvementNotation = v;
             }
           }
           return v;
@@ -1106,13 +1056,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.improvementNotationGuidance;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.improvementNotationGuidance = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.improvementNotationGuidance = v;
             }
           }
           return v;
@@ -1167,15 +1112,10 @@ public class MeasureReport extends DomainResource {
           List<MeasureReportGroupPopulationComponent> l = this.populationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureReportGroupPopulationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.populationList;
-              if (l == null) {
-                l = new BaseList<MeasureReportGroupPopulationComponent>(this);
-                this.populationList = l;
-              }
-            }
+            l = new BaseList<MeasureReportGroupPopulationComponent>(this);
+            this.populationList = l;
           }
           return l;
         }
@@ -1246,13 +1186,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Quantity();
-                this.measureScore = v;
-              }
-            }
+            v = new Quantity();
+            this.measureScore = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1274,13 +1209,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new DateTimeType();
-                this.measureScore = v;
-              }
-            }
+            v = new DateTimeType();
+            this.measureScore = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1302,13 +1232,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.measureScore = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.measureScore = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1330,13 +1255,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Period();
-                this.measureScore = v;
-              }
-            }
+            v = new Period();
+            this.measureScore = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1358,13 +1278,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Range();
-                this.measureScore = v;
-              }
-            }
+            v = new Range();
+            this.measureScore = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1386,13 +1301,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Duration();
-                this.measureScore = v;
-              }
-            }
+            v = new Duration();
+            this.measureScore = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1414,13 +1324,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new BooleanType();
-                this.measureScore = v;
-              }
-            }
+            v = new BooleanType();
+            this.measureScore = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1442,13 +1347,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Ratio();
-                this.measureScore = v;
-              }
-            }
+            v = new Ratio();
+            this.measureScore = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1484,15 +1384,10 @@ public class MeasureReport extends DomainResource {
           List<MeasureReportGroupStratifierComponent> l = this.stratifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MeasureReportGroupStratifierComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.stratifierList;
-              if (l == null) {
-                l = new BaseList<MeasureReportGroupStratifierComponent>(this);
-                this.stratifierList = l;
-              }
-            }
+            l = new BaseList<MeasureReportGroupStratifierComponent>(this);
+            this.stratifierList = l;
           }
           return l;
         }
@@ -2078,14 +1973,14 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific population from Measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for of the group's population.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of a group. Note- this value is copied from this element in Measure")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The type of the population. This element SHALL be populated with at least the codings in the code element of the corresponding population in the Measure group being reported.
@@ -2093,35 +1988,35 @@ public class MeasureReport extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="initial-population | numerator | numerator-exclusion | denominator | denominator-exclusion | denominator-exception | measure-population | measure-population-exclusion | measure-observation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-population")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this population criteria. This element SHOULD be populated based on the description element of the corresponding population in the Measure group being reported.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this population criteria")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The number of members of the population.
          */
         @Child(name = "count", type = {IntegerType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Size of the population")
-        protected volatile IntegerType count;
+        protected IntegerType count;
 
         /**
          * The number of members of the population, specified as a quantity to support identifying units, as well as to support some composite measure calculation use cases where the resulting count of the population is a decimal value.
          */
         @Child(name = "countQuantity", type = {Quantity.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Size of the population as a quantity")
-        protected volatile Quantity countQuantity;
+        protected Quantity countQuantity;
 
         /**
          * This element refers to a List of individual level MeasureReport resources, one for each subject in this population.
          */
         @Child(name = "subjectResults", type = {ListResource.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="For subject-list reports, the subject results in this population")
-        protected volatile Reference subjectResults;
+        protected Reference subjectResults;
 
         /**
          * A reference to an individual level MeasureReport resource for a member of the population.
@@ -2135,9 +2030,9 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "subjects", type = {Group.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What individual(s) in the population")
-        protected volatile Reference subjects;
+        protected Reference subjects;
 
-        private static final long serialVersionUID = 1227206693L;
+        private static final long serialVersionUID = -1819603555L;
 
     /**
      * Constructor
@@ -2171,13 +2066,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -2240,13 +2130,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -2309,13 +2194,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2352,13 +2232,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2421,13 +2296,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -2486,13 +2356,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.countQuantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.countQuantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.countQuantity = v;
             }
           }
           return v;
@@ -2529,13 +2394,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subjectResults;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subjectResults = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subjectResults = v;
             }
           }
           return v;
@@ -2564,15 +2424,10 @@ public class MeasureReport extends DomainResource {
           List<Reference> l = this.subjectReportList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subjectReportList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.subjectReportList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.subjectReportList = l;
           }
           return l;
         }
@@ -2640,13 +2495,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subjects;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subjects = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subjects = v;
             }
           }
           return v;
@@ -3026,14 +2876,14 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific stratifier from Measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * Indicates the title for of the group's stratifier.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of a group's stratifier. Note- this value is copied from this element in Measure")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The meaning of this stratifier, as defined in the measure definition. This element SHALL be populated with at least the codings in the code element of the corresponding stratifier in the Measure group being reported.
@@ -3041,14 +2891,14 @@ public class MeasureReport extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What stratifier of the group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-stratifier-type-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this stratifier criteria. This element SHOULD be populated with the description element of the corresponding stratifier in the Measure group being reported.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this stratifier")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * This element contains the results for a single stratum within the stratifier. For example, when stratifying on administrative gender, there will be four strata, one for each possible gender value.
@@ -3057,7 +2907,7 @@ public class MeasureReport extends DomainResource {
         @Description(shortDefinition="Stratum results, one for each unique value, or set of values, in the stratifier, or stratifier components")
         protected List<StratifierGroupComponent> stratumList;
 
-        private static final long serialVersionUID = 1554555710L;
+        private static final long serialVersionUID = 650687654L;
 
     /**
      * Constructor
@@ -3091,13 +2941,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -3160,13 +3005,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -3229,13 +3069,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3272,13 +3107,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3333,15 +3163,10 @@ public class MeasureReport extends DomainResource {
           List<StratifierGroupComponent> l = this.stratumList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StratifierGroupComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.stratumList;
-              if (l == null) {
-                l = new BaseList<StratifierGroupComponent>(this);
-                this.stratumList = l;
-              }
-            }
+            l = new BaseList<StratifierGroupComponent>(this);
+            this.stratumList = l;
           }
           return l;
         }
@@ -3649,7 +3474,7 @@ public class MeasureReport extends DomainResource {
         @Child(name = "value", type = {CodeableConcept.class, BooleanType.class, Period.class, Quantity.class, Range.class, Reference.class, StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The stratum value, e.g. male")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measurereport-stratifier-value-example")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * A stratifier component value.
@@ -3670,9 +3495,9 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "measureScore", type = {Quantity.class, DateTimeType.class, CodeableConcept.class, Period.class, Range.class, Duration.class, BooleanType.class, Ratio.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What score this stratum achieved")
-        protected volatile DataType measureScore;
+        protected DataType measureScore;
 
-        private static final long serialVersionUID = 31386599L;
+        private static final long serialVersionUID = 136899827L;
 
     /**
      * Constructor
@@ -3709,13 +3534,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3737,13 +3557,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3765,13 +3580,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -3793,13 +3603,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -3821,13 +3626,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -3849,13 +3649,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -3877,13 +3672,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3919,15 +3709,10 @@ public class MeasureReport extends DomainResource {
           List<StratifierGroupComponentComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StratifierGroupComponentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<StratifierGroupComponentComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<StratifierGroupComponentComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -3987,15 +3772,10 @@ public class MeasureReport extends DomainResource {
           List<StratifierGroupPopulationComponent> l = this.populationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StratifierGroupPopulationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.populationList;
-              if (l == null) {
-                l = new BaseList<StratifierGroupPopulationComponent>(this);
-                this.populationList = l;
-              }
-            }
+            l = new BaseList<StratifierGroupPopulationComponent>(this);
+            this.populationList = l;
           }
           return l;
         }
@@ -4066,13 +3846,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Quantity();
-                this.measureScore = v;
-              }
-            }
+            v = new Quantity();
+            this.measureScore = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4094,13 +3869,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new DateTimeType();
-                this.measureScore = v;
-              }
-            }
+            v = new DateTimeType();
+            this.measureScore = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4122,13 +3892,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.measureScore = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.measureScore = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4150,13 +3915,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Period();
-                this.measureScore = v;
-              }
-            }
+            v = new Period();
+            this.measureScore = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -4178,13 +3938,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Range();
-                this.measureScore = v;
-              }
-            }
+            v = new Range();
+            this.measureScore = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4206,13 +3961,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Duration();
-                this.measureScore = v;
-              }
-            }
+            v = new Duration();
+            this.measureScore = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -4234,13 +3984,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new BooleanType();
-                this.measureScore = v;
-              }
-            }
+            v = new BooleanType();
+            this.measureScore = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4262,13 +4007,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.measureScore;
-              if (v == null) {
-                v = new Ratio();
-                this.measureScore = v;
-              }
-            }
+            v = new Ratio();
+            this.measureScore = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -4601,7 +4341,7 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific stratifier component from Measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * The code for the stratum component value. This element SHALL be populated with at least the codings in the code element of the corresponding component of the stratifier being reported.
@@ -4609,14 +4349,14 @@ public class MeasureReport extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What stratifier component of the group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-stratifier-type-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The human readable description of this stratifier criteria component. This element MAY be populated with the description of the corresponding component of the stratifier being reported.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human readable description of this stratifier component")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The stratum component value.
@@ -4624,9 +4364,9 @@ public class MeasureReport extends DomainResource {
         @Child(name = "value", type = {CodeableConcept.class, BooleanType.class, Period.class, Quantity.class, Range.class, Reference.class, StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The stratum component value, e.g. male")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measurereport-stratifier-value-example")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -343641098L;
+        private static final long serialVersionUID = -1195841360L;
 
     /**
      * Constructor
@@ -4672,13 +4412,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -4741,13 +4476,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -4784,13 +4514,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -4856,13 +4581,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4884,13 +4604,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4912,13 +4627,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -4940,13 +4650,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4968,13 +4673,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4996,13 +4696,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -5024,13 +4719,8 @@ public class MeasureReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5315,7 +5005,7 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific population from Measure")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * The type of the population. This element SHALL be populated with at least the codings in the code element of the corresponding population being reported.
@@ -5323,28 +5013,28 @@ public class MeasureReport extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="initial-population | numerator | numerator-exclusion | denominator | denominator-exclusion | denominator-exception | measure-population | measure-population-exclusion | measure-observation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/measure-population")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The number of members of the population in this stratum.
          */
         @Child(name = "count", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Size of the population")
-        protected volatile IntegerType count;
+        protected IntegerType count;
 
         /**
          * The number of members of the population in this stratum, specified as a quantity to support identifying units, as well as to support some composite measure calculation use cases where the resulting count of the population is a decimal value.
          */
         @Child(name = "countQuantity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Size of the population as a quantity")
-        protected volatile Quantity countQuantity;
+        protected Quantity countQuantity;
 
         /**
          * This element refers to a List of individual level MeasureReport resources, one for each subject in this population in this stratum.
          */
         @Child(name = "subjectResults", type = {ListResource.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="For subject-list reports, the subject results in this population")
-        protected volatile Reference subjectResults;
+        protected Reference subjectResults;
 
         /**
          * A reference to an individual level MeasureReport resource for a member of the population.
@@ -5358,9 +5048,9 @@ public class MeasureReport extends DomainResource {
          */
         @Child(name = "subjects", type = {Group.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What individual(s) in the population")
-        protected volatile Reference subjects;
+        protected Reference subjects;
 
-        private static final long serialVersionUID = 923800917L;
+        private static final long serialVersionUID = -574184813L;
 
     /**
      * Constructor
@@ -5394,13 +5084,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -5463,13 +5148,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -5506,13 +5186,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -5571,13 +5246,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.countQuantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.countQuantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.countQuantity = v;
             }
           }
           return v;
@@ -5614,13 +5284,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subjectResults;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subjectResults = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subjectResults = v;
             }
           }
           return v;
@@ -5649,15 +5314,10 @@ public class MeasureReport extends DomainResource {
           List<Reference> l = this.subjectReportList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subjectReportList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.subjectReportList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.subjectReportList = l;
           }
           return l;
         }
@@ -5725,13 +5385,8 @@ public class MeasureReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subjects;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subjects = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subjects = v;
             }
           }
           return v;
@@ -6066,14 +5721,14 @@ public class MeasureReport extends DomainResource {
     @Child(name = "category", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The category of measure report instance this is (example codes include deqm, ra, vbp)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measurereport-category")
-    protected volatile CodeableConcept category;
+    protected CodeableConcept category;
 
     /**
      * A reference to an OperationOutcome that contains any information, warning, and/or error messages that were generated while processing an operation such as $evaluate.
      */
     @Child(name = "messages", type = {OperationOutcome.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Evaluation messages")
-    protected volatile Reference messages;
+    protected Reference messages;
 
     /**
      * The MeasureReport status. No data will be available until the MeasureReport status is complete. Pending means the report is in progress and in the future should lead to a complete report or an error report. Systems that do not know the status of the measure report should use a status of "error" and a message that explains that the status is unknown.
@@ -6081,7 +5736,7 @@ public class MeasureReport extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="complete | pending | error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-report-status")
-    protected volatile Enumeration<MeasureReportStatus> status;
+    protected Enumeration<MeasureReportStatus> status;
 
     /**
      * The type of measure report. This may be an individual report, which provides the score for the measure for an individual member of the population; a subject-listing, which returns the list of members that meet the various criteria in the measure; a summary report, which returns a population count for each of the criteria in the measure; or a data-collection, which enables the MeasureReport to be used to exchange the data-of-interest for a quality measure. The code "other" should be used if the report type is known, but it is not one of the enumerated report types. When "other"  is used, an extension SHOULD be added to provide information on the type of measure report. The code "other"  SHOULD NOT be used if the report type is unknown or undefined.
@@ -6089,7 +5744,7 @@ public class MeasureReport extends DomainResource {
     @Child(name = "type", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="individual | subject-list | summary | data-exchange | other")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measure-report-type")
-    protected volatile Enumeration<MeasureReportType> type;
+    protected Enumeration<MeasureReportType> type;
 
     /**
      * Indicates whether the data submitted in a data-exchange report represents a snapshot or incremental update. A snapshot update replaces all previously submitted data for the receiver, whereas an incremental update represents only updated and/or changed data and should be applied as a differential update to the existing submitted data for the receiver.
@@ -6097,42 +5752,42 @@ public class MeasureReport extends DomainResource {
     @Child(name = "dataUpdateType", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="incremental | snapshot")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/submit-data-update-type")
-    protected volatile Enumeration<SubmitDataUpdateType> dataUpdateType;
+    protected Enumeration<SubmitDataUpdateType> dataUpdateType;
 
     /**
      * A reference to the Measure that was calculated to produce this report.
      */
     @Child(name = "measure", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What measure was calculated")
-    protected volatile CanonicalType measure;
+    protected CanonicalType measure;
 
     /**
      * Optional subject identifying the individual or individuals the report is for.
      */
     @Child(name = "subject", type = {CareTeam.class, Device.class, Group.class, HealthcareService.class, Location.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What individual(s) the report is for")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The date this measure report was generated.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the measure report was generated")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The individual or organization that is reporting the data.
      */
     @Child(name = "reporter", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who is reporting the data")
-    protected volatile Reference reporter;
+    protected Reference reporter;
 
     /**
      * A reference to the vendor who queried the data, calculated results and/or generated the report. The ‘reporting vendor’ is intended to represent the submitting entity when it is not the same as the reporting entity. This extension is used when the Receiver is interested in getting vendor information in the report.
      */
     @Child(name = "reportingVendor", type = {Organization.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What vendor prepared the data")
-    protected volatile Reference reportingVendor;
+    protected Reference reportingVendor;
 
     /**
      * A reference to the location for which the data is being reported.
@@ -6146,14 +5801,14 @@ public class MeasureReport extends DomainResource {
      */
     @Child(name = "period", type = {Period.class}, order=12, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What period the report covers")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * A reference to a Parameters resource (typically represented using a contained resource) that represents any input parameters that were provided to the operation that generated the report. If the input parameter includes stratifiers, then the MeasureReport SHALL include the input parameters.
      */
     @Child(name = "inputParameters", type = {Parameters.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What parameters were provided to the report")
-    protected volatile Reference inputParameters;
+    protected Reference inputParameters;
 
     /**
      * The results of the calculation, one for each population group in the measure. A MeasureReport SHALL have a group element corresponding to each group element defined in the Measure being reported.
@@ -6176,7 +5831,7 @@ public class MeasureReport extends DomainResource {
     @Description(shortDefinition="What data was used to calculate the measure score")
     protected List<Reference> evaluatedResourceList;
 
-    private static final long serialVersionUID = 556980408L;
+    private static final long serialVersionUID = 626164616L;
 
   /**
    * Constructor
@@ -6214,15 +5869,10 @@ public class MeasureReport extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -6290,13 +5940,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.category;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.category = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.category = v;
         }
       }
       return v;
@@ -6333,13 +5978,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.messages;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.messages = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.messages = v;
         }
       }
       return v;
@@ -6376,13 +6016,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<MeasureReportStatus>(modelContext, new MeasureReportStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<MeasureReportStatus>(modelContext, new MeasureReportStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6441,13 +6076,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<MeasureReportType>(modelContext, new MeasureReportTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<MeasureReportType>(modelContext, new MeasureReportTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -6510,13 +6140,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dataUpdateType;
-            if (v == null) {
-              v = new Enumeration<SubmitDataUpdateType>(modelContext, new SubmitDataUpdateTypeEnumFactory(modelContext));
-              this.dataUpdateType = v;
-            }
-          }
+          v = new Enumeration<SubmitDataUpdateType>(modelContext, new SubmitDataUpdateTypeEnumFactory(modelContext));
+          this.dataUpdateType = v;
         }
       }
       return v;
@@ -6579,13 +6204,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.measure;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.measure = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.measure = v;
         }
       }
       return v;
@@ -6648,13 +6268,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -6691,13 +6306,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -6760,13 +6370,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reporter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.reporter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.reporter = v;
         }
       }
       return v;
@@ -6803,13 +6408,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reportingVendor;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.reportingVendor = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.reportingVendor = v;
         }
       }
       return v;
@@ -6838,15 +6438,10 @@ public class MeasureReport extends DomainResource {
       List<Reference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -6914,13 +6509,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -6957,13 +6547,8 @@ public class MeasureReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.inputParameters;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.inputParameters = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.inputParameters = v;
         }
       }
       return v;
@@ -6992,15 +6577,10 @@ public class MeasureReport extends DomainResource {
       List<MeasureReportGroupComponent> l = this.groupList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MeasureReportGroupComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.groupList;
-          if (l == null) {
-            l = new BaseList<MeasureReportGroupComponent>(this);
-            this.groupList = l;
-          }
-        }
+        l = new BaseList<MeasureReportGroupComponent>(this);
+        this.groupList = l;
       }
       return l;
     }
@@ -7060,15 +6640,10 @@ public class MeasureReport extends DomainResource {
       List<Reference> l = this.supplementalDataList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supplementalDataList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supplementalDataList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supplementalDataList = l;
       }
       return l;
     }
@@ -7128,15 +6703,10 @@ public class MeasureReport extends DomainResource {
       List<Reference> l = this.evaluatedResourceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.evaluatedResourceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.evaluatedResourceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.evaluatedResourceList = l;
       }
       return l;
     }

@@ -69,7 +69,7 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
      */
     @Child(name = "id", type = {StringType.class}, order=0, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Unique id for inter-element referencing")
-    protected volatile StringType id;
+    protected StringType id;
 
     /**
      * May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and managable, there is a strict set of governance applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.
@@ -78,7 +78,7 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
     @Description(shortDefinition="Additional content defined by implementations")
     protected List<Extension> extensionList;
 
-    private static final long serialVersionUID = -1405496694L;
+    private static final long serialVersionUID = 41154730L;
 
   /**
    * Constructor
@@ -112,13 +112,8 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.id;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.id = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.id = v;
         }
       }
       return v;
@@ -173,15 +168,10 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
       List<Extension> l = this.extensionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Extension>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.extensionList;
-          if (l == null) {
-            l = new BaseList<Extension>(this);
-            this.extensionList = l;
-          }
-        }
+        l = new BaseList<Extension>(this);
+        this.extensionList = l;
       }
       return l;
     }
@@ -416,6 +406,7 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
   }
   
   public void addExtension(String url, DataType value) {
+    checkNotFrozen();
     if (disallowExtensions)
       throw new Error("Extensions are not allowed in this context");
     Extension ex = new Extension();
@@ -457,6 +448,7 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
     * @param theUrl The URL. Must not be blank or null.
     */
    public void removeExtension(String theUrl) {
+     checkNotFrozen();
      for (int i = getExtensionList().size()-1; i >= 0; i--) {
        if (theUrl.equals(getExtensionList().get(i).getUrl()))
          getExtensionList().remove(i);
@@ -474,11 +466,13 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
     }
 
     public Element setDisallowExtensions(boolean disallowExtensions) {
+      checkNotFrozen();
       this.disallowExtensions = disallowExtensions;
       return this;
     }
 
     public Element noExtensions() {
+      checkNotFrozen();
       this.disallowExtensions = true;
       return this;
     }

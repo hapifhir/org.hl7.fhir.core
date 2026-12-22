@@ -68,16 +68,16 @@ public class DeviceRequest extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Device detail")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-orderdetail-parameter-code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The value of the device detail.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of detail")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -950959511L;
+        private static final long serialVersionUID = 1357959523L;
 
     /**
      * Constructor
@@ -111,13 +111,8 @@ public class DeviceRequest extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -157,13 +152,8 @@ public class DeviceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -185,13 +175,8 @@ public class DeviceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -213,13 +198,8 @@ public class DeviceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -241,13 +221,8 @@ public class DeviceRequest extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -484,7 +459,7 @@ public class DeviceRequest extends DomainResource {
      */
     @Child(name = "groupIdentifier", type = {Identifier.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identifier of composite request")
-    protected volatile Identifier groupIdentifier;
+    protected Identifier groupIdentifier;
 
     /**
      * The status of the request.
@@ -492,7 +467,7 @@ public class DeviceRequest extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | on-hold | entered-in-error | ended | completed | revoked | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-status")
-    protected volatile Enumeration<RequestStatus> status;
+    protected Enumeration<RequestStatus> status;
 
     /**
      * Whether the request is a proposal, plan, an original order or a reflex order.
@@ -500,7 +475,7 @@ public class DeviceRequest extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=5, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * Indicates how quickly the request should be addressed with respect to other requests.
@@ -508,14 +483,14 @@ public class DeviceRequest extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * If true, indicates that the provider is asking for the patient to either stop using or to not start using the specified device or category of devices. For example, the patient has undergone surgery and the provider is indicating that the patient should not wear contact lenses.
      */
     @Child(name = "doNotPerform", type = {BooleanType.class}, order=7, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="True if the request is to stop or not to start using the device")
-    protected volatile BooleanType doNotPerform;
+    protected BooleanType doNotPerform;
 
     /**
      * The details of the device to be used.
@@ -523,14 +498,14 @@ public class DeviceRequest extends DomainResource {
     @Child(name = "product", type = {CodeableConcept.class, Device.class, CanonicalType.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Device requested")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-type")
-    protected volatile DataType product;
+    protected DataType product;
 
     /**
      * The number of devices to be provided.
      */
     @Child(name = "quantity", type = {IntegerType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Quantity of devices to supply")
-    protected volatile IntegerType quantity;
+    protected IntegerType quantity;
 
     /**
      * Specific parameters for the ordered item.  For example, the prism value for lenses.
@@ -544,42 +519,42 @@ public class DeviceRequest extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Location.class, Device.class}, order=11, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Focus of request")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * An encounter that provides additional context in which this request is made.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter motivating request")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The timing schedule for the use of the device. The Schedule data type allows many different expressions, for example. "Every 8 hours"; "Three times a day"; "1/2 an hour before breakfast for 10 days from 23-Dec 2011:"; "15 Oct 2013, 17 Oct 2013 and 1 Nov 2013".
      */
     @Child(name = "occurrence", type = {DateTimeType.class, Period.class, Timing.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Desired time or schedule for use")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * When the request transitioned to being actionable.
      */
     @Child(name = "authoredOn", type = {DateTimeType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When recorded")
-    protected volatile DateTimeType authoredOn;
+    protected DateTimeType authoredOn;
 
     /**
      * The individual or entity who initiated the request and has responsibility for its activation.
      */
     @Child(name = "requester", type = {Device.class, Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Group.class, Patient.class, RelatedPerson.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who/what submitted the device request")
-    protected volatile Reference requester;
+    protected Reference requester;
 
     /**
      * The desired individual or entity to provide the device to the subject of the request (e.g., patient, location).
      */
     @Child(name = "performer", type = {CodeableReference.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Requested Filler")
-    protected volatile CodeableReference performer;
+    protected CodeableReference performer;
 
     /**
      * The preferred location(s) where the device should actually be used in coded or free text form. E.g. at home or nursing day care center.
@@ -602,14 +577,14 @@ public class DeviceRequest extends DomainResource {
      */
     @Child(name = "asNeeded", type = {BooleanType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="PRN status of request")
-    protected volatile BooleanType asNeeded;
+    protected BooleanType asNeeded;
 
     /**
      * The reason for using the device.
      */
     @Child(name = "asNeededFor", type = {CodeableConcept.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Device usage reason")
-    protected volatile CodeableConcept asNeededFor;
+    protected CodeableConcept asNeededFor;
 
     /**
      * Insurance plans, coverage extensions, pre-authorizations and/or pre-determinations that may be required for delivering the requested service.
@@ -639,7 +614,7 @@ public class DeviceRequest extends DomainResource {
     @Description(shortDefinition="Request provenance")
     protected List<Reference> relevantHistoryList;
 
-    private static final long serialVersionUID = -1019543848L;
+    private static final long serialVersionUID = 1299685144L;
 
   /**
    * Constructor
@@ -678,15 +653,10 @@ public class DeviceRequest extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -746,15 +716,10 @@ public class DeviceRequest extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -814,15 +779,10 @@ public class DeviceRequest extends DomainResource {
       List<Reference> l = this.replacesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.replacesList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.replacesList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.replacesList = l;
       }
       return l;
     }
@@ -890,13 +850,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.groupIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.groupIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.groupIdentifier = v;
         }
       }
       return v;
@@ -933,13 +888,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1002,13 +952,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -1067,13 +1012,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -1136,13 +1076,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doNotPerform;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.doNotPerform = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.doNotPerform = v;
         }
       }
       return v;
@@ -1204,13 +1139,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.product;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.product = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.product = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1232,13 +1162,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.product;
-          if (v == null) {
-            v = new Reference();
-            this.product = v;
-          }
-        }
+        v = new Reference();
+        this.product = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1260,13 +1185,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.product;
-          if (v == null) {
-            v = new CanonicalType();
-            this.product = v;
-          }
-        }
+        v = new CanonicalType();
+        this.product = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1310,13 +1230,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.quantity;
-            if (v == null) {
-              v = new IntegerType(modelContext);
-              this.quantity = v;
-            }
-          }
+          v = new IntegerType(modelContext);
+          this.quantity = v;
         }
       }
       return v;
@@ -1367,15 +1282,10 @@ public class DeviceRequest extends DomainResource {
       List<DeviceRequestParameterComponent> l = this.parameterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceRequestParameterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parameterList;
-          if (l == null) {
-            l = new BaseList<DeviceRequestParameterComponent>(this);
-            this.parameterList = l;
-          }
-        }
+        l = new BaseList<DeviceRequestParameterComponent>(this);
+        this.parameterList = l;
       }
       return l;
     }
@@ -1443,13 +1353,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1486,13 +1391,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1532,13 +1432,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1560,13 +1455,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Period();
-            this.occurrence = v;
-          }
-        }
+        v = new Period();
+        this.occurrence = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1588,13 +1478,8 @@ public class DeviceRequest extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Timing();
-            this.occurrence = v;
-          }
-        }
+        v = new Timing();
+        this.occurrence = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -1638,13 +1523,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authoredOn;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.authoredOn = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.authoredOn = v;
         }
       }
       return v;
@@ -1707,13 +1587,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requester;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requester = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requester = v;
         }
       }
       return v;
@@ -1750,13 +1625,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performer;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.performer = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.performer = v;
         }
       }
       return v;
@@ -1785,15 +1655,10 @@ public class DeviceRequest extends DomainResource {
       List<CodeableReference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -1853,15 +1718,10 @@ public class DeviceRequest extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1929,13 +1789,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asNeeded;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.asNeeded = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.asNeeded = v;
         }
       }
       return v;
@@ -1994,13 +1849,8 @@ public class DeviceRequest extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asNeededFor;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.asNeededFor = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.asNeededFor = v;
         }
       }
       return v;
@@ -2029,15 +1879,10 @@ public class DeviceRequest extends DomainResource {
       List<Reference> l = this.insuranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.insuranceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.insuranceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.insuranceList = l;
       }
       return l;
     }
@@ -2097,15 +1942,10 @@ public class DeviceRequest extends DomainResource {
       List<Reference> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
@@ -2165,15 +2005,10 @@ public class DeviceRequest extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2233,15 +2068,10 @@ public class DeviceRequest extends DomainResource {
       List<Reference> l = this.relevantHistoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relevantHistoryList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.relevantHistoryList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.relevantHistoryList = l;
       }
       return l;
     }

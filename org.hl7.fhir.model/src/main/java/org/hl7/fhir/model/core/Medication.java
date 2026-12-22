@@ -186,16 +186,16 @@ public class Medication extends DomainResource {
          */
         @Child(name = "numberOfItems", type = {Quantity.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The number of items in the package that are represented by the code")
-        protected volatile Quantity numberOfItems;
+        protected Quantity numberOfItems;
 
         /**
          * The amount per each item, e.g. 10 ml / vial.
          */
         @Child(name = "amountPerItem", type = {Ratio.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The amount per each item")
-        protected volatile Ratio amountPerItem;
+        protected Ratio amountPerItem;
 
-        private static final long serialVersionUID = -1085504276L;
+        private static final long serialVersionUID = -701704620L;
 
     /**
      * Constructor
@@ -229,13 +229,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.numberOfItems;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.numberOfItems = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.numberOfItems = v;
             }
           }
           return v;
@@ -272,13 +267,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amountPerItem;
-                if (v == null) {
-                  v = new Ratio(this.modelContext);
-                  this.amountPerItem = v;
-                }
-              }
+              v = new Ratio(this.modelContext);
+              this.amountPerItem = v;
             }
           }
           return v;
@@ -474,14 +464,14 @@ public class Medication extends DomainResource {
         @Child(name = "item", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The specific substance or medication that is the ingredient")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-codes")
-        protected volatile CodeableReference item;
+        protected CodeableReference item;
 
         /**
          * Indication of whether this ingredient affects the therapeutic action of the drug.
          */
         @Child(name = "isActive", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Active ingredient indicator")
-        protected volatile BooleanType isActive;
+        protected BooleanType isActive;
 
         /**
          * Indication of whether this ingredient affects the therapeutic action of the drug.
@@ -489,7 +479,7 @@ public class Medication extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A code that defines the type of ingredient, active, base, etc.")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-RoleClassIngredientEntity")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Specifies how many (or how much) of the items there are in this Medication.  For example, 250 mg per tablet.  This is expressed as a ratio where the numerator is 250mg and the denominator is 1 tablet but can also be expressed a quantity when the denominator is assumed to be 1 tablet.
@@ -497,9 +487,9 @@ public class Medication extends DomainResource {
         @Child(name = "strength", type = {Ratio.class, CodeableConcept.class, Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of ingredient present")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-ingredientstrength")
-        protected volatile DataType strength;
+        protected DataType strength;
 
-        private static final long serialVersionUID = -1631566287L;
+        private static final long serialVersionUID = 1071381413L;
 
     /**
      * Constructor
@@ -544,13 +534,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.item;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.item = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.item = v;
             }
           }
           return v;
@@ -587,13 +572,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isActive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isActive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isActive = v;
             }
           }
           return v;
@@ -652,13 +632,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -698,13 +673,8 @@ public class Medication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new Ratio();
-                this.strength = v;
-              }
-            }
+            v = new Ratio();
+            this.strength = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -726,13 +696,8 @@ public class Medication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.strength = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.strength = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -754,13 +719,8 @@ public class Medication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.strength;
-              if (v == null) {
-                v = new Quantity();
-                this.strength = v;
-              }
-            }
+            v = new Quantity();
+            this.strength = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1033,16 +993,16 @@ public class Medication extends DomainResource {
          */
         @Child(name = "lotNumber", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifier assigned to batch")
-        protected volatile StringType lotNumber;
+        protected StringType lotNumber;
 
         /**
          * When this specific instance of product will expire.
          */
         @Child(name = "expirationDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When instance will expire")
-        protected volatile DateTimeType expirationDate;
+        protected DateTimeType expirationDate;
 
-        private static final long serialVersionUID = 394996414L;
+        private static final long serialVersionUID = 274487090L;
 
     /**
      * Constructor
@@ -1068,15 +1028,10 @@ public class Medication extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -1144,13 +1099,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.lotNumber;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.lotNumber = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.lotNumber = v;
             }
           }
           return v;
@@ -1213,13 +1163,8 @@ public class Medication extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expirationDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.expirationDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.expirationDate = v;
             }
           }
           return v;
@@ -1475,7 +1420,7 @@ public class Medication extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Codes that identify this medication")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-codes")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * A code to indicate if the medication is in active use.
@@ -1483,14 +1428,14 @@ public class Medication extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-status")
-    protected volatile Enumeration<MedicationStatusCodes> status;
+    protected Enumeration<MedicationStatusCodes> status;
 
     /**
      * The company or other legal entity that has authorization, from the appropriate drug regulatory authority,  to market a medicine in one or more jurisdictions.  Typically abbreviated MAH.Note:  The MAH may manufacture the product and may also contract the manufacturing of the product to one or more companies (organizations).
      */
     @Child(name = "marketingAuthorizationHolder", type = {Organization.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that has authorization to market medication")
-    protected volatile Reference marketingAuthorizationHolder;
+    protected Reference marketingAuthorizationHolder;
 
     /**
      * Describes the form of the item.  Powder; tablets; capsule.
@@ -1498,14 +1443,14 @@ public class Medication extends DomainResource {
     @Child(name = "doseForm", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="powder | tablets | capsule +")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-form-codes")
-    protected volatile CodeableConcept doseForm;
+    protected CodeableConcept doseForm;
 
     /**
      * When the code does not specify the package size, this backbone element can be used to specify the overall amount of medication in the package.
      */
     @Child(name = "packageSize", type = {}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the code does not specify the package size, this backbone element can be used to specify the overall amount of medication in the package")
-    protected volatile MedicationPackageSizeComponent packageSize;
+    protected MedicationPackageSizeComponent packageSize;
 
     /**
      * Identifies a particular constituent of interest in the product.
@@ -1519,16 +1464,16 @@ public class Medication extends DomainResource {
      */
     @Child(name = "instance", type = {}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Details about packaged medications")
-    protected volatile MedicationInstanceComponent instance;
+    protected MedicationInstanceComponent instance;
 
     /**
      * A reference to a definitional resource that provides more information about this medication.
      */
     @Child(name = "definition", type = {MedicinalProductDefinition.class, AdministrableProductDefinition.class, PackagedProductDefinition.class, ManufacturedItemDefinition.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Formal definition of the medication")
-    protected volatile Reference definition;
+    protected Reference definition;
 
-    private static final long serialVersionUID = 381562493L;
+    private static final long serialVersionUID = 1566739521L;
 
   /**
    * Constructor
@@ -1554,15 +1499,10 @@ public class Medication extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1630,13 +1570,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1673,13 +1608,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<MedicationStatusCodes>(modelContext, new MedicationStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<MedicationStatusCodes>(modelContext, new MedicationStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1742,13 +1672,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.marketingAuthorizationHolder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.marketingAuthorizationHolder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.marketingAuthorizationHolder = v;
         }
       }
       return v;
@@ -1785,13 +1710,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doseForm;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.doseForm = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.doseForm = v;
         }
       }
       return v;
@@ -1828,13 +1748,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.packageSize;
-            if (v == null) {
-              v = new MedicationPackageSizeComponent(this.modelContext);
-              this.packageSize = v;
-            }
-          }
+          v = new MedicationPackageSizeComponent(this.modelContext);
+          this.packageSize = v;
         }
       }
       return v;
@@ -1863,15 +1778,10 @@ public class Medication extends DomainResource {
       List<MedicationIngredientComponent> l = this.ingredientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicationIngredientComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.ingredientList;
-          if (l == null) {
-            l = new BaseList<MedicationIngredientComponent>(this);
-            this.ingredientList = l;
-          }
-        }
+        l = new BaseList<MedicationIngredientComponent>(this);
+        this.ingredientList = l;
       }
       return l;
     }
@@ -1939,13 +1849,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.instance;
-            if (v == null) {
-              v = new MedicationInstanceComponent(this.modelContext);
-              this.instance = v;
-            }
-          }
+          v = new MedicationInstanceComponent(this.modelContext);
+          this.instance = v;
         }
       }
       return v;
@@ -1982,13 +1887,8 @@ public class Medication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.definition = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.definition = v;
         }
       }
       return v;

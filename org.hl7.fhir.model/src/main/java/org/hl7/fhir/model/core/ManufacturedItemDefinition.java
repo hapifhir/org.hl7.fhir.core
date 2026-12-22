@@ -68,16 +68,16 @@ public class ManufacturedItemDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code expressing the type of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-characteristic-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A value for the characteristic.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, DateType.class, BooleanType.class, MarkdownType.class, Attachment.class, Binary.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -122,13 +122,8 @@ public class ManufacturedItemDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -168,13 +163,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -196,13 +186,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -224,13 +209,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -252,13 +232,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -280,13 +255,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -308,13 +278,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -336,13 +301,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -364,13 +324,8 @@ public class ManufacturedItemDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -608,7 +563,7 @@ public class ManufacturedItemDefinition extends DomainResource {
          */
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Defining type of the component e.g. shell, layer, ink")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The function of this component within the item e.g. delivers active ingredient, masks taste.
@@ -645,7 +600,7 @@ public class ManufacturedItemDefinition extends DomainResource {
         @Description(shortDefinition="A component that this component contains or is made from")
         protected List<ManufacturedItemDefinitionComponentComponent> componentList;
 
-        private static final long serialVersionUID = 302029936L;
+        private static final long serialVersionUID = -1202797936L;
 
     /**
      * Constructor
@@ -690,13 +645,8 @@ public class ManufacturedItemDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -725,15 +675,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<CodeableConcept> l = this.functionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.functionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.functionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.functionList = l;
           }
           return l;
         }
@@ -793,15 +738,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<Quantity> l = this.amountList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Quantity>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.amountList;
-              if (l == null) {
-                l = new BaseList<Quantity>(this);
-                this.amountList = l;
-              }
-            }
+            l = new BaseList<Quantity>(this);
+            this.amountList = l;
           }
           return l;
         }
@@ -861,15 +801,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<ManufacturedItemDefinitionComponentConstituentComponent> l = this.constituentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ManufacturedItemDefinitionComponentConstituentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.constituentList;
-              if (l == null) {
-                l = new BaseList<ManufacturedItemDefinitionComponentConstituentComponent>(this);
-                this.constituentList = l;
-              }
-            }
+            l = new BaseList<ManufacturedItemDefinitionComponentConstituentComponent>(this);
+            this.constituentList = l;
           }
           return l;
         }
@@ -929,15 +864,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<ManufacturedItemDefinitionPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ManufacturedItemDefinitionPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<ManufacturedItemDefinitionPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<ManufacturedItemDefinitionPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -997,15 +927,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<ManufacturedItemDefinitionComponentComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ManufacturedItemDefinitionComponentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<ManufacturedItemDefinitionComponentComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<ManufacturedItemDefinitionComponentComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -1405,15 +1330,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<Quantity> l = this.amountList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Quantity>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.amountList;
-              if (l == null) {
-                l = new BaseList<Quantity>(this);
-                this.amountList = l;
-              }
-            }
+            l = new BaseList<Quantity>(this);
+            this.amountList = l;
           }
           return l;
         }
@@ -1473,15 +1393,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<CodeableConcept> l = this.locationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.locationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.locationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.locationList = l;
           }
           return l;
         }
@@ -1541,15 +1456,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<CodeableConcept> l = this.functionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.functionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.functionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.functionList = l;
           }
           return l;
         }
@@ -1609,15 +1519,10 @@ public class ManufacturedItemDefinition extends DomainResource {
           List<CodeableReference> l = this.hasIngredientList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.hasIngredientList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.hasIngredientList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.hasIngredientList = l;
           }
           return l;
         }
@@ -1918,14 +1823,14 @@ public class ManufacturedItemDefinition extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A descriptive name applied to this item.
      */
     @Child(name = "name", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A descriptive name applied to this item")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Dose form as manufactured and before any transformation into the pharmaceutical product.
@@ -1933,7 +1838,7 @@ public class ManufacturedItemDefinition extends DomainResource {
     @Child(name = "manufacturedDoseForm", type = {CodeableConcept.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Dose form as manufactured (before any necessary transformation)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/manufactured-dose-form")
-    protected volatile CodeableConcept manufacturedDoseForm;
+    protected CodeableConcept manufacturedDoseForm;
 
     /**
      * The “real-world” units in which the quantity of the manufactured item is described.
@@ -1941,7 +1846,7 @@ public class ManufacturedItemDefinition extends DomainResource {
     @Child(name = "unitOfPresentation", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The “real-world” units in which the quantity of the item is described")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/unit-of-presentation")
-    protected volatile CodeableConcept unitOfPresentation;
+    protected CodeableConcept unitOfPresentation;
 
     /**
      * Manufacturer of the item, one of several possible.
@@ -1979,7 +1884,7 @@ public class ManufacturedItemDefinition extends DomainResource {
     @Description(shortDefinition="Physical parts of the manufactured item, that it is intrinsically made from. This is distinct from the ingredients that are part of its chemical makeup")
     protected List<ManufacturedItemDefinitionComponentComponent> componentList;
 
-    private static final long serialVersionUID = -271439614L;
+    private static final long serialVersionUID = 1300527726L;
 
   /**
    * Constructor
@@ -2017,15 +1922,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2093,13 +1993,8 @@ public class ManufacturedItemDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2158,13 +2053,8 @@ public class ManufacturedItemDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -2227,13 +2117,8 @@ public class ManufacturedItemDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manufacturedDoseForm;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.manufacturedDoseForm = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.manufacturedDoseForm = v;
         }
       }
       return v;
@@ -2270,13 +2155,8 @@ public class ManufacturedItemDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.unitOfPresentation;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.unitOfPresentation = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.unitOfPresentation = v;
         }
       }
       return v;
@@ -2305,15 +2185,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<Reference> l = this.manufacturerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.manufacturerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.manufacturerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.manufacturerList = l;
       }
       return l;
     }
@@ -2373,15 +2248,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<MarketingStatus> l = this.marketingStatusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MarketingStatus>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.marketingStatusList;
-          if (l == null) {
-            l = new BaseList<MarketingStatus>(this);
-            this.marketingStatusList = l;
-          }
-        }
+        l = new BaseList<MarketingStatus>(this);
+        this.marketingStatusList = l;
       }
       return l;
     }
@@ -2441,15 +2311,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<CodeableConcept> l = this.ingredientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.ingredientList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.ingredientList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.ingredientList = l;
       }
       return l;
     }
@@ -2509,15 +2374,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<ManufacturedItemDefinitionPropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ManufacturedItemDefinitionPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<ManufacturedItemDefinitionPropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<ManufacturedItemDefinitionPropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -2577,15 +2437,10 @@ public class ManufacturedItemDefinition extends DomainResource {
       List<ManufacturedItemDefinitionComponentComponent> l = this.componentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ManufacturedItemDefinitionComponentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.componentList;
-          if (l == null) {
-            l = new BaseList<ManufacturedItemDefinitionComponentComponent>(this);
-            this.componentList = l;
-          }
-        }
+        l = new BaseList<ManufacturedItemDefinitionComponentComponent>(this);
+        this.componentList = l;
       }
       return l;
     }

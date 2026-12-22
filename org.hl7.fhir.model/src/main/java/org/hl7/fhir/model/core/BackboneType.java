@@ -97,15 +97,10 @@ public abstract class BackboneType extends DataType implements IBaseBackboneElem
       List<Extension> l = this.modifierExtensionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Extension>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modifierExtensionList;
-          if (l == null) {
-            l = new BaseList<Extension>(this);
-            this.modifierExtensionList = l;
-          }
-        }
+        l = new BaseList<Extension>(this);
+        this.modifierExtensionList = l;
       }
       return l;
     }

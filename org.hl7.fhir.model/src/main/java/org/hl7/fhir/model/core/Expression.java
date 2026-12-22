@@ -63,14 +63,14 @@ public class Expression extends DataType implements ICompositeType {
      */
     @Child(name = "description", type = {StringType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the condition")
-    protected volatile StringType description;
+    protected StringType description;
 
     /**
      * A short name assigned to the expression to allow for multiple reuse of the expression in the context where it is defined.
      */
     @Child(name = "name", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Short name assigned to expression for reuse")
-    protected volatile CodeType name;
+    protected CodeType name;
 
     /**
      * The media type of the language for the expression.
@@ -78,23 +78,23 @@ public class Expression extends DataType implements ICompositeType {
     @Child(name = "language", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="text/cql | text/fhirpath | application/x-fhir-query | etc.")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/expression-language")
-    protected volatile CodeType language;
+    protected CodeType language;
 
     /**
      * An expression in the specified language that returns a value.
      */
     @Child(name = "expression", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Expression in specified language")
-    protected volatile StringType expression;
+    protected StringType expression;
 
     /**
      * A URI that defines where the expression is found.
      */
     @Child(name = "reference", type = {UriType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where the expression is found")
-    protected volatile UriType reference;
+    protected UriType reference;
 
-    private static final long serialVersionUID = 996656015L;
+    private static final long serialVersionUID = 1681231673L;
 
   /**
    * Constructor
@@ -128,13 +128,8 @@ public class Expression extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -197,13 +192,8 @@ public class Expression extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -266,13 +256,8 @@ public class Expression extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.language;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.language = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.language = v;
         }
       }
       return v;
@@ -335,13 +320,8 @@ public class Expression extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expression;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.expression = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.expression = v;
         }
       }
       return v;
@@ -404,13 +384,8 @@ public class Expression extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reference;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.reference = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.reference = v;
         }
       }
       return v;

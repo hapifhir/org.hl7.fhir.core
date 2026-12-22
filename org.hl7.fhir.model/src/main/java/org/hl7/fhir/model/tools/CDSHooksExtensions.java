@@ -93,15 +93,10 @@ public class CDSHooksExtensions extends LogicalBase implements ICompositeType {
       List<NamedElementExtension> l = this.extensionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NamedElementExtension>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.extensionList;
-          if (l == null) {
-            l = new BaseList<NamedElementExtension>(this);
-            this.extensionList = l;
-          }
-        }
+        l = new BaseList<NamedElementExtension>(this);
+        this.extensionList = l;
       }
       return l;
     }

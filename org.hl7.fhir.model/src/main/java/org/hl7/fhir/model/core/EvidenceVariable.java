@@ -68,16 +68,16 @@ public class EvidenceVariable extends MetadataResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="documentation | justification | citation | predecessor | successor | derived-from | depends-on | composed-of | part-of | amends | amended-with | appends | appended-with | cites | cited-by | comments-on | comment-in | contains | contained-in | corrects | correction-in | replaces | replaced-with | retracts | retracted-by | signs | similar-to | supports | supported-with | transforms | transformed-into | transformed-with | documents | specification-of | created-with | cite-as | reprint | reprint-of | summarizes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/artifact-relationship-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The artifact that is related to this EvidenceVariable Resource.
          */
         @Child(name = "target", type = {UriType.class, Attachment.class, CanonicalType.class, Reference.class, MarkdownType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The artifact that is related to this EvidenceVariable")
-        protected volatile DataType target;
+        protected DataType target;
 
-        private static final long serialVersionUID = 431536676L;
+        private static final long serialVersionUID = 817463984L;
 
     /**
      * Constructor
@@ -123,13 +123,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -169,13 +164,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new UriType();
-                this.target = v;
-              }
-            }
+            v = new UriType();
+            this.target = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -197,13 +187,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Attachment();
-                this.target = v;
-              }
-            }
+            v = new Attachment();
+            this.target = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -225,13 +210,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new CanonicalType();
-                this.target = v;
-              }
-            }
+            v = new CanonicalType();
+            this.target = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -253,13 +233,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Reference();
-                this.target = v;
-              }
-            }
+            v = new Reference();
+            this.target = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -281,13 +256,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new MarkdownType();
-                this.target = v;
-              }
-            }
+            v = new MarkdownType();
+            this.target = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -511,16 +481,16 @@ public class EvidenceVariable extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Attribute of the definition")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/evidence-variable-definition-modifier-code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Specification of the definition attribute.
          */
         @Child(name = "value", type = {CodeableConcept.class, BooleanType.class, Quantity.class, Range.class, Period.class, RelativeTime.class, Reference.class, Expression.class, UriType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specification of the definition attribute")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -950959511L;
+        private static final long serialVersionUID = 1357959523L;
 
     /**
      * Constructor
@@ -566,13 +536,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -612,13 +577,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -640,13 +600,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -668,13 +623,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -696,13 +646,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -724,13 +669,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -752,13 +692,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RelativeTime();
-                this.value = v;
-              }
-            }
+            v = new RelativeTime();
+            this.value = v;
           }
           if (!(v instanceof RelativeTime))
             throw new FHIRException("Type mismatch: the type RelativeTime was expected, but "+v.getClass().getName()+" was encountered");
@@ -780,13 +715,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -808,13 +738,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -836,13 +761,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1085,16 +1005,16 @@ public class EvidenceVariable extends MetadataResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the grouping")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Definition of the grouping.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, Group.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Definition of the grouping")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -872731015L;
+        private static final long serialVersionUID = -935300333L;
 
     /**
      * Constructor
@@ -1128,13 +1048,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1200,13 +1115,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1228,13 +1138,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1256,13 +1161,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1284,13 +1184,8 @@ public class EvidenceVariable extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1508,21 +1403,21 @@ public class EvidenceVariable extends MetadataResource {
         @Child(name = "datatype", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of data used to express value of the variable")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-        protected volatile CodeableConcept datatype;
+        protected CodeableConcept datatype;
 
         /**
          * The mapping (order of elements) to reach the element containing the  data element in the dataset.
          */
         @Child(name = "path", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Where to find the data element in the dataset")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * A character or series of characters that is used within a string to signal the separation of discrete values.
          */
         @Child(name = "delimiter", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Character(s) separating values in a string-based list")
-        protected volatile StringType delimiter;
+        protected StringType delimiter;
 
         /**
          * A part of the value for a variable that is stored in 2 or more parts.
@@ -1531,7 +1426,7 @@ public class EvidenceVariable extends MetadataResource {
         @Description(shortDefinition="")
         protected List<EvidenceVariableDataStorageComponent> componentList;
 
-        private static final long serialVersionUID = -1810399531L;
+        private static final long serialVersionUID = 1811899587L;
 
     /**
      * Constructor
@@ -1565,13 +1460,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.datatype;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.datatype = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.datatype = v;
             }
           }
           return v;
@@ -1608,13 +1498,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -1677,13 +1562,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.delimiter;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.delimiter = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.delimiter = v;
             }
           }
           return v;
@@ -1738,15 +1618,10 @@ public class EvidenceVariable extends MetadataResource {
           List<EvidenceVariableDataStorageComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<EvidenceVariableDataStorageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<EvidenceVariableDataStorageComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<EvidenceVariableDataStorageComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -2027,49 +1902,49 @@ public class EvidenceVariable extends MetadataResource {
         @Child(name = "conditional", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Condition determining whether this constraint applies")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrative-gender")
-        protected volatile CodeableConcept conditional;
+        protected CodeableConcept conditional;
 
         /**
          * The lowest permissible value of the variable, used with variables that have a number-based datatype (with or without units).
          */
         @Child(name = "minimumQuantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The lowest permissible value of the variable")
-        protected volatile Quantity minimumQuantity;
+        protected Quantity minimumQuantity;
 
         /**
          * The highest permissible value of the variable, used with variables that have a number-based datatype (with or without units).
          */
         @Child(name = "maximumQuantity", type = {Quantity.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The highest permissible value of the variable")
-        protected volatile Quantity maximumQuantity;
+        protected Quantity maximumQuantity;
 
         /**
          * The earliest permissible value of the variable, used with variables that have a date-based or dateTime-based datatype.
          */
         @Child(name = "earliestDateTime", type = {DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The earliest permissible value of the variable")
-        protected volatile DateTimeType earliestDateTime;
+        protected DateTimeType earliestDateTime;
 
         /**
          * The latest permissible value of the variable, used with variables that have a date-based or dateTime-based datatype.
          */
         @Child(name = "latestDateTime", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The latest permissible value of the variable")
-        protected volatile DateTimeType latestDateTime;
+        protected DateTimeType latestDateTime;
 
         /**
          * The lowest number of characters allowed for a value of the variable, used with variables that have a string-based datatype.
          */
         @Child(name = "minimumStringLength", type = {UnsignedIntType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The lowest number of characters allowed for a value of the variable")
-        protected volatile UnsignedIntType minimumStringLength;
+        protected UnsignedIntType minimumStringLength;
 
         /**
          * The highest number of characters allowed for a value of the variable, used with variables that have a string-based datatype.
          */
         @Child(name = "maximumStringLength", type = {PositiveIntType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The highest number of characters allowed for a value of the variable")
-        protected volatile PositiveIntType maximumStringLength;
+        protected PositiveIntType maximumStringLength;
 
         /**
          * A rule, such as a format or other expectation, for the data values.
@@ -2077,37 +1952,37 @@ public class EvidenceVariable extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Rule for acceptable data values")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/evidence-variable-constraint")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * A rule, such as a format or other expectation, for the data values, expressed as an Expression.
          */
         @Child(name = "expression", type = {Expression.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Rule for acceptable data values, as an Expression")
-        protected volatile Expression expression;
+        protected Expression expression;
 
         /**
          * List of anticipated values used to express value of the variable, used with variables that have a codeable concept-based datatype.
          */
         @Child(name = "expectedValueSet", type = {ValueSet.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="List of anticipated values used to express value of the variable")
-        protected volatile Reference expectedValueSet;
+        protected Reference expectedValueSet;
 
         /**
          * List of anticipated values used to express units for the value of the variable, used with variables that have a Quantity-based datatype.
          */
         @Child(name = "expectedUnitsValueSet", type = {ValueSet.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="List of anticipated values used to express units for the value of the variable")
-        protected volatile Reference expectedUnitsValueSet;
+        protected Reference expectedUnitsValueSet;
 
         /**
          * Whether the value expressed for a variable is allowed to not be restricted to the expected value set.
          */
         @Child(name = "anyValueAllowed", type = {BooleanType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Permissibility of unanticipated value used to express value of the variable")
-        protected volatile BooleanType anyValueAllowed;
+        protected BooleanType anyValueAllowed;
 
-        private static final long serialVersionUID = 816601815L;
+        private static final long serialVersionUID = 1368784351L;
 
     /**
      * Constructor
@@ -2141,13 +2016,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditional;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.conditional = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.conditional = v;
             }
           }
           return v;
@@ -2184,13 +2054,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.minimumQuantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.minimumQuantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.minimumQuantity = v;
             }
           }
           return v;
@@ -2227,13 +2092,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maximumQuantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.maximumQuantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.maximumQuantity = v;
             }
           }
           return v;
@@ -2270,13 +2130,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.earliestDateTime;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.earliestDateTime = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.earliestDateTime = v;
             }
           }
           return v;
@@ -2339,13 +2194,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.latestDateTime;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.latestDateTime = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.latestDateTime = v;
             }
           }
           return v;
@@ -2408,13 +2258,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.minimumStringLength;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.minimumStringLength = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.minimumStringLength = v;
             }
           }
           return v;
@@ -2473,13 +2318,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maximumStringLength;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.maximumStringLength = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.maximumStringLength = v;
             }
           }
           return v;
@@ -2538,13 +2378,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2581,13 +2416,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -2624,13 +2454,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expectedValueSet;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.expectedValueSet = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.expectedValueSet = v;
             }
           }
           return v;
@@ -2667,13 +2492,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expectedUnitsValueSet;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.expectedUnitsValueSet = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.expectedUnitsValueSet = v;
             }
           }
           return v;
@@ -2710,13 +2530,8 @@ public class EvidenceVariable extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.anyValueAllowed;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.anyValueAllowed = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.anyValueAllowed = v;
             }
           }
           return v;
@@ -3194,7 +3009,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this evidence variable, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this evidence variable when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -3208,7 +3023,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the evidence variable")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -3216,35 +3031,35 @@ public class EvidenceVariable extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the evidence variable. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this evidence variable (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the evidence variable.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this evidence variable (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The short title provides an alternate title for use in informal descriptive contexts where the full, formal title is not necessary.
      */
     @Child(name = "shortTitle", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Title for use in informal contexts")
-    protected volatile StringType shortTitle;
+    protected StringType shortTitle;
 
     /**
      * Display of the suggested method of how to cite this EvidenceVariable.
      */
     @Child(name = "citeAs", type = {MarkdownType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Display of how to cite this EvidenceVariable")
-    protected volatile MarkdownType citeAs;
+    protected MarkdownType citeAs;
 
     /**
      * The status of this EvidenceVariable. Enables tracking the life-cycle of the content.
@@ -3252,21 +3067,21 @@ public class EvidenceVariable extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=8, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this resource is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the evidence variable was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the evidence variable changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * An individual or organization primarily involved in the creation and maintenance of the content.
@@ -3280,7 +3095,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "publisher", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -3322,7 +3137,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the evidence variable")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * A human-readable string to clarify or explain concepts about the resource.
@@ -3343,42 +3158,42 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this EvidenceVariable is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the EvidenceVariable and/or its contents. Copyright statements are legal notices of intellectual property ownership and may include restrictions on the use and publishing of the EvidenceVariable.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Intellectual property ownership, may include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted . (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.  See guidance around (not) making local changes to elements [here](canonicalresource.html#localization).
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the resource was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=25, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the resource was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the resource content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=26, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the resource is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Relationships that this EvidenceVariable has with other FHIR or non-FHIR resources that already exist.
@@ -3392,7 +3207,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "actual", type = {BooleanType.class}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Actual or conceptual")
-    protected volatile BooleanType actual;
+    protected BooleanType actual;
 
     /**
      * The meaning of the evidence variable.
@@ -3400,7 +3215,7 @@ public class EvidenceVariable extends MetadataResource {
     @Child(name = "definition", type = {CodeableReference.class}, order=29, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The meaning of the evidence variable")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/evidence-variable-definition")
-    protected volatile CodeableReference definition;
+    protected CodeableReference definition;
 
     /**
      * Further specification of the definition.
@@ -3415,7 +3230,7 @@ public class EvidenceVariable extends MetadataResource {
     @Child(name = "handling", type = {CodeableConcept.class}, order=31, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="boolean | continuous | dichotomous | ordinal | polychotomous | time-to-event | not-specified")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/evidence-variable-handling")
-    protected volatile CodeableConcept handling;
+    protected CodeableConcept handling;
 
     /**
      * A grouping for dichotomous, ordinal, or polychotomouos variables.
@@ -3429,7 +3244,7 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "conditional", type = {Expression.class}, order=33, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Condition determining whether the data will be collected")
-    protected volatile Expression conditional;
+    protected Expression conditional;
 
     /**
      * Classification of the variable.
@@ -3451,14 +3266,14 @@ public class EvidenceVariable extends MetadataResource {
      */
     @Child(name = "timing", type = {RelativeTime.class}, order=36, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the variable is observed")
-    protected volatile RelativeTime timing;
+    protected RelativeTime timing;
 
     /**
      * When the variable is observed in relation to calendar dates and times.
      */
     @Child(name = "period", type = {Period.class}, order=37, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Calendar-based timing when the variable is observed")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Limit on acceptability of data used to express values of the variable.
@@ -3483,7 +3298,7 @@ public class EvidenceVariable extends MetadataResource {
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/evidence-variable-unacceptable-data-handling")
     protected List<CodeableConcept> unacceptableDataHandlingList;
 
-    private static final long serialVersionUID = -686503268L;
+    private static final long serialVersionUID = -100701480L;
 
   /**
    * Constructor
@@ -3517,13 +3332,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3578,15 +3388,10 @@ public class EvidenceVariable extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3654,13 +3459,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3726,13 +3526,8 @@ public class EvidenceVariable extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3754,13 +3549,8 @@ public class EvidenceVariable extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3804,13 +3594,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3873,13 +3658,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3942,13 +3722,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.shortTitle;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.shortTitle = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.shortTitle = v;
         }
       }
       return v;
@@ -4011,13 +3786,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.citeAs;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.citeAs = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.citeAs = v;
         }
       }
       return v;
@@ -4080,13 +3850,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -4149,13 +3914,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -4214,13 +3974,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -4275,15 +4030,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -4351,13 +4101,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -4412,15 +4157,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -4480,15 +4220,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.recorderList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.recorderList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.recorderList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.recorderList = l;
       }
       return l;
     }
@@ -4548,15 +4283,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -4616,15 +4346,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -4684,15 +4409,10 @@ public class EvidenceVariable extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -4760,13 +4480,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -4821,15 +4536,10 @@ public class EvidenceVariable extends MetadataResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -4889,15 +4599,10 @@ public class EvidenceVariable extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4965,13 +4670,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -5034,13 +4734,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -5103,13 +4798,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -5172,13 +4862,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -5241,13 +4926,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -5310,13 +4990,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -5345,15 +5020,10 @@ public class EvidenceVariable extends MetadataResource {
       List<EvidenceVariableRelatesToComponent> l = this.relatesToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EvidenceVariableRelatesToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatesToList;
-          if (l == null) {
-            l = new BaseList<EvidenceVariableRelatesToComponent>(this);
-            this.relatesToList = l;
-          }
-        }
+        l = new BaseList<EvidenceVariableRelatesToComponent>(this);
+        this.relatesToList = l;
       }
       return l;
     }
@@ -5421,13 +5091,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.actual;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.actual = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.actual = v;
         }
       }
       return v;
@@ -5486,13 +5151,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.definition = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.definition = v;
         }
       }
       return v;
@@ -5521,15 +5181,10 @@ public class EvidenceVariable extends MetadataResource {
       List<EvidenceVariableDefinitionModifierComponent> l = this.definitionModifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EvidenceVariableDefinitionModifierComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.definitionModifierList;
-          if (l == null) {
-            l = new BaseList<EvidenceVariableDefinitionModifierComponent>(this);
-            this.definitionModifierList = l;
-          }
-        }
+        l = new BaseList<EvidenceVariableDefinitionModifierComponent>(this);
+        this.definitionModifierList = l;
       }
       return l;
     }
@@ -5597,13 +5252,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.handling;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.handling = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.handling = v;
         }
       }
       return v;
@@ -5632,15 +5282,10 @@ public class EvidenceVariable extends MetadataResource {
       List<EvidenceVariableCategoryComponent> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EvidenceVariableCategoryComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<EvidenceVariableCategoryComponent>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<EvidenceVariableCategoryComponent>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -5708,13 +5353,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.conditional;
-            if (v == null) {
-              v = new Expression(this.modelContext);
-              this.conditional = v;
-            }
-          }
+          v = new Expression(this.modelContext);
+          this.conditional = v;
         }
       }
       return v;
@@ -5743,15 +5383,10 @@ public class EvidenceVariable extends MetadataResource {
       List<CodeableConcept> l = this.classifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.classifierList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.classifierList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.classifierList = l;
       }
       return l;
     }
@@ -5811,15 +5446,10 @@ public class EvidenceVariable extends MetadataResource {
       List<EvidenceVariableDataStorageComponent> l = this.dataStorageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EvidenceVariableDataStorageComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dataStorageList;
-          if (l == null) {
-            l = new BaseList<EvidenceVariableDataStorageComponent>(this);
-            this.dataStorageList = l;
-          }
-        }
+        l = new BaseList<EvidenceVariableDataStorageComponent>(this);
+        this.dataStorageList = l;
       }
       return l;
     }
@@ -5887,13 +5517,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.timing;
-            if (v == null) {
-              v = new RelativeTime(this.modelContext);
-              this.timing = v;
-            }
-          }
+          v = new RelativeTime(this.modelContext);
+          this.timing = v;
         }
       }
       return v;
@@ -5930,13 +5555,8 @@ public class EvidenceVariable extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -5965,15 +5585,10 @@ public class EvidenceVariable extends MetadataResource {
       List<EvidenceVariableConstraintComponent> l = this.constraintList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EvidenceVariableConstraintComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.constraintList;
-          if (l == null) {
-            l = new BaseList<EvidenceVariableConstraintComponent>(this);
-            this.constraintList = l;
-          }
-        }
+        l = new BaseList<EvidenceVariableConstraintComponent>(this);
+        this.constraintList = l;
       }
       return l;
     }
@@ -6033,15 +5648,10 @@ public class EvidenceVariable extends MetadataResource {
       List<CodeableConcept> l = this.missingDataMeaningList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.missingDataMeaningList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.missingDataMeaningList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.missingDataMeaningList = l;
       }
       return l;
     }
@@ -6101,15 +5711,10 @@ public class EvidenceVariable extends MetadataResource {
       List<CodeableConcept> l = this.unacceptableDataHandlingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.unacceptableDataHandlingList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.unacceptableDataHandlingList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.unacceptableDataHandlingList = l;
       }
       return l;
     }
@@ -6173,7 +5778,7 @@ public class EvidenceVariable extends MetadataResource {
      * @return {@link #jurisdiction} (A legal or geographic region in which the authority that maintains the resource is operating.  In general, the jurisdiction is also found in the useContext.  The useContext may reference additional jurisdictions because the defining jurisdiction does not necessarily limit the jurisdictions of use.)
      */
     public List<CodeableConcept> getJurisdictionList() { 
-      return new ArrayList<>();
+      return unimplementedList("jurisdiction"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining
@@ -6245,7 +5850,7 @@ public class EvidenceVariable extends MetadataResource {
      * @return {@link #relatedArtifact} (Related artifacts such as additional documentation, justification, dependencies, bibliographic references, and predecessor and successor artifacts.)
      */
     public List<RelatedArtifact> getRelatedArtifactList() { 
-      return new ArrayList<>();
+      return unimplementedList("relatedArtifact"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining

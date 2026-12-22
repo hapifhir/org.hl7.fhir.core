@@ -9209,30 +9209,30 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "uri", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identity of the IG that this depends on")
-        protected volatile CanonicalType uri;
+        protected CanonicalType uri;
 
         /**
          * The NPM package name for the Implementation Guide that this IG depends on.
          */
         @Child(name = "packageId", type = {IdType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="NPM Package name for IG this depends on")
-        protected volatile IdType packageId;
+        protected IdType packageId;
 
         /**
          * The version of the IG that is depended on, when the correct version is required to understand the IG correctly.
          */
         @Child(name = "version", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Version of the IG")
-        protected volatile StringType version;
+        protected StringType version;
 
         /**
          * A description explaining the nature of the dependency on the listed IG.
          */
         @Child(name = "reason", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Why dependency exists")
-        protected volatile MarkdownType reason;
+        protected MarkdownType reason;
 
-        private static final long serialVersionUID = -1121956932L;
+        private static final long serialVersionUID = 273924710L;
 
     /**
      * Constructor
@@ -9277,13 +9277,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -9342,13 +9337,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.packageId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.packageId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.packageId = v;
             }
           }
           return v;
@@ -9411,13 +9401,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -9480,13 +9465,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reason;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.reason = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.reason = v;
             }
           }
           return v;
@@ -9757,16 +9737,16 @@ public class ImplementationGuide extends CanonicalResource {
         @Child(name = "type", type = {UriType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type this profile applies to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-independent-resource-types")
-        protected volatile UriType type;
+        protected UriType type;
 
         /**
          * A reference to the profile that instances must conform to.
          */
         @Child(name = "profile", type = {CanonicalType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A profile that all resources must conform to")
-        protected volatile CanonicalType profile;
+        protected CanonicalType profile;
 
-        private static final long serialVersionUID = -413245751L;
+        private static final long serialVersionUID = 1407621887L;
 
     /**
      * Constructor
@@ -9812,13 +9792,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -9877,13 +9852,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.profile;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.profile = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.profile = v;
             }
           }
           return v;
@@ -10110,7 +10080,7 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "page", type = {}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Page/Section in the Guide")
-        protected volatile ImplementationGuideDefinitionPageComponent page;
+        protected ImplementationGuideDefinitionPageComponent page;
 
         /**
          * A set of parameters that defines how the implementation guide is built. The parameters are defined by the relevant tools that build the implementation guides.
@@ -10126,7 +10096,7 @@ public class ImplementationGuide extends CanonicalResource {
         @Description(shortDefinition="A template for building resources")
         protected List<ImplementationGuideDefinitionTemplateComponent> templateList;
 
-        private static final long serialVersionUID = 1457080423L;
+        private static final long serialVersionUID = 1418964039L;
 
     /**
      * Constructor
@@ -10152,15 +10122,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ImplementationGuideDefinitionGroupingComponent> l = this.groupingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImplementationGuideDefinitionGroupingComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.groupingList;
-              if (l == null) {
-                l = new BaseList<ImplementationGuideDefinitionGroupingComponent>(this);
-                this.groupingList = l;
-              }
-            }
+            l = new BaseList<ImplementationGuideDefinitionGroupingComponent>(this);
+            this.groupingList = l;
           }
           return l;
         }
@@ -10220,15 +10185,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ImplementationGuideDefinitionResourceComponent> l = this.resourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImplementationGuideDefinitionResourceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.resourceList;
-              if (l == null) {
-                l = new BaseList<ImplementationGuideDefinitionResourceComponent>(this);
-                this.resourceList = l;
-              }
-            }
+            l = new BaseList<ImplementationGuideDefinitionResourceComponent>(this);
+            this.resourceList = l;
           }
           return l;
         }
@@ -10296,13 +10256,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.page;
-                if (v == null) {
-                  v = new ImplementationGuideDefinitionPageComponent(this.modelContext);
-                  this.page = v;
-                }
-              }
+              v = new ImplementationGuideDefinitionPageComponent(this.modelContext);
+              this.page = v;
             }
           }
           return v;
@@ -10331,15 +10286,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ImplementationGuideDefinitionParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImplementationGuideDefinitionParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<ImplementationGuideDefinitionParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<ImplementationGuideDefinitionParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -10399,15 +10349,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ImplementationGuideDefinitionTemplateComponent> l = this.templateList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImplementationGuideDefinitionTemplateComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.templateList;
-              if (l == null) {
-                l = new BaseList<ImplementationGuideDefinitionTemplateComponent>(this);
-                this.templateList = l;
-              }
-            }
+            l = new BaseList<ImplementationGuideDefinitionTemplateComponent>(this);
+            this.templateList = l;
           }
           return l;
         }
@@ -10728,16 +10673,16 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Descriptive name for the package")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Human readable text describing the package.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human readable text describing the package")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
-        private static final long serialVersionUID = 1420416777L;
+        private static final long serialVersionUID = -809655517L;
 
     /**
      * Constructor
@@ -10782,13 +10727,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -10847,13 +10787,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -11070,7 +11005,7 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "reference", type = {Reference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Location of the resource")
-        protected volatile Reference reference;
+        protected Reference reference;
 
         /**
          * Indicates the FHIR Version(s) this artifact is intended to apply to. If no versions are specified, the resource is assumed to apply to all the versions stated in ImplementationGuide.fhirVersion.
@@ -11085,21 +11020,21 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human readable name for the resource")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A description of the reason that a resource has been included in the implementation guide.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reason why included in guide")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * If true, indicates the resource is an example instance.
          */
         @Child(name = "isExample", type = {BooleanType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Is this an example")
-        protected volatile BooleanType isExample;
+        protected BooleanType isExample;
 
         /**
          * If present, indicates profile(s) the instance is valid against.
@@ -11113,9 +11048,9 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "groupingId", type = {IdType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Grouping this is part of")
-        protected volatile IdType groupingId;
+        protected IdType groupingId;
 
-        private static final long serialVersionUID = -965063799L;
+        private static final long serialVersionUID = 270330825L;
 
     /**
      * Constructor
@@ -11160,13 +11095,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -11195,15 +11125,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<Enumeration<FHIRVersion>> l = this.fhirVersionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<FHIRVersion>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.fhirVersionList;
-              if (l == null) {
-                l = new BaseList<Enumeration<FHIRVersion>>(this);
-                this.fhirVersionList = l;
-              }
-            }
+            l = new BaseList<Enumeration<FHIRVersion>>(this);
+            this.fhirVersionList = l;
           }
           return l;
         }
@@ -11274,13 +11199,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -11343,13 +11263,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -11412,13 +11327,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isExample;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isExample = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isExample = v;
             }
           }
           return v;
@@ -11469,15 +11379,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<CanonicalType> l = this.profileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.profileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.profileList = l;
           }
           return l;
         }
@@ -11548,13 +11453,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupingId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.groupingId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.groupingId = v;
             }
           }
           return v;
@@ -11914,21 +11814,21 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "source", type = {UrlType.class, StringType.class, MarkdownType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Source for page")
-        protected volatile DataType source;
+        protected DataType source;
 
         /**
          * The url by which the page should be known when published.
          */
         @Child(name = "name", type = {UrlType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name of the page when published")
-        protected volatile UrlType name;
+        protected UrlType name;
 
         /**
          * A short title used to represent this page in navigational structures such as table of contents, bread crumbs, etc.
          */
         @Child(name = "title", type = {StringType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short title shown for navigational assistance")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A code that indicates how the page is generated. If an implementation guide adopts a future or alternate generation capability not represented directly by this value set, use 'generated' and an extension to describe the specific mechanism used to create the page.
@@ -11936,7 +11836,7 @@ public class ImplementationGuide extends CanonicalResource {
         @Child(name = "generation", type = {CodeType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="html | markdown | xml | generated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/guide-page-generation")
-        protected volatile Enumeration<GuidePageGeneration> generation;
+        protected Enumeration<GuidePageGeneration> generation;
 
         /**
          * Nested Pages/Sections under this page.
@@ -11945,7 +11845,7 @@ public class ImplementationGuide extends CanonicalResource {
         @Description(shortDefinition="Nested Pages / Sections")
         protected List<ImplementationGuideDefinitionPageComponent> pageList;
 
-        private static final long serialVersionUID = -2033719391L;
+        private static final long serialVersionUID = -652944623L;
 
     /**
      * Constructor
@@ -11995,13 +11895,8 @@ public class ImplementationGuide extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.source;
-              if (v == null) {
-                v = new UrlType();
-                this.source = v;
-              }
-            }
+            v = new UrlType();
+            this.source = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12023,13 +11918,8 @@ public class ImplementationGuide extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.source;
-              if (v == null) {
-                v = new StringType();
-                this.source = v;
-              }
-            }
+            v = new StringType();
+            this.source = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12051,13 +11941,8 @@ public class ImplementationGuide extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.source;
-              if (v == null) {
-                v = new MarkdownType();
-                this.source = v;
-              }
-            }
+            v = new MarkdownType();
+            this.source = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -12101,13 +11986,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -12166,13 +12046,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -12231,13 +12106,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.generation;
-                if (v == null) {
-                  v = new Enumeration<GuidePageGeneration>(modelContext, new GuidePageGenerationEnumFactory(modelContext));
-                  this.generation = v;
-                }
-              }
+              v = new Enumeration<GuidePageGeneration>(modelContext, new GuidePageGenerationEnumFactory(modelContext));
+              this.generation = v;
             }
           }
           return v;
@@ -12288,15 +12158,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ImplementationGuideDefinitionPageComponent> l = this.pageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImplementationGuideDefinitionPageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.pageList;
-              if (l == null) {
-                l = new BaseList<ImplementationGuideDefinitionPageComponent>(this);
-                this.pageList = l;
-              }
-            }
+            l = new BaseList<ImplementationGuideDefinitionPageComponent>(this);
+            this.pageList = l;
           }
           return l;
         }
@@ -12617,16 +12482,16 @@ public class ImplementationGuide extends CanonicalResource {
         @Child(name = "code", type = {Coding.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that identifies parameter")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/guide-parameter-code")
-        protected volatile Coding code;
+        protected Coding code;
 
         /**
          * Value for named type.
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value for named type")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -104812675L;
+        private static final long serialVersionUID = 1863057469L;
 
     /**
      * Constructor
@@ -12672,13 +12537,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -12715,13 +12575,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -12935,23 +12790,23 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of template specified")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The source location for the template.
          */
         @Child(name = "source", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The source location for the template")
-        protected volatile StringType source;
+        protected StringType source;
 
         /**
          * The scope in which the template applies.
          */
         @Child(name = "scope", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The scope in which the template applies")
-        protected volatile StringType scope;
+        protected StringType scope;
 
-        private static final long serialVersionUID = 2020702128L;
+        private static final long serialVersionUID = -2124574518L;
 
     /**
      * Constructor
@@ -12997,13 +12852,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -13062,13 +12912,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.source;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.source = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.source = v;
             }
           }
           return v;
@@ -13127,13 +12972,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scope;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.scope = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.scope = v;
             }
           }
           return v;
@@ -13377,7 +13217,7 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "rendering", type = {UrlType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Location of rendered implementation guide")
-        protected volatile UrlType rendering;
+        protected UrlType rendering;
 
         /**
          * A resource that is part of the implementation guide. Conformance resources (value set, structure definition, capability statements etc.) are obvious candidates for inclusion, but any kind of resource can be included as an example resource.
@@ -13407,7 +13247,7 @@ public class ImplementationGuide extends CanonicalResource {
         @Description(shortDefinition="Additional linkable file in IG")
         protected List<StringType> otherList;
 
-        private static final long serialVersionUID = 1560547079L;
+        private static final long serialVersionUID = -1772993305L;
 
     /**
      * Constructor
@@ -13452,13 +13292,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rendering;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.rendering = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.rendering = v;
             }
           }
           return v;
@@ -13513,15 +13348,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ManifestResourceComponent> l = this.resourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ManifestResourceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.resourceList;
-              if (l == null) {
-                l = new BaseList<ManifestResourceComponent>(this);
-                this.resourceList = l;
-              }
-            }
+            l = new BaseList<ManifestResourceComponent>(this);
+            this.resourceList = l;
           }
           return l;
         }
@@ -13581,15 +13411,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<ManifestPageComponent> l = this.pageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ManifestPageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.pageList;
-              if (l == null) {
-                l = new BaseList<ManifestPageComponent>(this);
-                this.pageList = l;
-              }
-            }
+            l = new BaseList<ManifestPageComponent>(this);
+            this.pageList = l;
           }
           return l;
         }
@@ -13649,15 +13474,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<StringType> l = this.imageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.imageList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.imageList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.imageList = l;
           }
           return l;
         }
@@ -13720,15 +13540,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<StringType> l = this.otherList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.otherList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.otherList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.otherList = l;
           }
           return l;
         }
@@ -14052,14 +13867,14 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "reference", type = {Reference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Location of the resource")
-        protected volatile Reference reference;
+        protected Reference reference;
 
         /**
          * If true, indicates the resource is an example instance.
          */
         @Child(name = "isExample", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Is this an example")
-        protected volatile BooleanType isExample;
+        protected BooleanType isExample;
 
         /**
          * If present, indicates profile(s) the instance is valid against.
@@ -14073,9 +13888,9 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "relativePath", type = {UrlType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Relative path for page in IG")
-        protected volatile UrlType relativePath;
+        protected UrlType relativePath;
 
-        private static final long serialVersionUID = 140775689L;
+        private static final long serialVersionUID = -1198761873L;
 
     /**
      * Constructor
@@ -14120,13 +13935,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -14163,13 +13973,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isExample;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isExample = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isExample = v;
             }
           }
           return v;
@@ -14220,15 +14025,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<CanonicalType> l = this.profileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.profileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.profileList = l;
           }
           return l;
         }
@@ -14299,13 +14099,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relativePath;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.relativePath = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.relativePath = v;
             }
           }
           return v;
@@ -14581,14 +14376,14 @@ public class ImplementationGuide extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTML page name")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Label for the page intended for human display.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Title of the page, for references")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The name of an anchor available on the page.
@@ -14597,7 +14392,7 @@ public class ImplementationGuide extends CanonicalResource {
         @Description(shortDefinition="Anchor available on the page")
         protected List<StringType> anchorList;
 
-        private static final long serialVersionUID = 638505716L;
+        private static final long serialVersionUID = -526910054L;
 
     /**
      * Constructor
@@ -14642,13 +14437,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -14707,13 +14497,8 @@ public class ImplementationGuide extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -14768,15 +14553,10 @@ public class ImplementationGuide extends CanonicalResource {
           List<StringType> l = this.anchorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.anchorList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.anchorList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.anchorList = l;
           }
           return l;
         }
@@ -15032,7 +14812,7 @@ public class ImplementationGuide extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this implementation guide, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this implementation guide when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -15046,7 +14826,7 @@ public class ImplementationGuide extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the implementation guide")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -15054,21 +14834,21 @@ public class ImplementationGuide extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the implementation guide. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this implementation guide (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the implementation guide.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this implementation guide (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this implementation guide. Enables tracking the life-cycle of the content.
@@ -15076,28 +14856,28 @@ public class ImplementationGuide extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this implementation guide is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the implementation guide was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the implementation guide changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the implementation guide.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -15111,7 +14891,7 @@ public class ImplementationGuide extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the implementation guide")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate implementation guide instances.
@@ -15133,28 +14913,28 @@ public class ImplementationGuide extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this implementation guide is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the implementation guide and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the implementation guide.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The NPM package name for this Implementation Guide, used in the NPM package distribution, which is the primary mechanism by which FHIR based tooling manages IG dependencies. This value must be globally unique, and should be assigned with care.
      */
     @Child(name = "packageId", type = {IdType.class}, order=17, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="NPM Package name for IG")
-    protected volatile IdType packageId;
+    protected IdType packageId;
 
     /**
      * The license that applies to this Implementation Guide, using an SPDX license code, or 'not-open-source'.
@@ -15162,7 +14942,7 @@ public class ImplementationGuide extends CanonicalResource {
     @Child(name = "license", type = {CodeType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="SPDX license code for this IG (or not-open-source)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/spdx-license")
-    protected volatile Enumeration<SPDXLicense> license;
+    protected Enumeration<SPDXLicense> license;
 
     /**
      * The version(s) of the FHIR specification that this ImplementationGuide targets - e.g. describes how to use. The value of this element is the formal version of the specification, without the revision number, e.g. [publication].[major].[minor], which is 4.6.0. for this version.
@@ -15191,16 +14971,16 @@ public class ImplementationGuide extends CanonicalResource {
      */
     @Child(name = "definition", type = {}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information needed to build the IG")
-    protected volatile ImplementationGuideDefinitionComponent definition;
+    protected ImplementationGuideDefinitionComponent definition;
 
     /**
      * Information about an assembled implementation guide, created by the publication tooling.
      */
     @Child(name = "manifest", type = {}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information about an assembled IG")
-    protected volatile ImplementationGuideManifestComponent manifest;
+    protected ImplementationGuideManifestComponent manifest;
 
-    private static final long serialVersionUID = 1161728329L;
+    private static final long serialVersionUID = -1510930149L;
 
   /**
    * Constructor
@@ -15249,13 +15029,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -15306,15 +15081,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -15382,13 +15152,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -15454,13 +15219,8 @@ public class ImplementationGuide extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -15482,13 +15242,8 @@ public class ImplementationGuide extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -15532,13 +15287,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -15597,13 +15347,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -15666,13 +15411,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -15731,13 +15471,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -15796,13 +15531,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -15865,13 +15595,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -15926,15 +15651,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -16002,13 +15722,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -16063,15 +15778,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -16131,15 +15841,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -16207,13 +15912,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -16276,13 +15976,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -16345,13 +16040,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -16414,13 +16104,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.packageId;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.packageId = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.packageId = v;
         }
       }
       return v;
@@ -16479,13 +16164,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.license;
-            if (v == null) {
-              v = new Enumeration<SPDXLicense>(modelContext, new SPDXLicenseEnumFactory(modelContext));
-              this.license = v;
-            }
-          }
+          v = new Enumeration<SPDXLicense>(modelContext, new SPDXLicenseEnumFactory(modelContext));
+          this.license = v;
         }
       }
       return v;
@@ -16540,15 +16220,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<Enumeration<FHIRVersion>> l = this.fhirVersionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<FHIRVersion>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.fhirVersionList;
-          if (l == null) {
-            l = new BaseList<Enumeration<FHIRVersion>>(this);
-            this.fhirVersionList = l;
-          }
-        }
+        l = new BaseList<Enumeration<FHIRVersion>>(this);
+        this.fhirVersionList = l;
       }
       return l;
     }
@@ -16611,15 +16286,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<ImplementationGuideDependsOnComponent> l = this.dependsOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImplementationGuideDependsOnComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dependsOnList;
-          if (l == null) {
-            l = new BaseList<ImplementationGuideDependsOnComponent>(this);
-            this.dependsOnList = l;
-          }
-        }
+        l = new BaseList<ImplementationGuideDependsOnComponent>(this);
+        this.dependsOnList = l;
       }
       return l;
     }
@@ -16679,15 +16349,10 @@ public class ImplementationGuide extends CanonicalResource {
       List<ImplementationGuideGlobalComponent> l = this.globalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImplementationGuideGlobalComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.globalList;
-          if (l == null) {
-            l = new BaseList<ImplementationGuideGlobalComponent>(this);
-            this.globalList = l;
-          }
-        }
+        l = new BaseList<ImplementationGuideGlobalComponent>(this);
+        this.globalList = l;
       }
       return l;
     }
@@ -16755,13 +16420,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.definition;
-            if (v == null) {
-              v = new ImplementationGuideDefinitionComponent(this.modelContext);
-              this.definition = v;
-            }
-          }
+          v = new ImplementationGuideDefinitionComponent(this.modelContext);
+          this.definition = v;
         }
       }
       return v;
@@ -16798,13 +16458,8 @@ public class ImplementationGuide extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manifest;
-            if (v == null) {
-              v = new ImplementationGuideManifestComponent(this.modelContext);
-              this.manifest = v;
-            }
-          }
+          v = new ImplementationGuideManifestComponent(this.modelContext);
+          this.manifest = v;
         }
       }
       return v;

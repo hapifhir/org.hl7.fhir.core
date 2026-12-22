@@ -68,7 +68,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Treatment, dietary, behavioral")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-category")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Human-readable and/or coded description of a specific desired objective of care, such as "control blood pressure" or "negotiate an obstacle course" or "dance with child at wedding".
@@ -76,7 +76,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "description", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code or text describing the goal")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/clinical-findings")
-        protected volatile CodeableConcept description;
+        protected CodeableConcept description;
 
         /**
          * Identifies the expected level of importance associated with reaching/sustaining the defined goal.
@@ -84,7 +84,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "priority", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="high-priority | medium-priority | low-priority")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/goal-priority")
-        protected volatile CodeableConcept priority;
+        protected CodeableConcept priority;
 
         /**
          * The event after which the goal should begin being pursued.
@@ -92,7 +92,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "start", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When goal pursuit begins")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-start-event")
-        protected volatile CodeableConcept start;
+        protected CodeableConcept start;
 
         /**
          * Identifies problems, conditions, issues, or concerns the goal is intended to address.
@@ -116,7 +116,7 @@ public class PlanDefinition extends MetadataResource {
         @Description(shortDefinition="Target outcome for the goal")
         protected List<PlanDefinitionGoalTargetComponent> targetList;
 
-        private static final long serialVersionUID = 1817789177L;
+        private static final long serialVersionUID = -1902925715L;
 
     /**
      * Constructor
@@ -161,13 +161,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -204,13 +199,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.description = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -247,13 +237,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.priority;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.priority = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.priority = v;
             }
           }
           return v;
@@ -290,13 +275,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.start;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.start = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.start = v;
             }
           }
           return v;
@@ -325,15 +305,10 @@ public class PlanDefinition extends MetadataResource {
           List<CodeableConcept> l = this.addressesList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.addressesList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.addressesList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.addressesList = l;
           }
           return l;
         }
@@ -393,15 +368,10 @@ public class PlanDefinition extends MetadataResource {
           List<RelatedArtifact> l = this.documentationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.documentationList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.documentationList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.documentationList = l;
           }
           return l;
         }
@@ -461,15 +431,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionGoalTargetComponent> l = this.targetList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionGoalTargetComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionGoalTargetComponent>(this);
-                this.targetList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionGoalTargetComponent>(this);
+            this.targetList = l;
           }
           return l;
         }
@@ -840,23 +805,23 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "measure", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The parameter whose value is to be tracked")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-codes")
-        protected volatile CodeableConcept measure;
+        protected CodeableConcept measure;
 
         /**
          * The target value of the measure to be achieved to signify fulfillment of the goal, e.g. 150 pounds or 7.0%, or in the case of pharmaceutical quality - NMT 0.6%, Clear solution, etc. Either the high or low or both values of the range can be specified. When a low value is missing, it indicates that the goal is achieved at any value at or below the high value. Similarly, if the high value is missing, it indicates that the goal is achieved at any value at or above the low value.
          */
         @Child(name = "detail", type = {Quantity.class, Range.class, CodeableConcept.class, StringType.class, BooleanType.class, IntegerType.class, Ratio.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The target value to be achieved")
-        protected volatile DataType detail;
+        protected DataType detail;
 
         /**
          * Indicates the timeframe after the start of the goal in which the goal should be met.
          */
         @Child(name = "due", type = {Duration.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reach goal within")
-        protected volatile Duration due;
+        protected Duration due;
 
-        private static final long serialVersionUID = -37022525L;
+        private static final long serialVersionUID = -1724174217L;
 
     /**
      * Constructor
@@ -890,13 +855,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measure;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.measure = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.measure = v;
             }
           }
           return v;
@@ -936,13 +896,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Quantity();
-                this.detail = v;
-              }
-            }
+            v = new Quantity();
+            this.detail = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -964,13 +919,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Range();
-                this.detail = v;
-              }
-            }
+            v = new Range();
+            this.detail = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -992,13 +942,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.detail = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.detail = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1020,13 +965,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new StringType();
-                this.detail = v;
-              }
-            }
+            v = new StringType();
+            this.detail = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1048,13 +988,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new BooleanType();
-                this.detail = v;
-              }
-            }
+            v = new BooleanType();
+            this.detail = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1076,13 +1011,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new IntegerType();
-                this.detail = v;
-              }
-            }
+            v = new IntegerType();
+            this.detail = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1104,13 +1034,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Ratio();
-                this.detail = v;
-              }
-            }
+            v = new Ratio();
+            this.detail = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1154,13 +1079,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.due;
-                if (v == null) {
-                  v = new Duration(this.modelContext);
-                  this.due = v;
-                }
-              }
+              v = new Duration(this.modelContext);
+              this.due = v;
             }
           }
           return v;
@@ -1413,14 +1333,14 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A description of how the actor fits into the overall actions of the plan definition.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Describes the actor")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The characteristics of the candidates that could serve as the actor.
@@ -1429,7 +1349,7 @@ public class PlanDefinition extends MetadataResource {
         @Description(shortDefinition="Who or what can be this actor")
         protected List<PlanDefinitionActorOptionComponent> optionList;
 
-        private static final long serialVersionUID = -921808835L;
+        private static final long serialVersionUID = 542143861L;
 
     /**
      * Constructor
@@ -1474,13 +1394,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -1543,13 +1458,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1604,15 +1514,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActorOptionComponent> l = this.optionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActorOptionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.optionList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActorOptionComponent>(this);
-                this.optionList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActorOptionComponent>(this);
+            this.optionList = l;
           }
           return l;
         }
@@ -1867,21 +1772,21 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="careteam | device | group | healthcareservice | location | organization | patient | practitioner | practitionerrole | relatedperson")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-type")
-        protected volatile Enumeration<ActionParticipantType> type;
+        protected Enumeration<ActionParticipantType> type;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeCanonical", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile CanonicalType typeCanonical;
+        protected CanonicalType typeCanonical;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeReference", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Endpoint.class, HealthcareService.class, Location.class, Medication.class, MedicinalProductDefinition.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class, SubstanceDefinition.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile Reference typeReference;
+        protected Reference typeReference;
 
         /**
          * The role the participant should play in performing the described action.
@@ -1889,9 +1794,9 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Nurse, Surgeon, Parent")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-participant-role")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
-        private static final long serialVersionUID = 657188861L;
+        private static final long serialVersionUID = 966647077L;
 
     /**
      * Constructor
@@ -1925,13 +1830,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1994,13 +1894,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeCanonical;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.typeCanonical = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.typeCanonical = v;
             }
           }
           return v;
@@ -2063,13 +1958,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeReference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.typeReference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.typeReference = v;
             }
           }
           return v;
@@ -2106,13 +1996,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -2358,35 +2243,35 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for the action in the PlanDefinition")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * A user-visible prefix for the action. For example a section or item numbering such as 1. or A.
          */
         @Child(name = "prefix", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible prefix for the action (e.g. 1. or A.)")
-        protected volatile StringType prefix;
+        protected StringType prefix;
 
         /**
          * The textual description of the action displayed to a user. For example, when the action is a test to be performed, the title would be the title of the test such as Assay by HPLC.
          */
         @Child(name = "title", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A brief description of the action used to provide a summary to display to the user.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Brief description of the action")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * A text equivalent of the action to be performed. This provides a human-interpretable description of the action when the definition is consumed by a system that might not be capable of interpreting it dynamically.
          */
         @Child(name = "textEquivalent", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Static text equivalent of the action, used if the dynamic aspects cannot be interpreted by the receiving system")
-        protected volatile MarkdownType textEquivalent;
+        protected MarkdownType textEquivalent;
 
         /**
          * Indicates how quickly the action should be addressed with respect to other actions.
@@ -2394,7 +2279,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "priority", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="routine | urgent | asap | stat")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-        protected volatile Enumeration<RequestPriority> priority;
+        protected Enumeration<RequestPriority> priority;
 
         /**
          * A code that provides a meaning, grouping, or classification for the action or action group. For example, a section may have a LOINC code for the section of a documentation template. In pharmaceutical quality, an action (Test) such as pH could be classified as a physical property.
@@ -2402,7 +2287,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code representing the meaning of the action or sub-actions")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-code-example")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * A description of why this action is necessary or appropriate.
@@ -2432,7 +2317,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "subject", type = {CodeableConcept.class, Group.class, CanonicalType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of individual the action is focused on")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-        protected volatile DataType subject;
+        protected DataType subject;
 
         /**
          * A description of when the action should be triggered. When multiple triggers are specified on an action, any triggering event invokes the action.
@@ -2474,14 +2359,14 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "timing", type = {Age.class, Duration.class, Range.class, Timing.class, RelativeTime.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the action should take place")
-        protected volatile DataType timing;
+        protected DataType timing;
 
         /**
          * Identifies the facility where the action will occur; e.g. home, hospital, specific clinic, etc.
          */
         @Child(name = "location", type = {CodeableReference.class}, order=18, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Where it should happen")
-        protected volatile CodeableReference location;
+        protected CodeableReference location;
 
         /**
          * Indicates who should participate in performing the action described.
@@ -2496,7 +2381,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=20, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="create | update | remove | fire-event | etc.")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * All - meaning the applicability of each child action is evaluated independently; if a child action is applicable according to the applicability criteria, it is applied. Any - meaning that each child action is evaluated in order, and the first action that returns an applicability of true will be applied, and processing of the parent action will stop. If not specified, the default behavior of All is used.
@@ -2504,7 +2389,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "applicabilityBehavior", type = {CodeType.class}, order=21, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="all | any")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-applicability-behavior")
-        protected volatile Enumeration<ActionApplicabilityBehavior> applicabilityBehavior;
+        protected Enumeration<ActionApplicabilityBehavior> applicabilityBehavior;
 
         /**
          * Defines the grouping behavior for the action and its children.
@@ -2512,7 +2397,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "groupingBehavior", type = {CodeType.class}, order=22, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="visual-group | logical-group | sentence-group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-grouping-behavior")
-        protected volatile Enumeration<ActionGroupingBehavior> groupingBehavior;
+        protected Enumeration<ActionGroupingBehavior> groupingBehavior;
 
         /**
          * Defines the selection behavior for the action and its children.
@@ -2520,7 +2405,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "selectionBehavior", type = {CodeType.class}, order=23, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="any | all | all-or-none | exactly-one | at-most-one | one-or-more")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-selection-behavior")
-        protected volatile Enumeration<ActionSelectionBehavior> selectionBehavior;
+        protected Enumeration<ActionSelectionBehavior> selectionBehavior;
 
         /**
          * Defines the required behavior for the action.
@@ -2528,7 +2413,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "requiredBehavior", type = {CodeType.class}, order=24, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="must | could | must-unless-documented")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-required-behavior")
-        protected volatile Enumeration<ActionRequiredBehavior> requiredBehavior;
+        protected Enumeration<ActionRequiredBehavior> requiredBehavior;
 
         /**
          * Defines whether the action should usually be preselected.
@@ -2536,7 +2421,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "precheckBehavior", type = {CodeType.class}, order=25, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="yes | no")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-precheck-behavior")
-        protected volatile Enumeration<ActionPrecheckBehavior> precheckBehavior;
+        protected Enumeration<ActionPrecheckBehavior> precheckBehavior;
 
         /**
          * Defines whether the action can be selected multiple times.
@@ -2544,21 +2429,21 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "cardinalityBehavior", type = {CodeType.class}, order=26, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="single | multiple")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-cardinality-behavior")
-        protected volatile Enumeration<ActionCardinalityBehavior> cardinalityBehavior;
+        protected Enumeration<ActionCardinalityBehavior> cardinalityBehavior;
 
         /**
          * A reference to an ActivityDefinition that describes the action to be taken in detail, a Measure defining a measure to be evaluated, a MessageDefinition describing a message to be sent, a PlanDefinition that describes a series of actions to be taken, a Questionnaire that should be filled out, a SpecimenDefinition describing a specimen to be collected, an ObservationDefinition that specifies what observation should be captured, or an OperationDefinition that specifies what operation should be invoked. When the value is a uri, it is intended to be a reference to non-FHIR content that characterizes the action to be performed. This option is allowed to enable the PlanDefinition to be used to provide semi-structured representation, when the guidance is not computable, but there is still value in elaborating the overall structure with a PlanDefinition. The intended behavior when a definitionUri is realized as part of an apply is that it is copied to the resulting RequestOrchestration so that it is available to the consuming system. How that system interprets that uri is not specified.
          */
         @Child(name = "definition", type = {CanonicalType.class, UriType.class}, order=27, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the activity to be performed")
-        protected volatile DataType definition;
+        protected DataType definition;
 
         /**
          * A reference to a StructureMap resource that defines a transform that can be executed to produce the intent resource using the ActivityDefinition instance as the input.
          */
         @Child(name = "transform", type = {CanonicalType.class}, order=28, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Transform to apply the template")
-        protected volatile CanonicalType transform;
+        protected CanonicalType transform;
 
         /**
          * Customizations that should be applied to the statically defined resource. For example, if the dosage of a medication must be computed based on the patient's weight, a customization would be used to specify an expression that calculated the weight, and the path on the resource that would contain the result.
@@ -2574,7 +2459,7 @@ public class PlanDefinition extends MetadataResource {
         @Description(shortDefinition="A sub-action")
         protected List<PlanDefinitionActionComponent> actionList;
 
-        private static final long serialVersionUID = 660041797L;
+        private static final long serialVersionUID = -166258791L;
 
     /**
      * Constructor
@@ -2608,13 +2493,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -2677,13 +2557,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.prefix;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.prefix = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.prefix = v;
             }
           }
           return v;
@@ -2746,13 +2621,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -2815,13 +2685,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2884,13 +2749,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.textEquivalent;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.textEquivalent = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.textEquivalent = v;
             }
           }
           return v;
@@ -2953,13 +2813,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.priority;
-                if (v == null) {
-                  v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-                  this.priority = v;
-                }
-              }
+              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+              this.priority = v;
             }
           }
           return v;
@@ -3022,13 +2877,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3057,15 +2907,10 @@ public class PlanDefinition extends MetadataResource {
           List<CodeableConcept> l = this.reasonList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.reasonList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.reasonList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.reasonList = l;
           }
           return l;
         }
@@ -3125,15 +2970,10 @@ public class PlanDefinition extends MetadataResource {
           List<RelatedArtifact> l = this.documentationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.documentationList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.documentationList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.documentationList = l;
           }
           return l;
         }
@@ -3193,15 +3033,10 @@ public class PlanDefinition extends MetadataResource {
           List<StringType> l = this.goalIdList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.goalIdList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.goalIdList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.goalIdList = l;
           }
           return l;
         }
@@ -3275,13 +3110,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.subject;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.subject = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.subject = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3303,13 +3133,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.subject;
-              if (v == null) {
-                v = new Reference();
-                this.subject = v;
-              }
-            }
+            v = new Reference();
+            this.subject = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -3331,13 +3156,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.subject;
-              if (v == null) {
-                v = new CanonicalType();
-                this.subject = v;
-              }
-            }
+            v = new CanonicalType();
+            this.subject = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3373,15 +3193,10 @@ public class PlanDefinition extends MetadataResource {
           List<TriggerDefinition> l = this.triggerList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TriggerDefinition>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.triggerList;
-              if (l == null) {
-                l = new BaseList<TriggerDefinition>(this);
-                this.triggerList = l;
-              }
-            }
+            l = new BaseList<TriggerDefinition>(this);
+            this.triggerList = l;
           }
           return l;
         }
@@ -3441,15 +3256,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionConditionComponent> l = this.conditionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionConditionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conditionList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionConditionComponent>(this);
-                this.conditionList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionConditionComponent>(this);
+            this.conditionList = l;
           }
           return l;
         }
@@ -3509,15 +3319,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionInputComponent> l = this.inputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.inputList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionInputComponent>(this);
-                this.inputList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionInputComponent>(this);
+            this.inputList = l;
           }
           return l;
         }
@@ -3577,15 +3382,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionOutputComponent> l = this.outputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionOutputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.outputList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionOutputComponent>(this);
-                this.outputList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionOutputComponent>(this);
+            this.outputList = l;
           }
           return l;
         }
@@ -3645,15 +3445,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionRelatedActionComponent> l = this.relatedActionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionRelatedActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relatedActionList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionRelatedActionComponent>(this);
-                this.relatedActionList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionRelatedActionComponent>(this);
+            this.relatedActionList = l;
           }
           return l;
         }
@@ -3724,13 +3519,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Age();
-                this.timing = v;
-              }
-            }
+            v = new Age();
+            this.timing = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -3752,13 +3542,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Duration();
-                this.timing = v;
-              }
-            }
+            v = new Duration();
+            this.timing = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -3780,13 +3565,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Range();
-                this.timing = v;
-              }
-            }
+            v = new Range();
+            this.timing = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -3808,13 +3588,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Timing();
-                this.timing = v;
-              }
-            }
+            v = new Timing();
+            this.timing = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -3836,13 +3611,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new RelativeTime();
-                this.timing = v;
-              }
-            }
+            v = new RelativeTime();
+            this.timing = v;
           }
           if (!(v instanceof RelativeTime))
             throw new FHIRException("Type mismatch: the type RelativeTime was expected, but "+v.getClass().getName()+" was encountered");
@@ -3886,13 +3656,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.location;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.location = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.location = v;
             }
           }
           return v;
@@ -3921,15 +3686,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionParticipantComponent> l = this.participantList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionParticipantComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.participantList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionParticipantComponent>(this);
-                this.participantList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionParticipantComponent>(this);
+            this.participantList = l;
           }
           return l;
         }
@@ -3997,13 +3757,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4040,13 +3795,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.applicabilityBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionApplicabilityBehavior>(modelContext, new ActionApplicabilityBehaviorEnumFactory(modelContext));
-                  this.applicabilityBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionApplicabilityBehavior>(modelContext, new ActionApplicabilityBehaviorEnumFactory(modelContext));
+              this.applicabilityBehavior = v;
             }
           }
           return v;
@@ -4109,13 +3859,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupingBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionGroupingBehavior>(modelContext, new ActionGroupingBehaviorEnumFactory(modelContext));
-                  this.groupingBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionGroupingBehavior>(modelContext, new ActionGroupingBehaviorEnumFactory(modelContext));
+              this.groupingBehavior = v;
             }
           }
           return v;
@@ -4178,13 +3923,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.selectionBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionSelectionBehavior>(modelContext, new ActionSelectionBehaviorEnumFactory(modelContext));
-                  this.selectionBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionSelectionBehavior>(modelContext, new ActionSelectionBehaviorEnumFactory(modelContext));
+              this.selectionBehavior = v;
             }
           }
           return v;
@@ -4247,13 +3987,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requiredBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionRequiredBehavior>(modelContext, new ActionRequiredBehaviorEnumFactory(modelContext));
-                  this.requiredBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionRequiredBehavior>(modelContext, new ActionRequiredBehaviorEnumFactory(modelContext));
+              this.requiredBehavior = v;
             }
           }
           return v;
@@ -4316,13 +4051,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.precheckBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionPrecheckBehavior>(modelContext, new ActionPrecheckBehaviorEnumFactory(modelContext));
-                  this.precheckBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionPrecheckBehavior>(modelContext, new ActionPrecheckBehaviorEnumFactory(modelContext));
+              this.precheckBehavior = v;
             }
           }
           return v;
@@ -4385,13 +4115,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.cardinalityBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionCardinalityBehavior>(modelContext, new ActionCardinalityBehaviorEnumFactory(modelContext));
-                  this.cardinalityBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionCardinalityBehavior>(modelContext, new ActionCardinalityBehaviorEnumFactory(modelContext));
+              this.cardinalityBehavior = v;
             }
           }
           return v;
@@ -4457,13 +4182,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new CanonicalType();
-                this.definition = v;
-              }
-            }
+            v = new CanonicalType();
+            this.definition = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4485,13 +4205,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new UriType();
-                this.definition = v;
-              }
-            }
+            v = new UriType();
+            this.definition = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4535,13 +4250,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.transform;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.transform = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.transform = v;
             }
           }
           return v;
@@ -4596,15 +4306,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionDynamicValueComponent> l = this.dynamicValueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionDynamicValueComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dynamicValueList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionDynamicValueComponent>(this);
-                this.dynamicValueList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionDynamicValueComponent>(this);
+            this.dynamicValueList = l;
           }
           return l;
         }
@@ -4664,15 +4369,10 @@ public class PlanDefinition extends MetadataResource {
           List<PlanDefinitionActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PlanDefinitionActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<PlanDefinitionActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<PlanDefinitionActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -5730,16 +5430,16 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "kind", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="applicability | start | stop")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-condition-kind")
-        protected volatile Enumeration<ActionConditionKind> kind;
+        protected Enumeration<ActionConditionKind> kind;
 
         /**
          * An expression that returns true or false, indicating whether the condition is satisfied.
          */
         @Child(name = "expression", type = {Expression.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Boolean-valued expression")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = -568934604L;
+        private static final long serialVersionUID = 1506156198L;
 
     /**
      * Constructor
@@ -5784,13 +5484,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.kind;
-                if (v == null) {
-                  v = new Enumeration<ActionConditionKind>(modelContext, new ActionConditionKindEnumFactory(modelContext));
-                  this.kind = v;
-                }
-              }
+              v = new Enumeration<ActionConditionKind>(modelContext, new ActionConditionKindEnumFactory(modelContext));
+              this.kind = v;
             }
           }
           return v;
@@ -5849,13 +5544,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -6048,23 +5738,23 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Defines the data that is to be provided as input to the action.
          */
         @Child(name = "requirement", type = {DataRequirement.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile DataRequirement requirement;
+        protected DataRequirement requirement;
 
         /**
          * Points to an existing input or output element that provides data to this input.
          */
         @Child(name = "relatedData", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile StringType relatedData;
+        protected StringType relatedData;
 
-        private static final long serialVersionUID = 1716868580L;
+        private static final long serialVersionUID = 2087163990L;
 
     /**
      * Constructor
@@ -6098,13 +5788,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -6167,13 +5852,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirement;
-                if (v == null) {
-                  v = new DataRequirement(this.modelContext);
-                  this.requirement = v;
-                }
-              }
+              v = new DataRequirement(this.modelContext);
+              this.requirement = v;
             }
           }
           return v;
@@ -6210,13 +5890,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relatedData;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.relatedData = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.relatedData = v;
             }
           }
           return v;
@@ -6461,23 +6136,23 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Defines the data that results as output from the action.
          */
         @Child(name = "requirement", type = {DataRequirement.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile DataRequirement requirement;
+        protected DataRequirement requirement;
 
         /**
          * Points to an existing input or output element that is results as output from the action.
          */
         @Child(name = "relatedData", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile StringType relatedData;
+        protected StringType relatedData;
 
-        private static final long serialVersionUID = 1716868580L;
+        private static final long serialVersionUID = 2087163990L;
 
     /**
      * Constructor
@@ -6511,13 +6186,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -6580,13 +6250,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirement;
-                if (v == null) {
-                  v = new DataRequirement(this.modelContext);
-                  this.requirement = v;
-                }
-              }
+              v = new DataRequirement(this.modelContext);
+              this.requirement = v;
             }
           }
           return v;
@@ -6623,13 +6288,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relatedData;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.relatedData = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.relatedData = v;
             }
           }
           return v;
@@ -6874,7 +6534,7 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "targetId", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What action is this related to")
-        protected volatile StringType targetId;
+        protected StringType targetId;
 
         /**
          * The relationship of the start of this action to the related action.
@@ -6882,7 +6542,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "relationship", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="before | before-start | before-end | concurrent | concurrent-with-start | concurrent-with-end | after | after-start | after-end")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-relationship-type")
-        protected volatile Enumeration<ActionRelationshipType> relationship;
+        protected Enumeration<ActionRelationshipType> relationship;
 
         /**
          * The relationship of the end of this action to the related action.
@@ -6890,16 +6550,16 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "endRelationship", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="before | before-start | before-end | concurrent | concurrent-with-start | concurrent-with-end | after | after-start | after-end")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-relationship-type")
-        protected volatile Enumeration<ActionRelationshipType> endRelationship;
+        protected Enumeration<ActionRelationshipType> endRelationship;
 
         /**
          * A duration or range of durations to apply to the relationship. For example, 30-60 minutes before.
          */
         @Child(name = "offset", type = {Duration.class, Range.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time offset for the relationship")
-        protected volatile DataType offset;
+        protected DataType offset;
 
-        private static final long serialVersionUID = -1768534857L;
+        private static final long serialVersionUID = 1310356337L;
 
     /**
      * Constructor
@@ -6945,13 +6605,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.targetId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.targetId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.targetId = v;
             }
           }
           return v;
@@ -7010,13 +6665,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationship;
-                if (v == null) {
-                  v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
-                  this.relationship = v;
-                }
-              }
+              v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
+              this.relationship = v;
             }
           }
           return v;
@@ -7075,13 +6725,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.endRelationship;
-                if (v == null) {
-                  v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
-                  this.endRelationship = v;
-                }
-              }
+              v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
+              this.endRelationship = v;
             }
           }
           return v;
@@ -7147,13 +6792,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.offset;
-              if (v == null) {
-                v = new Duration();
-                this.offset = v;
-              }
-            }
+            v = new Duration();
+            this.offset = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -7175,13 +6815,8 @@ public class PlanDefinition extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.offset;
-              if (v == null) {
-                v = new Range();
-                this.offset = v;
-              }
-            }
+            v = new Range();
+            this.offset = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -7444,7 +7079,7 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "actorId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What actor")
-        protected volatile StringType actorId;
+        protected StringType actorId;
 
         /**
          * The type of participant in the action.
@@ -7452,21 +7087,21 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="careteam | device | group | healthcareservice | location | organization | patient | practitioner | practitionerrole | relatedperson")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-type")
-        protected volatile Enumeration<ActionParticipantType> type;
+        protected Enumeration<ActionParticipantType> type;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeCanonical", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile CanonicalType typeCanonical;
+        protected CanonicalType typeCanonical;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeReference", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Endpoint.class, HealthcareService.class, Location.class, Medication.class, MedicinalProductDefinition.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class, SubstanceDefinition.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile Reference typeReference;
+        protected Reference typeReference;
 
         /**
          * The role the participant should play in performing the described action.
@@ -7474,7 +7109,7 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Nurse, Surgeon, Parent")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-participant-role")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Indicates how the actor will be involved in the action - author, reviewer, witness, etc.
@@ -7482,9 +7117,9 @@ public class PlanDefinition extends MetadataResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Author, Reviewer, Witness, etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-function-example")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
-        private static final long serialVersionUID = 1332185367L;
+        private static final long serialVersionUID = 1092639841L;
 
     /**
      * Constructor
@@ -7518,13 +7153,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actorId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.actorId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.actorId = v;
             }
           }
           return v;
@@ -7587,13 +7217,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -7656,13 +7281,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeCanonical;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.typeCanonical = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.typeCanonical = v;
             }
           }
           return v;
@@ -7725,13 +7345,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeReference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.typeReference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.typeReference = v;
             }
           }
           return v;
@@ -7768,13 +7383,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -7811,13 +7421,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -8116,16 +7721,16 @@ public class PlanDefinition extends MetadataResource {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The path to the element to be set dynamically")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * An expression specifying the value of the customized element.
          */
         @Child(name = "expression", type = {Expression.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An expression that provides the dynamic value for the customization")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = 1386035988L;
+        private static final long serialVersionUID = 1230642886L;
 
     /**
      * Constructor
@@ -8159,13 +7764,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -8228,13 +7828,8 @@ public class PlanDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -8424,7 +8019,7 @@ public class PlanDefinition extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this plan definition, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this plan definition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -8438,7 +8033,7 @@ public class PlanDefinition extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the plan definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -8446,28 +8041,28 @@ public class PlanDefinition extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the plan definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this plan definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the plan definition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this plan definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * An explanatory or alternate title for the plan definition giving additional information about its content.
      */
     @Child(name = "subtitle", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Subordinate title of the plan definition")
-    protected volatile StringType subtitle;
+    protected StringType subtitle;
 
     /**
      * A high-level category for the plan definition that distinguishes the kinds of systems that would be interested in the plan definition.
@@ -8475,7 +8070,7 @@ public class PlanDefinition extends MetadataResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="order-set | protocol | eca-rule | workflow-definition | etc.")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/plan-definition-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The status of this plan definition. Enables tracking the life-cycle of the content.
@@ -8483,14 +8078,14 @@ public class PlanDefinition extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=8, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this plan definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * A code, group definition, or canonical reference that describes  or identifies the intended subject of the plan definition. Canonical references are allowed to support the definition of protocols for drug and substance quality specifications, and is allowed to reference a MedicinalProductDefinition, SubstanceDefinition, AdministrableProductDefinition, ManufacturedItemDefinition, or PackagedProductDefinition resource.
@@ -8498,21 +8093,21 @@ public class PlanDefinition extends MetadataResource {
     @Child(name = "subject", type = {CodeableConcept.class, Group.class, MedicinalProductDefinition.class, SubstanceDefinition.class, AdministrableProductDefinition.class, ManufacturedItemDefinition.class, PackagedProductDefinition.class, CanonicalType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Type of individual the plan definition is focused on")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-    protected volatile DataType subject;
+    protected DataType subject;
 
     /**
      * The date  (and optionally time) when the plan definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the plan definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the plan definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -8526,7 +8121,7 @@ public class PlanDefinition extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the plan definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate plan definition instances.
@@ -8548,49 +8143,49 @@ public class PlanDefinition extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this plan definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A detailed description of how the plan definition is used from a clinical perspective.
      */
     @Child(name = "usage", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Describes the clinical usage of the plan")
-    protected volatile MarkdownType usage;
+    protected MarkdownType usage;
 
     /**
      * A copyright statement relating to the plan definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the plan definition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the plan definition was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the plan definition was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the plan definition content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=23, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the plan definition is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptive topics related to the content of the plan definition. Topics provide a high-level categorization of the definition that can be useful for filtering and searching.
@@ -8669,9 +8264,9 @@ public class PlanDefinition extends MetadataResource {
     @Child(name = "asNeeded", type = {BooleanType.class, CodeableConcept.class}, order=34, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Preconditions for service")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-as-needed-reason")
-    protected volatile DataType asNeeded;
+    protected DataType asNeeded;
 
-    private static final long serialVersionUID = 414536105L;
+    private static final long serialVersionUID = -1637618195L;
 
   /**
    * Constructor
@@ -8716,13 +8311,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -8777,15 +8367,10 @@ public class PlanDefinition extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -8853,13 +8438,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -8925,13 +8505,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8953,13 +8528,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -9003,13 +8573,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -9072,13 +8637,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -9141,13 +8701,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subtitle;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.subtitle = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.subtitle = v;
         }
       }
       return v;
@@ -9210,13 +8765,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -9253,13 +8803,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -9318,13 +8863,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -9386,13 +8926,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.subject = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.subject = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -9414,13 +8949,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new Reference();
-            this.subject = v;
-          }
-        }
+        v = new Reference();
+        this.subject = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -9442,13 +8972,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CanonicalType();
-            this.subject = v;
-          }
-        }
+        v = new CanonicalType();
+        this.subject = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9492,13 +9017,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -9561,13 +9081,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -9622,15 +9137,10 @@ public class PlanDefinition extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -9698,13 +9208,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -9759,15 +9264,10 @@ public class PlanDefinition extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -9827,15 +9327,10 @@ public class PlanDefinition extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -9903,13 +9398,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -9972,13 +9462,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.usage;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.usage = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.usage = v;
         }
       }
       return v;
@@ -10041,13 +9526,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -10110,13 +9590,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -10179,13 +9654,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -10248,13 +9718,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -10317,13 +9782,8 @@ public class PlanDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -10352,15 +9812,10 @@ public class PlanDefinition extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -10420,15 +9875,10 @@ public class PlanDefinition extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -10488,15 +9938,10 @@ public class PlanDefinition extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -10556,15 +10001,10 @@ public class PlanDefinition extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -10624,15 +10064,10 @@ public class PlanDefinition extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -10692,15 +10127,10 @@ public class PlanDefinition extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -10760,15 +10190,10 @@ public class PlanDefinition extends MetadataResource {
       List<CanonicalType> l = this.libraryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.libraryList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.libraryList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.libraryList = l;
       }
       return l;
     }
@@ -10831,15 +10256,10 @@ public class PlanDefinition extends MetadataResource {
       List<PlanDefinitionGoalComponent> l = this.goalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PlanDefinitionGoalComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.goalList;
-          if (l == null) {
-            l = new BaseList<PlanDefinitionGoalComponent>(this);
-            this.goalList = l;
-          }
-        }
+        l = new BaseList<PlanDefinitionGoalComponent>(this);
+        this.goalList = l;
       }
       return l;
     }
@@ -10899,15 +10319,10 @@ public class PlanDefinition extends MetadataResource {
       List<PlanDefinitionActorComponent> l = this.actorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PlanDefinitionActorComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actorList;
-          if (l == null) {
-            l = new BaseList<PlanDefinitionActorComponent>(this);
-            this.actorList = l;
-          }
-        }
+        l = new BaseList<PlanDefinitionActorComponent>(this);
+        this.actorList = l;
       }
       return l;
     }
@@ -10967,15 +10382,10 @@ public class PlanDefinition extends MetadataResource {
       List<PlanDefinitionActionComponent> l = this.actionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PlanDefinitionActionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actionList;
-          if (l == null) {
-            l = new BaseList<PlanDefinitionActionComponent>(this);
-            this.actionList = l;
-          }
-        }
+        l = new BaseList<PlanDefinitionActionComponent>(this);
+        this.actionList = l;
       }
       return l;
     }
@@ -11046,13 +10456,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.asNeeded;
-          if (v == null) {
-            v = new BooleanType();
-            this.asNeeded = v;
-          }
-        }
+        v = new BooleanType();
+        this.asNeeded = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -11074,13 +10479,8 @@ public class PlanDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.asNeeded;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.asNeeded = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.asNeeded = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");

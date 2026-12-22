@@ -554,16 +554,16 @@ public class ImagingSelection extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/series-performer-function")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * Indicates who or what performed the imaging selection.
          */
         @Child(name = "actor", type = {Practitioner.class, PractitionerRole.class, Device.class, Organization.class, CareTeam.class, Patient.class, RelatedPerson.class, HealthcareService.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who performed the imaging selection")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -1220984139L;
+        private static final long serialVersionUID = 48812613L;
 
     /**
      * Constructor
@@ -608,13 +608,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -651,13 +646,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -850,21 +840,21 @@ public class ImagingSelection extends DomainResource {
          */
         @Child(name = "uid", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="DICOM SOP Instance UID")
-        protected volatile IdType uid;
+        protected IdType uid;
 
         /**
          * The number of the instance assigned by the creator of the series. MAY or MAY NOT correspond to intended display order.
          */
         @Child(name = "number", type = {UnsignedIntType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The number of this instance in the series")
-        protected volatile UnsignedIntType number;
+        protected UnsignedIntType number;
 
         /**
          * DICOM instance type.
          */
         @Child(name = "sopClass", type = {OidType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="DICOM class type")
-        protected volatile OidType sopClass;
+        protected OidType sopClass;
 
         /**
          * A list of frame numbers selected from a multiframe SOP Instance (See [DICOM PS3.3 Table 10.3](https://dicom.nema.org/medical/dicom/current/output/chtml/part03/sect_10.3.html#table_10-3)).
@@ -908,7 +898,7 @@ public class ImagingSelection extends DomainResource {
         @Description(shortDefinition="A 2D region in an image")
         protected List<ImageRegion2DComponent> imageRegion2DList;
 
-        private static final long serialVersionUID = -1169509795L;
+        private static final long serialVersionUID = 47505001L;
 
     /**
      * Constructor
@@ -953,13 +943,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uid;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.uid = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.uid = v;
             }
           }
           return v;
@@ -1018,13 +1003,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -1083,13 +1063,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sopClass;
-                if (v == null) {
-                  v = new OidType(modelContext);
-                  this.sopClass = v;
-                }
-              }
+              v = new OidType(modelContext);
+              this.sopClass = v;
             }
           }
           return v;
@@ -1144,15 +1119,10 @@ public class ImagingSelection extends DomainResource {
           List<PositiveIntType> l = this.frameNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.frameNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.frameNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.frameNumberList = l;
           }
           return l;
         }
@@ -1215,15 +1185,10 @@ public class ImagingSelection extends DomainResource {
           List<PositiveIntType> l = this.referencedContentItemIdentifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.referencedContentItemIdentifierList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.referencedContentItemIdentifierList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.referencedContentItemIdentifierList = l;
           }
           return l;
         }
@@ -1286,15 +1251,10 @@ public class ImagingSelection extends DomainResource {
           List<PositiveIntType> l = this.segmentNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.segmentNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.segmentNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.segmentNumberList = l;
           }
           return l;
         }
@@ -1357,15 +1317,10 @@ public class ImagingSelection extends DomainResource {
           List<PositiveIntType> l = this.regionOfInterestList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.regionOfInterestList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.regionOfInterestList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.regionOfInterestList = l;
           }
           return l;
         }
@@ -1428,15 +1383,10 @@ public class ImagingSelection extends DomainResource {
           List<PositiveIntType> l = this.waveFormChannelList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.waveFormChannelList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.waveFormChannelList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.waveFormChannelList = l;
           }
           return l;
         }
@@ -1499,15 +1449,10 @@ public class ImagingSelection extends DomainResource {
           List<ImageRegion2DComponent> l = this.imageRegion2DList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImageRegion2DComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.imageRegion2DList;
-              if (l == null) {
-                l = new BaseList<ImageRegion2DComponent>(this);
-                this.imageRegion2DList = l;
-              }
-            }
+            l = new BaseList<ImageRegion2DComponent>(this);
+            this.imageRegion2DList = l;
           }
           return l;
         }
@@ -1944,7 +1889,7 @@ public class ImagingSelection extends DomainResource {
         @Child(name = "regionType", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="point | polyline | multipoint | circle | ellipse | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/imagingselection-2dgraphictype")
-        protected volatile Enumeration<ImagingSelection2DGraphicType> regionType;
+        protected Enumeration<ImagingSelection2DGraphicType> regionType;
 
         /**
          * The coordinates defining the image region. Encoded as a set of (column, row) pairs that denote positions in the selected image / frames specified with sub-pixel resolution. The origin at the TLHC of the TLHC pixel is 0.0\0.0, the BRHC of the TLHC pixel is 1.0\1.0, and the BRHC of the BRHC pixel is the number of columns\rows in the image / frames. The values SHALL be within the range 0\0 to the number of columns\rows in the image / frames.
@@ -1953,7 +1898,7 @@ public class ImagingSelection extends DomainResource {
         @Description(shortDefinition="The coordinates that define the image region")
         protected List<DecimalType> coordinateList;
 
-        private static final long serialVersionUID = -946452710L;
+        private static final long serialVersionUID = -1017869062L;
 
     /**
      * Constructor
@@ -1999,13 +1944,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.regionType;
-                if (v == null) {
-                  v = new Enumeration<ImagingSelection2DGraphicType>(modelContext, new ImagingSelection2DGraphicTypeEnumFactory(modelContext));
-                  this.regionType = v;
-                }
-              }
+              v = new Enumeration<ImagingSelection2DGraphicType>(modelContext, new ImagingSelection2DGraphicTypeEnumFactory(modelContext));
+              this.regionType = v;
             }
           }
           return v;
@@ -2056,15 +1996,10 @@ public class ImagingSelection extends DomainResource {
           List<DecimalType> l = this.coordinateList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DecimalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.coordinateList;
-              if (l == null) {
-                l = new BaseList<DecimalType>(this);
-                this.coordinateList = l;
-              }
-            }
+            l = new BaseList<DecimalType>(this);
+            this.coordinateList = l;
           }
           return l;
         }
@@ -2299,7 +2234,7 @@ public class ImagingSelection extends DomainResource {
         @Child(name = "regionType", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="point | multipoint | polyline | polygon | ellipse | ellipsoid | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/imagingselection-3dgraphictype")
-        protected volatile Enumeration<ImagingSelection3DGraphicType> regionType;
+        protected Enumeration<ImagingSelection3DGraphicType> regionType;
 
         /**
          * The coordinates defining the image region. Encoded as an ordered set of (x,y,z) triplets (in mm and MAY be negative) that define a region of interest in the patient-relative Reference Coordinate System defined by ImagingSelection.frameOfReferenceUid element.
@@ -2308,7 +2243,7 @@ public class ImagingSelection extends DomainResource {
         @Description(shortDefinition="Specifies the coordinates that define the image region")
         protected List<DecimalType> coordinateList;
 
-        private static final long serialVersionUID = -826332837L;
+        private static final long serialVersionUID = -897749189L;
 
     /**
      * Constructor
@@ -2354,13 +2289,8 @@ public class ImagingSelection extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.regionType;
-                if (v == null) {
-                  v = new Enumeration<ImagingSelection3DGraphicType>(modelContext, new ImagingSelection3DGraphicTypeEnumFactory(modelContext));
-                  this.regionType = v;
-                }
-              }
+              v = new Enumeration<ImagingSelection3DGraphicType>(modelContext, new ImagingSelection3DGraphicTypeEnumFactory(modelContext));
+              this.regionType = v;
             }
           }
           return v;
@@ -2411,15 +2341,10 @@ public class ImagingSelection extends DomainResource {
           List<DecimalType> l = this.coordinateList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DecimalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.coordinateList;
-              if (l == null) {
-                l = new BaseList<DecimalType>(this);
-                this.coordinateList = l;
-              }
-            }
+            l = new BaseList<DecimalType>(this);
+            this.coordinateList = l;
           }
           return l;
         }
@@ -2659,7 +2584,7 @@ public class ImagingSelection extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="available | entered-in-error | inactive | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/imagingselection-status")
-    protected volatile Enumeration<ImagingSelectionStatus> status;
+    protected Enumeration<ImagingSelectionStatus> status;
 
     /**
      * Classifies the general purpose of the imaging selection.
@@ -2675,7 +2600,7 @@ public class ImagingSelection extends DomainResource {
     @Child(name = "modality", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The distinct modality")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_CID_33.html")
-    protected volatile CodeableConcept modality;
+    protected CodeableConcept modality;
 
     /**
      * Identifies the type of imaging selection.
@@ -2683,21 +2608,21 @@ public class ImagingSelection extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Imaging Selection purpose text or code")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/image-reference-type")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The subject, typically a patient, of the imaging selection.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Device.class, Procedure.class, Practitioner.class, Medication.class, Substance.class, Specimen.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who or what is the subject of the imaging selection")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Date and time the imaging selection was created.
      */
     @Child(name = "issued", type = {InstantType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the imaging selection was created")
-    protected volatile InstantType issued;
+    protected InstantType issued;
 
     /**
      * Indicates who or what performed the imaging selection and how they were involved.
@@ -2718,35 +2643,35 @@ public class ImagingSelection extends DomainResource {
      */
     @Child(name = "derivedFrom", type = {ImagingStudy.class, DocumentReference.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The imaging study from which the imaging selection is derived")
-    protected volatile Reference derivedFrom;
+    protected Reference derivedFrom;
 
     /**
      * The Study Instance UID for the DICOM Study from which the images were selected.
      */
     @Child(name = "studyUid", type = {IdType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="DICOM Study Instance UID")
-    protected volatile IdType studyUid;
+    protected IdType studyUid;
 
     /**
      * The DICOM Series Instance UID of the selected series.
      */
     @Child(name = "seriesUid", type = {IdType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="DICOM Series Instance UID")
-    protected volatile IdType seriesUid;
+    protected IdType seriesUid;
 
     /**
      * The numeric identifier of the selected series in the study.
      */
     @Child(name = "seriesNumber", type = {UnsignedIntType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Numeric identifier of the selected series")
-    protected volatile UnsignedIntType seriesNumber;
+    protected UnsignedIntType seriesNumber;
 
     /**
      * Identifier used to group composite instances that have the same coordinate system that conveys spatial and/or temporal information.
      */
     @Child(name = "frameOfReferenceUid", type = {IdType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Frame of Reference UID for the selected images")
-    protected volatile IdType frameOfReferenceUid;
+    protected IdType frameOfReferenceUid;
 
     /**
      * The anatomic structures selected. See [DICOM Part 16 Annex L](http://dicom.nema.org/medical/dicom/current/output/chtml/part16/chapter_L.html) for DICOM to SNOMED-CT mappings. The bodySite MAY include the laterality of body part imaged.
@@ -2784,7 +2709,7 @@ public class ImagingSelection extends DomainResource {
     @Description(shortDefinition="A 3D region in a DICOM frame of reference")
     protected List<ImageRegion3DComponent> imageRegion3DList;
 
-    private static final long serialVersionUID = -1087802934L;
+    private static final long serialVersionUID = -358093554L;
 
   /**
    * Constructor
@@ -2822,15 +2747,10 @@ public class ImagingSelection extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2898,13 +2818,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ImagingSelectionStatus>(modelContext, new ImagingSelectionStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ImagingSelectionStatus>(modelContext, new ImagingSelectionStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2955,15 +2870,10 @@ public class ImagingSelection extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -3031,13 +2941,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.modality;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.modality = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.modality = v;
         }
       }
       return v;
@@ -3074,13 +2979,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -3117,13 +3017,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -3160,13 +3055,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.issued;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.issued = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.issued = v;
         }
       }
       return v;
@@ -3221,15 +3111,10 @@ public class ImagingSelection extends DomainResource {
       List<ImagingSelectionPerformerComponent> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImagingSelectionPerformerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<ImagingSelectionPerformerComponent>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<ImagingSelectionPerformerComponent>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -3289,15 +3174,10 @@ public class ImagingSelection extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -3365,13 +3245,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.derivedFrom;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.derivedFrom = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.derivedFrom = v;
         }
       }
       return v;
@@ -3408,13 +3283,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.studyUid;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.studyUid = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.studyUid = v;
         }
       }
       return v;
@@ -3477,13 +3347,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.seriesUid;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.seriesUid = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.seriesUid = v;
         }
       }
       return v;
@@ -3546,13 +3411,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.seriesNumber;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.seriesNumber = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.seriesNumber = v;
         }
       }
       return v;
@@ -3611,13 +3471,8 @@ public class ImagingSelection extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.frameOfReferenceUid;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.frameOfReferenceUid = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.frameOfReferenceUid = v;
         }
       }
       return v;
@@ -3672,15 +3527,10 @@ public class ImagingSelection extends DomainResource {
       List<CodeableReference> l = this.bodySiteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodySiteList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodySiteList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodySiteList = l;
       }
       return l;
     }
@@ -3740,15 +3590,10 @@ public class ImagingSelection extends DomainResource {
       List<Reference> l = this.focusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focusList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.focusList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.focusList = l;
       }
       return l;
     }
@@ -3808,15 +3653,10 @@ public class ImagingSelection extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }
@@ -3876,15 +3716,10 @@ public class ImagingSelection extends DomainResource {
       List<ImagingSelectionInstanceComponent> l = this.instanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImagingSelectionInstanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instanceList;
-          if (l == null) {
-            l = new BaseList<ImagingSelectionInstanceComponent>(this);
-            this.instanceList = l;
-          }
-        }
+        l = new BaseList<ImagingSelectionInstanceComponent>(this);
+        this.instanceList = l;
       }
       return l;
     }
@@ -3944,15 +3779,10 @@ public class ImagingSelection extends DomainResource {
       List<ImageRegion3DComponent> l = this.imageRegion3DList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImageRegion3DComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.imageRegion3DList;
-          if (l == null) {
-            l = new BaseList<ImageRegion3DComponent>(this);
-            this.imageRegion3DList = l;
-          }
-        }
+        l = new BaseList<ImageRegion3DComponent>(this);
+        this.imageRegion3DList = l;
       }
       return l;
     }

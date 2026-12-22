@@ -71,28 +71,28 @@ public class OrganizationAffiliation extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether this organization affiliation record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * The period during which the participatingOrganization is affiliated with the primary organization.
      */
     @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The period during which the participatingOrganization is affiliated with the primary organization")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Organization where the role is available (primary organization/has members).
      */
     @Child(name = "organization", type = {Organization.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization where the role is available")
-    protected volatile Reference organization;
+    protected Reference organization;
 
     /**
      * The Participating Organization provides/performs the role(s) defined by the code to the Primary Organization (e.g. providing services or is a member of).
      */
     @Child(name = "participatingOrganization", type = {Organization.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that provides/performs the role (e.g. providing services or is a member of)")
-    protected volatile Reference participatingOrganization;
+    protected Reference participatingOrganization;
 
     /**
      * Definition of the role the participatingOrganization plays in the association.
@@ -138,7 +138,7 @@ public class OrganizationAffiliation extends DomainResource {
     @Description(shortDefinition="Technical endpoints providing access to services operated for this role")
     protected List<Reference> endpointList;
 
-    private static final long serialVersionUID = 606314634L;
+    private static final long serialVersionUID = -1698920750L;
 
   /**
    * Constructor
@@ -164,15 +164,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -240,13 +235,8 @@ public class OrganizationAffiliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -305,13 +295,8 @@ public class OrganizationAffiliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -348,13 +333,8 @@ public class OrganizationAffiliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.organization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.organization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.organization = v;
         }
       }
       return v;
@@ -391,13 +371,8 @@ public class OrganizationAffiliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.participatingOrganization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.participatingOrganization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.participatingOrganization = v;
         }
       }
       return v;
@@ -426,15 +401,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<CodeableConcept> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -494,15 +464,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<CodeableConcept> l = this.specialtyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialtyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialtyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialtyList = l;
       }
       return l;
     }
@@ -562,15 +527,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<Reference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -630,15 +590,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<Reference> l = this.healthcareServiceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.healthcareServiceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.healthcareServiceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.healthcareServiceList = l;
       }
       return l;
     }
@@ -698,15 +653,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<ExtendedContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExtendedContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ExtendedContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ExtendedContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -766,15 +716,10 @@ public class OrganizationAffiliation extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }

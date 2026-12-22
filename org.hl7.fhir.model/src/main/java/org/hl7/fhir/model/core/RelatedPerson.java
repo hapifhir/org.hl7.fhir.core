@@ -68,16 +68,16 @@ public class RelatedPerson extends DomainResource {
         @Child(name = "language", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The language which can be used to communicate with the related person")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeableConcept language;
+        protected CodeableConcept language;
 
         /**
          * Indicates whether or not the related person prefers this language (over other languages he or she masters up a certain level).
          */
         @Child(name = "preferred", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Language preference indicator")
-        protected volatile BooleanType preferred;
+        protected BooleanType preferred;
 
-        private static final long serialVersionUID = -884100744L;
+        private static final long serialVersionUID = -284088824L;
 
     /**
      * Constructor
@@ -122,13 +122,8 @@ public class RelatedPerson extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -165,13 +160,8 @@ public class RelatedPerson extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preferred;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.preferred = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.preferred = v;
             }
           }
           return v;
@@ -390,14 +380,14 @@ public class RelatedPerson extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this related person's record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * The patient this person is related to.
      */
     @Child(name = "patient", type = {Patient.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The patient this person is related to")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * The nature of the personal relationship between the related person and the patient.
@@ -435,14 +425,14 @@ public class RelatedPerson extends DomainResource {
     @Child(name = "gender", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="male | female | other | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrative-gender")
-    protected volatile Enumeration<AdministrativeGender> gender;
+    protected Enumeration<AdministrativeGender> gender;
 
     /**
      * The date on which the related person was born.
      */
     @Child(name = "birthDate", type = {DateType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date on which the related person was born")
-    protected volatile DateType birthDate;
+    protected DateType birthDate;
 
     /**
      * Address where the related person can be contacted or visited.
@@ -463,7 +453,7 @@ public class RelatedPerson extends DomainResource {
      */
     @Child(name = "period", type = {Period.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Period of time that this relationship is considered valid")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * A language which may be used to communicate with the related person.
@@ -472,7 +462,7 @@ public class RelatedPerson extends DomainResource {
     @Description(shortDefinition="A language which may be used to communicate with the related person")
     protected List<RelatedPersonCommunicationComponent> communicationList;
 
-    private static final long serialVersionUID = 831509145L;
+    private static final long serialVersionUID = -858634509L;
 
   /**
    * Constructor
@@ -509,15 +499,10 @@ public class RelatedPerson extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -585,13 +570,8 @@ public class RelatedPerson extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -650,13 +630,8 @@ public class RelatedPerson extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -685,15 +660,10 @@ public class RelatedPerson extends DomainResource {
       List<CodeableConcept> l = this.relationshipList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relationshipList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.relationshipList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.relationshipList = l;
       }
       return l;
     }
@@ -753,15 +723,10 @@ public class RelatedPerson extends DomainResource {
       List<CodeableConcept> l = this.roleList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.roleList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.roleList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.roleList = l;
       }
       return l;
     }
@@ -821,15 +786,10 @@ public class RelatedPerson extends DomainResource {
       List<HumanName> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<HumanName>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<HumanName>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<HumanName>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -889,15 +849,10 @@ public class RelatedPerson extends DomainResource {
       List<ContactPoint> l = this.telecomList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.telecomList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.telecomList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.telecomList = l;
       }
       return l;
     }
@@ -965,13 +920,8 @@ public class RelatedPerson extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.gender;
-            if (v == null) {
-              v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
-              this.gender = v;
-            }
-          }
+          v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
+          this.gender = v;
         }
       }
       return v;
@@ -1034,13 +984,8 @@ public class RelatedPerson extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.birthDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.birthDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.birthDate = v;
         }
       }
       return v;
@@ -1095,15 +1040,10 @@ public class RelatedPerson extends DomainResource {
       List<Address> l = this.addressList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Address>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.addressList;
-          if (l == null) {
-            l = new BaseList<Address>(this);
-            this.addressList = l;
-          }
-        }
+        l = new BaseList<Address>(this);
+        this.addressList = l;
       }
       return l;
     }
@@ -1163,15 +1103,10 @@ public class RelatedPerson extends DomainResource {
       List<Attachment> l = this.photoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.photoList;
-          if (l == null) {
-            l = new BaseList<Attachment>(this);
-            this.photoList = l;
-          }
-        }
+        l = new BaseList<Attachment>(this);
+        this.photoList = l;
       }
       return l;
     }
@@ -1239,13 +1174,8 @@ public class RelatedPerson extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1274,15 +1204,10 @@ public class RelatedPerson extends DomainResource {
       List<RelatedPersonCommunicationComponent> l = this.communicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedPersonCommunicationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.communicationList;
-          if (l == null) {
-            l = new BaseList<RelatedPersonCommunicationComponent>(this);
-            this.communicationList = l;
-          }
-        }
+        l = new BaseList<RelatedPersonCommunicationComponent>(this);
+        this.communicationList = l;
       }
       return l;
     }

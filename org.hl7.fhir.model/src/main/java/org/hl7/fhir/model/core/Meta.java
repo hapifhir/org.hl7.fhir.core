@@ -64,21 +64,21 @@ public class Meta extends DataType implements IBaseMetaType {
      */
     @Child(name = "versionId", type = {IdType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Version specific identifier")
-    protected volatile IdType versionId;
+    protected IdType versionId;
 
     /**
      * When the resource last changed - e.g. when the version changed.
      */
     @Child(name = "lastUpdated", type = {InstantType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the resource version last changed")
-    protected volatile InstantType lastUpdated;
+    protected InstantType lastUpdated;
 
     /**
      * A uri that identifies the data source of the resource. This provides a minimal amount of [Provenance](provenance.html#) information that can be used to track or differentiate the source of information in the resource. The source may identify another server, document, message, database, etc.  It can also refer to portions of a structure, such as a section, segment, row, etc.
      */
     @Child(name = "source", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identifies where the resource comes from")
-    protected volatile UriType source;
+    protected UriType source;
 
     /**
      * A list of profiles (references to [StructureDefinition](structuredefinition.html#) resources) that this resource claims to conform to. The URL is a reference to [StructureDefinition.url](structuredefinition-definitions.html#StructureDefinition.url).
@@ -103,7 +103,7 @@ public class Meta extends DataType implements IBaseMetaType {
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/common-tags")
     protected List<Coding> tagList;
 
-    private static final long serialVersionUID = 1520790674L;
+    private static final long serialVersionUID = 2120686156L;
 
   /**
    * Constructor
@@ -137,13 +137,8 @@ public class Meta extends DataType implements IBaseMetaType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.versionId;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.versionId = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.versionId = v;
         }
       }
       return v;
@@ -206,13 +201,8 @@ public class Meta extends DataType implements IBaseMetaType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastUpdated;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.lastUpdated = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.lastUpdated = v;
         }
       }
       return v;
@@ -275,13 +265,8 @@ public class Meta extends DataType implements IBaseMetaType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.source = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -336,15 +321,10 @@ public class Meta extends DataType implements IBaseMetaType {
       List<CanonicalType> l = this.profileList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.profileList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.profileList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.profileList = l;
       }
       return l;
     }
@@ -407,15 +387,10 @@ public class Meta extends DataType implements IBaseMetaType {
       List<Coding> l = this.securityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.securityList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.securityList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.securityList = l;
       }
       return l;
     }
@@ -475,15 +450,10 @@ public class Meta extends DataType implements IBaseMetaType {
       List<Coding> l = this.tagList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.tagList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.tagList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.tagList = l;
       }
       return l;
     }

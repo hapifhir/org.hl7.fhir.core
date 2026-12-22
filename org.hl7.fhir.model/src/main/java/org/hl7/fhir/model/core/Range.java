@@ -62,16 +62,16 @@ public class Range extends DataType implements ICompositeType {
      */
     @Child(name = "low", type = {Quantity.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Low limit")
-    protected volatile Quantity low;
+    protected Quantity low;
 
     /**
      * The high limit. The boundary is inclusive.
      */
     @Child(name = "high", type = {Quantity.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="High limit")
-    protected volatile Quantity high;
+    protected Quantity high;
 
-    private static final long serialVersionUID = -1288176268L;
+    private static final long serialVersionUID = -410548108L;
 
   /**
    * Constructor
@@ -105,13 +105,8 @@ public class Range extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.low;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.low = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.low = v;
         }
       }
       return v;
@@ -148,13 +143,8 @@ public class Range extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.high;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.high = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.high = v;
         }
       }
       return v;

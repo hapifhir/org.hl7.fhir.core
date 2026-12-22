@@ -178,6 +178,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    *           The number to add (or subtract for a negative number)
    */
   public void add(int theField, int theValue) {
+    checkNotFrozen();
     switch (theField) {
       case Calendar.YEAR:
       case Calendar.MONTH:
@@ -226,6 +227,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    *           If theUcumUnit is null
    */
   public void add(long theValue, String theUcumUnit) {
+    checkNotFrozen();
     if (theValue < 0) {
       throw new IllegalArgumentException("Value must be non-negative, got " + theValue + ". Use subtract() for subtraction.");
     }
@@ -277,6 +279,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    *           If theQuantity, its value, or its code is null
    */
   public void add(Quantity theQuantity) {
+    checkNotFrozen();
     Validate.notNull(theQuantity, "theQuantity must not be null");
     Validate.notNull(theQuantity.getValue(), "theQuantity.getValue() must not be null");
     Validate.notNull(theQuantity.getCode(), "theQuantity.getCode() must not be null");

@@ -68,30 +68,30 @@ public class HealthcareService extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Coded value for the eligibility")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/eligibility")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Sometimes an eligibility code requires additional data to calculate the eligibility rules.
          */
         @Child(name = "value", type = {CodeableConcept.class, BooleanType.class, Quantity.class, Range.class, Reference.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value associated with the eligibility code")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * Describes the eligibility conditions for the service.
          */
         @Child(name = "comment", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Describes the eligibility conditions for the service")
-        protected volatile MarkdownType comment;
+        protected MarkdownType comment;
 
         /**
          * The period that this eligibility rule is a requirement for this service.
          */
         @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The period this eligibility rule applies")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = -225343395L;
+        private static final long serialVersionUID = -162093391L;
 
     /**
      * Constructor
@@ -125,13 +125,8 @@ public class HealthcareService extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -171,13 +166,8 @@ public class HealthcareService extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -199,13 +189,8 @@ public class HealthcareService extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -227,13 +212,8 @@ public class HealthcareService extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -255,13 +235,8 @@ public class HealthcareService extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -283,13 +258,8 @@ public class HealthcareService extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -333,13 +303,8 @@ public class HealthcareService extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -402,13 +367,8 @@ public class HealthcareService extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -682,14 +642,14 @@ public class HealthcareService extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this HealthcareService record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * The organization that provides this healthcare service.
      */
     @Child(name = "providedBy", type = {Organization.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that provides this service")
-    protected volatile Reference providedBy;
+    protected Reference providedBy;
 
     /**
      * When the HealthcareService is representing a specific, schedulable service, the availableIn property can refer to a generic service.
@@ -734,28 +694,28 @@ public class HealthcareService extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Description of service as presented to a consumer while searching")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Any additional description of the service and/or any specific issues not covered by the other attributes, which can be displayed as further detail under the serviceName.
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Additional description and/or any specific issues not covered elsewhere")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
     /**
      * Extra details about the service that can't be placed in the other fields.
      */
     @Child(name = "extraDetails", type = {MarkdownType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Extra details about the service that can't be placed in the other fields")
-    protected volatile MarkdownType extraDetails;
+    protected MarkdownType extraDetails;
 
     /**
      * If there is a photo/symbol associated with this HealthcareService, it may be included here to facilitate quick identification of the service in a list.
      */
     @Child(name = "photo", type = {Attachment.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Facilitates quick identification of the service")
-    protected volatile Attachment photo;
+    protected Attachment photo;
 
     /**
      * The contact details of communication devices available relevant to the specific HealthcareService. This can include addresses, phone numbers, fax numbers, mobile numbers, email addresses and web sites.
@@ -823,21 +783,21 @@ public class HealthcareService extends DomainResource {
      */
     @Child(name = "referralRequired", type = {BooleanType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A referral is required for access to this service")
-    protected volatile BooleanType referralRequired;
+    protected BooleanType referralRequired;
 
     /**
      * Indicates whether or not a prospective consumer will require an appointment for a particular service at a site to be provided by the Organization.
      */
     @Child(name = "appointmentRequired", type = {BooleanType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="An appointment is required for access to this service")
-    protected volatile BooleanType appointmentRequired;
+    protected BooleanType appointmentRequired;
 
     /**
      * A collection of times that the healthcare service is available.
      */
     @Child(name = "availability", type = {Availability.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Times the healthcare service is available (including exceptions)")
-    protected volatile Availability availability;
+    protected Availability availability;
 
     /**
      * Technical endpoints providing access to services operated for the specific healthcare services defined at this resource.
@@ -846,7 +806,7 @@ public class HealthcareService extends DomainResource {
     @Description(shortDefinition="Technical endpoints providing access to electronic services operated for the healthcare service")
     protected List<Reference> endpointList;
 
-    private static final long serialVersionUID = 1015538659L;
+    private static final long serialVersionUID = -572441521L;
 
   /**
    * Constructor
@@ -872,15 +832,10 @@ public class HealthcareService extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -948,13 +903,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -1013,13 +963,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.providedBy;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.providedBy = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.providedBy = v;
         }
       }
       return v;
@@ -1048,15 +993,10 @@ public class HealthcareService extends DomainResource {
       List<Reference> l = this.offeredInList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.offeredInList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.offeredInList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.offeredInList = l;
       }
       return l;
     }
@@ -1116,15 +1056,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1184,15 +1119,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -1252,15 +1182,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.specialtyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialtyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialtyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialtyList = l;
       }
       return l;
     }
@@ -1320,15 +1245,10 @@ public class HealthcareService extends DomainResource {
       List<Reference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -1396,13 +1316,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1465,13 +1380,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;
@@ -1534,13 +1444,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.extraDetails;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.extraDetails = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.extraDetails = v;
         }
       }
       return v;
@@ -1603,13 +1508,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.photo;
-            if (v == null) {
-              v = new Attachment(this.modelContext);
-              this.photo = v;
-            }
-          }
+          v = new Attachment(this.modelContext);
+          this.photo = v;
         }
       }
       return v;
@@ -1638,15 +1538,10 @@ public class HealthcareService extends DomainResource {
       List<ExtendedContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExtendedContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ExtendedContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ExtendedContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -1706,15 +1601,10 @@ public class HealthcareService extends DomainResource {
       List<Reference> l = this.coverageAreaList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.coverageAreaList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.coverageAreaList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.coverageAreaList = l;
       }
       return l;
     }
@@ -1774,15 +1664,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.serviceProvisionCodeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceProvisionCodeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.serviceProvisionCodeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.serviceProvisionCodeList = l;
       }
       return l;
     }
@@ -1842,15 +1727,10 @@ public class HealthcareService extends DomainResource {
       List<HealthcareServiceEligibilityComponent> l = this.eligibilityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<HealthcareServiceEligibilityComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eligibilityList;
-          if (l == null) {
-            l = new BaseList<HealthcareServiceEligibilityComponent>(this);
-            this.eligibilityList = l;
-          }
-        }
+        l = new BaseList<HealthcareServiceEligibilityComponent>(this);
+        this.eligibilityList = l;
       }
       return l;
     }
@@ -1910,15 +1790,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.programList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.programList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.programList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.programList = l;
       }
       return l;
     }
@@ -1978,15 +1853,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.characteristicList = l;
       }
       return l;
     }
@@ -2046,15 +1916,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.communicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.communicationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.communicationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.communicationList = l;
       }
       return l;
     }
@@ -2114,15 +1979,10 @@ public class HealthcareService extends DomainResource {
       List<CodeableConcept> l = this.referralMethodList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.referralMethodList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.referralMethodList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.referralMethodList = l;
       }
       return l;
     }
@@ -2190,13 +2050,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.referralRequired;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.referralRequired = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.referralRequired = v;
         }
       }
       return v;
@@ -2255,13 +2110,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.appointmentRequired;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.appointmentRequired = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.appointmentRequired = v;
         }
       }
       return v;
@@ -2320,13 +2170,8 @@ public class HealthcareService extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.availability;
-            if (v == null) {
-              v = new Availability(this.modelContext);
-              this.availability = v;
-            }
-          }
+          v = new Availability(this.modelContext);
+          this.availability = v;
         }
       }
       return v;
@@ -2355,15 +2200,10 @@ public class HealthcareService extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }

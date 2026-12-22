@@ -71,21 +71,21 @@ public class Signature extends DataType implements ICompositeType {
      */
     @Child(name = "when", type = {InstantType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the signature was created")
-    protected volatile InstantType when;
+    protected InstantType when;
 
     /**
      * A reference to an application-usable description of the identity that signed  (e.g. the signature used their private key).
      */
     @Child(name = "who", type = {Practitioner.class, PractitionerRole.class, RelatedPerson.class, Patient.class, Device.class, Organization.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who signed")
-    protected volatile Reference who;
+    protected Reference who;
 
     /**
      * A reference to an application-usable description of the identity that is represented by the signature.
      */
     @Child(name = "onBehalfOf", type = {Practitioner.class, PractitionerRole.class, RelatedPerson.class, Patient.class, Device.class, Organization.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The party represented")
-    protected volatile Reference onBehalfOf;
+    protected Reference onBehalfOf;
 
     /**
      * A mime type that indicates the technical format of the target resources signed by the signature.
@@ -93,7 +93,7 @@ public class Signature extends DataType implements ICompositeType {
     @Child(name = "targetFormat", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The technical format of the signed resources")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-    protected volatile CodeType targetFormat;
+    protected CodeType targetFormat;
 
     /**
      * A mime type that indicates the technical format of the signature. Important mime types are application/signature+xml for X ML DigSig, application/jose for JWS, and image/ * for a graphical image of a signature, etc.
@@ -101,16 +101,16 @@ public class Signature extends DataType implements ICompositeType {
     @Child(name = "sigFormat", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The technical format of the signature")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-    protected volatile CodeType sigFormat;
+    protected CodeType sigFormat;
 
     /**
      * The base64 encoding of the Signature content. When signature is not recorded electronically this element would be empty.
      */
     @Child(name = "data", type = {Base64BinaryType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The actual signature content (XML Signature, JSON Jose, picture, etc.)")
-    protected volatile Base64BinaryType data;
+    protected Base64BinaryType data;
 
-    private static final long serialVersionUID = 43318100L;
+    private static final long serialVersionUID = -1463100424L;
 
   /**
    * Constructor
@@ -136,15 +136,10 @@ public class Signature extends DataType implements ICompositeType {
       List<Coding> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -212,13 +207,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.when;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.when = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.when = v;
         }
       }
       return v;
@@ -281,13 +271,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.who;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.who = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.who = v;
         }
       }
       return v;
@@ -324,13 +309,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.onBehalfOf;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.onBehalfOf = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.onBehalfOf = v;
         }
       }
       return v;
@@ -367,13 +347,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.targetFormat;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.targetFormat = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.targetFormat = v;
         }
       }
       return v;
@@ -436,13 +411,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sigFormat;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.sigFormat = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.sigFormat = v;
         }
       }
       return v;
@@ -505,13 +475,8 @@ public class Signature extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.data;
-            if (v == null) {
-              v = new Base64BinaryType(modelContext);
-              this.data = v;
-            }
-          }
+          v = new Base64BinaryType(modelContext);
+          this.data = v;
         }
       }
       return v;

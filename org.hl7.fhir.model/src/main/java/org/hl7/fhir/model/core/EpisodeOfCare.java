@@ -267,16 +267,16 @@ public class EpisodeOfCare extends DomainResource {
         @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="planned | waitlist | active | onhold | finished | cancelled | entered-in-error | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/episode-of-care-status")
-        protected volatile Enumeration<EpisodeOfCareStatus> status;
+        protected Enumeration<EpisodeOfCareStatus> status;
 
         /**
          * The period during this EpisodeOfCare that the specific status applied.
          */
         @Child(name = "period", type = {Period.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Duration the EpisodeOfCare was in the specified status")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = 792138990L;
+        private static final long serialVersionUID = -680544404L;
 
     /**
      * Constructor
@@ -322,13 +322,8 @@ public class EpisodeOfCare extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new Enumeration<EpisodeOfCareStatus>(modelContext, new EpisodeOfCareStatusEnumFactory(modelContext));
-                  this.status = v;
-                }
-              }
+              v = new Enumeration<EpisodeOfCareStatus>(modelContext, new EpisodeOfCareStatusEnumFactory(modelContext));
+              this.status = v;
             }
           }
           return v;
@@ -387,13 +382,8 @@ public class EpisodeOfCare extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -623,15 +613,10 @@ public class EpisodeOfCare extends DomainResource {
           List<CodeableConcept> l = this.useList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.useList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.useList = l;
           }
           return l;
         }
@@ -691,15 +676,10 @@ public class EpisodeOfCare extends DomainResource {
           List<CodeableReference> l = this.valueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.valueList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.valueList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.valueList = l;
           }
           return l;
         }
@@ -968,15 +948,10 @@ public class EpisodeOfCare extends DomainResource {
           List<CodeableReference> l = this.conditionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conditionList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.conditionList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.conditionList = l;
           }
           return l;
         }
@@ -1036,15 +1011,10 @@ public class EpisodeOfCare extends DomainResource {
           List<CodeableConcept> l = this.useList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.useList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.useList = l;
           }
           return l;
         }
@@ -1283,7 +1253,7 @@ public class EpisodeOfCare extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="planned | waitlist | active | onhold | finished | cancelled | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/episode-of-care-status")
-    protected volatile Enumeration<EpisodeOfCareStatus> status;
+    protected Enumeration<EpisodeOfCareStatus> status;
 
     /**
      * The history of statuses that the EpisodeOfCare has been through (without requiring processing the history of the resource).
@@ -1319,21 +1289,21 @@ public class EpisodeOfCare extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The patient/group who is the focus of this episode of care")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The organization that has assumed the specific responsibilities for care coordination, care delivery, or other services for the specified duration.
      */
     @Child(name = "managingOrganization", type = {Organization.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that assumes responsibility for care coordination")
-    protected volatile Reference managingOrganization;
+    protected Reference managingOrganization;
 
     /**
      * The interval during which the managing organization assumes the defined responsibility.
      */
     @Child(name = "period", type = {Period.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Interval during responsibility is assumed")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Referral Request(s) that are fulfilled by this EpisodeOfCare, incoming referrals.
@@ -1347,7 +1317,7 @@ public class EpisodeOfCare extends DomainResource {
      */
     @Child(name = "careManager", type = {Practitioner.class, PractitionerRole.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Care manager/care coordinator for the patient")
-    protected volatile Reference careManager;
+    protected Reference careManager;
 
     /**
      * The list of practitioners that may be facilitating this episode of care for specific purposes.
@@ -1363,7 +1333,7 @@ public class EpisodeOfCare extends DomainResource {
     @Description(shortDefinition="The set of accounts that may be used for billing for this EpisodeOfCare")
     protected List<Reference> accountList;
 
-    private static final long serialVersionUID = 315218864L;
+    private static final long serialVersionUID = 364320160L;
 
   /**
    * Constructor
@@ -1401,15 +1371,10 @@ public class EpisodeOfCare extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1477,13 +1442,8 @@ public class EpisodeOfCare extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<EpisodeOfCareStatus>(modelContext, new EpisodeOfCareStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<EpisodeOfCareStatus>(modelContext, new EpisodeOfCareStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1534,15 +1494,10 @@ public class EpisodeOfCare extends DomainResource {
       List<EpisodeOfCareStatusHistoryComponent> l = this.statusHistoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EpisodeOfCareStatusHistoryComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.statusHistoryList;
-          if (l == null) {
-            l = new BaseList<EpisodeOfCareStatusHistoryComponent>(this);
-            this.statusHistoryList = l;
-          }
-        }
+        l = new BaseList<EpisodeOfCareStatusHistoryComponent>(this);
+        this.statusHistoryList = l;
       }
       return l;
     }
@@ -1602,15 +1557,10 @@ public class EpisodeOfCare extends DomainResource {
       List<CodeableConcept> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -1670,15 +1620,10 @@ public class EpisodeOfCare extends DomainResource {
       List<ReasonComponent> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ReasonComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<ReasonComponent>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<ReasonComponent>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1738,15 +1683,10 @@ public class EpisodeOfCare extends DomainResource {
       List<DiagnosisComponent> l = this.diagnosisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DiagnosisComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.diagnosisList;
-          if (l == null) {
-            l = new BaseList<DiagnosisComponent>(this);
-            this.diagnosisList = l;
-          }
-        }
+        l = new BaseList<DiagnosisComponent>(this);
+        this.diagnosisList = l;
       }
       return l;
     }
@@ -1814,13 +1754,8 @@ public class EpisodeOfCare extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1857,13 +1792,8 @@ public class EpisodeOfCare extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingOrganization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingOrganization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingOrganization = v;
         }
       }
       return v;
@@ -1900,13 +1830,8 @@ public class EpisodeOfCare extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1935,15 +1860,10 @@ public class EpisodeOfCare extends DomainResource {
       List<Reference> l = this.referralRequestList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.referralRequestList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.referralRequestList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.referralRequestList = l;
       }
       return l;
     }
@@ -2011,13 +1931,8 @@ public class EpisodeOfCare extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.careManager;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.careManager = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.careManager = v;
         }
       }
       return v;
@@ -2046,15 +1961,10 @@ public class EpisodeOfCare extends DomainResource {
       List<Reference> l = this.careTeamList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.careTeamList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.careTeamList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.careTeamList = l;
       }
       return l;
     }
@@ -2114,15 +2024,10 @@ public class EpisodeOfCare extends DomainResource {
       List<Reference> l = this.accountList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.accountList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.accountList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.accountList = l;
       }
       return l;
     }

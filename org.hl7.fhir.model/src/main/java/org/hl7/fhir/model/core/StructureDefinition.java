@@ -425,30 +425,30 @@ public class StructureDefinition extends CanonicalResource {
          */
         @Child(name = "identity", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Internal id when this mapping is used")
-        protected volatile IdType identity;
+        protected IdType identity;
 
         /**
          * An absolute URI that identifies the specification that this mapping is expressed to.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies what this mapping refers to")
-        protected volatile UriType uri;
+        protected UriType uri;
 
         /**
          * A name for the specification that is being mapped to.
          */
         @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Names what this mapping refers to")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Comments about this mapping, including version notes, issues, scope limitations, and other important notes for usage.
          */
         @Child(name = "comment", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Versions, Issues, Scope limitations etc")
-        protected volatile StringType comment;
+        protected StringType comment;
 
-        private static final long serialVersionUID = 938638361L;
+        private static final long serialVersionUID = 1033487039L;
 
     /**
      * Constructor
@@ -493,13 +493,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identity;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.identity = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.identity = v;
             }
           }
           return v;
@@ -558,13 +553,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -627,13 +617,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -696,13 +681,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -973,16 +953,16 @@ public class StructureDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="fhirpath | element | extension")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/extension-context-type")
-        protected volatile Enumeration<ExtensionContextType> type;
+        protected Enumeration<ExtensionContextType> type;
 
         /**
          * An expression that defines where an extension can be used in resources.
          */
         @Child(name = "expression", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Where the extension can be used in instances")
-        protected volatile StringType expression;
+        protected StringType expression;
 
-        private static final long serialVersionUID = -934739226L;
+        private static final long serialVersionUID = -1924627922L;
 
     /**
      * Constructor
@@ -1028,13 +1008,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ExtensionContextType>(modelContext, new ExtensionContextTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ExtensionContextType>(modelContext, new ExtensionContextTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1093,13 +1068,8 @@ public class StructureDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -1352,15 +1322,10 @@ public class StructureDefinition extends CanonicalResource {
           List<ElementDefinition> l = this.elementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ElementDefinition>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.elementList;
-              if (l == null) {
-                l = new BaseList<ElementDefinition>(this);
-                this.elementList = l;
-              }
-            }
+            l = new BaseList<ElementDefinition>(this);
+            this.elementList = l;
           }
           return l;
         }
@@ -1629,15 +1594,10 @@ public class StructureDefinition extends CanonicalResource {
           List<ElementDefinition> l = this.elementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ElementDefinition>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.elementList;
-              if (l == null) {
-                l = new BaseList<ElementDefinition>(this);
-                this.elementList = l;
-              }
-            }
+            l = new BaseList<ElementDefinition>(this);
+            this.elementList = l;
           }
           return l;
         }
@@ -1852,7 +1812,7 @@ public class StructureDefinition extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this structure definition, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this structure definition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -1866,7 +1826,7 @@ public class StructureDefinition extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the structure definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -1874,21 +1834,21 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the structure definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this structure definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the structure definition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this structure definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this structure definition. Enables tracking the life-cycle of the content.
@@ -1896,28 +1856,28 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this structure definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the structure definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the structure definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the structure definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -1931,7 +1891,7 @@ public class StructureDefinition extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the structure definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate structure definition instances.
@@ -1953,21 +1913,21 @@ public class StructureDefinition extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this structure definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the structure definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the structure definition.  The short copyright declaration (e.g. (c) '2015+ xyz organization') should be sent in the copyrightLabel element without the copyright prefix (i.e., do not include '(c)' or the symbol).
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * (DEPRECATED) A set of key words or terms from external terminologies that may be used to assist with indexing and searching of templates by describing the use of this structure definition, or the content it describes.
@@ -1983,7 +1943,7 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "fhirVersion", type = {CodeType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="FHIR Version this StructureDefinition targets")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/FHIR-version")
-    protected volatile Enumeration<FHIRVersion> fhirVersion;
+    protected Enumeration<FHIRVersion> fhirVersion;
 
     /**
      * An external specification that the content is mapped to.
@@ -1998,14 +1958,14 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "kind", type = {CodeType.class}, order=20, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="primitive-type | complex-type | resource | logical")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/structure-definition-kind")
-    protected volatile Enumeration<StructureDefinitionKind> kind;
+    protected Enumeration<StructureDefinitionKind> kind;
 
     /**
      * Whether structure this definition describes is abstract or not  - that is, whether the structure is not intended to be instantiated. For Resources and Data types, abstract types will never be exchanged  between systems.
      */
     @Child(name = "abstract", type = {BooleanType.class}, order=21, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether the structure is abstract")
-    protected volatile BooleanType abstract_;
+    protected BooleanType abstract_;
 
     /**
      * Identifies the types of resource or data type elements to which the extension can be applied. For more guidance on using the 'context' element, see the [defining extensions page](defining-extensions.html#context).
@@ -2027,14 +1987,14 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "type", type = {UriType.class}, order=24, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Type defined or constrained by this structure")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-    protected volatile UriType type;
+    protected UriType type;
 
     /**
      * An absolute URI that is the base structure from which this type is derived, either by specialization or constraint.
      */
     @Child(name = "baseDefinition", type = {CanonicalType.class}, order=25, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Definition that this type is constrained/specialized from")
-    protected volatile CanonicalType baseDefinition;
+    protected CanonicalType baseDefinition;
 
     /**
      * How the type relates to the baseDefinition.
@@ -2042,23 +2002,23 @@ public class StructureDefinition extends CanonicalResource {
     @Child(name = "derivation", type = {CodeType.class}, order=26, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="specialization | constraint - How relates to base definition")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/type-derivation-rule")
-    protected volatile Enumeration<TypeDerivationRule> derivation;
+    protected Enumeration<TypeDerivationRule> derivation;
 
     /**
      * A snapshot view is expressed in a standalone form that can be used and interpreted without considering the base StructureDefinition.
      */
     @Child(name = "snapshot", type = {}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Snapshot view of the structure")
-    protected volatile StructureDefinitionSnapshotComponent snapshot;
+    protected StructureDefinitionSnapshotComponent snapshot;
 
     /**
      * A differential view is expressed relative to the base StructureDefinition - a statement of differences that it applies.
      */
     @Child(name = "differential", type = {}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Differential view of the structure")
-    protected volatile StructureDefinitionDifferentialComponent differential;
+    protected StructureDefinitionDifferentialComponent differential;
 
-    private static final long serialVersionUID = -1455465338L;
+    private static final long serialVersionUID = 528039790L;
 
   /**
    * Constructor
@@ -2108,13 +2068,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -2165,15 +2120,10 @@ public class StructureDefinition extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2241,13 +2191,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -2313,13 +2258,8 @@ public class StructureDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2341,13 +2281,8 @@ public class StructureDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2391,13 +2326,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -2456,13 +2386,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -2525,13 +2450,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2590,13 +2510,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -2655,13 +2570,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2724,13 +2634,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -2785,15 +2690,10 @@ public class StructureDefinition extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -2861,13 +2761,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2922,15 +2817,10 @@ public class StructureDefinition extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -2990,15 +2880,10 @@ public class StructureDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -3066,13 +2951,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -3135,13 +3015,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -3204,13 +3079,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -3265,15 +3135,10 @@ public class StructureDefinition extends CanonicalResource {
       List<Coding> l = this.keywordList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.keywordList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.keywordList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.keywordList = l;
       }
       return l;
     }
@@ -3341,13 +3206,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fhirVersion;
-            if (v == null) {
-              v = new Enumeration<FHIRVersion>(modelContext, new FHIRVersionEnumFactory(modelContext));
-              this.fhirVersion = v;
-            }
-          }
+          v = new Enumeration<FHIRVersion>(modelContext, new FHIRVersionEnumFactory(modelContext));
+          this.fhirVersion = v;
         }
       }
       return v;
@@ -3402,15 +3262,10 @@ public class StructureDefinition extends CanonicalResource {
       List<StructureDefinitionMappingComponent> l = this.mappingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StructureDefinitionMappingComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mappingList;
-          if (l == null) {
-            l = new BaseList<StructureDefinitionMappingComponent>(this);
-            this.mappingList = l;
-          }
-        }
+        l = new BaseList<StructureDefinitionMappingComponent>(this);
+        this.mappingList = l;
       }
       return l;
     }
@@ -3478,13 +3333,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<StructureDefinitionKind>(modelContext, new StructureDefinitionKindEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<StructureDefinitionKind>(modelContext, new StructureDefinitionKindEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -3543,13 +3393,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.abstract_;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.abstract_ = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.abstract_ = v;
         }
       }
       return v;
@@ -3600,15 +3445,10 @@ public class StructureDefinition extends CanonicalResource {
       List<StructureDefinitionContextComponent> l = this.contextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StructureDefinitionContextComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contextList;
-          if (l == null) {
-            l = new BaseList<StructureDefinitionContextComponent>(this);
-            this.contextList = l;
-          }
-        }
+        l = new BaseList<StructureDefinitionContextComponent>(this);
+        this.contextList = l;
       }
       return l;
     }
@@ -3668,15 +3508,10 @@ public class StructureDefinition extends CanonicalResource {
       List<StringType> l = this.contextInvariantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contextInvariantList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.contextInvariantList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.contextInvariantList = l;
       }
       return l;
     }
@@ -3747,13 +3582,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.type = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3812,13 +3642,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.baseDefinition;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.baseDefinition = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.baseDefinition = v;
         }
       }
       return v;
@@ -3881,13 +3706,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.derivation;
-            if (v == null) {
-              v = new Enumeration<TypeDerivationRule>(modelContext, new TypeDerivationRuleEnumFactory(modelContext));
-              this.derivation = v;
-            }
-          }
+          v = new Enumeration<TypeDerivationRule>(modelContext, new TypeDerivationRuleEnumFactory(modelContext));
+          this.derivation = v;
         }
       }
       return v;
@@ -3950,13 +3770,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.snapshot;
-            if (v == null) {
-              v = new StructureDefinitionSnapshotComponent(this.modelContext);
-              this.snapshot = v;
-            }
-          }
+          v = new StructureDefinitionSnapshotComponent(this.modelContext);
+          this.snapshot = v;
         }
       }
       return v;
@@ -3993,13 +3808,8 @@ public class StructureDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.differential;
-            if (v == null) {
-              v = new StructureDefinitionDifferentialComponent(this.modelContext);
-              this.differential = v;
-            }
-          }
+          v = new StructureDefinitionDifferentialComponent(this.modelContext);
+          this.differential = v;
         }
       }
       return v;
@@ -5545,6 +5355,7 @@ public String describeType() {
   }
 
   public void setGeneratedSnapshot(boolean generatedSnapshot) {
+    checkNotFrozen();
     this.generatedSnapshot = generatedSnapshot;
   }
 
@@ -5553,6 +5364,7 @@ public String describeType() {
   }
 
   public void setGeneratingSnapshot(boolean generatingSnapshot) {
+    checkNotFrozen();
     this.generatingSnapshot = generatingSnapshot;
   }
 

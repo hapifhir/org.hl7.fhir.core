@@ -129,6 +129,7 @@
 
 
   public void addParameters(Parameters expParameters) {
+    checkNotFrozen(); // even when there is nothing to add
     addParameters(expParameters.getParameterList());
   }
 
@@ -144,11 +145,10 @@
   public Parameters setParameter(ParametersParameterComponent t) { //3
     if (t == null)
       return this;
-    if (this.parameterList == null)
-      this.parameterList = new ArrayList<ParametersParameterComponent>();
+    checkNotFrozen();
     ParametersParameterComponent p = getParameter(t.getName());
     if (p == null) {
-      this.parameterList.add(t);
+      getParameterList().add(t); // the generated list: it checks for frozen, and gives t the model context
     } else {
       p.setValue(t.getValue());
       p.setResource(t.getResource());
@@ -170,6 +170,7 @@
   }
 
   public void clearParameters(String name) {
+    checkNotFrozen(); // even when there is nothing to remove
     getParameterList().removeIf(p -> name.equals(p.getName()));
   }
 

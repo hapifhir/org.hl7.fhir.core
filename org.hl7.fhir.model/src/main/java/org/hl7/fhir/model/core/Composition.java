@@ -83,16 +83,16 @@ public class Composition extends DomainResource {
          */
         @Child(name = "time", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time period of participation")
-        protected volatile Period time;
+        protected Period time;
 
         /**
          * Who the participant is.
          */
         @Child(name = "party", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Device.class, Organization.class, CareTeam.class, Group.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who the participant is")
-        protected volatile Reference party;
+        protected Reference party;
 
-        private static final long serialVersionUID = 67646065L;
+        private static final long serialVersionUID = 589731775L;
 
     /**
      * Constructor
@@ -130,15 +130,10 @@ public class Composition extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -198,15 +193,10 @@ public class Composition extends DomainResource {
           List<CodeableConcept> l = this.functionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.functionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.functionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.functionList = l;
           }
           return l;
         }
@@ -274,13 +264,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.time;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.time = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.time = v;
             }
           }
           return v;
@@ -317,13 +302,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -579,7 +559,7 @@ public class Composition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The kind of classifier (e.g. population, intervention)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/evidence-classifier-type-example")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The specific classification value.
@@ -589,7 +569,7 @@ public class Composition extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-code")
         protected List<CodeableReference> classifierList;
 
-        private static final long serialVersionUID = 1092251202L;
+        private static final long serialVersionUID = 584930402L;
 
     /**
      * Constructor
@@ -623,13 +603,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -658,15 +633,10 @@ public class Composition extends DomainResource {
           List<CodeableReference> l = this.classifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.classifierList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.classifierList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.classifierList = l;
           }
           return l;
         }
@@ -895,23 +865,23 @@ public class Composition extends DomainResource {
         @Child(name = "mode", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="personal | professional | legal | official")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/composition-attestation-mode")
-        protected volatile CodeableConcept mode;
+        protected CodeableConcept mode;
 
         /**
          * When the composition was attested by the party.
          */
         @Child(name = "time", type = {DateTimeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the composition was attested")
-        protected volatile DateTimeType time;
+        protected DateTimeType time;
 
         /**
          * Who attested the composition in the specified way.
          */
         @Child(name = "party", type = {Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class, Organization.class, Group.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who attested the composition")
-        protected volatile Reference party;
+        protected Reference party;
 
-        private static final long serialVersionUID = -2035706874L;
+        private static final long serialVersionUID = -221677668L;
 
     /**
      * Constructor
@@ -956,13 +926,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -999,13 +964,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.time;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.time = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.time = v;
             }
           }
           return v;
@@ -1068,13 +1028,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -1294,16 +1249,16 @@ public class Composition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="documentation | justification | citation | predecessor | successor | derived-from | depends-on | composed-of | part-of | amends | amended-with | appends | appended-with | cites | cited-by | comments-on | comment-in | contains | contained-in | corrects | correction-in | replaces | replaced-with | retracts | retracted-by | signs | similar-to | supports | supported-with | transforms | transformed-into | transformed-with | documents | specification-of | created-with | cite-as | reprint | reprint-of | summarizes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/artifact-relationship-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The artifact that is related to this Composition Resource.
          */
         @Child(name = "target", type = {UriType.class, Attachment.class, CanonicalType.class, Reference.class, MarkdownType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The artifact that is related to this Composition")
-        protected volatile DataType target;
+        protected DataType target;
 
-        private static final long serialVersionUID = 431536676L;
+        private static final long serialVersionUID = 817463984L;
 
     /**
      * Constructor
@@ -1349,13 +1304,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1395,13 +1345,8 @@ public class Composition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new UriType();
-                this.target = v;
-              }
-            }
+            v = new UriType();
+            this.target = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1423,13 +1368,8 @@ public class Composition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Attachment();
-                this.target = v;
-              }
-            }
+            v = new Attachment();
+            this.target = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1451,13 +1391,8 @@ public class Composition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new CanonicalType();
-                this.target = v;
-              }
-            }
+            v = new CanonicalType();
+            this.target = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1479,13 +1414,8 @@ public class Composition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Reference();
-                this.target = v;
-              }
-            }
+            v = new Reference();
+            this.target = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1507,13 +1437,8 @@ public class Composition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new MarkdownType();
-                this.target = v;
-              }
-            }
+            v = new MarkdownType();
+            this.target = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1736,7 +1661,7 @@ public class Composition extends DomainResource {
          */
         @Child(name = "period", type = {Period.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The period covered by the documentation")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Represents the main clinical acts, such as a colonoscopy or an appendectomy, being documented. In some cases, the event is inherent in the typeCode, such as a "History and Physical Report" in which case the procedure being documented is necessarily a "History and Physical" act. The events may be included as a code or as a reference to another resource.
@@ -1746,7 +1671,7 @@ public class Composition extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-ActCode")
         protected List<CodeableReference> detailList;
 
-        private static final long serialVersionUID = 974253045L;
+        private static final long serialVersionUID = 1898027477L;
 
     /**
      * Constructor
@@ -1780,13 +1705,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1815,15 +1735,10 @@ public class Composition extends DomainResource {
           List<CodeableReference> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -2051,7 +1966,7 @@ public class Composition extends DomainResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for section (e.g. for ToC)")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A code identifying the kind of content contained within the section. This must be consistent with the section title.
@@ -2059,7 +1974,7 @@ public class Composition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Classification of section (recommended)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/doc-section-codes")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Identifies who is responsible for the information in this section, not necessarily who typed it in.     The actual author of the section when it is not the author of the composition. If author is not specified, the author is assumed to be the author of the parent section or the author of the composition.
@@ -2073,14 +1988,14 @@ public class Composition extends DomainResource {
          */
         @Child(name = "focus", type = {Reference.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who/what the section is about, when it is not about the subject of the composition")
-        protected volatile Reference focus;
+        protected Reference focus;
 
         /**
          * A human-readable narrative that contains the attested content of the section, used to represent the content of the resource to a human. The narrative need not encode all the structured data, but is required to contain sufficient detail to make it "clinically safe" for a human to just read the narrative.
          */
         @Child(name = "text", type = {Narrative.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Text summary of the section, for human interpretation")
-        protected volatile Narrative text;
+        protected Narrative text;
 
         /**
          * Information about the section contents that is not represented by any of the section entries.
@@ -2095,7 +2010,7 @@ public class Composition extends DomainResource {
         @Child(name = "orderedBy", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Order of section entries")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/list-order")
-        protected volatile CodeableConcept orderedBy;
+        protected CodeableConcept orderedBy;
 
         /**
          * A reference to the actual resource from which the narrative in the section is derived.
@@ -2110,7 +2025,7 @@ public class Composition extends DomainResource {
         @Child(name = "emptyReason", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Why the section is empty")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-empty-reason")
-        protected volatile CodeableConcept emptyReason;
+        protected CodeableConcept emptyReason;
 
         /**
          * A nested sub-section within this section.
@@ -2119,7 +2034,7 @@ public class Composition extends DomainResource {
         @Description(shortDefinition="Nested Section")
         protected List<SectionComponent> sectionList;
 
-        private static final long serialVersionUID = 647291253L;
+        private static final long serialVersionUID = -276043L;
 
     /**
      * Constructor
@@ -2153,13 +2068,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -2222,13 +2132,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2257,15 +2162,10 @@ public class Composition extends DomainResource {
           List<Reference> l = this.authorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.authorList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.authorList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.authorList = l;
           }
           return l;
         }
@@ -2333,13 +2233,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.focus;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.focus = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.focus = v;
             }
           }
           return v;
@@ -2376,13 +2271,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new Narrative(this.modelContext);
-                  this.text = v;
-                }
-              }
+              v = new Narrative(this.modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -2411,15 +2301,10 @@ public class Composition extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -2487,13 +2372,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.orderedBy;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.orderedBy = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.orderedBy = v;
             }
           }
           return v;
@@ -2522,15 +2402,10 @@ public class Composition extends DomainResource {
           List<Reference> l = this.entryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.entryList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.entryList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.entryList = l;
           }
           return l;
         }
@@ -2598,13 +2473,8 @@ public class Composition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.emptyReason;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.emptyReason = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.emptyReason = v;
             }
           }
           return v;
@@ -2633,15 +2503,10 @@ public class Composition extends DomainResource {
           List<SectionComponent> l = this.sectionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SectionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sectionList;
-              if (l == null) {
-                l = new BaseList<SectionComponent>(this);
-                this.sectionList = l;
-              }
-            }
+            l = new BaseList<SectionComponent>(this);
+            this.sectionList = l;
           }
           return l;
         }
@@ -3090,7 +2955,7 @@ public class Composition extends DomainResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this Composition, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A version-independent identifier for the Composition. This identifier stays constant as the composition is changed over time.
@@ -3104,7 +2969,7 @@ public class Composition extends DomainResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="An explicitly assigned identifier of a variation of the content in the Composition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * References the consents associated with this document. Examples include a consent to perform the clinical service being documented (.event) or a consent for the information contained in the document to be released to a third party.
@@ -3126,7 +2991,7 @@ public class Composition extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=5, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="registered | partial | preliminary | final | amended | corrected | appended | cancelled | entered-in-error | deprecated | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/composition-status")
-    protected volatile Enumeration<CompositionStatus> status;
+    protected Enumeration<CompositionStatus> status;
 
     /**
      * Specifies the particular kind of composition (e.g. History and Physical, Discharge Summary, Progress Note). This usually equates to the purpose of making the composition.
@@ -3134,7 +2999,7 @@ public class Composition extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Kind of composition (LOINC if possible)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/doc-typecodes")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * A categorization for the type of the composition - helps with indexing and searching. This may be implied by or derived from the code specified in the Composition Type.
@@ -3156,14 +3021,14 @@ public class Composition extends DomainResource {
      */
     @Child(name = "encounter", type = {Encounter.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Context of the Composition")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The composition editing time, when the composition was last logically changed by the author.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=10, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Composition editing time")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate Composition instances.
@@ -3191,14 +3056,14 @@ public class Composition extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Computer friendly name")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Official human-readable label for the composition.
      */
     @Child(name = "title", type = {StringType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human Readable name/title")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * For any additional notes.
@@ -3226,7 +3091,7 @@ public class Composition extends DomainResource {
      */
     @Child(name = "custodian", type = {Organization.class, Patient.class, Group.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization which maintains the composition")
-    protected volatile Reference custodian;
+    protected Reference custodian;
 
     /**
      * Relationships that this composition has with other compositions or documents (FHIR or non-FHIR resources) that already exist.
@@ -3249,7 +3114,7 @@ public class Composition extends DomainResource {
     @Description(shortDefinition="Composition is broken into sections")
     protected List<SectionComponent> sectionList;
 
-    private static final long serialVersionUID = -1546088013L;
+    private static final long serialVersionUID = -302525009L;
 
   /**
    * Constructor
@@ -3296,13 +3161,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3357,15 +3217,10 @@ public class Composition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3433,13 +3288,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3494,15 +3344,10 @@ public class Composition extends DomainResource {
       List<Reference> l = this.consentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.consentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.consentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.consentList = l;
       }
       return l;
     }
@@ -3562,15 +3407,10 @@ public class Composition extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -3638,13 +3478,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<CompositionStatus>(modelContext, new CompositionStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<CompositionStatus>(modelContext, new CompositionStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3703,13 +3538,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3738,15 +3568,10 @@ public class Composition extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -3806,15 +3631,10 @@ public class Composition extends DomainResource {
       List<Reference> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -3882,13 +3702,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -3925,13 +3740,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3982,15 +3792,10 @@ public class Composition extends DomainResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4050,15 +3855,10 @@ public class Composition extends DomainResource {
       List<Reference> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -4118,15 +3918,10 @@ public class Composition extends DomainResource {
       List<CompositionParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CompositionParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<CompositionParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<CompositionParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -4194,13 +3989,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -4263,13 +4053,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -4324,15 +4109,10 @@ public class Composition extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -4392,15 +4172,10 @@ public class Composition extends DomainResource {
       List<CompositionClassificationComponent> l = this.classificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CompositionClassificationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.classificationList;
-          if (l == null) {
-            l = new BaseList<CompositionClassificationComponent>(this);
-            this.classificationList = l;
-          }
-        }
+        l = new BaseList<CompositionClassificationComponent>(this);
+        this.classificationList = l;
       }
       return l;
     }
@@ -4460,15 +4235,10 @@ public class Composition extends DomainResource {
       List<CompositionAttesterComponent> l = this.attesterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CompositionAttesterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.attesterList;
-          if (l == null) {
-            l = new BaseList<CompositionAttesterComponent>(this);
-            this.attesterList = l;
-          }
-        }
+        l = new BaseList<CompositionAttesterComponent>(this);
+        this.attesterList = l;
       }
       return l;
     }
@@ -4536,13 +4306,8 @@ public class Composition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.custodian;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.custodian = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.custodian = v;
         }
       }
       return v;
@@ -4571,15 +4336,10 @@ public class Composition extends DomainResource {
       List<CompositionRelatesToComponent> l = this.relatesToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CompositionRelatesToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatesToList;
-          if (l == null) {
-            l = new BaseList<CompositionRelatesToComponent>(this);
-            this.relatesToList = l;
-          }
-        }
+        l = new BaseList<CompositionRelatesToComponent>(this);
+        this.relatesToList = l;
       }
       return l;
     }
@@ -4639,15 +4399,10 @@ public class Composition extends DomainResource {
       List<CompositionEventComponent> l = this.eventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CompositionEventComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventList;
-          if (l == null) {
-            l = new BaseList<CompositionEventComponent>(this);
-            this.eventList = l;
-          }
-        }
+        l = new BaseList<CompositionEventComponent>(this);
+        this.eventList = l;
       }
       return l;
     }
@@ -4707,15 +4462,10 @@ public class Composition extends DomainResource {
       List<SectionComponent> l = this.sectionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SectionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.sectionList;
-          if (l == null) {
-            l = new BaseList<SectionComponent>(this);
-            this.sectionList = l;
-          }
-        }
+        l = new BaseList<SectionComponent>(this);
+        this.sectionList = l;
       }
       return l;
     }

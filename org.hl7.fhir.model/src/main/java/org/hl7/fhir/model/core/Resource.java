@@ -66,21 +66,21 @@ public abstract class Resource extends BaseResource implements IAnyResource {
      */
     @Child(name = "id", type = {IdType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Logical id of this artifact")
-    protected volatile IdType id;
+    protected IdType id;
 
     /**
      * The metadata about the resource. This is content that is maintained by the infrastructure. Changes to the content might not always be associated with version changes to the resource.
      */
     @Child(name = "meta", type = {Meta.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Metadata about the resource")
-    protected volatile Meta meta;
+    protected Meta meta;
 
     /**
      * A reference to a set of rules that were followed when the resource was constructed, and which must be understood when processing the content. Often, this is a reference to an implementation guide that defines the special rules along with other profiles etc. For DomainResources, if more than one implicitRules policy applies, additional policies may be conveyed using the [additionalImplicitRules](https://build.fhir.org/ig/HL7/fhir-extensions/StructureDefinition-additionalImplicitRules.html) extension.
      */
     @Child(name = "implicitRules", type = {UriType.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="A set of rules under which this content was created")
-    protected volatile UriType implicitRules;
+    protected UriType implicitRules;
 
     /**
      * The base language in which the resource is written.
@@ -88,9 +88,9 @@ public abstract class Resource extends BaseResource implements IAnyResource {
     @Child(name = "language", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Language of the resource content")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-    protected volatile CodeType language;
+    protected CodeType language;
 
-    private static final long serialVersionUID = 2101800291L;
+    private static final long serialVersionUID = -434467277L;
 
   /**
    * Constructor
@@ -124,13 +124,8 @@ public abstract class Resource extends BaseResource implements IAnyResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.id;
-            if (v == null) {
-              v = new IdType(modelContext);
-              this.id = v;
-            }
-          }
+          v = new IdType(modelContext);
+          this.id = v;
         }
       }
       return v;
@@ -193,13 +188,8 @@ public abstract class Resource extends BaseResource implements IAnyResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.meta;
-            if (v == null) {
-              v = new Meta(this.modelContext);
-              this.meta = v;
-            }
-          }
+          v = new Meta(this.modelContext);
+          this.meta = v;
         }
       }
       return v;
@@ -236,13 +226,8 @@ public abstract class Resource extends BaseResource implements IAnyResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.implicitRules;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.implicitRules = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.implicitRules = v;
         }
       }
       return v;
@@ -305,13 +290,8 @@ public abstract class Resource extends BaseResource implements IAnyResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.language;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.language = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.language = v;
         }
       }
       return v;
@@ -594,6 +574,7 @@ public abstract class Resource extends BaseResource implements IAnyResource {
     return webPath;
   }
   public void setWebPath(String webPath) {
+    checkNotFrozen();
     this.webPath = webPath;
   }
 
@@ -610,6 +591,7 @@ public abstract class Resource extends BaseResource implements IAnyResource {
   }
 
   public void setSourcePackage(PackageInformation sourcePackage) {
+    checkNotFrozen();
     this.sourcePackage = sourcePackage;
   }
   

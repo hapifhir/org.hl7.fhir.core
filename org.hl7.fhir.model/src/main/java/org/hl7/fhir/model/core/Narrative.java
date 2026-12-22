@@ -202,16 +202,16 @@ public class Narrative extends BaseNarrative implements INarrative {
     @Child(name = "status", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="generated | extensions | additional | empty")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/narrative-status")
-    protected volatile Enumeration<NarrativeStatus> status;
+    protected Enumeration<NarrativeStatus> status;
 
     /**
      * The actual narrative content, a stripped down version of XHTML.
      */
     @Child(name = "div", type = {XhtmlType.class}, order=1, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Limited xhtml content")
-    protected volatile XhtmlNode div;
+    protected XhtmlNode div;
 
-    private static final long serialVersionUID = -448098829L;
+    private static final long serialVersionUID = 1966475763L;
 
   /**
    * Constructor
@@ -257,13 +257,8 @@ public class Narrative extends BaseNarrative implements INarrative {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<NarrativeStatus>(modelContext, new NarrativeStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<NarrativeStatus>(modelContext, new NarrativeStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -321,13 +316,8 @@ public class Narrative extends BaseNarrative implements INarrative {
             XhtmlNode d = new XhtmlNode(NodeType.Element, "div");
             return d;
           }
-          synchronized (this) {
-            v = this.div;
-            if (v == null) {
-              v = new XhtmlNode(NodeType.Element, "div");
-              this.div = v;
-            }
-          }
+          v = new XhtmlNode(NodeType.Element, "div");
+          this.div = v;
         }
       }
       return v;

@@ -317,15 +317,10 @@ public class Endpoint extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -385,15 +380,10 @@ public class Endpoint extends DomainResource {
           List<CodeType> l = this.mimeTypeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.mimeTypeList;
-              if (l == null) {
-                l = new BaseList<CodeType>(this);
-                this.mimeTypeList = l;
-              }
-            }
+            l = new BaseList<CodeType>(this);
+            this.mimeTypeList = l;
           }
           return l;
         }
@@ -456,15 +446,10 @@ public class Endpoint extends DomainResource {
           List<CanonicalType> l = this.profileCanonicalList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileCanonicalList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.profileCanonicalList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.profileCanonicalList = l;
           }
           return l;
         }
@@ -527,15 +512,10 @@ public class Endpoint extends DomainResource {
           List<UriType> l = this.profileUriList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileUriList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.profileUriList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.profileUriList = l;
           }
           return l;
         }
@@ -840,7 +820,7 @@ public class Endpoint extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | limited | test | suspended | error | off | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/endpoint-status")
-    protected volatile Enumeration<EndpointStatus> status;
+    protected Enumeration<EndpointStatus> status;
 
     /**
      * A coded value that represents the technical details of the usage of this endpoint, such as what WSDLs should be used in what way. (e.g. XDS.b/DICOM/cds-hook).
@@ -855,14 +835,14 @@ public class Endpoint extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A name that this endpoint can be identified by")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * The description of the endpoint and what it is for (typically used as supplemental information in an endpoint directory describing its usage/purpose).
      */
     @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Additional details about the endpoint that could be displayed as further information to identify the description beyond its name")
-    protected volatile StringType description;
+    protected StringType description;
 
     /**
      * The type of environment(s) exposed at this endpoint (dev, prod, test, etc.).
@@ -877,7 +857,7 @@ public class Endpoint extends DomainResource {
      */
     @Child(name = "managingOrganization", type = {Organization.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that manages this endpoint (might not be the organization that exposes the endpoint)")
-    protected volatile Reference managingOrganization;
+    protected Reference managingOrganization;
 
     /**
      * Contact details for a human to contact about the endpoint. The primary use of this for system administrator troubleshooting.
@@ -891,14 +871,14 @@ public class Endpoint extends DomainResource {
      */
     @Child(name = "period", type = {Period.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Interval the endpoint is expected to be operational")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * The times the endpoint is expected to be available, including transient downtimes and any exceptions.
      */
     @Child(name = "availability", type = {Availability.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Times the endpoint is expected to be available (including exceptions)")
-    protected volatile Availability availability;
+    protected Availability availability;
 
     /**
      * The set of payloads that are provided/available at this endpoint.
@@ -912,7 +892,7 @@ public class Endpoint extends DomainResource {
      */
     @Child(name = "address", type = {UrlType.class}, order=11, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The technical base address for connecting to this endpoint")
-    protected volatile UrlType address;
+    protected UrlType address;
 
     /**
      * Additional headers / information to send when connecting to the endpoint.
@@ -921,7 +901,7 @@ public class Endpoint extends DomainResource {
     @Description(shortDefinition="Usage depends on the connection type")
     protected List<StringType> headerList;
 
-    private static final long serialVersionUID = 1246670996L;
+    private static final long serialVersionUID = -1572350060L;
 
   /**
    * Constructor
@@ -960,15 +940,10 @@ public class Endpoint extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1036,13 +1011,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<EndpointStatus>(modelContext, new EndpointStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<EndpointStatus>(modelContext, new EndpointStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1093,15 +1063,10 @@ public class Endpoint extends DomainResource {
       List<CodeableConcept> l = this.connectionTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.connectionTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.connectionTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.connectionTypeList = l;
       }
       return l;
     }
@@ -1169,13 +1134,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1238,13 +1198,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -1299,15 +1254,10 @@ public class Endpoint extends DomainResource {
       List<CodeableConcept> l = this.environmentTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.environmentTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.environmentTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.environmentTypeList = l;
       }
       return l;
     }
@@ -1375,13 +1325,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingOrganization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingOrganization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingOrganization = v;
         }
       }
       return v;
@@ -1410,15 +1355,10 @@ public class Endpoint extends DomainResource {
       List<ContactPoint> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -1486,13 +1426,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1529,13 +1464,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.availability;
-            if (v == null) {
-              v = new Availability(this.modelContext);
-              this.availability = v;
-            }
-          }
+          v = new Availability(this.modelContext);
+          this.availability = v;
         }
       }
       return v;
@@ -1564,15 +1494,10 @@ public class Endpoint extends DomainResource {
       List<EndpointPayloadComponent> l = this.payloadList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EndpointPayloadComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.payloadList;
-          if (l == null) {
-            l = new BaseList<EndpointPayloadComponent>(this);
-            this.payloadList = l;
-          }
-        }
+        l = new BaseList<EndpointPayloadComponent>(this);
+        this.payloadList = l;
       }
       return l;
     }
@@ -1640,13 +1565,8 @@ public class Endpoint extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.address;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.address = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.address = v;
         }
       }
       return v;
@@ -1697,15 +1617,10 @@ public class Endpoint extends DomainResource {
       List<StringType> l = this.headerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.headerList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.headerList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.headerList = l;
       }
       return l;
     }

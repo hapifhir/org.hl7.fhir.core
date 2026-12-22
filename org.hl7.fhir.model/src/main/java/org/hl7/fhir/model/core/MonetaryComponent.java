@@ -216,30 +216,30 @@ public class MonetaryComponent extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="base | surcharge | discount | tax | informational")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/price-component-type")
-    protected volatile Enumeration<PriceComponentType> type;
+    protected Enumeration<PriceComponentType> type;
 
     /**
      * A codable breakdown of the type of monetary component. e.g. State Tax, Federal Tax, VIP-Discount.
      */
     @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Codes may be used to differentiate between kinds of taxes, surcharges, discounts etc.")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The factor that has been applied to the base price (in another monetary component value) when performing calculations.
      */
     @Child(name = "factor", type = {DecimalType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Factor used for calculating this component")
-    protected volatile DecimalType factor;
+    protected DecimalType factor;
 
     /**
      * The explicit value amount of the component (based on type/code).
      */
     @Child(name = "amount", type = {Money.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Explicit value amount to be used")
-    protected volatile Money amount;
+    protected Money amount;
 
-    private static final long serialVersionUID = 349012449L;
+    private static final long serialVersionUID = 2125908107L;
 
   /**
    * Constructor
@@ -284,13 +284,8 @@ public class MonetaryComponent extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<PriceComponentType>(modelContext, new PriceComponentTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<PriceComponentType>(modelContext, new PriceComponentTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -349,13 +344,8 @@ public class MonetaryComponent extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -392,13 +382,8 @@ public class MonetaryComponent extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.factor;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.factor = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.factor = v;
         }
       }
       return v;
@@ -481,13 +466,8 @@ public class MonetaryComponent extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.amount;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.amount = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.amount = v;
         }
       }
       return v;

@@ -73,23 +73,23 @@ public class Availability extends DataType implements ICompositeType {
          */
         @Child(name = "allDay", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Always available? i.e. 24 hour service")
-        protected volatile BooleanType allDay;
+        protected BooleanType allDay;
 
         /**
          * The opening time of day. Note: If the AllDay flag is set, then this time is ignored.
          */
         @Child(name = "availableStartTime", type = {TimeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Opening time of day (ignored if allDay = true)")
-        protected volatile TimeType availableStartTime;
+        protected TimeType availableStartTime;
 
         /**
          * The closing time of day. Note: If the AllDay flag is set, then this time is ignored.
          */
         @Child(name = "availableEndTime", type = {TimeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Closing time of day (ignored if allDay = true)")
-        protected volatile TimeType availableEndTime;
+        protected TimeType availableEndTime;
 
-        private static final long serialVersionUID = 730410719L;
+        private static final long serialVersionUID = -968651297L;
 
     /**
      * Constructor
@@ -115,15 +115,10 @@ public class Availability extends DataType implements ICompositeType {
           List<Enumeration<DaysOfWeek>> l = this.daysOfWeekList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<DaysOfWeek>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.daysOfWeekList;
-              if (l == null) {
-                l = new BaseList<Enumeration<DaysOfWeek>>(this);
-                this.daysOfWeekList = l;
-              }
-            }
+            l = new BaseList<Enumeration<DaysOfWeek>>(this);
+            this.daysOfWeekList = l;
           }
           return l;
         }
@@ -194,13 +189,8 @@ public class Availability extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.allDay;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.allDay = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.allDay = v;
             }
           }
           return v;
@@ -259,13 +249,8 @@ public class Availability extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.availableStartTime;
-                if (v == null) {
-                  v = new TimeType(modelContext);
-                  this.availableStartTime = v;
-                }
-              }
+              v = new TimeType(modelContext);
+              this.availableStartTime = v;
             }
           }
           return v;
@@ -328,13 +313,8 @@ public class Availability extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.availableEndTime;
-                if (v == null) {
-                  v = new TimeType(modelContext);
-                  this.availableEndTime = v;
-                }
-              }
+              v = new TimeType(modelContext);
+              this.availableEndTime = v;
             }
           }
           return v;
@@ -612,16 +592,16 @@ public class Availability extends DataType implements ICompositeType {
          */
         @Child(name = "description", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reason presented to the user explaining why time not available")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The {item} is not available (seasonally or for a public holiday) during this period.
          */
         @Child(name = "during", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Service not available during this period")
-        protected volatile Period during;
+        protected Period during;
 
-        private static final long serialVersionUID = 606977573L;
+        private static final long serialVersionUID = -606276331L;
 
     /**
      * Constructor
@@ -655,13 +635,8 @@ public class Availability extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -724,13 +699,8 @@ public class Availability extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.during;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.during = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.during = v;
             }
           }
           return v;
@@ -920,7 +890,7 @@ public class Availability extends DataType implements ICompositeType {
      */
     @Child(name = "period", type = {Period.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the availability applies")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * A collection of times that the {item} is available.
@@ -936,7 +906,7 @@ public class Availability extends DataType implements ICompositeType {
     @Description(shortDefinition="Not available during this time due to provided reason")
     protected List<AvailabilityNotAvailableTimeComponent> notAvailableTimeList;
 
-    private static final long serialVersionUID = -1102176011L;
+    private static final long serialVersionUID = 1659662037L;
 
   /**
    * Constructor
@@ -970,13 +940,8 @@ public class Availability extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1005,15 +970,10 @@ public class Availability extends DataType implements ICompositeType {
       List<AvailabilityAvailableTimeComponent> l = this.availableTimeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AvailabilityAvailableTimeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.availableTimeList;
-          if (l == null) {
-            l = new BaseList<AvailabilityAvailableTimeComponent>(this);
-            this.availableTimeList = l;
-          }
-        }
+        l = new BaseList<AvailabilityAvailableTimeComponent>(this);
+        this.availableTimeList = l;
       }
       return l;
     }
@@ -1073,15 +1033,10 @@ public class Availability extends DataType implements ICompositeType {
       List<AvailabilityNotAvailableTimeComponent> l = this.notAvailableTimeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AvailabilityNotAvailableTimeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.notAvailableTimeList;
-          if (l == null) {
-            l = new BaseList<AvailabilityNotAvailableTimeComponent>(this);
-            this.notAvailableTimeList = l;
-          }
-        }
+        l = new BaseList<AvailabilityNotAvailableTimeComponent>(this);
+        this.notAvailableTimeList = l;
       }
       return l;
     }

@@ -64,37 +64,37 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
      */
     @Child(name = "system", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identity of the terminology system")
-    protected volatile UriType system;
+    protected UriType system;
 
     /**
      * The version of the code system which was used when choosing this code. Note that a well-maintained code system does not need the version reported, because the meaning of codes is consistent across versions. However this cannot consistently be assured, and when the meaning is not guaranteed to be consistent, the version SHOULD be exchanged.
      */
     @Child(name = "version", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Version of the system - if relevant")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * A symbol in syntax defined by the system. The symbol may be a predefined code or an expression in a syntax defined by the coding system (e.g. post-coordination).
      */
     @Child(name = "code", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Symbol in syntax defined by the system")
-    protected volatile CodeType code;
+    protected CodeType code;
 
     /**
      * A representation of the meaning of the code in the system, following the rules of the system.
      */
     @Child(name = "display", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Representation defined by the system")
-    protected volatile StringType display;
+    protected StringType display;
 
     /**
      * Indicates that this coding was chosen by a user directly - e.g. off a pick list of available items (codes or displays).
      */
     @Child(name = "userSelected", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this coding was chosen directly by the user")
-    protected volatile BooleanType userSelected;
+    protected BooleanType userSelected;
 
-    private static final long serialVersionUID = 2126169428L;
+    private static final long serialVersionUID = 1824718984L;
 
   /**
    * Constructor
@@ -141,13 +141,8 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.system;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.system = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.system = v;
         }
       }
       return v;
@@ -210,13 +205,8 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -279,13 +269,8 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -348,13 +333,8 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.display;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.display = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.display = v;
         }
       }
       return v;
@@ -417,13 +397,8 @@ public class Coding extends DataType implements IBaseCoding, ICompositeType, ICo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.userSelected;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.userSelected = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.userSelected = v;
         }
       }
       return v;

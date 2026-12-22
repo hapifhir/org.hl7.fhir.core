@@ -62,14 +62,14 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
      */
     @Child(name = "type", type = {CodeableConcept.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="This describes the shelf life, taking into account various scenarios such as shelf life of the packaged Medicinal Product itself, shelf life after transformation where necessary and shelf life after the first opening of a bottle, etc. The shelf life type shall be specified using an appropriate controlled vocabulary The controlled term and the controlled term identifier shall be specified")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The shelf life time period can be specified using a numerical value for the period of time and its unit of time measurement The unit of measurement shall be specified in accordance with ISO 11240 and the resulting terminology The symbol and the symbol identifier shall be used.
      */
     @Child(name = "period", type = {Duration.class, StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The shelf life time period can be specified using a numerical value for the period of time and its unit of time measurement The unit of measurement shall be specified in accordance with ISO 11240 and the resulting terminology The symbol and the symbol identifier shall be used")
-    protected volatile DataType period;
+    protected DataType period;
 
     /**
      * Special precautions for storage, if any, can be specified using an appropriate controlled vocabulary The controlled term and the controlled term identifier shall be specified.
@@ -78,7 +78,7 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
     @Description(shortDefinition="Special precautions for storage, if any, can be specified using an appropriate controlled vocabulary The controlled term and the controlled term identifier shall be specified")
     protected List<CodeableConcept> specialPrecautionsForStorageList;
 
-    private static final long serialVersionUID = 1191409340L;
+    private static final long serialVersionUID = 2115570760L;
 
   /**
    * Constructor
@@ -112,13 +112,8 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -158,13 +153,8 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.period;
-          if (v == null) {
-            v = new Duration();
-            this.period = v;
-          }
-        }
+        v = new Duration();
+        this.period = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -186,13 +176,8 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.period;
-          if (v == null) {
-            v = new StringType();
-            this.period = v;
-          }
-        }
+        v = new StringType();
+        this.period = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -228,15 +213,10 @@ public class ProductShelfLife extends BackboneType implements ICompositeType {
       List<CodeableConcept> l = this.specialPrecautionsForStorageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialPrecautionsForStorageList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialPrecautionsForStorageList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialPrecautionsForStorageList = l;
       }
       return l;
     }

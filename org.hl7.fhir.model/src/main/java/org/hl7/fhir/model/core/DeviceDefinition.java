@@ -186,21 +186,21 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "deviceIdentifier", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The identifier that is to be associated with every Device that references this DeviceDefintiion for the issuer and jurisdiction provided in the DeviceDefinition.udiDeviceIdentifier")
-        protected volatile StringType deviceIdentifier;
+        protected StringType deviceIdentifier;
 
         /**
          * The organization that assigns the identifier algorithm.
          */
         @Child(name = "issuer", type = {UriType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The organization that assigns the identifier algorithm")
-        protected volatile UriType issuer;
+        protected UriType issuer;
 
         /**
          * The jurisdiction to which the deviceIdentifier applies.
          */
         @Child(name = "jurisdiction", type = {UriType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The jurisdiction to which the deviceIdentifier applies")
-        protected volatile UriType jurisdiction;
+        protected UriType jurisdiction;
 
         /**
          * Indicates where and when the device is available on the market.
@@ -214,9 +214,9 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "deviceIdentifierSystem", type = {UriType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The namespace for the device identifier value")
-        protected volatile UriType deviceIdentifierSystem;
+        protected UriType deviceIdentifierSystem;
 
-        private static final long serialVersionUID = -1777779933L;
+        private static final long serialVersionUID = 1944346183L;
 
     /**
      * Constructor
@@ -263,13 +263,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.deviceIdentifier;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.deviceIdentifier = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.deviceIdentifier = v;
             }
           }
           return v;
@@ -328,13 +323,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.issuer;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.issuer = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.issuer = v;
             }
           }
           return v;
@@ -393,13 +383,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.jurisdiction;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.jurisdiction = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.jurisdiction = v;
             }
           }
           return v;
@@ -450,15 +435,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<UdiDeviceIdentifierMarketDistributionComponent> l = this.marketDistributionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UdiDeviceIdentifierMarketDistributionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.marketDistributionList;
-              if (l == null) {
-                l = new BaseList<UdiDeviceIdentifierMarketDistributionComponent>(this);
-                this.marketDistributionList = l;
-              }
-            }
+            l = new BaseList<UdiDeviceIdentifierMarketDistributionComponent>(this);
+            this.marketDistributionList = l;
           }
           return l;
         }
@@ -526,13 +506,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.deviceIdentifierSystem;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.deviceIdentifierSystem = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.deviceIdentifierSystem = v;
             }
           }
           return v;
@@ -834,16 +809,16 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "marketPeriod", type = {Period.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Begin and end dates for the commercial distribution of the device")
-        protected volatile Period marketPeriod;
+        protected Period marketPeriod;
 
         /**
          * National state or territory to which the marketDistribution recers, typically where the device is commercialized.
          */
         @Child(name = "subJurisdiction", type = {UriType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="National state or territory where the device is commercialized")
-        protected volatile UriType subJurisdiction;
+        protected UriType subJurisdiction;
 
-        private static final long serialVersionUID = 423228381L;
+        private static final long serialVersionUID = -1090255861L;
 
     /**
      * Constructor
@@ -889,13 +864,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.marketPeriod;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.marketPeriod = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.marketPeriod = v;
             }
           }
           return v;
@@ -932,13 +902,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subJurisdiction;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.subJurisdiction = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.subJurisdiction = v;
             }
           }
           return v;
@@ -1155,37 +1120,37 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="basic | master | license")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/devicedefinition-regulatory-identifier-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The identifier used in the associated regulatory context.
          */
         @Child(name = "identifier", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The identifier itself")
-        protected volatile StringType identifier;
+        protected StringType identifier;
 
         /**
          * The organization that issued this identifier.
          */
         @Child(name = "issuer", type = {UriType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The organization that issued this identifier")
-        protected volatile UriType issuer;
+        protected UriType issuer;
 
         /**
          * The applicable jurisdiction overseeing the enforcement of the Identifier.
          */
         @Child(name = "jurisdiction", type = {UriType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Relevant jurisdiction governing the identifier")
-        protected volatile UriType jurisdiction;
+        protected UriType jurisdiction;
 
         /**
          * Establishes the namespace for the issuing agency's system (e.g, GS1's GTIN, ICCBBA's ISBT-128) used to create the identifier.
          */
         @Child(name = "identifierSystem", type = {UriType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The namespace for the device identifier value")
-        protected volatile UriType identifierSystem;
+        protected UriType identifierSystem;
 
-        private static final long serialVersionUID = -1722331562L;
+        private static final long serialVersionUID = 832840004L;
 
     /**
      * Constructor
@@ -1233,13 +1198,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1276,13 +1236,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifier;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.identifier = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.identifier = v;
             }
           }
           return v;
@@ -1341,13 +1296,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.issuer;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.issuer = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.issuer = v;
             }
           }
           return v;
@@ -1406,13 +1356,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.jurisdiction;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.jurisdiction = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.jurisdiction = v;
             }
           }
           return v;
@@ -1471,13 +1416,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifierSystem;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.identifierSystem = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.identifierSystem = v;
             }
           }
           return v;
@@ -1774,7 +1714,7 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A name that is used to refer to the device")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The type of deviceName. RegisteredName | UserFriendlyName | PatientReportedName.
@@ -1782,9 +1722,9 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="registered-name | user-friendly-name | patient-reported-name")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/device-nametype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
-        private static final long serialVersionUID = 927108541L;
+        private static final long serialVersionUID = 637826775L;
 
     /**
      * Constructor
@@ -1830,13 +1770,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1895,13 +1830,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2094,7 +2024,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A classification or risk class of the device model")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Further information qualifying this classification of the device model.
@@ -2103,7 +2033,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Description(shortDefinition="Further information qualifying this classification of the device model")
         protected List<RelatedArtifact> justificationList;
 
-        private static final long serialVersionUID = -886860238L;
+        private static final long serialVersionUID = 566064146L;
 
     /**
      * Constructor
@@ -2148,13 +2078,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2183,15 +2108,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<RelatedArtifact> l = this.justificationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.justificationList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.justificationList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.justificationList = l;
           }
           return l;
         }
@@ -2421,7 +2341,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes the common type of the standard, specification, or formal guidance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/device-specification-category")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Code that identifies the specific standard, specification, protocol, formal guidance, regulation, legislation, or certification scheme to which the device adheres.
@@ -2429,7 +2349,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "specification", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifies the standard, specification, or formal guidance that the device adheres to the Device Specification type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-specification-type")
-        protected volatile CodeableConcept specification;
+        protected CodeableConcept specification;
 
         /**
          * Identifies the specific form or variant of the standard, specification, or formal guidance. This may be a 'version number', release, document edition, publication year, or other label.
@@ -2445,7 +2365,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Description(shortDefinition="Standard, regulation, certification, or guidance website, document, or other publication, or similar, supporting the conformance")
         protected List<RelatedArtifact> sourceList;
 
-        private static final long serialVersionUID = 1658314182L;
+        private static final long serialVersionUID = -512801718L;
 
     /**
      * Constructor
@@ -2490,13 +2410,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -2533,13 +2448,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.specification;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.specification = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.specification = v;
             }
           }
           return v;
@@ -2568,15 +2478,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<StringType> l = this.versionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.versionList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.versionList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.versionList = l;
           }
           return l;
         }
@@ -2639,15 +2544,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<RelatedArtifact> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -2935,16 +2835,16 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "definition", type = {CanonicalType.class, CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference to the part")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-type")
-        protected volatile DataType definition;
+        protected DataType definition;
 
         /**
          * Number of instances of the component device in the current device.
          */
         @Child(name = "count", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Number of occurrences of the part")
-        protected volatile IntegerType count;
+        protected IntegerType count;
 
-        private static final long serialVersionUID = 1372891888L;
+        private static final long serialVersionUID = -702893928L;
 
     /**
      * Constructor
@@ -2992,13 +2892,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new CanonicalType();
-                this.definition = v;
-              }
-            }
+            v = new CanonicalType();
+            this.definition = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3020,13 +2915,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.definition = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.definition = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3070,13 +2960,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -3305,14 +3190,14 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A code that defines the specific type of packaging")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The number of items contained in the package (devices or sub-packages).
          */
         @Child(name = "count", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The number of items contained in the package (devices or sub-packages)")
-        protected volatile IntegerType count;
+        protected IntegerType count;
 
         /**
          * An organization that distributes the packaged device.
@@ -3335,7 +3220,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Description(shortDefinition="Allows packages within packages")
         protected List<DeviceDefinitionPackagingComponent> packagingList;
 
-        private static final long serialVersionUID = -1109477954L;
+        private static final long serialVersionUID = -457752590L;
 
     /**
      * Constructor
@@ -3361,15 +3246,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -3437,13 +3317,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -3480,13 +3355,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -3537,15 +3407,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<PackagingDistributorComponent> l = this.distributorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PackagingDistributorComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.distributorList;
-              if (l == null) {
-                l = new BaseList<PackagingDistributorComponent>(this);
-                this.distributorList = l;
-              }
-            }
+            l = new BaseList<PackagingDistributorComponent>(this);
+            this.distributorList = l;
           }
           return l;
         }
@@ -3605,15 +3470,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<DeviceDefinitionUdiDeviceIdentifierComponent> l = this.udiDeviceIdentifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.udiDeviceIdentifierList;
-              if (l == null) {
-                l = new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this);
-                this.udiDeviceIdentifierList = l;
-              }
-            }
+            l = new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this);
+            this.udiDeviceIdentifierList = l;
           }
           return l;
         }
@@ -3673,15 +3533,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<DeviceDefinitionPackagingComponent> l = this.packagingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DeviceDefinitionPackagingComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.packagingList;
-              if (l == null) {
-                l = new BaseList<DeviceDefinitionPackagingComponent>(this);
-                this.packagingList = l;
-              }
-            }
+            l = new BaseList<DeviceDefinitionPackagingComponent>(this);
+            this.packagingList = l;
           }
           return l;
         }
@@ -4027,7 +3882,7 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Distributor's human-readable name")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Distributor as an Organization resource.
@@ -4036,7 +3891,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Description(shortDefinition="Distributor as an Organization resource")
         protected List<Reference> organizationReferenceList;
 
-        private static final long serialVersionUID = -1140707801L;
+        private static final long serialVersionUID = 1736973383L;
 
     /**
      * Constructor
@@ -4070,13 +3925,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -4131,15 +3981,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<Reference> l = this.organizationReferenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.organizationReferenceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.organizationReferenceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.organizationReferenceList = l;
           }
           return l;
         }
@@ -4369,23 +4214,23 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The type of the device version, e.g. manufacturer, approved, internal")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-versiontype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The hardware or software module of the device to which the version applies.
          */
         @Child(name = "component", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The hardware or software module of the device to which the version applies")
-        protected volatile Identifier component;
+        protected Identifier component;
 
         /**
          * The version text.
          */
         @Child(name = "value", type = {StringType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The version text")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -804312304L;
+        private static final long serialVersionUID = -936408482L;
 
     /**
      * Constructor
@@ -4430,13 +4275,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4473,13 +4313,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.component;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.component = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.component = v;
             }
           }
           return v;
@@ -4516,13 +4351,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -4764,16 +4594,16 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that specifies the property being represented")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-property-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The value of the property specified by the associated property.type code.
          */
         @Child(name = "value", type = {Quantity.class, CodeableConcept.class, StringType.class, BooleanType.class, IntegerType.class, Range.class, Attachment.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the property")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -4819,13 +4649,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4865,13 +4690,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4893,13 +4713,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4921,13 +4736,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4949,13 +4759,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4977,13 +4782,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5005,13 +4805,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -5033,13 +4828,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -5273,7 +5063,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "relation", type = {Coding.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The type indicates the relationship of the related device to the device instance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicedefinition-relationtype")
-        protected volatile Coding relation;
+        protected Coding relation;
 
         /**
          * A reference to the linked device.
@@ -5281,9 +5071,9 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "relatedDevice", type = {CanonicalType.class, CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A reference to the linked device")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-type")
-        protected volatile DataType relatedDevice;
+        protected DataType relatedDevice;
 
-        private static final long serialVersionUID = -930249129L;
+        private static final long serialVersionUID = -1247484587L;
 
     /**
      * Constructor
@@ -5329,13 +5119,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relation;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.relation = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.relation = v;
             }
           }
           return v;
@@ -5375,13 +5160,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.relatedDevice;
-              if (v == null) {
-                v = new CanonicalType();
-                this.relatedDevice = v;
-              }
-            }
+            v = new CanonicalType();
+            this.relatedDevice = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5403,13 +5183,8 @@ public class DeviceDefinition extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.relatedDevice;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.relatedDevice = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.relatedDevice = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -5619,23 +5394,23 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "substance", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A relevant substance that the device contains, may contain, or is made of")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableConcept substance;
+        protected CodeableConcept substance;
 
         /**
          * Indicates an alternative material of the device.
          */
         @Child(name = "alternate", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Indicates an alternative material of the device")
-        protected volatile BooleanType alternate;
+        protected BooleanType alternate;
 
         /**
          * Whether the substance is a known or suspected allergen.
          */
         @Child(name = "allergenicIndicator", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the substance is a known or suspected allergen")
-        protected volatile BooleanType allergenicIndicator;
+        protected BooleanType allergenicIndicator;
 
-        private static final long serialVersionUID = 734265593L;
+        private static final long serialVersionUID = -978837753L;
 
     /**
      * Constructor
@@ -5680,13 +5455,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.substance;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.substance = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.substance = v;
             }
           }
           return v;
@@ -5723,13 +5493,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.alternate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.alternate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.alternate = v;
             }
           }
           return v;
@@ -5788,13 +5553,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.allergenicIndicator;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.allergenicIndicator = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.allergenicIndicator = v;
             }
           }
           return v;
@@ -6037,16 +5797,16 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "type", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The additive substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableReference type;
+        protected CodeableReference type;
 
         /**
          * The quantity of the additive substance in the container; may be volume, dimensions, or other appropriate measurements, depending on the container and additive substance type.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of additive substance within container")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
-        private static final long serialVersionUID = 1842781556L;
+        private static final long serialVersionUID = -567263002L;
 
     /**
      * Constructor
@@ -6091,13 +5851,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -6134,13 +5889,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -6340,7 +6090,7 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "usageInstruction", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Detailed written and visual directions for the user on how to use the device")
-        protected volatile MarkdownType usageInstruction;
+        protected MarkdownType usageInstruction;
 
         /**
          * A source of information or reference for this guideline.
@@ -6378,9 +6128,9 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "intendedUse", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A description of the general purpose or medical use of the device or its function")
-        protected volatile StringType intendedUse;
+        protected StringType intendedUse;
 
-        private static final long serialVersionUID = -686739044L;
+        private static final long serialVersionUID = -663539598L;
 
     /**
      * Constructor
@@ -6406,15 +6156,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<UsageContext> l = this.useContextList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useContextList;
-              if (l == null) {
-                l = new BaseList<UsageContext>(this);
-                this.useContextList = l;
-              }
-            }
+            l = new BaseList<UsageContext>(this);
+            this.useContextList = l;
           }
           return l;
         }
@@ -6482,13 +6227,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.usageInstruction;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.usageInstruction = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.usageInstruction = v;
             }
           }
           return v;
@@ -6543,15 +6283,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<RelatedArtifact> l = this.relatedArtifactList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relatedArtifactList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.relatedArtifactList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.relatedArtifactList = l;
           }
           return l;
         }
@@ -6611,15 +6346,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<CodeableConcept> l = this.indicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.indicationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.indicationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.indicationList = l;
           }
           return l;
         }
@@ -6679,15 +6409,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<CodeableConcept> l = this.contraindicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.contraindicationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.contraindicationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.contraindicationList = l;
           }
           return l;
         }
@@ -6747,15 +6472,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<CodeableConcept> l = this.warningList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.warningList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.warningList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.warningList = l;
           }
           return l;
         }
@@ -6823,13 +6543,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.intendedUse;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.intendedUse = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.intendedUse = v;
             }
           }
           return v;
@@ -7202,7 +6917,7 @@ public class DeviceDefinition extends CanonicalResource {
          */
         @Child(name = "recall", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the corrective action was a recall")
-        protected volatile BooleanType recall;
+        protected BooleanType recall;
 
         /**
          * The scope of the corrective action - whether the action targeted all units of a given device model, or only a specific set of batches identified by lot numbers, or individually identified devices identified by the serial name.
@@ -7210,16 +6925,16 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "scope", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="model | lot-numbers | serial-numbers")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-correctiveactionscope")
-        protected volatile Enumeration<DeviceCorrectiveActionScope> scope;
+        protected Enumeration<DeviceCorrectiveActionScope> scope;
 
         /**
          * Start and end dates of the  corrective action.
          */
         @Child(name = "period", type = {Period.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Start and end dates of the  corrective action")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = 1936344763L;
+        private static final long serialVersionUID = 290655871L;
 
     /**
      * Constructor
@@ -7265,13 +6980,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.recall;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.recall = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.recall = v;
             }
           }
           return v;
@@ -7330,13 +7040,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scope;
-                if (v == null) {
-                  v = new Enumeration<DeviceCorrectiveActionScope>(modelContext, new DeviceCorrectiveActionScopeEnumFactory(modelContext));
-                  this.scope = v;
-                }
-              }
+              v = new Enumeration<DeviceCorrectiveActionScope>(modelContext, new DeviceCorrectiveActionScopeEnumFactory(modelContext));
+              this.scope = v;
             }
           }
           return v;
@@ -7399,13 +7104,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -7625,21 +7325,21 @@ public class DeviceDefinition extends CanonicalResource {
         @Child(name = "chargeItemCode", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The code or reference for the charge item")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableReference chargeItemCode;
+        protected CodeableReference chargeItemCode;
 
         /**
          * Coefficient applicable to the billing code.
          */
         @Child(name = "count", type = {Quantity.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Coefficient applicable to the billing code")
-        protected volatile Quantity count;
+        protected Quantity count;
 
         /**
          * A specific time period in which this charge item applies.
          */
         @Child(name = "effectivePeriod", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A specific time period in which this charge item applies")
-        protected volatile Period effectivePeriod;
+        protected Period effectivePeriod;
 
         /**
          * The context to which this charge item applies.
@@ -7648,7 +7348,7 @@ public class DeviceDefinition extends CanonicalResource {
         @Description(shortDefinition="The context to which this charge item applies")
         protected List<UsageContext> useContextList;
 
-        private static final long serialVersionUID = 623733489L;
+        private static final long serialVersionUID = -1701387845L;
 
     /**
      * Constructor
@@ -7694,13 +7394,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.chargeItemCode;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.chargeItemCode = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.chargeItemCode = v;
             }
           }
           return v;
@@ -7737,13 +7432,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.count = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -7780,13 +7470,8 @@ public class DeviceDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.effectivePeriod;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.effectivePeriod = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.effectivePeriod = v;
             }
           }
           return v;
@@ -7815,15 +7500,10 @@ public class DeviceDefinition extends CanonicalResource {
           List<UsageContext> l = this.useContextList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useContextList;
-              if (l == null) {
-                l = new BaseList<UsageContext>(this);
-                this.useContextList = l;
-              }
-            }
+            l = new BaseList<UsageContext>(this);
+            this.useContextList = l;
           }
           return l;
         }
@@ -8104,7 +7784,7 @@ public class DeviceDefinition extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this DeviceDefinition, represented as an absolute URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this DeviceDefinition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -8118,7 +7798,7 @@ public class DeviceDefinition extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the DeviceDefinition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -8126,21 +7806,21 @@ public class DeviceDefinition extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the DeviceDefinition. This name should be usable as an identifier for the resource by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this DeviceDefinition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the DeviceDefinition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this DeviceDefinition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The current state of this DeviceDefinition.
@@ -8148,28 +7828,28 @@ public class DeviceDefinition extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown ")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this DeviceDefinition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the DeviceDefinition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the DeviceDefinition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the DeviceDefinition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -8183,7 +7863,7 @@ public class DeviceDefinition extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the DeviceDefinition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate DeviceDefinitions.
@@ -8205,63 +7885,63 @@ public class DeviceDefinition extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this DeviceDefinition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the DeviceDefinition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the DeviceDefinition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the asset content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When DeviceDefinition was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the asset content was last reviewed. Review happens periodically after that, but doesn't change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Date on which the asset content was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the DeviceDefinition content was or is planned to be effective.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The effective date range for the DeviceDefinition")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * The part number or catalog number of the device.
      */
     @Child(name = "partNumber", type = {StringType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The part number or catalog number of the device")
-    protected volatile StringType partNumber;
+    protected StringType partNumber;
 
     /**
      * A name of the manufacturer  or legal representative e.g. labeler. Whether this is the actual manufacturer or the labeler or responsible depends on implementation and jurisdiction.
      */
     @Child(name = "manufacturer", type = {Organization.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of device manufacturer")
-    protected volatile Reference manufacturer;
+    protected Reference manufacturer;
 
     /**
      * The model number for the device for example as defined by the manufacturer or labeler, or other agency.
      */
     @Child(name = "modelNumber", type = {StringType.class}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The catalog or model number for the device for example as defined by the manufacturer")
-    protected volatile StringType modelNumber;
+    protected StringType modelNumber;
 
     /**
      * The Device Identifier (DI) portion of the Unique Device Identifier (UDI) placed on a device label or package. Also known as UDI-DI. Note that the DeviceDefinition may include multiple UDI-DIs if it is sold in multiple jurisdictions.
@@ -8390,14 +8070,14 @@ public class DeviceDefinition extends CanonicalResource {
      */
     @Child(name = "guideline", type = {}, order=40, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information aimed at providing directions for the usage of this model of device")
-    protected volatile DeviceDefinitionGuidelineComponent guideline;
+    protected DeviceDefinitionGuidelineComponent guideline;
 
     /**
      * Tracking of latest field safety corrective action.
      */
     @Child(name = "correctiveAction", type = {}, order=41, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Tracking of latest field safety corrective action")
-    protected volatile DeviceDefinitionCorrectiveActionComponent correctiveAction;
+    protected DeviceDefinitionCorrectiveActionComponent correctiveAction;
 
     /**
      * Billing code or reference associated with the device.
@@ -8406,7 +8086,7 @@ public class DeviceDefinition extends CanonicalResource {
     @Description(shortDefinition="Billing code or reference associated with the device")
     protected List<DeviceDefinitionChargeItemComponent> chargeItemList;
 
-    private static final long serialVersionUID = 1908037407L;
+    private static final long serialVersionUID = 341753039L;
 
   /**
    * Constructor
@@ -8451,13 +8131,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -8512,15 +8187,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -8588,13 +8258,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -8660,13 +8325,8 @@ public class DeviceDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8688,13 +8348,8 @@ public class DeviceDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -8738,13 +8393,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -8807,13 +8457,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -8876,13 +8521,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -8941,13 +8581,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -9006,13 +8641,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -9075,13 +8705,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -9136,15 +8761,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -9212,13 +8832,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -9273,15 +8888,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -9341,15 +8951,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -9417,13 +9022,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -9486,13 +9086,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -9555,13 +9150,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -9624,13 +9214,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -9693,13 +9278,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -9762,13 +9342,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -9805,13 +9380,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.partNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.partNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.partNumber = v;
         }
       }
       return v;
@@ -9874,13 +9444,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manufacturer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.manufacturer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.manufacturer = v;
         }
       }
       return v;
@@ -9917,13 +9482,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.modelNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.modelNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.modelNumber = v;
         }
       }
       return v;
@@ -9978,15 +9538,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionUdiDeviceIdentifierComponent> l = this.udiDeviceIdentifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.udiDeviceIdentifierList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this);
-            this.udiDeviceIdentifierList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionUdiDeviceIdentifierComponent>(this);
+        this.udiDeviceIdentifierList = l;
       }
       return l;
     }
@@ -10046,15 +9601,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionRegulatoryIdentifierComponent> l = this.regulatoryIdentifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionRegulatoryIdentifierComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.regulatoryIdentifierList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionRegulatoryIdentifierComponent>(this);
-            this.regulatoryIdentifierList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionRegulatoryIdentifierComponent>(this);
+        this.regulatoryIdentifierList = l;
       }
       return l;
     }
@@ -10114,15 +9664,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionDeviceNameComponent> l = this.deviceNameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionDeviceNameComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.deviceNameList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionDeviceNameComponent>(this);
-            this.deviceNameList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionDeviceNameComponent>(this);
+        this.deviceNameList = l;
       }
       return l;
     }
@@ -10182,15 +9727,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionClassificationComponent> l = this.classificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionClassificationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.classificationList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionClassificationComponent>(this);
-            this.classificationList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionClassificationComponent>(this);
+        this.classificationList = l;
       }
       return l;
     }
@@ -10250,15 +9790,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionConformsToComponent> l = this.conformsToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionConformsToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conformsToList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionConformsToComponent>(this);
-            this.conformsToList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionConformsToComponent>(this);
+        this.conformsToList = l;
       }
       return l;
     }
@@ -10318,15 +9853,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionHasPartComponent> l = this.hasPartList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionHasPartComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.hasPartList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionHasPartComponent>(this);
-            this.hasPartList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionHasPartComponent>(this);
+        this.hasPartList = l;
       }
       return l;
     }
@@ -10386,15 +9916,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionPackagingComponent> l = this.packagingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionPackagingComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.packagingList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionPackagingComponent>(this);
-            this.packagingList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionPackagingComponent>(this);
+        this.packagingList = l;
       }
       return l;
     }
@@ -10454,15 +9979,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionDeviceVersionComponent> l = this.deviceVersionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionDeviceVersionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.deviceVersionList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionDeviceVersionComponent>(this);
-            this.deviceVersionList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionDeviceVersionComponent>(this);
+        this.deviceVersionList = l;
       }
       return l;
     }
@@ -10522,15 +10042,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.safetyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.safetyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.safetyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.safetyList = l;
       }
       return l;
     }
@@ -10590,15 +10105,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<ProductShelfLife> l = this.shelfLifeStorageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProductShelfLife>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.shelfLifeStorageList;
-          if (l == null) {
-            l = new BaseList<ProductShelfLife>(this);
-            this.shelfLifeStorageList = l;
-          }
-        }
+        l = new BaseList<ProductShelfLife>(this);
+        this.shelfLifeStorageList = l;
       }
       return l;
     }
@@ -10658,15 +10168,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<CodeType> l = this.outputLanguageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.outputLanguageList;
-          if (l == null) {
-            l = new BaseList<CodeType>(this);
-            this.outputLanguageList = l;
-          }
-        }
+        l = new BaseList<CodeType>(this);
+        this.outputLanguageList = l;
       }
       return l;
     }
@@ -10729,15 +10234,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionPropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionPropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionPropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -10797,15 +10297,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionLinkComponent> l = this.linkList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionLinkComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.linkList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionLinkComponent>(this);
-            this.linkList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionLinkComponent>(this);
+        this.linkList = l;
       }
       return l;
     }
@@ -10865,15 +10360,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -10933,15 +10423,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionMaterialComponent> l = this.materialList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionMaterialComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.materialList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionMaterialComponent>(this);
-            this.materialList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionMaterialComponent>(this);
+        this.materialList = l;
       }
       return l;
     }
@@ -11001,15 +10486,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionAdditiveComponent> l = this.additiveList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionAdditiveComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additiveList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionAdditiveComponent>(this);
-            this.additiveList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionAdditiveComponent>(this);
+        this.additiveList = l;
       }
       return l;
     }
@@ -11069,15 +10549,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.productionIdentifierInUDIList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.productionIdentifierInUDIList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.productionIdentifierInUDIList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.productionIdentifierInUDIList = l;
       }
       return l;
     }
@@ -11145,13 +10620,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.guideline;
-            if (v == null) {
-              v = new DeviceDefinitionGuidelineComponent(this.modelContext);
-              this.guideline = v;
-            }
-          }
+          v = new DeviceDefinitionGuidelineComponent(this.modelContext);
+          this.guideline = v;
         }
       }
       return v;
@@ -11188,13 +10658,8 @@ public class DeviceDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.correctiveAction;
-            if (v == null) {
-              v = new DeviceDefinitionCorrectiveActionComponent(this.modelContext);
-              this.correctiveAction = v;
-            }
-          }
+          v = new DeviceDefinitionCorrectiveActionComponent(this.modelContext);
+          this.correctiveAction = v;
         }
       }
       return v;
@@ -11223,15 +10688,10 @@ public class DeviceDefinition extends CanonicalResource {
       List<DeviceDefinitionChargeItemComponent> l = this.chargeItemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceDefinitionChargeItemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.chargeItemList;
-          if (l == null) {
-            l = new BaseList<DeviceDefinitionChargeItemComponent>(this);
-            this.chargeItemList = l;
-          }
-        }
+        l = new BaseList<DeviceDefinitionChargeItemComponent>(this);
+        this.chargeItemList = l;
       }
       return l;
     }

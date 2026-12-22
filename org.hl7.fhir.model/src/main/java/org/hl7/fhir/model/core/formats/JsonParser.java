@@ -32372,11 +32372,7 @@ public class JsonParser extends JsonParserBase {
         composeEnumerationExtras("status", element.getStatusElement(), new Narrative.NarrativeStatusEnumFactory(modelContext), false);
       }
       if (element.hasDiv()) {
-        XhtmlNode node = element.getDiv();
-        if (node.getNsDecl() == null) {
-          node.attribute("xmlns", XHTML_NS);
-        }
-        composeXhtml("div", node);
+        composeXhtml("div", element.getDiv());
       }
   }
 

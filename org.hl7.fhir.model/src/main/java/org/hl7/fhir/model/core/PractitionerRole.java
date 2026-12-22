@@ -72,28 +72,28 @@ public class PractitionerRole extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this practitioner role record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * The period during which the person is authorized to act as a practitioner in these role(s) for the organization.
      */
     @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The period during which the practitioner is authorized to perform in these role(s)")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Practitioner that is able to provide the defined services for the organization.
      */
     @Child(name = "practitioner", type = {Practitioner.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Practitioner that provides services for the organization")
-    protected volatile Reference practitioner;
+    protected Reference practitioner;
 
     /**
      * The organization where this role is available.
      */
     @Child(name = "organization", type = {Organization.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization where the role is available")
-    protected volatile Reference organization;
+    protected Reference organization;
 
     /**
      * Roles which this practitioner is authorized to perform for the organization.
@@ -108,7 +108,7 @@ public class PractitionerRole extends DomainResource {
      */
     @Child(name = "display", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Denormalized practitioner name, role, organization and location")
-    protected volatile StringType display;
+    protected StringType display;
 
     /**
      * The specialty of a practitioner that describes the functional role they are practicing at a given organization or location.
@@ -160,7 +160,7 @@ public class PractitionerRole extends DomainResource {
      */
     @Child(name = "availability", type = {Availability.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Times the Practitioner is available at this location and/or healthcare service (including exceptions)")
-    protected volatile Availability availability;
+    protected Availability availability;
 
     /**
      *  Technical endpoints providing access to services operated for the practitioner with this role. Commonly used for locating scheduling services, or identifying where to send referrals electronically.
@@ -169,7 +169,7 @@ public class PractitionerRole extends DomainResource {
     @Description(shortDefinition="Endpoints for interacting with the practitioner in this role")
     protected List<Reference> endpointList;
 
-    private static final long serialVersionUID = 118504378L;
+    private static final long serialVersionUID = -318835150L;
 
   /**
    * Constructor
@@ -195,15 +195,10 @@ public class PractitionerRole extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -271,13 +266,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -336,13 +326,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -379,13 +364,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.practitioner;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.practitioner = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.practitioner = v;
         }
       }
       return v;
@@ -422,13 +402,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.organization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.organization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.organization = v;
         }
       }
       return v;
@@ -457,15 +432,10 @@ public class PractitionerRole extends DomainResource {
       List<CodeableConcept> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -533,13 +503,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.display;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.display = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.display = v;
         }
       }
       return v;
@@ -594,15 +559,10 @@ public class PractitionerRole extends DomainResource {
       List<CodeableConcept> l = this.specialtyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialtyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialtyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialtyList = l;
       }
       return l;
     }
@@ -662,15 +622,10 @@ public class PractitionerRole extends DomainResource {
       List<Reference> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.locationList = l;
       }
       return l;
     }
@@ -730,15 +685,10 @@ public class PractitionerRole extends DomainResource {
       List<Reference> l = this.healthcareServiceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.healthcareServiceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.healthcareServiceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.healthcareServiceList = l;
       }
       return l;
     }
@@ -798,15 +748,10 @@ public class PractitionerRole extends DomainResource {
       List<ExtendedContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExtendedContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ExtendedContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ExtendedContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -866,15 +811,10 @@ public class PractitionerRole extends DomainResource {
       List<CodeableConcept> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.characteristicList = l;
       }
       return l;
     }
@@ -934,15 +874,10 @@ public class PractitionerRole extends DomainResource {
       List<CodeableConcept> l = this.communicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.communicationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.communicationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.communicationList = l;
       }
       return l;
     }
@@ -1010,13 +945,8 @@ public class PractitionerRole extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.availability;
-            if (v == null) {
-              v = new Availability(this.modelContext);
-              this.availability = v;
-            }
-          }
+          v = new Availability(this.modelContext);
+          this.availability = v;
         }
       }
       return v;
@@ -1045,15 +975,10 @@ public class PractitionerRole extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }

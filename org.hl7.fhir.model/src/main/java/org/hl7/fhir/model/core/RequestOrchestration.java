@@ -67,35 +67,35 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to specific item from the PlanDefinition")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * A user-visible prefix for the action. For example a section or item numbering such as 1. or A.
          */
         @Child(name = "prefix", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible prefix for the action (e.g. 1. or A.)")
-        protected volatile StringType prefix;
+        protected StringType prefix;
 
         /**
          * The title of the action displayed to a user.
          */
         @Child(name = "title", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A short description of the action used to provide a summary to display to the user.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Short description of the action")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * A text equivalent of the action to be performed. This provides a human-interpretable description of the action when the definition is consumed by a system that might not be capable of interpreting it dynamically.
          */
         @Child(name = "textEquivalent", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Static text equivalent of the action, used if the dynamic aspects cannot be interpreted by the receiving system")
-        protected volatile MarkdownType textEquivalent;
+        protected MarkdownType textEquivalent;
 
         /**
          * Indicates how quickly the action should be addressed with respect to other actions.
@@ -103,7 +103,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "priority", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="routine | urgent | asap | stat")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-        protected volatile Enumeration<RequestPriority> priority;
+        protected Enumeration<RequestPriority> priority;
 
         /**
          * A code that provides meaning for the action or action group. For example, a section may have a LOINC code for a section of a documentation template.
@@ -160,14 +160,14 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "timing", type = {DateTimeType.class, Age.class, Period.class, Duration.class, Range.class, Timing.class, RelativeTime.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the action should take place")
-        protected volatile DataType timing;
+        protected DataType timing;
 
         /**
          * Identifies the facility where the action will occur; e.g. home, hospital, specific clinic, etc.
          */
         @Child(name = "location", type = {CodeableReference.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Where it should happen")
-        protected volatile CodeableReference location;
+        protected CodeableReference location;
 
         /**
          * The participant that should perform or be responsible for this action.
@@ -182,7 +182,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="create | update | remove | fire-event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * All - meaning the applicability of each child action is evaluated independently; if a child action is applicable according to the applicability criteria, it is applied. Any - meaning that each child action is evaluated in order, and the first action that returns an applicability of true will be applied, and processing of the parent action will stop. If not specified, the default behavior of All is used.
@@ -190,7 +190,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "applicabilityBehavior", type = {CodeType.class}, order=18, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="all | any")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-applicability-behavior")
-        protected volatile Enumeration<ActionApplicabilityBehavior> applicabilityBehavior;
+        protected Enumeration<ActionApplicabilityBehavior> applicabilityBehavior;
 
         /**
          * Defines the grouping behavior for the action and its children.
@@ -198,7 +198,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "groupingBehavior", type = {CodeType.class}, order=19, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="visual-group | logical-group | sentence-group")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-grouping-behavior")
-        protected volatile Enumeration<ActionGroupingBehavior> groupingBehavior;
+        protected Enumeration<ActionGroupingBehavior> groupingBehavior;
 
         /**
          * Defines the selection behavior for the action and its children.
@@ -206,7 +206,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "selectionBehavior", type = {CodeType.class}, order=20, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="any | all | all-or-none | exactly-one | at-most-one | one-or-more")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-selection-behavior")
-        protected volatile Enumeration<ActionSelectionBehavior> selectionBehavior;
+        protected Enumeration<ActionSelectionBehavior> selectionBehavior;
 
         /**
          * Defines expectations around whether an action is required.
@@ -214,7 +214,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "requiredBehavior", type = {CodeType.class}, order=21, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="must | could | must-unless-documented")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-required-behavior")
-        protected volatile Enumeration<ActionRequiredBehavior> requiredBehavior;
+        protected Enumeration<ActionRequiredBehavior> requiredBehavior;
 
         /**
          * Defines whether the action should usually be preselected.
@@ -222,7 +222,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "precheckBehavior", type = {CodeType.class}, order=22, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="yes | no")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-precheck-behavior")
-        protected volatile Enumeration<ActionPrecheckBehavior> precheckBehavior;
+        protected Enumeration<ActionPrecheckBehavior> precheckBehavior;
 
         /**
          * Defines whether the action can be selected multiple times.
@@ -230,28 +230,28 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "cardinalityBehavior", type = {CodeType.class}, order=23, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="single | multiple")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-cardinality-behavior")
-        protected volatile Enumeration<ActionCardinalityBehavior> cardinalityBehavior;
+        protected Enumeration<ActionCardinalityBehavior> cardinalityBehavior;
 
         /**
          * The resource that is the target of the action (e.g. CommunicationRequest).
          */
         @Child(name = "resource", type = {Reference.class}, order=24, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The target of the action")
-        protected volatile Reference resource;
+        protected Reference resource;
 
         /**
          * A reference to an ActivityDefinition that describes the action to be taken in detail, a Measure that specifies a measure to be evaluated, a MessageDefinition that specifies a message to be sent, a PlanDefinition that describes a series of actions to be taken, a Questionnaire that should be filled out, a SpecimenDefinition describing a specimen to be collected, an ObservationDefinition that specifies what observation should be captured, or an OperationDefinition that specifies what operation should be invoked. When the value is a uri, it is intended to be a reference to non-FHIR content that characterizes the action to be performed. This option is allowed to enable the PlanDefinition to be used to provide semi-structured representation, when the guidance is not computable, but there is still value in elaborating the overall structure with a PlanDefinition. The intended behavior when a definitionUri is realized as part of an apply is that it is copied to the resulting RequestOrchestration so that it is available to the consuming system. How that system interprets that uri is not specified.
          */
         @Child(name = "definition", type = {CanonicalType.class, UriType.class}, order=25, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the activity to be performed")
-        protected volatile DataType definition;
+        protected DataType definition;
 
         /**
          * A reference to a StructureMap resource that defines a transform that can be executed to produce the intent resource using the ActivityDefinition instance as the input.
          */
         @Child(name = "transform", type = {CanonicalType.class}, order=26, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Transform to apply the template")
-        protected volatile CanonicalType transform;
+        protected CanonicalType transform;
 
         /**
          * Customizations that should be applied to the statically defined resource. For example, if the dosage of a medication must be computed based on the patient's weight, a customization would be used to specify an expression that calculated the weight, and the path on the resource that would contain the result.
@@ -267,7 +267,7 @@ public class RequestOrchestration extends DomainResource {
         @Description(shortDefinition="Sub action")
         protected List<RequestOrchestrationActionComponent> actionList;
 
-        private static final long serialVersionUID = -1635333821L;
+        private static final long serialVersionUID = 1670411533L;
 
     /**
      * Constructor
@@ -301,13 +301,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -370,13 +365,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.prefix;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.prefix = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.prefix = v;
             }
           }
           return v;
@@ -439,13 +429,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -508,13 +493,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -577,13 +557,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.textEquivalent;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.textEquivalent = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.textEquivalent = v;
             }
           }
           return v;
@@ -646,13 +621,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.priority;
-                if (v == null) {
-                  v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-                  this.priority = v;
-                }
-              }
+              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+              this.priority = v;
             }
           }
           return v;
@@ -707,15 +677,10 @@ public class RequestOrchestration extends DomainResource {
           List<CodeableConcept> l = this.codeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.codeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.codeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.codeList = l;
           }
           return l;
         }
@@ -775,15 +740,10 @@ public class RequestOrchestration extends DomainResource {
           List<RelatedArtifact> l = this.documentationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.documentationList;
-              if (l == null) {
-                l = new BaseList<RelatedArtifact>(this);
-                this.documentationList = l;
-              }
-            }
+            l = new BaseList<RelatedArtifact>(this);
+            this.documentationList = l;
           }
           return l;
         }
@@ -843,15 +803,10 @@ public class RequestOrchestration extends DomainResource {
           List<Reference> l = this.goalList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.goalList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.goalList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.goalList = l;
           }
           return l;
         }
@@ -911,15 +866,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionConditionComponent> l = this.conditionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionConditionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conditionList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionConditionComponent>(this);
-                this.conditionList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionConditionComponent>(this);
+            this.conditionList = l;
           }
           return l;
         }
@@ -979,15 +929,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionInputComponent> l = this.inputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.inputList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionInputComponent>(this);
-                this.inputList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionInputComponent>(this);
+            this.inputList = l;
           }
           return l;
         }
@@ -1047,15 +992,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionOutputComponent> l = this.outputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionOutputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.outputList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionOutputComponent>(this);
-                this.outputList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionOutputComponent>(this);
+            this.outputList = l;
           }
           return l;
         }
@@ -1115,15 +1055,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionRelatedActionComponent> l = this.relatedActionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionRelatedActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relatedActionList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionRelatedActionComponent>(this);
-                this.relatedActionList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionRelatedActionComponent>(this);
+            this.relatedActionList = l;
           }
           return l;
         }
@@ -1194,13 +1129,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new DateTimeType();
-                this.timing = v;
-              }
-            }
+            v = new DateTimeType();
+            this.timing = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1222,13 +1152,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Age();
-                this.timing = v;
-              }
-            }
+            v = new Age();
+            this.timing = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1250,13 +1175,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Period();
-                this.timing = v;
-              }
-            }
+            v = new Period();
+            this.timing = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1278,13 +1198,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Duration();
-                this.timing = v;
-              }
-            }
+            v = new Duration();
+            this.timing = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1306,13 +1221,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Range();
-                this.timing = v;
-              }
-            }
+            v = new Range();
+            this.timing = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1334,13 +1244,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Timing();
-                this.timing = v;
-              }
-            }
+            v = new Timing();
+            this.timing = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -1362,13 +1267,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new RelativeTime();
-                this.timing = v;
-              }
-            }
+            v = new RelativeTime();
+            this.timing = v;
           }
           if (!(v instanceof RelativeTime))
             throw new FHIRException("Type mismatch: the type RelativeTime was expected, but "+v.getClass().getName()+" was encountered");
@@ -1412,13 +1312,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.location;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.location = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.location = v;
             }
           }
           return v;
@@ -1447,15 +1342,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionParticipantComponent> l = this.participantList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionParticipantComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.participantList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionParticipantComponent>(this);
-                this.participantList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionParticipantComponent>(this);
+            this.participantList = l;
           }
           return l;
         }
@@ -1523,13 +1413,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1566,13 +1451,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.applicabilityBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionApplicabilityBehavior>(modelContext, new ActionApplicabilityBehaviorEnumFactory(modelContext));
-                  this.applicabilityBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionApplicabilityBehavior>(modelContext, new ActionApplicabilityBehaviorEnumFactory(modelContext));
+              this.applicabilityBehavior = v;
             }
           }
           return v;
@@ -1635,13 +1515,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.groupingBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionGroupingBehavior>(modelContext, new ActionGroupingBehaviorEnumFactory(modelContext));
-                  this.groupingBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionGroupingBehavior>(modelContext, new ActionGroupingBehaviorEnumFactory(modelContext));
+              this.groupingBehavior = v;
             }
           }
           return v;
@@ -1704,13 +1579,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.selectionBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionSelectionBehavior>(modelContext, new ActionSelectionBehaviorEnumFactory(modelContext));
-                  this.selectionBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionSelectionBehavior>(modelContext, new ActionSelectionBehaviorEnumFactory(modelContext));
+              this.selectionBehavior = v;
             }
           }
           return v;
@@ -1773,13 +1643,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requiredBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionRequiredBehavior>(modelContext, new ActionRequiredBehaviorEnumFactory(modelContext));
-                  this.requiredBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionRequiredBehavior>(modelContext, new ActionRequiredBehaviorEnumFactory(modelContext));
+              this.requiredBehavior = v;
             }
           }
           return v;
@@ -1842,13 +1707,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.precheckBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionPrecheckBehavior>(modelContext, new ActionPrecheckBehaviorEnumFactory(modelContext));
-                  this.precheckBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionPrecheckBehavior>(modelContext, new ActionPrecheckBehaviorEnumFactory(modelContext));
+              this.precheckBehavior = v;
             }
           }
           return v;
@@ -1911,13 +1771,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.cardinalityBehavior;
-                if (v == null) {
-                  v = new Enumeration<ActionCardinalityBehavior>(modelContext, new ActionCardinalityBehaviorEnumFactory(modelContext));
-                  this.cardinalityBehavior = v;
-                }
-              }
+              v = new Enumeration<ActionCardinalityBehavior>(modelContext, new ActionCardinalityBehaviorEnumFactory(modelContext));
+              this.cardinalityBehavior = v;
             }
           }
           return v;
@@ -1980,13 +1835,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resource;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.resource = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.resource = v;
             }
           }
           return v;
@@ -2026,13 +1876,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new CanonicalType();
-                this.definition = v;
-              }
-            }
+            v = new CanonicalType();
+            this.definition = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2054,13 +1899,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.definition;
-              if (v == null) {
-                v = new UriType();
-                this.definition = v;
-              }
-            }
+            v = new UriType();
+            this.definition = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2104,13 +1944,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.transform;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.transform = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.transform = v;
             }
           }
           return v;
@@ -2165,15 +2000,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionDynamicValueComponent> l = this.dynamicValueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionDynamicValueComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dynamicValueList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionDynamicValueComponent>(this);
-                this.dynamicValueList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionDynamicValueComponent>(this);
+            this.dynamicValueList = l;
           }
           return l;
         }
@@ -2233,15 +2063,10 @@ public class RequestOrchestration extends DomainResource {
           List<RequestOrchestrationActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RequestOrchestrationActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<RequestOrchestrationActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<RequestOrchestrationActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -3239,16 +3064,16 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "kind", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="applicability | start | stop")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-condition-kind")
-        protected volatile Enumeration<ActionConditionKind> kind;
+        protected Enumeration<ActionConditionKind> kind;
 
         /**
          * An expression that returns true or false, indicating whether or not the condition is satisfied.
          */
         @Child(name = "expression", type = {Expression.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Boolean-valued expression")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = -568934604L;
+        private static final long serialVersionUID = 1506156198L;
 
     /**
      * Constructor
@@ -3293,13 +3118,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.kind;
-                if (v == null) {
-                  v = new Enumeration<ActionConditionKind>(modelContext, new ActionConditionKindEnumFactory(modelContext));
-                  this.kind = v;
-                }
-              }
+              v = new Enumeration<ActionConditionKind>(modelContext, new ActionConditionKindEnumFactory(modelContext));
+              this.kind = v;
             }
           }
           return v;
@@ -3358,13 +3178,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -3557,23 +3372,23 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Defines the data that is to be provided as input to the action.
          */
         @Child(name = "requirement", type = {DataRequirement.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile DataRequirement requirement;
+        protected DataRequirement requirement;
 
         /**
          * Points to an existing input or output element that provides data to this input.
          */
         @Child(name = "relatedData", type = {IdType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile IdType relatedData;
+        protected IdType relatedData;
 
-        private static final long serialVersionUID = -1356736786L;
+        private static final long serialVersionUID = 2055938656L;
 
     /**
      * Constructor
@@ -3607,13 +3422,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -3676,13 +3486,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirement;
-                if (v == null) {
-                  v = new DataRequirement(this.modelContext);
-                  this.requirement = v;
-                }
-              }
+              v = new DataRequirement(this.modelContext);
+              this.requirement = v;
             }
           }
           return v;
@@ -3719,13 +3524,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relatedData;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.relatedData = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.relatedData = v;
             }
           }
           return v;
@@ -3970,23 +3770,23 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User-visible title")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Defines the data that results as output from the action.
          */
         @Child(name = "requirement", type = {DataRequirement.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile DataRequirement requirement;
+        protected DataRequirement requirement;
 
         /**
          * Points to an existing input or output element that is results as output from the action.
          */
         @Child(name = "relatedData", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What data is provided")
-        protected volatile StringType relatedData;
+        protected StringType relatedData;
 
-        private static final long serialVersionUID = 1716868580L;
+        private static final long serialVersionUID = 2087163990L;
 
     /**
      * Constructor
@@ -4020,13 +3820,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -4089,13 +3884,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirement;
-                if (v == null) {
-                  v = new DataRequirement(this.modelContext);
-                  this.requirement = v;
-                }
-              }
+              v = new DataRequirement(this.modelContext);
+              this.requirement = v;
             }
           }
           return v;
@@ -4132,13 +3922,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relatedData;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.relatedData = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.relatedData = v;
             }
           }
           return v;
@@ -4383,7 +4168,7 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "targetId", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What action this is related to")
-        protected volatile IdType targetId;
+        protected IdType targetId;
 
         /**
          * The relationship of this action to the related action.
@@ -4391,7 +4176,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "relationship", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="before | before-start | before-end | concurrent | concurrent-with-start | concurrent-with-end | after | after-start | after-end")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-relationship-type")
-        protected volatile Enumeration<ActionRelationshipType> relationship;
+        protected Enumeration<ActionRelationshipType> relationship;
 
         /**
          * The relationship of the end of this action to the related action.
@@ -4399,16 +4184,16 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "endRelationship", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="before | before-start | before-end | concurrent | concurrent-with-start | concurrent-with-end | after | after-start | after-end")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-relationship-type")
-        protected volatile Enumeration<ActionRelationshipType> endRelationship;
+        protected Enumeration<ActionRelationshipType> endRelationship;
 
         /**
          * A duration or range of durations to apply to the relationship. For example, 30-60 minutes before.
          */
         @Child(name = "offset", type = {Duration.class, Range.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time offset for the relationship")
-        protected volatile DataType offset;
+        protected DataType offset;
 
-        private static final long serialVersionUID = -935906111L;
+        private static final long serialVersionUID = -940619353L;
 
     /**
      * Constructor
@@ -4454,13 +4239,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.targetId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.targetId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.targetId = v;
             }
           }
           return v;
@@ -4519,13 +4299,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationship;
-                if (v == null) {
-                  v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
-                  this.relationship = v;
-                }
-              }
+              v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
+              this.relationship = v;
             }
           }
           return v;
@@ -4584,13 +4359,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.endRelationship;
-                if (v == null) {
-                  v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
-                  this.endRelationship = v;
-                }
-              }
+              v = new Enumeration<ActionRelationshipType>(modelContext, new ActionRelationshipTypeEnumFactory(modelContext));
+              this.endRelationship = v;
             }
           }
           return v;
@@ -4656,13 +4426,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.offset;
-              if (v == null) {
-                v = new Duration();
-                this.offset = v;
-              }
-            }
+            v = new Duration();
+            this.offset = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -4684,13 +4449,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.offset;
-              if (v == null) {
-                v = new Range();
-                this.offset = v;
-              }
-            }
+            v = new Range();
+            this.offset = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4954,21 +4714,21 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="careteam | device | group | healthcareservice | location | organization | patient | practitioner | practitionerrole | relatedperson")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-type")
-        protected volatile Enumeration<ActionParticipantType> type;
+        protected Enumeration<ActionParticipantType> type;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeCanonical", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile CanonicalType typeCanonical;
+        protected CanonicalType typeCanonical;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeReference", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Endpoint.class, HealthcareService.class, Location.class, Medication.class, MedicinalProductDefinition.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class, SubstanceDefinition.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile Reference typeReference;
+        protected Reference typeReference;
 
         /**
          * The role the participant should play in performing the described action.
@@ -4976,7 +4736,7 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Nurse, Surgeon, Parent, etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-participant-role")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Indicates how the actor will be involved in the action - author, reviewer, witness, etc.
@@ -4984,16 +4744,16 @@ public class RequestOrchestration extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Author, Reviewer, Witness, etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-function-example")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * A reference to the actual participant.
          */
         @Child(name = "actor", type = {CanonicalType.class, BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Endpoint.class, HealthcareService.class, Location.class, Medication.class, MedicinalProductDefinition.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class, SubstanceDefinition.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who/what is participating?")
-        protected volatile DataType actor;
+        protected DataType actor;
 
-        private static final long serialVersionUID = 396685919L;
+        private static final long serialVersionUID = -353454793L;
 
     /**
      * Constructor
@@ -5027,13 +4787,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -5096,13 +4851,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeCanonical;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.typeCanonical = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.typeCanonical = v;
             }
           }
           return v;
@@ -5165,13 +4915,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeReference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.typeReference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.typeReference = v;
             }
           }
           return v;
@@ -5208,13 +4953,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -5251,13 +4991,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -5297,13 +5032,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.actor;
-              if (v == null) {
-                v = new CanonicalType();
-                this.actor = v;
-              }
-            }
+            v = new CanonicalType();
+            this.actor = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5325,13 +5055,8 @@ public class RequestOrchestration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.actor;
-              if (v == null) {
-                v = new Reference();
-                this.actor = v;
-              }
-            }
+            v = new Reference();
+            this.actor = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -5645,16 +5370,16 @@ public class RequestOrchestration extends DomainResource {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The path to the element to be set dynamically")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * An expression specifying the value of the customized element.
          */
         @Child(name = "expression", type = {Expression.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An expression that provides the dynamic value for the customization")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = 1386035988L;
+        private static final long serialVersionUID = 1230642886L;
 
     /**
      * Constructor
@@ -5688,13 +5413,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -5757,13 +5477,8 @@ public class RequestOrchestration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -5988,7 +5703,7 @@ public class RequestOrchestration extends DomainResource {
      */
     @Child(name = "groupIdentifier", type = {Identifier.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Composite request this is part of")
-    protected volatile Identifier groupIdentifier;
+    protected Identifier groupIdentifier;
 
     /**
      * The current state of the request. For request orchestrations, the status reflects the status of all the requests in the orchestration.
@@ -5996,7 +5711,7 @@ public class RequestOrchestration extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | on-hold | entered-in-error | ended | completed | revoked | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-status")
-    protected volatile Enumeration<RequestStatus> status;
+    protected Enumeration<RequestStatus> status;
 
     /**
      * Indicates the level of authority/intentionality associated with the request and where the request fits into the workflow chain.
@@ -6004,7 +5719,7 @@ public class RequestOrchestration extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * Indicates how quickly the request should be addressed with respect to other requests.
@@ -6012,7 +5727,7 @@ public class RequestOrchestration extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * A code that identifies what the overall request orchestration is.
@@ -6020,35 +5735,35 @@ public class RequestOrchestration extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What's being requested/ordered")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-code-example")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The subject for which the request orchestration was created.
      */
     @Child(name = "subject", type = {CareTeam.class, Device.class, Group.class, HealthcareService.class, Location.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who the request orchestration is about")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Describes the context of the request orchestration, if any.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Created as part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Indicates when the request orchestration was created.
      */
     @Child(name = "authoredOn", type = {DateTimeType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the request orchestration was authored")
-    protected volatile DateTimeType authoredOn;
+    protected DateTimeType authoredOn;
 
     /**
      * Provides a reference to the author of the request orchestration.
      */
     @Child(name = "author", type = {Device.class, Practitioner.class, PractitionerRole.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Device or practitioner that authored the request orchestration")
-    protected volatile Reference author;
+    protected Reference author;
 
     /**
      * Describes the reason for the request orchestration in coded or textual form.
@@ -6079,7 +5794,7 @@ public class RequestOrchestration extends DomainResource {
     @Description(shortDefinition="Proposed actions, if any")
     protected List<RequestOrchestrationActionComponent> actionList;
 
-    private static final long serialVersionUID = 1321192263L;
+    private static final long serialVersionUID = 526290045L;
 
   /**
    * Constructor
@@ -6117,15 +5832,10 @@ public class RequestOrchestration extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -6185,15 +5895,10 @@ public class RequestOrchestration extends DomainResource {
       List<CanonicalType> l = this.instantiatesCanonicalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instantiatesCanonicalList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.instantiatesCanonicalList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.instantiatesCanonicalList = l;
       }
       return l;
     }
@@ -6256,15 +5961,10 @@ public class RequestOrchestration extends DomainResource {
       List<UriType> l = this.instantiatesUriList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instantiatesUriList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.instantiatesUriList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.instantiatesUriList = l;
       }
       return l;
     }
@@ -6327,15 +6027,10 @@ public class RequestOrchestration extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -6395,15 +6090,10 @@ public class RequestOrchestration extends DomainResource {
       List<Reference> l = this.replacesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.replacesList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.replacesList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.replacesList = l;
       }
       return l;
     }
@@ -6471,13 +6161,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.groupIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.groupIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.groupIdentifier = v;
         }
       }
       return v;
@@ -6514,13 +6199,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6579,13 +6259,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -6644,13 +6319,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -6713,13 +6383,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -6756,13 +6421,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -6799,13 +6459,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -6842,13 +6497,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authoredOn;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.authoredOn = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.authoredOn = v;
         }
       }
       return v;
@@ -6911,13 +6561,8 @@ public class RequestOrchestration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.author;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.author = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.author = v;
         }
       }
       return v;
@@ -6946,15 +6591,10 @@ public class RequestOrchestration extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -7014,15 +6654,10 @@ public class RequestOrchestration extends DomainResource {
       List<Reference> l = this.goalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.goalList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.goalList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.goalList = l;
       }
       return l;
     }
@@ -7082,15 +6717,10 @@ public class RequestOrchestration extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -7150,15 +6780,10 @@ public class RequestOrchestration extends DomainResource {
       List<RequestOrchestrationActionComponent> l = this.actionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RequestOrchestrationActionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actionList;
-          if (l == null) {
-            l = new BaseList<RequestOrchestrationActionComponent>(this);
-            this.actionList = l;
-          }
-        }
+        l = new BaseList<RequestOrchestrationActionComponent>(this);
+        this.actionList = l;
       }
       return l;
     }

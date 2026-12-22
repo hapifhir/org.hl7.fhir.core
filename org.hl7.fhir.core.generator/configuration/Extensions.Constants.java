@@ -12,13 +12,12 @@ public class ExtensionDefinitions {
 {{consts}}
 
   // in use but not (or not yet) defined in the extension packages the generator loads
-  public static final String EXTENSIONS_WORKING_VERSION = "5.2.0";
-  public static final String EXT_TYPE_PROFILE_CONSTRAINTS = "http://hl7.org/fhir/tools/StructureDefinition/type-profile-constraints"; // whether the constraints on the root of a type profile have been merged into the snapshot element: full | partial | none
-  public static final String EXT_IMPLIED_TYPE_SLICE = "http://hl7.org/fhir/tools/StructureDefinition/implied-type-slice"; // a type slice the snapshot generator added so that a closed type slicing still allows the types no other slice covers; it adds no constraints
+  public static final String EXTENSIONS_WORKING_VERSION = "5.4.1";
   public static final String EXT_TX_CAPS_CONTENT = "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.codeSystem.content";
   public static final String EXT_MIN_QUANTITY = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-minQuantity";
   public static final String EXT_MAX_QUANTITY = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-maxQuantity";
-  public static final String EXT_FHIRVERSION_SPECIFIC_USE = "http://hl7.org/fhir/StructureDefinition/version-specific-use";
+  // version-specific-use is generated as EXT_APPLICABLE_VERSION (the IG publisher's name for it); this is the name r5 and the RN code use
+  public static final String EXT_FHIRVERSION_SPECIFIC_USE = EXT_APPLICABLE_VERSION;
   public static final String EXT_FHIRVERSION_SPECIFIC_USE_START = "startFhirVersion";
   public static final String EXT_FHIRVERSION_SPECIFIC_USE_END = "endFhirVersion";
   public static final String EXT_IGDEP_NO_SAVE = "http://hl7.org/fhir/tools/StructureDefinition/implementationguide-dependency-no-save"; // this is never persisted - it works around a circulatiry problem with THO

@@ -1530,14 +1530,14 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "index", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The index of the abstract test system")
-        protected volatile PositiveIntType index;
+        protected PositiveIntType index;
 
         /**
          * A short human-friendly label for the test system that is unique within this test script and may be used when rendering the script.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for the test system")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * Reference to requirements that must be satisfied by the test system.
@@ -1551,16 +1551,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Formatted information of this test system")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The explicit url path of the test system used in this test script. If populated, the test engine is not expected to prompt for or accept external input of this value.
          */
         @Child(name = "url", type = {UrlType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The url path of this test system")
-        protected volatile UrlType url;
+        protected UrlType url;
 
-        private static final long serialVersionUID = -1216640926L;
+        private static final long serialVersionUID = 1961918900L;
 
     /**
      * Constructor
@@ -1604,13 +1604,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.index;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.index = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.index = v;
             }
           }
           return v;
@@ -1669,13 +1664,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -1726,15 +1716,10 @@ public class TestScript extends CanonicalResource {
           List<CanonicalType> l = this.actorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actorList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.actorList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.actorList = l;
           }
           return l;
         }
@@ -1805,13 +1790,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1874,13 +1854,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -2218,15 +2193,10 @@ public class TestScript extends CanonicalResource {
           List<TestScriptMetadataLinkComponent> l = this.linkList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestScriptMetadataLinkComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.linkList;
-              if (l == null) {
-                l = new BaseList<TestScriptMetadataLinkComponent>(this);
-                this.linkList = l;
-              }
-            }
+            l = new BaseList<TestScriptMetadataLinkComponent>(this);
+            this.linkList = l;
           }
           return l;
         }
@@ -2286,15 +2256,10 @@ public class TestScript extends CanonicalResource {
           List<TestScriptMetadataCapabilityComponent> l = this.capabilityList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestScriptMetadataCapabilityComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.capabilityList;
-              if (l == null) {
-                l = new BaseList<TestScriptMetadataCapabilityComponent>(this);
-                this.capabilityList = l;
-              }
-            }
+            l = new BaseList<TestScriptMetadataCapabilityComponent>(this);
+            this.capabilityList = l;
           }
           return l;
         }
@@ -2524,16 +2489,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "url", type = {UriType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="URL to the specification")
-        protected volatile UriType url;
+        protected UriType url;
 
         /**
          * Short description of the link.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short description")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -2024187754L;
+        private static final long serialVersionUID = 1553261434L;
 
     /**
      * Constructor
@@ -2576,13 +2541,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -2641,13 +2601,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2861,21 +2816,21 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "required", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Are the capabilities required?")
-        protected volatile BooleanType required;
+        protected BooleanType required;
 
         /**
          * Whether or not the test execution will validate the given capabilities of the server in order for this test script to execute.
          */
         @Child(name = "validated", type = {BooleanType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Are the capabilities validated?")
-        protected volatile BooleanType validated;
+        protected BooleanType validated;
 
         /**
          * Description of the capabilities that this test script is requiring the server to support.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expected capabilities of the server")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Which origin server these requirements apply to.
@@ -2889,7 +2844,7 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "destination", type = {IntegerType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Which server these requirements apply to")
-        protected volatile IntegerType destination;
+        protected IntegerType destination;
 
         /**
          * Links to the FHIR specification that describes this interaction and the resources involved in more detail.
@@ -2903,9 +2858,9 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "capabilities", type = {CanonicalType.class}, order=7, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Required Capability Statement")
-        protected volatile CanonicalType capabilities;
+        protected CanonicalType capabilities;
 
-        private static final long serialVersionUID = 1638243365L;
+        private static final long serialVersionUID = -1543408937L;
 
     /**
      * Constructor
@@ -2950,13 +2905,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.required;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.required = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.required = v;
             }
           }
           return v;
@@ -3015,13 +2965,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.validated;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.validated = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.validated = v;
             }
           }
           return v;
@@ -3080,13 +3025,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3141,15 +3081,10 @@ public class TestScript extends CanonicalResource {
           List<IntegerType> l = this.originList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IntegerType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.originList;
-              if (l == null) {
-                l = new BaseList<IntegerType>(this);
-                this.originList = l;
-              }
-            }
+            l = new BaseList<IntegerType>(this);
+            this.originList = l;
           }
           return l;
         }
@@ -3220,13 +3155,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.destination;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.destination = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.destination = v;
             }
           }
           return v;
@@ -3277,15 +3207,10 @@ public class TestScript extends CanonicalResource {
           List<UriType> l = this.linkList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.linkList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.linkList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.linkList = l;
           }
           return l;
         }
@@ -3356,13 +3281,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.capabilities;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.capabilities = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.capabilities = v;
             }
           }
           return v;
@@ -3707,7 +3627,7 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "artifact", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The specific conformance artifact being tested")
-        protected volatile CanonicalType artifact;
+        protected CanonicalType artifact;
 
         /**
          * The expectation of whether the test must pass for the system to be considered conformant with the artifact: required - all tests are expected to pass, optional - all test are expected to pass but non-pass status may be allowed, strict - all tests are expected to pass and warnings are treated as a failure.
@@ -3715,7 +3635,7 @@ public class TestScript extends CanonicalResource {
         @Child(name = "conformance", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="required | optional | strict")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/testscript-scope-conformance-codes")
-        protected volatile CodeableConcept conformance;
+        protected CodeableConcept conformance;
 
         /**
          * The phase of testing for this artifact: unit - development / implementation phase, integration - internal system to system phase, production - live system to system phase (Note, this may involve pii/phi data).
@@ -3723,9 +3643,9 @@ public class TestScript extends CanonicalResource {
         @Child(name = "phase", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="unit | integration | production")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/testscript-scope-phase-codes")
-        protected volatile CodeableConcept phase;
+        protected CodeableConcept phase;
 
-        private static final long serialVersionUID = 374543121L;
+        private static final long serialVersionUID = 1465815019L;
 
     /**
      * Constructor
@@ -3768,13 +3688,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.artifact;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.artifact = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.artifact = v;
             }
           }
           return v;
@@ -3833,13 +3748,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conformance;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.conformance = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.conformance = v;
             }
           }
           return v;
@@ -3876,13 +3786,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.phase;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.phase = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.phase = v;
             }
           }
           return v;
@@ -4098,30 +4003,30 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "autocreate", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether or not to implicitly create the fixture during setup")
-        protected volatile BooleanType autocreate;
+        protected BooleanType autocreate;
 
         /**
          * Whether or not to implicitly delete the fixture during teardown. If true, the fixture is automatically deleted on each server being tested during teardown, therefore no delete operation is required for this fixture in the TestScript.teardown section.
          */
         @Child(name = "autodelete", type = {BooleanType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether or not to implicitly delete the fixture during teardown")
-        protected volatile BooleanType autodelete;
+        protected BooleanType autodelete;
 
         /**
          * Reference to the resource (containing the contents of the resource needed for operations). This is allowed to be a Parameters resource.
          */
         @Child(name = "resource", type = {Reference.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference of the resource")
-        protected volatile Reference resource;
+        protected Reference resource;
 
         /**
          * The expression for a specific element to extract from the fixture body.
          */
         @Child(name = "expression", type = {Expression.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expression against the fixture to extract the required element")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = -235755790L;
+        private static final long serialVersionUID = -218063274L;
 
     /**
      * Constructor
@@ -4165,13 +4070,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.autocreate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.autocreate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.autocreate = v;
             }
           }
           return v;
@@ -4230,13 +4130,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.autodelete;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.autodelete = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.autodelete = v;
             }
           }
           return v;
@@ -4295,13 +4190,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resource;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.resource = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.resource = v;
             }
           }
           return v;
@@ -4338,13 +4228,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -4585,58 +4470,58 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Descriptive name for this variable")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A default, hard-coded, or user-defined value for this variable.
          */
         @Child(name = "defaultValue", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Default, hard-coded, or user-defined value for this variable")
-        protected volatile StringType defaultValue;
+        protected StringType defaultValue;
 
         /**
          * A free text natural language description of the variable and its purpose.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Natural language description of the variable")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The expression for a specific value to evaluate against the fixture body. When variables are defined, only one of either expression, headerField or path must be specified.
          */
         @Child(name = "expression", type = {Expression.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expression against the fixture body")
-        protected volatile Expression expression;
+        protected Expression expression;
 
         /**
          * Will be used to grab the HTTP header field value from the headers that sourceId is pointing to.
          */
         @Child(name = "headerField", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTTP header field name for source")
-        protected volatile StringType headerField;
+        protected StringType headerField;
 
         /**
          * Displayable text string with hint help information to the user when entering a default value.
          */
         @Child(name = "hint", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Hint help text for default value to enter")
-        protected volatile StringType hint;
+        protected StringType hint;
 
         /**
          * XPath or JSONPath to evaluate against the fixture body.  When variables are defined, only one of either expression, headerField or path must be specified.
          */
         @Child(name = "path", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="XPath or JSONPath against the fixture body")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * Fixture to evaluate the XPath/JSONPath expression or the headerField  against within this variable.
          */
         @Child(name = "sourceId", type = {IdType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of source expression or headerField within this variable")
-        protected volatile IdType sourceId;
+        protected IdType sourceId;
 
-        private static final long serialVersionUID = -1886904191L;
+        private static final long serialVersionUID = 238257175L;
 
     /**
      * Constructor
@@ -4679,13 +4564,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -4744,13 +4624,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.defaultValue;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.defaultValue = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.defaultValue = v;
             }
           }
           return v;
@@ -4813,13 +4688,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -4882,13 +4752,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -4925,13 +4790,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.headerField;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.headerField = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.headerField = v;
             }
           }
           return v;
@@ -4994,13 +4854,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.hint;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.hint = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.hint = v;
             }
           }
           return v;
@@ -5063,13 +4918,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -5132,13 +4982,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.sourceId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.sourceId = v;
             }
           }
           return v;
@@ -5531,15 +5376,10 @@ public class TestScript extends CanonicalResource {
           List<SetupActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<SetupActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<SetupActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -5739,23 +5579,23 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "common", type = {}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Links or references to common collection(s) of actions")
-        protected volatile SetupActionCommonComponent common;
+        protected SetupActionCommonComponent common;
 
         /**
          * The operation to perform.
          */
         @Child(name = "operation", type = {}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The setup operation to perform")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
         /**
          * Evaluates the results of previous operations to determine if the server under test behaves appropriately.
          */
         @Child(name = "assert", type = {}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The assertion to perform")
-        protected volatile SetupActionAssertComponent assert_;
+        protected SetupActionAssertComponent assert_;
 
-        private static final long serialVersionUID = -89336280L;
+        private static final long serialVersionUID = 1884249090L;
 
     /**
      * Constructor
@@ -6035,14 +5875,14 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "testScript", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Canonical reference to the common TestScript instance")
-        protected volatile CanonicalType testScript;
+        protected CanonicalType testScript;
 
         /**
          * Common key reference that identifies the common collection of actions to perform as defined the this or the common testScript.
          */
         @Child(name = "keyRef", type = {IdType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Common key reference that identifies the common collection of actions to perform")
-        protected volatile IdType keyRef;
+        protected IdType keyRef;
 
         /**
          * Optional named parameter(s) to provide input values to the identified common collection of actions from this or an external TestScript.
@@ -6051,7 +5891,7 @@ public class TestScript extends CanonicalResource {
         @Description(shortDefinition="Parameter(s) to convey input values to the identified common collection of actions")
         protected List<SetupActionCommonParameterComponent> parameterList;
 
-        private static final long serialVersionUID = 1642455906L;
+        private static final long serialVersionUID = 1311282690L;
 
     /**
      * Constructor
@@ -6094,13 +5934,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.testScript;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.testScript = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.testScript = v;
             }
           }
           return v;
@@ -6163,13 +5998,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.keyRef;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.keyRef = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.keyRef = v;
             }
           }
           return v;
@@ -6220,15 +6050,10 @@ public class TestScript extends CanonicalResource {
           List<SetupActionCommonParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionCommonParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<SetupActionCommonParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<SetupActionCommonParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -6478,16 +6303,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name of the parameter from the identified common collection of actions")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The value to assign to this parameter from the identified common collection of actions from this or an external TestScript.
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value to assign to the parameter from the identified common collection of actions")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = 1243611936L;
+        private static final long serialVersionUID = 1244039482L;
 
     /**
      * Constructor
@@ -6531,13 +6356,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -6596,13 +6416,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -6813,7 +6628,7 @@ public class TestScript extends CanonicalResource {
         @Child(name = "type", type = {Coding.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The operation code type that will be executed")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/testscript-operation-codes")
-        protected volatile Coding type;
+        protected Coding type;
 
         /**
          * The type of the FHIR resource. See the [resource list](http://build.fhir.org/resourcelist.html). Data type of uri is needed when non-HL7 artifacts are identified.
@@ -6821,21 +6636,21 @@ public class TestScript extends CanonicalResource {
         @Child(name = "resource", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Resource type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/concrete-fhir-types")
-        protected volatile UriType resource;
+        protected UriType resource;
 
         /**
          * The label would be used for tracking/logging purposes by test engines.
          */
         @Child(name = "label", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging operation label")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * The description would be used by test engines for tracking and reporting purposes.
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting operation description")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The mime-type to use for RESTful operation in the 'Accept' header.
@@ -6843,7 +6658,7 @@ public class TestScript extends CanonicalResource {
         @Child(name = "accept", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Mime type to accept in the payload of the response, with charset etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/supplemented-mimetypes")
-        protected volatile CodeType accept;
+        protected CodeType accept;
 
         /**
          * The mime-type to use for RESTful operation in the 'Content-Type' header.
@@ -6851,21 +6666,21 @@ public class TestScript extends CanonicalResource {
         @Child(name = "contentType", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Mime type of the request payload contents, with charset etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/supplemented-mimetypes")
-        protected volatile CodeType contentType;
+        protected CodeType contentType;
 
         /**
          * The test system where the request message is destined. Must be one of the test system indices listed in TestScript.testSystem section.
          */
         @Child(name = "destination", type = {IntegerType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Server responding to the request")
-        protected volatile IntegerType destination;
+        protected IntegerType destination;
 
         /**
          * Whether or not to implicitly send the request url in encoded format. The default is true to match the standard RESTful client behavior. Set to false when communicating with a server that does not support encoded url paths.
          */
         @Child(name = "encodeRequestUrl", type = {BooleanType.class}, order=8, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether or not to send the request url in encoded format")
-        protected volatile BooleanType encodeRequestUrl;
+        protected BooleanType encodeRequestUrl;
 
         /**
          * The HTTP method the test engine MUST use for this operation regardless of any other operation details.
@@ -6873,21 +6688,21 @@ public class TestScript extends CanonicalResource {
         @Child(name = "method", type = {CodeType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="delete | get | options | patch | post | put | head")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/http-operations")
-        protected volatile Enumeration<TestScriptRequestMethodCodeValueSet> method;
+        protected Enumeration<TestScriptRequestMethodCodeValueSet> method;
 
         /**
          * The test system where the request message originates. Must be one of the test system indices listed in TestScript.testSystem section.
          */
         @Child(name = "origin", type = {IntegerType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Server initiating the request")
-        protected volatile IntegerType origin;
+        protected IntegerType origin;
 
         /**
          * Path plus parameters after [type].  Used to set parts of the request URL explicitly.
          */
         @Child(name = "params", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Explicitly defined path parameters")
-        protected volatile StringType params;
+        protected StringType params;
 
         /**
          * Header elements would be used to set HTTP headers.
@@ -6901,37 +6716,37 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "requestId", type = {IdType.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of mapped request")
-        protected volatile IdType requestId;
+        protected IdType requestId;
 
         /**
          * The fixture id (maybe new) to map to the response.
          */
         @Child(name = "responseId", type = {IdType.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of mapped response")
-        protected volatile IdType responseId;
+        protected IdType responseId;
 
         /**
          * The id of the fixture used as the body of a PUT or POST request.
          */
         @Child(name = "sourceId", type = {IdType.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of body for PUT and POST requests")
-        protected volatile IdType sourceId;
+        protected IdType sourceId;
 
         /**
          * Id of fixture used for extracting the [id],  [type], and [vid] for GET requests.
          */
         @Child(name = "targetId", type = {IdType.class}, order=16, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Id of fixture used for extracting the [id],  [type], and [vid] for GET requests")
-        protected volatile IdType targetId;
+        protected IdType targetId;
 
         /**
          * Complete request URL.
          */
         @Child(name = "url", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Request URL")
-        protected volatile StringType url;
+        protected StringType url;
 
-        private static final long serialVersionUID = -2000148611L;
+        private static final long serialVersionUID = -1243527675L;
 
     /**
      * Constructor
@@ -6974,13 +6789,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -7017,13 +6827,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resource;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.resource = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.resource = v;
             }
           }
           return v;
@@ -7086,13 +6891,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -7155,13 +6955,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -7224,13 +7019,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.accept;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.accept = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.accept = v;
             }
           }
           return v;
@@ -7293,13 +7083,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contentType;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.contentType = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.contentType = v;
             }
           }
           return v;
@@ -7362,13 +7147,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.destination;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.destination = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.destination = v;
             }
           }
           return v;
@@ -7427,13 +7207,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.encodeRequestUrl;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.encodeRequestUrl = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.encodeRequestUrl = v;
             }
           }
           return v;
@@ -7492,13 +7267,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new Enumeration<TestScriptRequestMethodCodeValueSet>(modelContext, new TestScriptRequestMethodCodeValueSetEnumFactory(modelContext));
-                  this.method = v;
-                }
-              }
+              v = new Enumeration<TestScriptRequestMethodCodeValueSet>(modelContext, new TestScriptRequestMethodCodeValueSetEnumFactory(modelContext));
+              this.method = v;
             }
           }
           return v;
@@ -7561,13 +7331,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.origin;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.origin = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.origin = v;
             }
           }
           return v;
@@ -7626,13 +7391,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.params;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.params = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.params = v;
             }
           }
           return v;
@@ -7687,15 +7447,10 @@ public class TestScript extends CanonicalResource {
           List<SetupActionOperationRequestHeaderComponent> l = this.requestHeaderList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionOperationRequestHeaderComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.requestHeaderList;
-              if (l == null) {
-                l = new BaseList<SetupActionOperationRequestHeaderComponent>(this);
-                this.requestHeaderList = l;
-              }
-            }
+            l = new BaseList<SetupActionOperationRequestHeaderComponent>(this);
+            this.requestHeaderList = l;
           }
           return l;
         }
@@ -7763,13 +7518,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requestId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.requestId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.requestId = v;
             }
           }
           return v;
@@ -7832,13 +7582,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.responseId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.responseId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.responseId = v;
             }
           }
           return v;
@@ -7901,13 +7646,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.sourceId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.sourceId = v;
             }
           }
           return v;
@@ -7970,13 +7710,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.targetId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.targetId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.targetId = v;
             }
           }
           return v;
@@ -8039,13 +7774,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -8639,16 +8369,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "field", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTTP header field name")
-        protected volatile StringType field;
+        protected StringType field;
 
         /**
          * The value of the header e.g. "application/fhir+xml".
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTTP headerfield value")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -959916937L;
+        private static final long serialVersionUID = -1822004669L;
 
     /**
      * Constructor
@@ -8692,13 +8422,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.field;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.field = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.field = v;
             }
           }
           return v;
@@ -8757,13 +8482,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -8973,14 +8693,14 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "label", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging assertion label")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * The key that identifies this assert (unique within this TestScript).
          */
         @Child(name = "key", type = {IdType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key that identifies this assert")
-        protected volatile IdType key;
+        protected IdType key;
 
         /**
          * A list of zero or more assert.key references to conditionally determine if this assert will be evaluated.
@@ -8994,7 +8714,7 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting assertion description")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The direction to use for the assertion.
@@ -9002,28 +8722,28 @@ public class TestScript extends CanonicalResource {
         @Child(name = "direction", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="response | request")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/assert-direction-codes")
-        protected volatile Enumeration<AssertionDirectionTypeValueSet> direction;
+        protected Enumeration<AssertionDirectionTypeValueSet> direction;
 
         /**
          * Id of the source fixture used as the contents to be evaluated by either the "assert.compareToSourceExpression" or "assert.compareToSourcePath" definition.
          */
         @Child(name = "compareToSourceId", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Id of the source fixture to be evaluated")
-        protected volatile StringType compareToSourceId;
+        protected StringType compareToSourceId;
 
         /**
          * The expression for a specific value to evaluate against the source fixture. When compareToSourceId is defined, either compareToSourceExpression or compareToSourcePath must be defined, but not both.
          */
         @Child(name = "compareToSourceExpression", type = {Expression.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expression to evaluate against the source fixture")
-        protected volatile Expression compareToSourceExpression;
+        protected Expression compareToSourceExpression;
 
         /**
          * XPath or JSONPath expression to evaluate against the source fixture. When compareToSourceId is defined, either compareToSourceExpression or compareToSourcePath must be defined, but not both.
          */
         @Child(name = "compareToSourcePath", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="XPath or JSONPath expression to evaluate against the source fixture")
-        protected volatile StringType compareToSourcePath;
+        protected StringType compareToSourcePath;
 
         /**
          * The mime-type contents to compare against the request or response message 'Content-Type' header.
@@ -9031,7 +8751,7 @@ public class TestScript extends CanonicalResource {
         @Child(name = "contentType", type = {CodeType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Mime type to compare against the 'Content-Type' header")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/supplemented-mimetypes")
-        protected volatile CodeType contentType;
+        protected CodeType contentType;
 
         /**
          * The default manual completion outcome applied to this assertion.
@@ -9039,35 +8759,35 @@ public class TestScript extends CanonicalResource {
         @Child(name = "defaultManualCompletion", type = {CodeType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="fail | pass | skip | stop")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/assert-manual-completion-codes")
-        protected volatile Enumeration<AssertionManualCompletionTypeValueSet> defaultManualCompletion;
+        protected Enumeration<AssertionManualCompletionTypeValueSet> defaultManualCompletion;
 
         /**
          * The expression to be evaluated against the request or response message contents - HTTP headers and payload.
          */
         @Child(name = "expression", type = {Expression.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expression to be evaluated")
-        protected volatile Expression expression;
+        protected Expression expression;
 
         /**
          * The HTTP header field name e.g. 'Location'.
          */
         @Child(name = "headerField", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTTP header field name")
-        protected volatile StringType headerField;
+        protected StringType headerField;
 
         /**
          * The ID of a fixture. Asserts that the response contains at a minimum the fixture specified by minimumId.
          */
         @Child(name = "minimumId", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of minimum content resource")
-        protected volatile StringType minimumId;
+        protected StringType minimumId;
 
         /**
          * Whether or not the test execution performs validation on the bundle navigation links.
          */
         @Child(name = "navigationLinks", type = {BooleanType.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Perform validation on navigation links?")
-        protected volatile BooleanType navigationLinks;
+        protected BooleanType navigationLinks;
 
         /**
          * The operator type defines the conditional behavior of the assert.
@@ -9075,14 +8795,14 @@ public class TestScript extends CanonicalResource {
         @Child(name = "operator", type = {CodeType.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="equals | notEquals | in | notIn | greaterThan | lessThan | empty | notEmpty | contains | notContains | eval | manualEval")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/assert-operator-codes")
-        protected volatile Enumeration<AssertionOperatorTypeValueSet> operator;
+        protected Enumeration<AssertionOperatorTypeValueSet> operator;
 
         /**
          * The XPath or JSONPath expression to be evaluated against the fixture representing the response received from server.
          */
         @Child(name = "path", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="XPath or JSONPath expression")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * The request method or HTTP operation code to compare against that used by the client system under test.
@@ -9090,14 +8810,14 @@ public class TestScript extends CanonicalResource {
         @Child(name = "requestMethod", type = {CodeType.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="delete | get | options | patch | post | put | head")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/http-operations")
-        protected volatile Enumeration<TestScriptRequestMethodCodeValueSet> requestMethod;
+        protected Enumeration<TestScriptRequestMethodCodeValueSet> requestMethod;
 
         /**
          * The value to use in a comparison against the request URL path string.
          */
         @Child(name = "requestURL", type = {StringType.class}, order=18, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Request URL comparison value")
-        protected volatile StringType requestURL;
+        protected StringType requestURL;
 
         /**
          * The type of the resource.  See the [resource list](http://build.fhir.org/resourcelist.html).
@@ -9105,7 +8825,7 @@ public class TestScript extends CanonicalResource {
         @Child(name = "resource", type = {UriType.class}, order=19, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Resource type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/concrete-fhir-types")
-        protected volatile UriType resource;
+        protected UriType resource;
 
         /**
          * continue | switchingProtocols | okay | created | accepted | nonAuthoritativeInformation | noContent | resetContent | partialContent | multipleChoices | movedPermanently | found | seeOther | notModified | useProxy | temporaryRedirect | permanentRedirect | badRequest | unauthorized | paymentRequired | forbidden | notFound | methodNotAllowed | notAcceptable | proxyAuthenticationRequired | requestTimeout | conflict | gone | lengthRequired | preconditionFailed | contentTooLarge | uriTooLong | unsupportedMediaType | rangeNotSatisfiable | expectationFailed | misdirectedRequest | unprocessableContent | upgradeRequired | internalServerError | notImplemented | badGateway | serviceUnavailable | gatewayTimeout | httpVersionNotSupported.
@@ -9113,49 +8833,49 @@ public class TestScript extends CanonicalResource {
         @Child(name = "response", type = {CodeType.class}, order=20, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="continue | switchingProtocols | okay | created | accepted | nonAuthoritativeInformation | noContent | resetContent | partialContent | multipleChoices | movedPermanently | found | seeOther | notModified | useProxy | temporaryRedirect | permanentRedirect | badRequest | unauthorized | paymentRequired | forbidden | notFound | methodNotAllowed | notAcceptable | proxyAuthenticationRequired | requestTimeout | conflict | gone | lengthRequired | preconditionFailed | contentTooLarge | uriTooLong | unsupportedMediaType | rangeNotSatisfiable | expectationFailed | misdirectedRequest | unprocessableContent | upgradeRequired | internalServerError | notImplemented | badGateway | serviceUnavailable | gatewayTimeout | httpVersionNotSupported")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/assert-response-code-types")
-        protected volatile Enumeration<AssertionResponseTypesValueSet> response;
+        protected Enumeration<AssertionResponseTypesValueSet> response;
 
         /**
          * The value of the HTTP response code to be tested.
          */
         @Child(name = "responseCode", type = {StringType.class}, order=21, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="HTTP response code to test")
-        protected volatile StringType responseCode;
+        protected StringType responseCode;
 
         /**
          * Fixture to evaluate the XPath/JSONPath expression or the headerField  against.
          */
         @Child(name = "sourceId", type = {IdType.class}, order=22, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixture Id of source expression or headerField")
-        protected volatile IdType sourceId;
+        protected IdType sourceId;
 
         /**
          * Whether or not the current test execution will stop on failure for this assert.
          */
         @Child(name = "stopTestOnFail", type = {BooleanType.class}, order=23, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If this assert fails, will the current test execution stop?")
-        protected volatile BooleanType stopTestOnFail;
+        protected BooleanType stopTestOnFail;
 
         /**
          * The ID of the Profile to validate against.
          */
         @Child(name = "validateProfileId", type = {IdType.class}, order=24, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Profile Id of validation profile reference")
-        protected volatile IdType validateProfileId;
+        protected IdType validateProfileId;
 
         /**
          * The value to compare to.
          */
         @Child(name = "value", type = {StringType.class}, order=25, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The value to compare to")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * Whether or not the test execution will produce a warning only on error for this assert.
          */
         @Child(name = "warningOnly", type = {BooleanType.class}, order=26, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Will this assert produce a warning only on error?")
-        protected volatile BooleanType warningOnly;
+        protected BooleanType warningOnly;
 
         /**
          * Links or references providing traceability to the testing requirements for this assert.
@@ -9164,7 +8884,7 @@ public class TestScript extends CanonicalResource {
         @Description(shortDefinition="Links or references to the testing requirements")
         protected List<SetupActionAssertRequirementComponent> requirementList;
 
-        private static final long serialVersionUID = 1988039292L;
+        private static final long serialVersionUID = -2035653716L;
 
     /**
      * Constructor
@@ -9208,13 +8928,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -9277,13 +8992,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -9338,15 +9048,10 @@ public class TestScript extends CanonicalResource {
           List<IdType> l = this.evaluateBasedOnList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IdType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.evaluateBasedOnList;
-              if (l == null) {
-                l = new BaseList<IdType>(this);
-                this.evaluateBasedOnList = l;
-              }
-            }
+            l = new BaseList<IdType>(this);
+            this.evaluateBasedOnList = l;
           }
           return l;
         }
@@ -9417,13 +9122,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -9486,13 +9186,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.direction;
-                if (v == null) {
-                  v = new Enumeration<AssertionDirectionTypeValueSet>(modelContext, new AssertionDirectionTypeValueSetEnumFactory(modelContext));
-                  this.direction = v;
-                }
-              }
+              v = new Enumeration<AssertionDirectionTypeValueSet>(modelContext, new AssertionDirectionTypeValueSetEnumFactory(modelContext));
+              this.direction = v;
             }
           }
           return v;
@@ -9555,13 +9250,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compareToSourceId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.compareToSourceId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.compareToSourceId = v;
             }
           }
           return v;
@@ -9624,13 +9314,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compareToSourceExpression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.compareToSourceExpression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.compareToSourceExpression = v;
             }
           }
           return v;
@@ -9667,13 +9352,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compareToSourcePath;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.compareToSourcePath = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.compareToSourcePath = v;
             }
           }
           return v;
@@ -9736,13 +9416,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contentType;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.contentType = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.contentType = v;
             }
           }
           return v;
@@ -9805,13 +9480,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.defaultManualCompletion;
-                if (v == null) {
-                  v = new Enumeration<AssertionManualCompletionTypeValueSet>(modelContext, new AssertionManualCompletionTypeValueSetEnumFactory(modelContext));
-                  this.defaultManualCompletion = v;
-                }
-              }
+              v = new Enumeration<AssertionManualCompletionTypeValueSet>(modelContext, new AssertionManualCompletionTypeValueSetEnumFactory(modelContext));
+              this.defaultManualCompletion = v;
             }
           }
           return v;
@@ -9874,13 +9544,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -9917,13 +9582,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.headerField;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.headerField = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.headerField = v;
             }
           }
           return v;
@@ -9986,13 +9646,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.minimumId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.minimumId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.minimumId = v;
             }
           }
           return v;
@@ -10055,13 +9710,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.navigationLinks;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.navigationLinks = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.navigationLinks = v;
             }
           }
           return v;
@@ -10120,13 +9770,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operator;
-                if (v == null) {
-                  v = new Enumeration<AssertionOperatorTypeValueSet>(modelContext, new AssertionOperatorTypeValueSetEnumFactory(modelContext));
-                  this.operator = v;
-                }
-              }
+              v = new Enumeration<AssertionOperatorTypeValueSet>(modelContext, new AssertionOperatorTypeValueSetEnumFactory(modelContext));
+              this.operator = v;
             }
           }
           return v;
@@ -10189,13 +9834,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -10258,13 +9898,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requestMethod;
-                if (v == null) {
-                  v = new Enumeration<TestScriptRequestMethodCodeValueSet>(modelContext, new TestScriptRequestMethodCodeValueSetEnumFactory(modelContext));
-                  this.requestMethod = v;
-                }
-              }
+              v = new Enumeration<TestScriptRequestMethodCodeValueSet>(modelContext, new TestScriptRequestMethodCodeValueSetEnumFactory(modelContext));
+              this.requestMethod = v;
             }
           }
           return v;
@@ -10327,13 +9962,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requestURL;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.requestURL = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.requestURL = v;
             }
           }
           return v;
@@ -10396,13 +10026,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resource;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.resource = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.resource = v;
             }
           }
           return v;
@@ -10465,13 +10090,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.response;
-                if (v == null) {
-                  v = new Enumeration<AssertionResponseTypesValueSet>(modelContext, new AssertionResponseTypesValueSetEnumFactory(modelContext));
-                  this.response = v;
-                }
-              }
+              v = new Enumeration<AssertionResponseTypesValueSet>(modelContext, new AssertionResponseTypesValueSetEnumFactory(modelContext));
+              this.response = v;
             }
           }
           return v;
@@ -10534,13 +10154,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.responseCode;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.responseCode = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.responseCode = v;
             }
           }
           return v;
@@ -10603,13 +10218,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.sourceId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.sourceId = v;
             }
           }
           return v;
@@ -10672,13 +10282,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.stopTestOnFail;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.stopTestOnFail = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.stopTestOnFail = v;
             }
           }
           return v;
@@ -10737,13 +10342,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.validateProfileId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.validateProfileId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.validateProfileId = v;
             }
           }
           return v;
@@ -10806,13 +10406,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -10875,13 +10470,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.warningOnly;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.warningOnly = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.warningOnly = v;
             }
           }
           return v;
@@ -10932,15 +10522,10 @@ public class TestScript extends CanonicalResource {
           List<SetupActionAssertRequirementComponent> l = this.requirementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionAssertRequirementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.requirementList;
-              if (l == null) {
-                l = new BaseList<SetupActionAssertRequirementComponent>(this);
-                this.requirementList = l;
-              }
-            }
+            l = new BaseList<SetupActionAssertRequirementComponent>(this);
+            this.requirementList = l;
           }
           return l;
         }
@@ -11801,16 +11386,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Canonical reference to the Requirements instance")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * Requirements.statement.key that identifies the statement that this assert satisfies.
          */
         @Child(name = "key", type = {IdType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Requirements statement key identifier")
-        protected volatile IdType key;
+        protected IdType key;
 
-        private static final long serialVersionUID = -381487009L;
+        private static final long serialVersionUID = -448361333L;
 
     /**
      * Constructor
@@ -11854,13 +11439,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -11919,13 +11499,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -12135,14 +11710,14 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging name of this test")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A short description of the test used by test engines for tracking and reporting purposes.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting short description of the test")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Action would contain either an operation or an assertion.
@@ -12151,7 +11726,7 @@ public class TestScript extends CanonicalResource {
         @Description(shortDefinition="A test operation or assert to perform")
         protected List<TestActionComponent> actionList;
 
-        private static final long serialVersionUID = -496238215L;
+        private static final long serialVersionUID = -675318253L;
 
     /**
      * Constructor
@@ -12185,13 +11760,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -12254,13 +11824,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -12315,15 +11880,10 @@ public class TestScript extends CanonicalResource {
           List<TestActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<TestActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<TestActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -12573,23 +12133,23 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "common", type = {SetupActionCommonComponent.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Links or references to common collection(s) of actions")
-        protected volatile SetupActionCommonComponent common;
+        protected SetupActionCommonComponent common;
 
         /**
          * An operation would involve a REST request to a server.
          */
         @Child(name = "operation", type = {SetupActionOperationComponent.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The setup operation to perform")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
         /**
          * Evaluates the results of previous operations to determine if the server under test behaves appropriately.
          */
         @Child(name = "assert", type = {SetupActionAssertComponent.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The setup assertion to perform")
-        protected volatile SetupActionAssertComponent assert_;
+        protected SetupActionAssertComponent assert_;
 
-        private static final long serialVersionUID = -89336280L;
+        private static final long serialVersionUID = 1884249090L;
 
     /**
      * Constructor
@@ -12623,13 +12183,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.common;
-                if (v == null) {
-                  v = new SetupActionCommonComponent(this.modelContext);
-                  this.common = v;
-                }
-              }
+              v = new SetupActionCommonComponent(this.modelContext);
+              this.common = v;
             }
           }
           return v;
@@ -12666,13 +12221,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new SetupActionOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new SetupActionOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -12709,13 +12259,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.assert_;
-                if (v == null) {
-                  v = new SetupActionAssertComponent(this.modelContext);
-                  this.assert_ = v;
-                }
-              }
+              v = new SetupActionAssertComponent(this.modelContext);
+              this.assert_ = v;
             }
           }
           return v;
@@ -12969,15 +12514,10 @@ public class TestScript extends CanonicalResource {
           List<TeardownActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TeardownActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<TeardownActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<TeardownActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -13177,16 +12717,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "common", type = {SetupActionCommonComponent.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Links or references to common collection(s) of actions")
-        protected volatile SetupActionCommonComponent common;
+        protected SetupActionCommonComponent common;
 
         /**
          * An operation would involve a REST request to a server.
          */
         @Child(name = "operation", type = {SetupActionOperationComponent.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The teardown operation to perform")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
-        private static final long serialVersionUID = -745967434L;
+        private static final long serialVersionUID = 375118660L;
 
     /**
      * Constructor
@@ -13229,13 +12769,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.common;
-                if (v == null) {
-                  v = new SetupActionCommonComponent(this.modelContext);
-                  this.common = v;
-                }
-              }
+              v = new SetupActionCommonComponent(this.modelContext);
+              this.common = v;
             }
           }
           return v;
@@ -13272,13 +12807,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new SetupActionOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new SetupActionOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -13468,21 +12998,21 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "key", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key that identifies this common collection of actions")
-        protected volatile IdType key;
+        protected IdType key;
 
         /**
          * The name of this this common collection of actions used for tracking/logging purposes by test engines.
          */
         @Child(name = "name", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging name of this common collection of actions")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A short description of this common collection of actions used by test engines for tracking and reporting purposes.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting short description of this common collection of actions")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Optional named parameter(s) to provide input values to this common collection of actions from this or an external TestScript.
@@ -13498,7 +13028,7 @@ public class TestScript extends CanonicalResource {
         @Description(shortDefinition="A common operation or assert that can be re-used in this script")
         protected List<CommonActionComponent> actionList;
 
-        private static final long serialVersionUID = -1853933292L;
+        private static final long serialVersionUID = -1296670258L;
 
     /**
      * Constructor
@@ -13542,13 +13072,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -13607,13 +13132,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -13676,13 +13196,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -13737,15 +13252,10 @@ public class TestScript extends CanonicalResource {
           List<CommonParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CommonParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<CommonParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<CommonParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -13805,15 +13315,10 @@ public class TestScript extends CanonicalResource {
           List<CommonActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CommonActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<CommonActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<CommonActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -14118,16 +13623,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging name of this parameter to be used in this common collection of actions")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * An optional short description of this parameter to be used this common collection of actions used by test engines for tracking and reporting purposes.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting short description of this parameter to be used this common collection of actions")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -774279445L;
+        private static final long serialVersionUID = 398817669L;
 
     /**
      * Constructor
@@ -14161,13 +13666,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -14230,13 +13730,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -14450,16 +13945,16 @@ public class TestScript extends CanonicalResource {
          */
         @Child(name = "operation", type = {SetupActionOperationComponent.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The common operation that can be re-used in this script")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
         /**
          * Evaluates the results of previous operations to determine if the server under test behaves appropriately.
          */
         @Child(name = "assert", type = {SetupActionAssertComponent.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The common assertion to perform")
-        protected volatile SetupActionAssertComponent assert_;
+        protected SetupActionAssertComponent assert_;
 
-        private static final long serialVersionUID = -843747599L;
+        private static final long serialVersionUID = 992014059L;
 
     /**
      * Constructor
@@ -14493,13 +13988,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new SetupActionOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new SetupActionOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -14536,13 +14026,8 @@ public class TestScript extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.assert_;
-                if (v == null) {
-                  v = new SetupActionAssertComponent(this.modelContext);
-                  this.assert_ = v;
-                }
-              }
+              v = new SetupActionAssertComponent(this.modelContext);
+              this.assert_ = v;
             }
           }
           return v;
@@ -14730,7 +14215,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this test script, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this test script when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -14744,7 +14229,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the test script")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -14752,21 +14237,21 @@ public class TestScript extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the test script. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this test script (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the test script.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this test script (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this test script. Enables tracking the life-cycle of the content.
@@ -14774,28 +14259,28 @@ public class TestScript extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
+    protected Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this test script is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the test script was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the test script changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the test script.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -14809,7 +14294,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the test script")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate test script instances.
@@ -14831,21 +14316,21 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this test script is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the test script and/or its contents. Copyright statements are generally legal restrictions on the use and publishing of the test script.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Use and/or publishing restrictions")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are resctricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * An abstract server used in operations within this test script in the origin element.
@@ -14859,7 +14344,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "metadata", type = {}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Required capability that is assumed to function correctly on the FHIR server being tested")
-    protected volatile TestScriptMetadataComponent metadata;
+    protected TestScriptMetadataComponent metadata;
 
     /**
      * The scope indicates a conformance artifact that is tested by the test(s) within this test case and the expectation of the test outcome(s) as well as the intended test phase inclusion.
@@ -14894,7 +14379,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "setup", type = {}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A series of required setup operations before tests are executed")
-    protected volatile TestScriptSetupComponent setup;
+    protected TestScriptSetupComponent setup;
 
     /**
      * A test in this script.
@@ -14908,7 +14393,7 @@ public class TestScript extends CanonicalResource {
      */
     @Child(name = "teardown", type = {}, order=25, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A series of required clean up steps")
-    protected volatile TestScriptTeardownComponent teardown;
+    protected TestScriptTeardownComponent teardown;
 
     /**
      * A common collection of actions that can be re-used in a TestScript.
@@ -14917,7 +14402,7 @@ public class TestScript extends CanonicalResource {
     @Description(shortDefinition="A common collection of actions in this script")
     protected List<TestScriptCommonComponent> commonList;
 
-    private static final long serialVersionUID = -1260724430L;
+    private static final long serialVersionUID = -236928942L;
 
   /**
    * Constructor
@@ -14961,13 +14446,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -15022,15 +14502,10 @@ public class TestScript extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -15098,13 +14573,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -15170,13 +14640,8 @@ public class TestScript extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -15198,13 +14663,8 @@ public class TestScript extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -15248,13 +14708,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -15313,13 +14768,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -15382,13 +14832,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -15447,13 +14892,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -15512,13 +14952,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -15581,13 +15016,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -15642,15 +15072,10 @@ public class TestScript extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -15718,13 +15143,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -15779,15 +15199,10 @@ public class TestScript extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -15847,15 +15262,10 @@ public class TestScript extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -15923,13 +15333,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -15992,13 +15397,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -16061,13 +15461,8 @@ public class TestScript extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -16122,15 +15517,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptTestSystemComponent> l = this.testSystemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptTestSystemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.testSystemList;
-          if (l == null) {
-            l = new BaseList<TestScriptTestSystemComponent>(this);
-            this.testSystemList = l;
-          }
-        }
+        l = new BaseList<TestScriptTestSystemComponent>(this);
+        this.testSystemList = l;
       }
       return l;
     }
@@ -16213,15 +15603,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptScopeComponent> l = this.scopeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptScopeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.scopeList;
-          if (l == null) {
-            l = new BaseList<TestScriptScopeComponent>(this);
-            this.scopeList = l;
-          }
-        }
+        l = new BaseList<TestScriptScopeComponent>(this);
+        this.scopeList = l;
       }
       return l;
     }
@@ -16281,15 +15666,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptFixtureComponent> l = this.fixtureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptFixtureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.fixtureList;
-          if (l == null) {
-            l = new BaseList<TestScriptFixtureComponent>(this);
-            this.fixtureList = l;
-          }
-        }
+        l = new BaseList<TestScriptFixtureComponent>(this);
+        this.fixtureList = l;
       }
       return l;
     }
@@ -16349,15 +15729,10 @@ public class TestScript extends CanonicalResource {
       List<CanonicalType> l = this.profileList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.profileList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.profileList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.profileList = l;
       }
       return l;
     }
@@ -16420,15 +15795,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptVariableComponent> l = this.variableList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptVariableComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.variableList;
-          if (l == null) {
-            l = new BaseList<TestScriptVariableComponent>(this);
-            this.variableList = l;
-          }
-        }
+        l = new BaseList<TestScriptVariableComponent>(this);
+        this.variableList = l;
       }
       return l;
     }
@@ -16511,15 +15881,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptTestComponent> l = this.testList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptTestComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.testList;
-          if (l == null) {
-            l = new BaseList<TestScriptTestComponent>(this);
-            this.testList = l;
-          }
-        }
+        l = new BaseList<TestScriptTestComponent>(this);
+        this.testList = l;
       }
       return l;
     }
@@ -16602,15 +15967,10 @@ public class TestScript extends CanonicalResource {
       List<TestScriptCommonComponent> l = this.commonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestScriptCommonComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.commonList;
-          if (l == null) {
-            l = new BaseList<TestScriptCommonComponent>(this);
-            this.commonList = l;
-          }
-        }
+        l = new BaseList<TestScriptCommonComponent>(this);
+        this.commonList = l;
       }
       return l;
     }

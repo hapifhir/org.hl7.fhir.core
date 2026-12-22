@@ -75,7 +75,7 @@ public class RegulatedAuthorization extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The defining type of case")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/regulated-authorization-case-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The status associated with the case.
@@ -83,14 +83,14 @@ public class RegulatedAuthorization extends DomainResource {
         @Child(name = "status", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status associated with the case")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-        protected volatile CodeableConcept status;
+        protected CodeableConcept status;
 
         /**
          * Relevant date for this case.
          */
         @Child(name = "date", type = {Period.class, DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Relevant date for this case")
-        protected volatile DataType date;
+        protected DataType date;
 
         /**
          * A regulatory submission from an organization to a regulator, as part of an assessing case. Multiple applications may occur over time, with more or different information to support or modify the submission or the authorization. The applications can be considered as steps within the longer running case or procedure for this authorization process.
@@ -99,7 +99,7 @@ public class RegulatedAuthorization extends DomainResource {
         @Description(shortDefinition="Applications submitted to obtain a regulated authorization. Steps within the longer running case or procedure")
         protected List<RegulatedAuthorizationCaseComponent> applicationList;
 
-        private static final long serialVersionUID = -1811153782L;
+        private static final long serialVersionUID = -1152767800L;
 
     /**
      * Constructor
@@ -125,15 +125,10 @@ public class RegulatedAuthorization extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -201,13 +196,8 @@ public class RegulatedAuthorization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -244,13 +234,8 @@ public class RegulatedAuthorization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.status = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -290,13 +275,8 @@ public class RegulatedAuthorization extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.date;
-              if (v == null) {
-                v = new Period();
-                this.date = v;
-              }
-            }
+            v = new Period();
+            this.date = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -318,13 +298,8 @@ public class RegulatedAuthorization extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.date;
-              if (v == null) {
-                v = new DateTimeType();
-                this.date = v;
-              }
-            }
+            v = new DateTimeType();
+            this.date = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -360,15 +335,10 @@ public class RegulatedAuthorization extends DomainResource {
           List<RegulatedAuthorizationCaseComponent> l = this.applicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<RegulatedAuthorizationCaseComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.applicationList;
-              if (l == null) {
-                l = new BaseList<RegulatedAuthorizationCaseComponent>(this);
-                this.applicationList = l;
-              }
-            }
+            l = new BaseList<RegulatedAuthorizationCaseComponent>(this);
+            this.applicationList = l;
           }
           return l;
         }
@@ -701,14 +671,14 @@ public class RegulatedAuthorization extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Overall type of this authorization, for example drug marketing approval, orphan drug designation")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/regulated-authorization-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * General textual supporting information.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="General textual supporting information")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The territory (e.g., country, jurisdiction etc.) in which the authorization has been granted.
@@ -724,21 +694,21 @@ public class RegulatedAuthorization extends DomainResource {
     @Child(name = "status", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="The status that is authorised e.g. approved. Intermediate states can be tracked with cases and applications")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * The date at which the current status was assigned.
      */
     @Child(name = "statusDate", type = {DateTimeType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date at which the current status was assigned")
-    protected volatile DateTimeType statusDate;
+    protected DateTimeType statusDate;
 
     /**
      * The time period in which the regulatory approval, clearance or licensing is in effect. As an example, a Marketing Authorization includes the date of authorization and/or an expiration date.
      */
     @Child(name = "validityPeriod", type = {Period.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The time period in which the regulatory approval etc. is in effect, e.g. a Marketing Authorization includes the date of authorization and/or expiration date")
-    protected volatile Period validityPeriod;
+    protected Period validityPeriod;
 
     /**
      * Condition for which the use of the regulated product applies.
@@ -753,7 +723,7 @@ public class RegulatedAuthorization extends DomainResource {
     @Child(name = "intendedUse", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The intended use of the product, e.g. prevention, treatment")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-intended-use")
-    protected volatile CodeableConcept intendedUse;
+    protected CodeableConcept intendedUse;
 
     /**
      * The legal or regulatory framework against which this authorization is granted, or other reasons for it.
@@ -768,14 +738,14 @@ public class RegulatedAuthorization extends DomainResource {
      */
     @Child(name = "holder", type = {Organization.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The organization that has been granted this authorization, by the regulator")
-    protected volatile Reference holder;
+    protected Reference holder;
 
     /**
      * The regulatory authority or authorizing body granting the authorization. For example, European Medicines Agency (EMA), Food and Drug Administration (FDA), Health Canada (HC), etc.
      */
     @Child(name = "regulator", type = {Organization.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The regulatory authority or authorizing body granting the authorization")
-    protected volatile Reference regulator;
+    protected Reference regulator;
 
     /**
      * Additional information or supporting documentation about the authorization.
@@ -789,9 +759,9 @@ public class RegulatedAuthorization extends DomainResource {
      */
     @Child(name = "case", type = {}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The case or regulatory procedure for granting or amending a regulated authorization. Note: This area is subject to ongoing review and the workgroup is seeking implementer feedback on its use (see link at bottom of page)")
-    protected volatile RegulatedAuthorizationCaseComponent case_;
+    protected RegulatedAuthorizationCaseComponent case_;
 
-    private static final long serialVersionUID = -1059874216L;
+    private static final long serialVersionUID = 356001058L;
 
   /**
    * Constructor
@@ -817,15 +787,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -885,15 +850,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<Reference> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -961,13 +921,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -1004,13 +959,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -1065,15 +1015,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<CodeableConcept> l = this.regionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.regionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.regionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.regionList = l;
       }
       return l;
     }
@@ -1141,13 +1086,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -1184,13 +1124,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.statusDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.statusDate = v;
         }
       }
       return v;
@@ -1253,13 +1188,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.validityPeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.validityPeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.validityPeriod = v;
         }
       }
       return v;
@@ -1288,15 +1218,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<CodeableReference> l = this.indicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.indicationList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.indicationList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.indicationList = l;
       }
       return l;
     }
@@ -1364,13 +1289,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intendedUse;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.intendedUse = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.intendedUse = v;
         }
       }
       return v;
@@ -1399,15 +1319,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<CodeableConcept> l = this.basisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basisList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.basisList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.basisList = l;
       }
       return l;
     }
@@ -1475,13 +1390,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.holder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.holder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.holder = v;
         }
       }
       return v;
@@ -1518,13 +1428,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.regulator;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.regulator = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.regulator = v;
         }
       }
       return v;
@@ -1553,15 +1458,10 @@ public class RegulatedAuthorization extends DomainResource {
       List<Reference> l = this.attachedDocumentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.attachedDocumentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.attachedDocumentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.attachedDocumentList = l;
       }
       return l;
     }
@@ -1629,13 +1529,8 @@ public class RegulatedAuthorization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.case_;
-            if (v == null) {
-              v = new RegulatedAuthorizationCaseComponent(this.modelContext);
-              this.case_ = v;
-            }
-          }
+          v = new RegulatedAuthorizationCaseComponent(this.modelContext);
+          this.case_ = v;
         }
       }
       return v;

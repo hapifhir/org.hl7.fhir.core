@@ -203,16 +203,16 @@ public class DocumentReference extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of relationship to target resource")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/document-related-artifact-type")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The target document of the related resource.
          */
         @Child(name = "target", type = {Reference.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Target of the reference")
-        protected volatile Reference target;
+        protected Reference target;
 
-        private static final long serialVersionUID = 1565959322L;
+        private static final long serialVersionUID = -60941036L;
 
     /**
      * Constructor
@@ -257,13 +257,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -300,13 +295,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.target;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.target = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.target = v;
             }
           }
           return v;
@@ -500,23 +490,23 @@ public class DocumentReference extends DomainResource {
         @Child(name = "mode", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="personal | professional | legal | official")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/composition-attestation-mode")
-        protected volatile CodeableConcept mode;
+        protected CodeableConcept mode;
 
         /**
          * When the document was attested by the party.
          */
         @Child(name = "time", type = {DateTimeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the document was attested")
-        protected volatile DateTimeType time;
+        protected DateTimeType time;
 
         /**
          * Who attested the document in the specified way.
          */
         @Child(name = "party", type = {Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class, Organization.class, Group.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who attested the document")
-        protected volatile Reference party;
+        protected Reference party;
 
-        private static final long serialVersionUID = -2035706874L;
+        private static final long serialVersionUID = -221677668L;
 
     /**
      * Constructor
@@ -561,13 +551,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -604,13 +589,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.time;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.time = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.time = v;
             }
           }
           return v;
@@ -673,13 +653,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -899,16 +874,16 @@ public class DocumentReference extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The relationship type with another document")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/document-relationship-type")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The target document of this relationship.
          */
         @Child(name = "target", type = {DocumentReference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Target of the relationship")
-        protected volatile Reference target;
+        protected Reference target;
 
-        private static final long serialVersionUID = 1565959322L;
+        private static final long serialVersionUID = -60941036L;
 
     /**
      * Constructor
@@ -954,13 +929,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -997,13 +967,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.target;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.target = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.target = v;
             }
           }
           return v;
@@ -1196,7 +1161,7 @@ public class DocumentReference extends DomainResource {
          */
         @Child(name = "attachment", type = {Attachment.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Where to access the document")
-        protected volatile Attachment attachment;
+        protected Attachment attachment;
 
         /**
          * An identifier of the document constraints, encoding, structure, and template that the document conforms to beyond the base format indicated in the mimeType.
@@ -1205,7 +1170,7 @@ public class DocumentReference extends DomainResource {
         @Description(shortDefinition="Content profile rules for the document")
         protected List<DocumentReferenceContentProfileComponent> profileList;
 
-        private static final long serialVersionUID = 1267760712L;
+        private static final long serialVersionUID = 1836100648L;
 
     /**
      * Constructor
@@ -1250,13 +1215,8 @@ public class DocumentReference extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.attachment;
-                if (v == null) {
-                  v = new Attachment(this.modelContext);
-                  this.attachment = v;
-                }
-              }
+              v = new Attachment(this.modelContext);
+              this.attachment = v;
             }
           }
           return v;
@@ -1285,15 +1245,10 @@ public class DocumentReference extends DomainResource {
           List<DocumentReferenceContentProfileComponent> l = this.profileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DocumentReferenceContentProfileComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.profileList;
-              if (l == null) {
-                l = new BaseList<DocumentReferenceContentProfileComponent>(this);
-                this.profileList = l;
-              }
-            }
+            l = new BaseList<DocumentReferenceContentProfileComponent>(this);
+            this.profileList = l;
           }
           return l;
         }
@@ -1523,9 +1478,9 @@ public class DocumentReference extends DomainResource {
         @Child(name = "value", type = {Coding.class, UriType.class, CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code|uri|canonical")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-HL7FormatCodes")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1103968886L;
+        private static final long serialVersionUID = -36626282L;
 
     /**
      * Constructor
@@ -1573,13 +1528,8 @@ public class DocumentReference extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1601,13 +1551,8 @@ public class DocumentReference extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1629,13 +1574,8 @@ public class DocumentReference extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1827,7 +1767,7 @@ public class DocumentReference extends DomainResource {
      */
     @Child(name = "version", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="An explicitly assigned identifier of a variation of the content in the DocumentReference")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * An activity that is fulfilled in whole or in part by the creation of this document.
@@ -1842,7 +1782,7 @@ public class DocumentReference extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="current | superseded | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/document-reference-status")
-    protected volatile Enumeration<DocumentReferenceStatus> status;
+    protected Enumeration<DocumentReferenceStatus> status;
 
     /**
      * The status of the underlying document.
@@ -1850,7 +1790,7 @@ public class DocumentReference extends DomainResource {
     @Child(name = "docStatus", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="registered | partial | preliminary | final | amended | corrected | appended | cancelled | entered-in-error | deprecated | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/composition-status")
-    protected volatile Enumeration<CompositionStatus> docStatus;
+    protected Enumeration<CompositionStatus> docStatus;
 
     /**
      * Imaging modality used. This may include both acquisition and non-acquisition modalities.
@@ -1866,7 +1806,7 @@ public class DocumentReference extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Kind of document (LOINC if possible)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/doc-typecodes")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * A categorization for the type of document referenced - helps for indexing and searching. This may be implied by or derived from the code specified in the DocumentReference.type.
@@ -1881,7 +1821,7 @@ public class DocumentReference extends DomainResource {
      */
     @Child(name = "subject", type = {Reference.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who/what is the subject of the document")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The encounter or other triggering event during which this DocumentReference was created or to which the creation of this record is tightly associated.
@@ -1919,7 +1859,7 @@ public class DocumentReference extends DomainResource {
     @Child(name = "facilityType", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Kind of facility where patient was seen")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/c80-facilitycodes")
-    protected volatile CodeableConcept facilityType;
+    protected CodeableConcept facilityType;
 
     /**
      * This property may convey specifics about the practice setting where the content was created, often reflecting the clinical specialty.
@@ -1927,21 +1867,21 @@ public class DocumentReference extends DomainResource {
     @Child(name = "practiceSetting", type = {CodeableConcept.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Additional details about where the content was created (e.g. clinical specialty)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/c80-practice-codes")
-    protected volatile CodeableConcept practiceSetting;
+    protected CodeableConcept practiceSetting;
 
     /**
      * The time period over which the service that is described by the document was provided.
      */
     @Child(name = "period", type = {Period.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time of service that is being documented")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * When the document reference was created.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When this document reference was created")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * Identifies who is responsible for adding the information to the document.
@@ -1962,7 +1902,7 @@ public class DocumentReference extends DomainResource {
      */
     @Child(name = "custodian", type = {Organization.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Organization which maintains the document")
-    protected volatile Reference custodian;
+    protected Reference custodian;
 
     /**
      * Relationships that this document reference has with other document references that already exist.
@@ -1976,7 +1916,7 @@ public class DocumentReference extends DomainResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human-readable description")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * A set of Security-Tag codes specifying the level of privacy/security of the Document found at DocumentReference.content.attachment.url. Note that DocumentReference.meta.security contains the security labels of the data elements in DocumentReference, while DocumentReference.securityLabel contains the security labels for the document the reference refers to. The distinction recognizes that the document may contain sensitive information, while the DocumentReference is metadata about the document and thus might not be as sensitive as the document. For example: a psychotherapy episode may contain highly sensitive information, while the metadata may simply indicate that some episode happened.
@@ -1993,7 +1933,7 @@ public class DocumentReference extends DomainResource {
     @Description(shortDefinition="Document referenced")
     protected List<DocumentReferenceContentComponent> contentList;
 
-    private static final long serialVersionUID = 1534579914L;
+    private static final long serialVersionUID = -702029908L;
 
   /**
    * Constructor
@@ -2031,15 +1971,10 @@ public class DocumentReference extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2107,13 +2042,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -2168,15 +2098,10 @@ public class DocumentReference extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -2244,13 +2169,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DocumentReferenceStatus>(modelContext, new DocumentReferenceStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DocumentReferenceStatus>(modelContext, new DocumentReferenceStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2309,13 +2229,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.docStatus;
-            if (v == null) {
-              v = new Enumeration<CompositionStatus>(modelContext, new CompositionStatusEnumFactory(modelContext));
-              this.docStatus = v;
-            }
-          }
+          v = new Enumeration<CompositionStatus>(modelContext, new CompositionStatusEnumFactory(modelContext));
+          this.docStatus = v;
         }
       }
       return v;
@@ -2370,15 +2285,10 @@ public class DocumentReference extends DomainResource {
       List<CodeableConcept> l = this.modalityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modalityList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.modalityList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.modalityList = l;
       }
       return l;
     }
@@ -2446,13 +2356,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -2481,15 +2386,10 @@ public class DocumentReference extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -2557,13 +2457,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -2592,15 +2487,10 @@ public class DocumentReference extends DomainResource {
       List<Reference> l = this.contextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contextList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.contextList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.contextList = l;
       }
       return l;
     }
@@ -2660,15 +2550,10 @@ public class DocumentReference extends DomainResource {
       List<CodeableReference> l = this.eventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.eventList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.eventList = l;
       }
       return l;
     }
@@ -2728,15 +2613,10 @@ public class DocumentReference extends DomainResource {
       List<DocumentReferenceRelatedComponent> l = this.relatedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DocumentReferenceRelatedComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedList;
-          if (l == null) {
-            l = new BaseList<DocumentReferenceRelatedComponent>(this);
-            this.relatedList = l;
-          }
-        }
+        l = new BaseList<DocumentReferenceRelatedComponent>(this);
+        this.relatedList = l;
       }
       return l;
     }
@@ -2796,15 +2676,10 @@ public class DocumentReference extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -2872,13 +2747,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.facilityType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.facilityType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.facilityType = v;
         }
       }
       return v;
@@ -2915,13 +2785,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.practiceSetting;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.practiceSetting = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.practiceSetting = v;
         }
       }
       return v;
@@ -2958,13 +2823,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -3001,13 +2861,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3062,15 +2917,10 @@ public class DocumentReference extends DomainResource {
       List<Reference> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -3130,15 +2980,10 @@ public class DocumentReference extends DomainResource {
       List<DocumentReferenceAttesterComponent> l = this.attesterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DocumentReferenceAttesterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.attesterList;
-          if (l == null) {
-            l = new BaseList<DocumentReferenceAttesterComponent>(this);
-            this.attesterList = l;
-          }
-        }
+        l = new BaseList<DocumentReferenceAttesterComponent>(this);
+        this.attesterList = l;
       }
       return l;
     }
@@ -3206,13 +3051,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.custodian;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.custodian = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.custodian = v;
         }
       }
       return v;
@@ -3241,15 +3081,10 @@ public class DocumentReference extends DomainResource {
       List<DocumentReferenceRelatesToComponent> l = this.relatesToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DocumentReferenceRelatesToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatesToList;
-          if (l == null) {
-            l = new BaseList<DocumentReferenceRelatesToComponent>(this);
-            this.relatesToList = l;
-          }
-        }
+        l = new BaseList<DocumentReferenceRelatesToComponent>(this);
+        this.relatesToList = l;
       }
       return l;
     }
@@ -3317,13 +3152,8 @@ public class DocumentReference extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3378,15 +3208,10 @@ public class DocumentReference extends DomainResource {
       List<CodeableConcept> l = this.securityLabelList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.securityLabelList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.securityLabelList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.securityLabelList = l;
       }
       return l;
     }
@@ -3446,15 +3271,10 @@ public class DocumentReference extends DomainResource {
       List<DocumentReferenceContentComponent> l = this.contentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DocumentReferenceContentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contentList;
-          if (l == null) {
-            l = new BaseList<DocumentReferenceContentComponent>(this);
-            this.contentList = l;
-          }
-        }
+        l = new BaseList<DocumentReferenceContentComponent>(this);
+        this.contentList = l;
       }
       return l;
     }

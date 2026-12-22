@@ -418,7 +418,7 @@ public class AuditEvent extends DomainResource {
         @Child(name = "code", type = {Coding.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether the event succeeded or failed")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-outcome")
-        protected volatile Coding code;
+        protected Coding code;
 
         /**
          * Additional details about the error. This MAY be a text description of the error or a system code that identifies the error.
@@ -428,7 +428,7 @@ public class AuditEvent extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-outcome-detail-example")
         protected List<CodeableConcept> detailList;
 
-        private static final long serialVersionUID = 98266613L;
+        private static final long serialVersionUID = 1554844629L;
 
     /**
      * Constructor
@@ -473,13 +473,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -508,15 +503,10 @@ public class AuditEvent extends DomainResource {
           List<CodeableConcept> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -745,7 +735,7 @@ public class AuditEvent extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How agent participated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participation-role-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Roles the agent holds that authorize the participation in the activity.
@@ -760,21 +750,21 @@ public class AuditEvent extends DomainResource {
          */
         @Child(name = "who", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, Device.class, DeviceDefinition.class, RelatedPerson.class, Group.class, HealthcareService.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifier of who")
-        protected volatile Reference who;
+        protected Reference who;
 
         /**
          * Indicator that the user is or is not the requestor, or initiator, for the event being audited.
          */
         @Child(name = "requestor", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether user is initiator")
-        protected volatile BooleanType requestor;
+        protected BooleanType requestor;
 
         /**
          * Where the agent location is known, the agent location when the event occurred.
          */
         @Child(name = "location", type = {Location.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The agent location when the event occurred")
-        protected volatile Reference location;
+        protected Reference location;
 
         /**
          * Where the policy(ies) are known that authorized the agent participation in the event. Typically, a single activity MAY have multiple applicable policies, such as patient consent, guarantor funding, etc. The policy would also indicate the security token used.
@@ -788,7 +778,7 @@ public class AuditEvent extends DomainResource {
          */
         @Child(name = "network", type = {Endpoint.class, UriType.class, StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="This agent network location for the activity")
-        protected volatile DataType network;
+        protected DataType network;
 
         /**
          * The authorization (e.g., PurposeOfUse) that was used during the event being recorded.
@@ -798,7 +788,7 @@ public class AuditEvent extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-PurposeOfUse")
         protected List<CodeableConcept> authorizationList;
 
-        private static final long serialVersionUID = -1462453257L;
+        private static final long serialVersionUID = 549420631L;
 
     /**
      * Constructor
@@ -843,13 +833,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -878,15 +863,10 @@ public class AuditEvent extends DomainResource {
           List<CodeableConcept> l = this.roleList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.roleList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.roleList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.roleList = l;
           }
           return l;
         }
@@ -954,13 +934,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.who;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.who = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.who = v;
             }
           }
           return v;
@@ -997,13 +972,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requestor;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.requestor = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.requestor = v;
             }
           }
           return v;
@@ -1062,13 +1032,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.location;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.location = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.location = v;
             }
           }
           return v;
@@ -1097,15 +1062,10 @@ public class AuditEvent extends DomainResource {
           List<UriType> l = this.policyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.policyList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.policyList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.policyList = l;
           }
           return l;
         }
@@ -1179,13 +1139,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.network;
-              if (v == null) {
-                v = new Reference();
-                this.network = v;
-              }
-            }
+            v = new Reference();
+            this.network = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1207,13 +1162,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.network;
-              if (v == null) {
-                v = new UriType();
-                this.network = v;
-              }
-            }
+            v = new UriType();
+            this.network = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1235,13 +1185,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.network;
-              if (v == null) {
-                v = new StringType();
-                this.network = v;
-              }
-            }
+            v = new StringType();
+            this.network = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1277,15 +1222,10 @@ public class AuditEvent extends DomainResource {
           List<CodeableConcept> l = this.authorizationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.authorizationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.authorizationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.authorizationList = l;
           }
           return l;
         }
@@ -1694,14 +1634,14 @@ public class AuditEvent extends DomainResource {
          */
         @Child(name = "site", type = {Location.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Logical source location within the enterprise")
-        protected volatile Reference site;
+        protected Reference site;
 
         /**
          * Identifier of the source where the event was detected.
          */
         @Child(name = "observer", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, Device.class, RelatedPerson.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The identity of source detecting the event")
-        protected volatile Reference observer;
+        protected Reference observer;
 
         /**
          * Code specifying the type of source where event originated.
@@ -1711,7 +1651,7 @@ public class AuditEvent extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/security-source-type")
         protected List<CodeableConcept> typeList;
 
-        private static final long serialVersionUID = 536490093L;
+        private static final long serialVersionUID = 1290155207L;
 
     /**
      * Constructor
@@ -1756,13 +1696,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.site;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.site = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.site = v;
             }
           }
           return v;
@@ -1799,13 +1734,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.observer;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.observer = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.observer = v;
             }
           }
           return v;
@@ -1834,15 +1764,10 @@ public class AuditEvent extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -2098,7 +2023,7 @@ public class AuditEvent extends DomainResource {
          */
         @Child(name = "what", type = {Reference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specific instance of resource")
-        protected volatile Reference what;
+        protected Reference what;
 
         /**
          * Code representing the role the entity played in the event being audited.
@@ -2106,7 +2031,7 @@ public class AuditEvent extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What role the entity played")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/object-role-example")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Security labels for the identified entity.
@@ -2121,14 +2046,14 @@ public class AuditEvent extends DomainResource {
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Descriptive text")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The query parameters for a query-type entities.
          */
         @Child(name = "query", type = {Base64BinaryType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Query parameters")
-        protected volatile Base64BinaryType query;
+        protected Base64BinaryType query;
 
         /**
          * Tagged value pairs for conveying additional information about the entity.
@@ -2144,7 +2069,7 @@ public class AuditEvent extends DomainResource {
         @Description(shortDefinition="Entity is attributed to this agent")
         protected List<AuditEventAgentComponent> agentList;
 
-        private static final long serialVersionUID = -465053436L;
+        private static final long serialVersionUID = 1586243296L;
 
     /**
      * Constructor
@@ -2178,13 +2103,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.what;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.what = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.what = v;
             }
           }
           return v;
@@ -2221,13 +2141,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -2256,15 +2171,10 @@ public class AuditEvent extends DomainResource {
           List<CodeableConcept> l = this.securityLabelList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.securityLabelList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.securityLabelList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.securityLabelList = l;
           }
           return l;
         }
@@ -2332,13 +2242,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2401,13 +2306,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.query;
-                if (v == null) {
-                  v = new Base64BinaryType(modelContext);
-                  this.query = v;
-                }
-              }
+              v = new Base64BinaryType(modelContext);
+              this.query = v;
             }
           }
           return v;
@@ -2462,15 +2362,10 @@ public class AuditEvent extends DomainResource {
           List<AuditEventEntityDetailComponent> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AuditEventEntityDetailComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<AuditEventEntityDetailComponent>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<AuditEventEntityDetailComponent>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -2530,15 +2425,10 @@ public class AuditEvent extends DomainResource {
           List<AuditEventAgentComponent> l = this.agentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AuditEventAgentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.agentList;
-              if (l == null) {
-                l = new BaseList<AuditEventAgentComponent>(this);
-                this.agentList = l;
-              }
-            }
+            l = new BaseList<AuditEventAgentComponent>(this);
+            this.agentList = l;
           }
           return l;
         }
@@ -2906,16 +2796,16 @@ public class AuditEvent extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The name of the extra detail property")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-entity-detail-type-example")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The  value of the extra detail.
          */
         @Child(name = "value", type = {Quantity.class, CodeableConcept.class, StringType.class, BooleanType.class, IntegerType.class, Range.class, Ratio.class, TimeType.class, DateTimeType.class, Period.class, Base64BinaryType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Property value")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -2961,13 +2851,8 @@ public class AuditEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -3007,13 +2892,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -3035,13 +2915,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3063,13 +2938,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3091,13 +2961,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3119,13 +2984,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3147,13 +3007,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -3175,13 +3030,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -3203,13 +3053,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3231,13 +3076,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3259,13 +3099,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -3287,13 +3122,8 @@ public class AuditEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3545,7 +3375,7 @@ public class AuditEvent extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="High level categorization of audit event")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-type-example")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * Describes what happened. The most specific codes for the event.
@@ -3561,7 +3391,7 @@ public class AuditEvent extends DomainResource {
     @Child(name = "action", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Type of action performed during the event")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-action")
-    protected volatile Enumeration<AuditEventAction> action;
+    protected Enumeration<AuditEventAction> action;
 
     /**
      * Indicates and enables segmentation of various severity including debugging from critical.
@@ -3569,28 +3399,28 @@ public class AuditEvent extends DomainResource {
     @Child(name = "severity", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="emergency | alert | critical | error | warning | notice | informational | debug")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-severity")
-    protected volatile Enumeration<AuditEventSeverity> severity;
+    protected Enumeration<AuditEventSeverity> severity;
 
     /**
      * The time or period during which the activity occurred.
      */
     @Child(name = "occurred", type = {Period.class, DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the activity occurred")
-    protected volatile DataType occurred;
+    protected DataType occurred;
 
     /**
      * The time when the event was recorded.
      */
     @Child(name = "recorded", type = {InstantType.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time when the event was recorded")
-    protected volatile InstantType recorded;
+    protected InstantType recorded;
 
     /**
      * Indicates whether the event succeeded or failed. A free text descripiton can be given in outcome.text.
      */
     @Child(name = "outcome", type = {}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether the event succeeded or failed")
-    protected volatile AuditEventOutcomeComponent outcome;
+    protected AuditEventOutcomeComponent outcome;
 
     /**
      * The authorization (e.g., PurposeOfUse) that was used during the event being recorded.
@@ -3612,14 +3442,14 @@ public class AuditEvent extends DomainResource {
      */
     @Child(name = "patient", type = {Patient.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The patient is the subject of the data used/created/updated/deleted during the activity")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * This will typically be the encounter the event occurred, but some events MAY be initiated prior to or after the official completion of an encounter but still be tied to the context of the encounter (e.g. pre-admission lab tests).
      */
     @Child(name = "encounter", type = {Encounter.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Encounter within which this event occurred or which the event is tightly associated")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * An actor taking an active role in the event or activity that is logged.
@@ -3633,7 +3463,7 @@ public class AuditEvent extends DomainResource {
      */
     @Child(name = "source", type = {}, order=12, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Audit Event Reporter")
-    protected volatile AuditEventSourceComponent source;
+    protected AuditEventSourceComponent source;
 
     /**
      * Specific instances of data or objects that have been accessed.
@@ -3642,7 +3472,7 @@ public class AuditEvent extends DomainResource {
     @Description(shortDefinition="Data or objects used")
     protected List<AuditEventEntityComponent> entityList;
 
-    private static final long serialVersionUID = 1507174253L;
+    private static final long serialVersionUID = 1912043403L;
 
   /**
    * Constructor
@@ -3690,13 +3520,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3725,15 +3550,10 @@ public class AuditEvent extends DomainResource {
       List<CodeableConcept> l = this.subtypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subtypeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.subtypeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.subtypeList = l;
       }
       return l;
     }
@@ -3801,13 +3621,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.action;
-            if (v == null) {
-              v = new Enumeration<AuditEventAction>(modelContext, new AuditEventActionEnumFactory(modelContext));
-              this.action = v;
-            }
-          }
+          v = new Enumeration<AuditEventAction>(modelContext, new AuditEventActionEnumFactory(modelContext));
+          this.action = v;
         }
       }
       return v;
@@ -3870,13 +3685,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.severity;
-            if (v == null) {
-              v = new Enumeration<AuditEventSeverity>(modelContext, new AuditEventSeverityEnumFactory(modelContext));
-              this.severity = v;
-            }
-          }
+          v = new Enumeration<AuditEventSeverity>(modelContext, new AuditEventSeverityEnumFactory(modelContext));
+          this.severity = v;
         }
       }
       return v;
@@ -3942,13 +3752,8 @@ public class AuditEvent extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurred;
-          if (v == null) {
-            v = new Period();
-            this.occurred = v;
-          }
-        }
+        v = new Period();
+        this.occurred = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -3970,13 +3775,8 @@ public class AuditEvent extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurred;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurred = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurred = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4020,13 +3820,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorded;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.recorded = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.recorded = v;
         }
       }
       return v;
@@ -4085,13 +3880,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outcome;
-            if (v == null) {
-              v = new AuditEventOutcomeComponent(this.modelContext);
-              this.outcome = v;
-            }
-          }
+          v = new AuditEventOutcomeComponent(this.modelContext);
+          this.outcome = v;
         }
       }
       return v;
@@ -4120,15 +3910,10 @@ public class AuditEvent extends DomainResource {
       List<CodeableConcept> l = this.authorizationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorizationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.authorizationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.authorizationList = l;
       }
       return l;
     }
@@ -4188,15 +3973,10 @@ public class AuditEvent extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -4264,13 +4044,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -4307,13 +4082,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -4342,15 +4112,10 @@ public class AuditEvent extends DomainResource {
       List<AuditEventAgentComponent> l = this.agentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AuditEventAgentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.agentList;
-          if (l == null) {
-            l = new BaseList<AuditEventAgentComponent>(this);
-            this.agentList = l;
-          }
-        }
+        l = new BaseList<AuditEventAgentComponent>(this);
+        this.agentList = l;
       }
       return l;
     }
@@ -4418,13 +4183,8 @@ public class AuditEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new AuditEventSourceComponent(this.modelContext);
-              this.source = v;
-            }
-          }
+          v = new AuditEventSourceComponent(this.modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -4453,15 +4213,10 @@ public class AuditEvent extends DomainResource {
       List<AuditEventEntityComponent> l = this.entityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AuditEventEntityComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.entityList;
-          if (l == null) {
-            l = new BaseList<AuditEventEntityComponent>(this);
-            this.entityList = l;
-          }
-        }
+        l = new BaseList<AuditEventEntityComponent>(this);
+        this.entityList = l;
       }
       return l;
     }

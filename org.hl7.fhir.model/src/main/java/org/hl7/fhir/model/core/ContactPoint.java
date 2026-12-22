@@ -398,14 +398,14 @@ public class ContactPoint extends DataType implements ICompositeType {
     @Child(name = "system", type = {CodeType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="phone | fax | email | pager | url | sms | other")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/contact-point-system")
-    protected volatile Enumeration<ContactPointSystem> system;
+    protected Enumeration<ContactPointSystem> system;
 
     /**
      * The actual contact point details, in a form that is meaningful to the designated communication system (i.e. phone number or email address).
      */
     @Child(name = "value", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The actual contact point details")
-    protected volatile StringType value;
+    protected StringType value;
 
     /**
      * Identifies the purpose for the contact point.
@@ -413,23 +413,23 @@ public class ContactPoint extends DataType implements ICompositeType {
     @Child(name = "use", type = {CodeType.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="home | work | temp | old | mobile - purpose of this contact point")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/contact-point-use")
-    protected volatile Enumeration<ContactPointUse> use;
+    protected Enumeration<ContactPointUse> use;
 
     /**
      * Specifies a preferred order in which to use a set of contacts. ContactPoints with lower rank values are more preferred than those with higher rank values.
      */
     @Child(name = "rank", type = {PositiveIntType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specify preferred order of use (1 = highest)")
-    protected volatile PositiveIntType rank;
+    protected PositiveIntType rank;
 
     /**
      * Time period when the contact point was/is in use.
      */
     @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period when the contact point was/is in use")
-    protected volatile Period period;
+    protected Period period;
 
-    private static final long serialVersionUID = 50503661L;
+    private static final long serialVersionUID = -350633383L;
 
   /**
    * Constructor
@@ -463,13 +463,8 @@ public class ContactPoint extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.system;
-            if (v == null) {
-              v = new Enumeration<ContactPointSystem>(modelContext, new ContactPointSystemEnumFactory(modelContext));
-              this.system = v;
-            }
-          }
+          v = new Enumeration<ContactPointSystem>(modelContext, new ContactPointSystemEnumFactory(modelContext));
+          this.system = v;
         }
       }
       return v;
@@ -532,13 +527,8 @@ public class ContactPoint extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.value;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.value = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.value = v;
         }
       }
       return v;
@@ -601,13 +591,8 @@ public class ContactPoint extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<ContactPointUse>(modelContext, new ContactPointUseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<ContactPointUse>(modelContext, new ContactPointUseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -670,13 +655,8 @@ public class ContactPoint extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.rank;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.rank = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.rank = v;
         }
       }
       return v;
@@ -735,13 +715,8 @@ public class ContactPoint extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;

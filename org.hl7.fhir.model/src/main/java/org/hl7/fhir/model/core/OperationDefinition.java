@@ -408,7 +408,7 @@ public class OperationDefinition extends CanonicalResource {
          */
         @Child(name = "name", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name in Parameters.parameter.name or in URL")
-        protected volatile CodeType name;
+        protected CodeType name;
 
         /**
          * Whether this is an input or an output parameter.
@@ -416,7 +416,7 @@ public class OperationDefinition extends CanonicalResource {
         @Child(name = "use", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="in | out")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/operation-parameter-use")
-        protected volatile Enumeration<OperationParameterUse> use;
+        protected Enumeration<OperationParameterUse> use;
 
         /**
          * If present, indicates that the parameter applies when the operation is being invoked at the specified level.
@@ -431,21 +431,21 @@ public class OperationDefinition extends CanonicalResource {
          */
         @Child(name = "min", type = {UnsignedIntType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Minimum Cardinality")
-        protected volatile UnsignedIntType min;
+        protected UnsignedIntType min;
 
         /**
          * The maximum number of times this element is permitted to appear in the request or response.
          */
         @Child(name = "max", type = {StringType.class}, order=5, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Maximum Cardinality (a number or *)")
-        protected volatile StringType max;
+        protected StringType max;
 
         /**
          * Describes the meaning or use of this parameter.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of meaning/use")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * The type for this parameter.
@@ -453,7 +453,7 @@ public class OperationDefinition extends CanonicalResource {
         @Child(name = "type", type = {UriType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What type this parameter has")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-        protected volatile UriType type;
+        protected UriType type;
 
         /**
          * Support for polymorphic types. If the parameter type is abstract, this element lists allowed sub-types for the parameter.
@@ -476,14 +476,14 @@ public class OperationDefinition extends CanonicalResource {
         @Child(name = "searchType", type = {CodeType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="number | date | string | token | reference | composite | quantity | uri | special | resource")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-param-type")
-        protected volatile Enumeration<SearchParamType> searchType;
+        protected Enumeration<SearchParamType> searchType;
 
         /**
          * Binds to a value set if this parameter is coded (code, Coding, CodeableConcept).
          */
         @Child(name = "binding", type = {}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="ValueSet details if this is coded")
-        protected volatile OperationDefinitionParameterBindingComponent binding;
+        protected OperationDefinitionParameterBindingComponent binding;
 
         /**
          * Identifies other resource parameters within the operation invocation that are expected to resolve to this resource.
@@ -499,7 +499,7 @@ public class OperationDefinition extends CanonicalResource {
         @Description(shortDefinition="Parts of a nested Parameter")
         protected List<OperationDefinitionParameterComponent> partList;
 
-        private static final long serialVersionUID = -618925559L;
+        private static final long serialVersionUID = 2026649611L;
 
     /**
      * Constructor
@@ -547,13 +547,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -612,13 +607,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.use;
-                if (v == null) {
-                  v = new Enumeration<OperationParameterUse>(modelContext, new OperationParameterUseEnumFactory(modelContext));
-                  this.use = v;
-                }
-              }
+              v = new Enumeration<OperationParameterUse>(modelContext, new OperationParameterUseEnumFactory(modelContext));
+              this.use = v;
             }
           }
           return v;
@@ -669,15 +659,10 @@ public class OperationDefinition extends CanonicalResource {
           List<Enumeration<OperationParameterScope>> l = this.scopeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<OperationParameterScope>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.scopeList;
-              if (l == null) {
-                l = new BaseList<Enumeration<OperationParameterScope>>(this);
-                this.scopeList = l;
-              }
-            }
+            l = new BaseList<Enumeration<OperationParameterScope>>(this);
+            this.scopeList = l;
           }
           return l;
         }
@@ -748,13 +733,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.min;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.min = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.min = v;
             }
           }
           return v;
@@ -813,13 +793,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.max;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.max = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.max = v;
             }
           }
           return v;
@@ -878,13 +853,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -947,13 +917,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1008,15 +973,10 @@ public class OperationDefinition extends CanonicalResource {
           List<Enumeration<FHIRTypes>> l = this.allowedTypeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<FHIRTypes>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.allowedTypeList;
-              if (l == null) {
-                l = new BaseList<Enumeration<FHIRTypes>>(this);
-                this.allowedTypeList = l;
-              }
-            }
+            l = new BaseList<Enumeration<FHIRTypes>>(this);
+            this.allowedTypeList = l;
           }
           return l;
         }
@@ -1079,15 +1039,10 @@ public class OperationDefinition extends CanonicalResource {
           List<CanonicalType> l = this.targetProfileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetProfileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.targetProfileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.targetProfileList = l;
           }
           return l;
         }
@@ -1158,13 +1113,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.searchType;
-                if (v == null) {
-                  v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
-                  this.searchType = v;
-                }
-              }
+              v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
+              this.searchType = v;
             }
           }
           return v;
@@ -1227,13 +1177,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.binding;
-                if (v == null) {
-                  v = new OperationDefinitionParameterBindingComponent(this.modelContext);
-                  this.binding = v;
-                }
-              }
+              v = new OperationDefinitionParameterBindingComponent(this.modelContext);
+              this.binding = v;
             }
           }
           return v;
@@ -1262,15 +1207,10 @@ public class OperationDefinition extends CanonicalResource {
           List<OperationDefinitionParameterReferencedFromComponent> l = this.referencedFromList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<OperationDefinitionParameterReferencedFromComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.referencedFromList;
-              if (l == null) {
-                l = new BaseList<OperationDefinitionParameterReferencedFromComponent>(this);
-                this.referencedFromList = l;
-              }
-            }
+            l = new BaseList<OperationDefinitionParameterReferencedFromComponent>(this);
+            this.referencedFromList = l;
           }
           return l;
         }
@@ -1330,15 +1270,10 @@ public class OperationDefinition extends CanonicalResource {
           List<OperationDefinitionParameterComponent> l = this.partList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<OperationDefinitionParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.partList;
-              if (l == null) {
-                l = new BaseList<OperationDefinitionParameterComponent>(this);
-                this.partList = l;
-              }
-            }
+            l = new BaseList<OperationDefinitionParameterComponent>(this);
+            this.partList = l;
           }
           return l;
         }
@@ -1875,16 +1810,16 @@ public class OperationDefinition extends CanonicalResource {
         @Child(name = "strength", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="required | extensible | preferred | example | descriptive")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/binding-strength")
-        protected volatile Enumeration<BindingStrength> strength;
+        protected Enumeration<BindingStrength> strength;
 
         /**
          * Points to the value set or external definition (e.g. implicit value set) that identifies the set of codes to be used.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Source of value set")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
-        private static final long serialVersionUID = -234625261L;
+        private static final long serialVersionUID = -929609003L;
 
     /**
      * Constructor
@@ -1930,13 +1865,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.strength;
-                if (v == null) {
-                  v = new Enumeration<BindingStrength>(modelContext, new BindingStrengthEnumFactory(modelContext));
-                  this.strength = v;
-                }
-              }
+              v = new Enumeration<BindingStrength>(modelContext, new BindingStrengthEnumFactory(modelContext));
+              this.strength = v;
             }
           }
           return v;
@@ -1995,13 +1925,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -2215,16 +2140,16 @@ public class OperationDefinition extends CanonicalResource {
          */
         @Child(name = "source", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Referencing parameter")
-        protected volatile StringType source;
+        protected StringType source;
 
         /**
          * The id of the element in the referencing resource that is expected to resolve to this resource.
          */
         @Child(name = "sourceId", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Element id of reference")
-        protected volatile StringType sourceId;
+        protected StringType sourceId;
 
-        private static final long serialVersionUID = 717476437L;
+        private static final long serialVersionUID = -852020645L;
 
     /**
      * Constructor
@@ -2269,13 +2194,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.source;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.source = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.source = v;
             }
           }
           return v;
@@ -2334,13 +2254,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.sourceId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.sourceId = v;
             }
           }
           return v;
@@ -2564,9 +2479,9 @@ public class OperationDefinition extends CanonicalResource {
          */
         @Child(name = "comment", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Comments to go on overload")
-        protected volatile StringType comment;
+        protected StringType comment;
 
-        private static final long serialVersionUID = -1917262685L;
+        private static final long serialVersionUID = 1540295315L;
 
     /**
      * Constructor
@@ -2592,15 +2507,10 @@ public class OperationDefinition extends CanonicalResource {
           List<StringType> l = this.parameterNameList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterNameList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.parameterNameList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.parameterNameList = l;
           }
           return l;
         }
@@ -2671,13 +2581,8 @@ public class OperationDefinition extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -2900,7 +2805,7 @@ public class OperationDefinition extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this operation definition, represented as an absolute URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this implementation guide when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -2914,7 +2819,7 @@ public class OperationDefinition extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the operation definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -2922,21 +2827,21 @@ public class OperationDefinition extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the operation definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this operation definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the operation definition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this operation definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The current state of this operation definition.
@@ -2944,7 +2849,7 @@ public class OperationDefinition extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * Whether this is an operation or a named query.
@@ -2952,28 +2857,28 @@ public class OperationDefinition extends CanonicalResource {
     @Child(name = "kind", type = {CodeType.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="operation | query")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/operation-kind")
-    protected volatile Enumeration<OperationKind> kind;
+    protected Enumeration<OperationKind> kind;
 
     /**
      * A Boolean value to indicate that this operation definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the operation definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the operation definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the operation definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -2987,7 +2892,7 @@ public class OperationDefinition extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the operation definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate operation definition.
@@ -3009,28 +2914,28 @@ public class OperationDefinition extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this operation definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the operation definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the operation definition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * Whether the operation affects state. Side effects such as producing audit trail entries do not count as 'affecting  state'.
      */
     @Child(name = "affectsState", type = {BooleanType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether content is changed by the operation")
-    protected volatile BooleanType affectsState;
+    protected BooleanType affectsState;
 
     /**
      * Indicates that this operation must always be handled as synchronous or asynchronous, or that the server must provide both options, and clients can choose.
@@ -3038,28 +2943,28 @@ public class OperationDefinition extends CanonicalResource {
     @Child(name = "synchronicity", type = {CodeType.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="synchronous | asynchronous | either")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/synchronicity-control")
-    protected volatile Enumeration<OperationSynchronicityControl> synchronicity;
+    protected Enumeration<OperationSynchronicityControl> synchronicity;
 
     /**
      * The label that is recommended to be used in the URL for this operation. In some cases, servers may need to use a different CapabilityStatement operation.name to differentiate between multiple SearchParameters that happen to have the same code.
      */
     @Child(name = "code", type = {CodeType.class}, order=20, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Recommended name for operation in search url")
-    protected volatile CodeType code;
+    protected CodeType code;
 
     /**
      * Additional information about how to use this operation or named query.
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Additional information about use")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
     /**
      * Indicates that this operation definition is a constraining profile on the base.
      */
     @Child(name = "base", type = {CanonicalType.class}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Marks this as a profile of the base")
-    protected volatile CanonicalType base;
+    protected CanonicalType base;
 
     /**
      * The types on which this operation can be executed. This must be a resource, or a type with a [Structure Type Characterstics (Constraint Control)](https://build.fhir.org/ig/HL7/fhir-extensions/StructureDefinition-structuredefinition-type-characteristics.html) of [can-be-target (Can Be Target)](https://build.fhir.org/ig/HL7/fhir-extensions/CodeSystem-type-characteristics-code.html#type-characteristics-code-can-be-target).
@@ -3074,35 +2979,35 @@ public class OperationDefinition extends CanonicalResource {
      */
     @Child(name = "system", type = {BooleanType.class}, order=24, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Invoke at the system level?")
-    protected volatile BooleanType system;
+    protected BooleanType system;
 
     /**
      * Indicates whether this operation or named query can be invoked at the resource type level for any given resource type level (e.g. without needing to choose a specific resource id for the context).
      */
     @Child(name = "type", type = {BooleanType.class}, order=25, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Invoke at the type level?")
-    protected volatile BooleanType type;
+    protected BooleanType type;
 
     /**
      * Indicates whether this operation can be invoked on a particular instance of one of the given types.
      */
     @Child(name = "instance", type = {BooleanType.class}, order=26, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Invoke on an instance?")
-    protected volatile BooleanType instance;
+    protected BooleanType instance;
 
     /**
      * Additional validation information for the in parameters - a single profile that covers all the parameters. The profile is a constraint on the parameters resource as a whole.
      */
     @Child(name = "inputProfile", type = {CanonicalType.class}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Validation information for in parameters")
-    protected volatile CanonicalType inputProfile;
+    protected CanonicalType inputProfile;
 
     /**
      * Additional validation information for the out parameters - a single profile that covers all the parameters. The profile is a constraint on the parameters resource.
      */
     @Child(name = "outputProfile", type = {CanonicalType.class}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Validation information for out parameters")
-    protected volatile CanonicalType outputProfile;
+    protected CanonicalType outputProfile;
 
     /**
      * The parameters for the operation/query.
@@ -3118,7 +3023,7 @@ public class OperationDefinition extends CanonicalResource {
     @Description(shortDefinition="Define overloaded variants for when  generating code")
     protected List<OperationDefinitionOverloadComponent> overloadList;
 
-    private static final long serialVersionUID = -2050699667L;
+    private static final long serialVersionUID = -1615479135L;
 
   /**
    * Constructor
@@ -3169,13 +3074,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3230,15 +3130,10 @@ public class OperationDefinition extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3306,13 +3201,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3378,13 +3268,8 @@ public class OperationDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3406,13 +3291,8 @@ public class OperationDefinition extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3456,13 +3336,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3521,13 +3396,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3590,13 +3460,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3655,13 +3520,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<OperationKind>(modelContext, new OperationKindEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<OperationKind>(modelContext, new OperationKindEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -3720,13 +3580,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -3785,13 +3640,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3854,13 +3704,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -3915,15 +3760,10 @@ public class OperationDefinition extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -3991,13 +3831,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -4052,15 +3887,10 @@ public class OperationDefinition extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4120,15 +3950,10 @@ public class OperationDefinition extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -4196,13 +4021,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -4265,13 +4085,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -4334,13 +4149,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -4403,13 +4213,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.affectsState;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.affectsState = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.affectsState = v;
         }
       }
       return v;
@@ -4468,13 +4273,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.synchronicity;
-            if (v == null) {
-              v = new Enumeration<OperationSynchronicityControl>(modelContext, new OperationSynchronicityControlEnumFactory(modelContext));
-              this.synchronicity = v;
-            }
-          }
+          v = new Enumeration<OperationSynchronicityControl>(modelContext, new OperationSynchronicityControlEnumFactory(modelContext));
+          this.synchronicity = v;
         }
       }
       return v;
@@ -4537,13 +4337,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -4602,13 +4397,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;
@@ -4671,13 +4461,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.base;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.base = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.base = v;
         }
       }
       return v;
@@ -4732,15 +4517,10 @@ public class OperationDefinition extends CanonicalResource {
       List<UriType> l = this.resourceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.resourceList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.resourceList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.resourceList = l;
       }
       return l;
     }
@@ -4811,13 +4591,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.system;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.system = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.system = v;
         }
       }
       return v;
@@ -4876,13 +4651,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.type = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -4941,13 +4711,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.instance;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.instance = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.instance = v;
         }
       }
       return v;
@@ -5006,13 +4771,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.inputProfile;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.inputProfile = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.inputProfile = v;
         }
       }
       return v;
@@ -5075,13 +4835,8 @@ public class OperationDefinition extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outputProfile;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.outputProfile = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.outputProfile = v;
         }
       }
       return v;
@@ -5136,15 +4891,10 @@ public class OperationDefinition extends CanonicalResource {
       List<OperationDefinitionParameterComponent> l = this.parameterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<OperationDefinitionParameterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parameterList;
-          if (l == null) {
-            l = new BaseList<OperationDefinitionParameterComponent>(this);
-            this.parameterList = l;
-          }
-        }
+        l = new BaseList<OperationDefinitionParameterComponent>(this);
+        this.parameterList = l;
       }
       return l;
     }
@@ -5204,15 +4954,10 @@ public class OperationDefinition extends CanonicalResource {
       List<OperationDefinitionOverloadComponent> l = this.overloadList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<OperationDefinitionOverloadComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.overloadList;
-          if (l == null) {
-            l = new BaseList<OperationDefinitionOverloadComponent>(this);
-            this.overloadList = l;
-          }
-        }
+        l = new BaseList<OperationDefinitionOverloadComponent>(this);
+        this.overloadList = l;
       }
       return l;
     }

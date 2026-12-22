@@ -68,7 +68,7 @@ public class BodyStructure extends DomainResource {
         @Child(name = "structure", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code that represents the included structure")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/body-site")
-        protected volatile CodeableConcept structure;
+        protected CodeableConcept structure;
 
         /**
          * Code that represents the included structure laterality.
@@ -76,7 +76,7 @@ public class BodyStructure extends DomainResource {
         @Child(name = "laterality", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that represents the included structure laterality")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/bodystructure-laterality")
-        protected volatile CodeableConcept laterality;
+        protected CodeableConcept laterality;
 
         /**
          * Body location in relation to a specific body landmark (e.g., a body structure such a navel, scar, or implanted device).
@@ -123,7 +123,7 @@ public class BodyStructure extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/bodystructure-origin")
         protected List<CodeableConcept> originList;
 
-        private static final long serialVersionUID = 2020040912L;
+        private static final long serialVersionUID = -1611556402L;
 
     /**
      * Constructor
@@ -168,13 +168,8 @@ public class BodyStructure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.structure;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.structure = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.structure = v;
             }
           }
           return v;
@@ -211,13 +206,8 @@ public class BodyStructure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.laterality;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.laterality = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.laterality = v;
             }
           }
           return v;
@@ -246,15 +236,10 @@ public class BodyStructure extends DomainResource {
           List<BodyStructureIncludedStructureBodyLandmarkOrientationComponent> l = this.bodyLandmarkOrientationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.bodyLandmarkOrientationList;
-              if (l == null) {
-                l = new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationComponent>(this);
-                this.bodyLandmarkOrientationList = l;
-              }
-            }
+            l = new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationComponent>(this);
+            this.bodyLandmarkOrientationList = l;
           }
           return l;
         }
@@ -314,15 +299,10 @@ public class BodyStructure extends DomainResource {
           List<Reference> l = this.spatialReferenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.spatialReferenceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.spatialReferenceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.spatialReferenceList = l;
           }
           return l;
         }
@@ -382,15 +362,10 @@ public class BodyStructure extends DomainResource {
           List<Attachment> l = this.imageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.imageList;
-              if (l == null) {
-                l = new BaseList<Attachment>(this);
-                this.imageList = l;
-              }
-            }
+            l = new BaseList<Attachment>(this);
+            this.imageList = l;
           }
           return l;
         }
@@ -450,15 +425,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.qualifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.qualifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.qualifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.qualifierList = l;
           }
           return l;
         }
@@ -518,15 +488,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.morphologyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.morphologyList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.morphologyList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.morphologyList = l;
           }
           return l;
         }
@@ -586,15 +551,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.originList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.originList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.originList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.originList = l;
           }
           return l;
         }
@@ -1055,15 +1015,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.landmarkDescriptionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.landmarkDescriptionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.landmarkDescriptionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.landmarkDescriptionList = l;
           }
           return l;
         }
@@ -1123,15 +1078,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.clockFacePositionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.clockFacePositionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.clockFacePositionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.clockFacePositionList = l;
           }
           return l;
         }
@@ -1191,15 +1141,10 @@ public class BodyStructure extends DomainResource {
           List<BodyStructureIncludedStructureBodyLandmarkOrientationDistanceFromLandmarkComponent> l = this.distanceFromLandmarkList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationDistanceFromLandmarkComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.distanceFromLandmarkList;
-              if (l == null) {
-                l = new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationDistanceFromLandmarkComponent>(this);
-                this.distanceFromLandmarkList = l;
-              }
-            }
+            l = new BaseList<BodyStructureIncludedStructureBodyLandmarkOrientationDistanceFromLandmarkComponent>(this);
+            this.distanceFromLandmarkList = l;
           }
           return l;
         }
@@ -1259,15 +1204,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableConcept> l = this.surfaceOrientationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.surfaceOrientationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.surfaceOrientationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.surfaceOrientationList = l;
           }
           return l;
         }
@@ -1598,15 +1538,10 @@ public class BodyStructure extends DomainResource {
           List<CodeableReference> l = this.deviceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.deviceList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.deviceList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.deviceList = l;
           }
           return l;
         }
@@ -1666,15 +1601,10 @@ public class BodyStructure extends DomainResource {
           List<Quantity> l = this.valueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Quantity>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.valueList;
-              if (l == null) {
-                l = new BaseList<Quantity>(this);
-                this.valueList = l;
-              }
-            }
+            l = new BaseList<Quantity>(this);
+            this.valueList = l;
           }
           return l;
         }
@@ -1912,7 +1842,7 @@ public class BodyStructure extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * The anatomical location(s) or region(s) of the specimen, lesion, or body structure.
@@ -1933,7 +1863,7 @@ public class BodyStructure extends DomainResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Text description")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * Image(s) used to identify aspects of the overall structure.
@@ -1947,9 +1877,9 @@ public class BodyStructure extends DomainResource {
      */
     @Child(name = "patient", type = {Patient.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who this is about")
-    protected volatile Reference patient;
+    protected Reference patient;
 
-    private static final long serialVersionUID = 751932160L;
+    private static final long serialVersionUID = 211129164L;
 
   /**
    * Constructor
@@ -1986,15 +1916,10 @@ public class BodyStructure extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2062,13 +1987,8 @@ public class BodyStructure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -2119,15 +2039,10 @@ public class BodyStructure extends DomainResource {
       List<BodyStructureIncludedStructureComponent> l = this.includedStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BodyStructureIncludedStructureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.includedStructureList;
-          if (l == null) {
-            l = new BaseList<BodyStructureIncludedStructureComponent>(this);
-            this.includedStructureList = l;
-          }
-        }
+        l = new BaseList<BodyStructureIncludedStructureComponent>(this);
+        this.includedStructureList = l;
       }
       return l;
     }
@@ -2187,15 +2102,10 @@ public class BodyStructure extends DomainResource {
       List<BodyStructureIncludedStructureComponent> l = this.excludedStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BodyStructureIncludedStructureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.excludedStructureList;
-          if (l == null) {
-            l = new BaseList<BodyStructureIncludedStructureComponent>(this);
-            this.excludedStructureList = l;
-          }
-        }
+        l = new BaseList<BodyStructureIncludedStructureComponent>(this);
+        this.excludedStructureList = l;
       }
       return l;
     }
@@ -2263,13 +2173,8 @@ public class BodyStructure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2324,15 +2229,10 @@ public class BodyStructure extends DomainResource {
       List<Attachment> l = this.imageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.imageList;
-          if (l == null) {
-            l = new BaseList<Attachment>(this);
-            this.imageList = l;
-          }
-        }
+        l = new BaseList<Attachment>(this);
+        this.imageList = l;
       }
       return l;
     }
@@ -2400,13 +2300,8 @@ public class BodyStructure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;

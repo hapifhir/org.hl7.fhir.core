@@ -65,7 +65,7 @@ public class Attachment extends DataType implements ICompositeType {
     @Child(name = "contentType", type = {CodeType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Mime type of the content, with charset etc.")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-    protected volatile CodeType contentType;
+    protected CodeType contentType;
 
     /**
      * The human language of the content. The value can be any valid value according to BCP 47.
@@ -73,86 +73,86 @@ public class Attachment extends DataType implements ICompositeType {
     @Child(name = "language", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human language of the content (BCP-47)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-    protected volatile CodeType language;
+    protected CodeType language;
 
     /**
      * The actual data of the attachment - a sequence of bytes, base64 encoded.
      */
     @Child(name = "data", type = {Base64BinaryType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Data inline, base64ed")
-    protected volatile Base64BinaryType data;
+    protected Base64BinaryType data;
 
     /**
      * A location where the data can be accessed.
      */
     @Child(name = "url", type = {UrlType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Uri where the data can be found")
-    protected volatile UrlType url;
+    protected UrlType url;
 
     /**
      * The number of bytes of data that make up this attachment (before base64 encoding, if that is done).
      */
     @Child(name = "size", type = {Integer64Type.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of bytes of content (if url provided)")
-    protected volatile Integer64Type size;
+    protected Integer64Type size;
 
     /**
      * The calculated hash of the data using SHA-1. Represented using base64.
      */
     @Child(name = "hash", type = {Base64BinaryType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Hash of the data (sha-1, base64ed)")
-    protected volatile Base64BinaryType hash;
+    protected Base64BinaryType hash;
 
     /**
      * A label or set of text to display in place of the data.
      */
     @Child(name = "title", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Label to display in place of the data")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The date that the attachment was first created.
      */
     @Child(name = "creation", type = {DateTimeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date attachment was first created")
-    protected volatile DateTimeType creation;
+    protected DateTimeType creation;
 
     /**
      * Height of the image in pixels (photo/video).
      */
     @Child(name = "height", type = {PositiveIntType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Height of the image in pixels (photo/video)")
-    protected volatile PositiveIntType height;
+    protected PositiveIntType height;
 
     /**
      * Width of the image in pixels (photo/video).
      */
     @Child(name = "width", type = {PositiveIntType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Width of the image in pixels (photo/video)")
-    protected volatile PositiveIntType width;
+    protected PositiveIntType width;
 
     /**
      * The number of frames in a photo. This is used with a multi-page fax, or an imaging acquisition context that takes multiple slices in a single image, or an animated gif. If there is more than one frame, this SHALL have a value in order to alert interface software that a multi-frame capable rendering widget is required.
      */
     @Child(name = "frames", type = {PositiveIntType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Number of frames if > 1 (photo)")
-    protected volatile PositiveIntType frames;
+    protected PositiveIntType frames;
 
     /**
      * The duration of the recording in seconds - for audio and video.
      */
     @Child(name = "duration", type = {DecimalType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Length in seconds (audio / video)")
-    protected volatile DecimalType duration;
+    protected DecimalType duration;
 
     /**
      * The number of pages when printed.
      */
     @Child(name = "pages", type = {PositiveIntType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Number of printed pages")
-    protected volatile PositiveIntType pages;
+    protected PositiveIntType pages;
 
-    private static final long serialVersionUID = 1541505782L;
+    private static final long serialVersionUID = -392862994L;
 
   /**
    * Constructor
@@ -186,13 +186,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contentType;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.contentType = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.contentType = v;
         }
       }
       return v;
@@ -255,13 +250,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.language;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.language = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.language = v;
         }
       }
       return v;
@@ -324,13 +314,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.data;
-            if (v == null) {
-              v = new Base64BinaryType(modelContext);
-              this.data = v;
-            }
-          }
+          v = new Base64BinaryType(modelContext);
+          this.data = v;
         }
       }
       return v;
@@ -393,13 +378,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -462,13 +442,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.size;
-            if (v == null) {
-              v = new Integer64Type(modelContext);
-              this.size = v;
-            }
-          }
+          v = new Integer64Type(modelContext);
+          this.size = v;
         }
       }
       return v;
@@ -526,13 +501,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.hash;
-            if (v == null) {
-              v = new Base64BinaryType(modelContext);
-              this.hash = v;
-            }
-          }
+          v = new Base64BinaryType(modelContext);
+          this.hash = v;
         }
       }
       return v;
@@ -595,13 +565,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -664,13 +629,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.creation;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.creation = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.creation = v;
         }
       }
       return v;
@@ -733,13 +693,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.height;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.height = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.height = v;
         }
       }
       return v;
@@ -798,13 +753,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.width;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.width = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.width = v;
         }
       }
       return v;
@@ -863,13 +813,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.frames;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.frames = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.frames = v;
         }
       }
       return v;
@@ -928,13 +873,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.duration;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.duration = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.duration = v;
         }
       }
       return v;
@@ -1017,13 +957,8 @@ public class Attachment extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.pages;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.pages = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.pages = v;
         }
       }
       return v;

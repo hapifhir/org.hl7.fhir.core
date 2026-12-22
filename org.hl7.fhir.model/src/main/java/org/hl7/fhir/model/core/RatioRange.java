@@ -62,23 +62,23 @@ public class RatioRange extends DataType implements ICompositeType {
      */
     @Child(name = "lowNumerator", type = {Quantity.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Low Numerator limit")
-    protected volatile Quantity lowNumerator;
+    protected Quantity lowNumerator;
 
     /**
      * The value of the high limit numerator.
      */
     @Child(name = "highNumerator", type = {Quantity.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="High Numerator limit")
-    protected volatile Quantity highNumerator;
+    protected Quantity highNumerator;
 
     /**
      * The value of the denominator.
      */
     @Child(name = "denominator", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Denominator value")
-    protected volatile Quantity denominator;
+    protected Quantity denominator;
 
-    private static final long serialVersionUID = -220180346L;
+    private static final long serialVersionUID = 340815916L;
 
   /**
    * Constructor
@@ -112,13 +112,8 @@ public class RatioRange extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lowNumerator;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.lowNumerator = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.lowNumerator = v;
         }
       }
       return v;
@@ -155,13 +150,8 @@ public class RatioRange extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.highNumerator;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.highNumerator = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.highNumerator = v;
         }
       }
       return v;
@@ -198,13 +188,8 @@ public class RatioRange extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.denominator;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.denominator = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.denominator = v;
         }
       }
       return v;

@@ -306,7 +306,7 @@ public class AllergyIntolerance extends DomainResource {
         @Child(name = "substance", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific substance or pharmaceutical product considered to be responsible for event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableConcept substance;
+        protected CodeableConcept substance;
 
         /**
          * Clinical symptoms and/or signs that are observed or associated with the adverse reaction event.
@@ -321,14 +321,14 @@ public class AllergyIntolerance extends DomainResource {
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the event as a whole")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Record of the date and/or time of the onset of the Reaction.
          */
         @Child(name = "onset", type = {DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date(/time) when manifestations showed")
-        protected volatile DateTimeType onset;
+        protected DateTimeType onset;
 
         /**
          * Clinical assessment of the severity of the reaction event as a whole, potentially considering multiple different manifestations.
@@ -336,7 +336,7 @@ public class AllergyIntolerance extends DomainResource {
         @Child(name = "severity", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="mild | moderate | severe (of event as a whole)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/reaction-event-severity")
-        protected volatile Enumeration<AllergyIntoleranceSeverity> severity;
+        protected Enumeration<AllergyIntoleranceSeverity> severity;
 
         /**
          * Identification of the route by which the subject was exposed to the substance.
@@ -344,7 +344,7 @@ public class AllergyIntolerance extends DomainResource {
         @Child(name = "exposureRoute", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How the subject was exposed to the substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/route-codes")
-        protected volatile CodeableConcept exposureRoute;
+        protected CodeableConcept exposureRoute;
 
         /**
          * Additional text about the adverse reaction event not captured in other fields.
@@ -353,7 +353,7 @@ public class AllergyIntolerance extends DomainResource {
         @Description(shortDefinition="Text about event not captured in other fields")
         protected List<Annotation> noteList;
 
-        private static final long serialVersionUID = -1948728578L;
+        private static final long serialVersionUID = 1169641186L;
 
     /**
      * Constructor
@@ -398,13 +398,8 @@ public class AllergyIntolerance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.substance;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.substance = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.substance = v;
             }
           }
           return v;
@@ -433,15 +428,10 @@ public class AllergyIntolerance extends DomainResource {
           List<CodeableReference> l = this.manifestationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.manifestationList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.manifestationList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.manifestationList = l;
           }
           return l;
         }
@@ -509,13 +499,8 @@ public class AllergyIntolerance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -578,13 +563,8 @@ public class AllergyIntolerance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onset;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.onset = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.onset = v;
             }
           }
           return v;
@@ -647,13 +627,8 @@ public class AllergyIntolerance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.severity;
-                if (v == null) {
-                  v = new Enumeration<AllergyIntoleranceSeverity>(modelContext, new AllergyIntoleranceSeverityEnumFactory(modelContext));
-                  this.severity = v;
-                }
-              }
+              v = new Enumeration<AllergyIntoleranceSeverity>(modelContext, new AllergyIntoleranceSeverityEnumFactory(modelContext));
+              this.severity = v;
             }
           }
           return v;
@@ -716,13 +691,8 @@ public class AllergyIntolerance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.exposureRoute;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.exposureRoute = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.exposureRoute = v;
             }
           }
           return v;
@@ -751,15 +721,10 @@ public class AllergyIntolerance extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -1130,7 +1095,7 @@ public class AllergyIntolerance extends DomainResource {
     @Child(name = "clinicalStatus", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | resolved")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/allergyintolerance-clinical")
-    protected volatile CodeableConcept clinicalStatus;
+    protected CodeableConcept clinicalStatus;
 
     /**
      * Assertion about certainty associated with the propensity, or potential risk, of a reaction to the identified substance (including pharmaceutical product).  The verification status pertains to the allergy or intolerance, itself, not to any specific AllergyIntolerance attribute.
@@ -1138,7 +1103,7 @@ public class AllergyIntolerance extends DomainResource {
     @Child(name = "verificationStatus", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="unconfirmed | presumed | confirmed | refuted | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/allergyintolerance-verification")
-    protected volatile CodeableConcept verificationStatus;
+    protected CodeableConcept verificationStatus;
 
     /**
      * Identification of the underlying physiological mechanism for the reaction risk.
@@ -1146,7 +1111,7 @@ public class AllergyIntolerance extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="allergy | intolerance - Underlying mechanism (if known)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/allergy-intolerance-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * Category of the identified substance.
@@ -1162,7 +1127,7 @@ public class AllergyIntolerance extends DomainResource {
     @Child(name = "criticality", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="low | high | unable-to-assess")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/allergy-intolerance-criticality")
-    protected volatile Enumeration<AllergyIntoleranceCriticality> criticality;
+    protected Enumeration<AllergyIntoleranceCriticality> criticality;
 
     /**
      * Code for an allergy or intolerance statement (either a positive or a negated/excluded statement).  This may be a code for a substance or pharmaceutical product that is considered to be responsible for the adverse reaction risk (e.g., "Latex"), an allergy or intolerance condition (e.g., "Latex allergy"), or a negated/excluded code for a specific substance or class (e.g., "No latex allergy") or a general or categorical negated statement (e.g.,  "No known allergy", "No known drug allergies").  Note: the substance for a specific reaction may be different from the substance identified as the cause of the risk, but it must be consistent with it. For instance, it may be a more specific substance (e.g. a brand medication) or a composite product that includes the identified substance. It must be clinically safe to only process the 'code' and ignore the 'reaction.substance'.  If a receiving system is unable to confirm that AllergyIntolerance.reaction.substance falls within the semantic scope of AllergyIntolerance.code, then the receiving system should ignore AllergyIntolerance.reaction.substance.
@@ -1170,56 +1135,56 @@ public class AllergyIntolerance extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Code that identifies the allergy or intolerance")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/allergyintolerance-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The patient who has the allergy or intolerance.
      */
     @Child(name = "patient", type = {Patient.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who the allergy or intolerance is for")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * The encounter when the allergy or intolerance was asserted.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Encounter when the allergy or intolerance was asserted")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Estimated or actual date,  date-time, or age when allergy or intolerance was identified.
      */
     @Child(name = "onset", type = {DateTimeType.class, Age.class, Period.class, Range.class, StringType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When allergy or intolerance was identified")
-    protected volatile DataType onset;
+    protected DataType onset;
 
     /**
      * The recordedDate represents when this particular AllergyIntolerance record was created in the system, which is often a system-generated date.
      */
     @Child(name = "recordedDate", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Date allergy or intolerance was first recorded")
-    protected volatile DateTimeType recordedDate;
+    protected DateTimeType recordedDate;
 
     /**
      * Individual who recorded the record and takes responsibility for accurately recording its content.
      */
     @Child(name = "recorder", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who recorded the sensitivity")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * The source of the information about the allergy that is recorded.
      */
     @Child(name = "asserter", type = {Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Source of the information about the allergy")
-    protected volatile Reference asserter;
+    protected Reference asserter;
 
     /**
      * Represents the date and/or time of the last known occurrence of a reaction event.
      */
     @Child(name = "lastOccurrence", type = {DateTimeType.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Date(/time) of last known occurrence of a reaction")
-    protected volatile DateTimeType lastOccurrence;
+    protected DateTimeType lastOccurrence;
 
     /**
      * Additional narrative about the propensity for the Adverse Reaction, not captured in other fields.
@@ -1235,7 +1200,7 @@ public class AllergyIntolerance extends DomainResource {
     @Description(shortDefinition="Adverse Reaction Events linked to exposure to substance")
     protected List<AllergyIntoleranceReactionComponent> reactionList;
 
-    private static final long serialVersionUID = -1025399806L;
+    private static final long serialVersionUID = 1308457294L;
 
   /**
    * Constructor
@@ -1272,15 +1237,10 @@ public class AllergyIntolerance extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1348,13 +1308,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.clinicalStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.clinicalStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.clinicalStatus = v;
         }
       }
       return v;
@@ -1391,13 +1346,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.verificationStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.verificationStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.verificationStatus = v;
         }
       }
       return v;
@@ -1434,13 +1384,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -1469,15 +1414,10 @@ public class AllergyIntolerance extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1545,13 +1485,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.criticality;
-            if (v == null) {
-              v = new Enumeration<AllergyIntoleranceCriticality>(modelContext, new AllergyIntoleranceCriticalityEnumFactory(modelContext));
-              this.criticality = v;
-            }
-          }
+          v = new Enumeration<AllergyIntoleranceCriticality>(modelContext, new AllergyIntoleranceCriticalityEnumFactory(modelContext));
+          this.criticality = v;
         }
       }
       return v;
@@ -1614,13 +1549,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1657,13 +1587,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -1700,13 +1625,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1746,13 +1666,8 @@ public class AllergyIntolerance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new DateTimeType();
-            this.onset = v;
-          }
-        }
+        v = new DateTimeType();
+        this.onset = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1774,13 +1689,8 @@ public class AllergyIntolerance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Age();
-            this.onset = v;
-          }
-        }
+        v = new Age();
+        this.onset = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1802,13 +1712,8 @@ public class AllergyIntolerance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Period();
-            this.onset = v;
-          }
-        }
+        v = new Period();
+        this.onset = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1830,13 +1735,8 @@ public class AllergyIntolerance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Range();
-            this.onset = v;
-          }
-        }
+        v = new Range();
+        this.onset = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1858,13 +1758,8 @@ public class AllergyIntolerance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new StringType();
-            this.onset = v;
-          }
-        }
+        v = new StringType();
+        this.onset = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1908,13 +1803,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recordedDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.recordedDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.recordedDate = v;
         }
       }
       return v;
@@ -1977,13 +1867,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -2020,13 +1905,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asserter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.asserter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.asserter = v;
         }
       }
       return v;
@@ -2063,13 +1943,8 @@ public class AllergyIntolerance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastOccurrence;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.lastOccurrence = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.lastOccurrence = v;
         }
       }
       return v;
@@ -2124,15 +1999,10 @@ public class AllergyIntolerance extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2192,15 +2062,10 @@ public class AllergyIntolerance extends DomainResource {
       List<AllergyIntoleranceReactionComponent> l = this.reactionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AllergyIntoleranceReactionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reactionList;
-          if (l == null) {
-            l = new BaseList<AllergyIntoleranceReactionComponent>(this);
-            this.reactionList = l;
-          }
-        }
+        l = new BaseList<AllergyIntoleranceReactionComponent>(this);
+        this.reactionList = l;
       }
       return l;
     }

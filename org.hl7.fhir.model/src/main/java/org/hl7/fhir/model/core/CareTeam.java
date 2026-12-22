@@ -219,28 +219,28 @@ public class CareTeam extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of involvement")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-role")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * The specific person or organization who is participating/expected to participate in the care team.
          */
         @Child(name = "member", type = {Practitioner.class, PractitionerRole.class, RelatedPerson.class, Patient.class, Organization.class, CareTeam.class, Group.class, HealthcareService.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who is involved")
-        protected volatile Reference member;
+        protected Reference member;
 
         /**
          * Entity that the participant is acting as a proxy of, or an agent of, or in the interest of, or as a representative of.
          */
         @Child(name = "onBehalfOf", type = {Practitioner.class, PractitionerRole.class, RelatedPerson.class, Patient.class, Organization.class, CareTeam.class, Group.class, HealthcareService.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Entity that the participant is acting as a proxy of, or an agent of, or in the interest of, or as a representative of")
-        protected volatile Reference onBehalfOf;
+        protected Reference onBehalfOf;
 
         /**
          * When the member is generally available within this care team.
          */
         @Child(name = "effective", type = {Period.class, Timing.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the member is generally available within this care team")
-        protected volatile DataType effective;
+        protected DataType effective;
 
         /**
          * The basis for the member's role participation in care team.  For example, supporting documentation that establishes legal power of attorney or court ordered guardianship.
@@ -249,7 +249,7 @@ public class CareTeam extends DomainResource {
         @Description(shortDefinition="Basis for the member's participation")
         protected List<Reference> supportingInfoList;
 
-        private static final long serialVersionUID = 786517779L;
+        private static final long serialVersionUID = -723808893L;
 
     /**
      * Constructor
@@ -283,13 +283,8 @@ public class CareTeam extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -326,13 +321,8 @@ public class CareTeam extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.member;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.member = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.member = v;
             }
           }
           return v;
@@ -369,13 +359,8 @@ public class CareTeam extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onBehalfOf;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.onBehalfOf = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.onBehalfOf = v;
             }
           }
           return v;
@@ -415,13 +400,8 @@ public class CareTeam extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.effective;
-              if (v == null) {
-                v = new Period();
-                this.effective = v;
-              }
-            }
+            v = new Period();
+            this.effective = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -443,13 +423,8 @@ public class CareTeam extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.effective;
-              if (v == null) {
-                v = new Timing();
-                this.effective = v;
-              }
-            }
+            v = new Timing();
+            this.effective = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -485,15 +460,10 @@ public class CareTeam extends DomainResource {
           List<Reference> l = this.supportingInfoList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.supportingInfoList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.supportingInfoList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.supportingInfoList = l;
           }
           return l;
         }
@@ -816,7 +786,7 @@ public class CareTeam extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposed | active | suspended | inactive | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/care-team-status")
-    protected volatile Enumeration<CareTeamStatus> status;
+    protected Enumeration<CareTeamStatus> status;
 
     /**
      * Identifies what kind of team.  This is to support differentiation between multiple co-existing teams, such as care plan team, episode of care team, longitudinal care team.
@@ -831,21 +801,21 @@ public class CareTeam extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the team, such as crisis assessment team")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Identifies the patient or group whose intended care is handled by the team.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who care team is for")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Indicates when the team did (or is intended to) come into effect and end.
      */
     @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period team covers")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Identifies all people and organizations who are expected to be involved in the care team.
@@ -883,7 +853,7 @@ public class CareTeam extends DomainResource {
     @Description(shortDefinition="Comments made about the CareTeam")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = -311795423L;
+    private static final long serialVersionUID = 1173804769L;
 
   /**
    * Constructor
@@ -909,15 +879,10 @@ public class CareTeam extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -985,13 +950,8 @@ public class CareTeam extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<CareTeamStatus>(modelContext, new CareTeamStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<CareTeamStatus>(modelContext, new CareTeamStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1046,15 +1006,10 @@ public class CareTeam extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1122,13 +1077,8 @@ public class CareTeam extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1191,13 +1141,8 @@ public class CareTeam extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1234,13 +1179,8 @@ public class CareTeam extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1269,15 +1209,10 @@ public class CareTeam extends DomainResource {
       List<CareTeamParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CareTeamParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<CareTeamParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<CareTeamParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -1337,15 +1272,10 @@ public class CareTeam extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1405,15 +1335,10 @@ public class CareTeam extends DomainResource {
       List<Reference> l = this.managingOrganizationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.managingOrganizationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.managingOrganizationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.managingOrganizationList = l;
       }
       return l;
     }
@@ -1473,15 +1398,10 @@ public class CareTeam extends DomainResource {
       List<ContactPoint> l = this.telecomList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.telecomList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.telecomList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.telecomList = l;
       }
       return l;
     }
@@ -1541,15 +1461,10 @@ public class CareTeam extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

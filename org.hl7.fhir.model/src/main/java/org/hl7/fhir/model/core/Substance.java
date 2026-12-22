@@ -192,7 +192,7 @@ public class Substance extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-status")
-    protected volatile Enumeration<FHIRSubstanceStatus> status;
+    protected Enumeration<FHIRSubstanceStatus> status;
 
     /**
      * A code that classifies the general type of substance.  This is used  for searching, sorting and display purposes.
@@ -208,30 +208,30 @@ public class Substance extends DomainResource {
     @Child(name = "code", type = {CodeableReference.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What substance this is")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-    protected volatile CodeableReference code;
+    protected CodeableReference code;
 
     /**
      * A description of the substance - its appearance, handling requirements, and other usage notes.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Textual description of the substance, comments")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * When the substance is no longer valid to use. For some substances, a single arbitrary date is used for expiry.
      */
     @Child(name = "expiry", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When no longer valid to use")
-    protected volatile DateTimeType expiry;
+    protected DateTimeType expiry;
 
     /**
      * The amount of the substance.
      */
     @Child(name = "quantity", type = {Quantity.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Amount of substance in the package")
-    protected volatile Quantity quantity;
+    protected Quantity quantity;
 
-    private static final long serialVersionUID = 53390998L;
+    private static final long serialVersionUID = -2076621254L;
 
   /**
    * Constructor
@@ -268,15 +268,10 @@ public class Substance extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -344,13 +339,8 @@ public class Substance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FHIRSubstanceStatus>(modelContext, new FHIRSubstanceStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FHIRSubstanceStatus>(modelContext, new FHIRSubstanceStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -405,15 +395,10 @@ public class Substance extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -481,13 +466,8 @@ public class Substance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -524,13 +504,8 @@ public class Substance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -593,13 +568,8 @@ public class Substance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expiry;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.expiry = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.expiry = v;
         }
       }
       return v;
@@ -662,13 +632,8 @@ public class Substance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.quantity;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.quantity = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.quantity = v;
         }
       }
       return v;

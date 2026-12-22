@@ -235,7 +235,7 @@ public class Provenance extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How the agent participated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participation-role-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The structural roles of the agent indicating the agent's competency. The security role enabling the agent with respect to the activity.
@@ -250,16 +250,16 @@ public class Provenance extends DomainResource {
          */
         @Child(name = "who", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, Device.class, RelatedPerson.class, Group.class, HealthcareService.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The agent that participated in the event")
-        protected volatile Reference who;
+        protected Reference who;
 
         /**
          * The agent that delegated authority to perform the activity performed by the agent.who element.
          */
         @Child(name = "onBehalfOf", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, RelatedPerson.class, Group.class, HealthcareService.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The agent that delegated")
-        protected volatile Reference onBehalfOf;
+        protected Reference onBehalfOf;
 
-        private static final long serialVersionUID = -886791384L;
+        private static final long serialVersionUID = -870854380L;
 
     /**
      * Constructor
@@ -304,13 +304,8 @@ public class Provenance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -339,15 +334,10 @@ public class Provenance extends DomainResource {
           List<CodeableConcept> l = this.roleList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.roleList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.roleList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.roleList = l;
           }
           return l;
         }
@@ -415,13 +405,8 @@ public class Provenance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.who;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.who = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.who = v;
             }
           }
           return v;
@@ -458,13 +443,8 @@ public class Provenance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onBehalfOf;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.onBehalfOf = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.onBehalfOf = v;
             }
           }
           return v;
@@ -716,14 +696,14 @@ public class Provenance extends DomainResource {
         @Child(name = "role", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="revision | quotation | source | instantiates | removal | other")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/provenance-entity-role")
-        protected volatile Enumeration<ProvenanceEntityRole> role;
+        protected Enumeration<ProvenanceEntityRole> role;
 
         /**
          * Identity of the  Entity used. May be a logical or physical uri and maybe absolute or relative.
          */
         @Child(name = "what", type = {Reference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identity of entity")
-        protected volatile Reference what;
+        protected Reference what;
 
         /**
          * The entity is attributed to an agent to express the agent's responsibility for that entity, possibly along with other agents. This description can be understood as shorthand for saying that the agent was responsible for the activity which used the entity.
@@ -732,7 +712,7 @@ public class Provenance extends DomainResource {
         @Description(shortDefinition="Entity is attributed to this agent")
         protected List<ProvenanceAgentComponent> agentList;
 
-        private static final long serialVersionUID = -537401283L;
+        private static final long serialVersionUID = -1909643443L;
 
     /**
      * Constructor
@@ -778,13 +758,8 @@ public class Provenance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new Enumeration<ProvenanceEntityRole>(modelContext, new ProvenanceEntityRoleEnumFactory(modelContext));
-                  this.role = v;
-                }
-              }
+              v = new Enumeration<ProvenanceEntityRole>(modelContext, new ProvenanceEntityRoleEnumFactory(modelContext));
+              this.role = v;
             }
           }
           return v;
@@ -843,13 +818,8 @@ public class Provenance extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.what;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.what = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.what = v;
             }
           }
           return v;
@@ -878,15 +848,10 @@ public class Provenance extends DomainResource {
           List<ProvenanceAgentComponent> l = this.agentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ProvenanceAgentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.agentList;
-              if (l == null) {
-                l = new BaseList<ProvenanceAgentComponent>(this);
-                this.agentList = l;
-              }
-            }
+            l = new BaseList<ProvenanceAgentComponent>(this);
+            this.agentList = l;
           }
           return l;
         }
@@ -1146,14 +1111,14 @@ public class Provenance extends DomainResource {
      */
     @Child(name = "occurred", type = {Period.class, DateTimeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the activity occurred")
-    protected volatile DataType occurred;
+    protected DataType occurred;
 
     /**
      * The date and time at which the provenance information was recorded / updated, whether in the FHIR Provenance resource or in some other form that is later communicated in the FHIR Provenance.
      */
     @Child(name = "recorded", type = {InstantType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the activity was recorded / updated")
-    protected volatile InstantType recorded;
+    protected InstantType recorded;
 
     /**
      * Policy or plan the activity was defined by. Typically, a single activity MAY have multiple applicable policy documents, such as patient consent, guarantor funding, etc.
@@ -1167,7 +1132,7 @@ public class Provenance extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Where the activity occurred")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * The authorization (e.g., PurposeOfUse) that was used during the event being recorded.
@@ -1182,7 +1147,7 @@ public class Provenance extends DomainResource {
      */
     @Child(name = "why", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why was the event performed?")
-    protected volatile MarkdownType why;
+    protected MarkdownType why;
 
     /**
      * An activity is something that occurs over a period of time and acts upon or with entities; it MAY include consuming, processing, transforming, modifying, relocating, using, or generating entities.
@@ -1190,7 +1155,7 @@ public class Provenance extends DomainResource {
     @Child(name = "activity", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Activity that occurred")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/provenance-activity-type")
-    protected volatile CodeableConcept activity;
+    protected CodeableConcept activity;
 
     /**
      * A plan, proposal or order that is fulfilled in whole or in part by this provenance.
@@ -1204,14 +1169,14 @@ public class Provenance extends DomainResource {
      */
     @Child(name = "patient", type = {Patient.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The patient is the subject of the data created/updated (.target) by the activity")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * This will typically be the encounter the event occurred, but some events MAY be initiated prior to or after the official completion of an encounter but still be tied to the context of the encounter (e.g. pre-admission lab tests).
      */
     @Child(name = "encounter", type = {Encounter.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Encounter within which this event occurred or which the event is tightly associated")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * An actor taking a role in an activity  for which it can be assigned some degree of responsibility for the activity taking place.
@@ -1234,7 +1199,7 @@ public class Provenance extends DomainResource {
     @Description(shortDefinition="Signature on target")
     protected List<Signature> signatureList;
 
-    private static final long serialVersionUID = 310343228L;
+    private static final long serialVersionUID = -984053738L;
 
   /**
    * Constructor
@@ -1272,15 +1237,10 @@ public class Provenance extends DomainResource {
       List<Reference> l = this.targetList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.targetList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.targetList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.targetList = l;
       }
       return l;
     }
@@ -1351,13 +1311,8 @@ public class Provenance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurred;
-          if (v == null) {
-            v = new Period();
-            this.occurred = v;
-          }
-        }
+        v = new Period();
+        this.occurred = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1379,13 +1334,8 @@ public class Provenance extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurred;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurred = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurred = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1429,13 +1379,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorded;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.recorded = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.recorded = v;
         }
       }
       return v;
@@ -1490,15 +1435,10 @@ public class Provenance extends DomainResource {
       List<UriType> l = this.policyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.policyList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.policyList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.policyList = l;
       }
       return l;
     }
@@ -1569,13 +1509,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -1604,15 +1539,10 @@ public class Provenance extends DomainResource {
       List<CodeableConcept> l = this.authorizationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorizationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.authorizationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.authorizationList = l;
       }
       return l;
     }
@@ -1680,13 +1610,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.why;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.why = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.why = v;
         }
       }
       return v;
@@ -1749,13 +1674,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.activity;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.activity = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.activity = v;
         }
       }
       return v;
@@ -1784,15 +1704,10 @@ public class Provenance extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1860,13 +1775,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -1903,13 +1813,8 @@ public class Provenance extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1938,15 +1843,10 @@ public class Provenance extends DomainResource {
       List<ProvenanceAgentComponent> l = this.agentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProvenanceAgentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.agentList;
-          if (l == null) {
-            l = new BaseList<ProvenanceAgentComponent>(this);
-            this.agentList = l;
-          }
-        }
+        l = new BaseList<ProvenanceAgentComponent>(this);
+        this.agentList = l;
       }
       return l;
     }
@@ -2006,15 +1906,10 @@ public class Provenance extends DomainResource {
       List<ProvenanceEntityComponent> l = this.entityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProvenanceEntityComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.entityList;
-          if (l == null) {
-            l = new BaseList<ProvenanceEntityComponent>(this);
-            this.entityList = l;
-          }
-        }
+        l = new BaseList<ProvenanceEntityComponent>(this);
+        this.entityList = l;
       }
       return l;
     }
@@ -2074,15 +1969,10 @@ public class Provenance extends DomainResource {
       List<Signature> l = this.signatureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Signature>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.signatureList;
-          if (l == null) {
-            l = new BaseList<Signature>(this);
-            this.signatureList = l;
-          }
-        }
+        l = new BaseList<Signature>(this);
+        this.signatureList = l;
       }
       return l;
     }

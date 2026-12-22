@@ -752,35 +752,35 @@ public class Timing extends BackboneType implements ICompositeType {
          */
         @Child(name = "bounds", type = {Duration.class, Range.class, Period.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Length/Range of lengths, or (Start and/or end) limits")
-        protected volatile DataType bounds;
+        protected DataType bounds;
 
         /**
          * A total count of the desired number of repetitions across the duration of the entire timing specification. If countMax is present, this element indicates the lower bound of the allowed range of count values.
          */
         @Child(name = "count", type = {PositiveIntType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Number of times to repeat")
-        protected volatile PositiveIntType count;
+        protected PositiveIntType count;
 
         /**
          * If present, indicates that the count is a range - so to perform the action between [count] and [countMax] times.
          */
         @Child(name = "countMax", type = {PositiveIntType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Maximum number of times to repeat")
-        protected volatile PositiveIntType countMax;
+        protected PositiveIntType countMax;
 
         /**
          * How long this thing happens for when it happens. If durationMax is present, this element indicates the lower bound of the allowed range of the duration.
          */
         @Child(name = "duration", type = {DecimalType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How long when it happens")
-        protected volatile DecimalType duration;
+        protected DecimalType duration;
 
         /**
          * If present, indicates that the duration is a range - so to perform the action between [duration] and [durationMax] time length.
          */
         @Child(name = "durationMax", type = {DecimalType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How long when it happens (Max)")
-        protected volatile DecimalType durationMax;
+        protected DecimalType durationMax;
 
         /**
          * The units of time for the duration, in UCUM units Normal practice is to use the 'mo' code as a calendar month when calculating the next occurrence.
@@ -788,35 +788,35 @@ public class Timing extends BackboneType implements ICompositeType {
         @Child(name = "durationUnit", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="s | min | h | d | wk | mo | a - unit of time (UCUM)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/units-of-time")
-        protected volatile Enumeration<UnitsOfTime> durationUnit;
+        protected Enumeration<UnitsOfTime> durationUnit;
 
         /**
          * The number of times to repeat the action within the specified period. If frequencyMax is present, this element indicates the lower bound of the allowed range of the frequency.
          */
         @Child(name = "frequency", type = {PositiveIntType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Indicates the number of repetitions that should occur within a period. I.e. Event occurs frequency times per period")
-        protected volatile PositiveIntType frequency;
+        protected PositiveIntType frequency;
 
         /**
          * If present, indicates that the frequency is a range - so to repeat between [frequency] and [frequencyMax] times within the period or period range.
          */
         @Child(name = "frequencyMax", type = {PositiveIntType.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Event occurs up to frequencyMax times per period")
-        protected volatile PositiveIntType frequencyMax;
+        protected PositiveIntType frequencyMax;
 
         /**
          * Indicates the duration of time over which repetitions are to occur; e.g. to express "3 times per day", 3 would be the frequency and "1 day" would be the period. If periodMax is present, this element indicates the lower bound of the allowed range of the period length.
          */
         @Child(name = "period", type = {DecimalType.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The duration to which the frequency applies. I.e. Event occurs frequency times per period")
-        protected volatile DecimalType period;
+        protected DecimalType period;
 
         /**
          * If present, indicates that the period is a range from [period] to [periodMax], allowing expressing concepts such as "do this once every 3-5 days.
          */
         @Child(name = "periodMax", type = {DecimalType.class}, order=10, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Upper limit of period (3-4 hours)")
-        protected volatile DecimalType periodMax;
+        protected DecimalType periodMax;
 
         /**
          * The units of time for the period in UCUM units Normal practice is to use the 'mo' code as a calendar month when calculating the next occurrence.
@@ -824,21 +824,21 @@ public class Timing extends BackboneType implements ICompositeType {
         @Child(name = "periodUnit", type = {CodeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="s | min | h | d | wk | mo | a - unit of time (UCUM)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/units-of-time")
-        protected volatile Enumeration<UnitsOfTime> periodUnit;
+        protected Enumeration<UnitsOfTime> periodUnit;
 
         /**
          * Indicates that the events within the period of the repeat do not start until startOffset has elapsed. Requires both frequency and period to define the repeat cycle. See notes: Periods with start or end offsets.
          */
         @Child(name = "startOffset", type = {Quantity.class}, order=12, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Events within the repeat period do not start until startOffset has elapsed")
-        protected volatile Quantity startOffset;
+        protected Quantity startOffset;
 
         /**
          * Indicates that the events within the period of the repeat stop endOffset before the period ends. Requires both frequency and period to define the repeat cycle. See notes: Periods with start or end offsets.
          */
         @Child(name = "endOffset", type = {Quantity.class}, order=13, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Events within the repeat period stop once endOffset before the end of the period")
-        protected volatile Quantity endOffset;
+        protected Quantity endOffset;
 
         /**
          * If one or more days of week is provided, then the action happens only on the specified day(s).
@@ -868,9 +868,9 @@ public class Timing extends BackboneType implements ICompositeType {
          */
         @Child(name = "offset", type = {UnsignedIntType.class}, order=17, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Minutes from event (before or after)")
-        protected volatile UnsignedIntType offset;
+        protected UnsignedIntType offset;
 
-        private static final long serialVersionUID = -941759621L;
+        private static final long serialVersionUID = 1190722317L;
 
     /**
      * Constructor
@@ -907,13 +907,8 @@ public class Timing extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.bounds;
-              if (v == null) {
-                v = new Duration();
-                this.bounds = v;
-              }
-            }
+            v = new Duration();
+            this.bounds = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -935,13 +930,8 @@ public class Timing extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.bounds;
-              if (v == null) {
-                v = new Range();
-                this.bounds = v;
-              }
-            }
+            v = new Range();
+            this.bounds = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -963,13 +953,8 @@ public class Timing extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.bounds;
-              if (v == null) {
-                v = new Period();
-                this.bounds = v;
-              }
-            }
+            v = new Period();
+            this.bounds = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1013,13 +998,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -1078,13 +1058,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.countMax;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.countMax = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.countMax = v;
             }
           }
           return v;
@@ -1143,13 +1118,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.duration;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.duration = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.duration = v;
             }
           }
           return v;
@@ -1232,13 +1202,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.durationMax;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.durationMax = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.durationMax = v;
             }
           }
           return v;
@@ -1321,13 +1286,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.durationUnit;
-                if (v == null) {
-                  v = new Enumeration<UnitsOfTime>(modelContext, new UnitsOfTimeEnumFactory(modelContext));
-                  this.durationUnit = v;
-                }
-              }
+              v = new Enumeration<UnitsOfTime>(modelContext, new UnitsOfTimeEnumFactory(modelContext));
+              this.durationUnit = v;
             }
           }
           return v;
@@ -1390,13 +1350,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.frequency;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.frequency = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.frequency = v;
             }
           }
           return v;
@@ -1455,13 +1410,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.frequencyMax;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.frequencyMax = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.frequencyMax = v;
             }
           }
           return v;
@@ -1520,13 +1470,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.period = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1609,13 +1554,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.periodMax;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.periodMax = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.periodMax = v;
             }
           }
           return v;
@@ -1698,13 +1638,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.periodUnit;
-                if (v == null) {
-                  v = new Enumeration<UnitsOfTime>(modelContext, new UnitsOfTimeEnumFactory(modelContext));
-                  this.periodUnit = v;
-                }
-              }
+              v = new Enumeration<UnitsOfTime>(modelContext, new UnitsOfTimeEnumFactory(modelContext));
+              this.periodUnit = v;
             }
           }
           return v;
@@ -1767,13 +1702,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.startOffset;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.startOffset = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.startOffset = v;
             }
           }
           return v;
@@ -1810,13 +1740,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.endOffset;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.endOffset = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.endOffset = v;
             }
           }
           return v;
@@ -1845,15 +1770,10 @@ public class Timing extends BackboneType implements ICompositeType {
           List<Enumeration<DaysOfWeek>> l = this.dayOfWeekList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<DaysOfWeek>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dayOfWeekList;
-              if (l == null) {
-                l = new BaseList<Enumeration<DaysOfWeek>>(this);
-                this.dayOfWeekList = l;
-              }
-            }
+            l = new BaseList<Enumeration<DaysOfWeek>>(this);
+            this.dayOfWeekList = l;
           }
           return l;
         }
@@ -1916,15 +1836,10 @@ public class Timing extends BackboneType implements ICompositeType {
           List<TimeType> l = this.timeOfDayList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TimeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.timeOfDayList;
-              if (l == null) {
-                l = new BaseList<TimeType>(this);
-                this.timeOfDayList = l;
-              }
-            }
+            l = new BaseList<TimeType>(this);
+            this.timeOfDayList = l;
           }
           return l;
         }
@@ -1987,15 +1902,10 @@ public class Timing extends BackboneType implements ICompositeType {
           List<Enumeration<EventTiming>> l = this.whenList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<EventTiming>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.whenList;
-              if (l == null) {
-                l = new BaseList<Enumeration<EventTiming>>(this);
-                this.whenList = l;
-              }
-            }
+            l = new BaseList<Enumeration<EventTiming>>(this);
+            this.whenList = l;
           }
           return l;
         }
@@ -2066,13 +1976,8 @@ public class Timing extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.offset;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.offset = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.offset = v;
             }
           }
           return v;
@@ -2714,7 +2619,7 @@ public class Timing extends BackboneType implements ICompositeType {
      */
     @Child(name = "repeat", type = {}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the event is to occur")
-    protected volatile TimingRepeatComponent repeat;
+    protected TimingRepeatComponent repeat;
 
     /**
      * A code for the timing schedule (or just text in code.text). Some codes such as BID are ubiquitous, but many institutions define their own additional codes. If a code is provided, the code is understood to be a complete statement of whatever is specified in the structured timing data, and either the code or the data may be used to interpret the Timing, with the exception that .repeat.bounds still applies over the code (and is not contained in the code).
@@ -2722,9 +2627,9 @@ public class Timing extends BackboneType implements ICompositeType {
     @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="C | BID | TID | QID | AM | PM | QD | QOD | +")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/timing-abbreviation")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
-    private static final long serialVersionUID = -3644947L;
+    private static final long serialVersionUID = 953206389L;
 
   /**
    * Constructor
@@ -2750,15 +2655,10 @@ public class Timing extends BackboneType implements ICompositeType {
       List<DateTimeType> l = this.eventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DateTimeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventList;
-          if (l == null) {
-            l = new BaseList<DateTimeType>(this);
-            this.eventList = l;
-          }
-        }
+        l = new BaseList<DateTimeType>(this);
+        this.eventList = l;
       }
       return l;
     }
@@ -2829,13 +2729,8 @@ public class Timing extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.repeat;
-            if (v == null) {
-              v = new TimingRepeatComponent(this.modelContext);
-              this.repeat = v;
-            }
-          }
+          v = new TimingRepeatComponent(this.modelContext);
+          this.repeat = v;
         }
       }
       return v;
@@ -2872,13 +2767,8 @@ public class Timing extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;

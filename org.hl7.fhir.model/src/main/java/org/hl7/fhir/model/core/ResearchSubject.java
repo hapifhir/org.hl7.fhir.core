@@ -68,21 +68,21 @@ public class ResearchSubject extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="candidate | in-prescreening | in-screening | eligible | ineligible | on-study | on-study-intervention | in-follow-up | off-study")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/research-subject-state")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The date a research subject entered the given state.
          */
         @Child(name = "startDate", type = {DateTimeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date a research subject entered the given state")
-        protected volatile DateTimeType startDate;
+        protected DateTimeType startDate;
 
         /**
          * The date a research subject exited or left the given state.
          */
         @Child(name = "endDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date a research subject exited or left the given state")
-        protected volatile DateTimeType endDate;
+        protected DateTimeType endDate;
 
         /**
          * The reason for the state change. If coded it should follow the formal subject state model.
@@ -90,9 +90,9 @@ public class ResearchSubject extends DomainResource {
         @Child(name = "reason", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="State change reason")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/state-change-reason")
-        protected volatile CodeableConcept reason;
+        protected CodeableConcept reason;
 
-        private static final long serialVersionUID = 1484370654L;
+        private static final long serialVersionUID = 80556342L;
 
     /**
      * Constructor
@@ -138,13 +138,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -181,13 +176,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.startDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.startDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.startDate = v;
             }
           }
           return v;
@@ -246,13 +236,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.endDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.endDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.endDate = v;
             }
           }
           return v;
@@ -315,13 +300,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reason;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.reason = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.reason = v;
             }
           }
           return v;
@@ -567,14 +547,14 @@ public class ResearchSubject extends DomainResource {
         @Child(name = "milestone", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/research-subject-milestones")
-        protected volatile CodeableConcept milestone;
+        protected CodeableConcept milestone;
 
         /**
          * The date/time when this milestone event was completed.
          */
         @Child(name = "date", type = {DateTimeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date/time when this milestone event was completed")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
         /**
          * A rationale that provides additional clarification for the milestone that was captured or documented.
@@ -584,7 +564,7 @@ public class ResearchSubject extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/state-change-reason")
         protected List<CodeableConcept> reasonList;
 
-        private static final long serialVersionUID = -770346772L;
+        private static final long serialVersionUID = 330570192L;
 
     /**
      * Constructor
@@ -629,13 +609,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.milestone;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.milestone = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.milestone = v;
             }
           }
           return v;
@@ -672,13 +647,8 @@ public class ResearchSubject extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -733,15 +703,10 @@ public class ResearchSubject extends DomainResource {
           List<CodeableConcept> l = this.reasonList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.reasonList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.reasonList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.reasonList = l;
           }
           return l;
         }
@@ -1002,28 +967,28 @@ public class ResearchSubject extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * The dates the subject began and ended their participation in the study.
      */
     @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Start and end of participation")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Reference to the study the subject is participating in.
      */
     @Child(name = "study", type = {ResearchStudy.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Study subject is part of")
-    protected volatile Reference study;
+    protected Reference study;
 
     /**
      * The record of the person, animal or other entity involved in the study.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Specimen.class, Device.class, Medication.class, Substance.class, SubstanceDefinition.class, BiologicallyDerivedProduct.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who or what is part of study")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * A duration in the lifecycle of the ResearchSubject within a ResearchStudy.
@@ -1054,7 +1019,7 @@ public class ResearchSubject extends DomainResource {
     @Description(shortDefinition="Agreement to participate in study")
     protected List<Reference> consentList;
 
-    private static final long serialVersionUID = -797133722L;
+    private static final long serialVersionUID = 16741872L;
 
   /**
    * Constructor
@@ -1093,15 +1058,10 @@ public class ResearchSubject extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1169,13 +1129,8 @@ public class ResearchSubject extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1234,13 +1189,8 @@ public class ResearchSubject extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -1277,13 +1227,8 @@ public class ResearchSubject extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.study;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.study = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.study = v;
         }
       }
       return v;
@@ -1320,13 +1265,8 @@ public class ResearchSubject extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1355,15 +1295,10 @@ public class ResearchSubject extends DomainResource {
       List<ResearchSubjectSubjectStateComponent> l = this.subjectStateList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ResearchSubjectSubjectStateComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectStateList;
-          if (l == null) {
-            l = new BaseList<ResearchSubjectSubjectStateComponent>(this);
-            this.subjectStateList = l;
-          }
-        }
+        l = new BaseList<ResearchSubjectSubjectStateComponent>(this);
+        this.subjectStateList = l;
       }
       return l;
     }
@@ -1423,15 +1358,10 @@ public class ResearchSubject extends DomainResource {
       List<ResearchSubjectSubjectMilestoneComponent> l = this.subjectMilestoneList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ResearchSubjectSubjectMilestoneComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectMilestoneList;
-          if (l == null) {
-            l = new BaseList<ResearchSubjectSubjectMilestoneComponent>(this);
-            this.subjectMilestoneList = l;
-          }
-        }
+        l = new BaseList<ResearchSubjectSubjectMilestoneComponent>(this);
+        this.subjectMilestoneList = l;
       }
       return l;
     }
@@ -1491,15 +1421,10 @@ public class ResearchSubject extends DomainResource {
       List<CodeableReference> l = this.comparisonGroupList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.comparisonGroupList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.comparisonGroupList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.comparisonGroupList = l;
       }
       return l;
     }
@@ -1559,15 +1484,10 @@ public class ResearchSubject extends DomainResource {
       List<Reference> l = this.consentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.consentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.consentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.consentList = l;
       }
       return l;
     }

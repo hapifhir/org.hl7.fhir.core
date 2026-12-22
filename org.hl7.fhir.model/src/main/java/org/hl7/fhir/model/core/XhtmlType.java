@@ -45,7 +45,9 @@ import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 /**
- * The XHTML is not currently subject to freezing; this will be reviewed in the future
+ * The div of a Narrative, wrapping the XhtmlNode that the Narrative holds. Freezing it (as part of freezing
+ * the resource) freezes the XhtmlNode tree too: after that, changing a node, its attributes or its child
+ * list throws an IllegalStateException, as changing a frozen model object does
  */
 public class XhtmlType extends PrimitiveType<String> {
 
@@ -97,6 +99,7 @@ public class XhtmlType extends PrimitiveType<String> {
 
   @Override
   public void setIdBase(String value) {
+    checkNotFrozen();
   }
 
   @Override
@@ -163,13 +166,28 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   public void setPlace(Narrative place) {
+    checkNotFrozen();
     this.place = place;
   }
 
   @Override
   public Base setXhtml(XhtmlNode node) {
+    checkNotFrozen();
     return place.setDiv(node);
   }
-  
+
+  public void freeze() {
+    super.freeze();
+    if (place != null && place.hasDiv()) {
+      place.getDiv().freeze();
+    }
+  }
+
+  public void unfreeze() {
+    super.unfreeze();
+    if (place != null && place.hasDiv()) {
+      place.getDiv().unfreeze();
+    }
+  }
 
 }

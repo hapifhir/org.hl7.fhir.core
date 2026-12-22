@@ -218,7 +218,7 @@ public class SubscriptionStatus extends DomainResource {
          */
         @Child(name = "eventNumber", type = {Integer64Type.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Sequencing index of this event")
-        protected volatile Integer64Type eventNumber;
+        protected Integer64Type eventNumber;
 
         /**
          * If present, one or more event codes specifying the events which triggered this notification.
@@ -232,14 +232,14 @@ public class SubscriptionStatus extends DomainResource {
          */
         @Child(name = "timestamp", type = {InstantType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The instant this event occurred")
-        protected volatile InstantType timestamp;
+        protected InstantType timestamp;
 
         /**
          * The focus of this event. While this will usually be a reference to the focus resource of the event, it MAY contain a reference to a non-FHIR object.
          */
         @Child(name = "focus", type = {Reference.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to the primary resource or information of this event")
-        protected volatile Reference focus;
+        protected Reference focus;
 
         /**
          * Additional context information for this event. Generally, this will contain references to related resources included with the event (e.g., the Patient relevant to an Encounter), however it MAY refer to non-FHIR objects.
@@ -262,7 +262,7 @@ public class SubscriptionStatus extends DomainResource {
         @Description(shortDefinition="Authorization information relevant to a notification")
         protected List<SubscriptionStatusNotificationEventAuthorizationHintComponent> authorizationHintList;
 
-        private static final long serialVersionUID = -319590100L;
+        private static final long serialVersionUID = -577019032L;
 
     /**
      * Constructor
@@ -307,13 +307,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.eventNumber;
-                if (v == null) {
-                  v = new Integer64Type(modelContext);
-                  this.eventNumber = v;
-                }
-              }
+              v = new Integer64Type(modelContext);
+              this.eventNumber = v;
             }
           }
           return v;
@@ -363,15 +358,10 @@ public class SubscriptionStatus extends DomainResource {
           List<CodeableConcept> l = this.triggerEventList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.triggerEventList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.triggerEventList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.triggerEventList = l;
           }
           return l;
         }
@@ -439,13 +429,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.timestamp;
-                if (v == null) {
-                  v = new InstantType(modelContext);
-                  this.timestamp = v;
-                }
-              }
+              v = new InstantType(modelContext);
+              this.timestamp = v;
             }
           }
           return v;
@@ -508,13 +493,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.focus;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.focus = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.focus = v;
             }
           }
           return v;
@@ -543,15 +523,10 @@ public class SubscriptionStatus extends DomainResource {
           List<Reference> l = this.additionalContextList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalContextList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.additionalContextList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.additionalContextList = l;
           }
           return l;
         }
@@ -611,15 +586,10 @@ public class SubscriptionStatus extends DomainResource {
           List<SubscriptionStatusNotificationEventRelatedQueryComponent> l = this.relatedQueryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubscriptionStatusNotificationEventRelatedQueryComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relatedQueryList;
-              if (l == null) {
-                l = new BaseList<SubscriptionStatusNotificationEventRelatedQueryComponent>(this);
-                this.relatedQueryList = l;
-              }
-            }
+            l = new BaseList<SubscriptionStatusNotificationEventRelatedQueryComponent>(this);
+            this.relatedQueryList = l;
           }
           return l;
         }
@@ -679,15 +649,10 @@ public class SubscriptionStatus extends DomainResource {
           List<SubscriptionStatusNotificationEventAuthorizationHintComponent> l = this.authorizationHintList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubscriptionStatusNotificationEventAuthorizationHintComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.authorizationHintList;
-              if (l == null) {
-                l = new BaseList<SubscriptionStatusNotificationEventAuthorizationHintComponent>(this);
-                this.authorizationHintList = l;
-              }
-            }
+            l = new BaseList<SubscriptionStatusNotificationEventAuthorizationHintComponent>(this);
+            this.authorizationHintList = l;
           }
           return l;
         }
@@ -1061,16 +1026,16 @@ public class SubscriptionStatus extends DomainResource {
          */
         @Child(name = "queryType", type = {Coding.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Coded information describing the type of data this query provides")
-        protected volatile Coding queryType;
+        protected Coding queryType;
 
         /**
          * Query a subscriber can use to retrieve additional information. The exact contents of the query MAY depend on the value of the `queryType`, however this SHOULD be a query suitable for use as an HTTP GET request (either fully-qualified or partial).
          */
         @Child(name = "query", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Query to perform")
-        protected volatile StringType query;
+        protected StringType query;
 
-        private static final long serialVersionUID = -453915705L;
+        private static final long serialVersionUID = -141686271L;
 
     /**
      * Constructor
@@ -1115,13 +1080,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.queryType;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.queryType = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.queryType = v;
             }
           }
           return v;
@@ -1158,13 +1118,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.query;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.query = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.query = v;
             }
           }
           return v;
@@ -1378,16 +1333,16 @@ public class SubscriptionStatus extends DomainResource {
          */
         @Child(name = "authorizationType", type = {Coding.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Classification of the authorization hint, e.g., 'oAuthChallengeToken'")
-        protected volatile Coding authorizationType;
+        protected Coding authorizationType;
 
         /**
          * A value related to the authorization (e.g., a token).
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Authorization value, as defined by the 'authorizationType'")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = 1109167839L;
+        private static final long serialVersionUID = 1126939355L;
 
     /**
      * Constructor
@@ -1432,13 +1387,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authorizationType;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.authorizationType = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.authorizationType = v;
             }
           }
           return v;
@@ -1475,13 +1425,8 @@ public class SubscriptionStatus extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1699,7 +1644,7 @@ public class SubscriptionStatus extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="requested | active | error | off | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-status")
-    protected volatile Enumeration<SubscriptionStatusCodes> status;
+    protected Enumeration<SubscriptionStatusCodes> status;
 
     /**
      * The type of event being conveyed with this notification.
@@ -1707,14 +1652,14 @@ public class SubscriptionStatus extends DomainResource {
     @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="handshake | heartbeat | event-notification | query-status | query-event")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-notification-type")
-    protected volatile Enumeration<SubscriptionNotificationType> type;
+    protected Enumeration<SubscriptionNotificationType> type;
 
     /**
      * The total number of actual events which have been generated since the Subscription was created (inclusive of this notification) - regardless of how many have been successfully communicated.  This number is NOT incremented for handshake and heartbeat notifications.
      */
     @Child(name = "eventsSinceSubscriptionStart", type = {Integer64Type.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Events since the Subscription was created")
-    protected volatile Integer64Type eventsSinceSubscriptionStart;
+    protected Integer64Type eventsSinceSubscriptionStart;
 
     /**
      * Detailed information about events relevant to this subscription notification.
@@ -1728,14 +1673,14 @@ public class SubscriptionStatus extends DomainResource {
      */
     @Child(name = "subscription", type = {Subscription.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to the Subscription responsible for this notification")
-    protected volatile Reference subscription;
+    protected Reference subscription;
 
     /**
      * The reference to the SubscriptionTopic for the Subscription which generated this notification.
      */
     @Child(name = "topic", type = {CanonicalType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to the SubscriptionTopic this notification relates to")
-    protected volatile CanonicalType topic;
+    protected CanonicalType topic;
 
     /**
      * A record of errors that occurred when the server processed a notification.
@@ -1745,7 +1690,7 @@ public class SubscriptionStatus extends DomainResource {
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-error")
     protected List<CodeableConcept> errorList;
 
-    private static final long serialVersionUID = -612399952L;
+    private static final long serialVersionUID = 1443979006L;
 
   /**
    * Constructor
@@ -1791,13 +1736,8 @@ public class SubscriptionStatus extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<SubscriptionStatusCodes>(modelContext, new SubscriptionStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<SubscriptionStatusCodes>(modelContext, new SubscriptionStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1860,13 +1800,8 @@ public class SubscriptionStatus extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<SubscriptionNotificationType>(modelContext, new SubscriptionNotificationTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<SubscriptionNotificationType>(modelContext, new SubscriptionNotificationTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -1925,13 +1860,8 @@ public class SubscriptionStatus extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.eventsSinceSubscriptionStart;
-            if (v == null) {
-              v = new Integer64Type(modelContext);
-              this.eventsSinceSubscriptionStart = v;
-            }
-          }
+          v = new Integer64Type(modelContext);
+          this.eventsSinceSubscriptionStart = v;
         }
       }
       return v;
@@ -1981,15 +1911,10 @@ public class SubscriptionStatus extends DomainResource {
       List<SubscriptionStatusNotificationEventComponent> l = this.notificationEventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubscriptionStatusNotificationEventComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.notificationEventList;
-          if (l == null) {
-            l = new BaseList<SubscriptionStatusNotificationEventComponent>(this);
-            this.notificationEventList = l;
-          }
-        }
+        l = new BaseList<SubscriptionStatusNotificationEventComponent>(this);
+        this.notificationEventList = l;
       }
       return l;
     }
@@ -2057,13 +1982,8 @@ public class SubscriptionStatus extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subscription;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subscription = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subscription = v;
         }
       }
       return v;
@@ -2100,13 +2020,8 @@ public class SubscriptionStatus extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.topic;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.topic = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.topic = v;
         }
       }
       return v;
@@ -2161,15 +2076,10 @@ public class SubscriptionStatus extends DomainResource {
       List<CodeableConcept> l = this.errorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.errorList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.errorList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.errorList = l;
       }
       return l;
     }

@@ -67,7 +67,7 @@ public class Condition extends DomainResource {
         @Child(name = "summary", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Simple summary (disease specific)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-stage")
-        protected volatile CodeableConcept summary;
+        protected CodeableConcept summary;
 
         /**
          * Reference to a formal record of the evidence on which the staging assessment is based.
@@ -82,9 +82,9 @@ public class Condition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Kind of staging")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-stage-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
-        private static final long serialVersionUID = 1804344294L;
+        private static final long serialVersionUID = 1378651790L;
 
     /**
      * Constructor
@@ -118,13 +118,8 @@ public class Condition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.summary;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.summary = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.summary = v;
             }
           }
           return v;
@@ -153,15 +148,10 @@ public class Condition extends DomainResource {
           List<Reference> l = this.assessmentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.assessmentList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.assessmentList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.assessmentList = l;
           }
           return l;
         }
@@ -229,13 +219,8 @@ public class Condition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -466,7 +451,7 @@ public class Condition extends DomainResource {
     @Child(name = "clinicalStatus", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | recurrence | relapse | inactive | remission | resolved | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-clinical")
-    protected volatile CodeableConcept clinicalStatus;
+    protected CodeableConcept clinicalStatus;
 
     /**
      * The verification status to support the clinical status of the condition.  The verification status pertains to the condition, itself, not to any specific condition attribute.
@@ -474,7 +459,7 @@ public class Condition extends DomainResource {
     @Child(name = "verificationStatus", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="unconfirmed | provisional | differential | confirmed | refuted | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-ver-status")
-    protected volatile CodeableConcept verificationStatus;
+    protected CodeableConcept verificationStatus;
 
     /**
      * A category assigned to the condition.
@@ -490,7 +475,7 @@ public class Condition extends DomainResource {
     @Child(name = "severity", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Subjective severity of condition")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-severity")
-    protected volatile CodeableConcept severity;
+    protected CodeableConcept severity;
 
     /**
      * Identification of the condition, problem or diagnosis.
@@ -498,7 +483,7 @@ public class Condition extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identification of the condition, problem or diagnosis")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The anatomical location where this condition manifests itself.
@@ -513,49 +498,49 @@ public class Condition extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who has the condition?")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter during which this Condition was created or to which the creation of this record is tightly associated.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Encounter during which this Condition was created")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Estimated or actual date or date-time the condition, situation, or concern began, in the opinion of the clinician.
      */
     @Child(name = "onset", type = {DateTimeType.class, Age.class, Period.class, Range.class, StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Estimated or actual date,  date-time, or age")
-    protected volatile DataType onset;
+    protected DataType onset;
 
     /**
      * The date or estimated date that the condition resolved or went into remission. This is called "abatement" because of the many overloaded connotations associated with "remission" or "resolution" - Some conditions, such as chronic conditions, are never really resolved, but they can abate.
      */
     @Child(name = "abatement", type = {DateTimeType.class, Age.class, Period.class, Range.class, StringType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When in resolution/remission")
-    protected volatile DataType abatement;
+    protected DataType abatement;
 
     /**
      * The recordedDate represents when this particular Condition record was created in the system, which is often a system-generated date.
      */
     @Child(name = "recordedDate", type = {DateTimeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date condition was first recorded")
-    protected volatile DateTimeType recordedDate;
+    protected DateTimeType recordedDate;
 
     /**
      * Individual who recorded the record and takes responsibility for accurately recording its content.
      */
     @Child(name = "recorder", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Group.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who recorded the condition")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * Individual or device that is making the condition statement.
      */
     @Child(name = "asserter", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Device.class, Group.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Person or device that asserts this condition")
-    protected volatile Reference asserter;
+    protected Reference asserter;
 
     /**
      * A simple summary of the stage such as "Stage 3" or "Early Onset". The determination of the stage is disease-specific, such as cancer, retinopathy of prematurity, kidney diseases, Alzheimer's, or Parkinson disease.
@@ -579,7 +564,7 @@ public class Condition extends DomainResource {
     @Description(shortDefinition="Additional information about the Condition")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = 575512662L;
+    private static final long serialVersionUID = 54682250L;
 
   /**
    * Constructor
@@ -617,15 +602,10 @@ public class Condition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -693,13 +673,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.clinicalStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.clinicalStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.clinicalStatus = v;
         }
       }
       return v;
@@ -736,13 +711,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.verificationStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.verificationStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.verificationStatus = v;
         }
       }
       return v;
@@ -771,15 +741,10 @@ public class Condition extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -847,13 +812,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.severity;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.severity = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.severity = v;
         }
       }
       return v;
@@ -890,13 +850,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -925,15 +880,10 @@ public class Condition extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -1001,13 +951,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1044,13 +989,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1090,13 +1030,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new DateTimeType();
-            this.onset = v;
-          }
-        }
+        v = new DateTimeType();
+        this.onset = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1118,13 +1053,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Age();
-            this.onset = v;
-          }
-        }
+        v = new Age();
+        this.onset = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1146,13 +1076,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Period();
-            this.onset = v;
-          }
-        }
+        v = new Period();
+        this.onset = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1174,13 +1099,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new Range();
-            this.onset = v;
-          }
-        }
+        v = new Range();
+        this.onset = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1202,13 +1122,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.onset;
-          if (v == null) {
-            v = new StringType();
-            this.onset = v;
-          }
-        }
+        v = new StringType();
+        this.onset = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1255,13 +1170,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.abatement;
-          if (v == null) {
-            v = new DateTimeType();
-            this.abatement = v;
-          }
-        }
+        v = new DateTimeType();
+        this.abatement = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1283,13 +1193,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.abatement;
-          if (v == null) {
-            v = new Age();
-            this.abatement = v;
-          }
-        }
+        v = new Age();
+        this.abatement = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1311,13 +1216,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.abatement;
-          if (v == null) {
-            v = new Period();
-            this.abatement = v;
-          }
-        }
+        v = new Period();
+        this.abatement = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1339,13 +1239,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.abatement;
-          if (v == null) {
-            v = new Range();
-            this.abatement = v;
-          }
-        }
+        v = new Range();
+        this.abatement = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1367,13 +1262,8 @@ public class Condition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.abatement;
-          if (v == null) {
-            v = new StringType();
-            this.abatement = v;
-          }
-        }
+        v = new StringType();
+        this.abatement = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1417,13 +1307,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recordedDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.recordedDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.recordedDate = v;
         }
       }
       return v;
@@ -1486,13 +1371,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -1529,13 +1409,8 @@ public class Condition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asserter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.asserter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.asserter = v;
         }
       }
       return v;
@@ -1564,15 +1439,10 @@ public class Condition extends DomainResource {
       List<ConditionStageComponent> l = this.stageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ConditionStageComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.stageList;
-          if (l == null) {
-            l = new BaseList<ConditionStageComponent>(this);
-            this.stageList = l;
-          }
-        }
+        l = new BaseList<ConditionStageComponent>(this);
+        this.stageList = l;
       }
       return l;
     }
@@ -1632,15 +1502,10 @@ public class Condition extends DomainResource {
       List<CodeableReference> l = this.evidenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.evidenceList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.evidenceList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.evidenceList = l;
       }
       return l;
     }
@@ -1700,15 +1565,10 @@ public class Condition extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

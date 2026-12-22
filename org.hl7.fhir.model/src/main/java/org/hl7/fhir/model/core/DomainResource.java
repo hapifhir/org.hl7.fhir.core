@@ -73,7 +73,7 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
      */
     @Child(name = "text", type = {Narrative.class}, order=0, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Text summary of the resource, for human interpretation")
-    protected volatile Narrative text;
+    protected Narrative text;
 
     /**
      * These resources do not have an independent existence apart from the resource that contains them - they cannot be identified independently, nor can they have their own independent transaction scope. This is allowed to be a Parameters resource if and only if it is referenced by a resource that provides context/meaning.
@@ -96,7 +96,7 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
     @Description(shortDefinition="Extensions that cannot be ignored")
     protected List<Extension> modifierExtensionList;
 
-    private static final long serialVersionUID = 483666377L;
+    private static final long serialVersionUID = 270256105L;
 
   /**
    * Constructor
@@ -130,13 +130,8 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new Narrative(this.modelContext);
-              this.text = v;
-            }
-          }
+          v = new Narrative(this.modelContext);
+          this.text = v;
         }
       }
       return v;
@@ -165,15 +160,10 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
       List<Resource> l = this.containedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Resource>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.containedList;
-          if (l == null) {
-            l = new BaseList<Resource>(this);
-            this.containedList = l;
-          }
-        }
+        l = new BaseList<Resource>(this);
+        this.containedList = l;
       }
       return l;
     }
@@ -211,15 +201,10 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
       List<Extension> l = this.extensionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Extension>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.extensionList;
-          if (l == null) {
-            l = new BaseList<Extension>(this);
-            this.extensionList = l;
-          }
-        }
+        l = new BaseList<Extension>(this);
+        this.extensionList = l;
       }
       return l;
     }
@@ -264,15 +249,10 @@ public abstract class DomainResource extends Resource implements IBaseHasExtensi
       List<Extension> l = this.modifierExtensionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Extension>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modifierExtensionList;
-          if (l == null) {
-            l = new BaseList<Extension>(this);
-            this.modifierExtensionList = l;
-          }
-        }
+        l = new BaseList<Extension>(this);
+        this.modifierExtensionList = l;
       }
       return l;
     }

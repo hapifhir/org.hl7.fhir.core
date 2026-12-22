@@ -824,7 +824,7 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         @Child(name = "severity", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="fatal | error | warning | information | success")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/issue-severity")
-        protected volatile Enumeration<IssueSeverity> severity;
+        protected Enumeration<IssueSeverity> severity;
 
         /**
          * Describes the type of the issue. The system that creates an OperationOutcome SHALL choose the most applicable code from the IssueType value set, and may additional provide its own code for the error in the details element.
@@ -832,7 +832,7 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         @Child(name = "code", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Error or warning code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/issue-type")
-        protected volatile Enumeration<IssueType> code;
+        protected Enumeration<IssueType> code;
 
         /**
          * Additional details about the error. This may be a text description of the error or a system code that identifies the error.
@@ -840,14 +840,14 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         @Child(name = "details", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Additional details about the error")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/audit-event-outcome-detail-example")
-        protected volatile CodeableConcept details;
+        protected CodeableConcept details;
 
         /**
          * Additional diagnostic information about the issue.
          */
         @Child(name = "diagnostics", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Additional diagnostic information about the issue")
-        protected volatile StringType diagnostics;
+        protected StringType diagnostics;
 
         /**
          * A [simple subset of FHIRPath](fhirpath.html#simple) limited to element names, repetition indicators and the default child accessor that identifies one of the elements in the resource that caused this issue to be raised.
@@ -856,7 +856,7 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
         @Description(shortDefinition="FHIRPath of element(s) related to issue")
         protected List<StringType> expressionList;
 
-        private static final long serialVersionUID = -318480563L;
+        private static final long serialVersionUID = -2136525709L;
 
     /**
      * Constructor
@@ -902,13 +902,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.severity;
-                if (v == null) {
-                  v = new Enumeration<IssueSeverity>(modelContext, new IssueSeverityEnumFactory(modelContext));
-                  this.severity = v;
-                }
-              }
+              v = new Enumeration<IssueSeverity>(modelContext, new IssueSeverityEnumFactory(modelContext));
+              this.severity = v;
             }
           }
           return v;
@@ -967,13 +962,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Enumeration<IssueType>(modelContext, new IssueTypeEnumFactory(modelContext));
-                  this.code = v;
-                }
-              }
+              v = new Enumeration<IssueType>(modelContext, new IssueTypeEnumFactory(modelContext));
+              this.code = v;
             }
           }
           return v;
@@ -1032,13 +1022,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.details;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.details = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.details = v;
             }
           }
           return v;
@@ -1075,13 +1060,8 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diagnostics;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.diagnostics = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.diagnostics = v;
             }
           }
           return v;
@@ -1136,15 +1116,10 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
           List<StringType> l = this.expressionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.expressionList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.expressionList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.expressionList = l;
           }
           return l;
         }
@@ -1549,15 +1524,10 @@ public class OperationOutcome extends DomainResource implements IBaseOperationOu
       List<OperationOutcomeIssueComponent> l = this.issueList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<OperationOutcomeIssueComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.issueList;
-          if (l == null) {
-            l = new BaseList<OperationOutcomeIssueComponent>(this);
-            this.issueList = l;
-          }
-        }
+        l = new BaseList<OperationOutcomeIssueComponent>(this);
+        this.issueList = l;
       }
       return l;
     }

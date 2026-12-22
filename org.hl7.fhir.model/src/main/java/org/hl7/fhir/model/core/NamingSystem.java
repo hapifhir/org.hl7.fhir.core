@@ -354,44 +354,44 @@ public class NamingSystem extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="oid | uuid | uri | iri-stem | v2csmnemonic | other")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/namingsystem-identifier-type")
-        protected volatile Enumeration<NamingSystemIdentifierType> type;
+        protected Enumeration<NamingSystemIdentifierType> type;
 
         /**
          * The string that should be sent over the wire to identify the code system or identifier system.
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The unique identifier")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * Indicates whether this identifier is the "preferred" identifier of this type.
          */
         @Child(name = "preferred", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Is this the id that should be used for this type")
-        protected volatile BooleanType preferred;
+        protected BooleanType preferred;
 
         /**
          * Notes about the past or intended usage of this identifier.
          */
         @Child(name = "comment", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Notes about identifier usage")
-        protected volatile StringType comment;
+        protected StringType comment;
 
         /**
          * Identifies the period of time over which this identifier is considered appropriate to refer to the naming system.  Outside of this window, the identifier might be non-deterministic.
          */
         @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When is identifier valid?")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Indicates whether this identifier ie endorsed by the official owner of the associated naming system.
          */
         @Child(name = "authoritative", type = {BooleanType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the identifier is authoritative")
-        protected volatile BooleanType authoritative;
+        protected BooleanType authoritative;
 
-        private static final long serialVersionUID = -1970111739L;
+        private static final long serialVersionUID = -2110231469L;
 
     /**
      * Constructor
@@ -437,13 +437,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<NamingSystemIdentifierType>(modelContext, new NamingSystemIdentifierTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<NamingSystemIdentifierType>(modelContext, new NamingSystemIdentifierTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -502,13 +497,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -567,13 +557,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preferred;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.preferred = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.preferred = v;
             }
           }
           return v;
@@ -632,13 +617,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -701,13 +681,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -744,13 +719,8 @@ public class NamingSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authoritative;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.authoritative = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.authoritative = v;
             }
           }
           return v;
@@ -1067,7 +1037,7 @@ public class NamingSystem extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this naming system, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this naming system when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -1081,7 +1051,7 @@ public class NamingSystem extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the naming system")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which NamingSystem is more current.
@@ -1089,21 +1059,21 @@ public class NamingSystem extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the naming system. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this naming system (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the naming system.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Title for this naming system (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this naming system. Enables tracking the life-cycle of the content.
@@ -1111,7 +1081,7 @@ public class NamingSystem extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * Indicates the purpose for the naming system - what kinds of things does it make unique?
@@ -1119,28 +1089,28 @@ public class NamingSystem extends MetadataResource {
     @Child(name = "kind", type = {CodeType.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="codesystem | identifier | root")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/namingsystem-type")
-    protected volatile Enumeration<NamingSystemType> kind;
+    protected Enumeration<NamingSystemType> kind;
 
     /**
      * A Boolean value to indicate that this naming system is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the naming system was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the naming system changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the naming system.
      */
     @Child(name = "publisher", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -1154,7 +1124,7 @@ public class NamingSystem extends MetadataResource {
      */
     @Child(name = "responsible", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who maintains system namespace?")
-    protected volatile StringType responsible;
+    protected StringType responsible;
 
     /**
      * Categorizes a naming system for easier search by grouping related naming systems.
@@ -1162,14 +1132,14 @@ public class NamingSystem extends MetadataResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="e.g. driver,  provider,  patient, bank etc")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/namingsystem-identifier-system-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * A free text natural language description of the naming system from a consumer's perspective. Details about what the namespace identifies including scope, granularity, version labeling, etc.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the naming system")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate naming system instances.
@@ -1191,42 +1161,42 @@ public class NamingSystem extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this naming system is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the naming system and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the naming system.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the NamingSystem was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the NamingSystem was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the NamingSystem content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the NamingSystem is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptions related to the content of the NamingSystem. Topics provide a high-level categorization as well as keywords for the NamingSystem that can be useful for filtering and searching.
@@ -1276,7 +1246,7 @@ public class NamingSystem extends MetadataResource {
      */
     @Child(name = "usage", type = {MarkdownType.class}, order=29, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How/where is it used")
-    protected volatile MarkdownType usage;
+    protected MarkdownType usage;
 
     /**
      * Indicates how the system may be identified when referenced in electronic exchange.
@@ -1285,7 +1255,7 @@ public class NamingSystem extends MetadataResource {
     @Description(shortDefinition="Unique identifiers used for system")
     protected List<NamingSystemUniqueIdComponent> uniqueIdList;
 
-    private static final long serialVersionUID = 308004820L;
+    private static final long serialVersionUID = 2013191316L;
 
   /**
    * Constructor
@@ -1334,13 +1304,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -1395,15 +1360,10 @@ public class NamingSystem extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1471,13 +1431,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -1543,13 +1498,8 @@ public class NamingSystem extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1571,13 +1521,8 @@ public class NamingSystem extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1621,13 +1566,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1686,13 +1626,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -1755,13 +1690,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1820,13 +1750,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<NamingSystemType>(modelContext, new NamingSystemTypeEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<NamingSystemType>(modelContext, new NamingSystemTypeEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -1885,13 +1810,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -1950,13 +1870,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2015,13 +1930,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -2076,15 +1986,10 @@ public class NamingSystem extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -2152,13 +2057,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.responsible;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.responsible = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.responsible = v;
         }
       }
       return v;
@@ -2221,13 +2121,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -2264,13 +2159,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2325,15 +2215,10 @@ public class NamingSystem extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -2393,15 +2278,10 @@ public class NamingSystem extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -2469,13 +2349,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -2538,13 +2413,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -2607,13 +2477,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -2676,13 +2541,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -2745,13 +2605,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -2814,13 +2669,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -2849,15 +2699,10 @@ public class NamingSystem extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -2917,15 +2762,10 @@ public class NamingSystem extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -2985,15 +2825,10 @@ public class NamingSystem extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -3053,15 +2888,10 @@ public class NamingSystem extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -3121,15 +2951,10 @@ public class NamingSystem extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -3189,15 +3014,10 @@ public class NamingSystem extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -3265,13 +3085,8 @@ public class NamingSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.usage;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.usage = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.usage = v;
         }
       }
       return v;
@@ -3326,15 +3141,10 @@ public class NamingSystem extends MetadataResource {
       List<NamingSystemUniqueIdComponent> l = this.uniqueIdList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NamingSystemUniqueIdComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.uniqueIdList;
-          if (l == null) {
-            l = new BaseList<NamingSystemUniqueIdComponent>(this);
-            this.uniqueIdList = l;
-          }
-        }
+        l = new BaseList<NamingSystemUniqueIdComponent>(this);
+        this.uniqueIdList = l;
       }
       return l;
     }

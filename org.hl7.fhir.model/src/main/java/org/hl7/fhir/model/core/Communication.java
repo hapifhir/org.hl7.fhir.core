@@ -67,9 +67,9 @@ public class Communication extends DomainResource {
          */
         @Child(name = "content", type = {Attachment.class, Reference.class, CodeableConcept.class, StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Message part content")
-        protected volatile DataType content;
+        protected DataType content;
 
-        private static final long serialVersionUID = 416615934L;
+        private static final long serialVersionUID = -478680034L;
 
     /**
      * Constructor
@@ -117,13 +117,8 @@ public class Communication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.content;
-              if (v == null) {
-                v = new Attachment();
-                this.content = v;
-              }
-            }
+            v = new Attachment();
+            this.content = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -145,13 +140,8 @@ public class Communication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.content;
-              if (v == null) {
-                v = new Reference();
-                this.content = v;
-              }
-            }
+            v = new Reference();
+            this.content = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -173,13 +163,8 @@ public class Communication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.content;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.content = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.content = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -201,13 +186,8 @@ public class Communication extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.content;
-              if (v == null) {
-                v = new StringType();
-                this.content = v;
-              }
-            }
+            v = new StringType();
+            this.content = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -426,7 +406,7 @@ public class Communication extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="preparation | in-progress | not-done | on-hold | stopped | completed | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/event-status")
-    protected volatile Enumeration<EventStatus> status;
+    protected Enumeration<EventStatus> status;
 
     /**
      * Captures the reason for the current state of the Communication.
@@ -434,7 +414,7 @@ public class Communication extends DomainResource {
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for current status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/communication-not-done-reason")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * The type of message conveyed such as alert, notification, reminder, instruction, etc.
@@ -450,7 +430,7 @@ public class Communication extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * A channel that was used for this communication (e.g. email, fax, SMS).
@@ -465,7 +445,7 @@ public class Communication extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Focus of message")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Description of the purpose/content, similar to a subject line in an email.
@@ -473,7 +453,7 @@ public class Communication extends DomainResource {
     @Child(name = "topic", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Description of the purpose/content")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/communication-topic")
-    protected volatile CodeableConcept topic;
+    protected CodeableConcept topic;
 
     /**
      * Other resources that pertain to this communication and to which this communication should be associated.
@@ -487,21 +467,21 @@ public class Communication extends DomainResource {
      */
     @Child(name = "encounter", type = {Encounter.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Encounter during which this Communication was created")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The time when this communication was sent.
      */
     @Child(name = "sent", type = {DateTimeType.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When sent")
-    protected volatile DateTimeType sent;
+    protected DateTimeType sent;
 
     /**
      * The time when this communication arrived at the destination.
      */
     @Child(name = "received", type = {DateTimeType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When received")
-    protected volatile DateTimeType received;
+    protected DateTimeType received;
 
     /**
      * The entity (e.g. person, organization, clinical information system, care team or device) which is the target of the communication.
@@ -515,7 +495,7 @@ public class Communication extends DomainResource {
      */
     @Child(name = "sender", type = {Device.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, HealthcareService.class, Endpoint.class, CareTeam.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who shares the information")
-    protected volatile Reference sender;
+    protected Reference sender;
 
     /**
      * The reason or justification for the communication.
@@ -539,7 +519,7 @@ public class Communication extends DomainResource {
     @Description(shortDefinition="Comments made about the communication")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = 2073628695L;
+    private static final long serialVersionUID = -1935455423L;
 
   /**
    * Constructor
@@ -576,15 +556,10 @@ public class Communication extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -644,15 +619,10 @@ public class Communication extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -712,15 +682,10 @@ public class Communication extends DomainResource {
       List<Reference> l = this.partOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.partOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.partOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.partOfList = l;
       }
       return l;
     }
@@ -780,15 +745,10 @@ public class Communication extends DomainResource {
       List<Reference> l = this.inResponseToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.inResponseToList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.inResponseToList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.inResponseToList = l;
       }
       return l;
     }
@@ -856,13 +816,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<EventStatus>(modelContext, new EventStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<EventStatus>(modelContext, new EventStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -921,13 +876,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -956,15 +906,10 @@ public class Communication extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1032,13 +977,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -1093,15 +1033,10 @@ public class Communication extends DomainResource {
       List<CodeableConcept> l = this.mediumList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mediumList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.mediumList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.mediumList = l;
       }
       return l;
     }
@@ -1169,13 +1104,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1212,13 +1142,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.topic;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.topic = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.topic = v;
         }
       }
       return v;
@@ -1247,15 +1172,10 @@ public class Communication extends DomainResource {
       List<Reference> l = this.aboutList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.aboutList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.aboutList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.aboutList = l;
       }
       return l;
     }
@@ -1323,13 +1243,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1366,13 +1281,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sent;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.sent = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.sent = v;
         }
       }
       return v;
@@ -1435,13 +1345,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.received;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.received = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.received = v;
         }
       }
       return v;
@@ -1496,15 +1401,10 @@ public class Communication extends DomainResource {
       List<Reference> l = this.recipientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.recipientList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.recipientList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.recipientList = l;
       }
       return l;
     }
@@ -1572,13 +1472,8 @@ public class Communication extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sender;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.sender = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.sender = v;
         }
       }
       return v;
@@ -1607,15 +1502,10 @@ public class Communication extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1675,15 +1565,10 @@ public class Communication extends DomainResource {
       List<CommunicationPayloadComponent> l = this.payloadList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CommunicationPayloadComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.payloadList;
-          if (l == null) {
-            l = new BaseList<CommunicationPayloadComponent>(this);
-            this.payloadList = l;
-          }
-        }
+        l = new BaseList<CommunicationPayloadComponent>(this);
+        this.payloadList = l;
       }
       return l;
     }
@@ -1743,15 +1628,10 @@ public class Communication extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

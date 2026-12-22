@@ -315,16 +315,16 @@ public class DiagnosticReport extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Supporting information role code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/diagnosticreport-relevant-information-types")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The reference for the supporting information in the diagnostic report.
          */
         @Child(name = "reference", type = {ImagingStudy.class, Procedure.class, Observation.class, DiagnosticReport.class, FamilyMemberHistory.class, AllergyIntolerance.class, Condition.class, DocumentReference.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Supporting information reference")
-        protected volatile Reference reference;
+        protected Reference reference;
 
-        private static final long serialVersionUID = -914867859L;
+        private static final long serialVersionUID = 1787419641L;
 
     /**
      * Constructor
@@ -370,13 +370,8 @@ public class DiagnosticReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -413,13 +408,8 @@ public class DiagnosticReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -612,16 +602,16 @@ public class DiagnosticReport extends DomainResource {
          */
         @Child(name = "comment", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Comment about the image or data (e.g. explanation)")
-        protected volatile StringType comment;
+        protected StringType comment;
 
         /**
          * Reference to the image or data source.
          */
         @Child(name = "link", type = {DocumentReference.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to the image or data source")
-        protected volatile Reference link;
+        protected Reference link;
 
-        private static final long serialVersionUID = 1485584485L;
+        private static final long serialVersionUID = 684246747L;
 
     /**
      * Constructor
@@ -666,13 +656,8 @@ public class DiagnosticReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -735,13 +720,8 @@ public class DiagnosticReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.link;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.link = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.link = v;
             }
           }
           return v;
@@ -946,7 +926,7 @@ public class DiagnosticReport extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="registered | partial | preliminary | modified | final | amended | corrected | appended | cancelled | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/diagnostic-report-status")
-    protected volatile Enumeration<DiagnosticReportStatus> status;
+    protected Enumeration<DiagnosticReportStatus> status;
 
     /**
      * Captures the reason for the current state of the DiagnosticReport.
@@ -954,7 +934,7 @@ public class DiagnosticReport extends DomainResource {
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reason for current status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/diagnostic-report-status-reason")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * A code that classifies the clinical discipline, department or diagnostic service that created the report (e.g. cardiology, biochemistry, hematology, MRI). This is used for searching, sorting and display purposes.
@@ -970,14 +950,14 @@ public class DiagnosticReport extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name/Code for this diagnostic report")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-codes")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The subject of the report. Usually, but not always, this is a patient. However, diagnostic services also perform analyses on specimens collected from a variety of other sources.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Device.class, Location.class, Organization.class, Practitioner.class, Medication.class, Substance.class, BiologicallyDerivedProduct.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The subject of the report - usually, but not always, the patient")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Other DiagnosticReports that the current DiagnosticReport replaces, amendens, extends, or otherwise relates to.
@@ -991,21 +971,21 @@ public class DiagnosticReport extends DomainResource {
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter associated with the DiagnosticReport")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The time or time-period the observed values are related to. When the subject of the report is a patient, this is usually either the time of the procedure or of specimen collection(s), but very often the source of the date/time is not known, only the date/time itself.
      */
     @Child(name = "effective", type = {DateTimeType.class, Period.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Clinically relevant time/time-period for the results that are included in the report")
-    protected volatile DataType effective;
+    protected DataType effective;
 
     /**
      * The date and time that this version of the report was made available to providers, typically after the report was reviewed and verified.
      */
     @Child(name = "issued", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="DateTime this version was made")
-    protected volatile DateTimeType issued;
+    protected DateTimeType issued;
 
     /**
      * The performed procedure(s) that are reported on in the DiagnosticReport.
@@ -1075,14 +1055,14 @@ public class DiagnosticReport extends DomainResource {
      */
     @Child(name = "composition", type = {Composition.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reference to a Composition resource for the DiagnosticReport structure")
-    protected volatile Reference composition;
+    protected Reference composition;
 
     /**
      * Concise and clinically contextualized summary conclusion (interpretation/impression) of the diagnostic report.
      */
     @Child(name = "conclusion", type = {MarkdownType.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Clinical conclusion (interpretation) of test results")
-    protected volatile MarkdownType conclusion;
+    protected MarkdownType conclusion;
 
     /**
      * One or more codes and/or references that represent the summary conclusion (interpretation/impression) of the diagnostic report.
@@ -1118,9 +1098,9 @@ public class DiagnosticReport extends DomainResource {
      */
     @Child(name = "comparison", type = {ListResource.class}, order=26, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Prior data and findings for comparison")
-    protected volatile Reference comparison;
+    protected Reference comparison;
 
-    private static final long serialVersionUID = -1375540402L;
+    private static final long serialVersionUID = -226215676L;
 
   /**
    * Constructor
@@ -1158,15 +1138,10 @@ public class DiagnosticReport extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1226,15 +1201,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1302,13 +1272,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DiagnosticReportStatus>(modelContext, new DiagnosticReportStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DiagnosticReportStatus>(modelContext, new DiagnosticReportStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1367,13 +1332,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -1402,15 +1362,10 @@ public class DiagnosticReport extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1478,13 +1433,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1521,13 +1471,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1556,15 +1501,10 @@ public class DiagnosticReport extends DomainResource {
       List<RelatedArtifact> l = this.relatesToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatesToList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatesToList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatesToList = l;
       }
       return l;
     }
@@ -1632,13 +1572,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1678,13 +1613,8 @@ public class DiagnosticReport extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.effective;
-          if (v == null) {
-            v = new DateTimeType();
-            this.effective = v;
-          }
-        }
+        v = new DateTimeType();
+        this.effective = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1706,13 +1636,8 @@ public class DiagnosticReport extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.effective;
-          if (v == null) {
-            v = new Period();
-            this.effective = v;
-          }
-        }
+        v = new Period();
+        this.effective = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1756,13 +1681,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.issued;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.issued = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.issued = v;
         }
       }
       return v;
@@ -1817,15 +1737,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.procedureList = l;
       }
       return l;
     }
@@ -1885,15 +1800,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -1953,15 +1863,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.resultsInterpreterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.resultsInterpreterList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.resultsInterpreterList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.resultsInterpreterList = l;
       }
       return l;
     }
@@ -2021,15 +1926,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.specimenList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specimenList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.specimenList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.specimenList = l;
       }
       return l;
     }
@@ -2089,15 +1989,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.resultList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.resultList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.resultList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.resultList = l;
       }
       return l;
     }
@@ -2157,15 +2052,10 @@ public class DiagnosticReport extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2225,15 +2115,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.studyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.studyList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.studyList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.studyList = l;
       }
       return l;
     }
@@ -2293,15 +2178,10 @@ public class DiagnosticReport extends DomainResource {
       List<DiagnosticReportSupportingInfoComponent> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DiagnosticReportSupportingInfoComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<DiagnosticReportSupportingInfoComponent>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<DiagnosticReportSupportingInfoComponent>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
@@ -2361,15 +2241,10 @@ public class DiagnosticReport extends DomainResource {
       List<DiagnosticReportMediaComponent> l = this.mediaList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DiagnosticReportMediaComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mediaList;
-          if (l == null) {
-            l = new BaseList<DiagnosticReportMediaComponent>(this);
-            this.mediaList = l;
-          }
-        }
+        l = new BaseList<DiagnosticReportMediaComponent>(this);
+        this.mediaList = l;
       }
       return l;
     }
@@ -2437,13 +2312,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.composition;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.composition = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.composition = v;
         }
       }
       return v;
@@ -2480,13 +2350,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.conclusion;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.conclusion = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.conclusion = v;
         }
       }
       return v;
@@ -2541,15 +2406,10 @@ public class DiagnosticReport extends DomainResource {
       List<CodeableReference> l = this.conclusionCodeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conclusionCodeList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.conclusionCodeList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.conclusionCodeList = l;
       }
       return l;
     }
@@ -2609,15 +2469,10 @@ public class DiagnosticReport extends DomainResource {
       List<CodeableReference> l = this.recommendationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.recommendationList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.recommendationList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.recommendationList = l;
       }
       return l;
     }
@@ -2677,15 +2532,10 @@ public class DiagnosticReport extends DomainResource {
       List<Attachment> l = this.presentedFormList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.presentedFormList;
-          if (l == null) {
-            l = new BaseList<Attachment>(this);
-            this.presentedFormList = l;
-          }
-        }
+        l = new BaseList<Attachment>(this);
+        this.presentedFormList = l;
       }
       return l;
     }
@@ -2745,15 +2595,10 @@ public class DiagnosticReport extends DomainResource {
       List<Reference> l = this.communicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.communicationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.communicationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.communicationList = l;
       }
       return l;
     }
@@ -2821,13 +2666,8 @@ public class DiagnosticReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comparison;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.comparison = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.comparison = v;
         }
       }
       return v;

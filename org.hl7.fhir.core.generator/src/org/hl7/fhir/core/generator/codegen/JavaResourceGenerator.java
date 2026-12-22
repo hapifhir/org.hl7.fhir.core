@@ -261,7 +261,8 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		// generate search parameter constants in a stable (alphabetical by code)
 		// order so the generated source does not churn between runs
 		List<SearchParameter> sortedSearchParams = new ArrayList<>(analysis.getSearchParams());
-		Collections.sort(sortedSearchParams, (a, b) -> a.getCode().compareTo(b.getCode()));
+		// tie-break by url: which of two parameters with the same code gets the constant mustn't depend on the input order
+		Collections.sort(sortedSearchParams, (a, b) -> a.getCode().equals(b.getCode()) ? a.getUrl().compareTo(b.getUrl()) : a.getCode().compareTo(b.getCode()));
 		for (SearchParameter sp : sortedSearchParams) {
 		  String code = sp.getCode();
 		  if (!spcodes.contains(code)) {
@@ -507,7 +508,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     }
 
     Set<String> providesMembershipIn = new TreeSet<String>();
-    for (CompartmentDefinition next : this.definitions.getCompartments().getList()) {
+    for (CompartmentDefinition next : this.definitions.getCompartments().getSortedList()) {
       for (CompartmentDefinitionResourceComponent nextEntry : next.getResource()) {
         if (nextEntry.getCode().equals(upFirst(name))) {
           for (StringType nextPart : nextEntry.getParam()) {
@@ -1744,10 +1745,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		} else {
       jdoc(indent, replaceTitle(analysis.getName(), e.getDefinition()));
       writeAttributeAnnotation(indent, e, order, tn, analysis.getName(), analysis.getStructure());
-      // volatile: the getter creates a missing element on first read, under a lock, and a thread that
-      // reads the field without the lock must see the new element fully built (a list field needs no
-      // volatile, as a BaseList's own fields are final - see generateLazyListGetter)
-      writeWithHash(indent+"protected volatile "+tn+" "+getElementName(e.getName(), true)+";\n");
+      writeWithHash(indent+"protected "+tn+" "+getElementName(e.getName(), true)+";\n");
       write("\n");
 		}
 	}
@@ -2037,7 +2035,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
 		    write(indent+"    return false;\n");
 		    write(indent+"  for ("+tn+" v : this."+getElementName(e.getName(), true)+"List)\n");
-		    if (config.getIni().hasProperty("versioned-canonical", e.getPath())) {
+		    if (config.getIni().getBooleanProperty("versioned-canonical", e.getPath())) {
 		      // configuration.ini [versioned-canonical]: a canonical list where hasX(url) also matches url|version
 		      write(indent+"    if (v.getValue().equals(value) || v.getValue().startsWith(value+\"|\")) // "+sanitizeComment(e.typeSummary())+"\n");
 		    } else if (isJavaPrimitive(e) && !tn.startsWith("Enum")) // GG: not sure why this is different? 
@@ -2107,9 +2105,9 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		    }
 
 		    /*
-		     * getXXXFirstRep() for repeatable element
+		     * getXXXFirstRep() for repeatable element (not for an abstract type: there's no addXXX() to create one)
 		     */
-		    if (!"DomainResource".equals(className)) {
+		    if (!"DomainResource".equals(className) && !abstractTarget) {
 		      jdoc(indent, "@return The first repetition of repeating field {@link #"+getElementName(e.getName(), true)+"}, creating it if it does not already exist {3}");
 		      write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() { \n");
 		      if (e.unbounded()) {
@@ -2120,7 +2118,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		      // a frozen object isn't changed: the caller gets a detached empty element, itself frozen, so
 		      // reading it gives nothing and writing to it fails (as writing to the frozen object would)
 		      write(indent+"    if (isFrozen()) {\n");
-		      write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? newPrimitive(tn) : "new "+tn+"()")+";\n");
+		      write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? newPrimitive(tn) : "new "+tn+"(this.modelContext)")+";\n");
 		      write(indent+"      d.freeze();\n");
 		      write(indent+"      return d;\n");
 		      write(indent+"    }\n");
@@ -2147,11 +2145,11 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
            * Reference#getReferenceElement is defined differently in BaseReference.java?
            */
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() { \n");
-          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn), true);
+          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn));
           write(indent+"}\n");
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
-          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn), true);
+          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn));
           write(indent+"}\n");
         }
         write("\n");
@@ -2221,10 +2219,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
         if (!tn.equals("Resource") && !tn.equals("DataType") && !tn.endsWith(".DataType")) {
           if ("XhtmlNode".equals(tn)) {
-            // an XhtmlNode is not a Base, so it can't be frozen: a frozen object hands out a detached one
-            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")", false);
+            // a frozen object hands out a detached div, frozen like the rest of the tree (an XhtmlNode can be frozen)
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")");
           } else {
-            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)", true);
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)");
           }
         } else {
           write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
@@ -2239,17 +2237,12 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
             write(indent+"  "+tn+" v = this."+getElementName(e.getName(), true)+";\n");
             write(indent+"  if (v == null) {\n");
             write(indent+"    if (isFrozen()) {\n");
-            write(indent+"      "+ttn+" d = new "+ttn+"();\n");
+            write(indent+"      "+ttn+" d = new "+ttn+"(this.modelContext);\n");
             write(indent+"      d.freeze();\n");
             write(indent+"      return d;\n");
             write(indent+"    }\n");
-            write(indent+"    synchronized (this) {\n");
-            write(indent+"      v = this."+getElementName(e.getName(), true)+";\n");
-            write(indent+"      if (v == null) {\n");
-            write(indent+"        v = new "+ttn+"();\n");
-            write(indent+"        this."+getElementName(e.getName(), true)+" = v;\n");
-            write(indent+"      }\n");
-            write(indent+"    }\n");
+            write(indent+"    v = new "+ttn+"(this.modelContext);\n");
+            write(indent+"    this."+getElementName(e.getName(), true)+" = v;\n");
             write(indent+"  }\n");
             write(indent+"  if (!(v instanceof "+ttn+"))\n");
             write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+v.getClass().getName()+\" was encountered\");\n");
@@ -2428,41 +2421,34 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
   }
 
   /**
-   * The body of a repeating element's list getter. The list is created on first read, so a getter is a
-   * write, and several threads may read the same (shared, e.g. cached) object at once. So:
-   * - creation happens under the object's lock, and the field is read again under it, so only one list
-   *   is ever stored and every caller gets that one (two lists, one replacing the other, would lose
-   *   whatever was added to the first);
-   * - the getter returns its local, not the field read again;
-   * - the field needn't be volatile: a BaseList's fields are final, so a thread that sees the reference
-   *   without the lock sees a fully built list;
-   * - a frozen object is not changed: an empty, unmodifiable list is returned instead.
-   * This makes reading thread safe. Writing to a shared object still isn't (see Base.freeze())
+   * The body of a repeating element's list getter. The list is created on first read, so on an
+   * unfrozen object the getter is a write, with no lock: an unfrozen object is for one thread at a time, and
+   * anything shared between threads is frozen first (see the class documentation of Base).
+   * A frozen object is not changed: it returns a new empty list that it owns but doesn't store, so adding
+   * to it throws the same frozen error as any other change (BaseList checks its owner)
+   *
+   * The same helper is in org.hl7.fhir.validation/src/main/java/org/hl7/fhir/validation/codegen/JavaResourceGenerator.java (ig-codegen): keep the two in step
    */
   private void generateLazyListGetter(String indent, String field, String type) throws IOException {
     write(indent+"  List<"+type+"> l = this."+field+";\n");
     write(indent+"  if (l == null) {\n");
     write(indent+"    if (isFrozen()) {\n");
-    write(indent+"      return java.util.Collections.emptyList();\n");
+    write(indent+"      return new BaseList<"+type+">(this); // not stored: changing it throws the frozen error\n");
     write(indent+"    }\n");
-    write(indent+"    synchronized (this) {\n");
-    write(indent+"      l = this."+field+";\n");
-    write(indent+"      if (l == null) {\n");
-    write(indent+"        l = new BaseList<"+type+">(this);\n");
-    write(indent+"        this."+field+" = l;\n");
-    write(indent+"      }\n");
-    write(indent+"    }\n");
+    write(indent+"    l = new BaseList<"+type+">(this);\n");
+    write(indent+"    this."+field+" = l;\n");
     write(indent+"  }\n");
     write(indent+"  return l;\n");
   }
 
   /**
-   * The body of a getter that creates a missing single element (when Configuration.doAutoCreate()): as for
-   * lists (see generateLazyListGetter), it's created under the object's lock and only one is stored, but the
-   * field is volatile (see generateField), as the element's own fields aren't final. A frozen object isn't
-   * changed: the caller gets a detached empty element, frozen too when it can be (an XhtmlNode can't)
+   * The body of a getter that creates a missing single element (when Configuration.doAutoCreate()): as
+   * for lists (see generateLazyListGetter), that's a write, with no lock. A frozen object isn't changed: the
+   * caller gets a detached empty element, itself frozen (an XhtmlNode div too)
+   *
+   * The same helper is in org.hl7.fhir.validation/src/main/java/org/hl7/fhir/validation/codegen/JavaResourceGenerator.java (ig-codegen): keep the two in step
    */
-  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr, boolean freezable) throws IOException {
+  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr) throws IOException {
     write(indent+"  "+type+" v = this."+field+";\n");
     write(indent+"  if (v == null) {\n");
     write(indent+"    if (Configuration.errorOnAutoCreate()) {\n");
@@ -2471,18 +2457,11 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     write(indent+"    if (Configuration.doAutoCreate()) {\n");
     write(indent+"      if (isFrozen()) {\n");
     write(indent+"        "+type+" d = "+newExpr+";\n");
-    if (freezable) {
-      write(indent+"        d.freeze();\n");
-    }
+    write(indent+"        d.freeze();\n");
     write(indent+"        return d;\n");
     write(indent+"      }\n");
-    write(indent+"      synchronized (this) {\n");
-    write(indent+"        v = this."+field+";\n");
-    write(indent+"        if (v == null) {\n");
-    write(indent+"          v = "+newExpr+";\n");
-    write(indent+"          this."+field+" = v;\n");
-    write(indent+"        }\n");
-    write(indent+"      }\n");
+    write(indent+"      v = "+newExpr+";\n");
+    write(indent+"      this."+field+" = v;\n");
     write(indent+"    }\n");
     write(indent+"  }\n");
     write(indent+"  return v;\n");
@@ -2567,14 +2546,13 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         listGenericType = tn;
       }
       write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"List() { \n");
-      write(indent+"  return new ArrayList<>();\n");
+      write(indent+"  return unimplementedList(\""+escapeJavaString(e.getName())+"\"); // changes throw, like the setters\n");
       write(indent+"}\n");
       /*
        * setXXX(List<foo>) for repeating type
        */
       jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
 		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + "List" + ") { \n");
-		  write(indent+"  checkNotFrozen();\n");
       write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
       write(indent+"}\n");
 

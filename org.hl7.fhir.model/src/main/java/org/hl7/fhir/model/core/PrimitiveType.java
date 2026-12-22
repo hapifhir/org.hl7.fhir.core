@@ -121,7 +121,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public void fromStringValue(String theValue) {
-    checkNotFrozen();
+		checkNotFrozen();
 		myStringValue = theValue;
 		if (theValue == null) {
 			myCoercedValue = null;
@@ -177,8 +177,8 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public PrimitiveType<T> setValue(T theValue) {
-    checkNotFrozen();
-    myCoercedValue = theValue;
+		checkNotFrozen();
+		myCoercedValue = theValue;
 		updateStringValue();
 		return this;
 	}
@@ -193,8 +193,8 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	protected void updateStringValue() {
-    checkNotFrozen();
-    if (myCoercedValue == null) {
+		checkNotFrozen();
+		if (myCoercedValue == null) {
 			myStringValue = null;
 		} else {
 			// NB this might be null
@@ -230,6 +230,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
   @Override
   public Base makeProperty(String name) throws FHIRException {
     if ("value".equals(name)) {
+      checkNotFrozen(); // see Base.makeProperty: the caller is about to change it
       return this; 
     } else
       return super.makeProperty(name);

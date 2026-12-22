@@ -207,7 +207,7 @@ public class DeviceAssociation extends DomainResource {
      */
     @Child(name = "device", type = {Device.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to the device that is being associated")
-    protected volatile Reference device;
+    protected Reference device;
 
     /**
      * Describes the relationship between the device and subject (or focus). The codes in this list may vary depending on their context of use, or the kind of subject being described in the relationship.
@@ -215,7 +215,7 @@ public class DeviceAssociation extends DomainResource {
     @Child(name = "relationship", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Describes the relationship between the device and subject")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/deviceassociation-relationship")
-    protected volatile CodeableConcept relationship;
+    protected CodeableConcept relationship;
 
     /**
      * Indicates the state of the Device Association. The status describes the status of the DeviceAssociation record itself (e.g., administrative or lifecycle reasons for the record state), not the state of the underlying device relationship.
@@ -223,7 +223,7 @@ public class DeviceAssociation extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/deviceassociation-status")
-    protected volatile Enumeration<DeviceAssociationStatusCodes> status;
+    protected Enumeration<DeviceAssociationStatusCodes> status;
 
     /**
      * The reasons given for the current Device Association status.
@@ -231,7 +231,7 @@ public class DeviceAssociation extends DomainResource {
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The reasons given for the current Device Association status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/deviceassociation-status-reason")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * State of the device association's relationship.
@@ -239,21 +239,21 @@ public class DeviceAssociation extends DomainResource {
     @Child(name = "relationshipStatus", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="State of the device association's relationship")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/deviceassociation-relationship-status")
-    protected volatile CodeableConcept relationshipStatus;
+    protected CodeableConcept relationshipStatus;
 
     /**
      * The individual, group of individuals, entity, or device that the target device is nominally associated with (i.e. subject of record). Where a patient is involved, they are usually the subject.
      */
     @Child(name = "subject", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Group.class, Location.class, Medication.class, NutritionProduct.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, Specimen.class, Substance.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The entity or group that, nominally, the association is with")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The individual, group of individuals, or entity that the target device is actually associated with, if they are not the subject of record. This may be a RelatedPerson when a device is rented to a patient's parent, or a Practitioner when a device is operated by a surgeon during a procedure on a patient.
      */
     @Child(name = "focus", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Group.class, Location.class, Medication.class, NutritionProduct.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The entity or group that the association is with, if not the subject")
-    protected volatile Reference focus;
+    protected Reference focus;
 
     /**
      * Current anatomical location(s) of the device in/on subject.
@@ -268,9 +268,9 @@ public class DeviceAssociation extends DomainResource {
      */
     @Child(name = "period", type = {Period.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Begin and end dates and times for the device association")
-    protected volatile Period period;
+    protected Period period;
 
-    private static final long serialVersionUID = -954249761L;
+    private static final long serialVersionUID = 392038345L;
 
   /**
    * Constructor
@@ -310,15 +310,10 @@ public class DeviceAssociation extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -386,13 +381,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.device;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.device = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.device = v;
         }
       }
       return v;
@@ -429,13 +419,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.relationship;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.relationship = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.relationship = v;
         }
       }
       return v;
@@ -472,13 +457,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DeviceAssociationStatusCodes>(modelContext, new DeviceAssociationStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DeviceAssociationStatusCodes>(modelContext, new DeviceAssociationStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -537,13 +517,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -580,13 +555,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.relationshipStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.relationshipStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.relationshipStatus = v;
         }
       }
       return v;
@@ -623,13 +593,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -666,13 +631,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.focus;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.focus = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.focus = v;
         }
       }
       return v;
@@ -701,15 +661,10 @@ public class DeviceAssociation extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -777,13 +732,8 @@ public class DeviceAssociation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;

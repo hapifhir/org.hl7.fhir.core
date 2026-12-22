@@ -307,7 +307,7 @@ public class VisionPrescription extends DomainResource {
         @Child(name = "product", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Product to be supplied")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/vision-product")
-        protected volatile CodeableConcept product;
+        protected CodeableConcept product;
 
         /**
          * The eye for which the lens specification applies.
@@ -315,28 +315,28 @@ public class VisionPrescription extends DomainResource {
         @Child(name = "eye", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="right | left")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/vision-eye-codes")
-        protected volatile Enumeration<VisionEyes> eye;
+        protected Enumeration<VisionEyes> eye;
 
         /**
          * Lens power measured in dioptres (0.25 units).
          */
         @Child(name = "sphere", type = {DecimalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Power of the lens")
-        protected volatile DecimalType sphere;
+        protected DecimalType sphere;
 
         /**
          * Power adjustment for astigmatism measured in dioptres (0.25 units).
          */
         @Child(name = "cylinder", type = {DecimalType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Lens power for astigmatism")
-        protected volatile DecimalType cylinder;
+        protected DecimalType cylinder;
 
         /**
          * Adjustment for astigmatism measured in integer degrees.
          */
         @Child(name = "axis", type = {IntegerType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Lens meridian which contain no power for astigmatism")
-        protected volatile IntegerType axis;
+        protected IntegerType axis;
 
         /**
          * Allows for adjustment on two axis.
@@ -350,49 +350,49 @@ public class VisionPrescription extends DomainResource {
          */
         @Child(name = "add", type = {DecimalType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Added power for multifocal levels")
-        protected volatile DecimalType add;
+        protected DecimalType add;
 
         /**
          * Contact lens power measured in dioptres (0.25 units).
          */
         @Child(name = "power", type = {DecimalType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Contact lens power")
-        protected volatile DecimalType power;
+        protected DecimalType power;
 
         /**
          * Back curvature measured in millimetres.
          */
         @Child(name = "backCurve", type = {DecimalType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Contact lens back curvature")
-        protected volatile DecimalType backCurve;
+        protected DecimalType backCurve;
 
         /**
          * Contact lens diameter measured in millimetres.
          */
         @Child(name = "diameter", type = {DecimalType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Contact lens diameter")
-        protected volatile DecimalType diameter;
+        protected DecimalType diameter;
 
         /**
          * The recommended maximum wear period for the lens.
          */
         @Child(name = "duration", type = {Quantity.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Lens wear duration")
-        protected volatile Quantity duration;
+        protected Quantity duration;
 
         /**
          * Special color or pattern.
          */
         @Child(name = "color", type = {StringType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Color required")
-        protected volatile StringType color;
+        protected StringType color;
 
         /**
          * Brand recommendations or restrictions.
          */
         @Child(name = "brand", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Brand required")
-        protected volatile StringType brand;
+        protected StringType brand;
 
         /**
          * Notes for special requirements such as coatings and lens materials.
@@ -401,7 +401,7 @@ public class VisionPrescription extends DomainResource {
         @Description(shortDefinition="Notes for coatings")
         protected List<Annotation> noteList;
 
-        private static final long serialVersionUID = 722533088L;
+        private static final long serialVersionUID = -1676585466L;
 
     /**
      * Constructor
@@ -447,13 +447,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.product;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.product = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.product = v;
             }
           }
           return v;
@@ -490,13 +485,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.eye;
-                if (v == null) {
-                  v = new Enumeration<VisionEyes>(modelContext, new VisionEyesEnumFactory(modelContext));
-                  this.eye = v;
-                }
-              }
+              v = new Enumeration<VisionEyes>(modelContext, new VisionEyesEnumFactory(modelContext));
+              this.eye = v;
             }
           }
           return v;
@@ -555,13 +545,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sphere;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.sphere = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.sphere = v;
             }
           }
           return v;
@@ -644,13 +629,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.cylinder;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.cylinder = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.cylinder = v;
             }
           }
           return v;
@@ -733,13 +713,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.axis;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.axis = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.axis = v;
             }
           }
           return v;
@@ -790,15 +765,10 @@ public class VisionPrescription extends DomainResource {
           List<PrismComponent> l = this.prismList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PrismComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.prismList;
-              if (l == null) {
-                l = new BaseList<PrismComponent>(this);
-                this.prismList = l;
-              }
-            }
+            l = new BaseList<PrismComponent>(this);
+            this.prismList = l;
           }
           return l;
         }
@@ -866,13 +836,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.add;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.add = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.add = v;
             }
           }
           return v;
@@ -955,13 +920,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.power;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.power = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.power = v;
             }
           }
           return v;
@@ -1044,13 +1004,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.backCurve;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.backCurve = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.backCurve = v;
             }
           }
           return v;
@@ -1133,13 +1088,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diameter;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.diameter = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.diameter = v;
             }
           }
           return v;
@@ -1222,13 +1172,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.duration;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.duration = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.duration = v;
             }
           }
           return v;
@@ -1265,13 +1210,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.color;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.color = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.color = v;
             }
           }
           return v;
@@ -1334,13 +1274,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.brand;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.brand = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.brand = v;
             }
           }
           return v;
@@ -1395,15 +1330,10 @@ public class VisionPrescription extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -1947,7 +1877,7 @@ public class VisionPrescription extends DomainResource {
          */
         @Child(name = "amount", type = {DecimalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of adjustment")
-        protected volatile DecimalType amount;
+        protected DecimalType amount;
 
         /**
          * The relative base, or reference lens edge, for the prism.
@@ -1955,9 +1885,9 @@ public class VisionPrescription extends DomainResource {
         @Child(name = "base", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="up | down | in | out")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/vision-base-codes")
-        protected volatile Enumeration<VisionBase> base;
+        protected Enumeration<VisionBase> base;
 
-        private static final long serialVersionUID = -1697677612L;
+        private static final long serialVersionUID = 480106864L;
 
     /**
      * Constructor
@@ -2003,13 +1933,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -2088,13 +2013,8 @@ public class VisionPrescription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.base;
-                if (v == null) {
-                  v = new Enumeration<VisionBase>(modelContext, new VisionBaseEnumFactory(modelContext));
-                  this.base = v;
-                }
-              }
+              v = new Enumeration<VisionBase>(modelContext, new VisionBaseEnumFactory(modelContext));
+              this.base = v;
             }
           }
           return v;
@@ -2320,7 +2240,7 @@ public class VisionPrescription extends DomainResource {
      */
     @Child(name = "groupIdentifier", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Composite request identifier")
-    protected volatile Identifier groupIdentifier;
+    protected Identifier groupIdentifier;
 
     /**
      * The status of the resource instance.
@@ -2328,7 +2248,7 @@ public class VisionPrescription extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fm-status")
-    protected volatile Enumeration<FinancialResourceStatusCodes> status;
+    protected Enumeration<FinancialResourceStatusCodes> status;
 
     /**
      * Indicates the level of authority/intentionality associated with the VisionPrescription and where the request fits into the workflow chain.
@@ -2336,7 +2256,7 @@ public class VisionPrescription extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * Indicates how quickly the vision prescription should be addressed with respect to other requests.
@@ -2344,49 +2264,49 @@ public class VisionPrescription extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * The date this resource was created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Response creation date")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * A resource reference to the person to whom the vision prescription applies.
      */
     @Child(name = "patient", type = {Patient.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who prescription is for")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * A reference to a resource that identifies the particular occurrence of contact between patient and health care provider during which the prescription was issued.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Created during encounter / admission / stay")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date (and perhaps time) when the prescription was written.
      */
     @Child(name = "dateWritten", type = {DateTimeType.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When prescription was authorized")
-    protected volatile DateTimeType dateWritten;
+    protected DateTimeType dateWritten;
 
     /**
      * The date/time after which the prescription is considered expired and can no longer be used to obtain lenses.
      */
     @Child(name = "effectiveEndDate", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Prescription validity end date time")
-    protected volatile DateTimeType effectiveEndDate;
+    protected DateTimeType effectiveEndDate;
 
     /**
      * The healthcare professional responsible for authorizing the prescription.
      */
     @Child(name = "prescriber", type = {Practitioner.class, PractitionerRole.class}, order=11, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who authorized the vision prescription")
-    protected volatile Reference prescriber;
+    protected Reference prescriber;
 
     /**
      * Contain the details of  the individual lens specifications and serves as the authorization for the fullfillment by certified professionals.
@@ -2395,7 +2315,7 @@ public class VisionPrescription extends DomainResource {
     @Description(shortDefinition="Vision lens authorization")
     protected List<VisionPrescriptionLensSpecificationComponent> lensSpecificationList;
 
-    private static final long serialVersionUID = -1089358070L;
+    private static final long serialVersionUID = -668900694L;
 
   /**
    * Constructor
@@ -2438,15 +2358,10 @@ public class VisionPrescription extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2506,15 +2421,10 @@ public class VisionPrescription extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -2582,13 +2492,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.groupIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.groupIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.groupIdentifier = v;
         }
       }
       return v;
@@ -2625,13 +2530,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2690,13 +2590,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -2755,13 +2650,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -2824,13 +2714,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -2889,13 +2774,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -2932,13 +2812,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2975,13 +2850,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dateWritten;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.dateWritten = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.dateWritten = v;
         }
       }
       return v;
@@ -3040,13 +2910,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectiveEndDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.effectiveEndDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.effectiveEndDate = v;
         }
       }
       return v;
@@ -3109,13 +2974,8 @@ public class VisionPrescription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.prescriber;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.prescriber = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.prescriber = v;
         }
       }
       return v;
@@ -3144,15 +3004,10 @@ public class VisionPrescription extends DomainResource {
       List<VisionPrescriptionLensSpecificationComponent> l = this.lensSpecificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<VisionPrescriptionLensSpecificationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.lensSpecificationList;
-          if (l == null) {
-            l = new BaseList<VisionPrescriptionLensSpecificationComponent>(this);
-            this.lensSpecificationList = l;
-          }
-        }
+        l = new BaseList<VisionPrescriptionLensSpecificationComponent>(this);
+        this.lensSpecificationList = l;
       }
       return l;
     }

@@ -68,7 +68,7 @@ public class PackagedProductDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The actual status of supply. In what situation this package type may be supplied for use")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/legal-status-of-supply")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The place where the legal status of supply applies. When not specified, this indicates it is unknown in this context.
@@ -76,9 +76,9 @@ public class PackagedProductDefinition extends DomainResource {
         @Child(name = "jurisdiction", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The place where the legal status of supply applies")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/jurisdiction")
-        protected volatile CodeableConcept jurisdiction;
+        protected CodeableConcept jurisdiction;
 
-        private static final long serialVersionUID = 228214836L;
+        private static final long serialVersionUID = 1872681390L;
 
     /**
      * Constructor
@@ -112,13 +112,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -155,13 +150,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.jurisdiction;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.jurisdiction = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.jurisdiction = v;
             }
           }
           return v;
@@ -362,21 +352,21 @@ public class PackagedProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The physical type of the container of the items")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/packaging-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Is this a part of the packaging (e.g. a cap or bottle stopper), rather than the packaging itself (e.g. a bottle or vial). The latter type are designed be a container, but the former are not.
          */
         @Child(name = "componentPart", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Is this a part of the packaging (e.g. a cap or bottle stopper), rather than the packaging itself (e.g. a bottle or vial)")
-        protected volatile BooleanType componentPart;
+        protected BooleanType componentPart;
 
         /**
          * The quantity of packaging items contained at this layer of the package. This does not relate to the number of contained items but relates solely to the number of packaging items. When looking at the outermost layer it is always 1. If there are two boxes within, at the next layer it would be 2.
          */
         @Child(name = "quantity", type = {IntegerType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The quantity of this level of packaging in the package that contains it (with the outermost level being 1)")
-        protected volatile IntegerType quantity;
+        protected IntegerType quantity;
 
         /**
          * Material type of the package item.
@@ -429,7 +419,7 @@ public class PackagedProductDefinition extends DomainResource {
         @Description(shortDefinition="Allows containers (and parts of containers) within containers, still as a part of single packaged product")
         protected List<PackagedProductDefinitionPackagingComponent> packagingList;
 
-        private static final long serialVersionUID = 1050422394L;
+        private static final long serialVersionUID = 413418646L;
 
     /**
      * Constructor
@@ -455,15 +445,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -531,13 +516,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -574,13 +554,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.componentPart;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.componentPart = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.componentPart = v;
             }
           }
           return v;
@@ -639,13 +614,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -696,15 +666,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<CodeableConcept> l = this.materialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.materialList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.materialList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.materialList = l;
           }
           return l;
         }
@@ -764,15 +729,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<CodeableConcept> l = this.alternateMaterialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.alternateMaterialList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.alternateMaterialList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.alternateMaterialList = l;
           }
           return l;
         }
@@ -832,15 +792,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<ProductShelfLife> l = this.shelfLifeStorageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ProductShelfLife>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.shelfLifeStorageList;
-              if (l == null) {
-                l = new BaseList<ProductShelfLife>(this);
-                this.shelfLifeStorageList = l;
-              }
-            }
+            l = new BaseList<ProductShelfLife>(this);
+            this.shelfLifeStorageList = l;
           }
           return l;
         }
@@ -900,15 +855,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<Reference> l = this.manufacturerList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.manufacturerList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.manufacturerList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.manufacturerList = l;
           }
           return l;
         }
@@ -968,15 +918,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<PackagedProductDefinitionPackagingPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -1036,15 +981,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<PackagedProductDefinitionPackagingContainedItemComponent> l = this.containedItemList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PackagedProductDefinitionPackagingContainedItemComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.containedItemList;
-              if (l == null) {
-                l = new BaseList<PackagedProductDefinitionPackagingContainedItemComponent>(this);
-                this.containedItemList = l;
-              }
-            }
+            l = new BaseList<PackagedProductDefinitionPackagingContainedItemComponent>(this);
+            this.containedItemList = l;
           }
           return l;
         }
@@ -1104,15 +1044,10 @@ public class PackagedProductDefinition extends DomainResource {
           List<PackagedProductDefinitionPackagingComponent> l = this.packagingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PackagedProductDefinitionPackagingComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.packagingList;
-              if (l == null) {
-                l = new BaseList<PackagedProductDefinitionPackagingComponent>(this);
-                this.packagingList = l;
-              }
-            }
+            l = new BaseList<PackagedProductDefinitionPackagingComponent>(this);
+            this.packagingList = l;
           }
           return l;
         }
@@ -1608,16 +1543,16 @@ public class PackagedProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code expressing the type of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-characteristic-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A value for the characteristic.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, DateType.class, BooleanType.class, Attachment.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -1662,13 +1597,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1708,13 +1638,8 @@ public class PackagedProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1736,13 +1661,8 @@ public class PackagedProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1764,13 +1684,8 @@ public class PackagedProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1792,13 +1707,8 @@ public class PackagedProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1820,13 +1730,8 @@ public class PackagedProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -2049,16 +1954,16 @@ public class PackagedProductDefinition extends DomainResource {
          */
         @Child(name = "item", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The actual item(s) of medication, as manufactured, or a device, or other medically related item (food, biologicals, raw materials, medical fluids, gases etc.), as contained in the package")
-        protected volatile CodeableReference item;
+        protected CodeableReference item;
 
         /**
          * The number of this type of item within this packaging or for continuous items such as liquids it is the quantity (for example 25ml). See also PackagedProductDefinition.containedItemQuantity (especially the long definition).
          */
         @Child(name = "amount", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The number of this type of item within this packaging or for continuous items such as liquids it is the quantity (for example 25ml). See also PackagedProductDefinition.containedItemQuantity (especially the long definition)")
-        protected volatile Quantity amount;
+        protected Quantity amount;
 
-        private static final long serialVersionUID = -742213478L;
+        private static final long serialVersionUID = -1717358534L;
 
     /**
      * Constructor
@@ -2103,13 +2008,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.item;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.item = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.item = v;
             }
           }
           return v;
@@ -2146,13 +2046,8 @@ public class PackagedProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -2350,7 +2245,7 @@ public class PackagedProductDefinition extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A name for this package. Typically as listed in a drug formulary, catalogue, inventory etc")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A high level category e.g. medicinal product, raw material, shipping/transport container, etc.
@@ -2358,7 +2253,7 @@ public class PackagedProductDefinition extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A high level category e.g. medicinal product, raw material, shipping container etc")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/package-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The product this package model relates to, not the contents of the package (for which see package.containedItem).
@@ -2373,14 +2268,14 @@ public class PackagedProductDefinition extends DomainResource {
     @Child(name = "status", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="The status within the lifecycle of this item. High level - not intended to duplicate details elsewhere e.g. legal status, or authorization/marketing status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * The date at which the given status became applicable.
      */
     @Child(name = "statusDate", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date at which the given status became applicable")
-    protected volatile DateTimeType statusDate;
+    protected DateTimeType statusDate;
 
     /**
      * A total of the complete count of contained items of a particular type/form, independent of sub-packaging or organization. This can be considered as the pack size. This attribute differs from containedItem.amount in that it can give a single aggregated count of all tablet types in a pack, even when these are different manufactured items. For example a pill pack of 21 tablets plus 7 sugar tablets, can be denoted here as '28 tablets'. This attribute is repeatable so that the different item types in one pack type can be counted (e.g. a count of vials and count of syringes). Each repeat must have different units, so that it is clear what the different sets of counted items are, and it is not intended to allow different counts of similar items (e.g. not '2 tubes and 3 tubes'). Repeats are not to be used to represent different pack sizes (e.g. 20 pack vs. 50 pack) - which would be different instances of this resource.
@@ -2394,7 +2289,7 @@ public class PackagedProductDefinition extends DomainResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Textual description. Note that this is not the name of the package or product")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The legal status of supply of the packaged item as classified by the regulator.
@@ -2415,7 +2310,7 @@ public class PackagedProductDefinition extends DomainResource {
      */
     @Child(name = "copackagedIndicator", type = {BooleanType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identifies if the drug product is supplied with another item such as a diluent or adjuvant")
-    protected volatile BooleanType copackagedIndicator;
+    protected BooleanType copackagedIndicator;
 
     /**
      * Manufacturer of this package type. When there are multiple it means these are all possible manufacturers.
@@ -2436,7 +2331,7 @@ public class PackagedProductDefinition extends DomainResource {
      */
     @Child(name = "packaging", type = {}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A packaging item, as a container for medically related items, possibly with other packaging items within, or a packaging component, such as bottle cap")
-    protected volatile PackagedProductDefinitionPackagingComponent packaging;
+    protected PackagedProductDefinitionPackagingComponent packaging;
 
     /**
      * Allows the key features to be recorded, such as "hospital pack", "nurse prescribable", "calendar pack".
@@ -2445,7 +2340,7 @@ public class PackagedProductDefinition extends DomainResource {
     @Description(shortDefinition="Allows the key features to be recorded, such as \"hospital pack\", \"nurse prescribable\"")
     protected List<PackagedProductDefinitionPackagingPropertyComponent> characteristicList;
 
-    private static final long serialVersionUID = 1992510716L;
+    private static final long serialVersionUID = -1491790662L;
 
   /**
    * Constructor
@@ -2471,15 +2366,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2547,13 +2437,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -2616,13 +2501,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -2651,15 +2531,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<Reference> l = this.packageForList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.packageForList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.packageForList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.packageForList = l;
       }
       return l;
     }
@@ -2727,13 +2602,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -2770,13 +2640,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.statusDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.statusDate = v;
         }
       }
       return v;
@@ -2831,15 +2696,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<Quantity> l = this.containedItemQuantityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Quantity>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.containedItemQuantityList;
-          if (l == null) {
-            l = new BaseList<Quantity>(this);
-            this.containedItemQuantityList = l;
-          }
-        }
+        l = new BaseList<Quantity>(this);
+        this.containedItemQuantityList = l;
       }
       return l;
     }
@@ -2907,13 +2767,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2968,15 +2823,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<PackagedProductDefinitionLegalStatusOfSupplyComponent> l = this.legalStatusOfSupplyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PackagedProductDefinitionLegalStatusOfSupplyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.legalStatusOfSupplyList;
-          if (l == null) {
-            l = new BaseList<PackagedProductDefinitionLegalStatusOfSupplyComponent>(this);
-            this.legalStatusOfSupplyList = l;
-          }
-        }
+        l = new BaseList<PackagedProductDefinitionLegalStatusOfSupplyComponent>(this);
+        this.legalStatusOfSupplyList = l;
       }
       return l;
     }
@@ -3036,15 +2886,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<MarketingStatus> l = this.marketingStatusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MarketingStatus>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.marketingStatusList;
-          if (l == null) {
-            l = new BaseList<MarketingStatus>(this);
-            this.marketingStatusList = l;
-          }
-        }
+        l = new BaseList<MarketingStatus>(this);
+        this.marketingStatusList = l;
       }
       return l;
     }
@@ -3112,13 +2957,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copackagedIndicator;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.copackagedIndicator = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.copackagedIndicator = v;
         }
       }
       return v;
@@ -3169,15 +3009,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<Reference> l = this.manufacturerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.manufacturerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.manufacturerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.manufacturerList = l;
       }
       return l;
     }
@@ -3237,15 +3072,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<Reference> l = this.attachedDocumentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.attachedDocumentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.attachedDocumentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.attachedDocumentList = l;
       }
       return l;
     }
@@ -3313,13 +3143,8 @@ public class PackagedProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.packaging;
-            if (v == null) {
-              v = new PackagedProductDefinitionPackagingComponent(this.modelContext);
-              this.packaging = v;
-            }
-          }
+          v = new PackagedProductDefinitionPackagingComponent(this.modelContext);
+          this.packaging = v;
         }
       }
       return v;
@@ -3348,15 +3173,10 @@ public class PackagedProductDefinition extends DomainResource {
       List<PackagedProductDefinitionPackagingPropertyComponent> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<PackagedProductDefinitionPackagingPropertyComponent>(this);
+        this.characteristicList = l;
       }
       return l;
     }

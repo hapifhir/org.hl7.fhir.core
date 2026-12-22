@@ -187,16 +187,16 @@ public class NutritionProduct extends DomainResource {
         @Child(name = "item", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The (relevant) nutrients in the product")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/nutrient-code")
-        protected volatile CodeableReference item;
+        protected CodeableReference item;
 
         /**
          * The amount of nutrient expressed in one or more units, either X per pack / per serving / per dose or X amount.
          */
         @Child(name = "amount", type = {Ratio.class, Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The amount of nutrient present in the product")
-        protected volatile DataType amount;
+        protected DataType amount;
 
-        private static final long serialVersionUID = -1876121791L;
+        private static final long serialVersionUID = 1443700449L;
 
     /**
      * Constructor
@@ -241,13 +241,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.item;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.item = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.item = v;
             }
           }
           return v;
@@ -287,13 +282,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Ratio();
-                this.amount = v;
-              }
-            }
+            v = new Ratio();
+            this.amount = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -315,13 +305,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Quantity();
-                this.amount = v;
-              }
-            }
+            v = new Quantity();
+            this.amount = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -530,23 +515,23 @@ public class NutritionProduct extends DomainResource {
         @Child(name = "item", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The ingredient contained in the product")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/edible-substance-type")
-        protected volatile CodeableReference item;
+        protected CodeableReference item;
 
         /**
          * The amount of ingredient that is in the product.
          */
         @Child(name = "amount", type = {Ratio.class, Quantity.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The amount of ingredient that is in the product")
-        protected volatile DataType amount;
+        protected DataType amount;
 
         /**
          * A known or suspected allergenic and/or substance that is associated with an intolerance.
          */
         @Child(name = "allergen", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A known or suspected allergenic and/or substance that is associated with an intolerance")
-        protected volatile BooleanType allergen;
+        protected BooleanType allergen;
 
-        private static final long serialVersionUID = -2058904032L;
+        private static final long serialVersionUID = 1193668418L;
 
     /**
      * Constructor
@@ -591,13 +576,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.item;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.item = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.item = v;
             }
           }
           return v;
@@ -637,13 +617,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Ratio();
-                this.amount = v;
-              }
-            }
+            v = new Ratio();
+            this.amount = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -665,13 +640,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Quantity();
-                this.amount = v;
-              }
-            }
+            v = new Quantity();
+            this.amount = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -715,13 +685,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.allergen;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.allergen = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.allergen = v;
             }
           }
           return v;
@@ -971,16 +936,16 @@ public class NutritionProduct extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code specifying the type of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/measurement-property")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The actual characteristic value corresponding to the type.
          */
         @Child(name = "value", type = {CodeableConcept.class, StringType.class, Quantity.class, Base64BinaryType.class, Attachment.class, BooleanType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The value of the characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -1026,13 +991,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1072,13 +1032,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1100,13 +1055,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1128,13 +1078,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1156,13 +1101,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1184,13 +1124,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1212,13 +1147,8 @@ public class NutritionProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1446,7 +1376,7 @@ public class NutritionProduct extends DomainResource {
          */
         @Child(name = "quantity", type = {Quantity.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The amount of items or instances")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * The identifier for the physical instance, typically a serial number or manufacturer number.
@@ -1460,37 +1390,37 @@ public class NutritionProduct extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The name or brand for the specific product")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The identification of the batch or lot of the product.
          */
         @Child(name = "lotNumber", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The identification of the batch or lot of the product")
-        protected volatile StringType lotNumber;
+        protected StringType lotNumber;
 
         /**
          * The time after which the product is no longer expected to be in proper condition, or its use is not advised or not allowed.
          */
         @Child(name = "expiry", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The expiry date or date and time for the product")
-        protected volatile DateTimeType expiry;
+        protected DateTimeType expiry;
 
         /**
          * The time after which the product is no longer expected to be in proper condition, or its use is not advised or not allowed.
          */
         @Child(name = "useBy", type = {DateTimeType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The date until which the product is expected to be good for consumption")
-        protected volatile DateTimeType useBy;
+        protected DateTimeType useBy;
 
         /**
          * An identifier of the donation, collection, or pooling event from which biological material in this nutrition product was derived.
          */
         @Child(name = "biologicalSourceEvent", type = {Identifier.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An identifier of the donation, collection, or pooling event from which biological material in this nutrition product was derived")
-        protected volatile Identifier biologicalSourceEvent;
+        protected Identifier biologicalSourceEvent;
 
-        private static final long serialVersionUID = 1834786152L;
+        private static final long serialVersionUID = -542264412L;
 
     /**
      * Constructor
@@ -1524,13 +1454,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -1559,15 +1484,10 @@ public class NutritionProduct extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -1635,13 +1555,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1704,13 +1619,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.lotNumber;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.lotNumber = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.lotNumber = v;
             }
           }
           return v;
@@ -1773,13 +1683,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expiry;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.expiry = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.expiry = v;
             }
           }
           return v;
@@ -1842,13 +1747,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.useBy;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.useBy = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.useBy = v;
             }
           }
           return v;
@@ -1911,13 +1811,8 @@ public class NutritionProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.biologicalSourceEvent;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.biologicalSourceEvent = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.biologicalSourceEvent = v;
             }
           }
           return v;
@@ -2244,7 +2139,7 @@ public class NutritionProduct extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=0, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/nutritionproduct-status")
-    protected volatile Enumeration<NutritionProductStatus> status;
+    protected Enumeration<NutritionProductStatus> status;
 
     /**
      * A code that specifies the product or a textual description if no code is available. This could be such codes as a USDA Branded Food Products Database number, a USDA Food Data Central (FDC) ID number, Universal Product Code (UPC), a Langual code, or a country specific food database code.
@@ -2252,7 +2147,7 @@ public class NutritionProduct extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A code that can identify the product")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/edible-substance-type")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Nutrition products fall into various categories based on their composition (e.g., Fruit and Grain, Vegetables) or form (e.g., Beverages).
@@ -2281,7 +2176,7 @@ public class NutritionProduct extends DomainResource {
      */
     @Child(name = "ingredientSummary", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Textual description of product ingredients")
-    protected volatile MarkdownType ingredientSummary;
+    protected MarkdownType ingredientSummary;
 
     /**
      * Ingredients contained in this product.
@@ -2295,7 +2190,7 @@ public class NutritionProduct extends DomainResource {
      */
     @Child(name = "energy", type = {Quantity.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The amount of energy present in the product expressed in kilocalories or kilojoules")
-    protected volatile Quantity energy;
+    protected Quantity energy;
 
     /**
      * Specifies descriptive properties of the nutrition product.
@@ -2318,7 +2213,7 @@ public class NutritionProduct extends DomainResource {
     @Description(shortDefinition="Comments made about the product")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = 1561903628L;
+    private static final long serialVersionUID = 1583686434L;
 
   /**
    * Constructor
@@ -2352,13 +2247,8 @@ public class NutritionProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<NutritionProductStatus>(modelContext, new NutritionProductStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<NutritionProductStatus>(modelContext, new NutritionProductStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2421,13 +2311,8 @@ public class NutritionProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -2456,15 +2341,10 @@ public class NutritionProduct extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -2524,15 +2404,10 @@ public class NutritionProduct extends DomainResource {
       List<Reference> l = this.manufacturerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.manufacturerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.manufacturerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.manufacturerList = l;
       }
       return l;
     }
@@ -2592,15 +2467,10 @@ public class NutritionProduct extends DomainResource {
       List<NutritionProductNutrientComponent> l = this.nutrientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionProductNutrientComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nutrientList;
-          if (l == null) {
-            l = new BaseList<NutritionProductNutrientComponent>(this);
-            this.nutrientList = l;
-          }
-        }
+        l = new BaseList<NutritionProductNutrientComponent>(this);
+        this.nutrientList = l;
       }
       return l;
     }
@@ -2668,13 +2538,8 @@ public class NutritionProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.ingredientSummary;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.ingredientSummary = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.ingredientSummary = v;
         }
       }
       return v;
@@ -2729,15 +2594,10 @@ public class NutritionProduct extends DomainResource {
       List<NutritionProductIngredientComponent> l = this.ingredientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionProductIngredientComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.ingredientList;
-          if (l == null) {
-            l = new BaseList<NutritionProductIngredientComponent>(this);
-            this.ingredientList = l;
-          }
-        }
+        l = new BaseList<NutritionProductIngredientComponent>(this);
+        this.ingredientList = l;
       }
       return l;
     }
@@ -2805,13 +2665,8 @@ public class NutritionProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.energy;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.energy = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.energy = v;
         }
       }
       return v;
@@ -2840,15 +2695,10 @@ public class NutritionProduct extends DomainResource {
       List<NutritionProductCharacteristicComponent> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionProductCharacteristicComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<NutritionProductCharacteristicComponent>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<NutritionProductCharacteristicComponent>(this);
+        this.characteristicList = l;
       }
       return l;
     }
@@ -2908,15 +2758,10 @@ public class NutritionProduct extends DomainResource {
       List<NutritionProductInstanceComponent> l = this.instanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionProductInstanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instanceList;
-          if (l == null) {
-            l = new BaseList<NutritionProductInstanceComponent>(this);
-            this.instanceList = l;
-          }
-        }
+        l = new BaseList<NutritionProductInstanceComponent>(this);
+        this.instanceList = l;
       }
       return l;
     }
@@ -2976,15 +2821,10 @@ public class NutritionProduct extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

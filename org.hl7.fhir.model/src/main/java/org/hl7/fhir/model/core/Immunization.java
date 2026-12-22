@@ -187,16 +187,16 @@ public class Immunization extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/immunization-function")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * The practitioner or organization who performed the action.
          */
         @Child(name = "actor", type = {Practitioner.class, PractitionerRole.class, Organization.class, Patient.class, RelatedPerson.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Individual or organization who performed the event")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -1220984139L;
+        private static final long serialVersionUID = 48812613L;
 
     /**
      * Constructor
@@ -241,13 +241,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -284,13 +279,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -484,7 +474,7 @@ public class Immunization extends DomainResource {
         @Child(name = "program", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The program that eligibility is declared for")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-vaccine-funding-program")
-        protected volatile CodeableConcept program;
+        protected CodeableConcept program;
 
         /**
          * Indicates the patient's eligibility status for a specific payment program.
@@ -492,9 +482,9 @@ public class Immunization extends DomainResource {
         @Child(name = "programStatus", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The patient's eligibility status for the program")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/immunization-program-eligibility")
-        protected volatile CodeableConcept programStatus;
+        protected CodeableConcept programStatus;
 
-        private static final long serialVersionUID = -989160234L;
+        private static final long serialVersionUID = -1242507886L;
 
     /**
      * Constructor
@@ -540,13 +530,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.program;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.program = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.program = v;
             }
           }
           return v;
@@ -583,13 +568,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.programStatus;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.programStatus = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.programStatus = v;
             }
           }
           return v;
@@ -783,23 +763,23 @@ public class Immunization extends DomainResource {
          */
         @Child(name = "date", type = {DateTimeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When reaction started")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
         /**
          * Details of the reaction.
          */
         @Child(name = "manifestation", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Additional information on reaction")
-        protected volatile CodeableReference manifestation;
+        protected CodeableReference manifestation;
 
         /**
          * Self-reported indicator.
          */
         @Child(name = "reported", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Indicates self-reported reaction")
-        protected volatile BooleanType reported;
+        protected BooleanType reported;
 
-        private static final long serialVersionUID = -2020650763L;
+        private static final long serialVersionUID = 1855316931L;
 
     /**
      * Constructor
@@ -833,13 +813,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -902,13 +877,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.manifestation;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.manifestation = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.manifestation = v;
             }
           }
           return v;
@@ -945,13 +915,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reported;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.reported = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.reported = v;
             }
           }
           return v;
@@ -1192,14 +1157,14 @@ public class Immunization extends DomainResource {
          */
         @Child(name = "series", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name of vaccine series")
-        protected volatile StringType series;
+        protected StringType series;
 
         /**
          * Indicates the authority who published the protocol (e.g. ACIP) that is being followed.
          */
         @Child(name = "authority", type = {Organization.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who is responsible for publishing the recommendations")
-        protected volatile Reference authority;
+        protected Reference authority;
 
         /**
          * The vaccine preventable disease the dose is being administered against.
@@ -1214,16 +1179,16 @@ public class Immunization extends DomainResource {
          */
         @Child(name = "doseNumber", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Dose number within series")
-        protected volatile CodeableConcept doseNumber;
+        protected CodeableConcept doseNumber;
 
         /**
          * The recommended number of doses to achieve immunity as intended by the practitioner administering the dose.
          */
         @Child(name = "seriesDoses", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Recommended number of doses for immunity")
-        protected volatile CodeableConcept seriesDoses;
+        protected CodeableConcept seriesDoses;
 
-        private static final long serialVersionUID = 1032528822L;
+        private static final long serialVersionUID = 1062460856L;
 
     /**
      * Constructor
@@ -1257,13 +1222,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.series;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.series = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.series = v;
             }
           }
           return v;
@@ -1326,13 +1286,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authority;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.authority = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.authority = v;
             }
           }
           return v;
@@ -1361,15 +1316,10 @@ public class Immunization extends DomainResource {
           List<CodeableConcept> l = this.targetDiseaseList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetDiseaseList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.targetDiseaseList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.targetDiseaseList = l;
           }
           return l;
         }
@@ -1437,13 +1387,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.doseNumber;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.doseNumber = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.doseNumber = v;
             }
           }
           return v;
@@ -1480,13 +1425,8 @@ public class Immunization extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.seriesDoses;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.seriesDoses = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.seriesDoses = v;
             }
           }
           return v;
@@ -1776,7 +1716,7 @@ public class Immunization extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="completed | entered-in-error | not-done")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-status")
-    protected volatile Enumeration<ImmunizationStatusCodes> status;
+    protected Enumeration<ImmunizationStatusCodes> status;
 
     /**
      * Indicates the reason the immunization event was **not performed** or was **entered in error**.
@@ -1784,7 +1724,7 @@ public class Immunization extends DomainResource {
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reason not done")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-status-reason")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * Vaccine that was administered or was to be administered.
@@ -1792,49 +1732,49 @@ public class Immunization extends DomainResource {
     @Child(name = "vaccineCode", type = {CodeableConcept.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Vaccine administered")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/vaccine-code")
-    protected volatile CodeableConcept vaccineCode;
+    protected CodeableConcept vaccineCode;
 
     /**
      * An indication of which product was administered to the patient. This is typically a more detailed representation of the concept conveyed by the vaccineCode data element. If a Medication resource is referenced, it may be to a stand-alone resource or a contained resource within the Immunization resource.
      */
     @Child(name = "administeredProduct", type = {CodeableReference.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Product that was administered")
-    protected volatile CodeableReference administeredProduct;
+    protected CodeableReference administeredProduct;
 
     /**
      * Name of vaccine manufacturer.
      */
     @Child(name = "manufacturer", type = {CodeableReference.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Vaccine manufacturer")
-    protected volatile CodeableReference manufacturer;
+    protected CodeableReference manufacturer;
 
     /**
      * Lot number of the  vaccine product.
      */
     @Child(name = "lotNumber", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Vaccine lot number")
-    protected volatile StringType lotNumber;
+    protected StringType lotNumber;
 
     /**
      * Date vaccine batch expires.
      */
     @Child(name = "expirationDate", type = {DateType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Vaccine expiration date")
-    protected volatile DateType expirationDate;
+    protected DateType expirationDate;
 
     /**
      * The patient who either received or did not receive the immunization.
      */
     @Child(name = "patient", type = {Patient.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who was immunized")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * The visit or admission or other contact between patient and health care provider the immunization was performed as part of.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Encounter immunization was part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Additional information that is relevant to the immunization (e.g. for a vaccine recipient who is pregnant, the gestational age of the fetus). The reason why a vaccine was given (e.g. occupation, underlying medical condition) should be conveyed in Immunization.reason, not as supporting information. The reason why a vaccine was not given (e.g. contraindication) should be conveyed in Immunization.statusReason, not as supporting information.
@@ -1848,14 +1788,14 @@ public class Immunization extends DomainResource {
      */
     @Child(name = "occurrence", type = {DateTimeType.class, StringType.class}, order=12, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Vaccine administration date")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * Indicates whether the data contained in the resource was captured by the individual/organization which was responsible for the administration of the vaccine rather than as 'secondary reported' data documented by a third party. A value of 'true' means this data originated with the individual/organization which was responsible for the administration of the vaccine.
      */
     @Child(name = "primarySource", type = {BooleanType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Indicates context the data was captured in")
-    protected volatile BooleanType primarySource;
+    protected BooleanType primarySource;
 
     /**
      * Typically the source of the data when the report of the immunization event is not based on information from the person who administered the vaccine.
@@ -1863,14 +1803,14 @@ public class Immunization extends DomainResource {
     @Child(name = "informationSource", type = {CodeableReference.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Indicates the source of a  reported record")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-origin")
-    protected volatile CodeableReference informationSource;
+    protected CodeableReference informationSource;
 
     /**
      * The service delivery location where the vaccine administration occurred.
      */
     @Child(name = "location", type = {Location.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The service delivery location")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * Body site where vaccine was administered.
@@ -1878,7 +1818,7 @@ public class Immunization extends DomainResource {
     @Child(name = "site", type = {CodeableConcept.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Body site vaccine  was administered")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-site")
-    protected volatile CodeableConcept site;
+    protected CodeableConcept site;
 
     /**
      * The path by which the vaccine product is taken into the body.
@@ -1886,14 +1826,14 @@ public class Immunization extends DomainResource {
     @Child(name = "route", type = {CodeableConcept.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How vaccine entered body")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/immunization-route")
-    protected volatile CodeableConcept route;
+    protected CodeableConcept route;
 
     /**
      * The quantity of vaccine product that was administered.
      */
     @Child(name = "doseQuantity", type = {Quantity.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Amount of vaccine administered")
-    protected volatile Quantity doseQuantity;
+    protected Quantity doseQuantity;
 
     /**
      * Indicates who performed the immunization event.
@@ -1922,7 +1862,7 @@ public class Immunization extends DomainResource {
      */
     @Child(name = "isSubpotent", type = {BooleanType.class}, order=22, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Dose potency")
-    protected volatile BooleanType isSubpotent;
+    protected BooleanType isSubpotent;
 
     /**
      * Reason why a dose is considered to be subpotent.
@@ -1945,7 +1885,7 @@ public class Immunization extends DomainResource {
     @Child(name = "fundingSource", type = {CodeableConcept.class}, order=25, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Funding source for the vaccine")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/immunization-funding-source")
-    protected volatile CodeableConcept fundingSource;
+    protected CodeableConcept fundingSource;
 
     /**
      * Categorical data indicating that an adverse event is associated in time to an immunization.
@@ -1961,7 +1901,7 @@ public class Immunization extends DomainResource {
     @Description(shortDefinition="Protocol followed by the provider")
     protected List<ImmunizationProtocolAppliedComponent> protocolAppliedList;
 
-    private static final long serialVersionUID = 960047796L;
+    private static final long serialVersionUID = 1542967542L;
 
   /**
    * Constructor
@@ -2001,15 +1941,10 @@ public class Immunization extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2069,15 +2004,10 @@ public class Immunization extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -2145,13 +2075,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ImmunizationStatusCodes>(modelContext, new ImmunizationStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ImmunizationStatusCodes>(modelContext, new ImmunizationStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2210,13 +2135,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -2253,13 +2173,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.vaccineCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.vaccineCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.vaccineCode = v;
         }
       }
       return v;
@@ -2296,13 +2211,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.administeredProduct;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.administeredProduct = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.administeredProduct = v;
         }
       }
       return v;
@@ -2339,13 +2249,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.manufacturer;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.manufacturer = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.manufacturer = v;
         }
       }
       return v;
@@ -2382,13 +2287,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lotNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.lotNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.lotNumber = v;
         }
       }
       return v;
@@ -2451,13 +2351,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expirationDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.expirationDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.expirationDate = v;
         }
       }
       return v;
@@ -2520,13 +2415,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -2563,13 +2453,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2598,15 +2483,10 @@ public class Immunization extends DomainResource {
       List<Reference> l = this.supportingInformationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInformationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInformationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInformationList = l;
       }
       return l;
     }
@@ -2677,13 +2557,8 @@ public class Immunization extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2705,13 +2580,8 @@ public class Immunization extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new StringType();
-            this.occurrence = v;
-          }
-        }
+        v = new StringType();
+        this.occurrence = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2755,13 +2625,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.primarySource;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.primarySource = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.primarySource = v;
         }
       }
       return v;
@@ -2820,13 +2685,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.informationSource;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.informationSource = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.informationSource = v;
         }
       }
       return v;
@@ -2863,13 +2723,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -2906,13 +2761,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.site;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.site = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.site = v;
         }
       }
       return v;
@@ -2949,13 +2799,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.route;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.route = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.route = v;
         }
       }
       return v;
@@ -2992,13 +2837,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doseQuantity;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.doseQuantity = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.doseQuantity = v;
         }
       }
       return v;
@@ -3027,15 +2867,10 @@ public class Immunization extends DomainResource {
       List<ImmunizationPerformerComponent> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImmunizationPerformerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<ImmunizationPerformerComponent>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<ImmunizationPerformerComponent>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -3095,15 +2930,10 @@ public class Immunization extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -3163,15 +2993,10 @@ public class Immunization extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -3239,13 +3064,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.isSubpotent;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.isSubpotent = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.isSubpotent = v;
         }
       }
       return v;
@@ -3296,15 +3116,10 @@ public class Immunization extends DomainResource {
       List<CodeableConcept> l = this.subpotentReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subpotentReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.subpotentReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.subpotentReasonList = l;
       }
       return l;
     }
@@ -3364,15 +3179,10 @@ public class Immunization extends DomainResource {
       List<ImmunizationProgramEligibilityComponent> l = this.programEligibilityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImmunizationProgramEligibilityComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.programEligibilityList;
-          if (l == null) {
-            l = new BaseList<ImmunizationProgramEligibilityComponent>(this);
-            this.programEligibilityList = l;
-          }
-        }
+        l = new BaseList<ImmunizationProgramEligibilityComponent>(this);
+        this.programEligibilityList = l;
       }
       return l;
     }
@@ -3440,13 +3250,8 @@ public class Immunization extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fundingSource;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.fundingSource = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.fundingSource = v;
         }
       }
       return v;
@@ -3475,15 +3280,10 @@ public class Immunization extends DomainResource {
       List<ImmunizationReactionComponent> l = this.reactionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImmunizationReactionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reactionList;
-          if (l == null) {
-            l = new BaseList<ImmunizationReactionComponent>(this);
-            this.reactionList = l;
-          }
-        }
+        l = new BaseList<ImmunizationReactionComponent>(this);
+        this.reactionList = l;
       }
       return l;
     }
@@ -3543,15 +3343,10 @@ public class Immunization extends DomainResource {
       List<ImmunizationProtocolAppliedComponent> l = this.protocolAppliedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImmunizationProtocolAppliedComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.protocolAppliedList;
-          if (l == null) {
-            l = new BaseList<ImmunizationProtocolAppliedComponent>(this);
-            this.protocolAppliedList = l;
-          }
-        }
+        l = new BaseList<ImmunizationProtocolAppliedComponent>(this);
+        this.protocolAppliedList = l;
       }
       return l;
     }

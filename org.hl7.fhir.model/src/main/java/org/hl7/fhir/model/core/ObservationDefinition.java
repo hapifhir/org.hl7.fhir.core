@@ -434,7 +434,7 @@ public class ObservationDefinition extends DomainResource {
         @Child(name = "context", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Context qualifier for the set of qualified values")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/referencerange-meaning")
-        protected volatile CodeableConcept context;
+        protected CodeableConcept context;
 
         /**
          * The target population this  set of qualified values applies to.
@@ -450,28 +450,28 @@ public class ObservationDefinition extends DomainResource {
         @Child(name = "sexParameterForClinicalUse", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="male | female | other | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrative-gender")
-        protected volatile Enumeration<AdministrativeGender> sexParameterForClinicalUse;
+        protected Enumeration<AdministrativeGender> sexParameterForClinicalUse;
 
         /**
          * The age range this  set of qualified values applies to.
          */
         @Child(name = "age", type = {Range.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Applicable age range for the set of qualified values")
-        protected volatile Range age;
+        protected Range age;
 
         /**
          * The gestational age this  set of qualified values applies to.
          */
         @Child(name = "gestationalAge", type = {Range.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Applicable gestational age range for the set of qualified values")
-        protected volatile Range gestationalAge;
+        protected Range gestationalAge;
 
         /**
          * Description of the criterion for which the qualified value is valid.
          */
         @Child(name = "condition", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Validity criterion for the qualified value")
-        protected volatile StringType condition;
+        protected StringType condition;
 
         /**
          * The category of range of values for continuous or ordinal observations that match the criteria of this set of qualified values.
@@ -479,42 +479,42 @@ public class ObservationDefinition extends DomainResource {
         @Child(name = "rangeCategory", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="reference | critical | absolute")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-range-category")
-        protected volatile Enumeration<ObservationRangeCategory> rangeCategory;
+        protected Enumeration<ObservationRangeCategory> rangeCategory;
 
         /**
          * The range of values defined for continuous or ordinal observations that match the criteria of this set of qualified values.
          */
         @Child(name = "range", type = {Range.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The range for continuous or ordinal observations")
-        protected volatile Range range;
+        protected Range range;
 
         /**
          * The set of valid coded results for qualitative observations that match the criteria of this set of qualified values.
          */
         @Child(name = "validCodedValueSet", type = {CanonicalType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value set of valid coded values as part of this set of qualified values")
-        protected volatile CanonicalType validCodedValueSet;
+        protected CanonicalType validCodedValueSet;
 
         /**
          * The set of normal coded results for qualitative observations that match the criteria of this set of qualified values.
          */
         @Child(name = "normalCodedValueSet", type = {CanonicalType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value set of normal coded values as part of this set of qualified values")
-        protected volatile CanonicalType normalCodedValueSet;
+        protected CanonicalType normalCodedValueSet;
 
         /**
          * The set of abnormal coded results for qualitative observations that match the criteria of this set of qualified values.
          */
         @Child(name = "abnormalCodedValueSet", type = {CanonicalType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value set of abnormal coded values as part of this set of qualified values")
-        protected volatile CanonicalType abnormalCodedValueSet;
+        protected CanonicalType abnormalCodedValueSet;
 
         /**
          * The set of critical coded results for qualitative observations that match the criteria of this set of qualified values.
          */
         @Child(name = "criticalCodedValueSet", type = {CanonicalType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value set of critical coded values as part of this set of qualified values")
-        protected volatile CanonicalType criticalCodedValueSet;
+        protected CanonicalType criticalCodedValueSet;
 
         /**
          * The expected coded interpretation values of an observation that matches this qualified interval. For example, high, low, normal.
@@ -524,7 +524,7 @@ public class ObservationDefinition extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-interpretation")
         protected List<CodeableConcept> interpretationList;
 
-        private static final long serialVersionUID = -1794278806L;
+        private static final long serialVersionUID = -1254493408L;
 
     /**
      * Constructor
@@ -558,13 +558,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.context;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.context = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.context = v;
             }
           }
           return v;
@@ -593,15 +588,10 @@ public class ObservationDefinition extends DomainResource {
           List<CodeableConcept> l = this.appliesToList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.appliesToList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.appliesToList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.appliesToList = l;
           }
           return l;
         }
@@ -669,13 +659,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sexParameterForClinicalUse;
-                if (v == null) {
-                  v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
-                  this.sexParameterForClinicalUse = v;
-                }
-              }
+              v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
+              this.sexParameterForClinicalUse = v;
             }
           }
           return v;
@@ -738,13 +723,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.age;
-                if (v == null) {
-                  v = new Range(this.modelContext);
-                  this.age = v;
-                }
-              }
+              v = new Range(this.modelContext);
+              this.age = v;
             }
           }
           return v;
@@ -781,13 +761,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.gestationalAge;
-                if (v == null) {
-                  v = new Range(this.modelContext);
-                  this.gestationalAge = v;
-                }
-              }
+              v = new Range(this.modelContext);
+              this.gestationalAge = v;
             }
           }
           return v;
@@ -824,13 +799,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.condition;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.condition = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.condition = v;
             }
           }
           return v;
@@ -893,13 +863,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rangeCategory;
-                if (v == null) {
-                  v = new Enumeration<ObservationRangeCategory>(modelContext, new ObservationRangeCategoryEnumFactory(modelContext));
-                  this.rangeCategory = v;
-                }
-              }
+              v = new Enumeration<ObservationRangeCategory>(modelContext, new ObservationRangeCategoryEnumFactory(modelContext));
+              this.rangeCategory = v;
             }
           }
           return v;
@@ -962,13 +927,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.range;
-                if (v == null) {
-                  v = new Range(this.modelContext);
-                  this.range = v;
-                }
-              }
+              v = new Range(this.modelContext);
+              this.range = v;
             }
           }
           return v;
@@ -1005,13 +965,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.validCodedValueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.validCodedValueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.validCodedValueSet = v;
             }
           }
           return v;
@@ -1074,13 +1029,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.normalCodedValueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.normalCodedValueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.normalCodedValueSet = v;
             }
           }
           return v;
@@ -1143,13 +1093,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.abnormalCodedValueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.abnormalCodedValueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.abnormalCodedValueSet = v;
             }
           }
           return v;
@@ -1212,13 +1157,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.criticalCodedValueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.criticalCodedValueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.criticalCodedValueSet = v;
             }
           }
           return v;
@@ -1273,15 +1213,10 @@ public class ObservationDefinition extends DomainResource {
           List<CodeableConcept> l = this.interpretationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.interpretationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.interpretationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.interpretationList = l;
           }
           return l;
         }
@@ -1806,7 +1741,7 @@ public class ObservationDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of observation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-codes-observationorboth")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The data types allowed for the value element of the instance of these component observations.
@@ -1831,7 +1766,7 @@ public class ObservationDefinition extends DomainResource {
         @Description(shortDefinition="Set of qualified values for observation results")
         protected List<ObservationDefinitionQualifiedValueComponent> qualifiedValueList;
 
-        private static final long serialVersionUID = -2122816029L;
+        private static final long serialVersionUID = -1838890045L;
 
     /**
      * Constructor
@@ -1876,13 +1811,8 @@ public class ObservationDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1911,15 +1841,10 @@ public class ObservationDefinition extends DomainResource {
           List<Enumeration<ObservationDataType>> l = this.permittedDataTypeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<ObservationDataType>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.permittedDataTypeList;
-              if (l == null) {
-                l = new BaseList<Enumeration<ObservationDataType>>(this);
-                this.permittedDataTypeList = l;
-              }
-            }
+            l = new BaseList<Enumeration<ObservationDataType>>(this);
+            this.permittedDataTypeList = l;
           }
           return l;
         }
@@ -1982,15 +1907,10 @@ public class ObservationDefinition extends DomainResource {
           List<Coding> l = this.permittedUnitList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.permittedUnitList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.permittedUnitList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.permittedUnitList = l;
           }
           return l;
         }
@@ -2050,15 +1970,10 @@ public class ObservationDefinition extends DomainResource {
           List<ObservationDefinitionQualifiedValueComponent> l = this.qualifiedValueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ObservationDefinitionQualifiedValueComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.qualifiedValueList;
-              if (l == null) {
-                l = new BaseList<ObservationDefinitionQualifiedValueComponent>(this);
-                this.qualifiedValueList = l;
-              }
-            }
+            l = new BaseList<ObservationDefinitionQualifiedValueComponent>(this);
+            this.qualifiedValueList = l;
           }
           return l;
         }
@@ -2348,7 +2263,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Logical canonical URL to reference this ObservationDefinition (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * Business identifiers assigned to this ObservationDefinition by the performer and/or other systems. These identifiers remain constant as the resource is updated and propagates from server to server.
@@ -2362,7 +2277,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the ObservationDefinition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -2370,21 +2285,21 @@ public class ObservationDefinition extends DomainResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the ObservationDefinition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this ObservationDefinition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the ObservationDefinition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this ObservationDefinition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The current state of the ObservationDefinition.
@@ -2392,28 +2307,28 @@ public class ObservationDefinition extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A flag to indicate that this ObservationDefinition is authored for testing purposes (or education/evaluation/marketing), and is not intended to be used for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the ObservationDefinition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the ObservationDefinition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * Helps establish the "authority/credibility" of the ObservationDefinition. May also allow for contact.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The name of the individual or organization that published the ObservationDefinition")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -2427,7 +2342,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the ObservationDefinition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, etc.) or may be references to specific programs (insurance plans, studies, etc.) and may be used to assist with indexing and searching for appropriate ObservationDefinition instances.
@@ -2449,42 +2364,42 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this ObservationDefinition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * Copyright statement relating to the ObservationDefinition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the ObservationDefinition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the asset content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When ObservationDefinition was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the asset content was last reviewed. Review happens periodically after that, but doesn't change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Date on which the asset content was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the ObservationDefinition content was or is planned to be effective.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The effective date range for the ObservationDefinition")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * The canonical URL pointing to another FHIR-defined ObservationDefinition that is adhered to in whole or in part by this definition.
@@ -2514,7 +2429,7 @@ public class ObservationDefinition extends DomainResource {
     @Child(name = "performerType", type = {CodeableConcept.class}, order=23, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Desired kind of performer for such kind of observation")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-role")
-    protected volatile CodeableConcept performerType;
+    protected CodeableConcept performerType;
 
     /**
      * A code that classifies the general type of observation.
@@ -2530,7 +2445,7 @@ public class ObservationDefinition extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=25, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Type of observation")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-codes-observationorboth")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The data types allowed for the value element of the instance observations conforming to this ObservationDefinition.
@@ -2545,7 +2460,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "multipleResultsAllowed", type = {BooleanType.class}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Multiple results allowed for conforming observations")
-    protected volatile BooleanType multipleResultsAllowed;
+    protected BooleanType multipleResultsAllowed;
 
     /**
      * The body structure on the subject's body where the observation is to be made.
@@ -2561,7 +2476,7 @@ public class ObservationDefinition extends DomainResource {
     @Child(name = "method", type = {CodeableConcept.class}, order=29, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Method used to produce the observation")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-methods")
-    protected volatile CodeableConcept method;
+    protected CodeableConcept method;
 
     /**
      * The kind of specimen that this type of observation is produced on.
@@ -2575,7 +2490,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "device", type = {Device.class, CanonicalType.class}, order=31, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Measurement device or model of device")
-    protected volatile DataType device;
+    protected DataType device;
 
     /**
      * A reference to additional devices, kits, or reagents (e.g., TestKit, Calibration Kit, QC materials) to support the generation of the measurement.
@@ -2589,7 +2504,7 @@ public class ObservationDefinition extends DomainResource {
      */
     @Child(name = "preferredReportName", type = {StringType.class}, order=33, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The preferred name to be used when reporting the observation results")
-    protected volatile StringType preferredReportName;
+    protected StringType preferredReportName;
 
     /**
      * Units allowed for the valueQuantity element in the instance observations conforming to this ObservationDefinition.
@@ -2620,7 +2535,7 @@ public class ObservationDefinition extends DomainResource {
     @Description(shortDefinition="Component results")
     protected List<ObservationDefinitionComponentComponent> componentList;
 
-    private static final long serialVersionUID = -1323091179L;
+    private static final long serialVersionUID = -1936167535L;
 
   /**
    * Constructor
@@ -2666,13 +2581,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -2727,15 +2637,10 @@ public class ObservationDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2803,13 +2708,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -2875,13 +2775,8 @@ public class ObservationDefinition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2903,13 +2798,8 @@ public class ObservationDefinition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2953,13 +2843,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3022,13 +2907,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3091,13 +2971,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3156,13 +3031,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -3221,13 +3091,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3290,13 +3155,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -3351,15 +3211,10 @@ public class ObservationDefinition extends DomainResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -3427,13 +3282,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3488,15 +3338,10 @@ public class ObservationDefinition extends DomainResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -3556,15 +3401,10 @@ public class ObservationDefinition extends DomainResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -3632,13 +3472,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -3701,13 +3536,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -3770,13 +3600,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -3839,13 +3664,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -3908,13 +3728,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -3977,13 +3792,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -4012,15 +3822,10 @@ public class ObservationDefinition extends DomainResource {
       List<CanonicalType> l = this.derivedFromCanonicalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.derivedFromCanonicalList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.derivedFromCanonicalList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.derivedFromCanonicalList = l;
       }
       return l;
     }
@@ -4083,15 +3888,10 @@ public class ObservationDefinition extends DomainResource {
       List<UriType> l = this.derivedFromUriList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.derivedFromUriList;
-          if (l == null) {
-            l = new BaseList<UriType>(this);
-            this.derivedFromUriList = l;
-          }
-        }
+        l = new BaseList<UriType>(this);
+        this.derivedFromUriList = l;
       }
       return l;
     }
@@ -4154,15 +3954,10 @@ public class ObservationDefinition extends DomainResource {
       List<CodeableConcept> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -4230,13 +4025,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performerType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.performerType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.performerType = v;
         }
       }
       return v;
@@ -4265,15 +4055,10 @@ public class ObservationDefinition extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -4341,13 +4126,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -4376,15 +4156,10 @@ public class ObservationDefinition extends DomainResource {
       List<Enumeration<ObservationDataType>> l = this.permittedDataTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<ObservationDataType>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.permittedDataTypeList;
-          if (l == null) {
-            l = new BaseList<Enumeration<ObservationDataType>>(this);
-            this.permittedDataTypeList = l;
-          }
-        }
+        l = new BaseList<Enumeration<ObservationDataType>>(this);
+        this.permittedDataTypeList = l;
       }
       return l;
     }
@@ -4455,13 +4230,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.multipleResultsAllowed;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.multipleResultsAllowed = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.multipleResultsAllowed = v;
         }
       }
       return v;
@@ -4512,15 +4282,10 @@ public class ObservationDefinition extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -4588,13 +4353,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.method;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.method = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.method = v;
         }
       }
       return v;
@@ -4623,15 +4383,10 @@ public class ObservationDefinition extends DomainResource {
       List<Reference> l = this.specimenList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specimenList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.specimenList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.specimenList = l;
       }
       return l;
     }
@@ -4702,13 +4457,8 @@ public class ObservationDefinition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.device;
-          if (v == null) {
-            v = new Reference();
-            this.device = v;
-          }
-        }
+        v = new Reference();
+        this.device = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4730,13 +4480,8 @@ public class ObservationDefinition extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.device;
-          if (v == null) {
-            v = new CanonicalType();
-            this.device = v;
-          }
-        }
+        v = new CanonicalType();
+        this.device = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4772,15 +4517,10 @@ public class ObservationDefinition extends DomainResource {
       List<CodeableReference> l = this.supportingDeviceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingDeviceList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.supportingDeviceList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.supportingDeviceList = l;
       }
       return l;
     }
@@ -4848,13 +4588,8 @@ public class ObservationDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.preferredReportName;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.preferredReportName = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.preferredReportName = v;
         }
       }
       return v;
@@ -4909,15 +4644,10 @@ public class ObservationDefinition extends DomainResource {
       List<Coding> l = this.permittedUnitList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.permittedUnitList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.permittedUnitList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.permittedUnitList = l;
       }
       return l;
     }
@@ -4977,15 +4707,10 @@ public class ObservationDefinition extends DomainResource {
       List<ObservationDefinitionQualifiedValueComponent> l = this.qualifiedValueList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ObservationDefinitionQualifiedValueComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.qualifiedValueList;
-          if (l == null) {
-            l = new BaseList<ObservationDefinitionQualifiedValueComponent>(this);
-            this.qualifiedValueList = l;
-          }
-        }
+        l = new BaseList<ObservationDefinitionQualifiedValueComponent>(this);
+        this.qualifiedValueList = l;
       }
       return l;
     }
@@ -5045,15 +4770,10 @@ public class ObservationDefinition extends DomainResource {
       List<Reference> l = this.hasMemberList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.hasMemberList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.hasMemberList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.hasMemberList = l;
       }
       return l;
     }
@@ -5113,15 +4833,10 @@ public class ObservationDefinition extends DomainResource {
       List<ObservationDefinitionComponentComponent> l = this.componentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ObservationDefinitionComponentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.componentList;
-          if (l == null) {
-            l = new BaseList<ObservationDefinitionComponentComponent>(this);
-            this.componentList = l;
-          }
-        }
+        l = new BaseList<ObservationDefinitionComponentComponent>(this);
+        this.componentList = l;
       }
       return l;
     }

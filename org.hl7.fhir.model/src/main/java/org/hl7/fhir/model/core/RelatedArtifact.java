@@ -279,58 +279,58 @@ public class RelatedArtifact extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="documentation | justification | citation | predecessor | successor | derived-from | depends-on | composed-of | part-of")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/related-artifact-type")
-    protected volatile Enumeration<RelatedArtifactType> type;
+    protected Enumeration<RelatedArtifactType> type;
 
     /**
      * A short label that can be used to reference the citation from elsewhere in the containing artifact, such as a footnote index.
      */
     @Child(name = "label", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Short label")
-    protected volatile StringType label;
+    protected StringType label;
 
     /**
      * A brief description of the document or knowledge resource being referenced, suitable for display to a consumer.
      */
     @Child(name = "display", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Brief description of the related artifact")
-    protected volatile StringType display;
+    protected StringType display;
 
     /**
      * A bibliographic citation for the related artifact. This text SHOULD be formatted according to an accepted citation format.
      */
     @Child(name = "citation", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Bibliographic citation for the artifact")
-    protected volatile MarkdownType citation;
+    protected MarkdownType citation;
 
     /**
      * A url for the artifact that can be followed to access the actual content.
      */
     @Child(name = "url", type = {UrlType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A url for the artifact that can be followed to access the actual content")
-    protected volatile UrlType url;
+    protected UrlType url;
 
     /**
      * The document being referenced, represented as an attachment. This is exclusive with the resource element.
      */
     @Child(name = "document", type = {Attachment.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What document is being referenced")
-    protected volatile Attachment document;
+    protected Attachment document;
 
     /**
      * The related artifact, such as a library, value set, profile, or other knowledge resource.
      */
     @Child(name = "resource", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What artifact is being referenced")
-    protected volatile CanonicalType resource;
+    protected CanonicalType resource;
 
     /**
      * The related artifact, if the artifact is not a canonical resource, or a resource reference to a canonical resource.
      */
     @Child(name = "resourceReference", type = {Reference.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What artifact, if not a conformance resource")
-    protected volatile Reference resourceReference;
+    protected Reference resourceReference;
 
-    private static final long serialVersionUID = -220076328L;
+    private static final long serialVersionUID = 205646642L;
 
   /**
    * Constructor
@@ -375,13 +375,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<RelatedArtifactType>(modelContext, new RelatedArtifactTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<RelatedArtifactType>(modelContext, new RelatedArtifactTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -440,13 +435,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.label;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.label = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.label = v;
         }
       }
       return v;
@@ -509,13 +499,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.display;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.display = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.display = v;
         }
       }
       return v;
@@ -578,13 +563,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.citation;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.citation = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.citation = v;
         }
       }
       return v;
@@ -647,13 +627,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -716,13 +691,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.document;
-            if (v == null) {
-              v = new Attachment(this.modelContext);
-              this.document = v;
-            }
-          }
+          v = new Attachment(this.modelContext);
+          this.document = v;
         }
       }
       return v;
@@ -759,13 +729,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.resource;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.resource = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.resource = v;
         }
       }
       return v;
@@ -828,13 +793,8 @@ public class RelatedArtifact extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.resourceReference;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.resourceReference = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.resourceReference = v;
         }
       }
       return v;

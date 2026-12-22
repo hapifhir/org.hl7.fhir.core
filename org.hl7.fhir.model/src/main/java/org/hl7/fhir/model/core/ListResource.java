@@ -306,30 +306,30 @@ public class ListResource extends DomainResource {
         @Child(name = "flag", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Status/Workflow information about this item")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-item-flag")
-        protected volatile CodeableConcept flag;
+        protected CodeableConcept flag;
 
         /**
          * True if this item is marked as deleted in the list.
          */
         @Child(name = "deleted", type = {BooleanType.class}, order=2, min=0, max=1, modifier=true, summary=false)
         @Description(shortDefinition="If this item is actually marked as deleted")
-        protected volatile BooleanType deleted;
+        protected BooleanType deleted;
 
         /**
          * When this item was added to the list.
          */
         @Child(name = "date", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When item added to list")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
         /**
          * A reference to the actual resource from which data was derived.
          */
         @Child(name = "item", type = {Reference.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Actual entry")
-        protected volatile Reference item;
+        protected Reference item;
 
-        private static final long serialVersionUID = -115194033L;
+        private static final long serialVersionUID = -543965037L;
 
     /**
      * Constructor
@@ -374,13 +374,8 @@ public class ListResource extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.flag;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.flag = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.flag = v;
             }
           }
           return v;
@@ -417,13 +412,8 @@ public class ListResource extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.deleted;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.deleted = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.deleted = v;
             }
           }
           return v;
@@ -482,13 +472,8 @@ public class ListResource extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -551,13 +536,8 @@ public class ListResource extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.item;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.item = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.item = v;
             }
           }
           return v;
@@ -808,7 +788,7 @@ public class ListResource extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="current | retired | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-status")
-    protected volatile Enumeration<ListStatus> status;
+    protected Enumeration<ListStatus> status;
 
     /**
      * How this list was prepared - whether it is a working list that is suitable for being maintained on an ongoing basis, or if it represents a snapshot of a list of items from another source, or whether it is a prepared list where items may be marked as added, modified or deleted.
@@ -816,14 +796,14 @@ public class ListResource extends DomainResource {
     @Child(name = "mode", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="working | snapshot | changes")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-mode")
-    protected volatile Enumeration<ListMode> mode;
+    protected Enumeration<ListMode> mode;
 
     /**
      * A label for the list assigned by the author.
      */
     @Child(name = "title", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Descriptive name for the list")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * This code defines the purpose of the list - why it was created.
@@ -831,7 +811,7 @@ public class ListResource extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What the purpose of this list is")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-example-codes")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The common subject(s) (or patient(s)) of the resources that are in the list if there is one (or a set of subjects).
@@ -845,21 +825,21 @@ public class ListResource extends DomainResource {
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Context in which list created")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Date list was last reviewed/revised and determined to be 'current'.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the list was prepared")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The entity responsible for deciding what the contents of the list were. Where the list was created by a human, this is the same as the author of the list.
      */
     @Child(name = "source", type = {Practitioner.class, PractitionerRole.class, Patient.class, Device.class, Organization.class, RelatedPerson.class, CareTeam.class, Group.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who and/or what defined the list contents (aka Author)")
-    protected volatile Reference source;
+    protected Reference source;
 
     /**
      * Entities who have the ability to adjust the contents of the list.
@@ -874,7 +854,7 @@ public class ListResource extends DomainResource {
     @Child(name = "orderedBy", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What order the list has")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-order")
-    protected volatile CodeableConcept orderedBy;
+    protected CodeableConcept orderedBy;
 
     /**
      * Comments that apply to the overall list.
@@ -896,9 +876,9 @@ public class ListResource extends DomainResource {
     @Child(name = "emptyReason", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why list is empty")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/list-empty-reason")
-    protected volatile CodeableConcept emptyReason;
+    protected CodeableConcept emptyReason;
 
-    private static final long serialVersionUID = 2101931164L;
+    private static final long serialVersionUID = 1707693636L;
 
   /**
    * Constructor
@@ -936,15 +916,10 @@ public class ListResource extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1012,13 +987,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ListStatus>(modelContext, new ListStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ListStatus>(modelContext, new ListStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1077,13 +1047,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.mode;
-            if (v == null) {
-              v = new Enumeration<ListMode>(modelContext, new ListModeEnumFactory(modelContext));
-              this.mode = v;
-            }
-          }
+          v = new Enumeration<ListMode>(modelContext, new ListModeEnumFactory(modelContext));
+          this.mode = v;
         }
       }
       return v;
@@ -1142,13 +1107,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -1211,13 +1171,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1246,15 +1201,10 @@ public class ListResource extends DomainResource {
       List<Reference> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -1322,13 +1272,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1365,13 +1310,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -1434,13 +1374,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.source = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -1469,15 +1404,10 @@ public class ListResource extends DomainResource {
       List<Reference> l = this.contributorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contributorList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.contributorList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.contributorList = l;
       }
       return l;
     }
@@ -1545,13 +1475,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.orderedBy;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.orderedBy = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.orderedBy = v;
         }
       }
       return v;
@@ -1580,15 +1505,10 @@ public class ListResource extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -1648,15 +1568,10 @@ public class ListResource extends DomainResource {
       List<ListResourceEntryComponent> l = this.entryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ListResourceEntryComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.entryList;
-          if (l == null) {
-            l = new BaseList<ListResourceEntryComponent>(this);
-            this.entryList = l;
-          }
-        }
+        l = new BaseList<ListResourceEntryComponent>(this);
+        this.entryList = l;
       }
       return l;
     }
@@ -1724,13 +1639,8 @@ public class ListResource extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.emptyReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.emptyReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.emptyReason = v;
         }
       }
       return v;

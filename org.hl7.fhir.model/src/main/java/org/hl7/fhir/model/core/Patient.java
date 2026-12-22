@@ -218,7 +218,7 @@ public class Patient extends DomainResource {
          */
         @Child(name = "name", type = {HumanName.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A name associated with the contact person")
-        protected volatile HumanName name;
+        protected HumanName name;
 
         /**
          * Additional names for the contact person.
@@ -239,7 +239,7 @@ public class Patient extends DomainResource {
          */
         @Child(name = "address", type = {Address.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Address for the contact person")
-        protected volatile Address address;
+        protected Address address;
 
         /**
          * Additional addresses for the contact person.
@@ -254,23 +254,23 @@ public class Patient extends DomainResource {
         @Child(name = "gender", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="male | female | other | unknown")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrative-gender")
-        protected volatile Enumeration<AdministrativeGender> gender;
+        protected Enumeration<AdministrativeGender> gender;
 
         /**
          * Organization on behalf of which the contact is acting or for which the contact is working.
          */
         @Child(name = "organization", type = {Organization.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Organization that is associated with the contact")
-        protected volatile Reference organization;
+        protected Reference organization;
 
         /**
          * The period during which this contact person or organization is valid to be contacted relating to this patient.
          */
         @Child(name = "period", type = {Period.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The period during which this contact person or organization is valid to be contacted relating to this patient")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = 1559374808L;
+        private static final long serialVersionUID = -403864348L;
 
     /**
      * Constructor
@@ -296,15 +296,10 @@ public class Patient extends DomainResource {
           List<CodeableConcept> l = this.relationshipList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relationshipList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.relationshipList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.relationshipList = l;
           }
           return l;
         }
@@ -364,15 +359,10 @@ public class Patient extends DomainResource {
           List<CodeableConcept> l = this.roleList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.roleList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.roleList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.roleList = l;
           }
           return l;
         }
@@ -440,13 +430,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new HumanName(this.modelContext);
-                  this.name = v;
-                }
-              }
+              v = new HumanName(this.modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -475,15 +460,10 @@ public class Patient extends DomainResource {
           List<HumanName> l = this.additionalNameList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<HumanName>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalNameList;
-              if (l == null) {
-                l = new BaseList<HumanName>(this);
-                this.additionalNameList = l;
-              }
-            }
+            l = new BaseList<HumanName>(this);
+            this.additionalNameList = l;
           }
           return l;
         }
@@ -543,15 +523,10 @@ public class Patient extends DomainResource {
           List<ContactPoint> l = this.telecomList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.telecomList;
-              if (l == null) {
-                l = new BaseList<ContactPoint>(this);
-                this.telecomList = l;
-              }
-            }
+            l = new BaseList<ContactPoint>(this);
+            this.telecomList = l;
           }
           return l;
         }
@@ -619,13 +594,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.address;
-                if (v == null) {
-                  v = new Address(this.modelContext);
-                  this.address = v;
-                }
-              }
+              v = new Address(this.modelContext);
+              this.address = v;
             }
           }
           return v;
@@ -654,15 +624,10 @@ public class Patient extends DomainResource {
           List<Address> l = this.additionalAddressList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Address>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalAddressList;
-              if (l == null) {
-                l = new BaseList<Address>(this);
-                this.additionalAddressList = l;
-              }
-            }
+            l = new BaseList<Address>(this);
+            this.additionalAddressList = l;
           }
           return l;
         }
@@ -730,13 +695,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.gender;
-                if (v == null) {
-                  v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
-                  this.gender = v;
-                }
-              }
+              v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
+              this.gender = v;
             }
           }
           return v;
@@ -799,13 +759,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.organization;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.organization = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.organization = v;
             }
           }
           return v;
@@ -842,13 +797,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1276,16 +1226,16 @@ public class Patient extends DomainResource {
         @Child(name = "language", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The language which can be used to communicate with the patient about his or her health")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeableConcept language;
+        protected CodeableConcept language;
 
         /**
          * Indicates whether or not the patient prefers this language (over other languages he masters up a certain level).
          */
         @Child(name = "preferred", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Language preference indicator")
-        protected volatile BooleanType preferred;
+        protected BooleanType preferred;
 
-        private static final long serialVersionUID = -884100744L;
+        private static final long serialVersionUID = -284088824L;
 
     /**
      * Constructor
@@ -1330,13 +1280,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -1373,13 +1318,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preferred;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.preferred = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.preferred = v;
             }
           }
           return v;
@@ -1593,7 +1533,7 @@ public class Patient extends DomainResource {
          */
         @Child(name = "other", type = {Patient.class, RelatedPerson.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The other patient or related person resource that the link refers to")
-        protected volatile Reference other;
+        protected Reference other;
 
         /**
          * The type of link between this patient resource and another patient resource.
@@ -1601,9 +1541,9 @@ public class Patient extends DomainResource {
         @Child(name = "type", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="replaced-by | replaces | refer | seealso")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/link-type")
-        protected volatile Enumeration<LinkType> type;
+        protected Enumeration<LinkType> type;
 
-        private static final long serialVersionUID = -1062723826L;
+        private static final long serialVersionUID = -526636802L;
 
     /**
      * Constructor
@@ -1649,13 +1589,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.other;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.other = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.other = v;
             }
           }
           return v;
@@ -1692,13 +1627,8 @@ public class Patient extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<LinkType>(modelContext, new LinkTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<LinkType>(modelContext, new LinkTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1918,7 +1848,7 @@ public class Patient extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this patient's record is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * A name associated with the individual.
@@ -1940,21 +1870,21 @@ public class Patient extends DomainResource {
     @Child(name = "gender", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="male | female | other | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrative-gender")
-    protected volatile Enumeration<AdministrativeGender> gender;
+    protected Enumeration<AdministrativeGender> gender;
 
     /**
      * The date of birth for the individual.
      */
     @Child(name = "birthDate", type = {DateType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date of birth for the individual")
-    protected volatile DateType birthDate;
+    protected DateType birthDate;
 
     /**
      * Indicates the date when the individual died, or, if the date is not known or cannot be estimated, a flag indicating the patient is known to be deceased.
      */
     @Child(name = "deceased", type = {BooleanType.class, DateTimeType.class}, order=6, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Indicates if/when the individual is deceased")
-    protected volatile DataType deceased;
+    protected DataType deceased;
 
     /**
      * An address for the individual.
@@ -1969,14 +1899,14 @@ public class Patient extends DomainResource {
     @Child(name = "maritalStatus", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Marital (civil) status of a patient")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/marital-status")
-    protected volatile CodeableConcept maritalStatus;
+    protected CodeableConcept maritalStatus;
 
     /**
      * Indicates whether the patient is part of a multiple (boolean) or indicates the actual birth order (integer).  This count is relative to the total of live births and fetal losses, which MAY be tracked in the `patient-multipleBirthTotal` extension.  The boolean option for this property can also be used to track that there are known to be multiple fetuses prior to birth.
      */
     @Child(name = "multipleBirth", type = {BooleanType.class, IntegerType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Whether patient is part of a multiple birth")
-    protected volatile DataType multipleBirth;
+    protected DataType multipleBirth;
 
     /**
      * Image of the patient.
@@ -2011,7 +1941,7 @@ public class Patient extends DomainResource {
      */
     @Child(name = "managingOrganization", type = {Organization.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that is the custodian of the patient record")
-    protected volatile Reference managingOrganization;
+    protected Reference managingOrganization;
 
     /**
      * Link to a Patient or RelatedPerson resource that concerns the same actual individual.
@@ -2020,7 +1950,7 @@ public class Patient extends DomainResource {
     @Description(shortDefinition="Link to a Patient or RelatedPerson resource that concerns the same actual individual")
     protected List<PatientLinkComponent> linkList;
 
-    private static final long serialVersionUID = 1603211613L;
+    private static final long serialVersionUID = -1986335591L;
 
   /**
    * Constructor
@@ -2046,15 +1976,10 @@ public class Patient extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2122,13 +2047,8 @@ public class Patient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -2179,15 +2099,10 @@ public class Patient extends DomainResource {
       List<HumanName> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<HumanName>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<HumanName>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<HumanName>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -2247,15 +2162,10 @@ public class Patient extends DomainResource {
       List<ContactPoint> l = this.telecomList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.telecomList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.telecomList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.telecomList = l;
       }
       return l;
     }
@@ -2323,13 +2233,8 @@ public class Patient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.gender;
-            if (v == null) {
-              v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
-              this.gender = v;
-            }
-          }
+          v = new Enumeration<AdministrativeGender>(modelContext, new AdministrativeGenderEnumFactory(modelContext));
+          this.gender = v;
         }
       }
       return v;
@@ -2392,13 +2297,8 @@ public class Patient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.birthDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.birthDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.birthDate = v;
         }
       }
       return v;
@@ -2464,13 +2364,8 @@ public class Patient extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new BooleanType();
-            this.deceased = v;
-          }
-        }
+        v = new BooleanType();
+        this.deceased = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2492,13 +2387,8 @@ public class Patient extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new DateTimeType();
-            this.deceased = v;
-          }
-        }
+        v = new DateTimeType();
+        this.deceased = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2534,15 +2424,10 @@ public class Patient extends DomainResource {
       List<Address> l = this.addressList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Address>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.addressList;
-          if (l == null) {
-            l = new BaseList<Address>(this);
-            this.addressList = l;
-          }
-        }
+        l = new BaseList<Address>(this);
+        this.addressList = l;
       }
       return l;
     }
@@ -2610,13 +2495,8 @@ public class Patient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.maritalStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.maritalStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.maritalStatus = v;
         }
       }
       return v;
@@ -2656,13 +2536,8 @@ public class Patient extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.multipleBirth;
-          if (v == null) {
-            v = new BooleanType();
-            this.multipleBirth = v;
-          }
-        }
+        v = new BooleanType();
+        this.multipleBirth = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2684,13 +2559,8 @@ public class Patient extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.multipleBirth;
-          if (v == null) {
-            v = new IntegerType();
-            this.multipleBirth = v;
-          }
-        }
+        v = new IntegerType();
+        this.multipleBirth = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2726,15 +2596,10 @@ public class Patient extends DomainResource {
       List<Attachment> l = this.photoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.photoList;
-          if (l == null) {
-            l = new BaseList<Attachment>(this);
-            this.photoList = l;
-          }
-        }
+        l = new BaseList<Attachment>(this);
+        this.photoList = l;
       }
       return l;
     }
@@ -2794,15 +2659,10 @@ public class Patient extends DomainResource {
       List<ContactComponent> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactComponent>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactComponent>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -2862,15 +2722,10 @@ public class Patient extends DomainResource {
       List<PatientCommunicationComponent> l = this.communicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PatientCommunicationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.communicationList;
-          if (l == null) {
-            l = new BaseList<PatientCommunicationComponent>(this);
-            this.communicationList = l;
-          }
-        }
+        l = new BaseList<PatientCommunicationComponent>(this);
+        this.communicationList = l;
       }
       return l;
     }
@@ -2930,15 +2785,10 @@ public class Patient extends DomainResource {
       List<Reference> l = this.generalPractitionerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.generalPractitionerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.generalPractitionerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.generalPractitionerList = l;
       }
       return l;
     }
@@ -3006,13 +2856,8 @@ public class Patient extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingOrganization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingOrganization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingOrganization = v;
         }
       }
       return v;
@@ -3041,15 +2886,10 @@ public class Patient extends DomainResource {
       List<PatientLinkComponent> l = this.linkList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PatientLinkComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.linkList;
-          if (l == null) {
-            l = new BaseList<PatientLinkComponent>(this);
-            this.linkList = l;
-          }
-        }
+        l = new BaseList<PatientLinkComponent>(this);
+        this.linkList = l;
       }
       return l;
     }

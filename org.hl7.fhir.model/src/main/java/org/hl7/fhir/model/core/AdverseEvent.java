@@ -322,16 +322,16 @@ public class AdverseEvent extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of involvement")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-participant-function")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * Indicates who or what participated in the event.
          */
         @Child(name = "actor", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, Device.class, RelatedPerson.class, Group.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who was involved in the adverse event or the potential adverse event")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -1220984139L;
+        private static final long serialVersionUID = 48812613L;
 
     /**
      * Constructor
@@ -376,13 +376,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -419,13 +414,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -618,23 +608,23 @@ public class AdverseEvent extends DomainResource {
          */
         @Child(name = "instance", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Refers to the specific entity that caused the adverse event")
-        protected volatile CodeableReference instance;
+        protected CodeableReference instance;
 
         /**
          * Information on the possible cause of the event.
          */
         @Child(name = "causality", type = {}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Information on the possible cause of the event")
-        protected volatile AdverseEventSuspectEntityCausalityComponent causality;
+        protected AdverseEventSuspectEntityCausalityComponent causality;
 
         /**
          * The date (and perhaps time) when the suspect entity occurred.
          */
         @Child(name = "occurrence", type = {DateTimeType.class, Period.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When the suspect entity occurred")
-        protected volatile DataType occurrence;
+        protected DataType occurrence;
 
-        private static final long serialVersionUID = 511112200L;
+        private static final long serialVersionUID = -1985401072L;
 
     /**
      * Constructor
@@ -679,13 +669,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.instance;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.instance = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.instance = v;
             }
           }
           return v;
@@ -722,13 +707,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.causality;
-                if (v == null) {
-                  v = new AdverseEventSuspectEntityCausalityComponent(this.modelContext);
-                  this.causality = v;
-                }
-              }
+              v = new AdverseEventSuspectEntityCausalityComponent(this.modelContext);
+              this.causality = v;
             }
           }
           return v;
@@ -768,13 +748,8 @@ public class AdverseEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.occurrence;
-              if (v == null) {
-                v = new DateTimeType();
-                this.occurrence = v;
-              }
-            }
+            v = new DateTimeType();
+            this.occurrence = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -796,13 +771,8 @@ public class AdverseEvent extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.occurrence;
-              if (v == null) {
-                v = new Period();
-                this.occurrence = v;
-              }
-            }
+            v = new Period();
+            this.occurrence = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1039,7 +1009,7 @@ public class AdverseEvent extends DomainResource {
         @Child(name = "assessmentMethod", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Method of evaluating the relatedness of the suspected entity to the event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-causality-method")
-        protected volatile CodeableConcept assessmentMethod;
+        protected CodeableConcept assessmentMethod;
 
         /**
          * The result of the assessment regarding the relatedness of the suspected entity to the event.
@@ -1047,16 +1017,16 @@ public class AdverseEvent extends DomainResource {
         @Child(name = "entityRelatedness", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Result of the assessment regarding the relatedness of the suspected entity to the event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-causality-assess")
-        protected volatile CodeableConcept entityRelatedness;
+        protected CodeableConcept entityRelatedness;
 
         /**
          * The author of the information on the possible cause of the event.
          */
         @Child(name = "author", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Author of the information on the possible cause of the event")
-        protected volatile Reference author;
+        protected Reference author;
 
-        private static final long serialVersionUID = 1398993601L;
+        private static final long serialVersionUID = -866814853L;
 
     /**
      * Constructor
@@ -1090,13 +1060,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.assessmentMethod;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.assessmentMethod = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.assessmentMethod = v;
             }
           }
           return v;
@@ -1133,13 +1098,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.entityRelatedness;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.entityRelatedness = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.entityRelatedness = v;
             }
           }
           return v;
@@ -1176,13 +1136,8 @@ public class AdverseEvent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.author;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.author = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.author = v;
             }
           }
           return v;
@@ -1409,7 +1364,7 @@ public class AdverseEvent extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="in-progress | completed | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-status")
-    protected volatile Enumeration<AdverseEventStatus> status;
+    protected Enumeration<AdverseEventStatus> status;
 
     /**
      * Whether the event actually happened or was a near miss. Note that this is independent of whether anyone was affected or harmed or how severely.
@@ -1417,7 +1372,7 @@ public class AdverseEvent extends DomainResource {
     @Child(name = "actuality", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="actual | potential | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-actuality")
-    protected volatile Enumeration<AdverseEventActuality> actuality;
+    protected Enumeration<AdverseEventActuality> actuality;
 
     /**
      * The overall type of event, intended for search and filtering purposes.
@@ -1433,42 +1388,42 @@ public class AdverseEvent extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Event or incident that occurred or was averted")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-type")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * This subject or group impacted by the event.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Practitioner.class, RelatedPerson.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Subject impacted by event")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter associated with the start of the AdverseEvent.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Encounter associated with the start of the AdverseEvent")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date (and perhaps time) when the effect of the AdverseEvent occurred.
      */
     @Child(name = "effect", type = {DateTimeType.class, Period.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the effect of the AdverseEvent occurred")
-    protected volatile DataType effect;
+    protected DataType effect;
 
     /**
      * Estimated or actual date the AdverseEvent began, in the opinion of the reporter.
      */
     @Child(name = "detected", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the event was detected")
-    protected volatile DateTimeType detected;
+    protected DateTimeType detected;
 
     /**
      * The date on which the existence of the AdverseEvent was first recorded.
      */
     @Child(name = "recordedDate", type = {DateTimeType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the event was recorded")
-    protected volatile DateTimeType recordedDate;
+    protected DateTimeType recordedDate;
 
     /**
      * Information about the condition that occurred as a result of the adverse event, such as hives due to the exposure to a substance (for example, a drug or a chemical) or a broken leg as a result of the fall.
@@ -1483,7 +1438,7 @@ public class AdverseEvent extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Location where adverse event occurred")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * Assessment whether this event, or averted event, was of clinical importance.
@@ -1491,7 +1446,7 @@ public class AdverseEvent extends DomainResource {
     @Child(name = "seriousness", type = {CodeableConcept.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Seriousness or gravity of the event")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adverse-event-seriousness")
-    protected volatile CodeableConcept seriousness;
+    protected CodeableConcept seriousness;
 
     /**
      * Describes the type of outcome from the adverse event, such as resolved, recovering, ongoing, resolved-with-sequelae, or fatal.
@@ -1506,7 +1461,7 @@ public class AdverseEvent extends DomainResource {
      */
     @Child(name = "recorder", type = {Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who recorded the adverse event")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * Indicates who or what participated in the adverse event and how they were involved.
@@ -1527,7 +1482,7 @@ public class AdverseEvent extends DomainResource {
      */
     @Child(name = "expectedInResearchStudy", type = {BooleanType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Considered likely or probable or anticipated in the research study")
-    protected volatile BooleanType expectedInResearchStudy;
+    protected BooleanType expectedInResearchStudy;
 
     /**
      * Describes the entity that is suspected to have caused the adverse event.
@@ -1575,7 +1530,7 @@ public class AdverseEvent extends DomainResource {
     @Description(shortDefinition="Comment on adverse event")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = 266662052L;
+    private static final long serialVersionUID = -1039618460L;
 
   /**
    * Constructor
@@ -1614,15 +1569,10 @@ public class AdverseEvent extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1690,13 +1640,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<AdverseEventStatus>(modelContext, new AdverseEventStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<AdverseEventStatus>(modelContext, new AdverseEventStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1755,13 +1700,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.actuality;
-            if (v == null) {
-              v = new Enumeration<AdverseEventActuality>(modelContext, new AdverseEventActualityEnumFactory(modelContext));
-              this.actuality = v;
-            }
-          }
+          v = new Enumeration<AdverseEventActuality>(modelContext, new AdverseEventActualityEnumFactory(modelContext));
+          this.actuality = v;
         }
       }
       return v;
@@ -1812,15 +1752,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1888,13 +1823,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1931,13 +1861,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1974,13 +1899,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2020,13 +1940,8 @@ public class AdverseEvent extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.effect;
-          if (v == null) {
-            v = new DateTimeType();
-            this.effect = v;
-          }
-        }
+        v = new DateTimeType();
+        this.effect = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2048,13 +1963,8 @@ public class AdverseEvent extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.effect;
-          if (v == null) {
-            v = new Period();
-            this.effect = v;
-          }
-        }
+        v = new Period();
+        this.effect = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2098,13 +2008,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.detected;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.detected = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.detected = v;
         }
       }
       return v;
@@ -2167,13 +2072,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recordedDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.recordedDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.recordedDate = v;
         }
       }
       return v;
@@ -2228,15 +2128,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableReference> l = this.resultingEffectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.resultingEffectList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.resultingEffectList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.resultingEffectList = l;
       }
       return l;
     }
@@ -2304,13 +2199,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -2347,13 +2237,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.seriousness;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.seriousness = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.seriousness = v;
         }
       }
       return v;
@@ -2382,15 +2267,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableConcept> l = this.outcomeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.outcomeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.outcomeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.outcomeList = l;
       }
       return l;
     }
@@ -2458,13 +2338,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -2493,15 +2368,10 @@ public class AdverseEvent extends DomainResource {
       List<AdverseEventParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdverseEventParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<AdverseEventParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<AdverseEventParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -2561,15 +2431,10 @@ public class AdverseEvent extends DomainResource {
       List<Reference> l = this.studyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.studyList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.studyList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.studyList = l;
       }
       return l;
     }
@@ -2637,13 +2502,8 @@ public class AdverseEvent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expectedInResearchStudy;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.expectedInResearchStudy = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.expectedInResearchStudy = v;
         }
       }
       return v;
@@ -2694,15 +2554,10 @@ public class AdverseEvent extends DomainResource {
       List<AdverseEventSuspectEntityComponent> l = this.suspectEntityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdverseEventSuspectEntityComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.suspectEntityList;
-          if (l == null) {
-            l = new BaseList<AdverseEventSuspectEntityComponent>(this);
-            this.suspectEntityList = l;
-          }
-        }
+        l = new BaseList<AdverseEventSuspectEntityComponent>(this);
+        this.suspectEntityList = l;
       }
       return l;
     }
@@ -2762,15 +2617,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableReference> l = this.contributingFactorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contributingFactorList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.contributingFactorList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.contributingFactorList = l;
       }
       return l;
     }
@@ -2830,15 +2680,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableReference> l = this.preventiveActionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.preventiveActionList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.preventiveActionList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.preventiveActionList = l;
       }
       return l;
     }
@@ -2898,15 +2743,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableReference> l = this.mitigatingActionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mitigatingActionList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.mitigatingActionList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.mitigatingActionList = l;
       }
       return l;
     }
@@ -2966,15 +2806,10 @@ public class AdverseEvent extends DomainResource {
       List<CodeableReference> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
@@ -3034,15 +2869,10 @@ public class AdverseEvent extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

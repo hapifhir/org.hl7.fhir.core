@@ -67,7 +67,7 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "key", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="ID or acronym of the actor")
-        protected volatile StringType key;
+        protected StringType key;
 
         /**
          * The category of actor - person or system.
@@ -75,30 +75,30 @@ public class ExampleScenario extends CanonicalResource {
         @Child(name = "type", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="person | system | collective | other")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/actordefinition-actor-type")
-        protected volatile Enumeration<ActorDefinitionActorType> type;
+        protected Enumeration<ActorDefinitionActorType> type;
 
         /**
          * The human-readable name for the actor used when rendering the scenario.
          */
         @Child(name = "title", type = {StringType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for actor when rendering")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * An explanation of who/what the actor is and its role in the scenario.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Details about actor")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The formal definition of the actor in the scenario.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Formal definition of actor")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
-        private static final long serialVersionUID = 809801334L;
+        private static final long serialVersionUID = -1555096460L;
 
     /**
      * Constructor
@@ -144,13 +144,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -209,13 +204,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ActorDefinitionActorType>(modelContext, new ActorDefinitionActorTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ActorDefinitionActorType>(modelContext, new ActorDefinitionActorTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -278,13 +268,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -343,13 +328,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -412,13 +392,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -716,7 +691,7 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "key", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="ID or acronym of the instance")
-        protected volatile StringType key;
+        protected StringType key;
 
         /**
          * A code indicating the kind of data structure (FHIR resource or some other standard) this is an instance of.
@@ -724,42 +699,42 @@ public class ExampleScenario extends CanonicalResource {
         @Child(name = "structureType", type = {Coding.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Data structure for example")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/examplescenario-instance-type")
-        protected volatile Coding structureType;
+        protected Coding structureType;
 
         /**
          * Conveys the version of the data structure instantiated.  I.e. what release of FHIR, X12, OpenEHR, etc. is instance compliant with.
          */
         @Child(name = "structureVersion", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. 4.0.1")
-        protected volatile StringType structureVersion;
+        protected StringType structureVersion;
 
         /**
          * Refers to a profile, template or other ruleset the instance adheres to.
          */
         @Child(name = "structureProfile", type = {CanonicalType.class, UriType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Rules instance adheres to")
-        protected volatile DataType structureProfile;
+        protected DataType structureProfile;
 
         /**
          * A short descriptive label the instance to be used in tables or diagrams.
          */
         @Child(name = "title", type = {StringType.class}, order=5, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for instance")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * An explanation of what the instance contains and what it's for.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-friendly description of the instance")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Points to an instance (typically an example) that shows the data that would corespond to this instance.
          */
         @Child(name = "content", type = {Reference.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Example instance data")
-        protected volatile Reference content;
+        protected Reference content;
 
         /**
          * Represents the instance as it was at a specific time-point.
@@ -775,7 +750,7 @@ public class ExampleScenario extends CanonicalResource {
         @Description(shortDefinition="Resources contained in the instance")
         protected List<ExampleScenarioInstanceContainedInstanceComponent> containedInstanceList;
 
-        private static final long serialVersionUID = -1124148042L;
+        private static final long serialVersionUID = -396288164L;
 
     /**
      * Constructor
@@ -822,13 +797,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -887,13 +857,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.structureType;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.structureType = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.structureType = v;
             }
           }
           return v;
@@ -930,13 +895,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.structureVersion;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.structureVersion = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.structureVersion = v;
             }
           }
           return v;
@@ -1002,13 +962,8 @@ public class ExampleScenario extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.structureProfile;
-              if (v == null) {
-                v = new CanonicalType();
-                this.structureProfile = v;
-              }
-            }
+            v = new CanonicalType();
+            this.structureProfile = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1030,13 +985,8 @@ public class ExampleScenario extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.structureProfile;
-              if (v == null) {
-                v = new UriType();
-                this.structureProfile = v;
-              }
-            }
+            v = new UriType();
+            this.structureProfile = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1080,13 +1030,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -1145,13 +1090,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1214,13 +1154,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.content;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.content = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.content = v;
             }
           }
           return v;
@@ -1249,15 +1184,10 @@ public class ExampleScenario extends CanonicalResource {
           List<ExampleScenarioInstanceVersionComponent> l = this.versionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExampleScenarioInstanceVersionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.versionList;
-              if (l == null) {
-                l = new BaseList<ExampleScenarioInstanceVersionComponent>(this);
-                this.versionList = l;
-              }
-            }
+            l = new BaseList<ExampleScenarioInstanceVersionComponent>(this);
+            this.versionList = l;
           }
           return l;
         }
@@ -1317,15 +1247,10 @@ public class ExampleScenario extends CanonicalResource {
           List<ExampleScenarioInstanceContainedInstanceComponent> l = this.containedInstanceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExampleScenarioInstanceContainedInstanceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.containedInstanceList;
-              if (l == null) {
-                l = new BaseList<ExampleScenarioInstanceContainedInstanceComponent>(this);
-                this.containedInstanceList = l;
-              }
-            }
+            l = new BaseList<ExampleScenarioInstanceContainedInstanceComponent>(this);
+            this.containedInstanceList = l;
           }
           return l;
         }
@@ -1749,30 +1674,30 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "key", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="ID or acronym of the version")
-        protected volatile StringType key;
+        protected StringType key;
 
         /**
          * A short descriptive label the version to be used in tables or diagrams.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for instance version")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * An explanation of what this specific version of the instance contains and represents.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Details about version")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Points to an instance (typically an example) that shows the data that would flow at this point in the scenario.
          */
         @Child(name = "content", type = {Reference.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Example instance version data")
-        protected volatile Reference content;
+        protected Reference content;
 
-        private static final long serialVersionUID = 190322350L;
+        private static final long serialVersionUID = 1876374444L;
 
     /**
      * Constructor
@@ -1818,13 +1743,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -1883,13 +1803,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -1948,13 +1863,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2017,13 +1927,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.content;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.content = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.content = v;
             }
           }
           return v;
@@ -2268,16 +2173,16 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "instanceReference", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of contained instance")
-        protected volatile StringType instanceReference;
+        protected StringType instanceReference;
 
         /**
          * A reference to the key of a specific version of an instance in this instance.
          */
         @Child(name = "versionReference", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of contained instance version")
-        protected volatile StringType versionReference;
+        protected StringType versionReference;
 
-        private static final long serialVersionUID = -931518969L;
+        private static final long serialVersionUID = -1679011901L;
 
     /**
      * Constructor
@@ -2322,13 +2227,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.instanceReference;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.instanceReference = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.instanceReference = v;
             }
           }
           return v;
@@ -2387,13 +2287,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.versionReference;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.versionReference = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.versionReference = v;
             }
           }
           return v;
@@ -2613,28 +2508,28 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Label for process")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * An explanation of what the process represents and what it does.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-friendly description of the process")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Description of the initial state of the actors, environment and data before the process starts.
          */
         @Child(name = "preConditions", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Status before process starts")
-        protected volatile MarkdownType preConditions;
+        protected MarkdownType preConditions;
 
         /**
          * Description of the final state of the actors, environment and data after the process has been successfully completed.
          */
         @Child(name = "postConditions", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Status after successful completion")
-        protected volatile MarkdownType postConditions;
+        protected MarkdownType postConditions;
 
         /**
          * A significant action that occurs as part of the process.
@@ -2643,7 +2538,7 @@ public class ExampleScenario extends CanonicalResource {
         @Description(shortDefinition="Event within of the process")
         protected List<ExampleScenarioProcessStepComponent> stepList;
 
-        private static final long serialVersionUID = 432659578L;
+        private static final long serialVersionUID = 1009663176L;
 
     /**
      * Constructor
@@ -2688,13 +2583,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -2753,13 +2643,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2822,13 +2707,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preConditions;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.preConditions = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.preConditions = v;
             }
           }
           return v;
@@ -2891,13 +2771,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.postConditions;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.postConditions = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.postConditions = v;
             }
           }
           return v;
@@ -2952,15 +2827,10 @@ public class ExampleScenario extends CanonicalResource {
           List<ExampleScenarioProcessStepComponent> l = this.stepList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExampleScenarioProcessStepComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.stepList;
-              if (l == null) {
-                l = new BaseList<ExampleScenarioProcessStepComponent>(this);
-                this.stepList = l;
-              }
-            }
+            l = new BaseList<ExampleScenarioProcessStepComponent>(this);
+            this.stepList = l;
           }
           return l;
         }
@@ -3266,28 +3136,28 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "number", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Sequential number of the step")
-        protected volatile StringType number;
+        protected StringType number;
 
         /**
          * Indicates that the step is a complex sub-process with its own steps.
          */
         @Child(name = "process", type = {ExampleScenarioProcessComponent.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Step is nested process")
-        protected volatile ExampleScenarioProcessComponent process;
+        protected ExampleScenarioProcessComponent process;
 
         /**
          * Indicates that the step is defined by a seaparate scenario instance.
          */
         @Child(name = "workflow", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Step is nested workflow")
-        protected volatile CanonicalType workflow;
+        protected CanonicalType workflow;
 
         /**
          * The step represents a single operation invoked on receiver by sender.
          */
         @Child(name = "operation", type = {}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Step is simple action")
-        protected volatile ExampleScenarioProcessStepOperationComponent operation;
+        protected ExampleScenarioProcessStepOperationComponent operation;
 
         /**
          * Indicates an alternative step that can be taken instead of the sub-process, scenario or operation.  E.g. to represent non-happy-path/exceptional/atypical circumstances.
@@ -3301,9 +3171,9 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "pause", type = {BooleanType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pause in the flow?")
-        protected volatile BooleanType pause;
+        protected BooleanType pause;
 
-        private static final long serialVersionUID = -2035124180L;
+        private static final long serialVersionUID = 649628976L;
 
     /**
      * Constructor
@@ -3337,13 +3207,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -3406,13 +3271,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.process;
-                if (v == null) {
-                  v = new ExampleScenarioProcessComponent(this.modelContext);
-                  this.process = v;
-                }
-              }
+              v = new ExampleScenarioProcessComponent(this.modelContext);
+              this.process = v;
             }
           }
           return v;
@@ -3449,13 +3309,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.workflow;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.workflow = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.workflow = v;
             }
           }
           return v;
@@ -3518,13 +3373,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new ExampleScenarioProcessStepOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new ExampleScenarioProcessStepOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -3553,15 +3403,10 @@ public class ExampleScenario extends CanonicalResource {
           List<ExampleScenarioProcessStepAlternativeComponent> l = this.alternativeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExampleScenarioProcessStepAlternativeComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.alternativeList;
-              if (l == null) {
-                l = new BaseList<ExampleScenarioProcessStepAlternativeComponent>(this);
-                this.alternativeList = l;
-              }
-            }
+            l = new BaseList<ExampleScenarioProcessStepAlternativeComponent>(this);
+            this.alternativeList = l;
           }
           return l;
         }
@@ -3629,13 +3474,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.pause;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.pause = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.pause = v;
             }
           }
           return v;
@@ -3960,72 +3800,72 @@ public class ExampleScenario extends CanonicalResource {
         @Child(name = "type", type = {Coding.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Kind of action")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/examplescenario-operation-codes")
-        protected volatile Coding type;
+        protected Coding type;
 
         /**
          * A short descriptive label the step to be used in tables or diagrams.
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for step")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * If this operation represents the invocation of a FHIR operation, points to the canonical definition of that operation.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Operation invoked")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
         /**
          * The system that invokes the action/transmits the data.
          */
         @Child(name = "initiator", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who starts the operation")
-        protected volatile StringType initiator;
+        protected StringType initiator;
 
         /**
          * The system on which the action is invoked/receives the data.
          */
         @Child(name = "receiver", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who receives the operation")
-        protected volatile StringType receiver;
+        protected StringType receiver;
 
         /**
          * An explanation of what the operation represents and what it does.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-friendly description of the operation")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * If false, the initiator is deactivated right after the operation.
          */
         @Child(name = "initiatorActive", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Initiator stays active?")
-        protected volatile BooleanType initiatorActive;
+        protected BooleanType initiatorActive;
 
         /**
          * If false, the receiver is deactivated right after the operation.
          */
         @Child(name = "receiverActive", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Receiver stays active?")
-        protected volatile BooleanType receiverActive;
+        protected BooleanType receiverActive;
 
         /**
          * A reference to the instance that is transmitted from requester to receiver as part of the invocation of the operation.
          */
         @Child(name = "request", type = {ExampleScenarioInstanceContainedInstanceComponent.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Instance transmitted on invocation")
-        protected volatile ExampleScenarioInstanceContainedInstanceComponent request;
+        protected ExampleScenarioInstanceContainedInstanceComponent request;
 
         /**
          * A reference to the instance that is transmitted from receiver to requester as part of the operation's synchronous response (if any).
          */
         @Child(name = "response", type = {ExampleScenarioInstanceContainedInstanceComponent.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Instance transmitted on invocation response")
-        protected volatile ExampleScenarioInstanceContainedInstanceComponent response;
+        protected ExampleScenarioInstanceContainedInstanceComponent response;
 
-        private static final long serialVersionUID = 576120903L;
+        private static final long serialVersionUID = -971026917L;
 
     /**
      * Constructor
@@ -4070,13 +3910,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4113,13 +3948,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -4178,13 +4008,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -4247,13 +4072,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.initiator;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.initiator = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.initiator = v;
             }
           }
           return v;
@@ -4316,13 +4136,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.receiver;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.receiver = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.receiver = v;
             }
           }
           return v;
@@ -4385,13 +4200,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -4454,13 +4264,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.initiatorActive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.initiatorActive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.initiatorActive = v;
             }
           }
           return v;
@@ -4519,13 +4324,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.receiverActive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.receiverActive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.receiverActive = v;
             }
           }
           return v;
@@ -4584,13 +4384,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.request;
-                if (v == null) {
-                  v = new ExampleScenarioInstanceContainedInstanceComponent(this.modelContext);
-                  this.request = v;
-                }
-              }
+              v = new ExampleScenarioInstanceContainedInstanceComponent(this.modelContext);
+              this.request = v;
             }
           }
           return v;
@@ -4627,13 +4422,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.response;
-                if (v == null) {
-                  v = new ExampleScenarioInstanceContainedInstanceComponent(this.modelContext);
-                  this.response = v;
-                }
-              }
+              v = new ExampleScenarioInstanceContainedInstanceComponent(this.modelContext);
+              this.response = v;
             }
           }
           return v;
@@ -5034,14 +4824,14 @@ public class ExampleScenario extends CanonicalResource {
          */
         @Child(name = "title", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for alternative")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * A human-readable description of the alternative explaining when the alternative should occur rather than the base step.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-readable description of option")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Indicates the operation, sub-process or scenario that happens if the alternative option is selected.
@@ -5050,7 +4840,7 @@ public class ExampleScenario extends CanonicalResource {
         @Description(shortDefinition="Alternative action(s)")
         protected List<ExampleScenarioProcessStepComponent> stepList;
 
-        private static final long serialVersionUID = -334255155L;
+        private static final long serialVersionUID = -841220203L;
 
     /**
      * Constructor
@@ -5095,13 +4885,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -5160,13 +4945,8 @@ public class ExampleScenario extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -5221,15 +5001,10 @@ public class ExampleScenario extends CanonicalResource {
           List<ExampleScenarioProcessStepComponent> l = this.stepList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ExampleScenarioProcessStepComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.stepList;
-              if (l == null) {
-                l = new BaseList<ExampleScenarioProcessStepComponent>(this);
-                this.stepList = l;
-              }
-            }
+            l = new BaseList<ExampleScenarioProcessStepComponent>(this);
+            this.stepList = l;
           }
           return l;
         }
@@ -5481,7 +5256,7 @@ public class ExampleScenario extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this example scenario, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this example scenario when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -5495,7 +5270,7 @@ public class ExampleScenario extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the example scenario")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -5503,21 +5278,21 @@ public class ExampleScenario extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the ExampleScenario. This name should be usable as an identifier for the resource by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this example scenario (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the ExampleScenario.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this example scenario (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this example scenario. Enables tracking the life-cycle of the content.
@@ -5525,28 +5300,28 @@ public class ExampleScenario extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this example scenario is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the example scenario was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the example scenario changes. (e.g. the 'content logical definition').
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the example scenario.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -5560,7 +5335,7 @@ public class ExampleScenario extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the ExampleScenario")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate example scenario instances.
@@ -5582,21 +5357,21 @@ public class ExampleScenario extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The purpose of the example, e.g. to illustrate a scenario")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the example scenario and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the example scenario.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * A system or person who shares or receives an instance within the scenario.
@@ -5619,7 +5394,7 @@ public class ExampleScenario extends CanonicalResource {
     @Description(shortDefinition="Major process within scenario")
     protected List<ExampleScenarioProcessComponent> processList;
 
-    private static final long serialVersionUID = 2049111647L;
+    private static final long serialVersionUID = -154759237L;
 
   /**
    * Constructor
@@ -5664,13 +5439,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -5725,15 +5495,10 @@ public class ExampleScenario extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -5801,13 +5566,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -5873,13 +5633,8 @@ public class ExampleScenario extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5901,13 +5656,8 @@ public class ExampleScenario extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -5951,13 +5701,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -6020,13 +5765,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -6089,13 +5829,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6154,13 +5889,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -6219,13 +5949,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -6288,13 +6013,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -6349,15 +6069,10 @@ public class ExampleScenario extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -6425,13 +6140,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -6486,15 +6196,10 @@ public class ExampleScenario extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -6554,15 +6259,10 @@ public class ExampleScenario extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -6630,13 +6330,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -6699,13 +6394,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -6768,13 +6458,8 @@ public class ExampleScenario extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -6829,15 +6514,10 @@ public class ExampleScenario extends CanonicalResource {
       List<ExampleScenarioActorComponent> l = this.actorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExampleScenarioActorComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actorList;
-          if (l == null) {
-            l = new BaseList<ExampleScenarioActorComponent>(this);
-            this.actorList = l;
-          }
-        }
+        l = new BaseList<ExampleScenarioActorComponent>(this);
+        this.actorList = l;
       }
       return l;
     }
@@ -6897,15 +6577,10 @@ public class ExampleScenario extends CanonicalResource {
       List<ExampleScenarioInstanceComponent> l = this.instanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExampleScenarioInstanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instanceList;
-          if (l == null) {
-            l = new BaseList<ExampleScenarioInstanceComponent>(this);
-            this.instanceList = l;
-          }
-        }
+        l = new BaseList<ExampleScenarioInstanceComponent>(this);
+        this.instanceList = l;
       }
       return l;
     }
@@ -6965,15 +6640,10 @@ public class ExampleScenario extends CanonicalResource {
       List<ExampleScenarioProcessComponent> l = this.processList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExampleScenarioProcessComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.processList;
-          if (l == null) {
-            l = new BaseList<ExampleScenarioProcessComponent>(this);
-            this.processList = l;
-          }
-        }
+        l = new BaseList<ExampleScenarioProcessComponent>(this);
+        this.processList = l;
       }
       return l;
     }

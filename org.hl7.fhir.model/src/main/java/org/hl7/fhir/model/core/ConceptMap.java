@@ -520,21 +520,21 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifies the property on the mappings, and when referred to in the $translate operation")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Reference to the formal meaning of the property.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Formal identifier for the property")
-        protected volatile UriType uri;
+        protected UriType uri;
 
         /**
          * A description of the property - why it is defined, and how its value might be used.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Why the property is defined, and/or what it conveys")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The type of the property value.
@@ -542,16 +542,16 @@ public class ConceptMap extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=4, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Coding | string | integer | boolean | dateTime | decimal | code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/conceptmap-property-type")
-        protected volatile Enumeration<ConceptMapPropertyType> type;
+        protected Enumeration<ConceptMapPropertyType> type;
 
         /**
          * The CodeSystem that defines the codes from which values of type ```code``` in property values.
          */
         @Child(name = "system", type = {CanonicalType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The CodeSystem from which code values come")
-        protected volatile CanonicalType system;
+        protected CanonicalType system;
 
-        private static final long serialVersionUID = 1235451491L;
+        private static final long serialVersionUID = -779969205L;
 
     /**
      * Constructor
@@ -597,13 +597,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -662,13 +657,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -731,13 +721,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -800,13 +785,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ConceptMapPropertyType>(modelContext, new ConceptMapPropertyTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ConceptMapPropertyType>(modelContext, new ConceptMapPropertyTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -865,13 +845,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.system;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.system = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.system = v;
             }
           }
           return v;
@@ -1167,21 +1142,21 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifies this additional attribute through this resource")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Reference to the formal definition of the source/target data element. For elements defined by the FHIR specification, or using a FHIR logical model, the correct format is {canonical-url}#{element-id}.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Formal identifier for the data element referred to in this attribute")
-        protected volatile UriType uri;
+        protected UriType uri;
 
         /**
          * A description of the additional attribute and/or the data element it refers to - why it is defined, and how the value might be used in mappings, and a discussion of issues associated with the use of the data element.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Why the additional attribute is defined, and/or what the data element it refers to is")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The type of the source data contained in this concept map for this data element.
@@ -1189,9 +1164,9 @@ public class ConceptMap extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=4, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="code | Coding | string | boolean | Quantity")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/conceptmap-attribute-type")
-        protected volatile Enumeration<ConceptMapAttributeType> type;
+        protected Enumeration<ConceptMapAttributeType> type;
 
-        private static final long serialVersionUID = 2073655548L;
+        private static final long serialVersionUID = 1951499602L;
 
     /**
      * Constructor
@@ -1237,13 +1212,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1302,13 +1272,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -1371,13 +1336,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1440,13 +1400,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ConceptMapAttributeType>(modelContext, new ConceptMapAttributeTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ConceptMapAttributeType>(modelContext, new ConceptMapAttributeTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1713,14 +1668,14 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "source", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Source system where concepts to be mapped are defined")
-        protected volatile CanonicalType source;
+        protected CanonicalType source;
 
         /**
          * An absolute URI that identifies the target system that the concepts will be mapped to.
          */
         @Child(name = "target", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Target system that the concepts are to be mapped to")
-        protected volatile CanonicalType target;
+        protected CanonicalType target;
 
         /**
          * Mappings for an individual concept in the source to one or more concepts in the target.
@@ -1734,9 +1689,9 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "unmapped", type = {}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What to do when there is no mapping target for the source concept and ConceptMap.group.element.noMap is not true")
-        protected volatile ConceptMapGroupUnmappedComponent unmapped;
+        protected ConceptMapGroupUnmappedComponent unmapped;
 
-        private static final long serialVersionUID = -677617768L;
+        private static final long serialVersionUID = -1160565422L;
 
     /**
      * Constructor
@@ -1781,13 +1736,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.source;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.source = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.source = v;
             }
           }
           return v;
@@ -1850,13 +1800,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.target;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.target = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.target = v;
             }
           }
           return v;
@@ -1911,15 +1856,10 @@ public class ConceptMap extends MetadataResource {
           List<SourceElementComponent> l = this.elementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SourceElementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.elementList;
-              if (l == null) {
-                l = new BaseList<SourceElementComponent>(this);
-                this.elementList = l;
-              }
-            }
+            l = new BaseList<SourceElementComponent>(this);
+            this.elementList = l;
           }
           return l;
         }
@@ -1987,13 +1927,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unmapped;
-                if (v == null) {
-                  v = new ConceptMapGroupUnmappedComponent(this.modelContext);
-                  this.unmapped = v;
-                }
-              }
+              v = new ConceptMapGroupUnmappedComponent(this.modelContext);
+              this.unmapped = v;
             }
           }
           return v;
@@ -2254,35 +2189,35 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies element being mapped")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The display for the code. The display is only provided to help editors when editing the concept map.
          */
         @Child(name = "display", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Display for the code")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * The set of concepts from the ConceptMap.group.source code system which are all being mapped to the target as part of this mapping rule.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies the set of concepts being mapped")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * If noMap = true this indicates that no mapping to a target concept exists for this source concept.
          */
         @Child(name = "noMap", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="No mapping to a target concept for this source concept")
-        protected volatile BooleanType noMap;
+        protected BooleanType noMap;
 
         /**
          * Comments related to the mapping of the source element, potentially including why there is no target.
          */
         @Child(name = "comment", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Comments related to the mapping of the source element")
-        protected volatile StringType comment;
+        protected StringType comment;
 
         /**
          * A concept from the target value set that this concept maps to.
@@ -2291,7 +2226,7 @@ public class ConceptMap extends MetadataResource {
         @Description(shortDefinition="Concept in target system for element")
         protected List<TargetElementComponent> targetList;
 
-        private static final long serialVersionUID = -1819209530L;
+        private static final long serialVersionUID = 1220671694L;
 
     /**
      * Constructor
@@ -2325,13 +2260,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2394,13 +2324,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -2463,13 +2388,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -2532,13 +2452,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.noMap;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.noMap = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.noMap = v;
             }
           }
           return v;
@@ -2597,13 +2512,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -2658,15 +2568,10 @@ public class ConceptMap extends MetadataResource {
           List<TargetElementComponent> l = this.targetList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TargetElementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetList;
-              if (l == null) {
-                l = new BaseList<TargetElementComponent>(this);
-                this.targetList = l;
-              }
-            }
+            l = new BaseList<TargetElementComponent>(this);
+            this.targetList = l;
           }
           return l;
         }
@@ -3015,21 +2920,21 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that identifies the target element")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The display for the code. The display is only provided to help editors when editing the concept map.
          */
         @Child(name = "display", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Display for the code")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * The set of concepts from the ConceptMap.group.target code system which are all being mapped to as part of this mapping rule. The effect of using this data element is the same as having multiple ConceptMap.group.element.target elements with one for each concept in the ConceptMap.group.element.target.valueSet value set.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies the set of target concepts")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * The relationship between the source and target concepts. The relationship is read from source to target (e.g. source-is-narrower-than-target).
@@ -3037,14 +2942,14 @@ public class ConceptMap extends MetadataResource {
         @Child(name = "relationship", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=false)
         @Description(shortDefinition="related-to | equivalent | source-is-narrower-than-target | source-is-broader-than-target | not-related-to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/concept-map-relationship")
-        protected volatile Enumeration<ConceptMapRelationship> relationship;
+        protected Enumeration<ConceptMapRelationship> relationship;
 
         /**
          * Comments related to the mapping to the target element.
          */
         @Child(name = "comment", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Comments related to the mapping to the target element")
-        protected volatile StringType comment;
+        protected StringType comment;
 
         /**
          * A property value for this source -> target mapping.
@@ -3067,7 +2972,7 @@ public class ConceptMap extends MetadataResource {
         @Description(shortDefinition="Other data elements that this mapping also produces")
         protected List<OtherElementComponent> productList;
 
-        private static final long serialVersionUID = 1972985643L;
+        private static final long serialVersionUID = -554399241L;
 
     /**
      * Constructor
@@ -3112,13 +3017,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3181,13 +3081,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -3250,13 +3145,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -3319,13 +3209,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationship;
-                if (v == null) {
-                  v = new Enumeration<ConceptMapRelationship>(modelContext, new ConceptMapRelationshipEnumFactory(modelContext));
-                  this.relationship = v;
-                }
-              }
+              v = new Enumeration<ConceptMapRelationship>(modelContext, new ConceptMapRelationshipEnumFactory(modelContext));
+              this.relationship = v;
             }
           }
           return v;
@@ -3384,13 +3269,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -3445,15 +3325,10 @@ public class ConceptMap extends MetadataResource {
           List<MappingPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MappingPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<MappingPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<MappingPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -3513,15 +3388,10 @@ public class ConceptMap extends MetadataResource {
           List<OtherElementComponent> l = this.dependsOnList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<OtherElementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dependsOnList;
-              if (l == null) {
-                l = new BaseList<OtherElementComponent>(this);
-                this.dependsOnList = l;
-              }
-            }
+            l = new BaseList<OtherElementComponent>(this);
+            this.dependsOnList = l;
           }
           return l;
         }
@@ -3581,15 +3451,10 @@ public class ConceptMap extends MetadataResource {
           List<OtherElementComponent> l = this.productList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<OtherElementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.productList;
-              if (l == null) {
-                l = new BaseList<OtherElementComponent>(this);
-                this.productList = l;
-              }
-            }
+            l = new BaseList<OtherElementComponent>(this);
+            this.productList = l;
           }
           return l;
         }
@@ -3982,16 +3847,16 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to ConceptMap.property.code")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The value of this property. If the type chosen for this element is 'code', then the property SHALL be defined in a ConceptMap.property element and that ConceptMap.property element SHALL have a system element.
          */
         @Child(name = "value", type = {Coding.class, StringType.class, IntegerType.class, BooleanType.class, DateTimeType.class, DecimalType.class, CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the property for this concept")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -770144333L;
+        private static final long serialVersionUID = 1538320537L;
 
     /**
      * Constructor
@@ -4037,13 +3902,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -4105,13 +3965,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4133,13 +3988,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4161,13 +4011,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4189,13 +4034,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4217,13 +4057,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4245,13 +4080,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4273,13 +4103,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4511,23 +4336,23 @@ public class ConceptMap extends MetadataResource {
          */
         @Child(name = "attribute", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A reference to a mapping attribute defined in ConceptMap.additionalAttribute")
-        protected volatile CodeType attribute;
+        protected CodeType attribute;
 
         /**
          * Data element value that the map depends on / produces. If the data type is a code, that code SHALL come from the .group.source code system for .dependsOn.valueCode or from the .group.target code system for .product.valueCode.
          */
         @Child(name = "value", type = {CodeType.class, Coding.class, StringType.class, BooleanType.class, Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the referenced data element")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * This mapping applies if the data element value is a code from this value set.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The mapping depends on a data element with a value from this value set")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
-        private static final long serialVersionUID = 1483155538L;
+        private static final long serialVersionUID = -139776802L;
 
     /**
      * Constructor
@@ -4572,13 +4397,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.attribute;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.attribute = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.attribute = v;
             }
           }
           return v;
@@ -4640,13 +4460,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4668,13 +4483,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4696,13 +4506,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4724,13 +4529,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4752,13 +4552,8 @@ public class ConceptMap extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4802,13 +4597,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -5077,35 +4867,35 @@ public class ConceptMap extends MetadataResource {
         @Child(name = "mode", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="use-source-code | fixed | other-map")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/conceptmap-unmapped-mode")
-        protected volatile Enumeration<ConceptMapGroupUnmappedMode> mode;
+        protected Enumeration<ConceptMapGroupUnmappedMode> mode;
 
         /**
          * The fixed code to use when the mode = 'fixed'  - all unmapped codes are mapped to a single fixed code.
          */
         @Child(name = "code", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixed code when mode = fixed")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The display for the code. The display is only provided to help editors when editing the concept map.
          */
         @Child(name = "display", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Display for the code")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * Comments related to the choice of how to handle unmapped elements.
          */
         @Child(name = "comment", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Comments related to the choice of how to handle unmapped elements")
-        protected volatile StringType comment;
+        protected StringType comment;
 
         /**
          * The set of fixed codes to use when the mode = 'fixed'  - all unmapped codes are mapped to each of the fixed codes.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fixed code set when mode = fixed")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * The default relationship value to apply between the source and target concepts when the source code is unmapped and the mode is 'fixed' or 'use-source-code'.
@@ -5113,16 +4903,16 @@ public class ConceptMap extends MetadataResource {
         @Child(name = "relationship", type = {CodeType.class}, order=6, min=0, max=1, modifier=true, summary=false)
         @Description(shortDefinition="related-to | equivalent | source-is-narrower-than-target | source-is-broader-than-target | not-related-to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/concept-map-relationship")
-        protected volatile Enumeration<ConceptMapRelationship> relationship;
+        protected Enumeration<ConceptMapRelationship> relationship;
 
         /**
          * The canonical reference to an additional ConceptMap resource instance to use for mapping if this ConceptMap resource contains no matching mapping for the source concept.
          */
         @Child(name = "otherMap", type = {CanonicalType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="canonical reference to an additional ConceptMap to use for mapping if the source concept is unmapped")
-        protected volatile CanonicalType otherMap;
+        protected CanonicalType otherMap;
 
-        private static final long serialVersionUID = -2105330912L;
+        private static final long serialVersionUID = -1637597932L;
 
     /**
      * Constructor
@@ -5167,13 +4957,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<ConceptMapGroupUnmappedMode>(modelContext, new ConceptMapGroupUnmappedModeEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<ConceptMapGroupUnmappedMode>(modelContext, new ConceptMapGroupUnmappedModeEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -5232,13 +5017,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -5301,13 +5081,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -5370,13 +5145,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comment;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.comment = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.comment = v;
             }
           }
           return v;
@@ -5439,13 +5209,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -5508,13 +5273,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationship;
-                if (v == null) {
-                  v = new Enumeration<ConceptMapRelationship>(modelContext, new ConceptMapRelationshipEnumFactory(modelContext));
-                  this.relationship = v;
-                }
-              }
+              v = new Enumeration<ConceptMapRelationship>(modelContext, new ConceptMapRelationshipEnumFactory(modelContext));
+              this.relationship = v;
             }
           }
           return v;
@@ -5577,13 +5337,8 @@ public class ConceptMap extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.otherMap;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.otherMap = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.otherMap = v;
             }
           }
           return v;
@@ -5930,7 +5685,7 @@ public class ConceptMap extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this concept map, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this concept map when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -5944,7 +5699,7 @@ public class ConceptMap extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the concept map")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which ConceptMap is more current.
@@ -5952,21 +5707,21 @@ public class ConceptMap extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the concept map. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this concept map (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the concept map.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this concept map (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this concept map. Enables tracking the life-cycle of the content.
@@ -5974,28 +5729,28 @@ public class ConceptMap extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this concept map is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the concept map was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the concept map changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the concept map.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -6009,7 +5764,7 @@ public class ConceptMap extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the concept map")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate concept map instances.
@@ -6031,42 +5786,42 @@ public class ConceptMap extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this concept map is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the concept map and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the concept map.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the ConceptMap was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the ConceptMap was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the ConceptMap content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the ConceptMap is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptions related to the content of the ConceptMap. Topics provide a high-level categorization as well as keywords for the ConceptMap that can be useful for filtering and searching.
@@ -6138,14 +5893,14 @@ public class ConceptMap extends MetadataResource {
      */
     @Child(name = "sourceScope", type = {UriType.class, CanonicalType.class}, order=29, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The source value set that contains the concepts that are being mapped")
-    protected volatile DataType sourceScope;
+    protected DataType sourceScope;
 
     /**
      * Identifier for the target value set that provides important context about how the mapping choices are made.  Limits the scope of the map to target codes (ConceptMap.group.element.target code or valueSet) that are members of this value set.
      */
     @Child(name = "targetScope", type = {UriType.class, CanonicalType.class}, order=30, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The target value set which provides context for the mappings")
-    protected volatile DataType targetScope;
+    protected DataType targetScope;
 
     /**
      * A group of mappings that all have the same source and target system.
@@ -6154,7 +5909,7 @@ public class ConceptMap extends MetadataResource {
     @Description(shortDefinition="Same source and target systems")
     protected List<ConceptMapGroupComponent> groupList;
 
-    private static final long serialVersionUID = 776496345L;
+    private static final long serialVersionUID = -653531111L;
 
   /**
    * Constructor
@@ -6199,13 +5954,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -6260,15 +6010,10 @@ public class ConceptMap extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -6336,13 +6081,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -6408,13 +6148,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6436,13 +6171,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -6486,13 +6216,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -6555,13 +6280,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -6624,13 +6344,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6689,13 +6404,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -6754,13 +6464,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -6823,13 +6528,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -6884,15 +6584,10 @@ public class ConceptMap extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -6960,13 +6655,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -7021,15 +6711,10 @@ public class ConceptMap extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -7089,15 +6774,10 @@ public class ConceptMap extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -7165,13 +6845,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -7234,13 +6909,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -7303,13 +6973,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -7372,13 +7037,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -7441,13 +7101,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -7510,13 +7165,8 @@ public class ConceptMap extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -7545,15 +7195,10 @@ public class ConceptMap extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -7613,15 +7258,10 @@ public class ConceptMap extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -7681,15 +7321,10 @@ public class ConceptMap extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -7749,15 +7384,10 @@ public class ConceptMap extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -7817,15 +7447,10 @@ public class ConceptMap extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -7885,15 +7510,10 @@ public class ConceptMap extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -7953,15 +7573,10 @@ public class ConceptMap extends MetadataResource {
       List<PropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<PropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<PropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -8021,15 +7636,10 @@ public class ConceptMap extends MetadataResource {
       List<AdditionalAttributeComponent> l = this.additionalAttributeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdditionalAttributeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additionalAttributeList;
-          if (l == null) {
-            l = new BaseList<AdditionalAttributeComponent>(this);
-            this.additionalAttributeList = l;
-          }
-        }
+        l = new BaseList<AdditionalAttributeComponent>(this);
+        this.additionalAttributeList = l;
       }
       return l;
     }
@@ -8089,15 +7699,10 @@ public class ConceptMap extends MetadataResource {
       List<Enumeration<ConceptMapRelationship>> l = this.allowedRelationshipList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<ConceptMapRelationship>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.allowedRelationshipList;
-          if (l == null) {
-            l = new BaseList<Enumeration<ConceptMapRelationship>>(this);
-            this.allowedRelationshipList = l;
-          }
-        }
+        l = new BaseList<Enumeration<ConceptMapRelationship>>(this);
+        this.allowedRelationshipList = l;
       }
       return l;
     }
@@ -8171,13 +7776,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.sourceScope;
-          if (v == null) {
-            v = new UriType();
-            this.sourceScope = v;
-          }
-        }
+        v = new UriType();
+        this.sourceScope = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8199,13 +7799,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.sourceScope;
-          if (v == null) {
-            v = new CanonicalType();
-            this.sourceScope = v;
-          }
-        }
+        v = new CanonicalType();
+        this.sourceScope = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8252,13 +7847,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.targetScope;
-          if (v == null) {
-            v = new UriType();
-            this.targetScope = v;
-          }
-        }
+        v = new UriType();
+        this.targetScope = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8280,13 +7870,8 @@ public class ConceptMap extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.targetScope;
-          if (v == null) {
-            v = new CanonicalType();
-            this.targetScope = v;
-          }
-        }
+        v = new CanonicalType();
+        this.targetScope = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -8322,15 +7907,10 @@ public class ConceptMap extends MetadataResource {
       List<ConceptMapGroupComponent> l = this.groupList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ConceptMapGroupComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.groupList;
-          if (l == null) {
-            l = new BaseList<ConceptMapGroupComponent>(this);
-            this.groupList = l;
-          }
-        }
+        l = new BaseList<ConceptMapGroupComponent>(this);
+        this.groupList = l;
       }
       return l;
     }

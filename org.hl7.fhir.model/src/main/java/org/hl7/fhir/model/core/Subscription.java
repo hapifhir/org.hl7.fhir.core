@@ -187,14 +187,14 @@ public class Subscription extends DomainResource {
         @Child(name = "resource", type = {UriType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Allowed Resource (reference to definition) for this Subscription filter")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-types")
-        protected volatile UriType resource;
+        protected UriType resource;
 
         /**
          * The filter as defined in the `SubscriptionTopic.canFilterBy.filterParameter` element.
          */
         @Child(name = "filterParameter", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Filter label defined in SubscriptionTopic")
-        protected volatile StringType filterParameter;
+        protected StringType filterParameter;
 
         /**
          * Comparator applied to this filter parameter.
@@ -202,7 +202,7 @@ public class Subscription extends DomainResource {
         @Child(name = "comparator", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="eq | ne | gt | lt | ge | le | sa | eb | ap")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-comparator")
-        protected volatile Enumeration<SearchComparator> comparator;
+        protected Enumeration<SearchComparator> comparator;
 
         /**
          * Modifier applied to this filter parameter.
@@ -210,14 +210,14 @@ public class Subscription extends DomainResource {
         @Child(name = "modifier", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="missing | exact | contains | not | text | in | not-in | below | above | type | identifier | of-type | code-text | text-advanced | iterate")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-modifier-code")
-        protected volatile Enumeration<SearchModifierCode> modifier;
+        protected Enumeration<SearchModifierCode> modifier;
 
         /**
          * The literal value or resource path as is legal in search - for example, `Patient/123` or `le1950`.
          */
         @Child(name = "value", type = {StringType.class}, order=5, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Literal value or resource path")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * An event filter to be applied to the topic - e.g., if a topic defined multiple event triggers, this can be used to specify a single one.  Multiple values are or-joined, multiple codings within a value are and-joined.
@@ -227,7 +227,7 @@ public class Subscription extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0003")
         protected List<CodeableConcept> eventList;
 
-        private static final long serialVersionUID = -869105674L;
+        private static final long serialVersionUID = -224050522L;
 
     /**
      * Constructor
@@ -273,13 +273,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resource;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.resource = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.resource = v;
             }
           }
           return v;
@@ -342,13 +337,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.filterParameter;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.filterParameter = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.filterParameter = v;
             }
           }
           return v;
@@ -407,13 +397,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comparator;
-                if (v == null) {
-                  v = new Enumeration<SearchComparator>(modelContext, new SearchComparatorEnumFactory(modelContext));
-                  this.comparator = v;
-                }
-              }
+              v = new Enumeration<SearchComparator>(modelContext, new SearchComparatorEnumFactory(modelContext));
+              this.comparator = v;
             }
           }
           return v;
@@ -476,13 +461,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modifier;
-                if (v == null) {
-                  v = new Enumeration<SearchModifierCode>(modelContext, new SearchModifierCodeEnumFactory(modelContext));
-                  this.modifier = v;
-                }
-              }
+              v = new Enumeration<SearchModifierCode>(modelContext, new SearchModifierCodeEnumFactory(modelContext));
+              this.modifier = v;
             }
           }
           return v;
@@ -545,13 +525,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -602,15 +577,10 @@ public class Subscription extends DomainResource {
           List<CodeableConcept> l = this.eventList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.eventList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.eventList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.eventList = l;
           }
           return l;
         }
@@ -944,16 +914,16 @@ public class Subscription extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name (key) of the parameter")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Parameter value for information passed to the channel for notifications, for example in the case of a REST hook wanting to pass through an authorization header, the value would be `Bearer 0193...`.
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the parameter to use or pass through")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = 1243611936L;
+        private static final long serialVersionUID = 1244039482L;
 
     /**
      * Constructor
@@ -999,13 +969,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1064,13 +1029,8 @@ public class Subscription extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1288,7 +1248,7 @@ public class Subscription extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human readable name for this subscription")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * The status of the subscription, which marks the server state for managing the subscription.
@@ -1296,14 +1256,14 @@ public class Subscription extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="requested | active | error | off | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-status")
-    protected volatile Enumeration<SubscriptionStatusCodes> status;
+    protected Enumeration<SubscriptionStatusCodes> status;
 
     /**
      * The reference to the subscription topic to be notified about.
      */
     @Child(name = "topic", type = {CanonicalType.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to the subscription topic being subscribed to")
-    protected volatile CanonicalType topic;
+    protected CanonicalType topic;
 
     /**
      * Contact details for a human to contact about the subscription. The primary use of this for system administrator troubleshooting.
@@ -1317,21 +1277,21 @@ public class Subscription extends DomainResource {
      */
     @Child(name = "end", type = {InstantType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When to automatically delete the subscription")
-    protected volatile InstantType end;
+    protected InstantType end;
 
     /**
      * Entity with authorization to communicate with the server about this Subscription, such as requesting changes (e.g., updating an endpoint URL).
      */
     @Child(name = "managingEntity", type = {CareTeam.class, Device.class, Group.class, HealthcareService.class, Organization.class, RelatedPerson.class, Patient.class, Practitioner.class, PractitionerRole.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Entity responsible for Subscription changes")
-    protected volatile Reference managingEntity;
+    protected Reference managingEntity;
 
     /**
      * A description of why this subscription is defined.
      */
     @Child(name = "reason", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Description of why this subscription was created")
-    protected volatile StringType reason;
+    protected StringType reason;
 
     /**
      * The filter properties to be applied to narrow the subscription topic stream.  When multiple filters are applied, evaluates to true if all the conditions applicable to that resource are met; otherwise it returns false (i.e., logical AND).
@@ -1346,14 +1306,14 @@ public class Subscription extends DomainResource {
     @Child(name = "channelType", type = {Coding.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Channel type for notifications")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-channel-type")
-    protected volatile Coding channelType;
+    protected Coding channelType;
 
     /**
      * Channel-specific URL that describes where notifications are sent.
      */
     @Child(name = "endpoint", type = {UrlType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="URL where the channel sends notifications")
-    protected volatile UrlType endpoint;
+    protected UrlType endpoint;
 
     /**
      * Channel-dependent information to send as part of the notification (e.g., HTTP Headers).
@@ -1367,14 +1327,14 @@ public class Subscription extends DomainResource {
      */
     @Child(name = "heartbeatPeriod", type = {UnsignedIntType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Interval in seconds to send 'heartbeat' notification")
-    protected volatile UnsignedIntType heartbeatPeriod;
+    protected UnsignedIntType heartbeatPeriod;
 
     /**
      * If present, the maximum amount of time a server will allow before failing a notification attempt.
      */
     @Child(name = "timeout", type = {UnsignedIntType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Timeout in seconds to attempt notification delivery")
-    protected volatile UnsignedIntType timeout;
+    protected UnsignedIntType timeout;
 
     /**
      * The MIME type to send the payload in - e.g., `application/fhir+xml` or `application/fhir+json`. Note that:  * clients may request notifications in a specific FHIR version by using the [FHIR Version Parameter](http.html#version-parameter) - e.g., `application/fhir+json; fhirVersion=4.0`.  * additional MIME types can be allowed by channels - e.g., `text/plain` and `text/html` are defined by the Email channel.
@@ -1382,7 +1342,7 @@ public class Subscription extends DomainResource {
     @Child(name = "contentType", type = {CodeType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="MIME type to send, or omit for no payload")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-    protected volatile CodeType contentType;
+    protected CodeType contentType;
 
     /**
      * How much resource content to deliver in the notification payloads. The choices are an empty payload, only the resource id, or the full resource content.
@@ -1390,16 +1350,16 @@ public class Subscription extends DomainResource {
     @Child(name = "content", type = {CodeType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="empty | id-only | full-resource")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/subscription-payload-content")
-    protected volatile Enumeration<SubscriptionPayloadContent> content;
+    protected Enumeration<SubscriptionPayloadContent> content;
 
     /**
      * If present, the maximum number of events that will be included in a notification bundle. Note that this is not a strict limit on the number of entries in a bundle, as dependent resources can be included.
      */
     @Child(name = "maxCount", type = {PositiveIntType.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Maximum number of events that can be combined in a single notification")
-    protected volatile PositiveIntType maxCount;
+    protected PositiveIntType maxCount;
 
-    private static final long serialVersionUID = 241388321L;
+    private static final long serialVersionUID = 839106519L;
 
   /**
    * Constructor
@@ -1438,15 +1398,10 @@ public class Subscription extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1514,13 +1469,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1583,13 +1533,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<SubscriptionStatusCodes>(modelContext, new SubscriptionStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<SubscriptionStatusCodes>(modelContext, new SubscriptionStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1648,13 +1593,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.topic;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.topic = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.topic = v;
         }
       }
       return v;
@@ -1705,15 +1645,10 @@ public class Subscription extends DomainResource {
       List<ContactPoint> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -1781,13 +1716,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.end;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.end = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.end = v;
         }
       }
       return v;
@@ -1850,13 +1780,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managingEntity;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.managingEntity = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.managingEntity = v;
         }
       }
       return v;
@@ -1893,13 +1818,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.reason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.reason = v;
         }
       }
       return v;
@@ -1954,15 +1874,10 @@ public class Subscription extends DomainResource {
       List<SubscriptionFilterByComponent> l = this.filterByList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubscriptionFilterByComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.filterByList;
-          if (l == null) {
-            l = new BaseList<SubscriptionFilterByComponent>(this);
-            this.filterByList = l;
-          }
-        }
+        l = new BaseList<SubscriptionFilterByComponent>(this);
+        this.filterByList = l;
       }
       return l;
     }
@@ -2030,13 +1945,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.channelType;
-            if (v == null) {
-              v = new Coding(this.modelContext);
-              this.channelType = v;
-            }
-          }
+          v = new Coding(this.modelContext);
+          this.channelType = v;
         }
       }
       return v;
@@ -2073,13 +1983,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.endpoint;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.endpoint = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.endpoint = v;
         }
       }
       return v;
@@ -2134,15 +2039,10 @@ public class Subscription extends DomainResource {
       List<SubscriptionParameterComponent> l = this.parameterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubscriptionParameterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parameterList;
-          if (l == null) {
-            l = new BaseList<SubscriptionParameterComponent>(this);
-            this.parameterList = l;
-          }
-        }
+        l = new BaseList<SubscriptionParameterComponent>(this);
+        this.parameterList = l;
       }
       return l;
     }
@@ -2210,13 +2110,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.heartbeatPeriod;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.heartbeatPeriod = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.heartbeatPeriod = v;
         }
       }
       return v;
@@ -2275,13 +2170,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.timeout;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.timeout = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.timeout = v;
         }
       }
       return v;
@@ -2340,13 +2230,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contentType;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.contentType = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.contentType = v;
         }
       }
       return v;
@@ -2409,13 +2294,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.content;
-            if (v == null) {
-              v = new Enumeration<SubscriptionPayloadContent>(modelContext, new SubscriptionPayloadContentEnumFactory(modelContext));
-              this.content = v;
-            }
-          }
+          v = new Enumeration<SubscriptionPayloadContent>(modelContext, new SubscriptionPayloadContentEnumFactory(modelContext));
+          this.content = v;
         }
       }
       return v;
@@ -2478,13 +2358,8 @@ public class Subscription extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.maxCount;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.maxCount = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.maxCount = v;
         }
       }
       return v;

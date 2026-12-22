@@ -202,7 +202,7 @@ public class DeviceAlert extends DomainResource {
          */
         @Child(name = "observation", type = {Observation.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The Observation having a value causing the alert condition")
-        protected volatile Reference observation;
+        protected Reference observation;
 
         /**
          * If applicable, the code of the component (of the Observation identified in `derivedFrom.observation`) having a value causing the alert condition. This might be used when the alert is associated with a specific component of an Observation, rather than the overall Observation; for example, a low diastolic blood pressure. Since the component is identified by matching `Observation.component.code`, if more than one component have the same code, the specific component is ambiguous. Repetitions of this element indicate additional components contributing to the alert condition.
@@ -210,16 +210,16 @@ public class DeviceAlert extends DomainResource {
         @Child(name = "component", type = {Coding.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The Observation.component having a value causing the alert condition")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-codes")
-        protected volatile Coding component;
+        protected Coding component;
 
         /**
          * The limits beyond which a value was detected to cause the alert condition. The actual value is the `Observation.value[x]` referenced by `derivedFrom.observation` or, if specified, the `Observation.component.value[x]` of the component (with `Observation.component.code` matching `derivedFrom.component`) of the reference Observation.
          */
         @Child(name = "limit", type = {Range.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The boundaries beyond which a value was detected to cause the alert condition")
-        protected volatile Range limit;
+        protected Range limit;
 
-        private static final long serialVersionUID = 1070008041L;
+        private static final long serialVersionUID = 1782078713L;
 
     /**
      * Constructor
@@ -264,13 +264,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.observation;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.observation = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.observation = v;
             }
           }
           return v;
@@ -307,13 +302,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.component;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.component = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.component = v;
             }
           }
           return v;
@@ -350,13 +340,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.limit;
-                if (v == null) {
-                  v = new Range(this.modelContext);
-                  this.limit = v;
-                }
-              }
+              v = new Range(this.modelContext);
+              this.limit = v;
             }
           }
           return v;
@@ -585,7 +570,7 @@ public class DeviceAlert extends DomainResource {
         @Child(name = "activationState", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether the signal is activated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-activationState")
-        protected volatile CodeableConcept activationState;
+        protected CodeableConcept activationState;
 
         /**
          * Indicates whether signal annunciation is occurring, along with the underlying reason. An `on` signal is currently being annunciated; a `latched` signal is currently being annunciated although the alert condition has ended; an `off` signal is not currently being annunciated; and an `acknowledged` signal is not currently being annunciated because the user has acknowledged the signal.
@@ -593,7 +578,7 @@ public class DeviceAlert extends DomainResource {
         @Child(name = "presence", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Indicates whether signal annunciation is occurring, along with the underlying reason")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-presence")
-        protected volatile CodeableConcept presence;
+        protected CodeableConcept presence;
 
         /**
          * Signalling by the source device is local; signalling elsewhere is considered remote. A reference to the "top level" signalling device could also be present.
@@ -601,7 +586,7 @@ public class DeviceAlert extends DomainResource {
         @Child(name = "annunciator", type = {CodeableReference.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Where the signal is being annunciated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-annunciation")
-        protected volatile CodeableReference annunciator;
+        protected CodeableReference annunciator;
 
         /**
          * How the signal is being annunciated.
@@ -609,7 +594,7 @@ public class DeviceAlert extends DomainResource {
         @Child(name = "manifestation", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How the signal is being annunciated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-manifestation")
-        protected volatile CodeableConcept manifestation;
+        protected CodeableConcept manifestation;
 
         /**
          * Details of the signal manifestation, such as a 1 meter visual indicator or a 4 meter visual indicator.
@@ -624,9 +609,9 @@ public class DeviceAlert extends DomainResource {
          */
         @Child(name = "period", type = {Period.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The period when the signal was in the indicated state")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = 864319947L;
+        private static final long serialVersionUID = 559899979L;
 
     /**
      * Constructor
@@ -663,15 +648,10 @@ public class DeviceAlert extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -739,13 +719,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.activationState;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.activationState = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.activationState = v;
             }
           }
           return v;
@@ -782,13 +757,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.presence;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.presence = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.presence = v;
             }
           }
           return v;
@@ -825,13 +795,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.annunciator;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.annunciator = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.annunciator = v;
             }
           }
           return v;
@@ -868,13 +833,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.manifestation;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.manifestation = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.manifestation = v;
             }
           }
           return v;
@@ -903,15 +863,10 @@ public class DeviceAlert extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -979,13 +934,8 @@ public class DeviceAlert extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1332,7 +1282,7 @@ public class DeviceAlert extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="in-progress | completed | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/devicealert-status")
-    protected volatile Enumeration<DeviceAlertStatusCodes> status;
+    protected Enumeration<DeviceAlertStatusCodes> status;
 
     /**
      * Partitions the device alert into one or more categories that can be used to filter searching, to govern access control and/or to guide system behavior.
@@ -1348,7 +1298,7 @@ public class DeviceAlert extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The particular kind of alert")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The urgency by which the condition ought to be addressed. The alert priority is usually reported by the source device. The element MAY be omitted if the priority is unknown.
@@ -1356,7 +1306,7 @@ public class DeviceAlert extends DomainResource {
     @Child(name = "priority", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The urgency by which the condition ought to be addressed")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/devicealert-priority")
-    protected volatile CodeableConcept priority;
+    protected CodeableConcept priority;
 
     /**
      * A code that indicates the specific condition that triggered the alert.
@@ -1364,56 +1314,56 @@ public class DeviceAlert extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The meaning of the alert")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/devicealert-condition")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Who or what the alert is about.
      */
     @Child(name = "subject", type = {Patient.class, Device.class, BiologicallyDerivedProduct.class, Group.class, Location.class, Medication.class, NutritionProduct.class, Specimen.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who or what the alert is about")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter during which the alert condition was raised.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter during which the alert condition occurred")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * This element is used to record the time period when the alert condition did occur or is occurring.
      */
     @Child(name = "occurrence", type = {Period.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the alert condition occurred/is occurring")
-    protected volatile Period occurrence;
+    protected Period occurrence;
 
     /**
      * Indicates the device that detected the alert condition. The device could be a top-level Device or component Device (such as an MDS, VMD, or Channel); or might identify the specific DeviceMetric of a Device (e.g., a heart rate reading) that was in an alert condition.
      */
     @Child(name = "device", type = {Device.class, DeviceMetric.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Device (or DeviceMetric) that detected the alert condition")
-    protected volatile Reference device;
+    protected Reference device;
 
     /**
      * An indication of whether (true) or not (false) the alert condition has been acknowledged.
      */
     @Child(name = "acknowledged", type = {BooleanType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Whether the alert condition has been acknowledged")
-    protected volatile BooleanType acknowledged;
+    protected BooleanType acknowledged;
 
     /**
      * An indication of who or what acknowledged the alert condition.
      */
     @Child(name = "acknowledgedBy", type = {Patient.class, Device.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who acknowledged the alert condition")
-    protected volatile Reference acknowledgedBy;
+    protected Reference acknowledgedBy;
 
     /**
      * The principal physical location of the subject at the time the alert condition occurred. This could be different from the location of the alerting device at that time, and from the current location of either the subject or the alert condition detecting device.
      */
     @Child(name = "location", type = {Location.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Location of the subject when the alert was raised")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * The value causing the alert condition.
@@ -1427,7 +1377,7 @@ public class DeviceAlert extends DomainResource {
      */
     @Child(name = "label", type = {StringType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Text to be displayed for the alert condition")
-    protected volatile StringType label;
+    protected StringType label;
 
     /**
      * Annunciation or notification of the alert condition.
@@ -1436,7 +1386,7 @@ public class DeviceAlert extends DomainResource {
     @Description(shortDefinition="Annunciation or notification of the alert condition")
     protected List<DeviceAlertSignalComponent> signalList;
 
-    private static final long serialVersionUID = -669767668L;
+    private static final long serialVersionUID = 402488402L;
 
   /**
    * Constructor
@@ -1476,15 +1426,10 @@ public class DeviceAlert extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1544,15 +1489,10 @@ public class DeviceAlert extends DomainResource {
       List<Reference> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.procedureList = l;
       }
       return l;
     }
@@ -1620,13 +1560,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DeviceAlertStatusCodes>(modelContext, new DeviceAlertStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DeviceAlertStatusCodes>(modelContext, new DeviceAlertStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1677,15 +1612,10 @@ public class DeviceAlert extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1753,13 +1683,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -1796,13 +1721,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.priority = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.priority = v;
         }
       }
       return v;
@@ -1839,13 +1759,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1882,13 +1797,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1925,13 +1835,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1968,13 +1873,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.occurrence;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.occurrence = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.occurrence = v;
         }
       }
       return v;
@@ -2011,13 +1911,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.device;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.device = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.device = v;
         }
       }
       return v;
@@ -2054,13 +1949,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.acknowledged;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.acknowledged = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.acknowledged = v;
         }
       }
       return v;
@@ -2119,13 +2009,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.acknowledgedBy;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.acknowledgedBy = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.acknowledgedBy = v;
         }
       }
       return v;
@@ -2162,13 +2047,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -2197,15 +2077,10 @@ public class DeviceAlert extends DomainResource {
       List<DeviceAlertDerivedFromComponent> l = this.derivedFromList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceAlertDerivedFromComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.derivedFromList;
-          if (l == null) {
-            l = new BaseList<DeviceAlertDerivedFromComponent>(this);
-            this.derivedFromList = l;
-          }
-        }
+        l = new BaseList<DeviceAlertDerivedFromComponent>(this);
+        this.derivedFromList = l;
       }
       return l;
     }
@@ -2273,13 +2148,8 @@ public class DeviceAlert extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.label;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.label = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.label = v;
         }
       }
       return v;
@@ -2334,15 +2204,10 @@ public class DeviceAlert extends DomainResource {
       List<DeviceAlertSignalComponent> l = this.signalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DeviceAlertSignalComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.signalList;
-          if (l == null) {
-            l = new BaseList<DeviceAlertSignalComponent>(this);
-            this.signalList = l;
-          }
-        }
+        l = new BaseList<DeviceAlertSignalComponent>(this);
+        this.signalList = l;
       }
       return l;
     }

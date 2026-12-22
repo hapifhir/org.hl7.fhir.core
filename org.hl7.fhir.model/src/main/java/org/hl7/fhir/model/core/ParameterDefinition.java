@@ -63,7 +63,7 @@ public class ParameterDefinition extends DataType implements ICompositeType {
      */
     @Child(name = "name", type = {CodeType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name used to access the parameter value")
-    protected volatile CodeType name;
+    protected CodeType name;
 
     /**
      * Whether the parameter is input or output for the module.
@@ -71,28 +71,28 @@ public class ParameterDefinition extends DataType implements ICompositeType {
     @Child(name = "use", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="in | out")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/operation-parameter-use")
-    protected volatile Enumeration<OperationParameterUse> use;
+    protected Enumeration<OperationParameterUse> use;
 
     /**
      * The minimum number of times this parameter SHALL appear in the request or response.
      */
     @Child(name = "min", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Minimum cardinality")
-    protected volatile IntegerType min;
+    protected IntegerType min;
 
     /**
      * The maximum number of times this element is permitted to appear in the request or response.
      */
     @Child(name = "max", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Maximum cardinality (a number of *)")
-    protected volatile StringType max;
+    protected StringType max;
 
     /**
      * A brief discussion of what the parameter is for and how it is used by the module.
      */
     @Child(name = "documentation", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A brief description of the parameter")
-    protected volatile StringType documentation;
+    protected StringType documentation;
 
     /**
      * The type of the parameter.
@@ -100,16 +100,16 @@ public class ParameterDefinition extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What type of value")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-    protected volatile Enumeration<FHIRTypes> type;
+    protected Enumeration<FHIRTypes> type;
 
     /**
      * If specified, this indicates a profile that the input data must conform to, or that the output data will conform to.
      */
     @Child(name = "profile", type = {CanonicalType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What profile the value is expected to be")
-    protected volatile CanonicalType profile;
+    protected CanonicalType profile;
 
-    private static final long serialVersionUID = 969857784L;
+    private static final long serialVersionUID = 1803732392L;
 
   /**
    * Constructor
@@ -155,13 +155,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -224,13 +219,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<OperationParameterUse>(modelContext, new OperationParameterUseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<OperationParameterUse>(modelContext, new OperationParameterUseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -289,13 +279,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.min;
-            if (v == null) {
-              v = new IntegerType(modelContext);
-              this.min = v;
-            }
-          }
+          v = new IntegerType(modelContext);
+          this.min = v;
         }
       }
       return v;
@@ -354,13 +339,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.max;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.max = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.max = v;
         }
       }
       return v;
@@ -423,13 +403,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.documentation;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.documentation = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.documentation = v;
         }
       }
       return v;
@@ -492,13 +467,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -557,13 +527,8 @@ public class ParameterDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.profile;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.profile = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.profile = v;
         }
       }
       return v;

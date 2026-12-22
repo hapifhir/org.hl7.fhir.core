@@ -886,7 +886,7 @@ public class Questionnaire extends MetadataResource {
          */
         @Child(name = "linkId", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique id for item in questionnaire")
-        protected volatile StringType linkId;
+        protected StringType linkId;
 
         /**
          * This element is a URI that refers to an [ElementDefinition](elementdefinition.html) or to an [ObservationDefinition](observationdefinition.html) that provides information about this item, including information that might otherwise be included in the instance of the Questionnaire resource. A detailed description of the construction of the URI is shown in [Comments](questionnaire.html#definition), below.
@@ -908,14 +908,14 @@ public class Questionnaire extends MetadataResource {
          */
         @Child(name = "prefix", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. \"1(a)\", \"2.5.3\"")
-        protected volatile StringType prefix;
+        protected StringType prefix;
 
         /**
          * The name of a section, the text of a question or text content for a display item.
          */
         @Child(name = "text", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Primary text for the item")
-        protected volatile StringType text;
+        protected StringType text;
 
         /**
          * The type of questionnaire item this is - whether text for display, a grouping of other items or a particular type of data to be captured (string, integer, Coding, etc.).
@@ -923,7 +923,7 @@ public class Questionnaire extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=6, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="group | display | boolean | decimal | integer | date | dateTime +")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/item-type-useable")
-        protected volatile Enumeration<QuestionnaireItemTypeUsable> type;
+        protected Enumeration<QuestionnaireItemTypeUsable> type;
 
         /**
          * A constraint indicating that this item should only be enabled (displayed/allow answers to be captured) when the specified condition is true.
@@ -938,7 +938,7 @@ public class Questionnaire extends MetadataResource {
         @Child(name = "enableBehavior", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="all | any")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-enable-behavior")
-        protected volatile Enumeration<EnableWhenBehavior> enableBehavior;
+        protected Enumeration<EnableWhenBehavior> enableBehavior;
 
         /**
          * Indicates if and how items that are disabled (because enableWhen evaluates to 'false') should be displayed.
@@ -946,35 +946,35 @@ public class Questionnaire extends MetadataResource {
         @Child(name = "disabledDisplay", type = {CodeType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="hidden | protected")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-disabled-display")
-        protected volatile Enumeration<QuestionnaireItemDisabledDisplay> disabledDisplay;
+        protected Enumeration<QuestionnaireItemDisabledDisplay> disabledDisplay;
 
         /**
          * An indication, if true, that the item must be present in a "completed" QuestionnaireResponse.  If false, the item may be skipped when answering the questionnaire.
          */
         @Child(name = "required", type = {BooleanType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the item must be included in data results")
-        protected volatile BooleanType required;
+        protected BooleanType required;
 
         /**
          * An indication, if true, that a QuestionnaireResponse for this item may include multiple distinct answers associated with a single instance of this item (for question-type items) or multiple repetitions of the item (for group-type items).
          */
         @Child(name = "repeats", type = {BooleanType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the item may repeat")
-        protected volatile BooleanType repeats;
+        protected BooleanType repeats;
 
         /**
          * An indication, when true, that the value cannot be changed by a human respondent to the Questionnaire.
          */
         @Child(name = "readOnly", type = {BooleanType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Don't allow human editing")
-        protected volatile BooleanType readOnly;
+        protected BooleanType readOnly;
 
         /**
          * The maximum number of characters that are permitted in the answer to be considered a "valid" QuestionnaireResponse.
          */
         @Child(name = "maxLength", type = {IntegerType.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="No more than these many characters")
-        protected volatile IntegerType maxLength;
+        protected IntegerType maxLength;
 
         /**
          * For items that have a defined set of allowed answers (via answerOption or answerValueSet), indicates whether values *other* than those specified can be selected.
@@ -982,14 +982,14 @@ public class Questionnaire extends MetadataResource {
         @Child(name = "answerConstraint", type = {CodeType.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="optionsOnly | optionsOrType | optionsOrString")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answer-constraint")
-        protected volatile Enumeration<QuestionnaireAnswerConstraint> answerConstraint;
+        protected Enumeration<QuestionnaireAnswerConstraint> answerConstraint;
 
         /**
          * A reference to a value set containing a list of values representing permitted answers for a question.
          */
         @Child(name = "answerValueSet", type = {CanonicalType.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="ValueSet containing permitted answers")
-        protected volatile CanonicalType answerValueSet;
+        protected CanonicalType answerValueSet;
 
         /**
          * One of the permitted answers for the question.
@@ -1012,7 +1012,7 @@ public class Questionnaire extends MetadataResource {
         @Description(shortDefinition="Nested questionnaire items")
         protected List<QuestionnaireItemComponent> itemList;
 
-        private static final long serialVersionUID = 1424726411L;
+        private static final long serialVersionUID = 1026330603L;
 
     /**
      * Constructor
@@ -1058,13 +1058,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.linkId;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.linkId = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.linkId = v;
             }
           }
           return v;
@@ -1115,15 +1110,10 @@ public class Questionnaire extends MetadataResource {
           List<UriType> l = this.definitionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.definitionList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.definitionList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.definitionList = l;
           }
           return l;
         }
@@ -1186,15 +1176,10 @@ public class Questionnaire extends MetadataResource {
           List<Coding> l = this.codeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.codeList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.codeList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.codeList = l;
           }
           return l;
         }
@@ -1262,13 +1247,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.prefix;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.prefix = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.prefix = v;
             }
           }
           return v;
@@ -1331,13 +1311,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -1400,13 +1375,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<QuestionnaireItemTypeUsable>(modelContext, new QuestionnaireItemTypeUsableEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<QuestionnaireItemTypeUsable>(modelContext, new QuestionnaireItemTypeUsableEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1457,15 +1427,10 @@ public class Questionnaire extends MetadataResource {
           List<QuestionnaireItemEnableWhenComponent> l = this.enableWhenList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireItemEnableWhenComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.enableWhenList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireItemEnableWhenComponent>(this);
-                this.enableWhenList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireItemEnableWhenComponent>(this);
+            this.enableWhenList = l;
           }
           return l;
         }
@@ -1533,13 +1498,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.enableBehavior;
-                if (v == null) {
-                  v = new Enumeration<EnableWhenBehavior>(modelContext, new EnableWhenBehaviorEnumFactory(modelContext));
-                  this.enableBehavior = v;
-                }
-              }
+              v = new Enumeration<EnableWhenBehavior>(modelContext, new EnableWhenBehaviorEnumFactory(modelContext));
+              this.enableBehavior = v;
             }
           }
           return v;
@@ -1602,13 +1562,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.disabledDisplay;
-                if (v == null) {
-                  v = new Enumeration<QuestionnaireItemDisabledDisplay>(modelContext, new QuestionnaireItemDisabledDisplayEnumFactory(modelContext));
-                  this.disabledDisplay = v;
-                }
-              }
+              v = new Enumeration<QuestionnaireItemDisabledDisplay>(modelContext, new QuestionnaireItemDisabledDisplayEnumFactory(modelContext));
+              this.disabledDisplay = v;
             }
           }
           return v;
@@ -1671,13 +1626,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.required;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.required = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.required = v;
             }
           }
           return v;
@@ -1736,13 +1686,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.repeats;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.repeats = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.repeats = v;
             }
           }
           return v;
@@ -1801,13 +1746,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.readOnly;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.readOnly = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.readOnly = v;
             }
           }
           return v;
@@ -1866,13 +1806,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxLength;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.maxLength = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.maxLength = v;
             }
           }
           return v;
@@ -1931,13 +1866,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.answerConstraint;
-                if (v == null) {
-                  v = new Enumeration<QuestionnaireAnswerConstraint>(modelContext, new QuestionnaireAnswerConstraintEnumFactory(modelContext));
-                  this.answerConstraint = v;
-                }
-              }
+              v = new Enumeration<QuestionnaireAnswerConstraint>(modelContext, new QuestionnaireAnswerConstraintEnumFactory(modelContext));
+              this.answerConstraint = v;
             }
           }
           return v;
@@ -2000,13 +1930,8 @@ public class Questionnaire extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.answerValueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.answerValueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.answerValueSet = v;
             }
           }
           return v;
@@ -2061,15 +1986,10 @@ public class Questionnaire extends MetadataResource {
           List<QuestionnaireItemAnswerOptionComponent> l = this.answerOptionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireItemAnswerOptionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.answerOptionList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireItemAnswerOptionComponent>(this);
-                this.answerOptionList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireItemAnswerOptionComponent>(this);
+            this.answerOptionList = l;
           }
           return l;
         }
@@ -2129,15 +2049,10 @@ public class Questionnaire extends MetadataResource {
           List<QuestionnaireItemInitialComponent> l = this.initialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireItemInitialComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.initialList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireItemInitialComponent>(this);
-                this.initialList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireItemInitialComponent>(this);
+            this.initialList = l;
           }
           return l;
         }
@@ -2197,15 +2112,10 @@ public class Questionnaire extends MetadataResource {
           List<QuestionnaireItemComponent> l = this.itemList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<QuestionnaireItemComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.itemList;
-              if (l == null) {
-                l = new BaseList<QuestionnaireItemComponent>(this);
-                this.itemList = l;
-              }
-            }
+            l = new BaseList<QuestionnaireItemComponent>(this);
+            this.itemList = l;
           }
           return l;
         }
@@ -2913,7 +2823,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
          */
         @Child(name = "question", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The linkId of question that determines whether item is enabled/disabled")
-        protected volatile StringType question;
+        protected StringType question;
 
         /**
          * Specifies the criteria by which the question is enabled.
@@ -2921,7 +2831,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
         @Child(name = "operator", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="exists | = | != | > | < | >= | <=")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-enable-operator")
-        protected volatile Enumeration<QuestionnaireItemOperator> operator;
+        protected Enumeration<QuestionnaireItemOperator> operator;
 
         /**
          * A value that the referenced question is tested using the specified operator in order for the item to be enabled.  If there are multiple answers, a match on any of the answers suffices.  If different behavior is desired (all must match, at least 2 must match, etc.), consider using the enableWhenExpression extension.
@@ -2929,9 +2839,9 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
         @Child(name = "answer", type = {BooleanType.class, DecimalType.class, IntegerType.class, DateType.class, DateTimeType.class, TimeType.class, StringType.class, Coding.class, Quantity.class, Reference.class, UriType.class, Attachment.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value for question comparison based on operator")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answers")
-        protected volatile DataType answer;
+        protected DataType answer;
 
-        private static final long serialVersionUID = -626876329L;
+        private static final long serialVersionUID = 294967463L;
 
     /**
      * Constructor
@@ -2978,13 +2888,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.question;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.question = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.question = v;
             }
           }
           return v;
@@ -3043,13 +2948,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operator;
-                if (v == null) {
-                  v = new Enumeration<QuestionnaireItemOperator>(modelContext, new QuestionnaireItemOperatorEnumFactory(modelContext));
-                  this.operator = v;
-                }
-              }
+              v = new Enumeration<QuestionnaireItemOperator>(modelContext, new QuestionnaireItemOperatorEnumFactory(modelContext));
+              this.operator = v;
             }
           }
           return v;
@@ -3111,13 +3011,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new BooleanType();
-                this.answer = v;
-              }
-            }
+            v = new BooleanType();
+            this.answer = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3139,13 +3034,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new DecimalType();
-                this.answer = v;
-              }
-            }
+            v = new DecimalType();
+            this.answer = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3167,13 +3057,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new IntegerType();
-                this.answer = v;
-              }
-            }
+            v = new IntegerType();
+            this.answer = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3195,13 +3080,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new DateType();
-                this.answer = v;
-              }
-            }
+            v = new DateType();
+            this.answer = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3223,13 +3103,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new DateTimeType();
-                this.answer = v;
-              }
-            }
+            v = new DateTimeType();
+            this.answer = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3251,13 +3126,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new TimeType();
-                this.answer = v;
-              }
-            }
+            v = new TimeType();
+            this.answer = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3279,13 +3149,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new StringType();
-                this.answer = v;
-              }
-            }
+            v = new StringType();
+            this.answer = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3307,13 +3172,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new Coding();
-                this.answer = v;
-              }
-            }
+            v = new Coding();
+            this.answer = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3335,13 +3195,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new Quantity();
-                this.answer = v;
-              }
-            }
+            v = new Quantity();
+            this.answer = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -3363,13 +3218,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new Reference();
-                this.answer = v;
-              }
-            }
+            v = new Reference();
+            this.answer = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -3391,13 +3241,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new UriType();
-                this.answer = v;
-              }
-            }
+            v = new UriType();
+            this.answer = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3419,13 +3264,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.answer;
-              if (v == null) {
-                v = new Attachment();
-                this.answer = v;
-              }
-            }
+            v = new Attachment();
+            this.answer = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -3711,16 +3551,16 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
         @Child(name = "value", type = {DecimalType.class, IntegerType.class, DateType.class, DateTimeType.class, TimeType.class, StringType.class, UriType.class, Coding.class, Quantity.class, Reference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Answer value")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answers")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * Indicates whether the answer value is selected when the list of possible answers is initially shown.
          */
         @Child(name = "initialSelected", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether option is selected by default")
-        protected volatile BooleanType initialSelected;
+        protected BooleanType initialSelected;
 
-        private static final long serialVersionUID = 931290580L;
+        private static final long serialVersionUID = 1060094952L;
 
     /**
      * Constructor
@@ -3768,13 +3608,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3796,13 +3631,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3824,13 +3654,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3852,13 +3677,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3880,13 +3700,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3908,13 +3723,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3936,13 +3746,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3964,13 +3769,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3992,13 +3792,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4020,13 +3815,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4070,13 +3860,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.initialSelected;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.initialSelected = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.initialSelected = v;
             }
           }
           return v;
@@ -4340,9 +4125,9 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
         @Child(name = "value", type = {BooleanType.class, DecimalType.class, IntegerType.class, DateType.class, DateTimeType.class, TimeType.class, StringType.class, UriType.class, Attachment.class, Coding.class, Quantity.class, Reference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Actual value for initializing the question")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/questionnaire-answers")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1103968886L;
+        private static final long serialVersionUID = -36626282L;
 
     /**
      * Constructor
@@ -4390,13 +4175,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4418,13 +4198,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4446,13 +4221,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4474,13 +4244,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4502,13 +4267,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4530,13 +4290,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4558,13 +4313,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4586,13 +4336,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4614,13 +4359,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -4642,13 +4382,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4670,13 +4405,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4698,13 +4428,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4934,7 +4659,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this questionnaire, represented as an absolute URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this questionnaire when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -4948,7 +4673,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the questionnaire")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -4956,21 +4681,21 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the questionnaire. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this questionnaire (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the questionnaire.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this questionnaire (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The URL of a Questionnaire that this Questionnaire is based on.
@@ -4985,14 +4710,14 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
     @Child(name = "status", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this questionnaire is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The types of subjects that can be the subject of responses created for the questionnaire.
@@ -5007,14 +4732,14 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      */
     @Child(name = "date", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the questionnaire.
      */
     @Child(name = "publisher", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -5028,7 +4753,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the questionnaire")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate questionnaires.
@@ -5050,42 +4775,42 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this questionnaire is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the questionnaire and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the questionnaire.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the questionnaire was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the questionnaire was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the questionnaire content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the questionnaire is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * An identifier for this collection of questions in a particular terminology such as LOINC.
@@ -5102,7 +4827,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
     @Description(shortDefinition="Questions and sections within the Questionnaire")
     protected List<QuestionnaireItemComponent> itemList;
 
-    private static final long serialVersionUID = 1304198177L;
+    private static final long serialVersionUID = -249659851L;
 
   /**
    * Constructor
@@ -5147,13 +4872,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -5208,15 +4928,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -5284,13 +4999,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -5356,13 +5066,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5384,13 +5089,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -5434,13 +5134,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -5503,13 +5198,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -5564,15 +5254,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<CanonicalType> l = this.derivedFromList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.derivedFromList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.derivedFromList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.derivedFromList = l;
       }
       return l;
     }
@@ -5643,13 +5328,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -5708,13 +5388,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -5765,15 +5440,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<CodeType> l = this.subjectTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectTypeList;
-          if (l == null) {
-            l = new BaseList<CodeType>(this);
-            this.subjectTypeList = l;
-          }
-        }
+        l = new BaseList<CodeType>(this);
+        this.subjectTypeList = l;
       }
       return l;
     }
@@ -5844,13 +5514,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -5913,13 +5578,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -5974,15 +5634,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -6050,13 +5705,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -6111,15 +5761,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -6179,15 +5824,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -6255,13 +5895,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -6324,13 +5959,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -6393,13 +6023,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -6462,13 +6087,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -6531,13 +6151,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -6600,13 +6215,8 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -6635,15 +6245,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<Coding> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -6703,15 +6308,10 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
       List<QuestionnaireItemComponent> l = this.itemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<QuestionnaireItemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.itemList;
-          if (l == null) {
-            l = new BaseList<QuestionnaireItemComponent>(this);
-            this.itemList = l;
-          }
-        }
+        l = new BaseList<QuestionnaireItemComponent>(this);
+        this.itemList = l;
       }
       return l;
     }
@@ -6811,7 +6411,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #author} (An individual or organization primarily involved in the development of the content in the questionnaire.)
      */
     public List<ContactDetail> getAuthorList() { 
-      return new ArrayList<>();
+      return unimplementedList("author"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining
@@ -6847,7 +6447,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #editor} (An individual or organization primarily responsible for internal coherence of the questionnaire.)
      */
     public List<ContactDetail> getEditorList() { 
-      return new ArrayList<>();
+      return unimplementedList("editor"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining
@@ -6883,7 +6483,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #reviewer} (An individual or organization asserted by the publisher to be primarily responsible for review of some aspect of the questionnaire.)
      */
     public List<ContactDetail> getReviewerList() { 
-      return new ArrayList<>();
+      return unimplementedList("reviewer"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining
@@ -6919,7 +6519,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #endorser} (An individual or organization asserted by the publisher to be responsible for officially endorsing the questionnaire for use in some setting.)
      */
     public List<ContactDetail> getEndorserList() { 
-      return new ArrayList<>();
+      return unimplementedList("endorser"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining
@@ -6955,7 +6555,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
      * @return {@link #relatedArtifact} (Related artifacts such as additional documentation, justification, dependencies, bibliographic references, and predecessor and successor artifacts.)
      */
     public List<RelatedArtifact> getRelatedArtifactList() { 
-      return new ArrayList<>();
+      return unimplementedList("relatedArtifact"); // changes throw, like the setters
     }
     /**
      * @return Returns a reference to <code>this</code> for easy method chaining

@@ -306,16 +306,16 @@ public class Specimen extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Highlighted feature")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/body-site")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Description of the feature of the specimen.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Information about the feature")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -1036212306L;
+        private static final long serialVersionUID = -2056296030L;
 
     /**
      * Constructor
@@ -361,13 +361,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -404,13 +399,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -624,28 +614,28 @@ public class Specimen extends DomainResource {
          */
         @Child(name = "collector", type = {Organization.class, Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who collected the specimen")
-        protected volatile Reference collector;
+        protected Reference collector;
 
         /**
          * Time when specimen was collected from subject - the physiologically relevant time.
          */
         @Child(name = "collected", type = {DateTimeType.class, Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Collection time")
-        protected volatile DataType collected;
+        protected DataType collected;
 
         /**
          * The span of time over which the collection of a specimen occurred.
          */
         @Child(name = "duration", type = {Duration.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How long it took to collect specimen")
-        protected volatile Duration duration;
+        protected Duration duration;
 
         /**
          * The quantity of specimen collected; for instance the volume of a blood sample, or the physical measurement of an anatomic pathology sample.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The quantity of specimen collected")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * A coded value specifying the technique that is used to perform the procedure.
@@ -653,7 +643,7 @@ public class Specimen extends DomainResource {
         @Child(name = "method", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Technique used to perform collection")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/specimen-collection-method")
-        protected volatile CodeableConcept method;
+        protected CodeableConcept method;
 
         /**
          * A coded value specifying the device that is used to perform the procedure.
@@ -661,14 +651,14 @@ public class Specimen extends DomainResource {
         @Child(name = "device", type = {CodeableReference.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Device used to perform collection")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/collection-device")
-        protected volatile CodeableReference device;
+        protected CodeableReference device;
 
         /**
          * The procedure event during which the specimen was collected (e.g. the surgery leading to the collection of a pathology sample).
          */
         @Child(name = "procedure", type = {Procedure.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The procedure that collects the specimen")
-        protected volatile Reference procedure;
+        protected Reference procedure;
 
         /**
          * Anatomical location from which the specimen was collected (if subject is a patient). This is the target site.  This element is not used for environmental specimens.
@@ -684,9 +674,9 @@ public class Specimen extends DomainResource {
         @Child(name = "fastingStatus", type = {CodeableConcept.class, Duration.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether or how long patient abstained from food and/or drink")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0916")
-        protected volatile DataType fastingStatus;
+        protected DataType fastingStatus;
 
-        private static final long serialVersionUID = -2129081383L;
+        private static final long serialVersionUID = -732976867L;
 
     /**
      * Constructor
@@ -720,13 +710,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.collector;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.collector = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.collector = v;
             }
           }
           return v;
@@ -766,13 +751,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.collected;
-              if (v == null) {
-                v = new DateTimeType();
-                this.collected = v;
-              }
-            }
+            v = new DateTimeType();
+            this.collected = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -794,13 +774,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.collected;
-              if (v == null) {
-                v = new Period();
-                this.collected = v;
-              }
-            }
+            v = new Period();
+            this.collected = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -844,13 +819,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.duration;
-                if (v == null) {
-                  v = new Duration(this.modelContext);
-                  this.duration = v;
-                }
-              }
+              v = new Duration(this.modelContext);
+              this.duration = v;
             }
           }
           return v;
@@ -887,13 +857,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -930,13 +895,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.method = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.method = v;
             }
           }
           return v;
@@ -973,13 +933,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.device;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.device = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.device = v;
             }
           }
           return v;
@@ -1016,13 +971,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.procedure;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.procedure = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.procedure = v;
             }
           }
           return v;
@@ -1051,15 +1001,10 @@ public class Specimen extends DomainResource {
           List<CodeableReference> l = this.bodyStructureList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.bodyStructureList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.bodyStructureList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.bodyStructureList = l;
           }
           return l;
         }
@@ -1130,13 +1075,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.fastingStatus;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.fastingStatus = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.fastingStatus = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1158,13 +1098,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.fastingStatus;
-              if (v == null) {
-                v = new Duration();
-                this.fastingStatus = v;
-              }
-            }
+            v = new Duration();
+            this.fastingStatus = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1570,7 +1505,7 @@ public class Specimen extends DomainResource {
          */
         @Child(name = "description", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Textual description of procedure")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * A coded value specifying the method used to process the specimen.
@@ -1578,14 +1513,14 @@ public class Specimen extends DomainResource {
         @Child(name = "method", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Indicates the treatment step  applied to the specimen")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/specimen-processing-method")
-        protected volatile CodeableConcept method;
+        protected CodeableConcept method;
 
         /**
          * The performer of the processing of the specimen.
          */
         @Child(name = "performer", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Entity processing specimen")
-        protected volatile Reference performer;
+        protected Reference performer;
 
         /**
          * The device used in the processing of the specimen.
@@ -1593,7 +1528,7 @@ public class Specimen extends DomainResource {
         @Child(name = "device", type = {CodeableReference.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Device used to process the specimen")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/containerdevice-code")
-        protected volatile CodeableReference device;
+        protected CodeableReference device;
 
         /**
          * Material used in the processing step (typically an additive added to a container device, such as a preservative or anticoagulant).
@@ -1607,9 +1542,9 @@ public class Specimen extends DomainResource {
          */
         @Child(name = "time", type = {DateTimeType.class, Period.class, Duration.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date and time of specimen processing")
-        protected volatile DataType time;
+        protected DataType time;
 
-        private static final long serialVersionUID = 1773973551L;
+        private static final long serialVersionUID = -87253119L;
 
     /**
      * Constructor
@@ -1643,13 +1578,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1712,13 +1642,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.method = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.method = v;
             }
           }
           return v;
@@ -1755,13 +1680,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.performer;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.performer = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.performer = v;
             }
           }
           return v;
@@ -1798,13 +1718,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.device;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.device = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.device = v;
             }
           }
           return v;
@@ -1833,15 +1748,10 @@ public class Specimen extends DomainResource {
           List<SpecimenProcessingAdditiveComponent> l = this.additiveList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SpecimenProcessingAdditiveComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additiveList;
-              if (l == null) {
-                l = new BaseList<SpecimenProcessingAdditiveComponent>(this);
-                this.additiveList = l;
-              }
-            }
+            l = new BaseList<SpecimenProcessingAdditiveComponent>(this);
+            this.additiveList = l;
           }
           return l;
         }
@@ -1912,13 +1822,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.time;
-              if (v == null) {
-                v = new DateTimeType();
-                this.time = v;
-              }
-            }
+            v = new DateTimeType();
+            this.time = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1940,13 +1845,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.time;
-              if (v == null) {
-                v = new Period();
-                this.time = v;
-              }
-            }
+            v = new Period();
+            this.time = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1968,13 +1868,8 @@ public class Specimen extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.time;
-              if (v == null) {
-                v = new Duration();
-                this.time = v;
-              }
-            }
+            v = new Duration();
+            this.time = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -2298,16 +2193,16 @@ public class Specimen extends DomainResource {
         @Child(name = "type", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The additive substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableReference type;
+        protected CodeableReference type;
 
         /**
          * The quantity of the additive substance in the container; may be volume, dimensions, or other appropriate measurements, depending on the container and additive substance type.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of additive substance within container")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
-        private static final long serialVersionUID = 1842781556L;
+        private static final long serialVersionUID = -567263002L;
 
     /**
      * Constructor
@@ -2352,13 +2247,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2395,13 +2285,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -2595,16 +2480,16 @@ public class Specimen extends DomainResource {
         @Child(name = "device", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Device resource for the container")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/specimen-container-type")
-        protected volatile CodeableReference device;
+        protected CodeableReference device;
 
         /**
          * The quantity of specimen in the container; may be volume, dimensions, or other appropriate measurements, depending on the specimen type.
          */
         @Child(name = "specimenQuantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of specimen within container")
-        protected volatile Quantity specimenQuantity;
+        protected Quantity specimenQuantity;
 
-        private static final long serialVersionUID = -265963464L;
+        private static final long serialVersionUID = -60058894L;
 
     /**
      * Constructor
@@ -2649,13 +2534,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.device;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.device = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.device = v;
             }
           }
           return v;
@@ -2692,13 +2572,8 @@ public class Specimen extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.specimenQuantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.specimenQuantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.specimenQuantity = v;
             }
           }
           return v;
@@ -2898,7 +2773,7 @@ public class Specimen extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="available | unavailable | unsatisfactory | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/specimen-status")
-    protected volatile Enumeration<SpecimenStatus> status;
+    protected Enumeration<SpecimenStatus> status;
 
     /**
      * The kind of material that forms the specimen.
@@ -2906,28 +2781,28 @@ public class Specimen extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Kind of material that forms the specimen")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0487")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The subject of record that the specimen is associated with.  This subject may be a patient, group, location, device, or another entity. If the specimen is collected from an entity different from the subject of record (Specimen.subject), that entity should be recorded using Specimen.focus. For example, a specimen may be collected from an animal for the purpose of providing care to a person rather than the animal itself.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Device.class, BiologicallyDerivedProduct.class, Substance.class, Location.class, NutritionProduct.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who or what this specimen is from (subject of record)")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The entity from which the specimen is collected when it is not the subject of record, representing something or someone associated with the subject, such as an animal, donor, fetus, implanted device, or environmental source. For example, a fetus specimen in a mother's record.
      */
     @Child(name = "focus", type = {Patient.class, Group.class, Device.class, BiologicallyDerivedProduct.class, Substance.class, Location.class, NutritionProduct.class, RelatedPerson.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The entity from which the specimen was collected, when it is not from the subject of record (Specimen.subject)")
-    protected volatile Reference focus;
+    protected Reference focus;
 
     /**
      * Time when specimen is received by the testing laboratory for processing or testing.
      */
     @Child(name = "receivedTime", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The time when specimen is received by the testing laboratory")
-    protected volatile DateTimeType receivedTime;
+    protected DateTimeType receivedTime;
 
     /**
      * Reference to the parent (source) specimen which is used when the specimen was either derived from or a component of another specimen.
@@ -2949,7 +2824,7 @@ public class Specimen extends DomainResource {
     @Child(name = "combined", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="grouped | pooled")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/specimen-combined")
-    protected volatile Enumeration<SpecimenCombined> combined;
+    protected Enumeration<SpecimenCombined> combined;
 
     /**
      * The role or reason for the specimen in the testing workflow.
@@ -2971,7 +2846,7 @@ public class Specimen extends DomainResource {
      */
     @Child(name = "collection", type = {}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Collection details")
-    protected volatile SpecimenCollectionComponent collection;
+    protected SpecimenCollectionComponent collection;
 
     /**
      * Details concerning processing and processing steps for the specimen.
@@ -3002,7 +2877,7 @@ public class Specimen extends DomainResource {
     @Description(shortDefinition="Comments")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = -1103247757L;
+    private static final long serialVersionUID = -2072420843L;
 
   /**
    * Constructor
@@ -3028,15 +2903,10 @@ public class Specimen extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3104,13 +2974,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<SpecimenStatus>(modelContext, new SpecimenStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<SpecimenStatus>(modelContext, new SpecimenStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3173,13 +3038,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3216,13 +3076,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -3259,13 +3114,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.focus;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.focus = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.focus = v;
         }
       }
       return v;
@@ -3302,13 +3152,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.receivedTime;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.receivedTime = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.receivedTime = v;
         }
       }
       return v;
@@ -3363,15 +3208,10 @@ public class Specimen extends DomainResource {
       List<Reference> l = this.parentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.parentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.parentList = l;
       }
       return l;
     }
@@ -3431,15 +3271,10 @@ public class Specimen extends DomainResource {
       List<Reference> l = this.requestList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.requestList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.requestList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.requestList = l;
       }
       return l;
     }
@@ -3507,13 +3342,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.combined;
-            if (v == null) {
-              v = new Enumeration<SpecimenCombined>(modelContext, new SpecimenCombinedEnumFactory(modelContext));
-              this.combined = v;
-            }
-          }
+          v = new Enumeration<SpecimenCombined>(modelContext, new SpecimenCombinedEnumFactory(modelContext));
+          this.combined = v;
         }
       }
       return v;
@@ -3568,15 +3398,10 @@ public class Specimen extends DomainResource {
       List<CodeableConcept> l = this.roleList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.roleList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.roleList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.roleList = l;
       }
       return l;
     }
@@ -3636,15 +3461,10 @@ public class Specimen extends DomainResource {
       List<SpecimenFeatureComponent> l = this.featureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SpecimenFeatureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.featureList;
-          if (l == null) {
-            l = new BaseList<SpecimenFeatureComponent>(this);
-            this.featureList = l;
-          }
-        }
+        l = new BaseList<SpecimenFeatureComponent>(this);
+        this.featureList = l;
       }
       return l;
     }
@@ -3712,13 +3532,8 @@ public class Specimen extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.collection;
-            if (v == null) {
-              v = new SpecimenCollectionComponent(this.modelContext);
-              this.collection = v;
-            }
-          }
+          v = new SpecimenCollectionComponent(this.modelContext);
+          this.collection = v;
         }
       }
       return v;
@@ -3747,15 +3562,10 @@ public class Specimen extends DomainResource {
       List<SpecimenProcessingComponent> l = this.processingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SpecimenProcessingComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.processingList;
-          if (l == null) {
-            l = new BaseList<SpecimenProcessingComponent>(this);
-            this.processingList = l;
-          }
-        }
+        l = new BaseList<SpecimenProcessingComponent>(this);
+        this.processingList = l;
       }
       return l;
     }
@@ -3815,15 +3625,10 @@ public class Specimen extends DomainResource {
       List<SpecimenContainerComponent> l = this.containerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SpecimenContainerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.containerList;
-          if (l == null) {
-            l = new BaseList<SpecimenContainerComponent>(this);
-            this.containerList = l;
-          }
-        }
+        l = new BaseList<SpecimenContainerComponent>(this);
+        this.containerList = l;
       }
       return l;
     }
@@ -3883,15 +3688,10 @@ public class Specimen extends DomainResource {
       List<CodeableConcept> l = this.conditionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conditionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.conditionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.conditionList = l;
       }
       return l;
     }
@@ -3951,15 +3751,10 @@ public class Specimen extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

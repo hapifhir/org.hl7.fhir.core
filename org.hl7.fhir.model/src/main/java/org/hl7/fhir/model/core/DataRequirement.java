@@ -351,21 +351,21 @@ public class DataRequirement extends DataType implements ICompositeType {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code-valued attribute to filter on")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * A token parameter that refers to a search parameter defined on the specified type of the DataRequirement, and which searches on elements of type code, Coding, or CodeableConcept.
          */
         @Child(name = "searchParam", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A coded (token) parameter to search on")
-        protected volatile StringType searchParam;
+        protected StringType searchParam;
 
         /**
          * The valueset for the code filter. The valueSet and code elements are additive. If valueSet is specified, the filter will return only those data items for which the value of the code-valued element specified in the path is a member of the specified valueset.
          */
         @Child(name = "valueSet", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="ValueSet for the filter")
-        protected volatile CanonicalType valueSet;
+        protected CanonicalType valueSet;
 
         /**
          * The codes for the code filter. If values are given, the filter will return only those data items for which the code-valued attribute specified by the path has a value that is one of the specified codes. If codes are specified in addition to a value set, the filter returns items matching a code in the value set or one of the specified codes.
@@ -374,7 +374,7 @@ public class DataRequirement extends DataType implements ICompositeType {
         @Description(shortDefinition="What code is expected")
         protected List<Coding> codeList;
 
-        private static final long serialVersionUID = -980078392L;
+        private static final long serialVersionUID = 539561958L;
 
     /**
      * Constructor
@@ -408,13 +408,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -477,13 +472,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.searchParam;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.searchParam = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.searchParam = v;
             }
           }
           return v;
@@ -546,13 +536,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.valueSet;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.valueSet = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.valueSet = v;
             }
           }
           return v;
@@ -607,15 +592,10 @@ public class DataRequirement extends DataType implements ICompositeType {
           List<Coding> l = this.codeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.codeList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.codeList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.codeList = l;
           }
           return l;
         }
@@ -895,23 +875,23 @@ public class DataRequirement extends DataType implements ICompositeType {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A date-valued attribute to filter on")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * A date parameter that refers to a search parameter defined on the specified type of the DataRequirement, and which searches on elements of type date, dateTime, Period, Schedule, or Timing.
          */
         @Child(name = "searchParam", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A date valued parameter to search on")
-        protected volatile StringType searchParam;
+        protected StringType searchParam;
 
         /**
          * The value of the filter. If period is specified, the filter will return only those data items that fall within the bounds determined by the Period, inclusive of the period boundaries. If dateTime is specified, the filter will return only those data items that are equal to the specified dateTime. If a Duration is specified, the filter will return only those data items that fall within Duration before now.
          */
         @Child(name = "value", type = {DateTimeType.class, Period.class, Duration.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The value of the filter, as a Period, DateTime, or Duration value")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1580008220L;
+        private static final long serialVersionUID = -500083650L;
 
     /**
      * Constructor
@@ -945,13 +925,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -1014,13 +989,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.searchParam;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.searchParam = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.searchParam = v;
             }
           }
           return v;
@@ -1086,13 +1056,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1114,13 +1079,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1142,13 +1102,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Duration();
-                this.value = v;
-              }
-            }
+            v = new Duration();
+            this.value = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1387,14 +1342,14 @@ public class DataRequirement extends DataType implements ICompositeType {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An attribute to filter on")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * A search parameter defined on the specified type of the DataRequirement, and which searches on elements of a type compatible with the type of the valueFilter.value[x] for the filter.
          */
         @Child(name = "searchParam", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A parameter to search on")
-        protected volatile StringType searchParam;
+        protected StringType searchParam;
 
         /**
          * The comparator to be used to determine whether the value is matching.
@@ -1402,16 +1357,16 @@ public class DataRequirement extends DataType implements ICompositeType {
         @Child(name = "comparator", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="eq | gt | lt | ge | le | sa | eb")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/value-filter-comparator")
-        protected volatile Enumeration<ValueFilterComparator> comparator;
+        protected Enumeration<ValueFilterComparator> comparator;
 
         /**
          * The value of the filter. The filter will return only those data items that satisfy the specified comparator relative to this value.
          */
         @Child(name = "value", type = {BooleanType.class, IntegerType.class, StringType.class, Quantity.class, Range.class, Ratio.class, RatioRange.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The value of the filter, as a boolean, integer, string, Quantity, Range, Ratio, or RatioRange value")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -1692656419L;
+        private static final long serialVersionUID = -894467731L;
 
     /**
      * Constructor
@@ -1445,13 +1400,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -1514,13 +1464,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.searchParam;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.searchParam = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.searchParam = v;
             }
           }
           return v;
@@ -1583,13 +1528,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comparator;
-                if (v == null) {
-                  v = new Enumeration<ValueFilterComparator>(modelContext, new ValueFilterComparatorEnumFactory(modelContext));
-                  this.comparator = v;
-                }
-              }
+              v = new Enumeration<ValueFilterComparator>(modelContext, new ValueFilterComparatorEnumFactory(modelContext));
+              this.comparator = v;
             }
           }
           return v;
@@ -1655,13 +1595,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1683,13 +1618,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1711,13 +1641,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1739,13 +1664,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1767,13 +1687,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1795,13 +1710,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1823,13 +1733,8 @@ public class DataRequirement extends DataType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RatioRange();
-                this.value = v;
-              }
-            }
+            v = new RatioRange();
+            this.value = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -2115,7 +2020,7 @@ public class DataRequirement extends DataType implements ICompositeType {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The name of the attribute to perform the sort")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * The direction of the sort, ascending or descending.
@@ -2123,9 +2028,9 @@ public class DataRequirement extends DataType implements ICompositeType {
         @Child(name = "direction", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="ascending | descending")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/sort-direction")
-        protected volatile Enumeration<SortDirection> direction;
+        protected Enumeration<SortDirection> direction;
 
-        private static final long serialVersionUID = 2014664059L;
+        private static final long serialVersionUID = -519940215L;
 
     /**
      * Constructor
@@ -2171,13 +2076,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -2236,13 +2136,8 @@ public class DataRequirement extends DataType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.direction;
-                if (v == null) {
-                  v = new Enumeration<SortDirection>(modelContext, new SortDirectionEnumFactory(modelContext));
-                  this.direction = v;
-                }
-              }
+              v = new Enumeration<SortDirection>(modelContext, new SortDirectionEnumFactory(modelContext));
+              this.direction = v;
             }
           }
           return v;
@@ -2455,7 +2350,7 @@ public class DataRequirement extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The type of the required data")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fhir-types")
-    protected volatile Enumeration<FHIRTypes> type;
+    protected Enumeration<FHIRTypes> type;
 
     /**
      * The profile of the required data, specified as the uri of the profile definition.
@@ -2470,7 +2365,7 @@ public class DataRequirement extends DataType implements ICompositeType {
     @Child(name = "subject", type = {CodeableConcept.class, Group.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="E.g. Patient, Practitioner, RelatedPerson, Organization, Location, Device")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-    protected volatile DataType subject;
+    protected DataType subject;
 
     /**
      * Indicates that specific elements of the type are referenced by the knowledge module and must be supported by the consumer in order to obtain an effective evaluation. This does not mean that a value is required for this element, only that the consuming system must understand the element and be able to provide values for it if they are available.   The value of mustSupport SHALL be a FHIRPath resolvable on the type of the DataRequirement. The path SHALL consist only of identifiers, constant indexers, and .resolve() (see the [Simple FHIRPath Profile](fhirpath.html#simple) for full details).
@@ -2505,7 +2400,7 @@ public class DataRequirement extends DataType implements ICompositeType {
      */
     @Child(name = "limit", type = {PositiveIntType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of results")
-    protected volatile PositiveIntType limit;
+    protected PositiveIntType limit;
 
     /**
      * Specifies the order of the results to be returned.
@@ -2514,7 +2409,7 @@ public class DataRequirement extends DataType implements ICompositeType {
     @Description(shortDefinition="Order of the results")
     protected List<DataRequirementSortComponent> sortList;
 
-    private static final long serialVersionUID = 631128559L;
+    private static final long serialVersionUID = -2018384225L;
 
   /**
    * Constructor
@@ -2559,13 +2454,8 @@ public class DataRequirement extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<FHIRTypes>(modelContext, new FHIRTypesEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -2616,15 +2506,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<CanonicalType> l = this.profileList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.profileList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.profileList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.profileList = l;
       }
       return l;
     }
@@ -2698,13 +2583,8 @@ public class DataRequirement extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.subject = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.subject = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2726,13 +2606,8 @@ public class DataRequirement extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new Reference();
-            this.subject = v;
-          }
-        }
+        v = new Reference();
+        this.subject = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2768,15 +2643,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<StringType> l = this.mustSupportList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mustSupportList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.mustSupportList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.mustSupportList = l;
       }
       return l;
     }
@@ -2839,15 +2709,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<DataRequirementCodeFilterComponent> l = this.codeFilterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirementCodeFilterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeFilterList;
-          if (l == null) {
-            l = new BaseList<DataRequirementCodeFilterComponent>(this);
-            this.codeFilterList = l;
-          }
-        }
+        l = new BaseList<DataRequirementCodeFilterComponent>(this);
+        this.codeFilterList = l;
       }
       return l;
     }
@@ -2907,15 +2772,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<DataRequirementDateFilterComponent> l = this.dateFilterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirementDateFilterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dateFilterList;
-          if (l == null) {
-            l = new BaseList<DataRequirementDateFilterComponent>(this);
-            this.dateFilterList = l;
-          }
-        }
+        l = new BaseList<DataRequirementDateFilterComponent>(this);
+        this.dateFilterList = l;
       }
       return l;
     }
@@ -2975,15 +2835,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<DataRequirementValueFilterComponent> l = this.valueFilterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirementValueFilterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.valueFilterList;
-          if (l == null) {
-            l = new BaseList<DataRequirementValueFilterComponent>(this);
-            this.valueFilterList = l;
-          }
-        }
+        l = new BaseList<DataRequirementValueFilterComponent>(this);
+        this.valueFilterList = l;
       }
       return l;
     }
@@ -3051,13 +2906,8 @@ public class DataRequirement extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.limit;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.limit = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.limit = v;
         }
       }
       return v;
@@ -3108,15 +2958,10 @@ public class DataRequirement extends DataType implements ICompositeType {
       List<DataRequirementSortComponent> l = this.sortList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirementSortComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.sortList;
-          if (l == null) {
-            l = new BaseList<DataRequirementSortComponent>(this);
-            this.sortList = l;
-          }
-        }
+        l = new BaseList<DataRequirementSortComponent>(this);
+        this.sortList = l;
       }
       return l;
     }

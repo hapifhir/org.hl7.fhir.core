@@ -450,16 +450,16 @@ public class ArtifactAssessment extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="documentation | justification | citation | predecessor | successor | derived-from | depends-on | composed-of | part-of | amends | amended-with | appends | appended-with | cites | cited-by | comments-on | comment-in | contains | contained-in | corrects | correction-in | replaces | replaced-with | retracts | retracted-by | signs | similar-to | supports | supported-with | transforms | transformed-into | transformed-with | documents | specification-of | created-with | cite-as | reprint | reprint-of | summarizes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/artifact-relationship-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The artifact that is related to this ArtifactAssessment Resource.
          */
         @Child(name = "target", type = {UriType.class, Attachment.class, CanonicalType.class, Reference.class, MarkdownType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The artifact that is related to this ArtifactAssessment")
-        protected volatile DataType target;
+        protected DataType target;
 
-        private static final long serialVersionUID = 431536676L;
+        private static final long serialVersionUID = 817463984L;
 
     /**
      * Constructor
@@ -505,13 +505,8 @@ public class ArtifactAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -551,13 +546,8 @@ public class ArtifactAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new UriType();
-                this.target = v;
-              }
-            }
+            v = new UriType();
+            this.target = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -579,13 +569,8 @@ public class ArtifactAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Attachment();
-                this.target = v;
-              }
-            }
+            v = new Attachment();
+            this.target = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -607,13 +592,8 @@ public class ArtifactAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new CanonicalType();
-                this.target = v;
-              }
-            }
+            v = new CanonicalType();
+            this.target = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -635,13 +615,8 @@ public class ArtifactAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new Reference();
-                this.target = v;
-              }
-            }
+            v = new Reference();
+            this.target = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -663,13 +638,8 @@ public class ArtifactAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.target;
-              if (v == null) {
-                v = new MarkdownType();
-                this.target = v;
-              }
-            }
+            v = new MarkdownType();
+            this.target = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -892,7 +862,7 @@ public class ArtifactAssessment extends DomainResource {
          */
         @Child(name = "summary", type = {MarkdownType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Brief summary of the content")
-        protected volatile MarkdownType summary;
+        protected MarkdownType summary;
 
         /**
          * Indicates what type of content this component represents.
@@ -900,7 +870,7 @@ public class ArtifactAssessment extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What type of content")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/certainty-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Represents a rating, classifier, or assessment of the artifact.
@@ -915,7 +885,7 @@ public class ArtifactAssessment extends DomainResource {
          */
         @Child(name = "quantity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantitative rating")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * Indicates who or what authored the content.
@@ -943,7 +913,7 @@ public class ArtifactAssessment extends DomainResource {
          */
         @Child(name = "freeToShare", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Acceptable to publicly share the content")
-        protected volatile BooleanType freeToShare;
+        protected BooleanType freeToShare;
 
         /**
          * A component comment, classifier, or rating of the artifact.
@@ -952,7 +922,7 @@ public class ArtifactAssessment extends DomainResource {
         @Description(shortDefinition="Comment, classifier, or rating content")
         protected List<ArtifactAssessmentContentComponent> componentList;
 
-        private static final long serialVersionUID = 1821782630L;
+        private static final long serialVersionUID = 532611790L;
 
     /**
      * Constructor
@@ -986,13 +956,8 @@ public class ArtifactAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.summary;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.summary = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.summary = v;
             }
           }
           return v;
@@ -1055,13 +1020,8 @@ public class ArtifactAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1090,15 +1050,10 @@ public class ArtifactAssessment extends DomainResource {
           List<CodeableConcept> l = this.classifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.classifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.classifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.classifierList = l;
           }
           return l;
         }
@@ -1166,13 +1121,8 @@ public class ArtifactAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -1201,15 +1151,10 @@ public class ArtifactAssessment extends DomainResource {
           List<Reference> l = this.authorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.authorList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.authorList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.authorList = l;
           }
           return l;
         }
@@ -1269,15 +1214,10 @@ public class ArtifactAssessment extends DomainResource {
           List<UriType> l = this.pathList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UriType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.pathList;
-              if (l == null) {
-                l = new BaseList<UriType>(this);
-                this.pathList = l;
-              }
-            }
+            l = new BaseList<UriType>(this);
+            this.pathList = l;
           }
           return l;
         }
@@ -1340,15 +1280,10 @@ public class ArtifactAssessment extends DomainResource {
           List<ArtifactAssessmentRelatesToComponent> l = this.relatesToList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ArtifactAssessmentRelatesToComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.relatesToList;
-              if (l == null) {
-                l = new BaseList<ArtifactAssessmentRelatesToComponent>(this);
-                this.relatesToList = l;
-              }
-            }
+            l = new BaseList<ArtifactAssessmentRelatesToComponent>(this);
+            this.relatesToList = l;
           }
           return l;
         }
@@ -1416,13 +1351,8 @@ public class ArtifactAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.freeToShare;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.freeToShare = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.freeToShare = v;
             }
           }
           return v;
@@ -1473,15 +1403,10 @@ public class ArtifactAssessment extends DomainResource {
           List<ArtifactAssessmentContentComponent> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ArtifactAssessmentContentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<ArtifactAssessmentContentComponent>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<ArtifactAssessmentContentComponent>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -1915,21 +1840,21 @@ public class ArtifactAssessment extends DomainResource {
      */
     @Child(name = "title", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A label for use in displaying and selecting the artifact assessment")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * Display of the bibliographic citation of the comment, classifier, or rating.
      */
     @Child(name = "citeAs", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How to cite the comment or rating")
-    protected volatile MarkdownType citeAs;
+    protected MarkdownType citeAs;
 
     /**
      * A reference to a resource, canonical resource, or non-FHIR resource which the comment or assessment is about.
      */
     @Child(name = "artifact", type = {Reference.class, CanonicalType.class, UriType.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The artifact assessed, commented upon or rated")
-    protected volatile DataType artifact;
+    protected DataType artifact;
 
     /**
      * Relationship that this ArtifactAssessment has with other FHIR or non-FHIR resources that already exist.
@@ -1943,28 +1868,28 @@ public class ArtifactAssessment extends DomainResource {
      */
     @Child(name = "date", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * A copyright statement relating to the artifact assessment and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the artifact assessment.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the artifact assessment was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the artifact assessment was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * A component comment, classifier, or rating of the artifact.
@@ -1979,7 +1904,7 @@ public class ArtifactAssessment extends DomainResource {
     @Child(name = "workflowStatus", type = {CodeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="submitted | triaged | waiting-for-input | resolved-no-change | resolved-change-required | deferred | duplicate | applied | published | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/artifactassessment-workflow-status")
-    protected volatile Enumeration<ArtifactAssessmentWorkflowStatus> workflowStatus;
+    protected Enumeration<ArtifactAssessmentWorkflowStatus> workflowStatus;
 
     /**
      * Indicates the disposition of the responsible party to the comment or change request.
@@ -1987,9 +1912,9 @@ public class ArtifactAssessment extends DomainResource {
     @Child(name = "disposition", type = {CodeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="unresolved | not-persuasive | persuasive | persuasive-with-modification | not-persuasive-with-modification")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/artifactassessment-disposition")
-    protected volatile Enumeration<ArtifactAssessmentDisposition> disposition;
+    protected Enumeration<ArtifactAssessmentDisposition> disposition;
 
-    private static final long serialVersionUID = -1287537099L;
+    private static final long serialVersionUID = 333238833L;
 
   /**
    * Constructor
@@ -2026,15 +1951,10 @@ public class ArtifactAssessment extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2102,13 +2022,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -2171,13 +2086,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.citeAs;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.citeAs = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.citeAs = v;
         }
       }
       return v;
@@ -2243,13 +2153,8 @@ public class ArtifactAssessment extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.artifact;
-          if (v == null) {
-            v = new Reference();
-            this.artifact = v;
-          }
-        }
+        v = new Reference();
+        this.artifact = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2271,13 +2176,8 @@ public class ArtifactAssessment extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.artifact;
-          if (v == null) {
-            v = new CanonicalType();
-            this.artifact = v;
-          }
-        }
+        v = new CanonicalType();
+        this.artifact = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2299,13 +2199,8 @@ public class ArtifactAssessment extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.artifact;
-          if (v == null) {
-            v = new UriType();
-            this.artifact = v;
-          }
-        }
+        v = new UriType();
+        this.artifact = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2341,15 +2236,10 @@ public class ArtifactAssessment extends DomainResource {
       List<ArtifactAssessmentRelatesToComponent> l = this.relatesToList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ArtifactAssessmentRelatesToComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatesToList;
-          if (l == null) {
-            l = new BaseList<ArtifactAssessmentRelatesToComponent>(this);
-            this.relatesToList = l;
-          }
-        }
+        l = new BaseList<ArtifactAssessmentRelatesToComponent>(this);
+        this.relatesToList = l;
       }
       return l;
     }
@@ -2417,13 +2307,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2486,13 +2371,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -2555,13 +2435,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -2624,13 +2499,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -2685,15 +2555,10 @@ public class ArtifactAssessment extends DomainResource {
       List<ArtifactAssessmentContentComponent> l = this.contentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ArtifactAssessmentContentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contentList;
-          if (l == null) {
-            l = new BaseList<ArtifactAssessmentContentComponent>(this);
-            this.contentList = l;
-          }
-        }
+        l = new BaseList<ArtifactAssessmentContentComponent>(this);
+        this.contentList = l;
       }
       return l;
     }
@@ -2761,13 +2626,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.workflowStatus;
-            if (v == null) {
-              v = new Enumeration<ArtifactAssessmentWorkflowStatus>(modelContext, new ArtifactAssessmentWorkflowStatusEnumFactory(modelContext));
-              this.workflowStatus = v;
-            }
-          }
+          v = new Enumeration<ArtifactAssessmentWorkflowStatus>(modelContext, new ArtifactAssessmentWorkflowStatusEnumFactory(modelContext));
+          this.workflowStatus = v;
         }
       }
       return v;
@@ -2830,13 +2690,8 @@ public class ArtifactAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.disposition;
-            if (v == null) {
-              v = new Enumeration<ArtifactAssessmentDisposition>(modelContext, new ArtifactAssessmentDispositionEnumFactory(modelContext));
-              this.disposition = v;
-            }
-          }
+          v = new Enumeration<ArtifactAssessmentDisposition>(modelContext, new ArtifactAssessmentDispositionEnumFactory(modelContext));
+          this.disposition = v;
         }
       }
       return v;

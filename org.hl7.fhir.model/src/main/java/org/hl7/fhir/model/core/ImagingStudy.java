@@ -234,14 +234,14 @@ public class ImagingStudy extends DomainResource {
          */
         @Child(name = "uid", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="DICOM Series Instance UID")
-        protected volatile IdType uid;
+        protected IdType uid;
 
         /**
          * The numeric identifier of this series in the study.
          */
         @Child(name = "number", type = {UnsignedIntType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Numeric identifier of this series")
-        protected volatile UnsignedIntType number;
+        protected UnsignedIntType number;
 
         /**
          * The distinct modality for this series. This MAY be either an acquisition modality (e.g., CT, MR) or a non-acquisition modality (e.g., segmentation, presentation state).
@@ -249,21 +249,21 @@ public class ImagingStudy extends DomainResource {
         @Child(name = "modality", type = {CodeableConcept.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The modality used for this series")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://dicom.nema.org/medical/dicom/current/output/chtml/part16/sect_CID_33.html")
-        protected volatile CodeableConcept modality;
+        protected CodeableConcept modality;
 
         /**
          * Description or classification of the series.
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Series Description or Classification")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Number of SOP Instances in the Series. The value given MAY be larger than the number of instance elements this series contains due to resource availability, security, or other factors. This element SHOULD be present if any instance elements are present.
          */
         @Child(name = "numberOfInstances", type = {UnsignedIntType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Number of Series Related Instances")
-        protected volatile UnsignedIntType numberOfInstances;
+        protected UnsignedIntType numberOfInstances;
 
         /**
          * The network service providing access for the study. See implementation notes for information about [using DICOM endpoints](imagingstudy.html#endpoints).
@@ -292,7 +292,7 @@ public class ImagingStudy extends DomainResource {
          */
         @Child(name = "started", type = {DateTimeType.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When the series started")
-        protected volatile DateTimeType started;
+        protected DateTimeType started;
 
         /**
          * Indicates who or what performed the series and how they were involved.
@@ -308,7 +308,7 @@ public class ImagingStudy extends DomainResource {
         @Description(shortDefinition="A single SOP instance from the series")
         protected List<ImagingStudySeriesInstanceComponent> instanceList;
 
-        private static final long serialVersionUID = -1034646058L;
+        private static final long serialVersionUID = 178202328L;
 
     /**
      * Constructor
@@ -354,13 +354,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uid;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.uid = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.uid = v;
             }
           }
           return v;
@@ -419,13 +414,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -484,13 +474,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modality;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.modality = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.modality = v;
             }
           }
           return v;
@@ -527,13 +512,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -596,13 +576,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.numberOfInstances;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.numberOfInstances = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.numberOfInstances = v;
             }
           }
           return v;
@@ -653,15 +628,10 @@ public class ImagingStudy extends DomainResource {
           List<Reference> l = this.endpointList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.endpointList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.endpointList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.endpointList = l;
           }
           return l;
         }
@@ -721,15 +691,10 @@ public class ImagingStudy extends DomainResource {
           List<CodeableReference> l = this.bodySiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.bodySiteList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.bodySiteList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.bodySiteList = l;
           }
           return l;
         }
@@ -789,15 +754,10 @@ public class ImagingStudy extends DomainResource {
           List<Reference> l = this.specimenList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.specimenList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.specimenList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.specimenList = l;
           }
           return l;
         }
@@ -865,13 +825,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.started;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.started = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.started = v;
             }
           }
           return v;
@@ -926,15 +881,10 @@ public class ImagingStudy extends DomainResource {
           List<ImagingStudySeriesPerformerComponent> l = this.performerList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImagingStudySeriesPerformerComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.performerList;
-              if (l == null) {
-                l = new BaseList<ImagingStudySeriesPerformerComponent>(this);
-                this.performerList = l;
-              }
-            }
+            l = new BaseList<ImagingStudySeriesPerformerComponent>(this);
+            this.performerList = l;
           }
           return l;
         }
@@ -994,15 +944,10 @@ public class ImagingStudy extends DomainResource {
           List<ImagingStudySeriesInstanceComponent> l = this.instanceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ImagingStudySeriesInstanceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.instanceList;
-              if (l == null) {
-                l = new BaseList<ImagingStudySeriesInstanceComponent>(this);
-                this.instanceList = l;
-              }
-            }
+            l = new BaseList<ImagingStudySeriesInstanceComponent>(this);
+            this.instanceList = l;
           }
           return l;
         }
@@ -1484,16 +1429,16 @@ public class ImagingStudy extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/series-performer-function")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * Indicates who or what performed the imaging study.
          */
         @Child(name = "actor", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, Device.class, RelatedPerson.class, HealthcareService.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who performed imaging study")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -1220984139L;
+        private static final long serialVersionUID = 48812613L;
 
     /**
      * Constructor
@@ -1538,13 +1483,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -1581,13 +1521,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -1780,37 +1715,37 @@ public class ImagingStudy extends DomainResource {
          */
         @Child(name = "uid", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="DICOM SOP Instance UID")
-        protected volatile IdType uid;
+        protected IdType uid;
 
         /**
          * DICOM instance  type.
          */
         @Child(name = "sopClass", type = {OidType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="DICOM class type")
-        protected volatile OidType sopClass;
+        protected OidType sopClass;
 
         /**
          * The number of the instance assigned by the creator of the series. MAY or MAY NOT correspond to intended display order.
          */
         @Child(name = "number", type = {UnsignedIntType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The number of this instance in the series")
-        protected volatile UnsignedIntType number;
+        protected UnsignedIntType number;
 
         /**
          * The number frames in a multiframe image.
          */
         @Child(name = "numberOfFrames", type = {UnsignedIntType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The number of this instance in the series")
-        protected volatile UnsignedIntType numberOfFrames;
+        protected UnsignedIntType numberOfFrames;
 
         /**
          * The title of the instance.
          */
         @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name or title of the instance")
-        protected volatile StringType title;
+        protected StringType title;
 
-        private static final long serialVersionUID = 1801946668L;
+        private static final long serialVersionUID = 769231668L;
 
     /**
      * Constructor
@@ -1856,13 +1791,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uid;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.uid = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.uid = v;
             }
           }
           return v;
@@ -1921,13 +1851,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sopClass;
-                if (v == null) {
-                  v = new OidType(modelContext);
-                  this.sopClass = v;
-                }
-              }
+              v = new OidType(modelContext);
+              this.sopClass = v;
             }
           }
           return v;
@@ -1986,13 +1911,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -2051,13 +1971,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.numberOfFrames;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.numberOfFrames = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.numberOfFrames = v;
             }
           }
           return v;
@@ -2116,13 +2031,8 @@ public class ImagingStudy extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -2423,7 +2333,7 @@ public class ImagingStudy extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="registered | available | cancelled | entered-in-error | unknown | inactive")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/imagingstudy-status")
-    protected volatile Enumeration<ImagingStudyStatus> status;
+    protected Enumeration<ImagingStudyStatus> status;
 
     /**
      * All the distinct values of series.modality. This MAY be either an acquisition or a non-acquisition modality.
@@ -2438,21 +2348,21 @@ public class ImagingStudy extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Device.class, Group.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who or what is the subject of the study")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The healthcare event (e.g. a patient and healthcare provider interaction) during which the imaging data represented by this imaging study was acquired.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter with which this imaging study is associated")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Date and time the study started.
      */
     @Child(name = "started", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the study was started")
-    protected volatile DateTimeType started;
+    protected DateTimeType started;
 
     /**
      * A plan or order that is fulfilled in whole or in part by this imaging study.
@@ -2473,7 +2383,7 @@ public class ImagingStudy extends DomainResource {
      */
     @Child(name = "referrer", type = {Practitioner.class, PractitionerRole.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Referring physician")
-    protected volatile Reference referrer;
+    protected Reference referrer;
 
     /**
      * The network service providing access (e.g., query, view, or retrieval) for the study. See implementation notes for information about using DICOM endpoints. A study-level endpoint applies to each series in the study, unless overridden by a series-level endpoint with the same Endpoint.connectionType.
@@ -2487,7 +2397,7 @@ public class ImagingStudy extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where imaging study occurred")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * Describes why the imaging study occurred in coded or textual form or indicates another resource whose existence justifies this imaging study.
@@ -2509,21 +2419,21 @@ public class ImagingStudy extends DomainResource {
      */
     @Child(name = "description", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Study Description or Classification")
-    protected volatile StringType description;
+    protected StringType description;
 
     /**
      * Number of known Series in the Study. This value might be present even if the ImagingStudy.series element is empty or only partially populated.
      */
     @Child(name = "numberOfSeries", type = {UnsignedIntType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of Study Related Series")
-    protected volatile UnsignedIntType numberOfSeries;
+    protected UnsignedIntType numberOfSeries;
 
     /**
      * Number of known SOP Instances in Study. This value might be present even if the ImagingStudy.series.instance elements are empty or only partially populated.
      */
     @Child(name = "numberOfInstances", type = {UnsignedIntType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of Study Related Instances")
-    protected volatile UnsignedIntType numberOfInstances;
+    protected UnsignedIntType numberOfInstances;
 
     /**
      * The set of Series belonging to the study. Each Series contains a set of SOP Instances, which could be images, waveforms, or other content.
@@ -2532,7 +2442,7 @@ public class ImagingStudy extends DomainResource {
     @Description(shortDefinition="The set of Series belonging to the study")
     protected List<ImagingStudySeriesComponent> seriesList;
 
-    private static final long serialVersionUID = 18201524L;
+    private static final long serialVersionUID = -1512057854L;
 
   /**
    * Constructor
@@ -2570,15 +2480,10 @@ public class ImagingStudy extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2646,13 +2551,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ImagingStudyStatus>(modelContext, new ImagingStudyStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ImagingStudyStatus>(modelContext, new ImagingStudyStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2703,15 +2603,10 @@ public class ImagingStudy extends DomainResource {
       List<CodeableConcept> l = this.modalityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modalityList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.modalityList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.modalityList = l;
       }
       return l;
     }
@@ -2779,13 +2674,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -2822,13 +2712,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -2865,13 +2750,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.started;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.started = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.started = v;
         }
       }
       return v;
@@ -2926,15 +2806,10 @@ public class ImagingStudy extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -2994,15 +2869,10 @@ public class ImagingStudy extends DomainResource {
       List<Reference> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.procedureList = l;
       }
       return l;
     }
@@ -3070,13 +2940,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.referrer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.referrer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.referrer = v;
         }
       }
       return v;
@@ -3105,15 +2970,10 @@ public class ImagingStudy extends DomainResource {
       List<Reference> l = this.endpointList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endpointList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.endpointList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.endpointList = l;
       }
       return l;
     }
@@ -3181,13 +3041,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -3216,15 +3071,10 @@ public class ImagingStudy extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -3284,15 +3134,10 @@ public class ImagingStudy extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -3360,13 +3205,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3429,13 +3269,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.numberOfSeries;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.numberOfSeries = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.numberOfSeries = v;
         }
       }
       return v;
@@ -3494,13 +3329,8 @@ public class ImagingStudy extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.numberOfInstances;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.numberOfInstances = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.numberOfInstances = v;
         }
       }
       return v;
@@ -3551,15 +3381,10 @@ public class ImagingStudy extends DomainResource {
       List<ImagingStudySeriesComponent> l = this.seriesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ImagingStudySeriesComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.seriesList;
-          if (l == null) {
-            l = new BaseList<ImagingStudySeriesComponent>(this);
-            this.seriesList = l;
-          }
-        }
+        l = new BaseList<ImagingStudySeriesComponent>(this);
+        this.seriesList = l;
       }
       return l;
     }

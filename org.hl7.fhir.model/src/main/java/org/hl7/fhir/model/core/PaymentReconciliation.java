@@ -321,49 +321,49 @@ public class PaymentReconciliation extends DomainResource {
          */
         @Child(name = "identifier", type = {Identifier.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business identifier of the payment detail")
-        protected volatile Identifier identifier;
+        protected Identifier identifier;
 
         /**
          * Unique identifier for the prior payment item for the referenced payable.
          */
         @Child(name = "predecessor", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business identifier of the prior payment detail")
-        protected volatile Identifier predecessor;
+        protected Identifier predecessor;
 
         /**
          * Specific resource to which the payment/adjustment/advance applies.
          */
         @Child(name = "target", type = {Claim.class, Account.class, Encounter.class, Patient.class, Group.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Subject of the payment")
-        protected volatile Reference target;
+        protected Reference target;
 
         /**
          *  Identifies the claim line item, encounter or other sub-element being paid. Note payment may be partial, that is not match the then outstanding balance or amount incurred.
          */
         @Child(name = "targetItem", type = {StringType.class, Identifier.class, PositiveIntType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Sub-element of the subject")
-        protected volatile DataType targetItem;
+        protected DataType targetItem;
 
         /**
          * Selection criteria for the individual or the group.
          */
         @Child(name = "characteristics", type = {Observation.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Selection criteria")
-        protected volatile Reference characteristics;
+        protected Reference characteristics;
 
         /**
          * The Encounter to which this payment applies, may be completed by the receiver, used for search.
          */
         @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Applied-to encounter")
-        protected volatile Reference encounter;
+        protected Reference encounter;
 
         /**
          * The Account to which this payment applies, may be completed by the receiver, used for search.
          */
         @Child(name = "account", type = {Account.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Applied-to account")
-        protected volatile Reference account;
+        protected Reference account;
 
         /**
          * Code to indicate the nature of the payment.
@@ -371,49 +371,49 @@ public class PaymentReconciliation extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Category of payment")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The party which submitted the claim or financial transaction.
          */
         @Child(name = "submitter", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Submitter of the request")
-        protected volatile Reference submitter;
+        protected Reference submitter;
 
         /**
          * A resource, such as a ClaimResponse, which contains a commitment to payment.
          */
         @Child(name = "response", type = {ClaimResponse.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Response committing to a payment")
-        protected volatile Reference response;
+        protected Reference response;
 
         /**
          * The date from the response resource containing a commitment to pay.
          */
         @Child(name = "date", type = {DateType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date of commitment to pay")
-        protected volatile DateType date;
+        protected DateType date;
 
         /**
          * A reference to the individual who is responsible for inquiries regarding the response and its payment.
          */
         @Child(name = "responsible", type = {PractitionerRole.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Contact for the response")
-        protected volatile Reference responsible;
+        protected Reference responsible;
 
         /**
          * The party which is receiving the payment.
          */
         @Child(name = "payee", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Recipient of the payment")
-        protected volatile Reference payee;
+        protected Reference payee;
 
         /**
          * The monetary amount allocated from the total payment to the payable.
          */
         @Child(name = "amount", type = {Money.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount allocated to this payable")
-        protected volatile Money amount;
+        protected Money amount;
 
         /**
          * The numbers associated with notes below which apply to the adjudication of this item.
@@ -422,7 +422,7 @@ public class PaymentReconciliation extends DomainResource {
         @Description(shortDefinition="Applicable note numbers")
         protected List<PositiveIntType> noteNumberList;
 
-        private static final long serialVersionUID = 604023852L;
+        private static final long serialVersionUID = -339581054L;
 
     /**
      * Constructor
@@ -456,13 +456,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifier;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.identifier = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.identifier = v;
             }
           }
           return v;
@@ -499,13 +494,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.predecessor;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.predecessor = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.predecessor = v;
             }
           }
           return v;
@@ -542,13 +532,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.target;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.target = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.target = v;
             }
           }
           return v;
@@ -588,13 +573,8 @@ public class PaymentReconciliation extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.targetItem;
-              if (v == null) {
-                v = new StringType();
-                this.targetItem = v;
-              }
-            }
+            v = new StringType();
+            this.targetItem = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -616,13 +596,8 @@ public class PaymentReconciliation extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.targetItem;
-              if (v == null) {
-                v = new Identifier();
-                this.targetItem = v;
-              }
-            }
+            v = new Identifier();
+            this.targetItem = v;
           }
           if (!(v instanceof Identifier))
             throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -644,13 +619,8 @@ public class PaymentReconciliation extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.targetItem;
-              if (v == null) {
-                v = new PositiveIntType();
-                this.targetItem = v;
-              }
-            }
+            v = new PositiveIntType();
+            this.targetItem = v;
           }
           if (!(v instanceof PositiveIntType))
             throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -694,13 +664,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.characteristics;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.characteristics = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.characteristics = v;
             }
           }
           return v;
@@ -737,13 +702,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.encounter;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.encounter = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.encounter = v;
             }
           }
           return v;
@@ -780,13 +740,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.account;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.account = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.account = v;
             }
           }
           return v;
@@ -823,13 +778,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -866,13 +816,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.submitter;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.submitter = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.submitter = v;
             }
           }
           return v;
@@ -909,13 +854,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.response;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.response = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.response = v;
             }
           }
           return v;
@@ -952,13 +892,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -1021,13 +956,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.responsible;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.responsible = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.responsible = v;
             }
           }
           return v;
@@ -1064,13 +994,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.payee;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.payee = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.payee = v;
             }
           }
           return v;
@@ -1107,13 +1032,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -1142,15 +1062,10 @@ public class PaymentReconciliation extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -1738,14 +1653,14 @@ public class PaymentReconciliation extends DomainResource {
          */
         @Child(name = "class", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business kind of note")
-        protected volatile CodeableConcept class_;
+        protected CodeableConcept class_;
 
         /**
          * A number to uniquely identify a note entry.
          */
         @Child(name = "number", type = {PositiveIntType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Note instance identifier")
-        protected volatile PositiveIntType number;
+        protected PositiveIntType number;
 
         /**
          * The business purpose of the note text.
@@ -1753,16 +1668,16 @@ public class PaymentReconciliation extends DomainResource {
         @Child(name = "type", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="display | print | printoper")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/note-type")
-        protected volatile Enumeration<NoteType> type;
+        protected Enumeration<NoteType> type;
 
         /**
          * The explanation or description associated with the processing.
          */
         @Child(name = "text", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Note explanatory text")
-        protected volatile MarkdownType text;
+        protected MarkdownType text;
 
-        private static final long serialVersionUID = -617712052L;
+        private static final long serialVersionUID = 2126006690L;
 
     /**
      * Constructor
@@ -1796,13 +1711,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.class_;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.class_ = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.class_ = v;
             }
           }
           return v;
@@ -1839,13 +1749,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -1904,13 +1809,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<NoteType>(modelContext, new NoteTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<NoteType>(modelContext, new NoteTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1973,13 +1873,8 @@ public class PaymentReconciliation extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -2257,7 +2152,7 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Category of payment")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * The status of the resource instance.
@@ -2265,14 +2160,14 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fm-status")
-    protected volatile Enumeration<FinancialResourceStatusCodes> status;
+    protected Enumeration<FinancialResourceStatusCodes> status;
 
     /**
      * Used to indicate why the status has changed.
      */
     @Child(name = "statusReason", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for status change")
-    protected volatile StringType statusReason;
+    protected StringType statusReason;
 
     /**
      * The workflow or activity which gave rise to or during which the payment ocurred such as a kiosk, deposit on account, periodic payment etc.
@@ -2280,28 +2175,28 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "kind", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Workflow originating payment")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-kind")
-    protected volatile CodeableConcept kind;
+    protected CodeableConcept kind;
 
     /**
      * The period of time for which payments have been gathered into this bulk payment for settlement.
      */
     @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Period covered")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * The date when the resource was created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Creation date")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * Payment enterer if not the actual payment issuer.
      */
     @Child(name = "enterer", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Who entered the payment")
-    protected volatile Reference enterer;
+    protected Reference enterer;
 
     /**
      * The type of the source such as patient or insurance.
@@ -2309,28 +2204,28 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "issuerType", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Nature of the source")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-issuertype")
-    protected volatile CodeableConcept issuerType;
+    protected CodeableConcept issuerType;
 
     /**
      * The party who generated the payment.
      */
     @Child(name = "paymentIssuer", type = {Organization.class, Patient.class, RelatedPerson.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Party generating payment")
-    protected volatile Reference paymentIssuer;
+    protected Reference paymentIssuer;
 
     /**
      * Original request resource reference.
      */
     @Child(name = "request", type = {Task.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Reference to requesting resource")
-    protected volatile Reference request;
+    protected Reference request;
 
     /**
      * The practitioner who is responsible for the services rendered to the patient.
      */
     @Child(name = "requestor", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Responsible practitioner")
-    protected volatile Reference requestor;
+    protected Reference requestor;
 
     /**
      * The outcome of a request for a reconciliation.
@@ -2338,28 +2233,28 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "outcome", type = {CodeType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="queued | complete | error | partial")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-outcome")
-    protected volatile Enumeration<PaymentOutcome> outcome;
+    protected Enumeration<PaymentOutcome> outcome;
 
     /**
      * A human readable description of the status of the request for the reconciliation.
      */
     @Child(name = "disposition", type = {StringType.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Disposition message")
-    protected volatile StringType disposition;
+    protected StringType disposition;
 
     /**
      * The date of payment as indicated on the financial instrument.
      */
     @Child(name = "date", type = {DateType.class}, order=14, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When payment issued")
-    protected volatile DateType date;
+    protected DateType date;
 
     /**
      * The location of the site or device for electronic transfers or physical location for cash payments.
      */
     @Child(name = "location", type = {Location.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Where payment collected")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * The means of payment such as check, card cash, or electronic funds transfer.
@@ -2367,77 +2262,77 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "method", type = {CodeableConcept.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Payment instrument")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0570")
-    protected volatile CodeableConcept method;
+    protected CodeableConcept method;
 
     /**
      * The card brand such as debit, Visa, Amex etc. used if a card is the method of payment.
      */
     @Child(name = "cardBrand", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Type of card")
-    protected volatile StringType cardBrand;
+    protected StringType cardBrand;
 
     /**
      * A portion of the account number, often the last 4 digits, used for verification not charging purposes.
      */
     @Child(name = "accountNumber", type = {StringType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Digits for verification")
-    protected volatile StringType accountNumber;
+    protected StringType accountNumber;
 
     /**
      * The year and month (YYYY-MM) when the instrument, typically card, expires.
      */
     @Child(name = "expirationDate", type = {DateType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Expiration year-month")
-    protected volatile DateType expirationDate;
+    protected DateType expirationDate;
 
     /**
      * The name of the card processor, etf processor, bank for checks.
      */
     @Child(name = "processor", type = {StringType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Processor name")
-    protected volatile StringType processor;
+    protected StringType processor;
 
     /**
      * The check number, eft reference, car processor reference.
      */
     @Child(name = "referenceNumber", type = {StringType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Check number or payment reference")
-    protected volatile StringType referenceNumber;
+    protected StringType referenceNumber;
 
     /**
      * An alphanumeric issued by the processor to confirm the successful issuance of payment.
      */
     @Child(name = "authorization", type = {StringType.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Authorization number")
-    protected volatile StringType authorization;
+    protected StringType authorization;
 
     /**
      * The amount offered by the issuer, typically applies to cash when the issuer provides an amount in bank note denominations equal to or excess of the amount actually being paid.
      */
     @Child(name = "tenderedAmount", type = {Money.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Amount offered by the issuer")
-    protected volatile Money tenderedAmount;
+    protected Money tenderedAmount;
 
     /**
      * The amount returned by the receiver which is excess to the amount payable, often referred to as 'change'.
      */
     @Child(name = "returnedAmount", type = {Money.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Amount returned by the receiver")
-    protected volatile Money returnedAmount;
+    protected Money returnedAmount;
 
     /**
      * Total payment amount as indicated on the financial instrument.
      */
     @Child(name = "amount", type = {Money.class}, order=25, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Total amount of Payment")
-    protected volatile Money amount;
+    protected Money amount;
 
     /**
      * Issuer's unique identifier for the payment instrument.
      */
     @Child(name = "paymentIdentifier", type = {Identifier.class}, order=26, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Business identifier for the payment")
-    protected volatile Identifier paymentIdentifier;
+    protected Identifier paymentIdentifier;
 
     /**
      * Distribution of the payment amount for a previously acknowledged payable.
@@ -2452,7 +2347,7 @@ public class PaymentReconciliation extends DomainResource {
     @Child(name = "formCode", type = {CodeableConcept.class}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Printed form identifier")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/forms")
-    protected volatile CodeableConcept formCode;
+    protected CodeableConcept formCode;
 
     /**
      * A note that describes or explains the processing in a human readable form.
@@ -2461,7 +2356,7 @@ public class PaymentReconciliation extends DomainResource {
     @Description(shortDefinition="Note concerning processing")
     protected List<NotesComponent> processNoteList;
 
-    private static final long serialVersionUID = 850042419L;
+    private static final long serialVersionUID = -2130541851L;
 
   /**
    * Constructor
@@ -2501,15 +2396,10 @@ public class PaymentReconciliation extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2577,13 +2467,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -2620,13 +2505,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2685,13 +2565,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -2754,13 +2629,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.kind = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.kind = v;
         }
       }
       return v;
@@ -2797,13 +2667,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -2840,13 +2705,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -2905,13 +2765,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.enterer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.enterer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.enterer = v;
         }
       }
       return v;
@@ -2948,13 +2803,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.issuerType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.issuerType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.issuerType = v;
         }
       }
       return v;
@@ -2991,13 +2841,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.paymentIssuer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.paymentIssuer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.paymentIssuer = v;
         }
       }
       return v;
@@ -3034,13 +2879,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.request;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.request = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.request = v;
         }
       }
       return v;
@@ -3077,13 +2917,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requestor;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requestor = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requestor = v;
         }
       }
       return v;
@@ -3120,13 +2955,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outcome;
-            if (v == null) {
-              v = new Enumeration<PaymentOutcome>(modelContext, new PaymentOutcomeEnumFactory(modelContext));
-              this.outcome = v;
-            }
-          }
+          v = new Enumeration<PaymentOutcome>(modelContext, new PaymentOutcomeEnumFactory(modelContext));
+          this.outcome = v;
         }
       }
       return v;
@@ -3189,13 +3019,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.disposition;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.disposition = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.disposition = v;
         }
       }
       return v;
@@ -3258,13 +3083,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3323,13 +3143,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -3366,13 +3181,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.method;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.method = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.method = v;
         }
       }
       return v;
@@ -3409,13 +3219,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.cardBrand;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.cardBrand = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.cardBrand = v;
         }
       }
       return v;
@@ -3478,13 +3283,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.accountNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.accountNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.accountNumber = v;
         }
       }
       return v;
@@ -3547,13 +3347,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expirationDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.expirationDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.expirationDate = v;
         }
       }
       return v;
@@ -3616,13 +3411,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.processor;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.processor = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.processor = v;
         }
       }
       return v;
@@ -3685,13 +3475,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.referenceNumber;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.referenceNumber = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.referenceNumber = v;
         }
       }
       return v;
@@ -3754,13 +3539,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authorization;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.authorization = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.authorization = v;
         }
       }
       return v;
@@ -3823,13 +3603,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.tenderedAmount;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.tenderedAmount = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.tenderedAmount = v;
         }
       }
       return v;
@@ -3866,13 +3641,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.returnedAmount;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.returnedAmount = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.returnedAmount = v;
         }
       }
       return v;
@@ -3909,13 +3679,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.amount;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.amount = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.amount = v;
         }
       }
       return v;
@@ -3952,13 +3717,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.paymentIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.paymentIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.paymentIdentifier = v;
         }
       }
       return v;
@@ -3987,15 +3747,10 @@ public class PaymentReconciliation extends DomainResource {
       List<PaymentReconciliationAllocationComponent> l = this.allocationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PaymentReconciliationAllocationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.allocationList;
-          if (l == null) {
-            l = new BaseList<PaymentReconciliationAllocationComponent>(this);
-            this.allocationList = l;
-          }
-        }
+        l = new BaseList<PaymentReconciliationAllocationComponent>(this);
+        this.allocationList = l;
       }
       return l;
     }
@@ -4063,13 +3818,8 @@ public class PaymentReconciliation extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.formCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.formCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.formCode = v;
         }
       }
       return v;
@@ -4098,15 +3848,10 @@ public class PaymentReconciliation extends DomainResource {
       List<NotesComponent> l = this.processNoteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NotesComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.processNoteList;
-          if (l == null) {
-            l = new BaseList<NotesComponent>(this);
-            this.processNoteList = l;
-          }
-        }
+        l = new BaseList<NotesComponent>(this);
+        this.processNoteList = l;
       }
       return l;
     }

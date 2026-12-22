@@ -67,7 +67,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "role", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Role that the moiety is playing")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Identifier by which this moiety substance is known.
@@ -81,7 +81,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Textual name for this moiety substance")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Stereochemistry type.
@@ -89,7 +89,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "stereochemistry", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Stereochemistry type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-stereochemistry")
-        protected volatile CodeableConcept stereochemistry;
+        protected CodeableConcept stereochemistry;
 
         /**
          * Optical activity type.
@@ -97,21 +97,21 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "opticalActivity", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Optical activity type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-optical-activity")
-        protected volatile CodeableConcept opticalActivity;
+        protected CodeableConcept opticalActivity;
 
         /**
          * Molecular formula for this moiety of this substance, typically using the Hill system.
          */
         @Child(name = "molecularFormula", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Molecular formula for this moiety (e.g. with the Hill system)")
-        protected volatile StringType molecularFormula;
+        protected StringType molecularFormula;
 
         /**
          * Quantitative value for this moiety.
          */
         @Child(name = "amount", type = {Quantity.class, StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Quantitative value for this moiety")
-        protected volatile DataType amount;
+        protected DataType amount;
 
         /**
          * The measurement type of the quantitative value. In capturing the actual relative amounts of substances or molecular fragments it may be necessary to indicate whether the amount refers to, for example, a mole ratio or weight ratio.
@@ -119,9 +119,9 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "measurementType", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The measurement type of the quantitative value")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-amount-type")
-        protected volatile CodeableConcept measurementType;
+        protected CodeableConcept measurementType;
 
-        private static final long serialVersionUID = 1032202288L;
+        private static final long serialVersionUID = 780622410L;
 
     /**
      * Constructor
@@ -155,13 +155,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -190,15 +185,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Identifier> l = this.identifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.identifierList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.identifierList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.identifierList = l;
           }
           return l;
         }
@@ -266,13 +256,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -335,13 +320,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.stereochemistry;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.stereochemistry = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.stereochemistry = v;
             }
           }
           return v;
@@ -378,13 +358,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.opticalActivity;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.opticalActivity = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.opticalActivity = v;
             }
           }
           return v;
@@ -421,13 +396,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.molecularFormula;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.molecularFormula = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.molecularFormula = v;
             }
           }
           return v;
@@ -493,13 +463,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Quantity();
-                this.amount = v;
-              }
-            }
+            v = new Quantity();
+            this.amount = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -521,13 +486,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new StringType();
-                this.amount = v;
-              }
-            }
+            v = new StringType();
+            this.amount = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -571,13 +531,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measurementType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.measurementType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.measurementType = v;
             }
           }
           return v;
@@ -942,7 +897,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "technique", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The method used to find the characterization e.g. HPLC")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-structure-technique")
-        protected volatile CodeableConcept technique;
+        protected CodeableConcept technique;
 
         /**
          * Describes the nature of the chemical entity and explains, for instance, whether this is a base or a salt form.
@@ -950,14 +905,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "form", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes the nature of the chemical entity and explains, for instance, whether this is a base or a salt form")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-form")
-        protected volatile CodeableConcept form;
+        protected CodeableConcept form;
 
         /**
          * The description or justification in support of the interpretation of the data file.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The description or justification in support of the interpretation of the data file")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * The data produced by the analytical instrument or a pictorial representation of that data. Examples: a JCAMP, JDX, or ADX file, or a chromatogram or spectrum analysis.
@@ -966,7 +921,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="The data produced by the analytical instrument or a pictorial representation of that data. Examples: a JCAMP, JDX, or ADX file, or a chromatogram or spectrum analysis")
         protected List<Attachment> fileList;
 
-        private static final long serialVersionUID = -708304822L;
+        private static final long serialVersionUID = -552566238L;
 
     /**
      * Constructor
@@ -1000,13 +955,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.technique;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.technique = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.technique = v;
             }
           }
           return v;
@@ -1043,13 +993,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.form;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.form = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.form = v;
             }
           }
           return v;
@@ -1086,13 +1031,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1147,15 +1087,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Attachment> l = this.fileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.fileList;
-              if (l == null) {
-                l = new BaseList<Attachment>(this);
-                this.fileList = l;
-              }
-            }
+            l = new BaseList<Attachment>(this);
+            this.fileList = l;
           }
           return l;
         }
@@ -1437,16 +1372,16 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code expressing the type of property")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-characteristic-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A value for the property.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, DateType.class, BooleanType.class, Attachment.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the property")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -1491,13 +1426,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1537,13 +1467,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1565,13 +1490,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1593,13 +1513,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1621,13 +1536,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1649,13 +1559,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1677,13 +1582,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1912,7 +1812,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "method", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The method by which the weight was determined")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-weight-method")
-        protected volatile CodeableConcept method;
+        protected CodeableConcept method;
 
         /**
          * Type of molecular weight such as exact, average (also known as. number average), weight average.
@@ -1920,16 +1820,16 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of molecular weight e.g. exact, average, weight average")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-weight-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Used to capture quantitative values for a variety of elements. If only limits are given, the arithmetic mean would be the average. If only a single definite value for a given element is given, it would be captured in this field.
          */
         @Child(name = "amount", type = {Quantity.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Used to capture quantitative values for a variety of elements")
-        protected volatile Quantity amount;
+        protected Quantity amount;
 
-        private static final long serialVersionUID = -1976577917L;
+        private static final long serialVersionUID = -1058205521L;
 
     /**
      * Constructor
@@ -1974,13 +1874,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.method = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.method = v;
             }
           }
           return v;
@@ -2017,13 +1912,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2060,13 +1950,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -2287,7 +2172,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "stereochemistry", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Stereochemistry type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-stereochemistry")
-        protected volatile CodeableConcept stereochemistry;
+        protected CodeableConcept stereochemistry;
 
         /**
          * Optical activity type.
@@ -2295,28 +2180,28 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "opticalActivity", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Optical activity type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-optical-activity")
-        protected volatile CodeableConcept opticalActivity;
+        protected CodeableConcept opticalActivity;
 
         /**
          * An expression which states the number and type of atoms present in a molecule of a substance.
          */
         @Child(name = "molecularFormula", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An expression which states the number and type of atoms present in a molecule of a substance")
-        protected volatile StringType molecularFormula;
+        protected StringType molecularFormula;
 
         /**
          * Specified per moiety according to the Hill system, i.e. first C, then H, then alphabetical, each moiety separated by a dot.
          */
         @Child(name = "molecularFormulaByMoiety", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specified per moiety according to the Hill system")
-        protected volatile StringType molecularFormulaByMoiety;
+        protected StringType molecularFormulaByMoiety;
 
         /**
          * The molecular weight or weight range (for proteins, polymers or nucleic acids).
          */
         @Child(name = "molecularWeight", type = {SubstanceDefinitionMolecularWeightComponent.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The molecular weight or weight range")
-        protected volatile SubstanceDefinitionMolecularWeightComponent molecularWeight;
+        protected SubstanceDefinitionMolecularWeightComponent molecularWeight;
 
         /**
          * The method used to elucidate the structure of the drug substance. Examples: X-ray, NMR, Peptide mapping, Ligand binding assay.
@@ -2340,7 +2225,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="A depiction of the structure of the substance")
         protected List<SubstanceDefinitionStructureRepresentationComponent> representationList;
 
-        private static final long serialVersionUID = 1685867396L;
+        private static final long serialVersionUID = 720639826L;
 
     /**
      * Constructor
@@ -2374,13 +2259,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.stereochemistry;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.stereochemistry = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.stereochemistry = v;
             }
           }
           return v;
@@ -2417,13 +2297,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.opticalActivity;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.opticalActivity = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.opticalActivity = v;
             }
           }
           return v;
@@ -2460,13 +2335,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.molecularFormula;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.molecularFormula = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.molecularFormula = v;
             }
           }
           return v;
@@ -2529,13 +2399,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.molecularFormulaByMoiety;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.molecularFormulaByMoiety = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.molecularFormulaByMoiety = v;
             }
           }
           return v;
@@ -2598,13 +2463,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.molecularWeight;
-                if (v == null) {
-                  v = new SubstanceDefinitionMolecularWeightComponent(this.modelContext);
-                  this.molecularWeight = v;
-                }
-              }
+              v = new SubstanceDefinitionMolecularWeightComponent(this.modelContext);
+              this.molecularWeight = v;
             }
           }
           return v;
@@ -2633,15 +2493,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.techniqueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.techniqueList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.techniqueList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.techniqueList = l;
           }
           return l;
         }
@@ -2701,15 +2556,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceDocumentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceDocumentList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceDocumentList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceDocumentList = l;
           }
           return l;
         }
@@ -2769,15 +2619,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionStructureRepresentationComponent> l = this.representationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.representationList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this);
-                this.representationList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this);
+            this.representationList = l;
           }
           return l;
         }
@@ -3175,14 +3020,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The kind of structural representation (e.g. full, partial)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-representation-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The structural representation as a text string in a standard format.
          */
         @Child(name = "representation", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The structural representation as a text string in a standard format")
-        protected volatile StringType representation;
+        protected StringType representation;
 
         /**
          * The format of the representation e.g. InChI, SMILES, MOLFILE, CDX, SDF, PDB, mmCIF. The logical content type rather than the physical file format of a document.
@@ -3190,16 +3035,16 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "format", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The format of the representation e.g. InChI, SMILES, MOLFILE (note: not the physical file format)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-representation-format")
-        protected volatile CodeableConcept format;
+        protected CodeableConcept format;
 
         /**
          * An attached file with the structural representation e.g. a molecular structure graphic of the substance, a JCAMP or AnIML file.
          */
         @Child(name = "document", type = {DocumentReference.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An attachment with the structural representation e.g. a structure graphic or AnIML file")
-        protected volatile Reference document;
+        protected Reference document;
 
-        private static final long serialVersionUID = 1392257715L;
+        private static final long serialVersionUID = 1564845773L;
 
     /**
      * Constructor
@@ -3233,13 +3078,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -3276,13 +3116,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.representation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.representation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.representation = v;
             }
           }
           return v;
@@ -3345,13 +3180,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.format;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.format = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.format = v;
             }
           }
           return v;
@@ -3388,13 +3218,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.document;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.document = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.document = v;
             }
           }
           return v;
@@ -3640,7 +3465,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The specific code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Status of the code assignment, for example 'provisional', 'approved'.
@@ -3648,14 +3473,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "status", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Status of the code assignment, for example 'provisional', 'approved'")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-        protected volatile CodeableConcept status;
+        protected CodeableConcept status;
 
         /**
          * The date at which the code status was changed as part of the terminology maintenance.
          */
         @Child(name = "statusDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The date at which the code status was changed")
-        protected volatile DateTimeType statusDate;
+        protected DateTimeType statusDate;
 
         /**
          * Any comment can be provided in this field, if necessary.
@@ -3671,7 +3496,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Supporting literature")
         protected List<Reference> sourceList;
 
-        private static final long serialVersionUID = 725529688L;
+        private static final long serialVersionUID = 210915740L;
 
     /**
      * Constructor
@@ -3705,13 +3530,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3748,13 +3568,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.status = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -3791,13 +3606,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.statusDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.statusDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.statusDate = v;
             }
           }
           return v;
@@ -3852,15 +3662,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -3920,15 +3725,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -4239,7 +4039,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The actual name")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Name type, for example 'systematic',  'scientific, 'brand'.
@@ -4247,7 +4047,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name type e.g. 'systematic',  'scientific, 'brand'")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-name-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The status of the name, for example 'current', 'proposed'.
@@ -4255,14 +4055,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "status", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status of the name e.g. 'current', 'proposed'")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-        protected volatile CodeableConcept status;
+        protected CodeableConcept status;
 
         /**
          * If this is the preferred name for this substance.
          */
         @Child(name = "preferred", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="If this is the preferred name for this substance")
-        protected volatile BooleanType preferred;
+        protected BooleanType preferred;
 
         /**
          * Human language that the name is written in.
@@ -4316,7 +4116,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Supporting literature")
         protected List<Reference> sourceList;
 
-        private static final long serialVersionUID = 2057220713L;
+        private static final long serialVersionUID = -1474082905L;
 
     /**
      * Constructor
@@ -4361,13 +4161,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -4426,13 +4221,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4469,13 +4259,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.status = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -4512,13 +4297,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preferred;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.preferred = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.preferred = v;
             }
           }
           return v;
@@ -4569,15 +4349,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.languageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.languageList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.languageList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.languageList = l;
           }
           return l;
         }
@@ -4637,15 +4412,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.domainList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.domainList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.domainList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.domainList = l;
           }
           return l;
         }
@@ -4705,15 +4475,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.jurisdictionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.jurisdictionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.jurisdictionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.jurisdictionList = l;
           }
           return l;
         }
@@ -4773,15 +4538,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNameComponent> l = this.synonymList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNameComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.synonymList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNameComponent>(this);
-                this.synonymList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNameComponent>(this);
+            this.synonymList = l;
           }
           return l;
         }
@@ -4841,15 +4601,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNameComponent> l = this.translationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNameComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.translationList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNameComponent>(this);
-                this.translationList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNameComponent>(this);
+            this.translationList = l;
           }
           return l;
         }
@@ -4909,15 +4664,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNameOfficialComponent> l = this.officialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNameOfficialComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.officialList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNameOfficialComponent>(this);
-                this.officialList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNameOfficialComponent>(this);
+            this.officialList = l;
           }
           return l;
         }
@@ -4977,15 +4727,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -5477,7 +5222,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "authority", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Which authority uses this official name")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-name-authority")
-        protected volatile CodeableConcept authority;
+        protected CodeableConcept authority;
 
         /**
          * The status of the official name, for example 'draft', 'active', 'retired'.
@@ -5485,16 +5230,16 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "status", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status of the official name, for example 'draft', 'active'")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-        protected volatile CodeableConcept status;
+        protected CodeableConcept status;
 
         /**
          * Date of the official name change.
          */
         @Child(name = "date", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Date of official name change")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
-        private static final long serialVersionUID = 50825671L;
+        private static final long serialVersionUID = -2127345853L;
 
     /**
      * Constructor
@@ -5528,13 +5273,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authority;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.authority = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.authority = v;
             }
           }
           return v;
@@ -5571,13 +5311,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.status = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -5614,13 +5349,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -5866,7 +5596,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "substanceDefinition", type = {SubstanceDefinition.class, CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A pointer to another substance, as a resource or a representational code")
-        protected volatile DataType substanceDefinition;
+        protected DataType substanceDefinition;
 
         /**
          * For example "salt to parent", "active moiety", "starting material", "polymorph", "impurity of".
@@ -5874,21 +5604,21 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For example \"salt to parent\", \"active moiety\"")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-relationship-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * For example where an enzyme strongly bonds with a particular substance, this is a defining relationship for that enzyme, out of several possible substance relationships.
          */
         @Child(name = "isDefining", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For example where an enzyme strongly bonds with a particular substance, this is a defining relationship for that enzyme, out of several possible relationships")
-        protected volatile BooleanType isDefining;
+        protected BooleanType isDefining;
 
         /**
          * A numeric factor for the relationship, for instance to express that the salt of a substance has some percentage of the active substance in relation to some other.
          */
         @Child(name = "amount", type = {Quantity.class, Ratio.class, RatioRange.class, StringType.class, Range.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A numeric factor for the relationship, e.g. that a substance salt has some percentage of active substance in relation to some other")
-        protected volatile DataType amount;
+        protected DataType amount;
 
         /**
          * An operator for the amount, for example "average", "approximately", "less than".
@@ -5896,7 +5626,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "comparator", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An operator for the amount, for example \"average\", \"approximately\", \"less than\"")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-amount-type")
-        protected volatile CodeableConcept comparator;
+        protected CodeableConcept comparator;
 
         /**
          * The kind of measurement that the amount represents, e.g. an inhibitory concentration (IC50), dissociation constant (Kd), inhibition constant (Ki), or a ratio expressed by mole or by weight.
@@ -5904,7 +5634,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "measurementType", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The kind of measurement the amount represents (e.g. IC50, Kd, Ki, mole ratio)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-measurement-type")
-        protected volatile CodeableConcept measurementType;
+        protected CodeableConcept measurementType;
 
         /**
          * For target relationships, the kind of interaction between the substance and its target.
@@ -5912,7 +5642,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "interaction", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For target relationships, the kind of interaction (e.g. binding, inhibition, agonism)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-interaction-type")
-        protected volatile CodeableConcept interaction;
+        protected CodeableConcept interaction;
 
         /**
          * For anti-infective target relationships, the specific organism the substance is targeted against (e.g. E. coli, S. aureus). For broad-spectrum agents, organismType may be specified instead.
@@ -5920,7 +5650,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "organism", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For anti-infective target relationships, the specific organism targeted")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-target-organism")
-        protected volatile CodeableConcept organism;
+        protected CodeableConcept organism;
 
         /**
          * For anti-infective target relationships, the high-level type of organism the substance is targeted against (e.g. bacterial, viral, fungal). May be used independently of organism, particularly for broad-spectrum agents.
@@ -5928,7 +5658,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "organismType", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For anti-infective target relationships, the high-level type of organism targeted")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-target-organism-type")
-        protected volatile CodeableConcept organismType;
+        protected CodeableConcept organismType;
 
         /**
          * Supporting literature.
@@ -5937,7 +5667,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Supporting literature")
         protected List<Reference> sourceList;
 
-        private static final long serialVersionUID = 1212685437L;
+        private static final long serialVersionUID = 622448231L;
 
     /**
      * Constructor
@@ -5985,13 +5715,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.substanceDefinition;
-              if (v == null) {
-                v = new Reference();
-                this.substanceDefinition = v;
-              }
-            }
+            v = new Reference();
+            this.substanceDefinition = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -6013,13 +5738,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.substanceDefinition;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.substanceDefinition = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.substanceDefinition = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -6063,13 +5783,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -6106,13 +5821,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isDefining;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isDefining = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isDefining = v;
             }
           }
           return v;
@@ -6174,13 +5884,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Quantity();
-                this.amount = v;
-              }
-            }
+            v = new Quantity();
+            this.amount = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -6202,13 +5907,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Ratio();
-                this.amount = v;
-              }
-            }
+            v = new Ratio();
+            this.amount = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -6230,13 +5930,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new RatioRange();
-                this.amount = v;
-              }
-            }
+            v = new RatioRange();
+            this.amount = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -6258,13 +5953,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new StringType();
-                this.amount = v;
-              }
-            }
+            v = new StringType();
+            this.amount = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6286,13 +5976,8 @@ public class SubstanceDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.amount;
-              if (v == null) {
-                v = new Range();
-                this.amount = v;
-              }
-            }
+            v = new Range();
+            this.amount = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -6336,13 +6021,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.comparator;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.comparator = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.comparator = v;
             }
           }
           return v;
@@ -6379,13 +6059,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measurementType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.measurementType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.measurementType = v;
             }
           }
           return v;
@@ -6422,13 +6097,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.interaction;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.interaction = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.interaction = v;
             }
           }
           return v;
@@ -6465,13 +6135,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.organism;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.organism = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.organism = v;
             }
           }
           return v;
@@ -6508,13 +6173,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.organismType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.organismType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.organismType = v;
             }
           }
           return v;
@@ -6543,15 +6203,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -7024,7 +6679,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Classification of the origin of the raw material. e.g. cat hair is an Animal source type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-source-material-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The genus of an organism, typically referring to the Latin epithet of the genus element of the plant/animal scientific name.
@@ -7032,7 +6687,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "genus", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The genus of an organism e.g. the Latin epithet of the plant/animal scientific name")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-source-material-genus")
-        protected volatile CodeableConcept genus;
+        protected CodeableConcept genus;
 
         /**
          * The species of an organism, typically referring to the Latin epithet of the species of the plant/animal.
@@ -7040,7 +6695,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "species", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The species of an organism e.g. the Latin epithet of the species of the plant/animal")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-source-material-species")
-        protected volatile CodeableConcept species;
+        protected CodeableConcept species;
 
         /**
          * An anatomical origin of the source material within an organism.
@@ -7048,7 +6703,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "part", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An anatomical origin of the source material within an organism")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-source-material-part")
-        protected volatile CodeableConcept part;
+        protected CodeableConcept part;
 
         /**
          * The country or countries where the material is harvested.
@@ -7058,7 +6713,7 @@ public class SubstanceDefinition extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/country")
         protected List<CodeableConcept> countryOfOriginList;
 
-        private static final long serialVersionUID = -1848696746L;
+        private static final long serialVersionUID = 1578415022L;
 
     /**
      * Constructor
@@ -7092,13 +6747,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -7135,13 +6785,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.genus;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.genus = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.genus = v;
             }
           }
           return v;
@@ -7178,13 +6823,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.species;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.species = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.species = v;
             }
           }
           return v;
@@ -7221,13 +6861,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.part;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.part = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.part = v;
             }
           }
           return v;
@@ -7256,15 +6891,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.countryOfOriginList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.countryOfOriginList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.countryOfOriginList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.countryOfOriginList = l;
           }
           return l;
         }
@@ -7574,21 +7204,21 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "sequenceType", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of the sequence (e.g. DNA, RNA)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-sequence-type")
-        protected volatile CodeableConcept sequenceType;
+        protected CodeableConcept sequenceType;
 
         /**
          * The number of subunits — strands of nucleic acid that are tightly associated typically through Watson-Crick base pairing.
          */
         @Child(name = "numberOfSubunits", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The number of subunits — strands of nucleic acid that are tightly associated typically through Watson-Crick base pairing")
-        protected volatile IntegerType numberOfSubunits;
+        protected IntegerType numberOfSubunits;
 
         /**
          * The area of hybridisation, for double-stranded RNA or DNA. Expressed as the subunit number followed by the residue number, in increasing order.
          */
         @Child(name = "areaOfHybridisation", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The area of hybridisation, for double-stranded RNA or DNA. Expressed as the subunit number followed by the residue number, in increasing order")
-        protected volatile StringType areaOfHybridisation;
+        protected StringType areaOfHybridisation;
 
         /**
          * The class of oligonucleotide, where relevant (e.g. antisense, siRNA, aptamer).
@@ -7596,7 +7226,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "oligoNucleotideType", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type or class of the oligonucleotide")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/oligo-nucleotide-type")
-        protected volatile CodeableConcept oligoNucleotideType;
+        protected CodeableConcept oligoNucleotideType;
 
         /**
          * A subunit constituting the nucleic acid. Subunits are listed in decreasing length order; ties are ordered by molecular weight; identical sequences are repeated.
@@ -7619,7 +7249,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Gene elements that comprise a nucleic acid construct (used for gene therapy)")
         protected List<SubstanceDefinitionNucleicAcidGeneElementComponent> geneElementList;
 
-        private static final long serialVersionUID = 285328885L;
+        private static final long serialVersionUID = 783370897L;
 
     /**
      * Constructor
@@ -7653,13 +7283,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequenceType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.sequenceType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.sequenceType = v;
             }
           }
           return v;
@@ -7696,13 +7321,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.numberOfSubunits;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.numberOfSubunits = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.numberOfSubunits = v;
             }
           }
           return v;
@@ -7761,13 +7381,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.areaOfHybridisation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.areaOfHybridisation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.areaOfHybridisation = v;
             }
           }
           return v;
@@ -7830,13 +7445,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.oligoNucleotideType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.oligoNucleotideType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.oligoNucleotideType = v;
             }
           }
           return v;
@@ -7865,15 +7475,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidSubunitComponent> l = this.subunitList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidSubunitComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subunitList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidSubunitComponent>(this);
-                this.subunitList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidSubunitComponent>(this);
+            this.subunitList = l;
           }
           return l;
         }
@@ -7933,15 +7538,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidGeneComponent> l = this.geneList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.geneList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this);
-                this.geneList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this);
+            this.geneList = l;
           }
           return l;
         }
@@ -8001,15 +7601,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidGeneElementComponent> l = this.geneElementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidGeneElementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.geneElementList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidGeneElementComponent>(this);
-                this.geneElementList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidGeneElementComponent>(this);
+            this.geneElementList = l;
           }
           return l;
         }
@@ -8379,28 +7974,28 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "subunit", type = {IntegerType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Index of the subunit in decreasing length order")
-        protected volatile IntegerType subunit;
+        protected IntegerType subunit;
 
         /**
          * The nucleotide sequence in 5’→3’ notation using standard single-letter codes. Sugar and linkage type may be expressed alongside, via .sugar and .linkage.
          */
         @Child(name = "sequence", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The nucleotide sequence in 5’→3’ notation using standard single-letter codes")
-        protected volatile StringType sequence;
+        protected StringType sequence;
 
         /**
          * The length of the sequence.
          */
         @Child(name = "length", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The length of the sequence")
-        protected volatile IntegerType length;
+        protected IntegerType length;
 
         /**
          * The sequence provided as an attached file (e.g. when too long for inline capture).
          */
         @Child(name = "sequenceAttachment", type = {Attachment.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The sequence as an attached file")
-        protected volatile Attachment sequenceAttachment;
+        protected Attachment sequenceAttachment;
 
         /**
          * The nucleotide present at the 5’ terminus. Since the sequence is represented 5’→3’, this is the first nucleotide in the sequence.
@@ -8408,7 +8003,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "fivePrime", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The nucleotide present at the 5’ terminus. Since the sequence is represented 5’→3’, this is the first nucleotide in the sequence")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/nucleotide-terminus")
-        protected volatile CodeableConcept fivePrime;
+        protected CodeableConcept fivePrime;
 
         /**
          * The nucleotide present at the 3’ terminus. Since the sequence is represented 5’→3’, this is the last nucleotide in the sequence.
@@ -8416,7 +8011,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "threePrime", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The nucleotide present at the 3’ terminus. Since the sequence is represented 5’→3’, this is the last nucleotide in the sequence")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/nucleotide-terminus")
-        protected volatile CodeableConcept threePrime;
+        protected CodeableConcept threePrime;
 
         /**
          * The linkages between sugar residues in the nucleotide sequence.
@@ -8432,7 +8027,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="A sugar component of the nucleotide sequence")
         protected List<SubstanceDefinitionNucleicAcidSubunitSugarComponent> sugarList;
 
-        private static final long serialVersionUID = -398732361L;
+        private static final long serialVersionUID = -2093846439L;
 
     /**
      * Constructor
@@ -8466,13 +8061,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subunit;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.subunit = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.subunit = v;
             }
           }
           return v;
@@ -8531,13 +8121,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -8600,13 +8185,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.length;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.length = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.length = v;
             }
           }
           return v;
@@ -8665,13 +8245,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequenceAttachment;
-                if (v == null) {
-                  v = new Attachment(this.modelContext);
-                  this.sequenceAttachment = v;
-                }
-              }
+              v = new Attachment(this.modelContext);
+              this.sequenceAttachment = v;
             }
           }
           return v;
@@ -8708,13 +8283,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.fivePrime;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.fivePrime = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.fivePrime = v;
             }
           }
           return v;
@@ -8751,13 +8321,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.threePrime;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.threePrime = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.threePrime = v;
             }
           }
           return v;
@@ -8786,15 +8351,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidSubunitLinkageComponent> l = this.linkageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidSubunitLinkageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.linkageList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidSubunitLinkageComponent>(this);
-                this.linkageList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidSubunitLinkageComponent>(this);
+            this.linkageList = l;
           }
           return l;
         }
@@ -8854,15 +8414,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidSubunitSugarComponent> l = this.sugarList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidSubunitSugarComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sugarList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidSubunitSugarComponent>(this);
-                this.sugarList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidSubunitSugarComponent>(this);
+            this.sugarList = l;
           }
           return l;
         }
@@ -9252,23 +8807,23 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "connectivity", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The chemistry of the linkage")
-        protected volatile StringType connectivity;
+        protected StringType connectivity;
 
         /**
          * The substance representing the linkage, expressed as a code or a reference to its SubstanceDefinition. Each linkage is registered as a fragment. Reference.identifier may be used to carry an external ID (e.g. ISO 11238 Substance ID) when no resolvable URL is available.
          */
         @Child(name = "substance", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The linkage substance, as a code or a reference to its SubstanceDefinition")
-        protected volatile CodeableReference substance;
+        protected CodeableReference substance;
 
         /**
          * The residue positions at which this linkage applies, listed in 5’→3’ direction consistent with the base sequence.
          */
         @Child(name = "residueSite", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The residue positions at which this linkage applies, in 5’→3’ direction")
-        protected volatile StringType residueSite;
+        protected StringType residueSite;
 
-        private static final long serialVersionUID = 1511118276L;
+        private static final long serialVersionUID = 472368550L;
 
     /**
      * Constructor
@@ -9302,13 +8857,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.connectivity;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.connectivity = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.connectivity = v;
             }
           }
           return v;
@@ -9371,13 +8921,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.substance;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.substance = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.substance = v;
             }
           }
           return v;
@@ -9414,13 +8959,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.residueSite;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.residueSite = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.residueSite = v;
             }
           }
           return v;
@@ -9666,16 +9206,16 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "substance", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The sugar substance, as a code or a reference to its SubstanceDefinition")
-        protected volatile CodeableReference substance;
+        protected CodeableReference substance;
 
         /**
          * The residue positions at which this sugar applies, listed in 5’→3’ direction consistent with the base sequence.
          */
         @Child(name = "residueSite", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The residue positions at which this sugar applies, in 5’→3’ direction")
-        protected volatile StringType residueSite;
+        protected StringType residueSite;
 
-        private static final long serialVersionUID = 319676013L;
+        private static final long serialVersionUID = 2140371055L;
 
     /**
      * Constructor
@@ -9709,13 +9249,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.substance;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.substance = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.substance = v;
             }
           }
           return v;
@@ -9752,13 +9287,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.residueSite;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.residueSite = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.residueSite = v;
             }
           }
           return v;
@@ -9978,14 +9508,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "sequenceOrigin", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The species or lineage from which the gene sequence originated")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/gene-sequence-origin")
-        protected volatile CodeableConcept sequenceOrigin;
+        protected CodeableConcept sequenceOrigin;
 
         /**
          * The gene itself, expressed as a code or as a reference to the SubstanceDefinition describing the gene as a nucleic acid. Reference.identifier may be used to carry an external ID (e.g. NCBI Gene, HGNC symbol) when no resolvable URL is available.
          */
         @Child(name = "gene", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The gene itself, as a code or a reference to a SubstanceDefinition")
-        protected volatile CodeableReference gene;
+        protected CodeableReference gene;
 
         /**
          * Supporting literature for the gene information.
@@ -9994,7 +9524,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Supporting literature for the gene information")
         protected List<Reference> sourceList;
 
-        private static final long serialVersionUID = -1865513356L;
+        private static final long serialVersionUID = -2026232350L;
 
     /**
      * Constructor
@@ -10028,13 +9558,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequenceOrigin;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.sequenceOrigin = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.sequenceOrigin = v;
             }
           }
           return v;
@@ -10071,13 +9596,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.gene;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.gene = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.gene = v;
             }
           }
           return v;
@@ -10106,15 +9626,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -10371,14 +9886,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The functional role of the element (e.g. promoter, enhancer, coding sequence)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/gene-element-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The element itself, expressed as a code or as a reference to a SubstanceDefinition describing the element as a nucleic acid substance. Reference.identifier may be used to carry an external ID (e.g. addgene plasmid ID, NCBI accession) when no resolvable URL is available.
          */
         @Child(name = "element", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The element itself, as a code or a reference to a SubstanceDefinition")
-        protected volatile CodeableReference element;
+        protected CodeableReference element;
 
         /**
          * Supporting literature for the gene element information.
@@ -10387,7 +9902,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Supporting literature for the gene element information")
         protected List<Reference> sourceList;
 
-        private static final long serialVersionUID = -114123744L;
+        private static final long serialVersionUID = 1144017068L;
 
     /**
      * Constructor
@@ -10421,13 +9936,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -10464,13 +9974,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.element;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.element = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.element = v;
             }
           }
           return v;
@@ -10499,15 +10004,10 @@ public class SubstanceDefinition extends DomainResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -10764,7 +10264,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "class", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Overall type of the polymer")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymer-class")
-        protected volatile CodeableConcept class_;
+        protected CodeableConcept class_;
 
         /**
          * Polymer geometry, e.g. linear, branched, cross-linked, network or dendritic.
@@ -10772,7 +10272,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "geometry", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Polymer geometry, e.g. linear, branched, cross-linked, network or dendritic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymer-geometry")
-        protected volatile CodeableConcept geometry;
+        protected CodeableConcept geometry;
 
         /**
          * Describes the copolymer sequence type (polymer connectivity).
@@ -10787,7 +10287,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "modification", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A modification applied to the polymer")
-        protected volatile StringType modification;
+        protected StringType modification;
 
         /**
          * A set of monomers used to build the polymer, with their proportions and relationships.
@@ -10803,7 +10303,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="Specifies and quantifies the repeated units and their configuration")
         protected List<SubstanceDefinitionPolymerRepeatComponent> repeatList;
 
-        private static final long serialVersionUID = -1798541252L;
+        private static final long serialVersionUID = 1383648770L;
 
     /**
      * Constructor
@@ -10837,13 +10337,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.class_;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.class_ = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.class_ = v;
             }
           }
           return v;
@@ -10880,13 +10375,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.geometry;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.geometry = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.geometry = v;
             }
           }
           return v;
@@ -10915,15 +10405,10 @@ public class SubstanceDefinition extends DomainResource {
           List<CodeableConcept> l = this.copolymerConnectivityList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.copolymerConnectivityList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.copolymerConnectivityList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.copolymerConnectivityList = l;
           }
           return l;
         }
@@ -10991,13 +10476,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modification;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.modification = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.modification = v;
             }
           }
           return v;
@@ -11052,15 +10532,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionPolymerMonomerSetComponent> l = this.monomerSetList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionPolymerMonomerSetComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.monomerSetList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionPolymerMonomerSetComponent>(this);
-                this.monomerSetList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionPolymerMonomerSetComponent>(this);
+            this.monomerSetList = l;
           }
           return l;
         }
@@ -11120,15 +10595,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionPolymerRepeatComponent> l = this.repeatList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionPolymerRepeatComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.repeatList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionPolymerRepeatComponent>(this);
-                this.repeatList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionPolymerRepeatComponent>(this);
+            this.repeatList = l;
           }
           return l;
         }
@@ -11471,7 +10941,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "ratioType", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Captures the type of ratio to the entire polymer, e.g. Monomer/Polymer ratio, SRU/Polymer Ratio")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymer-monomer-ratio-type")
-        protected volatile CodeableConcept ratioType;
+        protected CodeableConcept ratioType;
 
         /**
          * The starting materials - monomer(s) used in the synthesis of the polymer.
@@ -11480,7 +10950,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="The starting materials - monomer(s) used in the synthesis of the polymer")
         protected List<SubstanceDefinitionPolymerMonomerSetStartingMaterialComponent> startingMaterialList;
 
-        private static final long serialVersionUID = -1838639539L;
+        private static final long serialVersionUID = 1403341869L;
 
     /**
      * Constructor
@@ -11514,13 +10984,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ratioType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.ratioType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.ratioType = v;
             }
           }
           return v;
@@ -11549,15 +11014,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionPolymerMonomerSetStartingMaterialComponent> l = this.startingMaterialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionPolymerMonomerSetStartingMaterialComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.startingMaterialList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionPolymerMonomerSetStartingMaterialComponent>(this);
-                this.startingMaterialList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionPolymerMonomerSetStartingMaterialComponent>(this);
+            this.startingMaterialList = l;
           }
           return l;
         }
@@ -11788,7 +11248,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The substance acting as starting material, as a code or a reference to a SubstanceDefinition")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-code")
-        protected volatile CodeableReference code;
+        protected CodeableReference code;
 
         /**
          * Substance high level category, e.g. chemical substance.
@@ -11796,23 +11256,23 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Substance high level category, e.g. chemical substance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymer-starting-material-category")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Whether this starting material is part of what defines the polymer's unique identity.
          */
         @Child(name = "isDefining", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether this starting material is part of what defines the polymer's unique identity")
-        protected volatile BooleanType isDefining;
+        protected BooleanType isDefining;
 
         /**
          * A percentage.
          */
         @Child(name = "amount", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A percentage")
-        protected volatile Quantity amount;
+        protected Quantity amount;
 
-        private static final long serialVersionUID = 1471817271L;
+        private static final long serialVersionUID = -526665215L;
 
     /**
      * Constructor
@@ -11846,13 +11306,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -11889,13 +11344,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -11932,13 +11382,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isDefining;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isDefining = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isDefining = v;
             }
           }
           return v;
@@ -11997,13 +11442,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -12249,7 +11689,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "averageMolecularFormula", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A representation of an (average) molecular formula from a polymer")
-        protected volatile StringType averageMolecularFormula;
+        protected StringType averageMolecularFormula;
 
         /**
          * How the quantitative amount of Structural Repeat Units is captured (e.g. Exact, Numeric, Average).
@@ -12257,7 +11697,7 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "repeatUnitAmountType", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How the quantitative amount of Structural Repeat Units is captured (e.g. Exact, Numeric, Average)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymer-monomer-ratio-type")
-        protected volatile CodeableConcept repeatUnitAmountType;
+        protected CodeableConcept repeatUnitAmountType;
 
         /**
          * An SRU - Structural Repeat Unit.
@@ -12266,7 +11706,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="An SRU - Structural Repeat Unit")
         protected List<SubstanceDefinitionPolymerRepeatRepeatUnitComponent> repeatUnitList;
 
-        private static final long serialVersionUID = 1642520268L;
+        private static final long serialVersionUID = 774004010L;
 
     /**
      * Constructor
@@ -12300,13 +11740,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.averageMolecularFormula;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.averageMolecularFormula = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.averageMolecularFormula = v;
             }
           }
           return v;
@@ -12369,13 +11804,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.repeatUnitAmountType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.repeatUnitAmountType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.repeatUnitAmountType = v;
             }
           }
           return v;
@@ -12404,15 +11834,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionPolymerRepeatRepeatUnitComponent> l = this.repeatUnitList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.repeatUnitList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitComponent>(this);
-                this.repeatUnitList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitComponent>(this);
+            this.repeatUnitList = l;
           }
           return l;
         }
@@ -12667,7 +12092,7 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "unit", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identification of the structural repeat unit (SRU)")
-        protected volatile StringType unit;
+        protected StringType unit;
 
         /**
          * The orientation of the polymerisation, e.g. head-tail, head-head, random.
@@ -12675,14 +12100,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "orientation", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The orientation of the polymerisation, e.g. head-tail, head-head, random")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/polymerisation-orientation")
-        protected volatile CodeableConcept orientation;
+        protected CodeableConcept orientation;
 
         /**
          * Number of repeats of this unit.
          */
         @Child(name = "amount", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Number of repeats of this unit")
-        protected volatile IntegerType amount;
+        protected IntegerType amount;
 
         /**
          * Applies to homopolymer and block co-polymers where the degree of polymerisation within a block can be described.
@@ -12698,7 +12123,7 @@ public class SubstanceDefinition extends DomainResource {
         @Description(shortDefinition="A graphical structure for this SRU")
         protected List<SubstanceDefinitionStructureRepresentationComponent> structuralRepresentationList;
 
-        private static final long serialVersionUID = -1468384571L;
+        private static final long serialVersionUID = 1946982977L;
 
     /**
      * Constructor
@@ -12732,13 +12157,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -12801,13 +12221,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.orientation;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.orientation = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.orientation = v;
             }
           }
           return v;
@@ -12844,13 +12259,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -12901,15 +12311,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionPolymerRepeatRepeatUnitDegreeOfPolymerisationComponent> l = this.degreeOfPolymerisationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitDegreeOfPolymerisationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.degreeOfPolymerisationList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitDegreeOfPolymerisationComponent>(this);
-                this.degreeOfPolymerisationList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionPolymerRepeatRepeatUnitDegreeOfPolymerisationComponent>(this);
+            this.degreeOfPolymerisationList = l;
           }
           return l;
         }
@@ -12969,15 +12374,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionStructureRepresentationComponent> l = this.structuralRepresentationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.structuralRepresentationList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this);
-                this.structuralRepresentationList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionStructureRepresentationComponent>(this);
+            this.structuralRepresentationList = l;
           }
           return l;
         }
@@ -13289,30 +12689,30 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of degree of polymerisation, e.g. SRU/Polymer ratio")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/degree-of-polymerisation-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * An average amount of polymerisation.
          */
         @Child(name = "average", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="An average amount of polymerisation")
-        protected volatile IntegerType average;
+        protected IntegerType average;
 
         /**
          * A low expected limit of the amount.
          */
         @Child(name = "low", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A low expected limit of the amount")
-        protected volatile IntegerType low;
+        protected IntegerType low;
 
         /**
          * A high expected limit of the amount.
          */
         @Child(name = "high", type = {IntegerType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A high expected limit of the amount")
-        protected volatile IntegerType high;
+        protected IntegerType high;
 
-        private static final long serialVersionUID = 946477078L;
+        private static final long serialVersionUID = -407751684L;
 
     /**
      * Constructor
@@ -13346,13 +12746,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -13389,13 +12784,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.average;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.average = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.average = v;
             }
           }
           return v;
@@ -13454,13 +12844,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.low;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.low = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.low = v;
             }
           }
           return v;
@@ -13519,13 +12904,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.high;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.high = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.high = v;
             }
           }
           return v;
@@ -13793,14 +13173,14 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "sequenceType", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether the sequence is complete or partial")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-sequence-type")
-        protected volatile CodeableConcept sequenceType;
+        protected CodeableConcept sequenceType;
 
         /**
          * Number of subunits — linear sequences of amino acids linked through peptide bonds.
          */
         @Child(name = "numberOfSubunits", type = {IntegerType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Number of subunits — linear sequences of amino acids linked through peptide bonds")
-        protected volatile IntegerType numberOfSubunits;
+        protected IntegerType numberOfSubunits;
 
         /**
          * Disulphide bond(s) between cysteine residues on the same subunit or across two different subunits. Positions are listed in increasing order of subunit number and intra-subunit position, followed by the amino-acid abbreviations. The positions should contain Cysteine residues.
@@ -13829,9 +13209,9 @@ public class SubstanceDefinition extends DomainResource {
         @Child(name = "modificationType", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A high-level summary of the kind of modification of the protein, e.g. PEGylated, lipidated, Fc-fused")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/protein-modification-type")
-        protected volatile CodeableConcept modificationType;
+        protected CodeableConcept modificationType;
 
-        private static final long serialVersionUID = -1532721392L;
+        private static final long serialVersionUID = -1049675674L;
 
     /**
      * Constructor
@@ -13865,13 +13245,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequenceType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.sequenceType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.sequenceType = v;
             }
           }
           return v;
@@ -13908,13 +13283,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.numberOfSubunits;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.numberOfSubunits = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.numberOfSubunits = v;
             }
           }
           return v;
@@ -13965,15 +13335,10 @@ public class SubstanceDefinition extends DomainResource {
           List<StringType> l = this.disulfideLinkageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.disulfideLinkageList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.disulfideLinkageList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.disulfideLinkageList = l;
           }
           return l;
         }
@@ -14036,15 +13401,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionProteinSubunitComponent> l = this.subunitList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionProteinSubunitComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subunitList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionProteinSubunitComponent>(this);
-                this.subunitList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionProteinSubunitComponent>(this);
+            this.subunitList = l;
           }
           return l;
         }
@@ -14104,15 +13464,10 @@ public class SubstanceDefinition extends DomainResource {
           List<SubstanceDefinitionNucleicAcidGeneComponent> l = this.geneList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.geneList;
-              if (l == null) {
-                l = new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this);
-                this.geneList = l;
-              }
-            }
+            l = new BaseList<SubstanceDefinitionNucleicAcidGeneComponent>(this);
+            this.geneList = l;
           }
           return l;
         }
@@ -14180,13 +13535,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modificationType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.modificationType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.modificationType = v;
             }
           }
           return v;
@@ -14499,44 +13849,44 @@ public class SubstanceDefinition extends DomainResource {
          */
         @Child(name = "subunit", type = {IntegerType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Index of primary sequences of amino acids linked through peptide bonds in order of decreasing length. Sequences of the same length will be ordered by molecular weight. Subunits that have identical sequences will be repeated and have sequential subscripts")
-        protected volatile IntegerType subunit;
+        protected IntegerType subunit;
 
         /**
          * The amino-acid sequence, listed N- to C-terminal using standard single-letter amino-acid codes. Uppercase denotes L-amino acids, lowercase denotes D-amino acids. Transcribed proteins are described using the translated sequence; for synthetic peptides containing amino acids without a single-letter code, X is used. Modified amino acids are identified by their position in the sequence.
          */
         @Child(name = "sequence", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The amino-acid sequence, listed N- to C-terminal using standard single-letter amino-acid codes. Uppercase denotes L-amino acids, lowercase denotes D-amino acids. Transcribed proteins are described using the translated sequence; for synthetic peptides containing amino acids without a single-letter code, X is used. Modified amino acids are identified by their position in the sequence")
-        protected volatile StringType sequence;
+        protected StringType sequence;
 
         /**
          * Length of linear sequences of amino acids contained in the subunit.
          */
         @Child(name = "length", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Length of linear sequences of amino acids contained in the subunit")
-        protected volatile IntegerType length;
+        protected IntegerType length;
 
         /**
          * The amino-acid sequence provided as an attached file (e.g. when too long for inline capture, or only available in non-text form such as an image).
          */
         @Child(name = "sequenceAttachment", type = {Attachment.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The amino-acid sequence as an attached file")
-        protected volatile Attachment sequenceAttachment;
+        protected Attachment sequenceAttachment;
 
         /**
          * The molecular fragment modification at the N-terminal of the protein, expressed as a code or a reference to its SubstanceDefinition. Reference.identifier may be used to carry an external ID (e.g. ISO 11238 Substance ID) when no resolvable URL is available.
          */
         @Child(name = "nTerminalModification", type = {CodeableReference.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The modification fragment at the N-terminal of the protein")
-        protected volatile CodeableReference nTerminalModification;
+        protected CodeableReference nTerminalModification;
 
         /**
          * The molecular fragment modification at the C-terminal of the protein, expressed as a code or a reference to its SubstanceDefinition. Reference.identifier may be used to carry an external ID (e.g. ISO 11238 Substance ID) when no resolvable URL is available.
          */
         @Child(name = "cTerminalModification", type = {CodeableReference.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The modification fragment at the C-terminal of the protein")
-        protected volatile CodeableReference cTerminalModification;
+        protected CodeableReference cTerminalModification;
 
-        private static final long serialVersionUID = -125102876L;
+        private static final long serialVersionUID = 1180404746L;
 
     /**
      * Constructor
@@ -14570,13 +13920,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subunit;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.subunit = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.subunit = v;
             }
           }
           return v;
@@ -14635,13 +13980,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -14704,13 +14044,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.length;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.length = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.length = v;
             }
           }
           return v;
@@ -14769,13 +14104,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequenceAttachment;
-                if (v == null) {
-                  v = new Attachment(this.modelContext);
-                  this.sequenceAttachment = v;
-                }
-              }
+              v = new Attachment(this.modelContext);
+              this.sequenceAttachment = v;
             }
           }
           return v;
@@ -14812,13 +14142,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.nTerminalModification;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.nTerminalModification = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.nTerminalModification = v;
             }
           }
           return v;
@@ -14855,13 +14180,8 @@ public class SubstanceDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.cTerminalModification;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.cTerminalModification = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.cTerminalModification = v;
             }
           }
           return v;
@@ -15164,7 +14484,7 @@ public class SubstanceDefinition extends DomainResource {
      */
     @Child(name = "version", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A business level edition or revision identifier")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Status of substance within the catalogue e.g. active, retired.
@@ -15172,7 +14492,7 @@ public class SubstanceDefinition extends DomainResource {
     @Child(name = "status", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Status of substance within the catalogue e.g. active, retired")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * A high level categorization, e.g. polymer or nucleic acid, or food, chemical, biological, or a lower level such as the general types of polymer (linear or branch chain) or type of impurity (process related or contaminant).
@@ -15187,7 +14507,7 @@ public class SubstanceDefinition extends DomainResource {
     @Child(name = "domain", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The applicable usage of the substance, as an example human or veterinary")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-domain")
-    protected volatile CodeableConcept domain;
+    protected CodeableConcept domain;
 
     /**
      * The quality standard, established benchmark, to which substance complies (e.g. USP/NF, Ph. Eur, JP, BP, Company Standard).
@@ -15203,14 +14523,14 @@ public class SubstanceDefinition extends DomainResource {
     @Child(name = "glycosylationType", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A high-level pattern of glycosylation, typically from the production cell line or source organism")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/substance-glycosylation-type")
-    protected volatile CodeableConcept glycosylationType;
+    protected CodeableConcept glycosylationType;
 
     /**
      * Textual description of the substance.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Textual description of the substance")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * Textual comment about the substance's catalogue or registry record.
@@ -15266,7 +14586,7 @@ public class SubstanceDefinition extends DomainResource {
      */
     @Child(name = "structure", type = {}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Structural information")
-    protected volatile SubstanceDefinitionStructureComponent structure;
+    protected SubstanceDefinitionStructureComponent structure;
 
     /**
      * Codes associated with the substance.
@@ -15294,30 +14614,30 @@ public class SubstanceDefinition extends DomainResource {
      */
     @Child(name = "sourceMaterial", type = {}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Material or taxonomic/anatomical source")
-    protected volatile SubstanceDefinitionSourceMaterialComponent sourceMaterial;
+    protected SubstanceDefinitionSourceMaterialComponent sourceMaterial;
 
     /**
      * Data items specific to nucleic acids.
      */
     @Child(name = "nucleicAcid", type = {}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Data items specific to nucleic acids")
-    protected volatile SubstanceDefinitionNucleicAcidComponent nucleicAcid;
+    protected SubstanceDefinitionNucleicAcidComponent nucleicAcid;
 
     /**
      * Data items specific to polymers.
      */
     @Child(name = "polymer", type = {}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Data items specific to polymers")
-    protected volatile SubstanceDefinitionPolymerComponent polymer;
+    protected SubstanceDefinitionPolymerComponent polymer;
 
     /**
      * Data items specific to proteins.
      */
     @Child(name = "protein", type = {}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Data items specific to proteins")
-    protected volatile SubstanceDefinitionProteinComponent protein;
+    protected SubstanceDefinitionProteinComponent protein;
 
-    private static final long serialVersionUID = 27564000L;
+    private static final long serialVersionUID = -539019484L;
 
   /**
    * Constructor
@@ -15343,15 +14663,10 @@ public class SubstanceDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -15419,13 +14734,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -15488,13 +14798,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -15523,15 +14828,10 @@ public class SubstanceDefinition extends DomainResource {
       List<CodeableConcept> l = this.classificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.classificationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.classificationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.classificationList = l;
       }
       return l;
     }
@@ -15599,13 +14899,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.domain;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.domain = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.domain = v;
         }
       }
       return v;
@@ -15634,15 +14929,10 @@ public class SubstanceDefinition extends DomainResource {
       List<CodeableConcept> l = this.gradeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.gradeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.gradeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.gradeList = l;
       }
       return l;
     }
@@ -15710,13 +15000,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.glycosylationType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.glycosylationType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.glycosylationType = v;
         }
       }
       return v;
@@ -15753,13 +15038,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -15814,15 +15094,10 @@ public class SubstanceDefinition extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -15882,15 +15157,10 @@ public class SubstanceDefinition extends DomainResource {
       List<Reference> l = this.manufacturerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.manufacturerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.manufacturerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.manufacturerList = l;
       }
       return l;
     }
@@ -15950,15 +15220,10 @@ public class SubstanceDefinition extends DomainResource {
       List<Reference> l = this.supplierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supplierList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supplierList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supplierList = l;
       }
       return l;
     }
@@ -16018,15 +15283,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionMoietyComponent> l = this.moietyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionMoietyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.moietyList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionMoietyComponent>(this);
-            this.moietyList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionMoietyComponent>(this);
+        this.moietyList = l;
       }
       return l;
     }
@@ -16086,15 +15346,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionCharacterizationComponent> l = this.characterizationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionCharacterizationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characterizationList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionCharacterizationComponent>(this);
-            this.characterizationList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionCharacterizationComponent>(this);
+        this.characterizationList = l;
       }
       return l;
     }
@@ -16154,15 +15409,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionPropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionPropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionPropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -16222,15 +15472,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionMolecularWeightComponent> l = this.molecularWeightList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionMolecularWeightComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.molecularWeightList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionMolecularWeightComponent>(this);
-            this.molecularWeightList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionMolecularWeightComponent>(this);
+        this.molecularWeightList = l;
       }
       return l;
     }
@@ -16298,13 +15543,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.structure;
-            if (v == null) {
-              v = new SubstanceDefinitionStructureComponent(this.modelContext);
-              this.structure = v;
-            }
-          }
+          v = new SubstanceDefinitionStructureComponent(this.modelContext);
+          this.structure = v;
         }
       }
       return v;
@@ -16333,15 +15573,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionCodeComponent> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionCodeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionCodeComponent>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionCodeComponent>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -16401,15 +15636,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionNameComponent> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionNameComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionNameComponent>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionNameComponent>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -16469,15 +15699,10 @@ public class SubstanceDefinition extends DomainResource {
       List<SubstanceDefinitionRelationshipComponent> l = this.relationshipList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SubstanceDefinitionRelationshipComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relationshipList;
-          if (l == null) {
-            l = new BaseList<SubstanceDefinitionRelationshipComponent>(this);
-            this.relationshipList = l;
-          }
-        }
+        l = new BaseList<SubstanceDefinitionRelationshipComponent>(this);
+        this.relationshipList = l;
       }
       return l;
     }
@@ -16545,13 +15770,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sourceMaterial;
-            if (v == null) {
-              v = new SubstanceDefinitionSourceMaterialComponent(this.modelContext);
-              this.sourceMaterial = v;
-            }
-          }
+          v = new SubstanceDefinitionSourceMaterialComponent(this.modelContext);
+          this.sourceMaterial = v;
         }
       }
       return v;
@@ -16588,13 +15808,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.nucleicAcid;
-            if (v == null) {
-              v = new SubstanceDefinitionNucleicAcidComponent(this.modelContext);
-              this.nucleicAcid = v;
-            }
-          }
+          v = new SubstanceDefinitionNucleicAcidComponent(this.modelContext);
+          this.nucleicAcid = v;
         }
       }
       return v;
@@ -16631,13 +15846,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.polymer;
-            if (v == null) {
-              v = new SubstanceDefinitionPolymerComponent(this.modelContext);
-              this.polymer = v;
-            }
-          }
+          v = new SubstanceDefinitionPolymerComponent(this.modelContext);
+          this.polymer = v;
         }
       }
       return v;
@@ -16674,13 +15884,8 @@ public class SubstanceDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.protein;
-            if (v == null) {
-              v = new SubstanceDefinitionProteinComponent(this.modelContext);
-              this.protein = v;
-            }
-          }
+          v = new SubstanceDefinitionProteinComponent(this.modelContext);
+          this.protein = v;
         }
       }
       return v;

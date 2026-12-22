@@ -63,7 +63,7 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
     @Child(name = "purpose", type = {CodeableConcept.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The type of contact")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/contactentity-type")
-    protected volatile CodeableConcept purpose;
+    protected CodeableConcept purpose;
 
     /**
      * The name of an individual to contact, some types of contact detail are usually blank.
@@ -84,23 +84,23 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
      */
     @Child(name = "address", type = {Address.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Address for the contact")
-    protected volatile Address address;
+    protected Address address;
 
     /**
      * This contact detail is handled/monitored by a specific organization. If the name is provided in the contact, then it is referring to the named individual within this organization.
      */
     @Child(name = "organization", type = {Organization.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="This contact detail is handled/monitored by a specific organization")
-    protected volatile Reference organization;
+    protected Reference organization;
 
     /**
      * Period that this contact was valid for usage.
      */
     @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Period that this contact was valid for usage")
-    protected volatile Period period;
+    protected Period period;
 
-    private static final long serialVersionUID = -1782993831L;
+    private static final long serialVersionUID = 179341495L;
 
   /**
    * Constructor
@@ -134,13 +134,8 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -169,15 +164,10 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
       List<HumanName> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<HumanName>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<HumanName>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<HumanName>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -237,15 +227,10 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
       List<ContactPoint> l = this.telecomList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.telecomList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.telecomList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.telecomList = l;
       }
       return l;
     }
@@ -313,13 +298,8 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.address;
-            if (v == null) {
-              v = new Address(this.modelContext);
-              this.address = v;
-            }
-          }
+          v = new Address(this.modelContext);
+          this.address = v;
         }
       }
       return v;
@@ -356,13 +336,8 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.organization;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.organization = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.organization = v;
         }
       }
       return v;
@@ -399,13 +374,8 @@ public class ExtendedContactDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;

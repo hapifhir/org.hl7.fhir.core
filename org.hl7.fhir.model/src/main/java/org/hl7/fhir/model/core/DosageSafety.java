@@ -200,7 +200,7 @@ public class DosageSafety extends BackboneType implements ICompositeType {
          */
         @Child(name = "value", type = {IntegerType.class, Quantity.class, Expression.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Quantity that is safe to use")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * dosage | period | administration | lifetime - The scope of the dose limitation.
@@ -208,23 +208,23 @@ public class DosageSafety extends BackboneType implements ICompositeType {
         @Child(name = "scope", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="dosage | period | administration | lifetime - The scope of the dose limitation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/dose-limit-scope")
-        protected volatile Enumeration<DoseLimitScopeVS> scope;
+        protected Enumeration<DoseLimitScopeVS> scope;
 
         /**
          * The period over which the quantity is safe to use (if scope = period).
          */
         @Child(name = "period", type = {Duration.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The period over which the quantity is safe to use (if scope = period)")
-        protected volatile Duration period;
+        protected Duration period;
 
         /**
          * Additional notes about the dose limit.
          */
         @Child(name = "text", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Additional notes about the dose limit")
-        protected volatile StringType text;
+        protected StringType text;
 
-        private static final long serialVersionUID = -1997295770L;
+        private static final long serialVersionUID = -1436467482L;
 
     /**
      * Constructor
@@ -273,13 +273,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -301,13 +296,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -329,13 +319,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -379,13 +364,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scope;
-                if (v == null) {
-                  v = new Enumeration<DoseLimitScopeVS>(modelContext, new DoseLimitScopeVSEnumFactory(modelContext));
-                  this.scope = v;
-                }
-              }
+              v = new Enumeration<DoseLimitScopeVS>(modelContext, new DoseLimitScopeVSEnumFactory(modelContext));
+              this.scope = v;
             }
           }
           return v;
@@ -444,13 +424,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Duration(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Duration(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -487,13 +462,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -783,9 +753,9 @@ public class DosageSafety extends BackboneType implements ICompositeType {
      */
     @Child(name = "ifExceeded", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What to do if the instructions lead to exceeding the dose limits")
-    protected volatile StringType ifExceeded;
+    protected StringType ifExceeded;
 
-    private static final long serialVersionUID = -910716393L;
+    private static final long serialVersionUID = -2081665299L;
 
   /**
    * Constructor
@@ -811,15 +781,10 @@ public class DosageSafety extends BackboneType implements ICompositeType {
       List<DosageSafetyDoseLimitComponent> l = this.doseLimitList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DosageSafetyDoseLimitComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.doseLimitList;
-          if (l == null) {
-            l = new BaseList<DosageSafetyDoseLimitComponent>(this);
-            this.doseLimitList = l;
-          }
-        }
+        l = new BaseList<DosageSafetyDoseLimitComponent>(this);
+        this.doseLimitList = l;
       }
       return l;
     }
@@ -887,13 +852,8 @@ public class DosageSafety extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.ifExceeded;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.ifExceeded = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.ifExceeded = v;
         }
       }
       return v;

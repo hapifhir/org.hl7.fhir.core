@@ -271,7 +271,7 @@ public class Slot extends DomainResource {
      */
     @Child(name = "schedule", type = {Schedule.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The schedule resource that this slot defines an interval of status information")
-    protected volatile Reference schedule;
+    protected Reference schedule;
 
     /**
      * busy | free | busy-unavailable | busy-tentative | entered-in-error | unknown.
@@ -279,37 +279,37 @@ public class Slot extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="busy | free | busy-unavailable | busy-tentative | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/slotstatus")
-    protected volatile Enumeration<SlotStatus> status;
+    protected Enumeration<SlotStatus> status;
 
     /**
      * Date/Time that the slot is to begin.
      */
     @Child(name = "start", type = {InstantType.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date/Time that the slot is to begin")
-    protected volatile InstantType start;
+    protected InstantType start;
 
     /**
      * Date/Time that the slot is to conclude.
      */
     @Child(name = "end", type = {InstantType.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date/Time that the slot is to conclude")
-    protected volatile InstantType end;
+    protected InstantType end;
 
     /**
      * This slot has already been overbooked, appointments are unlikely to be accepted for this time.
      */
     @Child(name = "overbooked", type = {BooleanType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="This slot has already been overbooked, appointments are unlikely to be accepted for this time")
-    protected volatile BooleanType overbooked;
+    protected BooleanType overbooked;
 
     /**
      * Comments on the slot to describe any extended information. Such as custom constraints on the slot.
      */
     @Child(name = "comment", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Comments on the slot to describe any extended information. Such as custom constraints on the slot")
-    protected volatile StringType comment;
+    protected StringType comment;
 
-    private static final long serialVersionUID = -48494773L;
+    private static final long serialVersionUID = -1278771801L;
 
   /**
    * Constructor
@@ -349,15 +349,10 @@ public class Slot extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -417,15 +412,10 @@ public class Slot extends DomainResource {
       List<CodeableConcept> l = this.serviceCategoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceCategoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.serviceCategoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.serviceCategoryList = l;
       }
       return l;
     }
@@ -485,15 +475,10 @@ public class Slot extends DomainResource {
       List<CodeableReference> l = this.serviceTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.serviceTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.serviceTypeList = l;
       }
       return l;
     }
@@ -553,15 +538,10 @@ public class Slot extends DomainResource {
       List<CodeableConcept> l = this.specialtyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialtyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialtyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialtyList = l;
       }
       return l;
     }
@@ -621,15 +601,10 @@ public class Slot extends DomainResource {
       List<CodeableConcept> l = this.appointmentTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.appointmentTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.appointmentTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.appointmentTypeList = l;
       }
       return l;
     }
@@ -697,13 +672,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.schedule;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.schedule = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.schedule = v;
         }
       }
       return v;
@@ -740,13 +710,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<SlotStatus>(modelContext, new SlotStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<SlotStatus>(modelContext, new SlotStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -805,13 +770,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.start;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.start = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.start = v;
         }
       }
       return v;
@@ -870,13 +830,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.end;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.end = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.end = v;
         }
       }
       return v;
@@ -935,13 +890,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.overbooked;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.overbooked = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.overbooked = v;
         }
       }
       return v;
@@ -1000,13 +950,8 @@ public class Slot extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.comment = v;
         }
       }
       return v;

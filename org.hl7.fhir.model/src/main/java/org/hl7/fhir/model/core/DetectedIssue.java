@@ -254,15 +254,10 @@ public class DetectedIssue extends DomainResource {
           List<CodeableConcept> l = this.codeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.codeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.codeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.codeList = l;
           }
           return l;
         }
@@ -322,15 +317,10 @@ public class DetectedIssue extends DomainResource {
           List<Reference> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -563,21 +553,21 @@ public class DetectedIssue extends DomainResource {
         @Child(name = "action", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What mitigation?")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/detectedissue-mitigation-action")
-        protected volatile CodeableConcept action;
+        protected CodeableConcept action;
 
         /**
          * Indicates when the mitigating action was documented.
          */
         @Child(name = "date", type = {DateTimeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date committed")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
         /**
          * Identifies the practitioner who determined the mitigation and takes responsibility for the mitigation step occurring.
          */
         @Child(name = "author", type = {Practitioner.class, PractitionerRole.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who is committing?")
-        protected volatile Reference author;
+        protected Reference author;
 
         /**
          * Clinicians may add additional notes or justifications about the mitigation action. For example, patient can have this drug because they have had it before without any issues. Multiple justifications may be provided.
@@ -586,7 +576,7 @@ public class DetectedIssue extends DomainResource {
         @Description(shortDefinition="Additional notes about the mitigation")
         protected List<Annotation> noteList;
 
-        private static final long serialVersionUID = -991637497L;
+        private static final long serialVersionUID = 1389088763L;
 
     /**
      * Constructor
@@ -631,13 +621,8 @@ public class DetectedIssue extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.action;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.action = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.action = v;
             }
           }
           return v;
@@ -674,13 +659,8 @@ public class DetectedIssue extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -743,13 +723,8 @@ public class DetectedIssue extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.author;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.author = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.author = v;
             }
           }
           return v;
@@ -778,15 +753,10 @@ public class DetectedIssue extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -1073,7 +1043,7 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="preliminary | final | entered-in-error | unknown | mitigated | processing-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/detectedissue-status")
-    protected volatile Enumeration<DetectedIssueStatus> status;
+    protected Enumeration<DetectedIssueStatus> status;
 
     /**
      * Partitions the detected issue into one or more categories that can be used to filter searching, to govern access control and/or to guide system behavior.
@@ -1089,7 +1059,7 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specific type of detected issue, e.g. drug-drug, duplicate therapy, etc")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/detectedissue-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Indicates the degree of importance associated with the identified issue based on the potential impact on the patient.
@@ -1097,35 +1067,35 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "severity", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="high | moderate | low")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/detectedissue-severity")
-    protected volatile CodeableConcept severity;
+    protected CodeableConcept severity;
 
     /**
      * Indicates the subject whose record the detected issue is associated with.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Device.class, Location.class, Organization.class, Procedure.class, Practitioner.class, Medication.class, Substance.class, BiologicallyDerivedProduct.class, NutritionProduct.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Associated subject")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter during which this detected issue was created or to which the creation of this record is tightly associated.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter the detected issue is part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date, period or timing when the detected issue did occur or is occurring.
      */
     @Child(name = "identified", type = {DateTimeType.class, Period.class, Timing.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When detected issue occurred/is occurring")
-    protected volatile DataType identified;
+    protected DataType identified;
 
     /**
      * Individual or device responsible for the issue being raised.  For example, a decision support application or a pharmacist conducting a medication review.
      */
     @Child(name = "author", type = {Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class, Device.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The provider or device that identified the issue")
-    protected volatile Reference author;
+    protected Reference author;
 
     /**
      * Indicates the resource representing the current activity or proposed activity that is potentially problematic.
@@ -1146,14 +1116,14 @@ public class DetectedIssue extends DomainResource {
      */
     @Child(name = "detail", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Description and context")
-    protected volatile MarkdownType detail;
+    protected MarkdownType detail;
 
     /**
      * The literature, knowledge-base or similar reference that describes the propensity for the detected issue identified.
      */
     @Child(name = "reference", type = {UriType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Authority for issue")
-    protected volatile UriType reference;
+    protected UriType reference;
 
     /**
      * The quality of the evidence supporting identification of the detected issue. The code system used specifies the quality scale used to grade this evidence source while the code specifies the actual quality score (represented as a coded value) associated with the evidence.
@@ -1161,7 +1131,7 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "qualityOfEvidence", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The quality of the evidence supporting the detected issue")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/evidence-quality")
-    protected volatile CodeableConcept qualityOfEvidence;
+    protected CodeableConcept qualityOfEvidence;
 
     /**
      * The time frame in which the clinical effects of the detected issue may be expected to occur. Rapid refers to an expected onset within 24 hours. Delayed refers to an expected onset in more than 24 hours.
@@ -1169,7 +1139,7 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "expectedOnsetType", type = {CodeableConcept.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Time frame of clinical effect")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/detectedissue-expected-onset-type")
-    protected volatile CodeableConcept expectedOnsetType;
+    protected CodeableConcept expectedOnsetType;
 
     /**
      * Represents the medication class that is responsible for the detected issue.
@@ -1185,7 +1155,7 @@ public class DetectedIssue extends DomainResource {
     @Child(name = "managementCode", type = {CodeableConcept.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Importance of taking action on the issue")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/detectedissue-management-code-example")
-    protected volatile CodeableConcept managementCode;
+    protected CodeableConcept managementCode;
 
     /**
      * Indicates an action that has been taken or is committed to reduce or eliminate the likelihood of the risk identified by the detected issue from manifesting.  Can also reflect an observation of known mitigating factors that may reduce/eliminate the need for any action.
@@ -1194,7 +1164,7 @@ public class DetectedIssue extends DomainResource {
     @Description(shortDefinition="Step taken to address")
     protected List<DetectedIssueMitigationComponent> mitigationList;
 
-    private static final long serialVersionUID = -1753491678L;
+    private static final long serialVersionUID = -368686928L;
 
   /**
    * Constructor
@@ -1231,15 +1201,10 @@ public class DetectedIssue extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1307,13 +1272,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<DetectedIssueStatus>(modelContext, new DetectedIssueStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<DetectedIssueStatus>(modelContext, new DetectedIssueStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1364,15 +1324,10 @@ public class DetectedIssue extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1440,13 +1395,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1483,13 +1433,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.severity;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.severity = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.severity = v;
         }
       }
       return v;
@@ -1526,13 +1471,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1569,13 +1509,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1615,13 +1550,8 @@ public class DetectedIssue extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.identified;
-          if (v == null) {
-            v = new DateTimeType();
-            this.identified = v;
-          }
-        }
+        v = new DateTimeType();
+        this.identified = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1643,13 +1573,8 @@ public class DetectedIssue extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.identified;
-          if (v == null) {
-            v = new Period();
-            this.identified = v;
-          }
-        }
+        v = new Period();
+        this.identified = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1671,13 +1596,8 @@ public class DetectedIssue extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.identified;
-          if (v == null) {
-            v = new Timing();
-            this.identified = v;
-          }
-        }
+        v = new Timing();
+        this.identified = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -1721,13 +1641,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.author;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.author = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.author = v;
         }
       }
       return v;
@@ -1756,15 +1671,10 @@ public class DetectedIssue extends DomainResource {
       List<Reference> l = this.implicatedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.implicatedList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.implicatedList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.implicatedList = l;
       }
       return l;
     }
@@ -1824,15 +1734,10 @@ public class DetectedIssue extends DomainResource {
       List<DetectedIssueEvidenceComponent> l = this.evidenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DetectedIssueEvidenceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.evidenceList;
-          if (l == null) {
-            l = new BaseList<DetectedIssueEvidenceComponent>(this);
-            this.evidenceList = l;
-          }
-        }
+        l = new BaseList<DetectedIssueEvidenceComponent>(this);
+        this.evidenceList = l;
       }
       return l;
     }
@@ -1900,13 +1805,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.detail;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.detail = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.detail = v;
         }
       }
       return v;
@@ -1969,13 +1869,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reference;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.reference = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.reference = v;
         }
       }
       return v;
@@ -2038,13 +1933,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.qualityOfEvidence;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.qualityOfEvidence = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.qualityOfEvidence = v;
         }
       }
       return v;
@@ -2081,13 +1971,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expectedOnsetType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.expectedOnsetType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.expectedOnsetType = v;
         }
       }
       return v;
@@ -2116,15 +2001,10 @@ public class DetectedIssue extends DomainResource {
       List<CodeableConcept> l = this.medicationClassList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.medicationClassList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.medicationClassList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.medicationClassList = l;
       }
       return l;
     }
@@ -2192,13 +2072,8 @@ public class DetectedIssue extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.managementCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.managementCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.managementCode = v;
         }
       }
       return v;
@@ -2227,15 +2102,10 @@ public class DetectedIssue extends DomainResource {
       List<DetectedIssueMitigationComponent> l = this.mitigationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DetectedIssueMitigationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.mitigationList;
-          if (l == null) {
-            l = new BaseList<DetectedIssueMitigationComponent>(this);
-            this.mitigationList = l;
-          }
-        }
+        l = new BaseList<DetectedIssueMitigationComponent>(this);
+        this.mitigationList = l;
       }
       return l;
     }

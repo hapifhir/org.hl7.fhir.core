@@ -65,21 +65,21 @@ public class DosageDetails extends BackboneType implements ICompositeType {
          */
         @Child(name = "start", type = {RelativeTime.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When the step starts")
-        protected volatile RelativeTime start;
+        protected RelativeTime start;
 
         /**
          * When the step ends. In the absence of a linked event, the step is assumed to end when the internal timing schedule termnates.
          */
         @Child(name = "end", type = {RelativeTime.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="When the step ends")
-        protected volatile RelativeTime end;
+        protected RelativeTime end;
 
         /**
          * How many times to do this step (if not 1).
          */
         @Child(name = "count", type = {IntegerType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How many times to do this step (if not 1)")
-        protected volatile IntegerType count;
+        protected IntegerType count;
 
         /**
          * A dosage details that is part of this step.
@@ -93,9 +93,9 @@ public class DosageDetails extends BackboneType implements ICompositeType {
          */
         @Child(name = "safety", type = {DosageSafety.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Safety Information about this step of the dose course")
-        protected volatile DosageSafety safety;
+        protected DosageSafety safety;
 
-        private static final long serialVersionUID = -612392216L;
+        private static final long serialVersionUID = 2052608622L;
 
     /**
      * Constructor
@@ -140,13 +140,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.start;
-                if (v == null) {
-                  v = new RelativeTime(this.modelContext);
-                  this.start = v;
-                }
-              }
+              v = new RelativeTime(this.modelContext);
+              this.start = v;
             }
           }
           return v;
@@ -183,13 +178,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.end;
-                if (v == null) {
-                  v = new RelativeTime(this.modelContext);
-                  this.end = v;
-                }
-              }
+              v = new RelativeTime(this.modelContext);
+              this.end = v;
             }
           }
           return v;
@@ -226,13 +216,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.count;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.count = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.count = v;
             }
           }
           return v;
@@ -283,15 +268,10 @@ public class DosageDetails extends BackboneType implements ICompositeType {
           List<Dosage> l = this.componentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Dosage>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.componentList;
-              if (l == null) {
-                l = new BaseList<Dosage>(this);
-                this.componentList = l;
-              }
-            }
+            l = new BaseList<Dosage>(this);
+            this.componentList = l;
           }
           return l;
         }
@@ -359,13 +339,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.safety;
-                if (v == null) {
-                  v = new DosageSafety(this.modelContext);
-                  this.safety = v;
-                }
-              }
+              v = new DosageSafety(this.modelContext);
+              this.safety = v;
             }
           }
           return v;
@@ -639,7 +614,7 @@ public class DosageDetails extends BackboneType implements ICompositeType {
      */
     @Child(name = "renderedInstruction", type = {MarkdownType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Full representation of the dosage instructions")
-    protected volatile MarkdownType renderedInstruction;
+    protected MarkdownType renderedInstruction;
 
     /**
      * One step in a sequence of steps that comprise the dosage course.
@@ -653,9 +628,9 @@ public class DosageDetails extends BackboneType implements ICompositeType {
      */
     @Child(name = "safety", type = {DosageSafety.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Safety Information about the combined dose course")
-    protected volatile DosageSafety safety;
+    protected DosageSafety safety;
 
-    private static final long serialVersionUID = 111830832L;
+    private static final long serialVersionUID = 1811203676L;
 
   /**
    * Constructor
@@ -689,13 +664,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.renderedInstruction;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.renderedInstruction = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.renderedInstruction = v;
         }
       }
       return v;
@@ -750,15 +720,10 @@ public class DosageDetails extends BackboneType implements ICompositeType {
       List<DosageDetailsStepComponent> l = this.stepList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DosageDetailsStepComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.stepList;
-          if (l == null) {
-            l = new BaseList<DosageDetailsStepComponent>(this);
-            this.stepList = l;
-          }
-        }
+        l = new BaseList<DosageDetailsStepComponent>(this);
+        this.stepList = l;
       }
       return l;
     }
@@ -826,13 +791,8 @@ public class DosageDetails extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.safety;
-            if (v == null) {
-              v = new DosageSafety(this.modelContext);
-              this.safety = v;
-            }
-          }
+          v = new DosageSafety(this.modelContext);
+          this.safety = v;
         }
       }
       return v;

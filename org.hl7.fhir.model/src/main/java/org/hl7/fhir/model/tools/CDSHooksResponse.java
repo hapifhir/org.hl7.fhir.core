@@ -512,21 +512,21 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "uuid", type = {UuidType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique identifier of the card (for logging/feedback)")
-        protected volatile UuidType uuid;
+        protected UuidType uuid;
 
         /**
          * One-sentence, <140-character summary message for display to the user inside of this card.
          */
         @Child(name = "summary", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Summary message for display to the user (<140 char)")
-        protected volatile StringType summary;
+        protected StringType summary;
 
         /**
          * Optional detailed information to display; if provided MUST be represented in (GitHub Flavored) Markdown. (For non-urgent cards, the CDS Client MAY hide these details until the user clicks a link like 'view more details...').
          */
         @Child(name = "detail", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Optional detailed information to display (GitHub Flavored Markdown)")
-        protected volatile MarkdownType detail;
+        protected MarkdownType detail;
 
         /**
          * Urgency/importance of what this card conveys. Allowed values, in order of increasing urgency, are: info, warning, critical.
@@ -534,14 +534,14 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Child(name = "indicator", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="info, warning, critical - Urgency/importance of what this card conveys")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/tools/ValueSet/CDSIndicator")
-        protected volatile Enumeration<CDSIndicatorCodesVS> indicator;
+        protected Enumeration<CDSIndicatorCodesVS> indicator;
 
         /**
          * The source should be the primary source of guidance for the decision support the card represents.
          */
         @Child(name = "source", type = {CDSHooksElement.class}, order=5, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The primary source of guidance for the content the card represents.")
-        protected volatile CDSHooksResponseCardsSourceComponent source;
+        protected CDSHooksResponseCardsSourceComponent source;
 
         /**
          * Allows a service to suggest a set of changes in the context of the current activity (e.g. changing the dose of a medication currently being prescribed, for the order-sign activity).
@@ -556,7 +556,7 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Child(name = "selectionBehavior", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="at-most-one | any")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/tools/ValueSet/CDSSelectionBehavior")
-        protected volatile Enumeration<CDSSelectionBehaviorCodesVS> selectionBehavior;
+        protected Enumeration<CDSSelectionBehaviorCodesVS> selectionBehavior;
 
         /**
          * Override reasons can be selected by the end user when overriding a card without taking the suggested recommendations. The CDS service MAY return a list of override reasons to the CDS client.
@@ -572,7 +572,7 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Description(shortDefinition="Link to app or additional information")
         protected List<CDSHooksResponseCardsLinksComponent> linksList;
 
-        private static final long serialVersionUID = -1503686490L;
+        private static final long serialVersionUID = -1861373074L;
 
     /**
      * Constructor
@@ -616,13 +616,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uuid;
-                if (v == null) {
-                  v = new UuidType(modelContext);
-                  this.uuid = v;
-                }
-              }
+              v = new UuidType(modelContext);
+              this.uuid = v;
             }
           }
           return v;
@@ -685,13 +680,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.summary;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.summary = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.summary = v;
             }
           }
           return v;
@@ -750,13 +740,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.detail;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.detail = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.detail = v;
             }
           }
           return v;
@@ -819,13 +804,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.indicator;
-                if (v == null) {
-                  v = new Enumeration<CDSIndicatorCodesVS>(modelContext, new CDSIndicatorCodesVSEnumFactory(modelContext));
-                  this.indicator = v;
-                }
-              }
+              v = new Enumeration<CDSIndicatorCodesVS>(modelContext, new CDSIndicatorCodesVSEnumFactory(modelContext));
+              this.indicator = v;
             }
           }
           return v;
@@ -903,15 +883,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
           List<CDSHooksResponseCardsSuggestionsComponent> l = this.suggestionsList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CDSHooksResponseCardsSuggestionsComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.suggestionsList;
-              if (l == null) {
-                l = new BaseList<CDSHooksResponseCardsSuggestionsComponent>(this);
-                this.suggestionsList = l;
-              }
-            }
+            l = new BaseList<CDSHooksResponseCardsSuggestionsComponent>(this);
+            this.suggestionsList = l;
           }
           return l;
         }
@@ -979,13 +954,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.selectionBehavior;
-                if (v == null) {
-                  v = new Enumeration<CDSSelectionBehaviorCodesVS>(modelContext, new CDSSelectionBehaviorCodesVSEnumFactory(modelContext));
-                  this.selectionBehavior = v;
-                }
-              }
+              v = new Enumeration<CDSSelectionBehaviorCodesVS>(modelContext, new CDSSelectionBehaviorCodesVSEnumFactory(modelContext));
+              this.selectionBehavior = v;
             }
           }
           return v;
@@ -1040,15 +1010,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
           List<Coding> l = this.overrideReasonsList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.overrideReasonsList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.overrideReasonsList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.overrideReasonsList = l;
           }
           return l;
         }
@@ -1108,15 +1073,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
           List<CDSHooksResponseCardsLinksComponent> l = this.linksList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CDSHooksResponseCardsLinksComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.linksList;
-              if (l == null) {
-                l = new BaseList<CDSHooksResponseCardsLinksComponent>(this);
-                this.linksList = l;
-              }
-            }
+            l = new BaseList<CDSHooksResponseCardsLinksComponent>(this);
+            this.linksList = l;
           }
           return l;
         }
@@ -1526,30 +1486,30 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "label", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short, human-readable label to display for the source.")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * An optional absolute URL to load (via GET, in a browser context) when a user clicks on this link to learn more about the organization or data set that provided the information on this card.
          */
         @Child(name = "url", type = {UrlType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Link for when user clicks for more information about the source")
-        protected volatile UrlType url;
+        protected UrlType url;
 
         /**
          * An absolute URL to an icon for the source of this card. The icon returned by this URL SHOULD be a 100x100 pixel PNG image without any transparent regions. The CDS Client may ignore or scale the image during display as appropriate for user experience.
          */
         @Child(name = "icon", type = {UrlType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="absolute URL to an icon for the source (<100x100 PNG))")
-        protected volatile UrlType icon;
+        protected UrlType icon;
 
         /**
          * A topic describes the content of the card by providing a high-level categorization that can be useful for filtering, searching or ordered display of related cards in the CDS client's UI. This specification does not prescribe a standard set of topics
          */
         @Child(name = "topic", type = {Coding.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Describes the content of the card")
-        protected volatile Coding topic;
+        protected Coding topic;
 
-        private static final long serialVersionUID = -1890206050L;
+        private static final long serialVersionUID = 1020486432L;
 
     /**
      * Constructor
@@ -1592,13 +1552,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -1657,13 +1612,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -1726,13 +1676,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.icon;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.icon = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.icon = v;
             }
           }
           return v;
@@ -1795,13 +1740,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.topic;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.topic = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.topic = v;
             }
           }
           return v;
@@ -2041,21 +1981,21 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "label", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-readable label to display for this suggestion")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * Unique identifier, used for auditing and logging suggestions
          */
         @Child(name = "uuid", type = {UuidType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Unique identifier, used for auditing and logging suggestions")
-        protected volatile UuidType uuid;
+        protected UuidType uuid;
 
         /**
          * When there are multiple suggestions, allows a service to indicate that a specific suggestion is recommended from all the available suggestions on the card
          */
         @Child(name = "isRecommended", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Which suggestion is most preferred of a set")
-        protected volatile BooleanType isRecommended;
+        protected BooleanType isRecommended;
 
         /**
          * Defines a suggested action. Within a suggestion, all actions are logically AND'd together, such that a user selecting a suggestion selects all of the actions within it
@@ -2064,7 +2004,7 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Description(shortDefinition="Defines a suggested action (all apply)")
         protected List<CDSHooksResponseCardsSuggestionsActionsComponent> actionsList;
 
-        private static final long serialVersionUID = 210006308L;
+        private static final long serialVersionUID = 45532062L;
 
     /**
      * Constructor
@@ -2107,13 +2047,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -2172,13 +2107,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uuid;
-                if (v == null) {
-                  v = new UuidType(modelContext);
-                  this.uuid = v;
-                }
-              }
+              v = new UuidType(modelContext);
+              this.uuid = v;
             }
           }
           return v;
@@ -2241,13 +2171,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isRecommended;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isRecommended = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isRecommended = v;
             }
           }
           return v;
@@ -2298,15 +2223,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
           List<CDSHooksResponseCardsSuggestionsActionsComponent> l = this.actionsList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionsList;
-              if (l == null) {
-                l = new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this);
-                this.actionsList = l;
-              }
-            }
+            l = new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this);
+            this.actionsList = l;
           }
           return l;
         }
@@ -2582,30 +2502,30 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="create, update, delete - type of action performed")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/tools/ValueSet/CDSActionType")
-        protected volatile Enumeration<CDSActionTypeCodesVS> type;
+        protected Enumeration<CDSActionTypeCodesVS> type;
 
         /**
          * Human-readable description of the suggested action that MAY be presented to the end-user.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-readable description of the suggested action")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * When the type attribute is create, the resource attribute SHALL contain a new FHIR resource to be created. For update, this holds the updated resource in its entirety and not just the changed fields.
          */
         @Child(name = "resource", type = {Resource.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="FHIR resource to create/update")
-        protected volatile Resource resource;
+        protected Resource resource;
 
         /**
          * A relative reference to the relevant resource. SHOULD be provided when the type attribute is delete.
          */
         @Child(name = "resourceId", type = {UrlType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A relative reference to the relevant resource.")
-        protected volatile UrlType resourceId;
+        protected UrlType resourceId;
 
-        private static final long serialVersionUID = -1718874993L;
+        private static final long serialVersionUID = -322201949L;
 
     /**
      * Constructor
@@ -2648,13 +2568,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<CDSActionTypeCodesVS>(modelContext, new CDSActionTypeCodesVSEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<CDSActionTypeCodesVS>(modelContext, new CDSActionTypeCodesVSEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -2713,13 +2628,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2805,13 +2715,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.resourceId;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.resourceId = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.resourceId = v;
             }
           }
           return v;
@@ -3078,14 +2983,14 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "label", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-readable label to display for this link")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * URL to load (via GET, in a browser context) when a user clicks on this link. Note that this MAY be a 'deep link' with context embedded in path segments, query parameters, or a hash.
          */
         @Child(name = "url", type = {UrlType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="URL to load")
-        protected volatile UrlType url;
+        protected UrlType url;
 
         /**
          * The type of the given URL. There are two possible values for this field. A type of absolute indicates that the URL is absolute and should be treated as-is. A type of smart indicates that the URL is a SMART app launch URL and the CDS Client should ensure the SMART app launch URL is populated with the appropriate SMART launch parameters
@@ -3093,16 +2998,16 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
         @Child(name = "type", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="absolute | smart")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/tools/ValueSet/CDSLinkType")
-        protected volatile Enumeration<CDSLinkTypeCodesVS> type;
+        protected Enumeration<CDSLinkTypeCodesVS> type;
 
         /**
          * An optional field that allows the CDS Service to share information from the CDS card with a subsequently launched SMART app. The appContext field should only be valued if the link type is smart and is not valid for absolute links. The appContext field and value will be sent to the SMART app as part of the OAuth 2.0 access token response, alongside the other SMART launch parameters when the SMART app is launched. Note that appContext could be escaped JSON, base64 encoded XML, or even a simple string, so long as the SMART app can recognize it.
          */
         @Child(name = "appContext", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Information to share when launching SMART app")
-        protected volatile StringType appContext;
+        protected StringType appContext;
 
-        private static final long serialVersionUID = -458623462L;
+        private static final long serialVersionUID = 1936967196L;
 
     /**
      * Constructor
@@ -3146,13 +3051,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -3211,13 +3111,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -3276,13 +3171,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<CDSLinkTypeCodesVS>(modelContext, new CDSLinkTypeCodesVSEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<CDSLinkTypeCodesVS>(modelContext, new CDSLinkTypeCodesVSEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -3345,13 +3235,8 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.appContext;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.appContext = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.appContext = v;
             }
           }
           return v;
@@ -3650,15 +3535,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
       List<CDSHooksResponseCardsComponent> l = this.cardsList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CDSHooksResponseCardsComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.cardsList;
-          if (l == null) {
-            l = new BaseList<CDSHooksResponseCardsComponent>(this);
-            this.cardsList = l;
-          }
-        }
+        l = new BaseList<CDSHooksResponseCardsComponent>(this);
+        this.cardsList = l;
       }
       return l;
     }
@@ -3718,15 +3598,10 @@ public class CDSHooksResponse extends CDSHooksElement implements ICompositeType 
       List<CDSHooksResponseCardsSuggestionsActionsComponent> l = this.systemActionsList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.systemActionsList;
-          if (l == null) {
-            l = new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this);
-            this.systemActionsList = l;
-          }
-        }
+        l = new BaseList<CDSHooksResponseCardsSuggestionsActionsComponent>(this);
+        this.systemActionsList = l;
       }
       return l;
     }

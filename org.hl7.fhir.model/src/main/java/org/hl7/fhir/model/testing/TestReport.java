@@ -613,30 +613,30 @@ public class TestReport extends DomainResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="test-engine | client | server")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-participant-type")
-        protected volatile Enumeration<TestReportParticipantTypeValueSet> type;
+        protected Enumeration<TestReportParticipantTypeValueSet> type;
 
         /**
          * The uri of the participant. An absolute URL is preferred.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The uri of the participant. An absolute URL is preferred")
-        protected volatile UriType uri;
+        protected UriType uri;
 
         /**
          * The version of the participant, if a version is known and/or applicable.
          */
         @Child(name = "version", type = {UriType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The version of the participant, if known/applicable")
-        protected volatile UriType version;
+        protected UriType version;
 
         /**
          * The display name of the participant.
          */
         @Child(name = "display", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The display name of the participant")
-        protected volatile StringType display;
+        protected StringType display;
 
-        private static final long serialVersionUID = 623710088L;
+        private static final long serialVersionUID = 354774678L;
 
     /**
      * Constructor
@@ -679,13 +679,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<TestReportParticipantTypeValueSet>(modelContext, new TestReportParticipantTypeValueSetEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<TestReportParticipantTypeValueSet>(modelContext, new TestReportParticipantTypeValueSetEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -744,13 +739,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -813,13 +803,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -882,13 +867,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -1154,16 +1134,16 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name of the parameter passed in")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Documentation about the impact of the parameter, as supplied by the test runner engine to explain the way it impacted on the tests.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation about the impact of the parameter")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = -980795705L;
+        private static final long serialVersionUID = -891589535L;
 
     /**
      * Constructor
@@ -1206,13 +1186,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1271,13 +1246,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -1528,15 +1498,10 @@ public class TestReport extends DomainResource {
           List<SetupActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<SetupActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<SetupActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -1736,16 +1701,16 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "operation", type = {}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The operation to perform")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
         /**
          * The results of the assertion performed on the previous operations.
          */
         @Child(name = "assert", type = {}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The assertion to perform")
-        protected volatile SetupActionAssertComponent assert_;
+        protected SetupActionAssertComponent assert_;
 
-        private static final long serialVersionUID = -843747599L;
+        private static final long serialVersionUID = 992014059L;
 
     /**
      * Constructor
@@ -1977,23 +1942,23 @@ public class TestReport extends DomainResource {
         @Child(name = "result", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="pass | skip | fail | warning | error")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-action-result-codes")
-        protected volatile Enumeration<TestReportActionResultValueSet> result;
+        protected Enumeration<TestReportActionResultValueSet> result;
 
         /**
          * An explanatory message associated with the result.
          */
         @Child(name = "message", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A message associated with the result")
-        protected volatile MarkdownType message;
+        protected MarkdownType message;
 
         /**
          * A link to further details on the result.
          */
         @Child(name = "detail", type = {UriType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A link to further details on the result")
-        protected volatile UriType detail;
+        protected UriType detail;
 
-        private static final long serialVersionUID = -1235455750L;
+        private static final long serialVersionUID = -466518884L;
 
     /**
      * Constructor
@@ -2036,13 +2001,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.result;
-                if (v == null) {
-                  v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
-                  this.result = v;
-                }
-              }
+              v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
+              this.result = v;
             }
           }
           return v;
@@ -2101,13 +2061,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.message;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.message = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.message = v;
             }
           }
           return v;
@@ -2170,13 +2125,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.detail;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.detail = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.detail = v;
             }
           }
           return v;
@@ -2419,21 +2369,21 @@ public class TestReport extends DomainResource {
         @Child(name = "result", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="pass | skip | fail | warning | error")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-action-result-codes")
-        protected volatile Enumeration<TestReportActionResultValueSet> result;
+        protected Enumeration<TestReportActionResultValueSet> result;
 
         /**
          * An explanatory message associated with the result.
          */
         @Child(name = "message", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A message associated with the result")
-        protected volatile MarkdownType message;
+        protected MarkdownType message;
 
         /**
          * A link to further details on the result.
          */
         @Child(name = "detail", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A link to further details on the result")
-        protected volatile StringType detail;
+        protected StringType detail;
 
         /**
          * Links or references providing traceability to the testing requirements for this assert.
@@ -2442,7 +2392,7 @@ public class TestReport extends DomainResource {
         @Description(shortDefinition="Links or references to the testing requirements")
         protected List<SetupActionAssertRequirementComponent> requirementList;
 
-        private static final long serialVersionUID = -120514830L;
+        private static final long serialVersionUID = 1646341652L;
 
     /**
      * Constructor
@@ -2485,13 +2435,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.result;
-                if (v == null) {
-                  v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
-                  this.result = v;
-                }
-              }
+              v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
+              this.result = v;
             }
           }
           return v;
@@ -2550,13 +2495,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.message;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.message = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.message = v;
             }
           }
           return v;
@@ -2619,13 +2559,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.detail;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.detail = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.detail = v;
             }
           }
           return v;
@@ -2680,15 +2615,10 @@ public class TestReport extends DomainResource {
           List<SetupActionAssertRequirementComponent> l = this.requirementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SetupActionAssertRequirementComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.requirementList;
-              if (l == null) {
-                l = new BaseList<SetupActionAssertRequirementComponent>(this);
-                this.requirementList = l;
-              }
-            }
+            l = new BaseList<SetupActionAssertRequirementComponent>(this);
+            this.requirementList = l;
           }
           return l;
         }
@@ -2964,9 +2894,9 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "link", type = {UriType.class, CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Link or reference to the testing requirement")
-        protected volatile DataType link;
+        protected DataType link;
 
-        private static final long serialVersionUID = 588041171L;
+        private static final long serialVersionUID = 1105437107L;
 
     /**
      * Constructor
@@ -3003,13 +2933,8 @@ public class TestReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.link;
-              if (v == null) {
-                v = new UriType();
-                this.link = v;
-              }
-            }
+            v = new UriType();
+            this.link = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3031,13 +2956,8 @@ public class TestReport extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.link;
-              if (v == null) {
-                v = new CanonicalType();
-                this.link = v;
-              }
-            }
+            v = new CanonicalType();
+            this.link = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3217,14 +3137,14 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/logging name of this test (link to test in TestScript)")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A short description of the test used by test engines for tracking and reporting purposes.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Tracking/reporting short description of the test")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The overall result of this test.
@@ -3232,14 +3152,14 @@ public class TestReport extends DomainResource {
         @Child(name = "result", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="pass | skip | fail | warning | error")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-action-result-codes")
-        protected volatile Enumeration<TestReportActionResultValueSet> result;
+        protected Enumeration<TestReportActionResultValueSet> result;
 
         /**
          * The start and end times running the test, to allow time taken to be tracked. Accurate to at least milliseconds).
          */
         @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Start and End times running the test (accurate to milliseconds)")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Action would contain either an operation or an assertion.
@@ -3253,9 +3173,9 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "log", type = {Attachment.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Text log of the internal execution of the tests")
-        protected volatile Attachment log;
+        protected Attachment log;
 
-        private static final long serialVersionUID = -478749719L;
+        private static final long serialVersionUID = -742648465L;
 
     /**
      * Constructor
@@ -3298,13 +3218,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -3367,13 +3282,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3436,13 +3346,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.result;
-                if (v == null) {
-                  v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
-                  this.result = v;
-                }
-              }
+              v = new Enumeration<TestReportActionResultValueSet>(modelContext, new TestReportActionResultValueSetEnumFactory(modelContext));
+              this.result = v;
             }
           }
           return v;
@@ -3505,13 +3410,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -3540,15 +3440,10 @@ public class TestReport extends DomainResource {
           List<TestActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<TestActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<TestActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -3616,13 +3511,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.log;
-                if (v == null) {
-                  v = new Attachment(this.modelContext);
-                  this.log = v;
-                }
-              }
+              v = new Attachment(this.modelContext);
+              this.log = v;
             }
           }
           return v;
@@ -3918,16 +3808,16 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "operation", type = {SetupActionOperationComponent.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The operation performed")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
         /**
          * The results of the assertion performed on the previous operations.
          */
         @Child(name = "assert", type = {SetupActionAssertComponent.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The assertion performed")
-        protected volatile SetupActionAssertComponent assert_;
+        protected SetupActionAssertComponent assert_;
 
-        private static final long serialVersionUID = -843747599L;
+        private static final long serialVersionUID = 992014059L;
 
     /**
      * Constructor
@@ -3961,13 +3851,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new SetupActionOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new SetupActionOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -4004,13 +3889,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.assert_;
-                if (v == null) {
-                  v = new SetupActionAssertComponent(this.modelContext);
-                  this.assert_ = v;
-                }
-              }
+              v = new SetupActionAssertComponent(this.modelContext);
+              this.assert_ = v;
             }
           }
           return v;
@@ -4237,15 +4117,10 @@ public class TestReport extends DomainResource {
           List<TeardownActionComponent> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TeardownActionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<TeardownActionComponent>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<TeardownActionComponent>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -4445,9 +4320,9 @@ public class TestReport extends DomainResource {
          */
         @Child(name = "operation", type = {SetupActionOperationComponent.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The teardown operation performed")
-        protected volatile SetupActionOperationComponent operation;
+        protected SetupActionOperationComponent operation;
 
-        private static final long serialVersionUID = 390211853L;
+        private static final long serialVersionUID = 1350002413L;
 
     /**
      * Constructor
@@ -4490,13 +4365,8 @@ public class TestReport extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new SetupActionOperationComponent(this.modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new SetupActionOperationComponent(this.modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -4659,21 +4529,21 @@ public class TestReport extends DomainResource {
      */
     @Child(name = "identifier", type = {Identifier.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="External identifier")
-    protected volatile Identifier identifier;
+    protected Identifier identifier;
 
     /**
      * A free text natural language name identifying the executed TestReport.
      */
     @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Informal name of the executed TestReport")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A free text natural language description of the test report from a consumer's perspective.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the test report")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The current state of this test report.
@@ -4681,14 +4551,14 @@ public class TestReport extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="completed | in-progress | waiting | stopped | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-status-codes")
-    protected volatile Enumeration<TestReportStatusValueSet> status;
+    protected Enumeration<TestReportStatusValueSet> status;
 
     /**
      * Ideally this is an absolute URL that is used to identify the version-specific TestScript that was executed, matching the `TestScript.url`.
      */
     @Child(name = "testScript", type = {CanonicalType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical URL to the version-specific TestScript that was executed to produce this TestReport")
-    protected volatile CanonicalType testScript;
+    protected CanonicalType testScript;
 
     /**
      * The overall result from the execution of the TestScript.
@@ -4696,28 +4566,28 @@ public class TestReport extends DomainResource {
     @Child(name = "result", type = {CodeType.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="pass | fail | pending")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/report-result-codes")
-    protected volatile Enumeration<TestReportResultValueSet> result;
+    protected Enumeration<TestReportResultValueSet> result;
 
     /**
      * The final score (percentage of tests passed in the range of 0 to 100) resulting from the execution of the TestScript.
      */
     @Child(name = "score", type = {DecimalType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The final score (percentage of tests passed, so 0..100) resulting from the execution of the TestScript")
-    protected volatile DecimalType score;
+    protected DecimalType score;
 
     /**
      * Name of the tester producing this report (Organization or individual).
      */
     @Child(name = "tester", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the tester producing this report (Organization or individual)")
-    protected volatile StringType tester;
+    protected StringType tester;
 
     /**
      * When the TestScript was executed and this TestReport was generated.
      */
     @Child(name = "issued", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the TestScript was executed and this TestReport was generated")
-    protected volatile DateTimeType issued;
+    protected DateTimeType issued;
 
     /**
      * A participant in the test execution, either the execution engine, a client, or a server.
@@ -4738,7 +4608,7 @@ public class TestReport extends DomainResource {
      */
     @Child(name = "setup", type = {}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The results of the series of required setup operations before the tests were executed")
-    protected volatile TestReportSetupComponent setup;
+    protected TestReportSetupComponent setup;
 
     /**
      * A test executed from the test script.
@@ -4752,23 +4622,23 @@ public class TestReport extends DomainResource {
      */
     @Child(name = "teardown", type = {}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The results of running the series of required clean up steps")
-    protected volatile TestReportTeardownComponent teardown;
+    protected TestReportTeardownComponent teardown;
 
     /**
      * A document presentation of the test outcomes such as PDF document.
      */
     @Child(name = "presentedForm", type = {Attachment.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A document presentation of the test outcomes (e.g. PDF)")
-    protected volatile Attachment presentedForm;
+    protected Attachment presentedForm;
 
     /**
      * A log of the internal execution of the tests, which might be useful for subsequent investigations. The format is expected to be some kind of text log, or at least comprehensible in a text editor.
      */
     @Child(name = "log", type = {Attachment.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Text log of the internal execution of the tests")
-    protected volatile Attachment log;
+    protected Attachment log;
 
-    private static final long serialVersionUID = -8637304L;
+    private static final long serialVersionUID = 810247700L;
 
   /**
    * Constructor
@@ -4813,13 +4683,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.identifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.identifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.identifier = v;
         }
       }
       return v;
@@ -4856,13 +4721,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -4925,13 +4785,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -4994,13 +4849,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<TestReportStatusValueSet>(modelContext, new TestReportStatusValueSetEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<TestReportStatusValueSet>(modelContext, new TestReportStatusValueSetEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -5059,13 +4909,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.testScript;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.testScript = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.testScript = v;
         }
       }
       return v;
@@ -5124,13 +4969,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.result;
-            if (v == null) {
-              v = new Enumeration<TestReportResultValueSet>(modelContext, new TestReportResultValueSetEnumFactory(modelContext));
-              this.result = v;
-            }
-          }
+          v = new Enumeration<TestReportResultValueSet>(modelContext, new TestReportResultValueSetEnumFactory(modelContext));
+          this.result = v;
         }
       }
       return v;
@@ -5189,13 +5029,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.score;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.score = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.score = v;
         }
       }
       return v;
@@ -5278,13 +5113,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.tester;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.tester = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.tester = v;
         }
       }
       return v;
@@ -5347,13 +5177,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.issued;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.issued = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.issued = v;
         }
       }
       return v;
@@ -5408,15 +5233,10 @@ public class TestReport extends DomainResource {
       List<TestReportParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestReportParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<TestReportParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<TestReportParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -5476,15 +5296,10 @@ public class TestReport extends DomainResource {
       List<TestReportParameterComponent> l = this.parameterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestReportParameterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parameterList;
-          if (l == null) {
-            l = new BaseList<TestReportParameterComponent>(this);
-            this.parameterList = l;
-          }
-        }
+        l = new BaseList<TestReportParameterComponent>(this);
+        this.parameterList = l;
       }
       return l;
     }
@@ -5567,15 +5382,10 @@ public class TestReport extends DomainResource {
       List<TestReportTestComponent> l = this.testList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestReportTestComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.testList;
-          if (l == null) {
-            l = new BaseList<TestReportTestComponent>(this);
-            this.testList = l;
-          }
-        }
+        l = new BaseList<TestReportTestComponent>(this);
+        this.testList = l;
       }
       return l;
     }
@@ -5666,13 +5476,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.presentedForm;
-            if (v == null) {
-              v = new Attachment(this.modelContext);
-              this.presentedForm = v;
-            }
-          }
+          v = new Attachment(this.modelContext);
+          this.presentedForm = v;
         }
       }
       return v;
@@ -5709,13 +5514,8 @@ public class TestReport extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.log;
-            if (v == null) {
-              v = new Attachment(this.modelContext);
-              this.log = v;
-            }
-          }
+          v = new Attachment(this.modelContext);
+          this.log = v;
         }
       }
       return v;

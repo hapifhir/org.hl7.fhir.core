@@ -338,16 +338,16 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/datestype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A date or period in the past or future indicating when the event occurred or is expectd to occur.
          */
         @Child(name = "when", type = {DateTimeType.class, Period.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Occurance date or period")
-        protected volatile DataType when;
+        protected DataType when;
 
-        private static final long serialVersionUID = -1002551667L;
+        private static final long serialVersionUID = 1907343897L;
 
     /**
      * Constructor
@@ -393,13 +393,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -439,13 +434,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new DateTimeType();
-                this.when = v;
-              }
-            }
+            v = new DateTimeType();
+            this.when = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -467,13 +457,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new Period();
-                this.when = v;
-              }
-            }
+            v = new Period();
+            this.when = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -681,21 +666,21 @@ public class CoverageEligibilityResponse extends DomainResource {
          */
         @Child(name = "coverage", type = {Coverage.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Insurance information")
-        protected volatile Reference coverage;
+        protected Reference coverage;
 
         /**
          * Flag indicating if the coverage provided is in-force currently if no service date(s) specified or for the whole duration of the service dates.
          */
         @Child(name = "inforce", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Coverage in-force indicator")
-        protected volatile BooleanType inforce;
+        protected BooleanType inforce;
 
         /**
          * The term of the benefits documented in this response.
          */
         @Child(name = "benefitPeriod", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the benefits are applicable")
-        protected volatile Period benefitPeriod;
+        protected Period benefitPeriod;
 
         /**
          * Benefits and optionally current balances, and authorization details by category or service.
@@ -704,7 +689,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Description(shortDefinition="Benefits and authorization details")
         protected List<ItemsComponent> itemList;
 
-        private static final long serialVersionUID = 340225012L;
+        private static final long serialVersionUID = -1625442966L;
 
     /**
      * Constructor
@@ -749,13 +734,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.coverage;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.coverage = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.coverage = v;
             }
           }
           return v;
@@ -792,13 +772,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.inforce;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.inforce = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.inforce = v;
             }
           }
           return v;
@@ -857,13 +832,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.benefitPeriod;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.benefitPeriod = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.benefitPeriod = v;
             }
           }
           return v;
@@ -892,15 +862,10 @@ public class CoverageEligibilityResponse extends DomainResource {
           List<ItemsComponent> l = this.itemList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ItemsComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.itemList;
-              if (l == null) {
-                l = new BaseList<ItemsComponent>(this);
-                this.itemList = l;
-              }
-            }
+            l = new BaseList<ItemsComponent>(this);
+            this.itemList = l;
           }
           return l;
         }
@@ -1182,7 +1147,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * This contains the product, service, drug or other billing code for the item.
@@ -1190,7 +1155,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * Item typification or modifiers codes to convey additional context for the product or service.
@@ -1205,28 +1170,28 @@ public class CoverageEligibilityResponse extends DomainResource {
          */
         @Child(name = "provider", type = {Practitioner.class, PractitionerRole.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Performing practitioner")
-        protected volatile Reference provider;
+        protected Reference provider;
 
         /**
          * True if the indicated class of service is excluded from the plan, missing or False indicates the product or service is included in the coverage.
          */
         @Child(name = "excluded", type = {BooleanType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Excluded from the plan")
-        protected volatile BooleanType excluded;
+        protected BooleanType excluded;
 
         /**
          * A short name or tag for the benefit.
          */
         @Child(name = "name", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short name for the benefit")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A richer description of the benefit or services covered.
          */
         @Child(name = "description", type = {MarkdownType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the benefit or services covered")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * Is a flag to indicate whether the benefits refer to in-network providers or out-of-network providers.
@@ -1234,7 +1199,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "network", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="In or out of network")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-network")
-        protected volatile CodeableConcept network;
+        protected CodeableConcept network;
 
         /**
          * Indicates if the benefits apply to an individual or to the family.
@@ -1242,7 +1207,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "unit", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Individual or family")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-unit")
-        protected volatile CodeableConcept unit;
+        protected CodeableConcept unit;
 
         /**
          * The term or period of the values such as 'maximum lifetime benefit' or 'maximum annual visits'.
@@ -1250,7 +1215,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "term", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Annual or lifetime")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-term")
-        protected volatile CodeableConcept term;
+        protected CodeableConcept term;
 
         /**
          * Benefits used to date.
@@ -1264,7 +1229,7 @@ public class CoverageEligibilityResponse extends DomainResource {
          */
         @Child(name = "authorizationRequired", type = {BooleanType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Authorization required flag")
-        protected volatile BooleanType authorizationRequired;
+        protected BooleanType authorizationRequired;
 
         /**
          * Codes or comments regarding information or actions associated with the preauthorization.
@@ -1279,9 +1244,9 @@ public class CoverageEligibilityResponse extends DomainResource {
          */
         @Child(name = "authorizationUrl", type = {UriType.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Preauthorization requirements endpoint")
-        protected volatile UriType authorizationUrl;
+        protected UriType authorizationUrl;
 
-        private static final long serialVersionUID = -1715312623L;
+        private static final long serialVersionUID = -1900951023L;
 
     /**
      * Constructor
@@ -1315,13 +1280,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -1358,13 +1318,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -1393,15 +1348,10 @@ public class CoverageEligibilityResponse extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -1469,13 +1419,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.provider;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.provider = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.provider = v;
             }
           }
           return v;
@@ -1512,13 +1457,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.excluded;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.excluded = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.excluded = v;
             }
           }
           return v;
@@ -1577,13 +1517,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1646,13 +1581,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1715,13 +1645,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.network;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.network = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.network = v;
             }
           }
           return v;
@@ -1758,13 +1683,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -1801,13 +1721,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.term;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.term = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.term = v;
             }
           }
           return v;
@@ -1836,15 +1751,10 @@ public class CoverageEligibilityResponse extends DomainResource {
           List<BenefitComponent> l = this.benefitList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<BenefitComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.benefitList;
-              if (l == null) {
-                l = new BaseList<BenefitComponent>(this);
-                this.benefitList = l;
-              }
-            }
+            l = new BaseList<BenefitComponent>(this);
+            this.benefitList = l;
           }
           return l;
         }
@@ -1912,13 +1822,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authorizationRequired;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.authorizationRequired = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.authorizationRequired = v;
             }
           }
           return v;
@@ -1969,15 +1874,10 @@ public class CoverageEligibilityResponse extends DomainResource {
           List<CodeableConcept> l = this.authorizationSupportingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.authorizationSupportingList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.authorizationSupportingList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.authorizationSupportingList = l;
           }
           return l;
         }
@@ -2045,13 +1945,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.authorizationUrl;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.authorizationUrl = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.authorizationUrl = v;
             }
           }
           return v;
@@ -2599,23 +2494,23 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The quantity of the benefit which is permitted under the coverage.
          */
         @Child(name = "allowed", type = {UnsignedIntType.class, StringType.class, Money.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefits allowed")
-        protected volatile DataType allowed;
+        protected DataType allowed;
 
         /**
          * The quantity of the benefit which have been consumed to date.
          */
         @Child(name = "used", type = {UnsignedIntType.class, StringType.class, Money.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefits used")
-        protected volatile DataType used;
+        protected DataType used;
 
-        private static final long serialVersionUID = 3957961L;
+        private static final long serialVersionUID = -131346705L;
 
     /**
      * Constructor
@@ -2660,13 +2555,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2706,13 +2596,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.allowed = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.allowed = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2734,13 +2619,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new StringType();
-                this.allowed = v;
-              }
-            }
+            v = new StringType();
+            this.allowed = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2762,13 +2642,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new Money();
-                this.allowed = v;
-              }
-            }
+            v = new Money();
+            this.allowed = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -2815,13 +2690,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.used;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.used = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.used = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2843,13 +2713,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.used;
-              if (v == null) {
-                v = new StringType();
-                this.used = v;
-              }
-            }
+            v = new StringType();
+            this.used = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2871,13 +2736,8 @@ public class CoverageEligibilityResponse extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.used;
-              if (v == null) {
-                v = new Money();
-                this.used = v;
-              }
-            }
+            v = new Money();
+            this.used = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -3131,7 +2991,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Error code detailing processing issues")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adjudication-error")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * A [simple subset of FHIRPath](fhirpath.html#simple) limited to element names, repetition indicators and the default child accessor that identifies one of the elements in the resource that caused this issue to be raised.
@@ -3140,7 +3000,7 @@ public class CoverageEligibilityResponse extends DomainResource {
         @Description(shortDefinition="FHIRPath of element(s) related to issue")
         protected List<StringType> expressionList;
 
-        private static final long serialVersionUID = 1823170097L;
+        private static final long serialVersionUID = 376511505L;
 
     /**
      * Constructor
@@ -3185,13 +3045,8 @@ public class CoverageEligibilityResponse extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3220,15 +3075,10 @@ public class CoverageEligibilityResponse extends DomainResource {
           List<StringType> l = this.expressionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.expressionList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.expressionList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.expressionList = l;
           }
           return l;
         }
@@ -3465,14 +3315,14 @@ public class CoverageEligibilityResponse extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fm-status")
-    protected volatile Enumeration<FinancialResourceStatusCodes> status;
+    protected Enumeration<FinancialResourceStatusCodes> status;
 
     /**
      * Used to indicate why the status has changed.
      */
     @Child(name = "statusReason", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for status change")
-    protected volatile StringType statusReason;
+    protected StringType statusReason;
 
     /**
      * Code to specify whether requesting: prior authorization requirements for some service categories or billing codes; benefits for coverages specified or discovered; discovery and return of coverages for the patient; and/or validation that the specified coverage is in-force at the date/period specified or 'now' if not specified.
@@ -3487,7 +3337,7 @@ public class CoverageEligibilityResponse extends DomainResource {
      */
     @Child(name = "patient", type = {Patient.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Intended recipient of products and services")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * Information code for an event with a corresponding date or period.
@@ -3501,28 +3351,28 @@ public class CoverageEligibilityResponse extends DomainResource {
      */
     @Child(name = "serviced", type = {DateType.class, Period.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Estimated date or dates of service")
-    protected volatile DataType serviced;
+    protected DataType serviced;
 
     /**
      * The date this resource was created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Response creation date")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * The provider which is responsible for the eligibility, claim, predetermination or preauthorization request.
      */
     @Child(name = "requestor", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Party responsible for the request")
-    protected volatile Reference requestor;
+    protected Reference requestor;
 
     /**
      * Reference to the original request resource.
      */
     @Child(name = "request", type = {CoverageEligibilityRequest.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Eligibility request reference")
-    protected volatile Reference request;
+    protected Reference request;
 
     /**
      * The outcome of the request processing.
@@ -3530,21 +3380,21 @@ public class CoverageEligibilityResponse extends DomainResource {
     @Child(name = "outcome", type = {CodeType.class}, order=10, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="queued | complete | error | partial")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/eligibility-outcome")
-    protected volatile Enumeration<EligibilityOutcome> outcome;
+    protected Enumeration<EligibilityOutcome> outcome;
 
     /**
      * A human readable description of the status of the adjudication.
      */
     @Child(name = "disposition", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Disposition Message")
-    protected volatile StringType disposition;
+    protected StringType disposition;
 
     /**
      * The Insurer who issued the coverage in question and is the author of the response.
      */
     @Child(name = "insurer", type = {Organization.class}, order=12, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coverage issuer")
-    protected volatile Reference insurer;
+    protected Reference insurer;
 
     /**
      * Financial instruments for reimbursement for the health care products and services.
@@ -3558,7 +3408,7 @@ public class CoverageEligibilityResponse extends DomainResource {
      */
     @Child(name = "preAuthRef", type = {StringType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Preauthorization reference")
-    protected volatile StringType preAuthRef;
+    protected StringType preAuthRef;
 
     /**
      * A code for the form to be used for printing the content.
@@ -3566,7 +3416,7 @@ public class CoverageEligibilityResponse extends DomainResource {
     @Child(name = "form", type = {CodeableConcept.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Printed form identifier")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/forms")
-    protected volatile CodeableConcept form;
+    protected CodeableConcept form;
 
     /**
      * Errors encountered during the processing of the request.
@@ -3575,7 +3425,7 @@ public class CoverageEligibilityResponse extends DomainResource {
     @Description(shortDefinition="Processing errors")
     protected List<ErrorsComponent> errorList;
 
-    private static final long serialVersionUID = 1949768963L;
+    private static final long serialVersionUID = -1046563793L;
 
   /**
    * Constructor
@@ -3617,15 +3467,10 @@ public class CoverageEligibilityResponse extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3693,13 +3538,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3758,13 +3598,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -3819,15 +3654,10 @@ public class CoverageEligibilityResponse extends DomainResource {
       List<Enumeration<EligibilityResponsePurpose>> l = this.purposeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<EligibilityResponsePurpose>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.purposeList;
-          if (l == null) {
-            l = new BaseList<Enumeration<EligibilityResponsePurpose>>(this);
-            this.purposeList = l;
-          }
-        }
+        l = new BaseList<Enumeration<EligibilityResponsePurpose>>(this);
+        this.purposeList = l;
       }
       return l;
     }
@@ -3898,13 +3728,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -3933,15 +3758,10 @@ public class CoverageEligibilityResponse extends DomainResource {
       List<CoverageEligibilityResponseEventComponent> l = this.eventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CoverageEligibilityResponseEventComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventList;
-          if (l == null) {
-            l = new BaseList<CoverageEligibilityResponseEventComponent>(this);
-            this.eventList = l;
-          }
-        }
+        l = new BaseList<CoverageEligibilityResponseEventComponent>(this);
+        this.eventList = l;
       }
       return l;
     }
@@ -4012,13 +3832,8 @@ public class CoverageEligibilityResponse extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.serviced;
-          if (v == null) {
-            v = new DateType();
-            this.serviced = v;
-          }
-        }
+        v = new DateType();
+        this.serviced = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4040,13 +3855,8 @@ public class CoverageEligibilityResponse extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.serviced;
-          if (v == null) {
-            v = new Period();
-            this.serviced = v;
-          }
-        }
+        v = new Period();
+        this.serviced = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -4090,13 +3900,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -4155,13 +3960,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requestor;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requestor = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requestor = v;
         }
       }
       return v;
@@ -4198,13 +3998,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.request;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.request = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.request = v;
         }
       }
       return v;
@@ -4241,13 +4036,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outcome;
-            if (v == null) {
-              v = new Enumeration<EligibilityOutcome>(modelContext, new EligibilityOutcomeEnumFactory(modelContext));
-              this.outcome = v;
-            }
-          }
+          v = new Enumeration<EligibilityOutcome>(modelContext, new EligibilityOutcomeEnumFactory(modelContext));
+          this.outcome = v;
         }
       }
       return v;
@@ -4306,13 +4096,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.disposition;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.disposition = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.disposition = v;
         }
       }
       return v;
@@ -4375,13 +4160,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.insurer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.insurer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.insurer = v;
         }
       }
       return v;
@@ -4410,15 +4190,10 @@ public class CoverageEligibilityResponse extends DomainResource {
       List<InsuranceComponent> l = this.insuranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<InsuranceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.insuranceList;
-          if (l == null) {
-            l = new BaseList<InsuranceComponent>(this);
-            this.insuranceList = l;
-          }
-        }
+        l = new BaseList<InsuranceComponent>(this);
+        this.insuranceList = l;
       }
       return l;
     }
@@ -4486,13 +4261,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.preAuthRef;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.preAuthRef = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.preAuthRef = v;
         }
       }
       return v;
@@ -4555,13 +4325,8 @@ public class CoverageEligibilityResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.form;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.form = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.form = v;
         }
       }
       return v;
@@ -4590,15 +4355,10 @@ public class CoverageEligibilityResponse extends DomainResource {
       List<ErrorsComponent> l = this.errorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ErrorsComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.errorList;
-          if (l == null) {
-            l = new BaseList<ErrorsComponent>(this);
-            this.errorList = l;
-          }
-        }
+        l = new BaseList<ErrorsComponent>(this);
+        this.errorList = l;
       }
       return l;
     }

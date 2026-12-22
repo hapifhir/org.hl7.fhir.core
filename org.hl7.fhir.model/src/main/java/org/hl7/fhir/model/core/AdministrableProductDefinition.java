@@ -68,14 +68,14 @@ public class AdministrableProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code expressing the type of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-characteristic-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A value for the characteristic.
          */
         @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, DateType.class, BooleanType.class, MarkdownType.class, Attachment.class, Binary.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * The status of characteristic e.g. assigned or pending.
@@ -83,9 +83,9 @@ public class AdministrableProductDefinition extends DomainResource {
         @Child(name = "status", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status of characteristic e.g. assigned or pending")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-        protected volatile CodeableConcept status;
+        protected CodeableConcept status;
 
-        private static final long serialVersionUID = 740699830L;
+        private static final long serialVersionUID = 1877505218L;
 
     /**
      * Constructor
@@ -130,13 +130,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -176,13 +171,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -204,13 +194,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -232,13 +217,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -260,13 +240,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -288,13 +263,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -316,13 +286,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -344,13 +309,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -372,13 +332,8 @@ public class AdministrableProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -422,13 +377,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.status = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -687,42 +637,42 @@ public class AdministrableProductDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Coded expression for the route")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/route-codes")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The first dose (dose quantity) administered can be specified for the product, using a numerical value and its unit of measurement.
          */
         @Child(name = "firstDose", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The first dose (dose quantity) administered can be specified for the product")
-        protected volatile Quantity firstDose;
+        protected Quantity firstDose;
 
         /**
          * The maximum single dose that can be administered, specified using a numerical value and its unit of measurement.
          */
         @Child(name = "maxSingleDose", type = {Quantity.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The maximum single dose that can be administered")
-        protected volatile Quantity maxSingleDose;
+        protected Quantity maxSingleDose;
 
         /**
          * The maximum dose per day (maximum dose quantity to be administered in any one 24-h period) that can be administered.
          */
         @Child(name = "maxDosePerDay", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The maximum dose quantity to be administered in any one 24-h period")
-        protected volatile Quantity maxDosePerDay;
+        protected Quantity maxDosePerDay;
 
         /**
          * The maximum dose per treatment period that can be administered.
          */
         @Child(name = "maxDosePerTreatmentPeriod", type = {Ratio.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The maximum dose per treatment period that can be administered")
-        protected volatile Ratio maxDosePerTreatmentPeriod;
+        protected Ratio maxDosePerTreatmentPeriod;
 
         /**
          * The maximum treatment period during which the product can be administered.
          */
         @Child(name = "maxTreatmentPeriod", type = {Duration.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The maximum treatment period during which the product can be administered")
-        protected volatile Duration maxTreatmentPeriod;
+        protected Duration maxTreatmentPeriod;
 
         /**
          * A species for which this route applies.
@@ -731,7 +681,7 @@ public class AdministrableProductDefinition extends DomainResource {
         @Description(shortDefinition="A species for which this route applies")
         protected List<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesComponent> targetSpeciesList;
 
-        private static final long serialVersionUID = 286391261L;
+        private static final long serialVersionUID = 310289795L;
 
     /**
      * Constructor
@@ -776,13 +726,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -819,13 +764,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.firstDose;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.firstDose = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.firstDose = v;
             }
           }
           return v;
@@ -862,13 +802,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxSingleDose;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.maxSingleDose = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.maxSingleDose = v;
             }
           }
           return v;
@@ -905,13 +840,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxDosePerDay;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.maxDosePerDay = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.maxDosePerDay = v;
             }
           }
           return v;
@@ -948,13 +878,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxDosePerTreatmentPeriod;
-                if (v == null) {
-                  v = new Ratio(this.modelContext);
-                  this.maxDosePerTreatmentPeriod = v;
-                }
-              }
+              v = new Ratio(this.modelContext);
+              this.maxDosePerTreatmentPeriod = v;
             }
           }
           return v;
@@ -991,13 +916,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxTreatmentPeriod;
-                if (v == null) {
-                  v = new Duration(this.modelContext);
-                  this.maxTreatmentPeriod = v;
-                }
-              }
+              v = new Duration(this.modelContext);
+              this.maxTreatmentPeriod = v;
             }
           }
           return v;
@@ -1026,15 +946,10 @@ public class AdministrableProductDefinition extends DomainResource {
           List<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesComponent> l = this.targetSpeciesList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetSpeciesList;
-              if (l == null) {
-                l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesComponent>(this);
-                this.targetSpeciesList = l;
-              }
-            }
+            l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesComponent>(this);
+            this.targetSpeciesList = l;
           }
           return l;
         }
@@ -1397,7 +1312,7 @@ public class AdministrableProductDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Coded expression for the species")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/target-species")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * A species specific time during which consumption of animal product is not appropriate.
@@ -1406,7 +1321,7 @@ public class AdministrableProductDefinition extends DomainResource {
         @Description(shortDefinition="A species specific time during which consumption of animal product is not appropriate")
         protected List<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesWithdrawalPeriodComponent> withdrawalPeriodList;
 
-        private static final long serialVersionUID = 1434270479L;
+        private static final long serialVersionUID = -1943934673L;
 
     /**
      * Constructor
@@ -1451,13 +1366,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1486,15 +1396,10 @@ public class AdministrableProductDefinition extends DomainResource {
           List<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesWithdrawalPeriodComponent> l = this.withdrawalPeriodList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesWithdrawalPeriodComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.withdrawalPeriodList;
-              if (l == null) {
-                l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesWithdrawalPeriodComponent>(this);
-                this.withdrawalPeriodList = l;
-              }
-            }
+            l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationTargetSpeciesWithdrawalPeriodComponent>(this);
+            this.withdrawalPeriodList = l;
           }
           return l;
         }
@@ -1725,23 +1630,23 @@ public class AdministrableProductDefinition extends DomainResource {
         @Child(name = "tissue", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of tissue for which the withdrawal period applies, e.g. meat, milk")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/animal-tissue-type")
-        protected volatile CodeableConcept tissue;
+        protected CodeableConcept tissue;
 
         /**
          * A value for the time.
          */
         @Child(name = "value", type = {Quantity.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the time")
-        protected volatile Quantity value;
+        protected Quantity value;
 
         /**
          * Extra information about the withdrawal period.
          */
         @Child(name = "supportingInformation", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Extra information about the withdrawal period")
-        protected volatile StringType supportingInformation;
+        protected StringType supportingInformation;
 
-        private static final long serialVersionUID = 581751981L;
+        private static final long serialVersionUID = -1321028441L;
 
     /**
      * Constructor
@@ -1787,13 +1692,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tissue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.tissue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.tissue = v;
             }
           }
           return v;
@@ -1830,13 +1730,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.value = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1873,13 +1768,8 @@ public class AdministrableProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.supportingInformation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.supportingInformation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.supportingInformation = v;
             }
           }
           return v;
@@ -2131,7 +2021,7 @@ public class AdministrableProductDefinition extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * References a product from which one or more of the constituent parts of that product can be prepared and used as described by this administrable product.  If this administrable product describes the administration of a crushed tablet, the 'formOf' would be the product representing a distribution containing tablets and possibly also a cream.  This is distinct from the 'producedFrom' which refers to the specific components of the product that are used in this preparation, rather than the product as a whole.
@@ -2146,7 +2036,7 @@ public class AdministrableProductDefinition extends DomainResource {
     @Child(name = "administrableDoseForm", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The dose form of the final product after necessary reconstitution or processing")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administrable-dose-form")
-    protected volatile CodeableConcept administrableDoseForm;
+    protected CodeableConcept administrableDoseForm;
 
     /**
      * The presentation type in which this item is given to a patient. e.g. for a spray - 'puff' (as in 'contains 100 mcg per puff'), or for a liquid - 'vial' (as in 'contains 5 ml per vial').
@@ -2154,7 +2044,7 @@ public class AdministrableProductDefinition extends DomainResource {
     @Child(name = "unitOfPresentation", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The presentation type in which this item is given to a patient. e.g. for a spray - 'puff'")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/unit-of-presentation")
-    protected volatile CodeableConcept unitOfPresentation;
+    protected CodeableConcept unitOfPresentation;
 
     /**
      * Indicates the specific manufactured items that are part of the 'formOf' product that are used in the preparation of this specific administrable form.  In some cases, an administrable form might use all of the items from the overall product (or there might only be one item), while in other cases, an administrable form might use only a subset of the items available in the overall product.  For example, an administrable form might involve combining a liquid and a powder available as part of an overall product, but not involve applying the also supplied cream. For consistency, it is acceptable to refer to the manufactured item in all cases - from complex many-to-many to simple one-to-one cases - even when there is no transformation or combining involved between the manufactured form and the administrable form. For example an oral solid tablet is usually administered without any transformation or combination, but the administrable form can still be represented as 'producedFrom' the single manufactured tablet.
@@ -2176,14 +2066,14 @@ public class AdministrableProductDefinition extends DomainResource {
      */
     @Child(name = "device", type = {DeviceDefinition.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A device that is integral to the medicinal product, in effect being considered as an \"ingredient\" of the medicinal product")
-    protected volatile Reference device;
+    protected Reference device;
 
     /**
      * A general description of the product, when in its final form, suitable for administration e.g. effervescent blue liquid, to be swallowed. Intended to be used when the other structured properties of this resource are insufficient or cannot be supported. It is not intended to duplicate information already carried elsewhere.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A general description of the product, when in its final form, suitable for administration e.g. effervescent blue liquid, to be swallowed")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * A code that this product is known by, within some formal terminology. May be a PhPID. PhPID is really a code or a label, and not an identifier, because it applies to multiple products.
@@ -2207,7 +2097,7 @@ public class AdministrableProductDefinition extends DomainResource {
     @Description(shortDefinition="The path by which the product is taken into or makes contact with the body")
     protected List<AdministrableProductDefinitionRouteOfAdministrationComponent> routeOfAdministrationList;
 
-    private static final long serialVersionUID = -1423923090L;
+    private static final long serialVersionUID = 1197741596L;
 
   /**
    * Constructor
@@ -2245,15 +2135,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -2321,13 +2206,8 @@ public class AdministrableProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2378,15 +2258,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<Reference> l = this.formOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.formOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.formOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.formOfList = l;
       }
       return l;
     }
@@ -2454,13 +2329,8 @@ public class AdministrableProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.administrableDoseForm;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.administrableDoseForm = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.administrableDoseForm = v;
         }
       }
       return v;
@@ -2497,13 +2367,8 @@ public class AdministrableProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.unitOfPresentation;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.unitOfPresentation = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.unitOfPresentation = v;
         }
       }
       return v;
@@ -2532,15 +2397,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<Reference> l = this.producedFromList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.producedFromList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.producedFromList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.producedFromList = l;
       }
       return l;
     }
@@ -2600,15 +2460,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.ingredientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.ingredientList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.ingredientList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.ingredientList = l;
       }
       return l;
     }
@@ -2676,13 +2531,8 @@ public class AdministrableProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.device;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.device = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.device = v;
         }
       }
       return v;
@@ -2719,13 +2569,8 @@ public class AdministrableProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2780,15 +2625,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<Coding> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -2848,15 +2688,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<AdministrableProductDefinitionPropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdministrableProductDefinitionPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<AdministrableProductDefinitionPropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<AdministrableProductDefinitionPropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -2916,15 +2751,10 @@ public class AdministrableProductDefinition extends DomainResource {
       List<AdministrableProductDefinitionRouteOfAdministrationComponent> l = this.routeOfAdministrationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdministrableProductDefinitionRouteOfAdministrationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.routeOfAdministrationList;
-          if (l == null) {
-            l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationComponent>(this);
-            this.routeOfAdministrationList = l;
-          }
-        }
+        l = new BaseList<AdministrableProductDefinitionRouteOfAdministrationComponent>(this);
+        this.routeOfAdministrationList = l;
       }
       return l;
     }

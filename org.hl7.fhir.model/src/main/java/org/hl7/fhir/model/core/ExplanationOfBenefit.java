@@ -203,7 +203,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "claim", type = {Claim.class, ExplanationOfBenefit.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to the related claim")
-        protected volatile Reference claim;
+        protected Reference claim;
 
         /**
          * A code to convey how the claims are related.
@@ -211,16 +211,16 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "relationship", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How the reference claim is related")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/related-claim-relationship")
-        protected volatile CodeableConcept relationship;
+        protected CodeableConcept relationship;
 
         /**
          * An alternate organizational reference to the case or file to which this particular claim pertains.
          */
         @Child(name = "reference", type = {Identifier.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="File or case reference")
-        protected volatile Identifier reference;
+        protected Identifier reference;
 
-        private static final long serialVersionUID = -584263775L;
+        private static final long serialVersionUID = -2123683663L;
 
     /**
      * Constructor
@@ -254,13 +254,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.claim;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.claim = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.claim = v;
             }
           }
           return v;
@@ -297,13 +292,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationship;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.relationship = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.relationship = v;
             }
           }
           return v;
@@ -340,13 +330,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -568,16 +553,16 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific event")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/datestype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A date or period in the past or future indicating when the event occurred or is expectd to occur.
          */
         @Child(name = "when", type = {DateTimeType.class, Period.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Occurance date or period")
-        protected volatile DataType when;
+        protected DataType when;
 
-        private static final long serialVersionUID = -1002551667L;
+        private static final long serialVersionUID = 1907343897L;
 
     /**
      * Constructor
@@ -623,13 +608,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -669,13 +649,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new DateTimeType();
-                this.when = v;
-              }
-            }
+            v = new DateTimeType();
+            this.when = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -697,13 +672,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new Period();
-                this.when = v;
-              }
-            }
+            v = new Period();
+            this.when = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -912,16 +882,16 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Category of recipient")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payeetype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Reference to the individual or organization to whom any payment will be made.
          */
         @Child(name = "party", type = {Practitioner.class, PractitionerRole.class, Organization.class, Patient.class, RelatedPerson.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Recipient reference")
-        protected volatile Reference party;
+        protected Reference party;
 
-        private static final long serialVersionUID = -880055352L;
+        private static final long serialVersionUID = -494128044L;
 
     /**
      * Constructor
@@ -955,13 +925,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -998,13 +963,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.party;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.party = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.party = v;
             }
           }
           return v;
@@ -1197,14 +1157,14 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Order of care team")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * Member of the team who provided the product or service.
          */
         @Child(name = "provider", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Practitioner or organization")
-        protected volatile Reference provider;
+        protected Reference provider;
 
         /**
          * The lead, assisting or supervising practitioner and their discipline if a multidisciplinary team.
@@ -1212,7 +1172,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Function within the team")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-careteamrole")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * The specialization of the practitioner or provider which is applicable for this service.
@@ -1220,9 +1180,9 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "specialty", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Practitioner or provider specialization")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/provider-qualification")
-        protected volatile CodeableConcept specialty;
+        protected CodeableConcept specialty;
 
-        private static final long serialVersionUID = -758987651L;
+        private static final long serialVersionUID = 1299194989L;
 
     /**
      * Constructor
@@ -1268,13 +1228,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -1333,13 +1288,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.provider;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.provider = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.provider = v;
             }
           }
           return v;
@@ -1376,13 +1326,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -1419,13 +1364,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.specialty;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.specialty = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.specialty = v;
             }
           }
           return v;
@@ -1671,7 +1611,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Information instance identifier")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * The general class of the information supplied: information; exception; accident, employment; onset, etc.
@@ -1679,14 +1619,14 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Classification of the supplied information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-informationcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * A finer classification within the more general category.
          */
         @Child(name = "subCategory", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Finer-grained classification of the supplied information")
-        protected volatile CodeableConcept subCategory;
+        protected CodeableConcept subCategory;
 
         /**
          * System and code pertaining to the specific information regarding special conditions relating to the setting, treatment or patient  for which care is sought.
@@ -1694,21 +1634,21 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-exception")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The date when or period to which this information refers.
          */
         @Child(name = "timing", type = {DateTimeType.class, Period.class, Timing.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When it occurred")
-        protected volatile DataType timing;
+        protected DataType timing;
 
         /**
          * Additional data or information such as resources, documents, images etc. including references to the data or the actual inclusion of the data.
          */
         @Child(name = "value", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Data to be provided")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * Provides the reason in the situation where a reason code is required in addition to the content.
@@ -1716,9 +1656,9 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "reason", type = {Coding.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Explanation for the information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/missing-tooth-reason")
-        protected volatile Coding reason;
+        protected Coding reason;
 
-        private static final long serialVersionUID = -255675579L;
+        private static final long serialVersionUID = 1127964215L;
 
     /**
      * Constructor
@@ -1764,13 +1704,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -1829,13 +1764,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -1872,13 +1802,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subCategory;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.subCategory = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.subCategory = v;
             }
           }
           return v;
@@ -1915,13 +1840,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1961,13 +1881,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new DateTimeType();
-                this.timing = v;
-              }
-            }
+            v = new DateTimeType();
+            this.timing = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1989,13 +1904,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Period();
-                this.timing = v;
-              }
-            }
+            v = new Period();
+            this.timing = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2017,13 +1927,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.timing;
-              if (v == null) {
-                v = new Timing();
-                this.timing = v;
-              }
-            }
+            v = new Timing();
+            this.timing = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -2070,13 +1975,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2098,13 +1998,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2126,13 +2021,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2154,13 +2044,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2182,13 +2067,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2210,13 +2090,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2238,13 +2113,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2266,13 +2136,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2294,13 +2159,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new InstantType();
-                this.value = v;
-              }
-            }
+            v = new InstantType();
+            this.value = v;
           }
           if (!(v instanceof InstantType))
             throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2322,13 +2182,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2350,13 +2205,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Integer64Type();
-                this.value = v;
-              }
-            }
+            v = new Integer64Type();
+            this.value = v;
           }
           if (!(v instanceof Integer64Type))
             throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -2378,13 +2228,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2406,13 +2251,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new OidType();
-                this.value = v;
-              }
-            }
+            v = new OidType();
+            this.value = v;
           }
           if (!(v instanceof OidType))
             throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2434,13 +2274,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new PositiveIntType();
-                this.value = v;
-              }
-            }
+            v = new PositiveIntType();
+            this.value = v;
           }
           if (!(v instanceof PositiveIntType))
             throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2462,13 +2297,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2490,13 +2320,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2518,13 +2343,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.value = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.value = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2546,13 +2366,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2574,13 +2389,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UrlType();
-                this.value = v;
-              }
-            }
+            v = new UrlType();
+            this.value = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2602,13 +2412,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UuidType();
-                this.value = v;
-              }
-            }
+            v = new UuidType();
+            this.value = v;
           }
           if (!(v instanceof UuidType))
             throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2630,13 +2435,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Address();
-                this.value = v;
-              }
-            }
+            v = new Address();
+            this.value = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -2658,13 +2458,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Age();
-                this.value = v;
-              }
-            }
+            v = new Age();
+            this.value = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -2686,13 +2481,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Annotation();
-                this.value = v;
-              }
-            }
+            v = new Annotation();
+            this.value = v;
           }
           if (!(v instanceof Annotation))
             throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -2714,13 +2504,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -2742,13 +2527,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2770,13 +2550,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableReference();
-                this.value = v;
-              }
-            }
+            v = new CodeableReference();
+            this.value = v;
           }
           if (!(v instanceof CodeableReference))
             throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2798,13 +2573,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2826,13 +2596,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactPoint();
-                this.value = v;
-              }
-            }
+            v = new ContactPoint();
+            this.value = v;
           }
           if (!(v instanceof ContactPoint))
             throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -2854,13 +2619,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Count();
-                this.value = v;
-              }
-            }
+            v = new Count();
+            this.value = v;
           }
           if (!(v instanceof Count))
             throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -2882,13 +2642,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Distance();
-                this.value = v;
-              }
-            }
+            v = new Distance();
+            this.value = v;
           }
           if (!(v instanceof Distance))
             throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -2910,13 +2665,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Duration();
-                this.value = v;
-              }
-            }
+            v = new Duration();
+            this.value = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -2938,13 +2688,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new HumanName();
-                this.value = v;
-              }
-            }
+            v = new HumanName();
+            this.value = v;
           }
           if (!(v instanceof HumanName))
             throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -2966,13 +2711,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Identifier();
-                this.value = v;
-              }
-            }
+            v = new Identifier();
+            this.value = v;
           }
           if (!(v instanceof Identifier))
             throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -2994,13 +2734,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Money();
-                this.value = v;
-              }
-            }
+            v = new Money();
+            this.value = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -3022,13 +2757,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -3050,13 +2780,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -3078,13 +2803,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -3106,13 +2826,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -3134,13 +2849,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RatioRange();
-                this.value = v;
-              }
-            }
+            v = new RatioRange();
+            this.value = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -3162,13 +2872,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -3190,13 +2895,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new SampledData();
-                this.value = v;
-              }
-            }
+            v = new SampledData();
+            this.value = v;
           }
           if (!(v instanceof SampledData))
             throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -3218,13 +2918,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Signature();
-                this.value = v;
-              }
-            }
+            v = new Signature();
+            this.value = v;
           }
           if (!(v instanceof Signature))
             throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -3246,13 +2941,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Timing();
-                this.value = v;
-              }
-            }
+            v = new Timing();
+            this.value = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -3274,13 +2964,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ContactDetail))
             throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -3302,13 +2987,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DataRequirement();
-                this.value = v;
-              }
-            }
+            v = new DataRequirement();
+            this.value = v;
           }
           if (!(v instanceof DataRequirement))
             throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -3330,13 +3010,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -3358,13 +3033,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ParameterDefinition();
-                this.value = v;
-              }
-            }
+            v = new ParameterDefinition();
+            this.value = v;
           }
           if (!(v instanceof ParameterDefinition))
             throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -3386,13 +3056,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RelatedArtifact();
-                this.value = v;
-              }
-            }
+            v = new RelatedArtifact();
+            this.value = v;
           }
           if (!(v instanceof RelatedArtifact))
             throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -3414,13 +3079,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TriggerDefinition();
-                this.value = v;
-              }
-            }
+            v = new TriggerDefinition();
+            this.value = v;
           }
           if (!(v instanceof TriggerDefinition))
             throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -3442,13 +3102,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UsageContext();
-                this.value = v;
-              }
-            }
+            v = new UsageContext();
+            this.value = v;
           }
           if (!(v instanceof UsageContext))
             throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -3470,13 +3125,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Availability();
-                this.value = v;
-              }
-            }
+            v = new Availability();
+            this.value = v;
           }
           if (!(v instanceof Availability))
             throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -3498,13 +3148,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ExtendedContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ExtendedContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ExtendedContactDetail))
             throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -3526,13 +3171,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new VirtualServiceDetail();
-                this.value = v;
-              }
-            }
+            v = new VirtualServiceDetail();
+            this.value = v;
           }
           if (!(v instanceof VirtualServiceDetail))
             throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -3554,13 +3194,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Dosage();
-                this.value = v;
-              }
-            }
+            v = new Dosage();
+            this.value = v;
           }
           if (!(v instanceof Dosage))
             throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -3582,13 +3217,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Meta();
-                this.value = v;
-              }
-            }
+            v = new Meta();
+            this.value = v;
           }
           if (!(v instanceof Meta))
             throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -3632,13 +3262,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reason;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.reason = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.reason = v;
             }
           }
           return v;
@@ -4249,7 +3874,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Diagnosis instance identifier")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * The nature of illness or problem in a coded form or as a reference to an external defined Condition.
@@ -4257,7 +3882,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "diagnosis", type = {CodeableReference.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Nature of illness or problem")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/icd-10")
-        protected volatile CodeableReference diagnosis;
+        protected CodeableReference diagnosis;
 
         /**
          * When the condition was observed or the relative ranking.
@@ -4273,9 +3898,9 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "onAdmission", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Present on admission")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-diagnosis-on-admission")
-        protected volatile CodeableConcept onAdmission;
+        protected CodeableConcept onAdmission;
 
-        private static final long serialVersionUID = 1666586858L;
+        private static final long serialVersionUID = -1508899478L;
 
     /**
      * Constructor
@@ -4321,13 +3946,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -4386,13 +4006,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diagnosis;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.diagnosis = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.diagnosis = v;
             }
           }
           return v;
@@ -4421,15 +4036,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -4497,13 +4107,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onAdmission;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.onAdmission = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.onAdmission = v;
             }
           }
           return v;
@@ -4753,7 +4358,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Procedure instance identifier")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * When the condition was observed or the relative ranking.
@@ -4768,7 +4373,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "date", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the procedure was performed")
-        protected volatile DateTimeType date;
+        protected DateTimeType date;
 
         /**
          * The code or reference to a Procedure resource which identifies the clinical intervention performed.
@@ -4776,7 +4381,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "procedure", type = {CodeableReference.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific clinical procedure")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/icd-10-procedures")
-        protected volatile CodeableReference procedure;
+        protected CodeableReference procedure;
 
         /**
          * Unique Device Identifiers associated with this line item.
@@ -4785,7 +4390,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Unique device identifier")
         protected List<Reference> udiList;
 
-        private static final long serialVersionUID = -65179668L;
+        private static final long serialVersionUID = -1753724936L;
 
     /**
      * Constructor
@@ -4831,13 +4436,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -4888,15 +4488,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -4964,13 +4559,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -5033,13 +4623,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.procedure;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.procedure = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.procedure = v;
             }
           }
           return v;
@@ -5068,15 +4653,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.udiList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.udiList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.udiList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.udiList = l;
           }
           return l;
         }
@@ -5386,14 +4966,14 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "focal", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Coverage to be used for adjudication")
-        protected volatile BooleanType focal;
+        protected BooleanType focal;
 
         /**
          * Reference to the insurance card level information contained in the Coverage resource. The coverage issuing insurer will use these details to locate the patient's actual coverage within the insurer's information system.
          */
         @Child(name = "coverage", type = {Coverage.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Insurance information")
-        protected volatile Reference coverage;
+        protected Reference coverage;
 
         /**
          * Reference numbers previously provided by the insurer to the provider to be quoted on subsequent claims containing services or products related to the prior authorization.
@@ -5402,7 +4982,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Prior authorization reference number")
         protected List<StringType> preAuthRefList;
 
-        private static final long serialVersionUID = 133364884L;
+        private static final long serialVersionUID = -1615925876L;
 
     /**
      * Constructor
@@ -5448,13 +5028,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.focal;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.focal = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.focal = v;
             }
           }
           return v;
@@ -5513,13 +5088,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.coverage;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.coverage = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.coverage = v;
             }
           }
           return v;
@@ -5548,15 +5118,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<StringType> l = this.preAuthRefList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.preAuthRefList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.preAuthRefList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.preAuthRefList = l;
           }
           return l;
         }
@@ -5815,7 +5380,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "date", type = {DateType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the incident occurred")
-        protected volatile DateType date;
+        protected DateType date;
 
         /**
          * The type or context of the accident event for the purposes of selection of potential insurance coverages and determination of coordination between insurers.
@@ -5823,16 +5388,16 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The nature of the accident")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-ActIncidentCode")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The physical location of the accident event.
          */
         @Child(name = "location", type = {Address.class, Location.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Where the event occurred")
-        protected volatile DataType location;
+        protected DataType location;
 
-        private static final long serialVersionUID = 511404517L;
+        private static final long serialVersionUID = 946639569L;
 
     /**
      * Constructor
@@ -5866,13 +5431,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -5935,13 +5495,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -5981,13 +5536,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Address();
-                this.location = v;
-              }
-            }
+            v = new Address();
+            this.location = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -6009,13 +5559,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Reference();
-                this.location = v;
-              }
-            }
+            v = new Reference();
+            this.location = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -6249,7 +5794,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Item instance identifier")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * Care team members related to this service or product.
@@ -6291,7 +5836,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "subject", type = {Patient.class, Group.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The recipient of the products and services")
-        protected volatile Reference subject;
+        protected Reference subject;
 
         /**
          * The type of revenue or cost center providing the product and/or service.
@@ -6299,7 +5844,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * Code to identify the general type of benefits under which products and services are provided.
@@ -6307,7 +5852,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -6315,7 +5860,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -6323,7 +5868,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Request or Referral for Goods or Service to be rendered.
@@ -6353,7 +5898,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "serviced", type = {DateType.class, Period.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date or dates of service or product delivery")
-        protected volatile DataType serviced;
+        protected DataType serviced;
 
         /**
          * Where the product or service was provided.
@@ -6361,49 +5906,49 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "location", type = {CodeableConcept.class, Address.class, Location.class}, order=16, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Place of service or where product was supplied")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-place")
-        protected volatile DataType location;
+        protected DataType location;
 
         /**
          * The amount paid by the patient, in total at the claim claim level or specifically for the item and detail level, to the provider for goods and services.
          */
         @Child(name = "patientPaid", type = {Money.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=18, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=19, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=20, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=21, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the group (if a grouper) or the line item. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=22, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * Unique Device Identifiers associated with this line item.
@@ -6438,7 +5983,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {}, order=27, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * If this item is a group then the values here are a summary of the adjudication of the detail items. If this item is a simple product or service then this is the result of the adjudication of this item.
@@ -6454,7 +5999,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Additional items")
         protected List<DetailComponent> detailList;
 
-        private static final long serialVersionUID = 1130335183L;
+        private static final long serialVersionUID = 1975734129L;
 
     /**
      * Constructor
@@ -6499,13 +6044,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -6556,15 +6096,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.careTeamSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.careTeamSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.careTeamSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.careTeamSequenceList = l;
           }
           return l;
         }
@@ -6627,15 +6162,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.diagnosisSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.diagnosisSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.diagnosisSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.diagnosisSequenceList = l;
           }
           return l;
         }
@@ -6698,15 +6228,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.procedureSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.procedureSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.procedureSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.procedureSequenceList = l;
           }
           return l;
         }
@@ -6769,15 +6294,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.informationSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.informationSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.informationSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.informationSequenceList = l;
           }
           return l;
         }
@@ -6840,15 +6360,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -6916,13 +6431,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subject;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subject = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subject = v;
             }
           }
           return v;
@@ -6959,13 +6469,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -7002,13 +6507,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -7045,13 +6545,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -7088,13 +6583,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -7123,15 +6613,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.requestList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.requestList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.requestList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.requestList = l;
           }
           return l;
         }
@@ -7191,15 +6676,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -7259,15 +6739,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.programCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.programCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.programCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.programCodeList = l;
           }
           return l;
         }
@@ -7338,13 +6813,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.serviced;
-              if (v == null) {
-                v = new DateType();
-                this.serviced = v;
-              }
-            }
+            v = new DateType();
+            this.serviced = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7366,13 +6836,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.serviced;
-              if (v == null) {
-                v = new Period();
-                this.serviced = v;
-              }
-            }
+            v = new Period();
+            this.serviced = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -7419,13 +6884,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.location = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.location = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -7447,13 +6907,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Address();
-                this.location = v;
-              }
-            }
+            v = new Address();
+            this.location = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -7475,13 +6930,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Reference();
-                this.location = v;
-              }
-            }
+            v = new Reference();
+            this.location = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -7525,13 +6975,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -7568,13 +7013,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -7611,13 +7051,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -7654,13 +7089,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -7743,13 +7173,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -7786,13 +7211,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -7821,15 +7241,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.udiList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.udiList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.udiList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.udiList = l;
           }
           return l;
         }
@@ -7889,15 +7304,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<ItemBodySiteComponent> l = this.bodySiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ItemBodySiteComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.bodySiteList;
-              if (l == null) {
-                l = new BaseList<ItemBodySiteComponent>(this);
-                this.bodySiteList = l;
-              }
-            }
+            l = new BaseList<ItemBodySiteComponent>(this);
+            this.bodySiteList = l;
           }
           return l;
         }
@@ -7957,15 +7367,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.encounterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.encounterList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.encounterList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.encounterList = l;
           }
           return l;
         }
@@ -8025,15 +7430,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -8104,13 +7504,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -8139,15 +7534,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -8207,15 +7597,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<DetailComponent> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DetailComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<DetailComponent>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<DetailComponent>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -9284,15 +8669,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableReference> l = this.siteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.siteList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.siteList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.siteList = l;
           }
           return l;
         }
@@ -9352,15 +8732,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.subSiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subSiteList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.subSiteList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.subSiteList = l;
           }
           return l;
         }
@@ -9594,7 +8969,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "decision", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Result of the adjudication")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-decision")
-        protected volatile CodeableConcept decision;
+        protected CodeableConcept decision;
 
         /**
          * The reasons for the result of the claim, predetermination, or preauthorization adjudication.
@@ -9609,16 +8984,16 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "preAuthRef", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Preauthorization reference")
-        protected volatile StringType preAuthRef;
+        protected StringType preAuthRef;
 
         /**
          * The time frame during which this authorization is effective.
          */
         @Child(name = "preAuthPeriod", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Preauthorization reference effective period")
-        protected volatile Period preAuthPeriod;
+        protected Period preAuthPeriod;
 
-        private static final long serialVersionUID = -449844368L;
+        private static final long serialVersionUID = 1897511428L;
 
     /**
      * Constructor
@@ -9652,13 +9027,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.decision;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.decision = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.decision = v;
             }
           }
           return v;
@@ -9687,15 +9057,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.reasonList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.reasonList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.reasonList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.reasonList = l;
           }
           return l;
         }
@@ -9763,13 +9128,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preAuthRef;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.preAuthRef = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.preAuthRef = v;
             }
           }
           return v;
@@ -9832,13 +9192,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preAuthPeriod;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.preAuthPeriod = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.preAuthPeriod = v;
             }
           }
           return v;
@@ -10089,7 +9444,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of adjudication information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adjudication")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * A code supporting the understanding of the adjudication result and explaining variance from expected amount.
@@ -10097,30 +9452,30 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "reason", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Explanation of adjudication outcome")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adjudication-reason")
-        protected volatile CodeableConcept reason;
+        protected CodeableConcept reason;
 
         /**
          * Monetary amount associated with the category.
          */
         @Child(name = "amount", type = {Money.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Monetary amount")
-        protected volatile Money amount;
+        protected Money amount;
 
         /**
          * A non-monetary value associated with the category. Mutually exclusive to the amount element above.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Non-monitary value")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * The date and time the adjudication decision occured.
          */
         @Child(name = "decisionDate", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When was adjudication performed")
-        protected volatile DateTimeType decisionDate;
+        protected DateTimeType decisionDate;
 
-        private static final long serialVersionUID = 727667458L;
+        private static final long serialVersionUID = 798101520L;
 
     /**
      * Constructor
@@ -10165,13 +9520,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -10208,13 +9558,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reason;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.reason = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.reason = v;
             }
           }
           return v;
@@ -10251,13 +9596,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -10294,13 +9634,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -10337,13 +9672,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.decisionDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.decisionDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.decisionDate = v;
             }
           }
           return v;
@@ -10641,7 +9971,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Product or service provided")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * Trace number for tracking purposes. May be defined at the jurisdiction level or between trading partners.
@@ -10656,7 +9986,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * Code to identify the general type of benefits under which products and services are provided.
@@ -10664,7 +9994,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -10672,7 +10002,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -10680,7 +10010,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Item typification or modifiers codes to convey additional context for the product or service.
@@ -10703,42 +10033,42 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "patientPaid", type = {Money.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the group (if a grouper) or the line item.detail. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * Unique Device Identifiers associated with this line item.
@@ -10759,7 +10089,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {ItemReviewOutcomeComponent.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Detail level adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * The adjudication results.
@@ -10775,7 +10105,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Additional items")
         protected List<SubDetailComponent> subDetailList;
 
-        private static final long serialVersionUID = 242916890L;
+        private static final long serialVersionUID = -1905370822L;
 
     /**
      * Constructor
@@ -10820,13 +10150,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -10877,15 +10202,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -10953,13 +10273,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -10996,13 +10311,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -11039,13 +10349,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -11082,13 +10387,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -11117,15 +10417,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -11185,15 +10480,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.programCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.programCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.programCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.programCodeList = l;
           }
           return l;
         }
@@ -11261,13 +10551,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -11304,13 +10589,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -11347,13 +10627,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -11390,13 +10665,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -11479,13 +10749,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -11522,13 +10787,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -11557,15 +10817,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.udiList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.udiList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.udiList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.udiList = l;
           }
           return l;
         }
@@ -11625,15 +10880,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -11704,13 +10954,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -11739,15 +10984,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -11807,15 +11047,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<SubDetailComponent> l = this.subDetailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SubDetailComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subDetailList;
-              if (l == null) {
-                l = new BaseList<SubDetailComponent>(this);
-                this.subDetailList = l;
-              }
-            }
+            l = new BaseList<SubDetailComponent>(this);
+            this.subDetailList = l;
           }
           return l;
         }
@@ -12519,7 +11754,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "sequence", type = {PositiveIntType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Product or service provided")
-        protected volatile PositiveIntType sequence;
+        protected PositiveIntType sequence;
 
         /**
          * Trace number for tracking purposes. May be defined at the jurisdiction level or between trading partners.
@@ -12534,7 +11769,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * Code to identify the general type of benefits under which products and services are provided.
@@ -12542,7 +11777,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -12550,7 +11785,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -12558,7 +11793,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Item typification or modifiers codes to convey additional context for the product or service.
@@ -12581,42 +11816,42 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "patientPaid", type = {Money.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the line item.detail.subDetail. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * Unique Device Identifiers associated with this line item.
@@ -12637,7 +11872,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {ItemReviewOutcomeComponent.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Subdetail level adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * The adjudication results.
@@ -12646,7 +11881,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Subdetail level adjudication details")
         protected List<AdjudicationComponent> adjudicationList;
 
-        private static final long serialVersionUID = -1407026474L;
+        private static final long serialVersionUID = 1284398582L;
 
     /**
      * Constructor
@@ -12691,13 +11926,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sequence;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.sequence = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.sequence = v;
             }
           }
           return v;
@@ -12748,15 +11978,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -12824,13 +12049,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -12867,13 +12087,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -12910,13 +12125,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -12953,13 +12163,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -12988,15 +12193,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -13056,15 +12256,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.programCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.programCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.programCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.programCodeList = l;
           }
           return l;
         }
@@ -13132,13 +12327,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -13175,13 +12365,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -13218,13 +12403,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -13261,13 +12441,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -13350,13 +12525,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -13393,13 +12563,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -13428,15 +12593,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.udiList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.udiList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.udiList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.udiList = l;
           }
           return l;
         }
@@ -13496,15 +12656,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -13575,13 +12730,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -13610,15 +12760,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -14319,7 +13464,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "subject", type = {Patient.class, Group.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The recipient of the products and services")
-        protected volatile Reference subject;
+        protected Reference subject;
 
         /**
          * Exceptions, special conditions and supporting information applicable for this service or product.
@@ -14341,7 +13486,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * Code to identify the general type of benefits under which products and services are provided.
@@ -14349,7 +13494,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -14357,7 +13502,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -14365,7 +13510,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Request or Referral for Goods or Service to be rendered.
@@ -14395,7 +13540,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "serviced", type = {DateType.class, Period.class}, order=15, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Date or dates of service or product delivery")
-        protected volatile DataType serviced;
+        protected DataType serviced;
 
         /**
          * Where the product or service was provided.
@@ -14403,49 +13548,49 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "location", type = {CodeableConcept.class, Address.class, Location.class}, order=16, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Place of service or where product was supplied")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-place")
-        protected volatile DataType location;
+        protected DataType location;
 
         /**
          * The amount paid by the patient, in total at the claim claim level or specifically for the item and detail level, to the provider for goods and services.
          */
         @Child(name = "patientPaid", type = {Money.class}, order=17, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=18, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=19, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=20, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=21, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the group (if a grouper) or the addItem. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=22, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * Physical location where the service is performed or applies.
@@ -14466,7 +13611,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {ItemReviewOutcomeComponent.class}, order=25, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Additem level adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * The adjudication results.
@@ -14482,7 +13627,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Insurer added line items")
         protected List<AddedItemDetailComponent> detailList;
 
-        private static final long serialVersionUID = 1234892119L;
+        private static final long serialVersionUID = 571307817L;
 
     /**
      * Constructor
@@ -14508,15 +13653,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.itemSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.itemSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.itemSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.itemSequenceList = l;
           }
           return l;
         }
@@ -14579,15 +13719,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.detailSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.detailSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.detailSequenceList = l;
           }
           return l;
         }
@@ -14650,15 +13785,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.subDetailSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subDetailSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.subDetailSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.subDetailSequenceList = l;
           }
           return l;
         }
@@ -14721,15 +13851,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -14797,13 +13922,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subject;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.subject = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.subject = v;
             }
           }
           return v;
@@ -14832,15 +13952,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.informationSequenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.informationSequenceList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.informationSequenceList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.informationSequenceList = l;
           }
           return l;
         }
@@ -14903,15 +14018,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.providerList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.providerList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.providerList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.providerList = l;
           }
           return l;
         }
@@ -14979,13 +14089,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -15022,13 +14127,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -15065,13 +14165,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -15108,13 +14203,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -15143,15 +14233,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Reference> l = this.requestList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.requestList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.requestList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.requestList = l;
           }
           return l;
         }
@@ -15211,15 +14296,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -15279,15 +14359,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.programCodeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.programCodeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.programCodeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.programCodeList = l;
           }
           return l;
         }
@@ -15358,13 +14433,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.serviced;
-              if (v == null) {
-                v = new DateType();
-                this.serviced = v;
-              }
-            }
+            v = new DateType();
+            this.serviced = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -15386,13 +14456,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.serviced;
-              if (v == null) {
-                v = new Period();
-                this.serviced = v;
-              }
-            }
+            v = new Period();
+            this.serviced = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -15439,13 +14504,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.location = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.location = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -15467,13 +14527,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Address();
-                this.location = v;
-              }
-            }
+            v = new Address();
+            this.location = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -15495,13 +14550,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.location;
-              if (v == null) {
-                v = new Reference();
-                this.location = v;
-              }
-            }
+            v = new Reference();
+            this.location = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -15545,13 +14595,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -15588,13 +14633,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -15631,13 +14671,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -15674,13 +14709,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -15763,13 +14793,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -15806,13 +14831,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -15841,15 +14861,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AddedItemBodySiteComponent> l = this.bodySiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AddedItemBodySiteComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.bodySiteList;
-              if (l == null) {
-                l = new BaseList<AddedItemBodySiteComponent>(this);
-                this.bodySiteList = l;
-              }
-            }
+            l = new BaseList<AddedItemBodySiteComponent>(this);
+            this.bodySiteList = l;
           }
           return l;
         }
@@ -15909,15 +14924,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -15988,13 +14998,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -16023,15 +15028,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -16091,15 +15091,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AddedItemDetailComponent> l = this.detailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AddedItemDetailComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.detailList;
-              if (l == null) {
-                l = new BaseList<AddedItemDetailComponent>(this);
-                this.detailList = l;
-              }
-            }
+            l = new BaseList<AddedItemDetailComponent>(this);
+            this.detailList = l;
           }
           return l;
         }
@@ -17111,15 +16106,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableReference> l = this.siteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.siteList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.siteList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.siteList = l;
           }
           return l;
         }
@@ -17179,15 +16169,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.subSiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subSiteList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.subSiteList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.subSiteList = l;
           }
           return l;
         }
@@ -17428,7 +16413,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -17436,7 +16421,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -17444,7 +16429,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Item typification or modifiers codes to convey additional context for the product or service.
@@ -17459,42 +16444,42 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "patientPaid", type = {Money.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the group (if a grouper) or the addItem.detail. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * The numbers associated with notes below which apply to the adjudication of this item.
@@ -17508,7 +16493,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {ItemReviewOutcomeComponent.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Additem detail level adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * The adjudication results.
@@ -17524,7 +16509,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Insurer added line items")
         protected List<AddedItemDetailSubDetailComponent> subDetailList;
 
-        private static final long serialVersionUID = 1136213337L;
+        private static final long serialVersionUID = 445882439L;
 
     /**
      * Constructor
@@ -17550,15 +16535,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -17626,13 +16606,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -17669,13 +16644,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -17712,13 +16682,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -17747,15 +16712,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -17823,13 +16783,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -17866,13 +16821,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -17909,13 +16859,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -17952,13 +16897,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -18041,13 +16981,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -18084,13 +17019,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -18119,15 +17049,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -18198,13 +17123,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -18233,15 +17153,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -18301,15 +17216,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AddedItemDetailSubDetailComponent> l = this.subDetailList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AddedItemDetailSubDetailComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subDetailList;
-              if (l == null) {
-                l = new BaseList<AddedItemDetailSubDetailComponent>(this);
-                this.subDetailList = l;
-              }
-            }
+            l = new BaseList<AddedItemDetailSubDetailComponent>(this);
+            this.subDetailList = l;
           }
           return l;
         }
@@ -18907,7 +17817,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "revenue", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Revenue or cost center code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-revenue-center")
-        protected volatile CodeableConcept revenue;
+        protected CodeableConcept revenue;
 
         /**
          * When the value is a group code then this item collects a set of related item details, otherwise this contains the product, service, drug or other billing code for the item. This element may be the start of a range of .productOrService codes used in conjunction with .productOrServiceEnd or it may be a solo element where .productOrServiceEnd is not used.
@@ -18915,7 +17825,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrService", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Billing, service, product, or drug code")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrService;
+        protected CodeableConcept productOrService;
 
         /**
          * This contains the end of a range of product, service, drug or other billing codes for the item. This element is not used when the .productOrService is a group code. This value may only be present when a .productOfService code has been provided to convey the start of the range. Typically this value may be used only with preauthorizations and not with claims.
@@ -18923,7 +17833,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "productOrServiceEnd", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="End of a range of codes")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/service-uscls")
-        protected volatile CodeableConcept productOrServiceEnd;
+        protected CodeableConcept productOrServiceEnd;
 
         /**
          * Item typification or modifiers codes to convey additional context for the product or service.
@@ -18938,42 +17848,42 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "patientPaid", type = {Money.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Paid by the patient")
-        protected volatile Money patientPaid;
+        protected Money patientPaid;
 
         /**
          * The number of repetitions of a service or product.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Count of products or services")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * If the item is not a group then this is the fee for the product or service, otherwise this is the total of the fees for the details of the group.
          */
         @Child(name = "unitPrice", type = {Money.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Fee, charge or cost per item")
-        protected volatile Money unitPrice;
+        protected Money unitPrice;
 
         /**
          * A real number that represents a multiplier used in determining the overall value of services delivered and/or goods received. The concept of a Factor allows for a discount or surcharge multiplier to be applied to a monetary amount.
          */
         @Child(name = "factor", type = {DecimalType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Price scaling factor")
-        protected volatile DecimalType factor;
+        protected DecimalType factor;
 
         /**
          * The total of taxes applicable for this product or service.
          */
         @Child(name = "tax", type = {Money.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total tax")
-        protected volatile Money tax;
+        protected Money tax;
 
         /**
          * The total amount claimed for the addItem.detail.subDetail. Net = unit price * quantity * factor.
          */
         @Child(name = "net", type = {Money.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total item cost")
-        protected volatile Money net;
+        protected Money net;
 
         /**
          * The numbers associated with notes below which apply to the adjudication of this item.
@@ -18987,7 +17897,7 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "reviewOutcome", type = {ItemReviewOutcomeComponent.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Additem subdetail level adjudication results")
-        protected volatile ItemReviewOutcomeComponent reviewOutcome;
+        protected ItemReviewOutcomeComponent reviewOutcome;
 
         /**
          * The adjudication results.
@@ -18996,7 +17906,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Added items adjudication")
         protected List<AdjudicationComponent> adjudicationList;
 
-        private static final long serialVersionUID = 1395179679L;
+        private static final long serialVersionUID = -1984935439L;
 
     /**
      * Constructor
@@ -19022,15 +17932,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<Identifier> l = this.traceNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.traceNumberList;
-              if (l == null) {
-                l = new BaseList<Identifier>(this);
-                this.traceNumberList = l;
-              }
-            }
+            l = new BaseList<Identifier>(this);
+            this.traceNumberList = l;
           }
           return l;
         }
@@ -19098,13 +18003,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.revenue;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.revenue = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.revenue = v;
             }
           }
           return v;
@@ -19141,13 +18041,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrService;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrService = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrService = v;
             }
           }
           return v;
@@ -19184,13 +18079,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productOrServiceEnd;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.productOrServiceEnd = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.productOrServiceEnd = v;
             }
           }
           return v;
@@ -19219,15 +18109,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<CodeableConcept> l = this.modifierList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.modifierList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.modifierList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.modifierList = l;
           }
           return l;
         }
@@ -19295,13 +18180,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patientPaid;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.patientPaid = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.patientPaid = v;
             }
           }
           return v;
@@ -19338,13 +18218,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -19381,13 +18256,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unitPrice;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.unitPrice = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.unitPrice = v;
             }
           }
           return v;
@@ -19424,13 +18294,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.factor;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.factor = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.factor = v;
             }
           }
           return v;
@@ -19513,13 +18378,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tax;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.tax = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.tax = v;
             }
           }
           return v;
@@ -19556,13 +18416,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.net;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.net = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.net = v;
             }
           }
           return v;
@@ -19591,15 +18446,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<PositiveIntType> l = this.noteNumberList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<PositiveIntType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteNumberList;
-              if (l == null) {
-                l = new BaseList<PositiveIntType>(this);
-                this.noteNumberList = l;
-              }
-            }
+            l = new BaseList<PositiveIntType>(this);
+            this.noteNumberList = l;
           }
           return l;
         }
@@ -19670,13 +18520,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reviewOutcome;
-                if (v == null) {
-                  v = new ItemReviewOutcomeComponent(this.modelContext);
-                  this.reviewOutcome = v;
-                }
-              }
+              v = new ItemReviewOutcomeComponent(this.modelContext);
+              this.reviewOutcome = v;
             }
           }
           return v;
@@ -19705,15 +18550,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<AdjudicationComponent> l = this.adjudicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.adjudicationList;
-              if (l == null) {
-                l = new BaseList<AdjudicationComponent>(this);
-                this.adjudicationList = l;
-              }
-            }
+            l = new BaseList<AdjudicationComponent>(this);
+            this.adjudicationList = l;
           }
           return l;
         }
@@ -20274,16 +19114,16 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of adjudication information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/adjudication")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * Monetary total amount associated with the category.
          */
         @Child(name = "amount", type = {Money.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Financial total for the category")
-        protected volatile Money amount;
+        protected Money amount;
 
-        private static final long serialVersionUID = -1046246629L;
+        private static final long serialVersionUID = 437611031L;
 
     /**
      * Constructor
@@ -20329,13 +19169,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -20372,13 +19207,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -20572,14 +19402,14 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Partial or complete payment")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-paymenttype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Total amount of all adjustments to this payment included in this transaction which are not related to this claim's adjudication.
          */
         @Child(name = "adjustment", type = {Money.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Payment adjustment for non-claim issues")
-        protected volatile Money adjustment;
+        protected Money adjustment;
 
         /**
          * Reason for the payment adjustment.
@@ -20587,30 +19417,30 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "adjustmentReason", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Explanation for the variance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-adjustment-reason")
-        protected volatile CodeableConcept adjustmentReason;
+        protected CodeableConcept adjustmentReason;
 
         /**
          * Estimated date the payment will be issued or the actual issue date of payment.
          */
         @Child(name = "date", type = {DateType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Expected date of payment")
-        protected volatile DateType date;
+        protected DateType date;
 
         /**
          * Benefits payable less any payment adjustment.
          */
         @Child(name = "amount", type = {Money.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Payable amount after adjustment")
-        protected volatile Money amount;
+        protected Money amount;
 
         /**
          * Issuer's unique identifier for the payment instrument.
          */
         @Child(name = "identifier", type = {Identifier.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business identifier for the payment")
-        protected volatile Identifier identifier;
+        protected Identifier identifier;
 
-        private static final long serialVersionUID = -279372938L;
+        private static final long serialVersionUID = -1145004774L;
 
     /**
      * Constructor
@@ -20644,13 +19474,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -20687,13 +19512,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.adjustment;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.adjustment = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.adjustment = v;
             }
           }
           return v;
@@ -20730,13 +19550,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.adjustmentReason;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.adjustmentReason = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.adjustmentReason = v;
             }
           }
           return v;
@@ -20773,13 +19588,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.date;
-                if (v == null) {
-                  v = new DateType(modelContext);
-                  this.date = v;
-                }
-              }
+              v = new DateType(modelContext);
+              this.date = v;
             }
           }
           return v;
@@ -20842,13 +19652,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Money(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Money(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -20885,13 +19690,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifier;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.identifier = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.identifier = v;
             }
           }
           return v;
@@ -21190,14 +19990,14 @@ public class ExplanationOfBenefit extends DomainResource {
          */
         @Child(name = "class", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business kind of note")
-        protected volatile CodeableConcept class_;
+        protected CodeableConcept class_;
 
         /**
          * A number to uniquely identify a note entry.
          */
         @Child(name = "number", type = {PositiveIntType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Note instance identifier")
-        protected volatile PositiveIntType number;
+        protected PositiveIntType number;
 
         /**
          * The business purpose of the note text.
@@ -21205,14 +20005,14 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Note purpose")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/note-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The explanation or description associated with the processing.
          */
         @Child(name = "text", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Note explanatory text")
-        protected volatile MarkdownType text;
+        protected MarkdownType text;
 
         /**
          * A code to define the language used in the text of the note.
@@ -21220,9 +20020,9 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "language", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Language of the text")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeableConcept language;
+        protected CodeableConcept language;
 
-        private static final long serialVersionUID = 1605852304L;
+        private static final long serialVersionUID = -141651426L;
 
     /**
      * Constructor
@@ -21256,13 +20056,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.class_;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.class_ = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.class_ = v;
             }
           }
           return v;
@@ -21299,13 +20094,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.number;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.number = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.number = v;
             }
           }
           return v;
@@ -21364,13 +20154,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -21407,13 +20192,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -21476,13 +20256,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -21754,28 +20529,28 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "category", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-benefitcategory")
-        protected volatile CodeableConcept category;
+        protected CodeableConcept category;
 
         /**
          * True if the indicated class of service is excluded from the plan, missing or False indicates the product or service is included in the coverage.
          */
         @Child(name = "excluded", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Excluded from the plan")
-        protected volatile BooleanType excluded;
+        protected BooleanType excluded;
 
         /**
          * A short name or tag for the benefit.
          */
         @Child(name = "name", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short name for the benefit")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A richer description of the benefit or services covered.
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of the benefit or services covered")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Is a flag to indicate whether the benefits refer to in-network providers or out-of-network providers.
@@ -21783,7 +20558,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "network", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="In or out of network")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-network")
-        protected volatile CodeableConcept network;
+        protected CodeableConcept network;
 
         /**
          * Indicates if the benefits apply to an individual or to the family.
@@ -21791,7 +20566,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "unit", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Individual or family")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-unit")
-        protected volatile CodeableConcept unit;
+        protected CodeableConcept unit;
 
         /**
          * The term or period of the values such as 'maximum lifetime benefit' or 'maximum annual visits'.
@@ -21799,7 +20574,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "term", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Annual or lifetime")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-term")
-        protected volatile CodeableConcept term;
+        protected CodeableConcept term;
 
         /**
          * Benefits Used to date.
@@ -21808,7 +20583,7 @@ public class ExplanationOfBenefit extends DomainResource {
         @Description(shortDefinition="Benefit Summary")
         protected List<BenefitComponent> financialList;
 
-        private static final long serialVersionUID = -650332650L;
+        private static final long serialVersionUID = 1237311008L;
 
     /**
      * Constructor
@@ -21853,13 +20628,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.category;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.category = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.category = v;
             }
           }
           return v;
@@ -21896,13 +20666,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.excluded;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.excluded = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.excluded = v;
             }
           }
           return v;
@@ -21961,13 +20726,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -22030,13 +20790,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -22099,13 +20854,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.network;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.network = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.network = v;
             }
           }
           return v;
@@ -22142,13 +20892,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.unit;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.unit = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.unit = v;
             }
           }
           return v;
@@ -22185,13 +20930,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.term;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.term = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.term = v;
             }
           }
           return v;
@@ -22220,15 +20960,10 @@ public class ExplanationOfBenefit extends DomainResource {
           List<BenefitComponent> l = this.financialList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<BenefitComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.financialList;
-              if (l == null) {
-                l = new BaseList<BenefitComponent>(this);
-                this.financialList = l;
-              }
-            }
+            l = new BaseList<BenefitComponent>(this);
+            this.financialList = l;
           }
           return l;
         }
@@ -22614,23 +21349,23 @@ public class ExplanationOfBenefit extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefit classification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/benefit-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The quantity of the benefit which is permitted under the coverage.
          */
         @Child(name = "allowed", type = {UnsignedIntType.class, StringType.class, Money.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefits allowed")
-        protected volatile DataType allowed;
+        protected DataType allowed;
 
         /**
          * The quantity of the benefit which have been consumed to date.
          */
         @Child(name = "used", type = {UnsignedIntType.class, Money.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Benefits used")
-        protected volatile DataType used;
+        protected DataType used;
 
-        private static final long serialVersionUID = 3957961L;
+        private static final long serialVersionUID = -131346705L;
 
     /**
      * Constructor
@@ -22675,13 +21410,8 @@ public class ExplanationOfBenefit extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -22721,13 +21451,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.allowed = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.allowed = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -22749,13 +21474,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new StringType();
-                this.allowed = v;
-              }
-            }
+            v = new StringType();
+            this.allowed = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -22777,13 +21497,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.allowed;
-              if (v == null) {
-                v = new Money();
-                this.allowed = v;
-              }
-            }
+            v = new Money();
+            this.allowed = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -22830,13 +21545,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.used;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.used = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.used = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -22858,13 +21568,8 @@ public class ExplanationOfBenefit extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.used;
-              if (v == null) {
-                v = new Money();
-                this.used = v;
-              }
-            }
+            v = new Money();
+            this.used = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -23125,14 +21830,14 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=2, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/explanationofbenefit-status")
-    protected volatile Enumeration<ExplanationOfBenefitStatus> status;
+    protected Enumeration<ExplanationOfBenefitStatus> status;
 
     /**
      * Used to indicate why the status has changed.
      */
     @Child(name = "statusReason", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for status change")
-    protected volatile StringType statusReason;
+    protected StringType statusReason;
 
     /**
      * The category of claim, e.g. oral, pharmacy, vision, institutional, professional.
@@ -23140,7 +21845,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Category or discipline")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * A finer grained suite of claim type codes which may convey additional information such as Inpatient vs Outpatient and/or a specialty service.
@@ -23148,7 +21853,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "subType", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="More granular claim type")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-subtype")
-    protected volatile CodeableConcept subType;
+    protected CodeableConcept subType;
 
     /**
      * A code to indicate whether the nature of the request is: Claim - A request to an Insurer to adjudicate the supplied charges for health care goods and services under the identified policy and to pay the determined Benefit amount, if any; Preauthorization - A request to an Insurer to adjudicate the supplied proposed future charges for health care goods and services under the identified policy and to approve the services and provide the expected benefit amounts and potentially to reserve funds to pay the benefits when Claims for the indicated services are later submitted; or, Pre-determination - A request to an Insurer to adjudicate the supplied 'what if' charges for health care goods and services under the identified policy and report back what the Benefit payable would be had the services actually been provided.
@@ -23156,49 +21861,49 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "use", type = {CodeType.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="claim | preauthorization | predetermination")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-use")
-    protected volatile Enumeration<Use> use;
+    protected Enumeration<Use> use;
 
     /**
      * The party/group to whom the professional services and/or products have been supplied or are being considered and for whom actual for forecast reimbursement is sought.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The recipient(s) of the products and services")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The period for which charges are being submitted.
      */
     @Child(name = "billablePeriod", type = {Period.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Relevant time frame for the claim")
-    protected volatile Period billablePeriod;
+    protected Period billablePeriod;
 
     /**
      * The date this resource was created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Response creation date")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * Individual who created the claim, predetermination or preauthorization.
      */
     @Child(name = "enterer", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Author of the claim")
-    protected volatile Reference enterer;
+    protected Reference enterer;
 
     /**
      * The party responsible for authorization, adjudication and reimbursement.
      */
     @Child(name = "insurer", type = {Organization.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Party responsible for reimbursement")
-    protected volatile Reference insurer;
+    protected Reference insurer;
 
     /**
      * The provider which is responsible for the claim, predetermination or preauthorization.
      */
     @Child(name = "provider", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Party responsible for the claim")
-    protected volatile Reference provider;
+    protected Reference provider;
 
     /**
      * The provider-required urgency of processing the request. Typical values include: stat, normal deferred.
@@ -23206,7 +21911,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "priority", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Desired processing urgency")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/process-priority")
-    protected volatile CodeableConcept priority;
+    protected CodeableConcept priority;
 
     /**
      * A code to indicate whether and for whom funds are to be reserved for future claims.
@@ -23214,7 +21919,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "fundsReserveRequested", type = {CodeableConcept.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="For whom to reserve funds")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fundsreserve")
-    protected volatile CodeableConcept fundsReserveRequested;
+    protected CodeableConcept fundsReserveRequested;
 
     /**
      * A code, used only on a response to a preauthorization, to indicate whether the benefits payable have been reserved and for whom.
@@ -23222,7 +21927,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "fundsReserve", type = {CodeableConcept.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Funds reserved status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fundsreserve")
-    protected volatile CodeableConcept fundsReserve;
+    protected CodeableConcept fundsReserve;
 
     /**
      * Other claims which are related to this claim such as prior submissions or claims for related services or for the same event.
@@ -23236,7 +21941,7 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "request", type = {DeviceRequest.class, MedicationRequest.class, NutritionOrder.class, RequestOrchestration.class, ServiceRequest.class, VisionPrescription.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Request authorizing services or products")
-    protected volatile Reference request;
+    protected Reference request;
 
     /**
      * Information code for an event with a corresponding date or period.
@@ -23250,14 +21955,14 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "payee", type = {}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Recipient of benefits payable")
-    protected volatile PayeeComponent payee;
+    protected PayeeComponent payee;
 
     /**
      * The referral information received by the claim author, it is not to be used when the author generates a referral for a patient. A copy of that referral may be provided as supporting information. Some insurers require proof of referral to pay for services or to pay specialist rates for services.
      */
     @Child(name = "referral", type = {ServiceRequest.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Treatment Referral")
-    protected volatile Reference referral;
+    protected Reference referral;
 
     /**
      * Healthcare encounters related to this claim.
@@ -23271,21 +21976,21 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "facility", type = {Location.class, Organization.class}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Servicing Facility")
-    protected volatile Reference facility;
+    protected Reference facility;
 
     /**
      * The business identifier for the instance of the adjudication request: claim predetermination or preauthorization.
      */
     @Child(name = "claim", type = {Claim.class}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Claim reference")
-    protected volatile Reference claim;
+    protected Reference claim;
 
     /**
      * The business identifier for the instance of the adjudication response: claim, predetermination or preauthorization response.
      */
     @Child(name = "claimResponse", type = {ClaimResponse.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Claim response reference")
-    protected volatile Reference claimResponse;
+    protected Reference claimResponse;
 
     /**
      * The outcome of the claim, predetermination, or preauthorization processing.
@@ -23293,7 +21998,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "outcome", type = {CodeType.class}, order=25, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="queued | complete | error | partial")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-outcome")
-    protected volatile Enumeration<ClaimProcessingCodes> outcome;
+    protected Enumeration<ClaimProcessingCodes> outcome;
 
     /**
      * The result of the claim, predetermination, or preauthorization adjudication.
@@ -23301,14 +22006,14 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "decision", type = {CodeableConcept.class}, order=26, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Result of the adjudication")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/claim-decision")
-    protected volatile CodeableConcept decision;
+    protected CodeableConcept decision;
 
     /**
      * A human readable description of the status of the adjudication.
      */
     @Child(name = "disposition", type = {StringType.class}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Disposition Message")
-    protected volatile StringType disposition;
+    protected StringType disposition;
 
     /**
      * Reference from the Insurer which is used in later communications which refers to this adjudication.
@@ -23330,7 +22035,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "diagnosisRelatedGroup", type = {CodeableConcept.class}, order=30, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Package billing code")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ex-diagnosisrelatedgroup")
-    protected volatile CodeableConcept diagnosisRelatedGroup;
+    protected CodeableConcept diagnosisRelatedGroup;
 
     /**
      * The members of the team who provided the products and services.
@@ -23365,7 +22070,7 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "precedence", type = {PositiveIntType.class}, order=35, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Precedence (primary, secondary, etc.)")
-    protected volatile PositiveIntType precedence;
+    protected PositiveIntType precedence;
 
     /**
      * Financial instruments for reimbursement for the health care products and services specified on the claim.
@@ -23379,14 +22084,14 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "accident", type = {}, order=37, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Details of the event")
-    protected volatile AccidentComponent accident;
+    protected AccidentComponent accident;
 
     /**
      * The amount paid by the patient, in total at the claim claim level or specifically for the item and detail level, to the provider for goods and services.
      */
     @Child(name = "patientPaid", type = {Money.class}, order=38, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Paid by the patient")
-    protected volatile Money patientPaid;
+    protected Money patientPaid;
 
     /**
      * A claim line. Either a simple (a product or service) or a 'group' of details which can also be a simple items or groups of sub-details.
@@ -23421,7 +22126,7 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "payment", type = {}, order=43, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Payment Details")
-    protected volatile PaymentComponent payment;
+    protected PaymentComponent payment;
 
     /**
      * A code for the form to be used for printing the content.
@@ -23429,14 +22134,14 @@ public class ExplanationOfBenefit extends DomainResource {
     @Child(name = "formCode", type = {CodeableConcept.class}, order=44, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Printed form identifier")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/forms")
-    protected volatile CodeableConcept formCode;
+    protected CodeableConcept formCode;
 
     /**
      * The actual form, by reference or inclusion, for printing the content or an EOB.
      */
     @Child(name = "form", type = {Attachment.class}, order=45, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Printed reference or actual form")
-    protected volatile Attachment form;
+    protected Attachment form;
 
     /**
      * A note that describes or explains adjudication results in a human readable form.
@@ -23450,7 +22155,7 @@ public class ExplanationOfBenefit extends DomainResource {
      */
     @Child(name = "benefitPeriod", type = {Period.class}, order=47, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the benefits are applicable")
-    protected volatile Period benefitPeriod;
+    protected Period benefitPeriod;
 
     /**
      * Balance by Benefit Category.
@@ -23459,7 +22164,7 @@ public class ExplanationOfBenefit extends DomainResource {
     @Description(shortDefinition="Balance by Benefit Category")
     protected List<BenefitBalanceComponent> benefitBalanceList;
 
-    private static final long serialVersionUID = 701082556L;
+    private static final long serialVersionUID = 1977290038L;
 
   /**
    * Constructor
@@ -23501,15 +22206,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -23569,15 +22269,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<Identifier> l = this.traceNumberList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.traceNumberList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.traceNumberList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.traceNumberList = l;
       }
       return l;
     }
@@ -23645,13 +22340,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ExplanationOfBenefitStatus>(modelContext, new ExplanationOfBenefitStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ExplanationOfBenefitStatus>(modelContext, new ExplanationOfBenefitStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -23710,13 +22400,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -23779,13 +22464,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -23822,13 +22502,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subType;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.subType = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.subType = v;
         }
       }
       return v;
@@ -23865,13 +22540,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<Use>(modelContext, new UseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<Use>(modelContext, new UseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -23930,13 +22600,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -23973,13 +22638,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.billablePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.billablePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.billablePeriod = v;
         }
       }
       return v;
@@ -24016,13 +22676,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -24081,13 +22736,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.enterer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.enterer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.enterer = v;
         }
       }
       return v;
@@ -24124,13 +22774,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.insurer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.insurer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.insurer = v;
         }
       }
       return v;
@@ -24167,13 +22812,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.provider;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.provider = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.provider = v;
         }
       }
       return v;
@@ -24210,13 +22850,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.priority = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.priority = v;
         }
       }
       return v;
@@ -24253,13 +22888,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fundsReserveRequested;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.fundsReserveRequested = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.fundsReserveRequested = v;
         }
       }
       return v;
@@ -24296,13 +22926,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fundsReserve;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.fundsReserve = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.fundsReserve = v;
         }
       }
       return v;
@@ -24331,15 +22956,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<RelatedClaimComponent> l = this.relatedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedClaimComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedList;
-          if (l == null) {
-            l = new BaseList<RelatedClaimComponent>(this);
-            this.relatedList = l;
-          }
-        }
+        l = new BaseList<RelatedClaimComponent>(this);
+        this.relatedList = l;
       }
       return l;
     }
@@ -24407,13 +23027,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.request;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.request = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.request = v;
         }
       }
       return v;
@@ -24442,15 +23057,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<ExplanationOfBenefitEventComponent> l = this.eventList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ExplanationOfBenefitEventComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventList;
-          if (l == null) {
-            l = new BaseList<ExplanationOfBenefitEventComponent>(this);
-            this.eventList = l;
-          }
-        }
+        l = new BaseList<ExplanationOfBenefitEventComponent>(this);
+        this.eventList = l;
       }
       return l;
     }
@@ -24518,13 +23128,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.payee;
-            if (v == null) {
-              v = new PayeeComponent(this.modelContext);
-              this.payee = v;
-            }
-          }
+          v = new PayeeComponent(this.modelContext);
+          this.payee = v;
         }
       }
       return v;
@@ -24561,13 +23166,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.referral;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.referral = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.referral = v;
         }
       }
       return v;
@@ -24596,15 +23196,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<Reference> l = this.encounterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.encounterList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.encounterList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.encounterList = l;
       }
       return l;
     }
@@ -24672,13 +23267,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.facility;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.facility = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.facility = v;
         }
       }
       return v;
@@ -24715,13 +23305,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.claim;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.claim = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.claim = v;
         }
       }
       return v;
@@ -24758,13 +23343,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.claimResponse;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.claimResponse = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.claimResponse = v;
         }
       }
       return v;
@@ -24801,13 +23381,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outcome;
-            if (v == null) {
-              v = new Enumeration<ClaimProcessingCodes>(modelContext, new ClaimProcessingCodesEnumFactory(modelContext));
-              this.outcome = v;
-            }
-          }
+          v = new Enumeration<ClaimProcessingCodes>(modelContext, new ClaimProcessingCodesEnumFactory(modelContext));
+          this.outcome = v;
         }
       }
       return v;
@@ -24866,13 +23441,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.decision;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.decision = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.decision = v;
         }
       }
       return v;
@@ -24909,13 +23479,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.disposition;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.disposition = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.disposition = v;
         }
       }
       return v;
@@ -24970,15 +23535,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<StringType> l = this.preAuthRefList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.preAuthRefList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.preAuthRefList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.preAuthRefList = l;
       }
       return l;
     }
@@ -25041,15 +23601,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<Period> l = this.preAuthRefPeriodList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Period>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.preAuthRefPeriodList;
-          if (l == null) {
-            l = new BaseList<Period>(this);
-            this.preAuthRefPeriodList = l;
-          }
-        }
+        l = new BaseList<Period>(this);
+        this.preAuthRefPeriodList = l;
       }
       return l;
     }
@@ -25117,13 +23672,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.diagnosisRelatedGroup;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.diagnosisRelatedGroup = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.diagnosisRelatedGroup = v;
         }
       }
       return v;
@@ -25152,15 +23702,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<CareTeamComponent> l = this.careTeamList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CareTeamComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.careTeamList;
-          if (l == null) {
-            l = new BaseList<CareTeamComponent>(this);
-            this.careTeamList = l;
-          }
-        }
+        l = new BaseList<CareTeamComponent>(this);
+        this.careTeamList = l;
       }
       return l;
     }
@@ -25220,15 +23765,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<SupportingInformationComponent> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<SupportingInformationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<SupportingInformationComponent>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<SupportingInformationComponent>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
@@ -25288,15 +23828,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<DiagnosisComponent> l = this.diagnosisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DiagnosisComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.diagnosisList;
-          if (l == null) {
-            l = new BaseList<DiagnosisComponent>(this);
-            this.diagnosisList = l;
-          }
-        }
+        l = new BaseList<DiagnosisComponent>(this);
+        this.diagnosisList = l;
       }
       return l;
     }
@@ -25356,15 +23891,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<ProcedureComponent> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProcedureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<ProcedureComponent>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<ProcedureComponent>(this);
+        this.procedureList = l;
       }
       return l;
     }
@@ -25432,13 +23962,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.precedence;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.precedence = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.precedence = v;
         }
       }
       return v;
@@ -25489,15 +24014,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<InsuranceComponent> l = this.insuranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<InsuranceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.insuranceList;
-          if (l == null) {
-            l = new BaseList<InsuranceComponent>(this);
-            this.insuranceList = l;
-          }
-        }
+        l = new BaseList<InsuranceComponent>(this);
+        this.insuranceList = l;
       }
       return l;
     }
@@ -25565,13 +24085,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.accident;
-            if (v == null) {
-              v = new AccidentComponent(this.modelContext);
-              this.accident = v;
-            }
-          }
+          v = new AccidentComponent(this.modelContext);
+          this.accident = v;
         }
       }
       return v;
@@ -25608,13 +24123,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patientPaid;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.patientPaid = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.patientPaid = v;
         }
       }
       return v;
@@ -25643,15 +24153,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<ItemComponent> l = this.itemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ItemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.itemList;
-          if (l == null) {
-            l = new BaseList<ItemComponent>(this);
-            this.itemList = l;
-          }
-        }
+        l = new BaseList<ItemComponent>(this);
+        this.itemList = l;
       }
       return l;
     }
@@ -25711,15 +24216,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<AddedItemComponent> l = this.addItemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AddedItemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.addItemList;
-          if (l == null) {
-            l = new BaseList<AddedItemComponent>(this);
-            this.addItemList = l;
-          }
-        }
+        l = new BaseList<AddedItemComponent>(this);
+        this.addItemList = l;
       }
       return l;
     }
@@ -25779,15 +24279,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<AdjudicationComponent> l = this.adjudicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<AdjudicationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.adjudicationList;
-          if (l == null) {
-            l = new BaseList<AdjudicationComponent>(this);
-            this.adjudicationList = l;
-          }
-        }
+        l = new BaseList<AdjudicationComponent>(this);
+        this.adjudicationList = l;
       }
       return l;
     }
@@ -25847,15 +24342,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<TotalComponent> l = this.totalList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TotalComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.totalList;
-          if (l == null) {
-            l = new BaseList<TotalComponent>(this);
-            this.totalList = l;
-          }
-        }
+        l = new BaseList<TotalComponent>(this);
+        this.totalList = l;
       }
       return l;
     }
@@ -25923,13 +24413,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.payment;
-            if (v == null) {
-              v = new PaymentComponent(this.modelContext);
-              this.payment = v;
-            }
-          }
+          v = new PaymentComponent(this.modelContext);
+          this.payment = v;
         }
       }
       return v;
@@ -25966,13 +24451,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.formCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.formCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.formCode = v;
         }
       }
       return v;
@@ -26009,13 +24489,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.form;
-            if (v == null) {
-              v = new Attachment(this.modelContext);
-              this.form = v;
-            }
-          }
+          v = new Attachment(this.modelContext);
+          this.form = v;
         }
       }
       return v;
@@ -26044,15 +24519,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<NoteComponent> l = this.processNoteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NoteComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.processNoteList;
-          if (l == null) {
-            l = new BaseList<NoteComponent>(this);
-            this.processNoteList = l;
-          }
-        }
+        l = new BaseList<NoteComponent>(this);
+        this.processNoteList = l;
       }
       return l;
     }
@@ -26120,13 +24590,8 @@ public class ExplanationOfBenefit extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.benefitPeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.benefitPeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.benefitPeriod = v;
         }
       }
       return v;
@@ -26155,15 +24620,10 @@ public class ExplanationOfBenefit extends DomainResource {
       List<BenefitBalanceComponent> l = this.benefitBalanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BenefitBalanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.benefitBalanceList;
-          if (l == null) {
-            l = new BaseList<BenefitBalanceComponent>(this);
-            this.benefitBalanceList = l;
-          }
-        }
+        l = new BaseList<BenefitBalanceComponent>(this);
+        this.benefitBalanceList = l;
       }
       return l;
     }

@@ -75,7 +75,7 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "schedule", type = {}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Scheduling information for oral diets")
-        protected volatile OralDietScheduleComponent schedule;
+        protected OralDietScheduleComponent schedule;
 
         /**
          * Defines the quantity and the nutrient modified (for example carbohydrate, fiber or sodium) in the oral diet.
@@ -96,16 +96,16 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "instruction", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Instructions or additional information about the oral diet")
-        protected volatile StringType instruction;
+        protected StringType instruction;
 
         /**
          * The amount of energy (calories or kilojoules) that the oral diet should provide.  For example, an infant formula feeding of 30 ounces of 20 kcal/ounce (67 kcal/100 mL) formula per day.
          */
         @Child(name = "caloricDensity", type = {Quantity.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of energy per specified volume of oral diet")
-        protected volatile Quantity caloricDensity;
+        protected Quantity caloricDensity;
 
-        private static final long serialVersionUID = -1413568501L;
+        private static final long serialVersionUID = 724141883L;
 
     /**
      * Constructor
@@ -131,15 +131,10 @@ public class NutritionOrder extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -207,13 +202,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.schedule;
-                if (v == null) {
-                  v = new OralDietScheduleComponent(this.modelContext);
-                  this.schedule = v;
-                }
-              }
+              v = new OralDietScheduleComponent(this.modelContext);
+              this.schedule = v;
             }
           }
           return v;
@@ -242,15 +232,10 @@ public class NutritionOrder extends DomainResource {
           List<NutritionOrderOralDietNutrientComponent> l = this.nutrientList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<NutritionOrderOralDietNutrientComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.nutrientList;
-              if (l == null) {
-                l = new BaseList<NutritionOrderOralDietNutrientComponent>(this);
-                this.nutrientList = l;
-              }
-            }
+            l = new BaseList<NutritionOrderOralDietNutrientComponent>(this);
+            this.nutrientList = l;
           }
           return l;
         }
@@ -310,15 +295,10 @@ public class NutritionOrder extends DomainResource {
           List<NutritionOrderOralDietTextureComponent> l = this.textureList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<NutritionOrderOralDietTextureComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.textureList;
-              if (l == null) {
-                l = new BaseList<NutritionOrderOralDietTextureComponent>(this);
-                this.textureList = l;
-              }
-            }
+            l = new BaseList<NutritionOrderOralDietTextureComponent>(this);
+            this.textureList = l;
           }
           return l;
         }
@@ -386,13 +366,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.instruction;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.instruction = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.instruction = v;
             }
           }
           return v;
@@ -455,13 +430,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.caloricDensity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.caloricDensity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.caloricDensity = v;
             }
           }
           return v;
@@ -779,7 +749,7 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "asNeeded", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed'")
-        protected volatile BooleanType asNeeded;
+        protected BooleanType asNeeded;
 
         /**
          * Indicates whether the diet is only taken based on a precondition for taking the diet.
@@ -787,9 +757,9 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "asNeededFor", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed' for x")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-as-needed-reason")
-        protected volatile CodeableConcept asNeededFor;
+        protected CodeableConcept asNeededFor;
 
-        private static final long serialVersionUID = -2074480617L;
+        private static final long serialVersionUID = 1883004747L;
 
     /**
      * Constructor
@@ -815,15 +785,10 @@ public class NutritionOrder extends DomainResource {
           List<Timing> l = this.timingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Timing>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.timingList;
-              if (l == null) {
-                l = new BaseList<Timing>(this);
-                this.timingList = l;
-              }
-            }
+            l = new BaseList<Timing>(this);
+            this.timingList = l;
           }
           return l;
         }
@@ -891,13 +856,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeeded;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.asNeeded = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.asNeeded = v;
             }
           }
           return v;
@@ -956,13 +916,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeededFor;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.asNeededFor = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.asNeededFor = v;
             }
           }
           return v;
@@ -1187,16 +1142,16 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "modifier", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Nutrient modified in the oral diet type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/nutrient-code")
-        protected volatile CodeableConcept modifier;
+        protected CodeableConcept modifier;
 
         /**
          * The quantity of the specified nutrient to include in diet.
          */
         @Child(name = "amount", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Quantity of the specified nutrient")
-        protected volatile Quantity amount;
+        protected Quantity amount;
 
-        private static final long serialVersionUID = -1365635871L;
+        private static final long serialVersionUID = 1183819795L;
 
     /**
      * Constructor
@@ -1230,13 +1185,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modifier;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.modifier = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.modifier = v;
             }
           }
           return v;
@@ -1273,13 +1223,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.amount;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.amount = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.amount = v;
             }
           }
           return v;
@@ -1473,7 +1418,7 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "modifier", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Food (i.e. solid and/or liquid) texture modifications in addition to those in the oral diet type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/texture-code")
-        protected volatile CodeableConcept modifier;
+        protected CodeableConcept modifier;
 
         /**
          * The food (i.e. solid and/or liquid) type(s) (e.g. meats, all foods)  that the texture modification applies to.
@@ -1481,9 +1426,9 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Food (i.e. solid and/or liquid) types that undergo texture alteration")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/modified-foodtype")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
-        private static final long serialVersionUID = 1484051715L;
+        private static final long serialVersionUID = 1176135953L;
 
     /**
      * Constructor
@@ -1517,13 +1462,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modifier;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.modifier = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.modifier = v;
             }
           }
           return v;
@@ -1560,13 +1500,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1760,44 +1695,44 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "type", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of supplement product requested")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/supplement-type")
-        protected volatile CodeableReference type;
+        protected CodeableReference type;
 
         /**
          * The product or brand name of the nutritional supplement such as "Acme Protein Shake".
          */
         @Child(name = "productName", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Product or brand name of the nutritional supplement")
-        protected volatile StringType productName;
+        protected StringType productName;
 
         /**
          * Schedule information for a supplement.
          */
         @Child(name = "schedule", type = {}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Scheduling information for supplements")
-        protected volatile SupplementScheduleComponent schedule;
+        protected SupplementScheduleComponent schedule;
 
         /**
          * The amount of the nutritional supplement to be given.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of the nutritional supplement")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * Free text or additional instructions or information pertaining to the oral supplement.
          */
         @Child(name = "instruction", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Instructions or additional information about the oral supplement")
-        protected volatile StringType instruction;
+        protected StringType instruction;
 
         /**
          * The amount of energy (calories or kilojoules) that the supplement should provide per specified volume, typically per ml or fluid oz.  For example, a patient may required a supplement that provides 24 calories per fluid ounce.
          */
         @Child(name = "caloricDensity", type = {Quantity.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of energy per specified volume of supplement that is required")
-        protected volatile Quantity caloricDensity;
+        protected Quantity caloricDensity;
 
-        private static final long serialVersionUID = -419334288L;
+        private static final long serialVersionUID = -248942912L;
 
     /**
      * Constructor
@@ -1831,13 +1766,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1874,13 +1804,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productName;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.productName = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.productName = v;
             }
           }
           return v;
@@ -1943,13 +1868,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.schedule;
-                if (v == null) {
-                  v = new SupplementScheduleComponent(this.modelContext);
-                  this.schedule = v;
-                }
-              }
+              v = new SupplementScheduleComponent(this.modelContext);
+              this.schedule = v;
             }
           }
           return v;
@@ -1986,13 +1906,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -2029,13 +1944,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.instruction;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.instruction = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.instruction = v;
             }
           }
           return v;
@@ -2098,13 +2008,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.caloricDensity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.caloricDensity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.caloricDensity = v;
             }
           }
           return v;
@@ -2410,7 +2315,7 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "asNeeded", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed'")
-        protected volatile BooleanType asNeeded;
+        protected BooleanType asNeeded;
 
         /**
          * Indicates whether the supplement is only taken based on a precondition for taking the supplement.
@@ -2418,9 +2323,9 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "asNeededFor", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed' for x")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-as-needed-reason")
-        protected volatile CodeableConcept asNeededFor;
+        protected CodeableConcept asNeededFor;
 
-        private static final long serialVersionUID = -2074480617L;
+        private static final long serialVersionUID = 1883004747L;
 
     /**
      * Constructor
@@ -2446,15 +2351,10 @@ public class NutritionOrder extends DomainResource {
           List<Timing> l = this.timingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Timing>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.timingList;
-              if (l == null) {
-                l = new BaseList<Timing>(this);
-                this.timingList = l;
-              }
-            }
+            l = new BaseList<Timing>(this);
+            this.timingList = l;
           }
           return l;
         }
@@ -2522,13 +2422,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeeded;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.asNeeded = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.asNeeded = v;
             }
           }
           return v;
@@ -2587,13 +2482,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeededFor;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.asNeededFor = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.asNeededFor = v;
             }
           }
           return v;
@@ -2825,7 +2715,7 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "productName", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Product or brand name of the enteral feeding")
-        protected volatile StringType productName;
+        protected StringType productName;
 
         /**
          * The intended type of device that is to be used for the administration of the enteral formula.
@@ -2833,14 +2723,14 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "deliveryDevice", type = {CodeableConcept.class, CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Intended type of device for the enteral feeding administration")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/deliverydevice-code")
-        protected volatile DataType deliveryDevice;
+        protected DataType deliveryDevice;
 
         /**
          * The amount of energy (calories or kilojoules) that the feeding should provide per specified volume, typically per mL or fluid oz.  For example, an infant may require a formula that provides 24 calories per fluid ounce or an adult may require an enteral formula that provides 1.5 calorie/mL.
          */
         @Child(name = "caloricDensity", type = {Quantity.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of energy per specified volume of feeding that is required")
-        protected volatile Quantity caloricDensity;
+        protected Quantity caloricDensity;
 
         /**
          * The administration into the patient's gastrointestinal  tract for purposes of providing the formula feeding, e.g. nasogastric tube, oral.
@@ -2862,16 +2752,16 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "maxVolumeToAdminister", type = {Quantity.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Upper limit on formula feeding volume per unit of time")
-        protected volatile Quantity maxVolumeToAdminister;
+        protected Quantity maxVolumeToAdminister;
 
         /**
          * Free text formula administration, feeding instructions or additional instructions or information.
          */
         @Child(name = "administrationInstruction", type = {MarkdownType.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Formula feeding instructions expressed as text")
-        protected volatile MarkdownType administrationInstruction;
+        protected MarkdownType administrationInstruction;
 
-        private static final long serialVersionUID = 356055793L;
+        private static final long serialVersionUID = 788619215L;
 
     /**
      * Constructor
@@ -2897,15 +2787,10 @@ public class NutritionOrder extends DomainResource {
           List<CodeableReference> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -2973,13 +2858,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productName;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.productName = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.productName = v;
             }
           }
           return v;
@@ -3045,13 +2925,8 @@ public class NutritionOrder extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.deliveryDevice;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.deliveryDevice = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.deliveryDevice = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3073,13 +2948,8 @@ public class NutritionOrder extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.deliveryDevice;
-              if (v == null) {
-                v = new CanonicalType();
-                this.deliveryDevice = v;
-              }
-            }
+            v = new CanonicalType();
+            this.deliveryDevice = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3123,13 +2993,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.caloricDensity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.caloricDensity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.caloricDensity = v;
             }
           }
           return v;
@@ -3158,15 +3023,10 @@ public class NutritionOrder extends DomainResource {
           List<CodeableConcept> l = this.routeOfAdministrationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.routeOfAdministrationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.routeOfAdministrationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.routeOfAdministrationList = l;
           }
           return l;
         }
@@ -3226,15 +3086,10 @@ public class NutritionOrder extends DomainResource {
           List<NutritionOrderEnteralFormulaAdministrationComponent> l = this.administrationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<NutritionOrderEnteralFormulaAdministrationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.administrationList;
-              if (l == null) {
-                l = new BaseList<NutritionOrderEnteralFormulaAdministrationComponent>(this);
-                this.administrationList = l;
-              }
-            }
+            l = new BaseList<NutritionOrderEnteralFormulaAdministrationComponent>(this);
+            this.administrationList = l;
           }
           return l;
         }
@@ -3302,13 +3157,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.maxVolumeToAdminister;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.maxVolumeToAdminister = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.maxVolumeToAdminister = v;
             }
           }
           return v;
@@ -3345,13 +3195,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.administrationInstruction;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.administrationInstruction = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.administrationInstruction = v;
             }
           }
           return v;
@@ -3751,23 +3596,23 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "schedule", type = {}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Scheduling information for enteral feeding products")
-        protected volatile EnteralFormulaScheduleComponent schedule;
+        protected EnteralFormulaScheduleComponent schedule;
 
         /**
          * The volume of formula feeding to provide to the patient per the specified administration schedule.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The volume of formula feeding to provide")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * The rate of administration of formula feeding via a feeding pump, e.g. 60 mL per hour, according to the specified schedule.
          */
         @Child(name = "rate", type = {Quantity.class, Ratio.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Speed with which the formula feeding is provided per period of time")
-        protected volatile DataType rate;
+        protected DataType rate;
 
-        private static final long serialVersionUID = 473414827L;
+        private static final long serialVersionUID = 799249777L;
 
     /**
      * Constructor
@@ -3801,13 +3646,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.schedule;
-                if (v == null) {
-                  v = new EnteralFormulaScheduleComponent(this.modelContext);
-                  this.schedule = v;
-                }
-              }
+              v = new EnteralFormulaScheduleComponent(this.modelContext);
+              this.schedule = v;
             }
           }
           return v;
@@ -3844,13 +3684,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -3890,13 +3725,8 @@ public class NutritionOrder extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Quantity();
-                this.rate = v;
-              }
-            }
+            v = new Quantity();
+            this.rate = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -3918,13 +3748,8 @@ public class NutritionOrder extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Ratio();
-                this.rate = v;
-              }
-            }
+            v = new Ratio();
+            this.rate = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -4167,7 +3992,7 @@ public class NutritionOrder extends DomainResource {
          */
         @Child(name = "asNeeded", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed'")
-        protected volatile BooleanType asNeeded;
+        protected BooleanType asNeeded;
 
         /**
          * Indicates whether the enteral feeding is only taken based on a precondition for taking the enteral feeding.
@@ -4175,9 +4000,9 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "asNeededFor", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Take 'as needed' for x")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-as-needed-reason")
-        protected volatile CodeableConcept asNeededFor;
+        protected CodeableConcept asNeededFor;
 
-        private static final long serialVersionUID = -2074480617L;
+        private static final long serialVersionUID = 1883004747L;
 
     /**
      * Constructor
@@ -4203,15 +4028,10 @@ public class NutritionOrder extends DomainResource {
           List<Timing> l = this.timingList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Timing>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.timingList;
-              if (l == null) {
-                l = new BaseList<Timing>(this);
-                this.timingList = l;
-              }
-            }
+            l = new BaseList<Timing>(this);
+            this.timingList = l;
           }
           return l;
         }
@@ -4279,13 +4099,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeeded;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.asNeeded = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.asNeeded = v;
             }
           }
           return v;
@@ -4344,13 +4159,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.asNeededFor;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.asNeededFor = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.asNeededFor = v;
             }
           }
           return v;
@@ -4575,21 +4385,21 @@ public class NutritionOrder extends DomainResource {
         @Child(name = "modularType", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of modular component to add to the oral diet, supplement, and/or enteral feeding")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/entformula-additive")
-        protected volatile CodeableReference modularType;
+        protected CodeableReference modularType;
 
         /**
          * The product or brand name of the type of modular additive to be added to the oral diet, supplement, and/or enteral feeding.
          */
         @Child(name = "productName", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Product or brand name of the modular additive")
-        protected volatile StringType productName;
+        protected StringType productName;
 
         /**
          * The amount of additive to be given in addition or to be mixed in with the oral diet, supplement, and/or enteral feeding.
          */
         @Child(name = "quantity", type = {Quantity.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of additive to be given or mixed in with the oral diet, supplement, and/or enteral feeding")
-        protected volatile Quantity quantity;
+        protected Quantity quantity;
 
         /**
          * The administration into the patient's gastrointestinal  tract for purposes of providing the additive, e.g. nasogastric tube, oral.
@@ -4599,7 +4409,7 @@ public class NutritionOrder extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/enteral-route")
         protected List<CodeableConcept> routeOfAdministrationList;
 
-        private static final long serialVersionUID = -1062962538L;
+        private static final long serialVersionUID = -961208766L;
 
     /**
      * Constructor
@@ -4633,13 +4443,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.modularType;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.modularType = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.modularType = v;
             }
           }
           return v;
@@ -4676,13 +4481,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productName;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.productName = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.productName = v;
             }
           }
           return v;
@@ -4745,13 +4545,8 @@ public class NutritionOrder extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.quantity;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.quantity = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.quantity = v;
             }
           }
           return v;
@@ -4780,15 +4575,10 @@ public class NutritionOrder extends DomainResource {
           List<CodeableConcept> l = this.routeOfAdministrationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.routeOfAdministrationList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.routeOfAdministrationList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.routeOfAdministrationList = l;
           }
           return l;
         }
@@ -5082,7 +4872,7 @@ public class NutritionOrder extends DomainResource {
      */
     @Child(name = "groupIdentifier", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Composite Request ID")
-    protected volatile Identifier groupIdentifier;
+    protected Identifier groupIdentifier;
 
     /**
      * The workflow status of the nutrition order/request.
@@ -5090,7 +4880,7 @@ public class NutritionOrder extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | on-hold | entered-in-error | ended | completed | revoked | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-status")
-    protected volatile Enumeration<RequestStatus> status;
+    protected Enumeration<RequestStatus> status;
 
     /**
      * Indicates the level of authority/intentionality associated with the NutrionOrder and where the request fits into the workflow chain.
@@ -5098,7 +4888,7 @@ public class NutritionOrder extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * Indicates how quickly the Nutrition Order should be addressed with respect to other        requests.
@@ -5106,21 +4896,21 @@ public class NutritionOrder extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * The person or set of individuals who needs the nutrition order for an oral diet, nutritional supplement and/or enteral or formula feeding.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who requires the diet, formula or nutritional supplement")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * An encounter that provides additional information about the healthcare context in which this request is made.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The encounter associated with this nutrition order")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Information to support fulfilling (i.e. dispensing or administering) of the nutrition,        for example, patient height and weight).
@@ -5134,14 +4924,14 @@ public class NutritionOrder extends DomainResource {
      */
     @Child(name = "dateTime", type = {DateTimeType.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date and time the nutrition order was requested")
-    protected volatile DateTimeType dateTime;
+    protected DateTimeType dateTime;
 
     /**
      * The practitioner that holds legal responsibility for ordering the diet, nutritional supplement, or formula feedings.
      */
     @Child(name = "requester", type = {Practitioner.class, PractitionerRole.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who ordered the diet, formula or nutritional supplement")
-    protected volatile Reference requester;
+    protected Reference requester;
 
     /**
      * The specified desired performer of the nutrition order.
@@ -5178,14 +4968,14 @@ public class NutritionOrder extends DomainResource {
      */
     @Child(name = "outsideFoodAllowed", type = {BooleanType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Capture if patient is permitted to consume food from outside of current setting brought by the patient, family, and/or caregiver")
-    protected volatile BooleanType outsideFoodAllowed;
+    protected BooleanType outsideFoodAllowed;
 
     /**
      * Diet given orally that may include texture modification, such as International Dysphagia Diet Standardisation Initiative Framework - Slightly Thick Level 1 drinks and Minced and International Dysphagia Diet Standardisation Initiative Framework - Minced and Moist Level 5 food as well as, for example, Decreased potassium diet (ie, nutrient modification), Halal diet (ie, cultural modification), and/or Low microbial diet (eg, other modification).
      */
     @Child(name = "oralDiet", type = {}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Oral diet components")
-    protected volatile NutritionOrderOralDietComponent oralDiet;
+    protected NutritionOrderOralDietComponent oralDiet;
 
     /**
      * Oral nutritional products given in order to add further nutritional value to the patient's diet.
@@ -5199,7 +4989,7 @@ public class NutritionOrder extends DomainResource {
      */
     @Child(name = "enteralFormula", type = {}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Enteral formula product")
-    protected volatile NutritionOrderEnteralFormulaComponent enteralFormula;
+    protected NutritionOrderEnteralFormulaComponent enteralFormula;
 
     /**
      * Indicates modular components to be provided in addition or mixed with the oral diet, supplement, and/or enteral feeding.
@@ -5215,7 +5005,7 @@ public class NutritionOrder extends DomainResource {
     @Description(shortDefinition="Comments")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = -1934764387L;
+    private static final long serialVersionUID = -1053286505L;
 
   /**
    * Constructor
@@ -5255,15 +5045,10 @@ public class NutritionOrder extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -5323,15 +5108,10 @@ public class NutritionOrder extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -5399,13 +5179,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.groupIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.groupIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.groupIdentifier = v;
         }
       }
       return v;
@@ -5442,13 +5217,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<RequestStatus>(modelContext, new RequestStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -5507,13 +5277,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -5572,13 +5337,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -5641,13 +5401,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -5684,13 +5439,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -5719,15 +5469,10 @@ public class NutritionOrder extends DomainResource {
       List<Reference> l = this.supportingInformationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInformationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInformationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInformationList = l;
       }
       return l;
     }
@@ -5795,13 +5540,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dateTime;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.dateTime = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.dateTime = v;
         }
       }
       return v;
@@ -5860,13 +5600,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requester;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requester = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requester = v;
         }
       }
       return v;
@@ -5895,15 +5630,10 @@ public class NutritionOrder extends DomainResource {
       List<CodeableReference> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -5963,15 +5693,10 @@ public class NutritionOrder extends DomainResource {
       List<Reference> l = this.allergyIntoleranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.allergyIntoleranceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.allergyIntoleranceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.allergyIntoleranceList = l;
       }
       return l;
     }
@@ -6031,15 +5756,10 @@ public class NutritionOrder extends DomainResource {
       List<CodeableConcept> l = this.foodPreferenceModifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.foodPreferenceModifierList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.foodPreferenceModifierList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.foodPreferenceModifierList = l;
       }
       return l;
     }
@@ -6099,15 +5819,10 @@ public class NutritionOrder extends DomainResource {
       List<CodeableConcept> l = this.excludeFoodModifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.excludeFoodModifierList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.excludeFoodModifierList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.excludeFoodModifierList = l;
       }
       return l;
     }
@@ -6175,13 +5890,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outsideFoodAllowed;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.outsideFoodAllowed = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.outsideFoodAllowed = v;
         }
       }
       return v;
@@ -6240,13 +5950,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.oralDiet;
-            if (v == null) {
-              v = new NutritionOrderOralDietComponent(this.modelContext);
-              this.oralDiet = v;
-            }
-          }
+          v = new NutritionOrderOralDietComponent(this.modelContext);
+          this.oralDiet = v;
         }
       }
       return v;
@@ -6275,15 +5980,10 @@ public class NutritionOrder extends DomainResource {
       List<NutritionOrderSupplementComponent> l = this.supplementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionOrderSupplementComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supplementList;
-          if (l == null) {
-            l = new BaseList<NutritionOrderSupplementComponent>(this);
-            this.supplementList = l;
-          }
-        }
+        l = new BaseList<NutritionOrderSupplementComponent>(this);
+        this.supplementList = l;
       }
       return l;
     }
@@ -6351,13 +6051,8 @@ public class NutritionOrder extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.enteralFormula;
-            if (v == null) {
-              v = new NutritionOrderEnteralFormulaComponent(this.modelContext);
-              this.enteralFormula = v;
-            }
-          }
+          v = new NutritionOrderEnteralFormulaComponent(this.modelContext);
+          this.enteralFormula = v;
         }
       }
       return v;
@@ -6386,15 +6081,10 @@ public class NutritionOrder extends DomainResource {
       List<NutritionOrderAdditiveComponent> l = this.additiveList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<NutritionOrderAdditiveComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additiveList;
-          if (l == null) {
-            l = new BaseList<NutritionOrderAdditiveComponent>(this);
-            this.additiveList = l;
-          }
-        }
+        l = new BaseList<NutritionOrderAdditiveComponent>(this);
+        this.additiveList = l;
       }
       return l;
     }
@@ -6454,15 +6144,10 @@ public class NutritionOrder extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

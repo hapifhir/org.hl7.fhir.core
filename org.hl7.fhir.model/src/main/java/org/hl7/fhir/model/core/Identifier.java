@@ -215,7 +215,7 @@ public class Identifier extends DataType implements ICompositeType {
     @Child(name = "use", type = {CodeType.class}, order=0, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="usual | official | temp | secondary | old (If known)")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/identifier-use")
-    protected volatile Enumeration<IdentifierUse> use;
+    protected Enumeration<IdentifierUse> use;
 
     /**
      * A coded type for the identifier that can be used to determine which identifier to use for a specific purpose.
@@ -223,37 +223,37 @@ public class Identifier extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Description of identifier")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/identifier-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * Establishes the namespace for the value - that is, an absolute URL that describes a set values that are unique.
      */
     @Child(name = "system", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The namespace for the identifier value")
-    protected volatile UriType system;
+    protected UriType system;
 
     /**
      * The portion of the identifier typically relevant to the user and which is unique within the context of the system.
      */
     @Child(name = "value", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The value that is unique")
-    protected volatile StringType value;
+    protected StringType value;
 
     /**
      * Time period during which identifier is/was valid for use.
      */
     @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period when id is/was valid for use")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * Organization that issued/manages the identifier.
      */
     @Child(name = "assigner", type = {Organization.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Organization that issued id (may be just text)")
-    protected volatile Reference assigner;
+    protected Reference assigner;
 
-    private static final long serialVersionUID = -1855749019L;
+    private static final long serialVersionUID = -334843631L;
 
   /**
    * Constructor
@@ -287,13 +287,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<IdentifierUse>(modelContext, new IdentifierUseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<IdentifierUse>(modelContext, new IdentifierUseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -356,13 +351,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -399,13 +389,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.system;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.system = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.system = v;
         }
       }
       return v;
@@ -468,13 +453,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.value;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.value = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.value = v;
         }
       }
       return v;
@@ -537,13 +517,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -580,13 +555,8 @@ public class Identifier extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.assigner;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.assigner = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.assigner = v;
         }
       }
       return v;

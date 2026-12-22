@@ -68,35 +68,35 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "hook", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The hook this Services should be invoked on")
-        protected volatile StringType hook;
+        protected StringType hook;
 
         /**
          * The human-friendly name of this Services (Recommended)
          */
         @Child(name = "title", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The human-friendly name of this Services (Recommended)")
-        protected volatile StringType title;
+        protected StringType title;
 
         /**
          * The {id} portion of the URL to this service which is available at ```{baseUrl}/cds-services/{id}```
          */
         @Child(name = "id", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="{baseUrl}/cds-services/{id}")
-        protected volatile CodeType id;
+        protected CodeType id;
 
         /**
          * The description of this Services
          */
         @Child(name = "description", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The description of this Services")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * Human-friendly description of any preconditions for the use of this CDS Services
          */
         @Child(name = "usageRequirements", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human-friendly preconditions for this CDS Services")
-        protected volatile StringType usageRequirements;
+        protected StringType usageRequirements;
 
         /**
          * An object containing key/value pairs of FHIR queries that this Services is requesting the CDS Client to perform and provide on each Services call. The key is a string that describes the type of data being requested and the value is a string representing the FHIR query
@@ -105,7 +105,7 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
         @Description(shortDefinition="Key/value pairs of FHIR queries to provide when calling")
         protected List<CDSHooksServicesServicesPrefetchComponent> prefetchList;
 
-        private static final long serialVersionUID = 1036106619L;
+        private static final long serialVersionUID = 1611134115L;
 
     /**
      * Constructor
@@ -150,13 +150,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.hook;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.hook = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.hook = v;
             }
           }
           return v;
@@ -215,13 +210,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.title;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.title = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.title = v;
             }
           }
           return v;
@@ -284,13 +274,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.id;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.id = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.id = v;
             }
           }
           return v;
@@ -349,13 +334,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -414,13 +394,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.usageRequirements;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.usageRequirements = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.usageRequirements = v;
             }
           }
           return v;
@@ -475,15 +450,10 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
           List<CDSHooksServicesServicesPrefetchComponent> l = this.prefetchList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CDSHooksServicesServicesPrefetchComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.prefetchList;
-              if (l == null) {
-                l = new BaseList<CDSHooksServicesServicesPrefetchComponent>(this);
-                this.prefetchList = l;
-              }
-            }
+            l = new BaseList<CDSHooksServicesServicesPrefetchComponent>(this);
+            this.prefetchList = l;
           }
           return l;
         }
@@ -787,16 +757,16 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
          */
         @Child(name = "key", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of FHIR query")
-        protected volatile CodeType key;
+        protected CodeType key;
 
         /**
          * Value of FHIR query - FHIR Query for client to perform
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="FHIR query to execute")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -1944725674L;
+        private static final long serialVersionUID = -232787836L;
 
     /**
      * Constructor
@@ -840,13 +810,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -905,13 +870,8 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1147,15 +1107,10 @@ public class CDSHooksServices extends CDSHooksElement implements ICompositeType 
       List<CDSHooksServicesServicesComponent> l = this.servicesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CDSHooksServicesServicesComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.servicesList;
-          if (l == null) {
-            l = new BaseList<CDSHooksServicesServicesComponent>(this);
-            this.servicesList = l;
-          }
-        }
+        l = new BaseList<CDSHooksServicesServicesComponent>(this);
+        this.servicesList = l;
       }
       return l;
     }

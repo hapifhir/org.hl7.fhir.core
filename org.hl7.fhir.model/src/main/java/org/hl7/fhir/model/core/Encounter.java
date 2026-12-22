@@ -417,7 +417,7 @@ public class Encounter extends DomainResource {
          */
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The current business status")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * The kind of workflow the status is tracking.
@@ -425,16 +425,16 @@ public class Encounter extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The kind of workflow the status is tracking")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-businessstatus-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The date/time when the encounter entered this business status.
          */
         @Child(name = "effectiveDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the encounter entered this business status")
-        protected volatile DateTimeType effectiveDate;
+        protected DateTimeType effectiveDate;
 
-        private static final long serialVersionUID = 90713118L;
+        private static final long serialVersionUID = 523475826L;
 
     /**
      * Constructor
@@ -479,13 +479,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -522,13 +517,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -565,13 +555,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.effectiveDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.effectiveDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.effectiveDate = v;
             }
           }
           return v;
@@ -825,16 +810,16 @@ public class Encounter extends DomainResource {
          */
         @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Period of time during the encounter that the participant participated")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Person involved in the encounter, the patient/group is also included here to indicate that the patient was actually participating in the encounter. Not including the patient here covers use cases such as a case meeting between practitioners about a patient - non contact times.
          */
         @Child(name = "actor", type = {Patient.class, Group.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class, Device.class, HealthcareService.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The individual, device, or service participating in the encounter")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -909214376L;
+        private static final long serialVersionUID = 207028158L;
 
     /**
      * Constructor
@@ -860,15 +845,10 @@ public class Encounter extends DomainResource {
           List<CodeableConcept> l = this.typeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.typeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.typeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.typeList = l;
           }
           return l;
         }
@@ -936,13 +916,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -979,13 +954,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -1247,15 +1217,10 @@ public class Encounter extends DomainResource {
           List<CodeableConcept> l = this.useList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.useList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.useList = l;
           }
           return l;
         }
@@ -1315,15 +1280,10 @@ public class Encounter extends DomainResource {
           List<CodeableReference> l = this.valueList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.valueList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.valueList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.valueList = l;
           }
           return l;
         }
@@ -1592,15 +1552,10 @@ public class Encounter extends DomainResource {
           List<CodeableReference> l = this.conditionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conditionList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.conditionList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.conditionList = l;
           }
           return l;
         }
@@ -1660,15 +1615,10 @@ public class Encounter extends DomainResource {
           List<CodeableConcept> l = this.useList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.useList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.useList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.useList = l;
           }
           return l;
         }
@@ -1901,14 +1851,14 @@ public class Encounter extends DomainResource {
          */
         @Child(name = "preAdmissionIdentifier", type = {Identifier.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pre-admission identifier")
-        protected volatile Identifier preAdmissionIdentifier;
+        protected Identifier preAdmissionIdentifier;
 
         /**
          * The location/organization from which the patient came before admission.
          */
         @Child(name = "origin", type = {Location.class, Organization.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The location/organization from which the patient came before admission")
-        protected volatile Reference origin;
+        protected Reference origin;
 
         /**
          * From where patient was admitted (physician referral, transfer).
@@ -1916,7 +1866,7 @@ public class Encounter extends DomainResource {
         @Child(name = "admitSource", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="From where patient was admitted (physician referral, transfer)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-admit-source")
-        protected volatile CodeableConcept admitSource;
+        protected CodeableConcept admitSource;
 
         /**
          * Indicates that this encounter is directly related to a prior admission, often because the conditions addressed in the prior admission were not fully addressed.
@@ -1924,14 +1874,14 @@ public class Encounter extends DomainResource {
         @Child(name = "reAdmission", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Indicates that the patient is being re-admitted")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v2-0092")
-        protected volatile CodeableConcept reAdmission;
+        protected CodeableConcept reAdmission;
 
         /**
          * Location/organization to which the patient is discharged.
          */
         @Child(name = "destination", type = {Location.class, Organization.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Location/organization to which the patient is discharged")
-        protected volatile Reference destination;
+        protected Reference destination;
 
         /**
          * Category or kind of location after discharge.
@@ -1939,9 +1889,9 @@ public class Encounter extends DomainResource {
         @Child(name = "dischargeDisposition", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Category or kind of location after discharge")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-discharge-disposition")
-        protected volatile CodeableConcept dischargeDisposition;
+        protected CodeableConcept dischargeDisposition;
 
-        private static final long serialVersionUID = -217214780L;
+        private static final long serialVersionUID = -1515170842L;
 
     /**
      * Constructor
@@ -1975,13 +1925,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.preAdmissionIdentifier;
-                if (v == null) {
-                  v = new Identifier(this.modelContext);
-                  this.preAdmissionIdentifier = v;
-                }
-              }
+              v = new Identifier(this.modelContext);
+              this.preAdmissionIdentifier = v;
             }
           }
           return v;
@@ -2018,13 +1963,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.origin;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.origin = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.origin = v;
             }
           }
           return v;
@@ -2061,13 +2001,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.admitSource;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.admitSource = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.admitSource = v;
             }
           }
           return v;
@@ -2104,13 +2039,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reAdmission;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.reAdmission = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.reAdmission = v;
             }
           }
           return v;
@@ -2147,13 +2077,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.destination;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.destination = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.destination = v;
             }
           }
           return v;
@@ -2190,13 +2115,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.dischargeDisposition;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.dischargeDisposition = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.dischargeDisposition = v;
             }
           }
           return v;
@@ -2497,7 +2417,7 @@ public class Encounter extends DomainResource {
          */
         @Child(name = "location", type = {Location.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Location the encounter takes place")
-        protected volatile Reference location;
+        protected Reference location;
 
         /**
          * The status of the participants' presence at the specified location during the period specified. If the participant is no longer at the location, then the period will have an end date/time.
@@ -2505,7 +2425,7 @@ public class Encounter extends DomainResource {
         @Child(name = "status", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="planned | active | reserved | completed")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-location-status")
-        protected volatile Enumeration<EncounterLocationStatus> status;
+        protected Enumeration<EncounterLocationStatus> status;
 
         /**
          * This will be used to specify the required levels (bed/ward/room/etc.) desired to be recorded to simplify either messaging or query.
@@ -2513,16 +2433,16 @@ public class Encounter extends DomainResource {
         @Child(name = "form", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The form of the location (usually the level in the location hierarchy - bed, room, ward, virtual etc.)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/location-form")
-        protected volatile CodeableConcept form;
+        protected CodeableConcept form;
 
         /**
          * Time period during which the patient was present at the location.
          */
         @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time period during which the patient was present at the location")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = -1811277632L;
+        private static final long serialVersionUID = -251840210L;
 
     /**
      * Constructor
@@ -2567,13 +2487,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.location;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.location = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.location = v;
             }
           }
           return v;
@@ -2610,13 +2525,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new Enumeration<EncounterLocationStatus>(modelContext, new EncounterLocationStatusEnumFactory(modelContext));
-                  this.status = v;
-                }
-              }
+              v = new Enumeration<EncounterLocationStatus>(modelContext, new EncounterLocationStatusEnumFactory(modelContext));
+              this.status = v;
             }
           }
           return v;
@@ -2679,13 +2589,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.form;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.form = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.form = v;
             }
           }
           return v;
@@ -2722,13 +2627,8 @@ public class Encounter extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -2981,7 +2881,7 @@ public class Encounter extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="planned | in-progress | on-hold | discharged | completed | cancelled | discontinued | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-status")
-    protected volatile Enumeration<EncounterStatus> status;
+    protected Enumeration<EncounterStatus> status;
 
     /**
      * A granular, workflows specific set of statuses that apply to the encounter.
@@ -3004,7 +2904,7 @@ public class Encounter extends DomainResource {
     @Child(name = "priority", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Indicates the urgency of the encounter")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-ActPriority")
-    protected volatile CodeableConcept priority;
+    protected CodeableConcept priority;
 
     /**
      * Specific type of encounter (e.g. e-mail consultation, surgical day-care, skilled nursing, rehabilitation).
@@ -3027,7 +2927,7 @@ public class Encounter extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The patient or group related to this encounter")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The subjectStatus value can be used to track the patient's status within the encounter. It details whether the patient has arrived or departed, has been triaged or is currently in a waiting status.
@@ -3035,7 +2935,7 @@ public class Encounter extends DomainResource {
     @Child(name = "subjectStatus", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The current status of the subject in relation to the Encounter")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/encounter-subject-status")
-    protected volatile CodeableConcept subjectStatus;
+    protected CodeableConcept subjectStatus;
 
     /**
      * Where a specific encounter should be classified as a part of a specific episode(s) of care this field should be used. This association can facilitate grouping of related encounters together for a specific purpose, such as government reporting, issue tracking, association via a common problem.  The association is recorded on the encounter as these are typically created after the episode of care and grouped on entry rather than editing the episode of care to append another encounter to it (the episode of care could span years).
@@ -3063,14 +2963,14 @@ public class Encounter extends DomainResource {
      */
     @Child(name = "partOf", type = {Encounter.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Another Encounter this encounter is part of")
-    protected volatile Reference partOf;
+    protected Reference partOf;
 
     /**
      * The organization that is primarily responsible for this Encounter's services. This MAY be the same as the organization on the Patient record, however it could be different, such as if the actor performing the services was from an external organization (which may be billed seperately) for an external consultation.  Refer to the colonoscopy example on the Encounter examples tab.
      */
     @Child(name = "serviceProvider", type = {Organization.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The organization (facility) responsible for this encounter")
-    protected volatile Reference serviceProvider;
+    protected Reference serviceProvider;
 
     /**
      * The list of people responsible for providing the service.
@@ -3098,28 +2998,28 @@ public class Encounter extends DomainResource {
      */
     @Child(name = "actualPeriod", type = {Period.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The actual start and end time of the encounter")
-    protected volatile Period actualPeriod;
+    protected Period actualPeriod;
 
     /**
      * The planned start date/time (or admission date) of the encounter.
      */
     @Child(name = "plannedStartDate", type = {DateTimeType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The planned start date/time (or admission date) of the encounter")
-    protected volatile DateTimeType plannedStartDate;
+    protected DateTimeType plannedStartDate;
 
     /**
      * The planned end date/time (or discharge date) of the encounter.
      */
     @Child(name = "plannedEndDate", type = {DateTimeType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The planned end date/time (or discharge date) of the encounter")
-    protected volatile DateTimeType plannedEndDate;
+    protected DateTimeType plannedEndDate;
 
     /**
      * Actual quantity of time the encounter lasted. This excludes the time during leaves of absence.  When missing it is the time in between the start and end values.
      */
     @Child(name = "length", type = {Duration.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Actual quantity of time the encounter lasted (less time absent)")
-    protected volatile Duration length;
+    protected Duration length;
 
     /**
      * The list of medical reasons that are expected to be addressed during the encounter.
@@ -3171,7 +3071,7 @@ public class Encounter extends DomainResource {
      */
     @Child(name = "admission", type = {}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Details about the admission to a healthcare service")
-    protected volatile EncounterAdmissionComponent admission;
+    protected EncounterAdmissionComponent admission;
 
     /**
      * List of locations where  the patient has been during this encounter.
@@ -3180,7 +3080,7 @@ public class Encounter extends DomainResource {
     @Description(shortDefinition="List of locations where the patient has been")
     protected List<EncounterLocationComponent> locationList;
 
-    private static final long serialVersionUID = -1941784742L;
+    private static final long serialVersionUID = 458416864L;
 
   /**
    * Constructor
@@ -3217,15 +3117,10 @@ public class Encounter extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3293,13 +3188,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<EncounterStatus>(modelContext, new EncounterStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<EncounterStatus>(modelContext, new EncounterStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3350,15 +3240,10 @@ public class Encounter extends DomainResource {
       List<EncounterBusinessStatusComponent> l = this.businessStatusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EncounterBusinessStatusComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.businessStatusList;
-          if (l == null) {
-            l = new BaseList<EncounterBusinessStatusComponent>(this);
-            this.businessStatusList = l;
-          }
-        }
+        l = new BaseList<EncounterBusinessStatusComponent>(this);
+        this.businessStatusList = l;
       }
       return l;
     }
@@ -3418,15 +3303,10 @@ public class Encounter extends DomainResource {
       List<CodeableConcept> l = this.class_List;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.class_List;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.class_List = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.class_List = l;
       }
       return l;
     }
@@ -3494,13 +3374,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.priority = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.priority = v;
         }
       }
       return v;
@@ -3529,15 +3404,10 @@ public class Encounter extends DomainResource {
       List<CodeableConcept> l = this.typeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.typeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.typeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.typeList = l;
       }
       return l;
     }
@@ -3597,15 +3467,10 @@ public class Encounter extends DomainResource {
       List<CodeableReference> l = this.serviceTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.serviceTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.serviceTypeList = l;
       }
       return l;
     }
@@ -3673,13 +3538,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -3716,13 +3576,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subjectStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.subjectStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.subjectStatus = v;
         }
       }
       return v;
@@ -3751,15 +3606,10 @@ public class Encounter extends DomainResource {
       List<Reference> l = this.episodeOfCareList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.episodeOfCareList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.episodeOfCareList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.episodeOfCareList = l;
       }
       return l;
     }
@@ -3819,15 +3669,10 @@ public class Encounter extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -3887,15 +3732,10 @@ public class Encounter extends DomainResource {
       List<Reference> l = this.careTeamList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.careTeamList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.careTeamList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.careTeamList = l;
       }
       return l;
     }
@@ -3963,13 +3803,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.partOf;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.partOf = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.partOf = v;
         }
       }
       return v;
@@ -4006,13 +3841,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.serviceProvider;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.serviceProvider = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.serviceProvider = v;
         }
       }
       return v;
@@ -4041,15 +3871,10 @@ public class Encounter extends DomainResource {
       List<EncounterParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EncounterParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<EncounterParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<EncounterParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -4109,15 +3934,10 @@ public class Encounter extends DomainResource {
       List<Reference> l = this.appointmentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.appointmentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.appointmentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.appointmentList = l;
       }
       return l;
     }
@@ -4177,15 +3997,10 @@ public class Encounter extends DomainResource {
       List<VirtualServiceDetail> l = this.virtualServiceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<VirtualServiceDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.virtualServiceList;
-          if (l == null) {
-            l = new BaseList<VirtualServiceDetail>(this);
-            this.virtualServiceList = l;
-          }
-        }
+        l = new BaseList<VirtualServiceDetail>(this);
+        this.virtualServiceList = l;
       }
       return l;
     }
@@ -4253,13 +4068,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.actualPeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.actualPeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.actualPeriod = v;
         }
       }
       return v;
@@ -4296,13 +4106,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.plannedStartDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.plannedStartDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.plannedStartDate = v;
         }
       }
       return v;
@@ -4365,13 +4170,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.plannedEndDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.plannedEndDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.plannedEndDate = v;
         }
       }
       return v;
@@ -4434,13 +4234,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.length;
-            if (v == null) {
-              v = new Duration(this.modelContext);
-              this.length = v;
-            }
-          }
+          v = new Duration(this.modelContext);
+          this.length = v;
         }
       }
       return v;
@@ -4469,15 +4264,10 @@ public class Encounter extends DomainResource {
       List<ReasonComponent> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ReasonComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<ReasonComponent>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<ReasonComponent>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -4537,15 +4327,10 @@ public class Encounter extends DomainResource {
       List<DiagnosisComponent> l = this.diagnosisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DiagnosisComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.diagnosisList;
-          if (l == null) {
-            l = new BaseList<DiagnosisComponent>(this);
-            this.diagnosisList = l;
-          }
-        }
+        l = new BaseList<DiagnosisComponent>(this);
+        this.diagnosisList = l;
       }
       return l;
     }
@@ -4605,15 +4390,10 @@ public class Encounter extends DomainResource {
       List<Reference> l = this.accountList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.accountList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.accountList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.accountList = l;
       }
       return l;
     }
@@ -4673,15 +4453,10 @@ public class Encounter extends DomainResource {
       List<CodeableConcept> l = this.dietPreferenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dietPreferenceList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.dietPreferenceList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.dietPreferenceList = l;
       }
       return l;
     }
@@ -4741,15 +4516,10 @@ public class Encounter extends DomainResource {
       List<CodeableConcept> l = this.specialArrangementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialArrangementList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialArrangementList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialArrangementList = l;
       }
       return l;
     }
@@ -4809,15 +4579,10 @@ public class Encounter extends DomainResource {
       List<CodeableConcept> l = this.specialCourtesyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialCourtesyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialCourtesyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialCourtesyList = l;
       }
       return l;
     }
@@ -4885,13 +4650,8 @@ public class Encounter extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.admission;
-            if (v == null) {
-              v = new EncounterAdmissionComponent(this.modelContext);
-              this.admission = v;
-            }
-          }
+          v = new EncounterAdmissionComponent(this.modelContext);
+          this.admission = v;
         }
       }
       return v;
@@ -4920,15 +4680,10 @@ public class Encounter extends DomainResource {
       List<EncounterLocationComponent> l = this.locationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<EncounterLocationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.locationList;
-          if (l == null) {
-            l = new BaseList<EncounterLocationComponent>(this);
-            this.locationList = l;
-          }
-        }
+        l = new BaseList<EncounterLocationComponent>(this);
+        this.locationList = l;
       }
       return l;
     }

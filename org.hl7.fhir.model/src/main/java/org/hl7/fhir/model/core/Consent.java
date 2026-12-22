@@ -472,16 +472,16 @@ public class Consent extends DomainResource {
          */
         @Child(name = "reference", type = {Reference.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference backing policy resource")
-        protected volatile Reference reference;
+        protected Reference reference;
 
         /**
          * A URI that links to a computable version of the policy the organization will enforce for this Consent.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="URI to a computable backing policy")
-        protected volatile UriType uri;
+        protected UriType uri;
 
-        private static final long serialVersionUID = -1288641726L;
+        private static final long serialVersionUID = -1105072900L;
 
     /**
      * Constructor
@@ -515,13 +515,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -558,13 +553,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -782,7 +772,7 @@ public class Consent extends DomainResource {
          */
         @Child(name = "verified", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Has been verified")
-        protected volatile BooleanType verified;
+        protected BooleanType verified;
 
         /**
          * Extensible list of verification type starting with verification and re-validation.
@@ -790,21 +780,21 @@ public class Consent extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Business case of verification")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/consent-verification")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The person who conducted the verification/validation of the Grantor decision.
          */
         @Child(name = "verifiedBy", type = {Organization.class, Practitioner.class, PractitionerRole.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Person conducting verification")
-        protected volatile Reference verifiedBy;
+        protected Reference verifiedBy;
 
         /**
          * Who verified the instruction (Patient, Relative or other Authorized Person).
          */
         @Child(name = "verifiedWith", type = {Patient.class, RelatedPerson.class, Group.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Person who verified")
-        protected volatile Reference verifiedWith;
+        protected Reference verifiedWith;
 
         /**
          * Date(s) verification was collected.
@@ -813,7 +803,7 @@ public class Consent extends DomainResource {
         @Description(shortDefinition="When consent verified")
         protected List<DateTimeType> dateList;
 
-        private static final long serialVersionUID = -596546884L;
+        private static final long serialVersionUID = 1139330500L;
 
     /**
      * Constructor
@@ -858,13 +848,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.verified;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.verified = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.verified = v;
             }
           }
           return v;
@@ -923,13 +908,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -966,13 +946,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.verifiedBy;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.verifiedBy = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.verifiedBy = v;
             }
           }
           return v;
@@ -1009,13 +984,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.verifiedWith;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.verifiedWith = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.verifiedWith = v;
             }
           }
           return v;
@@ -1044,15 +1014,10 @@ public class Consent extends DomainResource {
           List<DateTimeType> l = this.dateList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<DateTimeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dateList;
-              if (l == null) {
-                l = new BaseList<DateTimeType>(this);
-                this.dateList = l;
-              }
-            }
+            l = new BaseList<DateTimeType>(this);
+            this.dateList = l;
           }
           return l;
         }
@@ -1362,7 +1327,7 @@ public class Consent extends DomainResource {
          */
         @Child(name = "period", type = {Period.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Time frame for this provision")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * Who or what is controlled by this provision. Use group to identify a set of actors by some property they share (e.g. 'admitting officers').
@@ -1424,7 +1389,7 @@ public class Consent extends DomainResource {
          */
         @Child(name = "dataPeriod", type = {Period.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Timeframe for data controlled by this provision")
-        protected volatile Period dataPeriod;
+        protected Period dataPeriod;
 
         /**
          * The resources controlled by this provision if specific resources are referenced.
@@ -1440,7 +1405,7 @@ public class Consent extends DomainResource {
         @Description(shortDefinition="Nested provisions to further constraint the parent provision")
         protected List<ProvisionComponent> provisionList;
 
-        private static final long serialVersionUID = 880666492L;
+        private static final long serialVersionUID = 1856120724L;
 
     /**
      * Constructor
@@ -1474,13 +1439,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1509,15 +1469,10 @@ public class Consent extends DomainResource {
           List<ProvisionActorComponent> l = this.actorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ProvisionActorComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actorList;
-              if (l == null) {
-                l = new BaseList<ProvisionActorComponent>(this);
-                this.actorList = l;
-              }
-            }
+            l = new BaseList<ProvisionActorComponent>(this);
+            this.actorList = l;
           }
           return l;
         }
@@ -1577,15 +1532,10 @@ public class Consent extends DomainResource {
           List<CodeableConcept> l = this.actionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actionList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.actionList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.actionList = l;
           }
           return l;
         }
@@ -1645,15 +1595,10 @@ public class Consent extends DomainResource {
           List<Coding> l = this.securityLabelList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.securityLabelList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.securityLabelList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.securityLabelList = l;
           }
           return l;
         }
@@ -1713,15 +1658,10 @@ public class Consent extends DomainResource {
           List<Coding> l = this.purposeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.purposeList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.purposeList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.purposeList = l;
           }
           return l;
         }
@@ -1781,15 +1721,10 @@ public class Consent extends DomainResource {
           List<Coding> l = this.documentTypeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.documentTypeList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.documentTypeList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.documentTypeList = l;
           }
           return l;
         }
@@ -1849,15 +1784,10 @@ public class Consent extends DomainResource {
           List<Coding> l = this.resourceTypeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.resourceTypeList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.resourceTypeList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.resourceTypeList = l;
           }
           return l;
         }
@@ -1917,15 +1847,10 @@ public class Consent extends DomainResource {
           List<CodeableConcept> l = this.codeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.codeList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.codeList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.codeList = l;
           }
           return l;
         }
@@ -1993,13 +1918,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.dataPeriod;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.dataPeriod = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.dataPeriod = v;
             }
           }
           return v;
@@ -2028,15 +1948,10 @@ public class Consent extends DomainResource {
           List<ProvisionDataComponent> l = this.dataList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ProvisionDataComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dataList;
-              if (l == null) {
-                l = new BaseList<ProvisionDataComponent>(this);
-                this.dataList = l;
-              }
-            }
+            l = new BaseList<ProvisionDataComponent>(this);
+            this.dataList = l;
           }
           return l;
         }
@@ -2096,15 +2011,10 @@ public class Consent extends DomainResource {
           List<ProvisionComponent> l = this.provisionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ProvisionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.provisionList;
-              if (l == null) {
-                l = new BaseList<ProvisionComponent>(this);
-                this.provisionList = l;
-              }
-            }
+            l = new BaseList<ProvisionComponent>(this);
+            this.provisionList = l;
           }
           return l;
         }
@@ -2605,16 +2515,16 @@ public class Consent extends DomainResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How the actor is involved")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participation-role-type")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * The resource that identifies the actor. To identify actors by type, use group to identify a set of actors by some property they share (e.g. 'admitting officers').
          */
         @Child(name = "reference", type = {Device.class, Group.class, CareTeam.class, Organization.class, Patient.class, Practitioner.class, RelatedPerson.class, PractitionerRole.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Resource for the actor (or group, by role)")
-        protected volatile Reference reference;
+        protected Reference reference;
 
-        private static final long serialVersionUID = 1502864297L;
+        private static final long serialVersionUID = 50757181L;
 
     /**
      * Constructor
@@ -2648,13 +2558,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -2691,13 +2596,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -2891,16 +2791,16 @@ public class Consent extends DomainResource {
         @Child(name = "meaning", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="instance | related | dependents | authoredby")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/consent-data-meaning")
-        protected volatile Enumeration<ConsentDataMeaning> meaning;
+        protected Enumeration<ConsentDataMeaning> meaning;
 
         /**
          * A reference to a specific resource that defines which resources are covered by this consent.
          */
         @Child(name = "reference", type = {Reference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The actual data reference")
-        protected volatile Reference reference;
+        protected Reference reference;
 
-        private static final long serialVersionUID = -1954979043L;
+        private static final long serialVersionUID = 778658953L;
 
     /**
      * Constructor
@@ -2946,13 +2846,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.meaning;
-                if (v == null) {
-                  v = new Enumeration<ConsentDataMeaning>(modelContext, new ConsentDataMeaningEnumFactory(modelContext));
-                  this.meaning = v;
-                }
-              }
+              v = new Enumeration<ConsentDataMeaning>(modelContext, new ConsentDataMeaningEnumFactory(modelContext));
+              this.meaning = v;
             }
           }
           return v;
@@ -3011,13 +2906,8 @@ public class Consent extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -3216,7 +3106,7 @@ public class Consent extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | inactive | not-done | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/consent-state-codes")
-    protected volatile Enumeration<ConsentState> status;
+    protected Enumeration<ConsentState> status;
 
     /**
      * A classification of the type of consents found in the statement. This element supports indexing and retrieval of consent statements.
@@ -3231,21 +3121,21 @@ public class Consent extends DomainResource {
      */
     @Child(name = "subject", type = {Patient.class, Practitioner.class, ResearchSubject.class, Group.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who the consent applies to")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Date the consent instance was agreed to.
      */
     @Child(name = "date", type = {DateType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Fully executed date of the consent")
-    protected volatile DateType date;
+    protected DateType date;
 
     /**
      * Effective period for this Consent Resource and all provisions unless specified in that provision.
      */
     @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Effective period for this Consent")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * The entity responsible for granting the rights listed in a Consent Directive.
@@ -3302,7 +3192,7 @@ public class Consent extends DomainResource {
      */
     @Child(name = "policyBasis", type = {}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Computable version of the backing policy")
-    protected volatile ConsentPolicyBasisComponent policyBasis;
+    protected ConsentPolicyBasisComponent policyBasis;
 
     /**
      * A Reference to the human readable policy explaining the basis for the Consent.
@@ -3324,7 +3214,7 @@ public class Consent extends DomainResource {
     @Child(name = "decision", type = {CodeType.class}, order=16, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="deny | permit")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/consent-provision-type")
-    protected volatile Enumeration<ConsentProvisionType> decision;
+    protected Enumeration<ConsentProvisionType> decision;
 
     /**
      * Constraints and exceptions to the base policy that can add or remove some access permissions under specific conditions.
@@ -3333,7 +3223,7 @@ public class Consent extends DomainResource {
     @Description(shortDefinition="Constraints to the base Consent.policyBasis/Consent.policyText")
     protected List<ProvisionComponent> provisionList;
 
-    private static final long serialVersionUID = -441247592L;
+    private static final long serialVersionUID = -1960763162L;
 
   /**
    * Constructor
@@ -3370,15 +3260,10 @@ public class Consent extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3446,13 +3331,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ConsentState>(modelContext, new ConsentStateEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ConsentState>(modelContext, new ConsentStateEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3503,15 +3383,10 @@ public class Consent extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -3579,13 +3454,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -3622,13 +3492,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3691,13 +3556,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -3726,15 +3586,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.grantorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.grantorList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.grantorList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.grantorList = l;
       }
       return l;
     }
@@ -3794,15 +3649,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.granteeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.granteeList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.granteeList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.granteeList = l;
       }
       return l;
     }
@@ -3862,15 +3712,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.managerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.managerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.managerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.managerList = l;
       }
       return l;
     }
@@ -3930,15 +3775,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.controllerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.controllerList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.controllerList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.controllerList = l;
       }
       return l;
     }
@@ -3998,15 +3838,10 @@ public class Consent extends DomainResource {
       List<Attachment> l = this.sourceAttachmentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Attachment>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.sourceAttachmentList;
-          if (l == null) {
-            l = new BaseList<Attachment>(this);
-            this.sourceAttachmentList = l;
-          }
-        }
+        l = new BaseList<Attachment>(this);
+        this.sourceAttachmentList = l;
       }
       return l;
     }
@@ -4066,15 +3901,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.sourceReferenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.sourceReferenceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.sourceReferenceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.sourceReferenceList = l;
       }
       return l;
     }
@@ -4134,15 +3964,10 @@ public class Consent extends DomainResource {
       List<CodeableConcept> l = this.regulatoryBasisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.regulatoryBasisList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.regulatoryBasisList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.regulatoryBasisList = l;
       }
       return l;
     }
@@ -4210,13 +4035,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.policyBasis;
-            if (v == null) {
-              v = new ConsentPolicyBasisComponent(this.modelContext);
-              this.policyBasis = v;
-            }
-          }
+          v = new ConsentPolicyBasisComponent(this.modelContext);
+          this.policyBasis = v;
         }
       }
       return v;
@@ -4245,15 +4065,10 @@ public class Consent extends DomainResource {
       List<Reference> l = this.policyTextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.policyTextList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.policyTextList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.policyTextList = l;
       }
       return l;
     }
@@ -4313,15 +4128,10 @@ public class Consent extends DomainResource {
       List<ConsentVerificationComponent> l = this.verificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ConsentVerificationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.verificationList;
-          if (l == null) {
-            l = new BaseList<ConsentVerificationComponent>(this);
-            this.verificationList = l;
-          }
-        }
+        l = new BaseList<ConsentVerificationComponent>(this);
+        this.verificationList = l;
       }
       return l;
     }
@@ -4389,13 +4199,8 @@ public class Consent extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.decision;
-            if (v == null) {
-              v = new Enumeration<ConsentProvisionType>(modelContext, new ConsentProvisionTypeEnumFactory(modelContext));
-              this.decision = v;
-            }
-          }
+          v = new Enumeration<ConsentProvisionType>(modelContext, new ConsentProvisionTypeEnumFactory(modelContext));
+          this.decision = v;
         }
       }
       return v;
@@ -4450,15 +4255,10 @@ public class Consent extends DomainResource {
       List<ProvisionComponent> l = this.provisionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProvisionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.provisionList;
-          if (l == null) {
-            l = new BaseList<ProvisionComponent>(this);
-            this.provisionList = l;
-          }
-        }
+        l = new BaseList<ProvisionComponent>(this);
+        this.provisionList = l;
       }
       return l;
     }

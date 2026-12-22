@@ -71,16 +71,16 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A reference to what is being tested")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * Description of what the scope is does / what is being tested.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of what the scope is exists / what is being tested")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -906793678L;
+        private static final long serialVersionUID = -1749147810L;
 
     /**
      * Constructor
@@ -114,13 +114,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -183,13 +178,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -405,16 +395,16 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The Test Cases")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * Description of what this mode does / why it was defined. This should explain to a tester why the .
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of what the dependency exists / why it was defined")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -906793678L;
+        private static final long serialVersionUID = -1749147810L;
 
     /**
      * Constructor
@@ -457,13 +447,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -522,13 +507,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -744,16 +724,16 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "code", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The code that identifies the mode")
-        protected volatile StringType code;
+        protected StringType code;
 
         /**
          * Description of what this mode does / why it was defined. This should explain to a tester when they should use the mode.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of what this mode exists / why it was defined")
-        protected volatile StringType description;
+        protected StringType description;
 
-        private static final long serialVersionUID = -780233527L;
+        private static final long serialVersionUID = -2088066585L;
 
     /**
      * Constructor
@@ -796,13 +776,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -861,13 +836,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1081,23 +1051,23 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name per Runner Definition")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The value of the parameter. If the value is an Expression, the definition of the runner describes what kind of expressions are allowed and the features/capabilities that they can make use of.
          */
         @Child(name = "value", type = {StringType.class, BooleanType.class, IntegerType.class, DecimalType.class, DateTimeType.class, UriType.class, Coding.class, Quantity.class, Expression.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of this parameter")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * If this mode is not passed to the runner, then this parameter will not be used.
          */
         @Child(name = "mode", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A mode that must be true for this parameter to be used")
-        protected volatile CodeType mode;
+        protected CodeType mode;
 
-        private static final long serialVersionUID = 469524562L;
+        private static final long serialVersionUID = -1996903866L;
 
     /**
      * Constructor
@@ -1141,13 +1111,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1209,13 +1174,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1237,13 +1197,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1265,13 +1220,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1293,13 +1243,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1321,13 +1266,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1349,13 +1289,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1377,13 +1312,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1405,13 +1335,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1433,13 +1358,8 @@ public class TestPlan extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -1483,13 +1403,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -1772,21 +1687,21 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The name of this suite - unique in the TestCases resource")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Description of what this suite does / why it was defined. This should explain to a tester what they should know when deciding which tests to run.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of what this suite does / why it was defined")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * If this mode is not passed to the runner, then this suite will not be run.
          */
         @Child(name = "mode", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Mode required to run this suite")
-        protected volatile CodeType mode;
+        protected CodeType mode;
 
         /**
          * The resources used in the tests in this suite. How exactly they are used depends on the definition of the runner .
@@ -1823,7 +1738,7 @@ public class TestPlan extends CanonicalResource {
         @Description(shortDefinition="A nested set of test plans")
         protected List<Reference> planList;
 
-        private static final long serialVersionUID = 530877315L;
+        private static final long serialVersionUID = 628337491L;
 
     /**
      * Constructor
@@ -1866,13 +1781,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1931,13 +1841,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2000,13 +1905,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -2061,15 +1961,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteInputComponent> l = this.inputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.inputList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteInputComponent>(this);
-                this.inputList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteInputComponent>(this);
+            this.inputList = l;
           }
           return l;
         }
@@ -2129,15 +2024,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<TestPlanParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<TestPlanParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -2197,15 +2087,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteTestComponent> l = this.testList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteTestComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.testList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteTestComponent>(this);
-                this.testList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteTestComponent>(this);
+            this.testList = l;
           }
           return l;
         }
@@ -2265,15 +2150,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteComponent> l = this.suiteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.suiteList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteComponent>(this);
-                this.suiteList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteComponent>(this);
+            this.suiteList = l;
           }
           return l;
         }
@@ -2333,15 +2213,10 @@ public class TestPlan extends CanonicalResource {
           List<Reference> l = this.planList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.planList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.planList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.planList = l;
           }
           return l;
         }
@@ -2734,30 +2609,30 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A name for this resource (per runner definition)")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * A file containing a resource used in the tests.
          */
         @Child(name = "file", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A file containing a resource used in the tests")
-        protected volatile StringType file;
+        protected StringType file;
 
         /**
          * An inline resource used in the tests. How exactly it is used depends on the definition of the runner.
          */
         @Child(name = "resource", type = {Resource.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An inline resource used in the tests")
-        protected volatile Resource resource;
+        protected Resource resource;
 
         /**
          * If this mode is not passed to the runner, then this resource will not be used.
          */
         @Child(name = "mode", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A mode that must be true for this resource to be used")
-        protected volatile CodeType mode;
+        protected CodeType mode;
 
-        private static final long serialVersionUID = 1699517537L;
+        private static final long serialVersionUID = 1610362861L;
 
     /**
      * Constructor
@@ -2791,13 +2666,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -2860,13 +2730,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.file;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.file = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.file = v;
             }
           }
           return v;
@@ -2952,13 +2817,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -3224,28 +3084,28 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The name of this test - unique in the suite")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Description of what this test does / why it was defined. This should explain to a tester what they should know when looking at failing test results.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of what this test does / why it was defined")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * A code that identifies the operation executed for this test. One of the codes defined in the definition of the runner.
          */
         @Child(name = "operation", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Operation that is executed during this test (per definition of runner)")
-        protected volatile CodeType operation;
+        protected CodeType operation;
 
         /**
          * If this mode is not passed to the runner, then this test will not be run.
          */
         @Child(name = "mode", type = {CodeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Mode required to run this test")
-        protected volatile CodeType mode;
+        protected CodeType mode;
 
         /**
          * A parameter passed to the runner when executing tests. Which parameters are valid, and how exactly the parameter is used are used depends on the definition of the runner.
@@ -3275,7 +3135,7 @@ public class TestPlan extends CanonicalResource {
         @Description(shortDefinition="Assertions that can be executed against the output of the tests")
         protected List<TestPlanSuiteTestAssertionComponent> assertionList;
 
-        private static final long serialVersionUID = 253348585L;
+        private static final long serialVersionUID = 196304977L;
 
     /**
      * Constructor
@@ -3318,13 +3178,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -3383,13 +3238,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3452,13 +3302,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.operation;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.operation = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.operation = v;
             }
           }
           return v;
@@ -3521,13 +3366,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -3582,15 +3422,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<TestPlanParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<TestPlanParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -3650,15 +3485,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteInputComponent> l = this.inputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.inputList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteInputComponent>(this);
-                this.inputList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteInputComponent>(this);
+            this.inputList = l;
           }
           return l;
         }
@@ -3718,15 +3548,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteInputComponent> l = this.expectedList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.expectedList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteInputComponent>(this);
-                this.expectedList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteInputComponent>(this);
+            this.expectedList = l;
           }
           return l;
         }
@@ -3786,15 +3611,10 @@ public class TestPlan extends CanonicalResource {
           List<TestPlanSuiteTestAssertionComponent> l = this.assertionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TestPlanSuiteTestAssertionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.assertionList;
-              if (l == null) {
-                l = new BaseList<TestPlanSuiteTestAssertionComponent>(this);
-                this.assertionList = l;
-              }
-            }
+            l = new BaseList<TestPlanSuiteTestAssertionComponent>(this);
+            this.assertionList = l;
           }
           return l;
         }
@@ -4182,7 +4002,7 @@ public class TestPlan extends CanonicalResource {
          */
         @Child(name = "focus", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Which output the assertion is tested on (by name, if there is more than one)")
-        protected volatile StringType focus;
+        protected StringType focus;
 
         /**
          * Resources expected as output from this test. Only error and fatal assertions are considered to cause a test to fail. Often, but not always, these resources are Matchetype resources. How exactly it is used depends on the definition of the runner.
@@ -4190,30 +4010,30 @@ public class TestPlan extends CanonicalResource {
         @Child(name = "severity", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="fatal | error | warning | information | success; fatal+error = fail")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/issue-severity")
-        protected volatile CodeType severity;
+        protected CodeType severity;
 
         /**
          * Resources expected as output from this test. Often, but not always, these resources are Matchetype resources. How exactly it is used depends on the definition of the runner.
          */
         @Child(name = "expression", type = {Expression.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Technical Expression of the assertion")
-        protected volatile Expression expression;
+        protected Expression expression;
 
         /**
          * A human readable description of the assertion.
          */
         @Child(name = "human", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human readable description of the assertion")
-        protected volatile StringType human;
+        protected StringType human;
 
         /**
          * If this mode is not passed to the runner, then this assertion will not be used.
          */
         @Child(name = "mode", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A mode that must be true for this assertion to apply")
-        protected volatile CodeType mode;
+        protected CodeType mode;
 
-        private static final long serialVersionUID = -1691471650L;
+        private static final long serialVersionUID = 613018290L;
 
     /**
      * Constructor
@@ -4247,13 +4067,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.focus;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.focus = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.focus = v;
             }
           }
           return v;
@@ -4316,13 +4131,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.severity;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.severity = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.severity = v;
             }
           }
           return v;
@@ -4385,13 +4195,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -4428,13 +4233,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.human;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.human = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.human = v;
             }
           }
           return v;
@@ -4497,13 +4297,8 @@ public class TestPlan extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.mode = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.mode = v;
             }
           }
           return v;
@@ -4791,7 +4586,7 @@ public class TestPlan extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this test plan, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this test plan when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -4805,7 +4600,7 @@ public class TestPlan extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the test plan")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -4813,21 +4608,21 @@ public class TestPlan extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the test plan. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this test plan (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the test plan.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this test plan (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this test plan. Enables tracking the life-cycle of the content.
@@ -4835,28 +4630,28 @@ public class TestPlan extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
+    protected Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this test plan is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the test plan was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the test plan changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the test plan.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -4870,7 +4665,7 @@ public class TestPlan extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the test plan")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate test plan instances.
@@ -4892,21 +4687,21 @@ public class TestPlan extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this test plan is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the test plan and/or its contents. Copyright statements are generally legal restrictions on the use and publishing of the test plan. The short copyright declaration (e.g. (c) '2015+ xyz organization' should be sent in the copyrightLabel element.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Use and/or publishing restrictions")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are resctricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The scope indicates what kind of systems these test cases are intended to test.
@@ -4927,7 +4722,7 @@ public class TestPlan extends CanonicalResource {
      */
     @Child(name = "runner", type = {UrlType.class}, order=19, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="URL Documentation for a runner that executes these tests")
-    protected volatile UrlType runner;
+    protected UrlType runner;
 
     /**
      * A mode that can be passed to a runner running these these tests, that affects test content and influences how the tests are executed or evaulated (or even if they run).
@@ -4950,7 +4745,7 @@ public class TestPlan extends CanonicalResource {
     @Description(shortDefinition="A suite of tests that share a common set up")
     protected List<TestPlanSuiteComponent> suiteList;
 
-    private static final long serialVersionUID = -152314854L;
+    private static final long serialVersionUID = 1776976568L;
 
   /**
    * Constructor
@@ -4994,13 +4789,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -5055,15 +4845,10 @@ public class TestPlan extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -5131,13 +4916,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -5203,13 +4983,8 @@ public class TestPlan extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5231,13 +5006,8 @@ public class TestPlan extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -5281,13 +5051,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -5350,13 +5115,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -5419,13 +5179,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -5484,13 +5239,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -5549,13 +5299,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -5618,13 +5363,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -5679,15 +5419,10 @@ public class TestPlan extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -5755,13 +5490,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -5816,15 +5546,10 @@ public class TestPlan extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -5884,15 +5609,10 @@ public class TestPlan extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -5960,13 +5680,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -6029,13 +5744,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -6098,13 +5808,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -6159,15 +5864,10 @@ public class TestPlan extends CanonicalResource {
       List<TestPlanScopeComponent> l = this.scopeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestPlanScopeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.scopeList;
-          if (l == null) {
-            l = new BaseList<TestPlanScopeComponent>(this);
-            this.scopeList = l;
-          }
-        }
+        l = new BaseList<TestPlanScopeComponent>(this);
+        this.scopeList = l;
       }
       return l;
     }
@@ -6227,15 +5927,10 @@ public class TestPlan extends CanonicalResource {
       List<TestPlanDependencyComponent> l = this.dependencyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestPlanDependencyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dependencyList;
-          if (l == null) {
-            l = new BaseList<TestPlanDependencyComponent>(this);
-            this.dependencyList = l;
-          }
-        }
+        l = new BaseList<TestPlanDependencyComponent>(this);
+        this.dependencyList = l;
       }
       return l;
     }
@@ -6303,13 +5998,8 @@ public class TestPlan extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.runner;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.runner = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.runner = v;
         }
       }
       return v;
@@ -6360,15 +6050,10 @@ public class TestPlan extends CanonicalResource {
       List<TestPlanModeComponent> l = this.modeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestPlanModeComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.modeList;
-          if (l == null) {
-            l = new BaseList<TestPlanModeComponent>(this);
-            this.modeList = l;
-          }
-        }
+        l = new BaseList<TestPlanModeComponent>(this);
+        this.modeList = l;
       }
       return l;
     }
@@ -6428,15 +6113,10 @@ public class TestPlan extends CanonicalResource {
       List<TestPlanParameterComponent> l = this.parameterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestPlanParameterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parameterList;
-          if (l == null) {
-            l = new BaseList<TestPlanParameterComponent>(this);
-            this.parameterList = l;
-          }
-        }
+        l = new BaseList<TestPlanParameterComponent>(this);
+        this.parameterList = l;
       }
       return l;
     }
@@ -6496,15 +6176,10 @@ public class TestPlan extends CanonicalResource {
       List<TestPlanSuiteComponent> l = this.suiteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TestPlanSuiteComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.suiteList;
-          if (l == null) {
-            l = new BaseList<TestPlanSuiteComponent>(this);
-            this.suiteList = l;
-          }
-        }
+        l = new BaseList<TestPlanSuiteComponent>(this);
+        this.suiteList = l;
       }
       return l;
     }

@@ -62,23 +62,23 @@ public class Annotation extends DataType implements ICompositeType {
      */
     @Child(name = "author", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class, StringType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Individual responsible for the annotation")
-    protected volatile DataType author;
+    protected DataType author;
 
     /**
      * Indicates when this particular annotation was made.
      */
     @Child(name = "time", type = {DateTimeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the annotation was made")
-    protected volatile DateTimeType time;
+    protected DateTimeType time;
 
     /**
      * The text of the annotation in markdown format.
      */
     @Child(name = "text", type = {MarkdownType.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The annotation  - text content (as markdown)")
-    protected volatile MarkdownType text;
+    protected MarkdownType text;
 
-    private static final long serialVersionUID = 1476574106L;
+    private static final long serialVersionUID = 1994717872L;
 
   /**
    * Constructor
@@ -126,13 +126,8 @@ public class Annotation extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.author;
-          if (v == null) {
-            v = new Reference();
-            this.author = v;
-          }
-        }
+        v = new Reference();
+        this.author = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -154,13 +149,8 @@ public class Annotation extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.author;
-          if (v == null) {
-            v = new StringType();
-            this.author = v;
-          }
-        }
+        v = new StringType();
+        this.author = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -204,13 +194,8 @@ public class Annotation extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.time;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.time = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.time = v;
         }
       }
       return v;
@@ -273,13 +258,8 @@ public class Annotation extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.text = v;
         }
       }
       return v;

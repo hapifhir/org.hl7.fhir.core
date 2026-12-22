@@ -64,14 +64,14 @@ public class SampledData extends DataType implements ICompositeType {
      */
     @Child(name = "origin", type = {Quantity.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Zero value and units")
-    protected volatile Quantity origin;
+    protected Quantity origin;
 
     /**
      * Amount of intervalUnits between samples, e.g. milliseconds for time-based sampling. If offsets does not provide a value for each sample, this value applies to all samples following the last offset.
      */
     @Child(name = "interval", type = {DecimalType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of intervalUnits between samples")
-    protected volatile DecimalType interval;
+    protected DecimalType interval;
 
     /**
      * The measurement unit in which the sample interval is expressed.
@@ -79,58 +79,58 @@ public class SampledData extends DataType implements ICompositeType {
     @Child(name = "intervalUnit", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The measurement unit of the interval between samples")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/ucum-units")
-    protected volatile CodeType intervalUnit;
+    protected CodeType intervalUnit;
 
     /**
      * A correction factor that is applied to the sampled data points before they are added to the origin.
      */
     @Child(name = "factor", type = {DecimalType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Multiply data by this before adding to origin")
-    protected volatile DecimalType factor;
+    protected DecimalType factor;
 
     /**
      * The lower limit of detection of the measured points. This value, when present, is scaled in the same manner as the data values. I.e. to find the true limit, multiply this value by the factor and add the origin. This is needed if any of the data points have the value "L" (lower than detection limit).
      */
     @Child(name = "lowerLimit", type = {DecimalType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Lower limit of detection")
-    protected volatile DecimalType lowerLimit;
+    protected DecimalType lowerLimit;
 
     /**
      * The upper limit of detection of the measured points. This value, when present, is scaled in the same manner as the data values. I.e. to find the true limit, multiply this value by the factor and add the origin. This is needed if any of the data points have the value "U" (higher than detection limit).
      */
     @Child(name = "upperLimit", type = {DecimalType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Upper limit of detection")
-    protected volatile DecimalType upperLimit;
+    protected DecimalType upperLimit;
 
     /**
      * The number of sample points at each time point. If this value is greater than one, then the dimensions will be interlaced - all the sample points for a point in time will be recorded at once.
      */
     @Child(name = "dimensions", type = {PositiveIntType.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Number of sample points at each time point")
-    protected volatile PositiveIntType dimensions;
+    protected PositiveIntType dimensions;
 
     /**
      * Reference to ConceptMap that defines the codes used in the data.
      */
     @Child(name = "codeMap", type = {CanonicalType.class}, order=7, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Defines the codes used in the data")
-    protected volatile CanonicalType codeMap;
+    protected CanonicalType codeMap;
 
     /**
      * A series of increasing decimal values separated by a single space (character u20), which represent the offset from the logical start point. Offset values may be negative. The units in which the offsets are expressed are found in intervalUnit. If fewer offsets are provided than data points, interval applies to samples after the final offset. The absolute point at which the measurements begin SHALL be conveyed outside the scope of this datatype, e.g. Observation.effectiveDateTime for a timing offset.
      */
     @Child(name = "offsets", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Offsets, typically in time, at which data values were taken")
-    protected volatile StringType offsets;
+    protected StringType offsets;
 
     /**
      * A series of data points which are decimal values or codes separated by a single space (character u20). The special codes "E" (error), "L" (below detection limit) and "U" (above detection limit) are also defined for used in place of decimal values.
      */
     @Child(name = "data", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Decimal values with spaces, or \"E\" | \"U\" | \"L\", or another code")
-    protected volatile StringType data;
+    protected StringType data;
 
-    private static final long serialVersionUID = -1114284334L;
+    private static final long serialVersionUID = -1844276988L;
 
   /**
    * Constructor
@@ -177,13 +177,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.origin;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.origin = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.origin = v;
         }
       }
       return v;
@@ -220,13 +215,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.interval;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.interval = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.interval = v;
         }
       }
       return v;
@@ -309,13 +299,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intervalUnit;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.intervalUnit = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.intervalUnit = v;
         }
       }
       return v;
@@ -374,13 +359,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.factor;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.factor = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.factor = v;
         }
       }
       return v;
@@ -463,13 +443,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lowerLimit;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.lowerLimit = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.lowerLimit = v;
         }
       }
       return v;
@@ -552,13 +527,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.upperLimit;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.upperLimit = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.upperLimit = v;
         }
       }
       return v;
@@ -641,13 +611,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dimensions;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.dimensions = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.dimensions = v;
         }
       }
       return v;
@@ -706,13 +671,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.codeMap;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.codeMap = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.codeMap = v;
         }
       }
       return v;
@@ -775,13 +735,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.offsets;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.offsets = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.offsets = v;
         }
       }
       return v;
@@ -844,13 +799,8 @@ public class SampledData extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.data;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.data = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.data = v;
         }
       }
       return v;

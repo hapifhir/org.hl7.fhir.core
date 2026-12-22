@@ -62,16 +62,16 @@ public class CodeableReference extends DataType implements ICompositeType {
      */
     @Child(name = "concept", type = {CodeableConcept.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to a concept (by class)")
-    protected volatile CodeableConcept concept;
+    protected CodeableConcept concept;
 
     /**
      * A reference to a resource the provides exact details about the information being referenced.
      */
     @Child(name = "reference", type = {Reference.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reference to a resource (by instance)")
-    protected volatile Reference reference;
+    protected Reference reference;
 
-    private static final long serialVersionUID = -295295399L;
+    private static final long serialVersionUID = 960237005L;
 
   /**
    * Constructor
@@ -105,13 +105,8 @@ public class CodeableReference extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.concept;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.concept = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.concept = v;
         }
       }
       return v;
@@ -148,13 +143,8 @@ public class CodeableReference extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reference;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.reference = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.reference = v;
         }
       }
       return v;

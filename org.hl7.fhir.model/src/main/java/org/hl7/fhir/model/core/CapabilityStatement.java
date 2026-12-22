@@ -1514,23 +1514,23 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A name the software is known by")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The version identifier for the software covered by this statement.
          */
         @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Version covered by this statement")
-        protected volatile StringType version;
+        protected StringType version;
 
         /**
          * Date this version of the software was released.
          */
         @Child(name = "releaseDate", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Date this version was released")
-        protected volatile DateTimeType releaseDate;
+        protected DateTimeType releaseDate;
 
-        private static final long serialVersionUID = 919204388L;
+        private static final long serialVersionUID = 42966412L;
 
     /**
      * Constructor
@@ -1575,13 +1575,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1640,13 +1635,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -1709,13 +1699,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.releaseDate;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.releaseDate = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.releaseDate = v;
             }
           }
           return v;
@@ -1960,23 +1945,23 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "description", type = {MarkdownType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes this specific instance")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * An absolute base URL for the implementation.  This forms the base for REST interfaces as well as the mailbox and document interfaces.
          */
         @Child(name = "url", type = {UrlType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Base URL for the installation")
-        protected volatile UrlType url;
+        protected UrlType url;
 
         /**
          * The organization responsible for the management of the instance and oversight of the data on the server at the specified URL.
          */
         @Child(name = "custodian", type = {Organization.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Organization that manages the data")
-        protected volatile Reference custodian;
+        protected Reference custodian;
 
-        private static final long serialVersionUID = 778901105L;
+        private static final long serialVersionUID = -298119737L;
 
     /**
      * Constructor
@@ -2021,13 +2006,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -2086,13 +2066,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -2155,13 +2130,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.custodian;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.custodian = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.custodian = v;
             }
           }
           return v;
@@ -2381,21 +2351,21 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "mode", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="client | server")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/restful-capability-mode")
-        protected volatile Enumeration<RestfulCapabilityMode> mode;
+        protected Enumeration<RestfulCapabilityMode> mode;
 
         /**
          * Information about the system's restful capabilities that apply across all applications, such as security.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="General description of implementation")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * Information about security implementation from an interface perspective - what a client needs to know.
          */
         @Child(name = "security", type = {}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Information about security of implementation")
-        protected volatile CapabilityStatementRestSecurityComponent security;
+        protected CapabilityStatementRestSecurityComponent security;
 
         /**
          * A specification of the restful capabilities of the solution for a specific resource type.
@@ -2432,7 +2402,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Description(shortDefinition="Compartments served/used by system")
         protected List<CanonicalType> compartmentList;
 
-        private static final long serialVersionUID = -308331119L;
+        private static final long serialVersionUID = 298590249L;
 
     /**
      * Constructor
@@ -2477,13 +2447,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<RestfulCapabilityMode>(modelContext, new RestfulCapabilityModeEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<RestfulCapabilityMode>(modelContext, new RestfulCapabilityModeEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -2542,13 +2507,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -2611,13 +2571,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.security;
-                if (v == null) {
-                  v = new CapabilityStatementRestSecurityComponent(this.modelContext);
-                  this.security = v;
-                }
-              }
+              v = new CapabilityStatementRestSecurityComponent(this.modelContext);
+              this.security = v;
             }
           }
           return v;
@@ -2646,15 +2601,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementRestResourceComponent> l = this.resourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementRestResourceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.resourceList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementRestResourceComponent>(this);
-                this.resourceList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementRestResourceComponent>(this);
+            this.resourceList = l;
           }
           return l;
         }
@@ -2714,15 +2664,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<SystemInteractionComponent> l = this.interactionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<SystemInteractionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.interactionList;
-              if (l == null) {
-                l = new BaseList<SystemInteractionComponent>(this);
-                this.interactionList = l;
-              }
-            }
+            l = new BaseList<SystemInteractionComponent>(this);
+            this.interactionList = l;
           }
           return l;
         }
@@ -2782,15 +2727,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementRestResourceSearchParamComponent> l = this.searchParamList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.searchParamList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this);
-                this.searchParamList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this);
+            this.searchParamList = l;
           }
           return l;
         }
@@ -2850,15 +2790,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementRestResourceOperationComponent> l = this.operationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementRestResourceOperationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.operationList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementRestResourceOperationComponent>(this);
-                this.operationList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementRestResourceOperationComponent>(this);
+            this.operationList = l;
           }
           return l;
         }
@@ -2918,15 +2853,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CanonicalType> l = this.compartmentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.compartmentList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.compartmentList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.compartmentList = l;
           }
           return l;
         }
@@ -3333,7 +3263,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "cors", type = {BooleanType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Adds CORS Headers (http://enable-cors.org/)")
-        protected volatile BooleanType cors;
+        protected BooleanType cors;
 
         /**
          * Types of security services that are supported/required by the system.
@@ -3348,9 +3278,9 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "description", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="General description of how security works")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
-        private static final long serialVersionUID = -1961804377L;
+        private static final long serialVersionUID = -917534011L;
 
     /**
      * Constructor
@@ -3384,13 +3314,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.cors;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.cors = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.cors = v;
             }
           }
           return v;
@@ -3441,15 +3366,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CodeableConcept> l = this.serviceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.serviceList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.serviceList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.serviceList = l;
           }
           return l;
         }
@@ -3517,13 +3437,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3773,21 +3688,21 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "type", type = {UriType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A resource type that is supported")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/extended-resource-types")
-        protected volatile UriType type;
+        protected UriType type;
 
         /**
          * The definition of the resource, if the resource is an additional resource. If it is not an additional resource, then this element must not be present.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The definition for an additional resource")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
         /**
          * A system-wide profile that is applied across *all* instances of the resource supported by the system. For example, if declared on Observation, this profile is the "superset" of capabilities for laboratory *and* vitals *and* other domains. See further discussion in [Using Profiles](profiling.html#profile-uses).
          */
         @Child(name = "profile", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="System-wide profile")
-        protected volatile CanonicalType profile;
+        protected CanonicalType profile;
 
         /**
          * A list of profiles representing different use cases the system hosts/produces. A supported profile is a statement about the functionality of the data and services provided by the server (or the client) for supported use cases. For example, a system can define and declare multiple Observation profiles for laboratory observations, vital sign observations, etc. By declaring supported profiles, systems provide a way to determine whether individual resources are conformant. See further discussion in [Using Profiles](profiling.html#profile-uses).
@@ -3801,7 +3716,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Additional information about the use of the resource type")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * Identifies a restful interaction supported by the solution.
@@ -3816,28 +3731,28 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "versioning", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="no-version | versioned | versioned-update")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/versioning-policy")
-        protected volatile Enumeration<ResourceVersionPolicy> versioning;
+        protected Enumeration<ResourceVersionPolicy> versioning;
 
         /**
          * A flag for whether the server is able to return past versions as part of the vRead interaction.
          */
         @Child(name = "readHistory", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether vRead can return past versions")
-        protected volatile BooleanType readHistory;
+        protected BooleanType readHistory;
 
         /**
          * A flag to indicate that the server allows or needs to allow the client to create new identities on the server (that is, the client PUTs to a location where there is no existing resource). Allowing this interaction means that the server allows the client to create new identities on the server.
          */
         @Child(name = "updateCreate", type = {BooleanType.class}, order=9, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If update can commit to a new identity")
-        protected volatile BooleanType updateCreate;
+        protected BooleanType updateCreate;
 
         /**
          * A flag that indicates that the server supports conditional create.
          */
         @Child(name = "conditionalCreate", type = {BooleanType.class}, order=10, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If allows/uses conditional create")
-        protected volatile BooleanType conditionalCreate;
+        protected BooleanType conditionalCreate;
 
         /**
          * A code that indicates how the server supports conditional read.
@@ -3845,21 +3760,21 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "conditionalRead", type = {CodeType.class}, order=11, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="not-supported | modified-since | not-match | full-support")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/conditional-read-status")
-        protected volatile Enumeration<ConditionalReadStatus> conditionalRead;
+        protected Enumeration<ConditionalReadStatus> conditionalRead;
 
         /**
          * A flag that indicates that the server supports conditional update.
          */
         @Child(name = "conditionalUpdate", type = {BooleanType.class}, order=12, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If allows/uses conditional update")
-        protected volatile BooleanType conditionalUpdate;
+        protected BooleanType conditionalUpdate;
 
         /**
          * A flag that indicates that the server supports conditional patch.
          */
         @Child(name = "conditionalPatch", type = {BooleanType.class}, order=13, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If allows/uses conditional patch")
-        protected volatile BooleanType conditionalPatch;
+        protected BooleanType conditionalPatch;
 
         /**
          * A code that indicates how the server supports conditional delete.
@@ -3867,7 +3782,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "conditionalDelete", type = {CodeType.class}, order=14, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="not-supported | single | multiple - how conditional delete is supported")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/conditional-delete-status")
-        protected volatile Enumeration<ConditionalDeleteStatus> conditionalDelete;
+        protected Enumeration<ConditionalDeleteStatus> conditionalDelete;
 
         /**
          * A set of flags that defines how references are supported.
@@ -3905,7 +3820,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Description(shortDefinition="Definition of a resource operation")
         protected List<CapabilityStatementRestResourceOperationComponent> operationList;
 
-        private static final long serialVersionUID = 305290452L;
+        private static final long serialVersionUID = -1928298152L;
 
     /**
      * Constructor
@@ -3950,13 +3865,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4015,13 +3925,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -4084,13 +3989,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.profile;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.profile = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.profile = v;
             }
           }
           return v;
@@ -4145,15 +4045,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CanonicalType> l = this.supportedProfileList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.supportedProfileList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.supportedProfileList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.supportedProfileList = l;
           }
           return l;
         }
@@ -4224,13 +4119,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -4285,15 +4175,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<ResourceInteractionComponent> l = this.interactionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ResourceInteractionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.interactionList;
-              if (l == null) {
-                l = new BaseList<ResourceInteractionComponent>(this);
-                this.interactionList = l;
-              }
-            }
+            l = new BaseList<ResourceInteractionComponent>(this);
+            this.interactionList = l;
           }
           return l;
         }
@@ -4361,13 +4246,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.versioning;
-                if (v == null) {
-                  v = new Enumeration<ResourceVersionPolicy>(modelContext, new ResourceVersionPolicyEnumFactory(modelContext));
-                  this.versioning = v;
-                }
-              }
+              v = new Enumeration<ResourceVersionPolicy>(modelContext, new ResourceVersionPolicyEnumFactory(modelContext));
+              this.versioning = v;
             }
           }
           return v;
@@ -4430,13 +4310,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.readHistory;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.readHistory = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.readHistory = v;
             }
           }
           return v;
@@ -4495,13 +4370,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.updateCreate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.updateCreate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.updateCreate = v;
             }
           }
           return v;
@@ -4560,13 +4430,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionalCreate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.conditionalCreate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.conditionalCreate = v;
             }
           }
           return v;
@@ -4625,13 +4490,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionalRead;
-                if (v == null) {
-                  v = new Enumeration<ConditionalReadStatus>(modelContext, new ConditionalReadStatusEnumFactory(modelContext));
-                  this.conditionalRead = v;
-                }
-              }
+              v = new Enumeration<ConditionalReadStatus>(modelContext, new ConditionalReadStatusEnumFactory(modelContext));
+              this.conditionalRead = v;
             }
           }
           return v;
@@ -4694,13 +4554,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionalUpdate;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.conditionalUpdate = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.conditionalUpdate = v;
             }
           }
           return v;
@@ -4759,13 +4614,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionalPatch;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.conditionalPatch = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.conditionalPatch = v;
             }
           }
           return v;
@@ -4824,13 +4674,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionalDelete;
-                if (v == null) {
-                  v = new Enumeration<ConditionalDeleteStatus>(modelContext, new ConditionalDeleteStatusEnumFactory(modelContext));
-                  this.conditionalDelete = v;
-                }
-              }
+              v = new Enumeration<ConditionalDeleteStatus>(modelContext, new ConditionalDeleteStatusEnumFactory(modelContext));
+              this.conditionalDelete = v;
             }
           }
           return v;
@@ -4885,15 +4730,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<Enumeration<ReferenceHandlingPolicy>> l = this.referencePolicyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<ReferenceHandlingPolicy>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.referencePolicyList;
-              if (l == null) {
-                l = new BaseList<Enumeration<ReferenceHandlingPolicy>>(this);
-                this.referencePolicyList = l;
-              }
-            }
+            l = new BaseList<Enumeration<ReferenceHandlingPolicy>>(this);
+            this.referencePolicyList = l;
           }
           return l;
         }
@@ -4956,15 +4796,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<StringType> l = this.searchIncludeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.searchIncludeList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.searchIncludeList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.searchIncludeList = l;
           }
           return l;
         }
@@ -5027,15 +4862,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<StringType> l = this.searchRevIncludeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.searchRevIncludeList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.searchRevIncludeList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.searchRevIncludeList = l;
           }
           return l;
         }
@@ -5098,15 +4928,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementRestResourceSearchParamComponent> l = this.searchParamList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.searchParamList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this);
-                this.searchParamList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementRestResourceSearchParamComponent>(this);
+            this.searchParamList = l;
           }
           return l;
         }
@@ -5166,15 +4991,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementRestResourceOperationComponent> l = this.operationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementRestResourceOperationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.operationList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementRestResourceOperationComponent>(this);
-                this.operationList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementRestResourceOperationComponent>(this);
+            this.operationList = l;
           }
           return l;
         }
@@ -5881,16 +5701,16 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="read | vread | update | update-conditional | patch | patch-conditional | delete | delete-conditional-single | delete-conditional-multiple | delete-history | delete-history-version | history-instance | history-type | create | create-conditional | search-type")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/type-restful-interaction")
-        protected volatile Enumeration<TypeRestfulInteraction> code;
+        protected Enumeration<TypeRestfulInteraction> code;
 
         /**
          * Guidance specific to the implementation of this interaction, such as 'delete is a logical delete' or 'updates are only allowed with version id' or 'creates permitted from pre-authorized certificates only'.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Anything special about interaction behavior")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = 1965948252L;
+        private static final long serialVersionUID = -2114506132L;
 
     /**
      * Constructor
@@ -5935,13 +5755,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Enumeration<TypeRestfulInteraction>(modelContext, new TypeRestfulInteractionEnumFactory(modelContext));
-                  this.code = v;
-                }
-              }
+              v = new Enumeration<TypeRestfulInteraction>(modelContext, new TypeRestfulInteractionEnumFactory(modelContext));
+              this.code = v;
             }
           }
           return v;
@@ -6000,13 +5815,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -6224,14 +6034,14 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name for parameter in search url")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * An absolute URI that is a formal reference to where this parameter was first defined, so that a client can be confident of the meaning of the search parameter (a reference to [SearchParameter.url](searchparameter-definitions.html#SearchParameter.url)). This element SHALL be populated if the search parameter refers to a SearchParameter defined by the FHIR core specification or externally defined IGs.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Source of definition for parameter")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
         /**
          * The type of value a search parameter refers to, and how the content is interpreted.
@@ -6239,16 +6049,16 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "type", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="number | date | string | token | reference | composite | quantity | uri | special | resource")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-param-type")
-        protected volatile Enumeration<SearchParamType> type;
+        protected Enumeration<SearchParamType> type;
 
         /**
          * This allows documentation of any distinct behaviors about how the search parameter is used.  For example, text matching algorithms.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Server-specific usage")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = 588251544L;
+        private static final long serialVersionUID = 1713381476L;
 
     /**
      * Constructor
@@ -6294,13 +6104,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -6359,13 +6164,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -6428,13 +6228,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<SearchParamType>(modelContext, new SearchParamTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -6493,13 +6288,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -6770,23 +6560,23 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name by which the operation/query is invoked")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Where the formal definition can be found. If a server references the base definition of an Operation (i.e. from the specification itself such as ```http://hl7.org/fhir/OperationDefinition/ValueSet-expand```), that means it supports the full capabilities of the operation - e.g. both GET and POST invocation.  If it only supports a subset, it must define its own custom [OperationDefinition](operationdefinition.html#) with a 'base' of the original OperationDefinition.  The custom definition would describe the specific subset of functionality supported.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The defined operation/query")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
         /**
          * Documentation that describes anything special about the operation behavior, possibly detailing different behavior for system, type and instance-level invocation of the operation.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Specific details about operation behavior")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = -746378533L;
+        private static final long serialVersionUID = -1912606073L;
 
     /**
      * Constructor
@@ -6832,13 +6622,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -6897,13 +6682,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -6962,13 +6742,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -7214,16 +6989,16 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="transaction | batch | search-system | history-system")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/system-restful-interaction")
-        protected volatile Enumeration<SystemRestfulInteraction> code;
+        protected Enumeration<SystemRestfulInteraction> code;
 
         /**
          * Guidance specific to the implementation of this interaction, such as limitations on the kind of transactions allowed, or information about system wide search is implemented.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Anything special about interaction behavior")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = 1116881095L;
+        private static final long serialVersionUID = -1166323039L;
 
     /**
      * Constructor
@@ -7268,13 +7043,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new Enumeration<SystemRestfulInteraction>(modelContext, new SystemRestfulInteractionEnumFactory(modelContext));
-                  this.code = v;
-                }
-              }
+              v = new Enumeration<SystemRestfulInteraction>(modelContext, new SystemRestfulInteractionEnumFactory(modelContext));
+              this.code = v;
             }
           }
           return v;
@@ -7333,13 +7103,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -7564,14 +7329,14 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
          */
         @Child(name = "reliableCache", type = {UnsignedIntType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reliable Message Cache Length (min)")
-        protected volatile UnsignedIntType reliableCache;
+        protected UnsignedIntType reliableCache;
 
         /**
          * Documentation about the system's messaging capabilities for this endpoint not otherwise documented by the capability statement.  For example, the process for becoming an authorized messaging exchange partner.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Messaging interface behavior details")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * References to message definitions for messages this system can send or receive.
@@ -7580,7 +7345,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Description(shortDefinition="Messages supported by this system")
         protected List<CapabilityStatementMessagingSupportedMessageComponent> supportedMessageList;
 
-        private static final long serialVersionUID = -290340869L;
+        private static final long serialVersionUID = -669671251L;
 
     /**
      * Constructor
@@ -7606,15 +7371,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementMessagingEndpointComponent> l = this.endpointList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementMessagingEndpointComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.endpointList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementMessagingEndpointComponent>(this);
-                this.endpointList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementMessagingEndpointComponent>(this);
+            this.endpointList = l;
           }
           return l;
         }
@@ -7682,13 +7442,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reliableCache;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.reliableCache = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.reliableCache = v;
             }
           }
           return v;
@@ -7747,13 +7502,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -7808,15 +7558,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           List<CapabilityStatementMessagingSupportedMessageComponent> l = this.supportedMessageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CapabilityStatementMessagingSupportedMessageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.supportedMessageList;
-              if (l == null) {
-                l = new BaseList<CapabilityStatementMessagingSupportedMessageComponent>(this);
-                this.supportedMessageList = l;
-              }
-            }
+            l = new BaseList<CapabilityStatementMessagingSupportedMessageComponent>(this);
+            this.supportedMessageList = l;
           }
           return l;
         }
@@ -8103,16 +7848,16 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "protocol", type = {Coding.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="http | ftp | mllp +")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/message-transport")
-        protected volatile Coding protocol;
+        protected Coding protocol;
 
         /**
          * The network address of the endpoint. For solutions that do not use network addresses for routing, it can be just an identifier.
          */
         @Child(name = "address", type = {UrlType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Network address or identifier of the end-point")
-        protected volatile UrlType address;
+        protected UrlType address;
 
-        private static final long serialVersionUID = 1639541221L;
+        private static final long serialVersionUID = 530466287L;
 
     /**
      * Constructor
@@ -8158,13 +7903,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.protocol;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.protocol = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.protocol = v;
             }
           }
           return v;
@@ -8201,13 +7941,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.address;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.address = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.address = v;
             }
           }
           return v;
@@ -8422,16 +8157,16 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "mode", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="sender | receiver")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/event-capability-mode")
-        protected volatile Enumeration<EventCapabilityMode> mode;
+        protected Enumeration<EventCapabilityMode> mode;
 
         /**
          * Points to a message definition that identifies the messaging event, message structure, allowed responses, etc.
          */
         @Child(name = "definition", type = {CanonicalType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Message supported by this system")
-        protected volatile CanonicalType definition;
+        protected CanonicalType definition;
 
-        private static final long serialVersionUID = -1718369660L;
+        private static final long serialVersionUID = 1673691080L;
 
     /**
      * Constructor
@@ -8477,13 +8212,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<EventCapabilityMode>(modelContext, new EventCapabilityModeEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<EventCapabilityMode>(modelContext, new EventCapabilityModeEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -8542,13 +8272,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -8763,23 +8488,23 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         @Child(name = "mode", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="producer | consumer")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/document-mode")
-        protected volatile Enumeration<DocumentMode> mode;
+        protected Enumeration<DocumentMode> mode;
 
         /**
          * A description of how the application supports or uses the specified document profile.  For example, when documents are created, what action is taken with consumed documents, etc.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of document support")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
         /**
          * A profile on the document Bundle that constrains which resources are present, and their contents.
          */
         @Child(name = "profile", type = {CanonicalType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Constraint on the resources used in the document")
-        protected volatile CanonicalType profile;
+        protected CanonicalType profile;
 
-        private static final long serialVersionUID = -1756196609L;
+        private static final long serialVersionUID = 1929514327L;
 
     /**
      * Constructor
@@ -8825,13 +8550,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<DocumentMode>(modelContext, new DocumentModeEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<DocumentMode>(modelContext, new DocumentModeEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -8890,13 +8610,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -8959,13 +8674,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.profile;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.profile = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.profile = v;
             }
           }
           return v;
@@ -9205,7 +8915,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this capability statement, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this CapabilityStatement when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -9219,7 +8929,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the capability statement")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -9227,21 +8937,21 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the capability statement. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this capability statement (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the capability statement.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this capability statement (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this capability statement. Enables tracking the life-cycle of the content.
@@ -9249,28 +8959,28 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this capability statement is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the capability statement was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the capability statement changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the capability statement.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -9284,7 +8994,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the capability statement")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate capability statement instances.
@@ -9313,21 +9023,21 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this capability statement is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the capability statement and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the capability statement.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The way that this statement is intended to be used, to describe an actual running instance of software, a particular product (kind, not instance of software) or a class of implementation (e.g. a desired purchase).
@@ -9335,7 +9045,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
     @Child(name = "kind", type = {CodeType.class}, order=18, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="instance | capability | requirements")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/capability-statement-kind")
-    protected volatile Enumeration<CapabilityStatementKind> kind;
+    protected Enumeration<CapabilityStatementKind> kind;
 
     /**
      * Reference to a canonical URL of another CapabilityStatement that this software implements. This capability statement is a published API description that corresponds to a business service. The server may actually implement a subset of the capability statement it claims to implement, so the capability statement must specify the full capability details.
@@ -9356,14 +9066,14 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
      */
     @Child(name = "software", type = {}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Software that is covered by this capability statement")
-    protected volatile CapabilityStatementSoftwareComponent software;
+    protected CapabilityStatementSoftwareComponent software;
 
     /**
      * Identifies a specific implementation instance that is described by the capability statement - i.e. a particular installation, rather than the capabilities of a software program.
      */
     @Child(name = "implementation", type = {}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this describes a specific instance")
-    protected volatile CapabilityStatementImplementationComponent implementation;
+    protected CapabilityStatementImplementationComponent implementation;
 
     /**
      * The version of the FHIR specification that this CapabilityStatement describes (which SHALL be the same as the FHIR version of the CapabilityStatement itself). There is no default value.
@@ -9371,7 +9081,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
     @Child(name = "fhirVersion", type = {CodeType.class}, order=23, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="FHIR Version the system supports")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/FHIR-version")
-    protected volatile Enumeration<FHIRVersion> fhirVersion;
+    protected Enumeration<FHIRVersion> fhirVersion;
 
     /**
      * A list of the formats supported by this implementation using their content types.
@@ -9425,7 +9135,7 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
     @Description(shortDefinition="Document definition")
     protected List<CapabilityStatementDocumentComponent> documentList;
 
-    private static final long serialVersionUID = 2010506165L;
+    private static final long serialVersionUID = -903011915L;
 
   /**
    * Constructor
@@ -9474,13 +9184,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -9535,15 +9240,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -9611,13 +9311,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -9683,13 +9378,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -9711,13 +9401,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -9761,13 +9446,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -9830,13 +9510,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -9899,13 +9574,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -9964,13 +9634,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -10029,13 +9694,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -10094,13 +9754,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -10155,15 +9810,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -10231,13 +9881,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -10292,15 +9937,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -10360,15 +10000,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CanonicalType> l = this.actorDefinitionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actorDefinitionList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.actorDefinitionList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.actorDefinitionList = l;
       }
       return l;
     }
@@ -10431,15 +10066,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -10507,13 +10137,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -10576,13 +10201,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -10645,13 +10265,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -10714,13 +10329,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<CapabilityStatementKind>(modelContext, new CapabilityStatementKindEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<CapabilityStatementKind>(modelContext, new CapabilityStatementKindEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -10771,15 +10381,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CanonicalType> l = this.instantiatesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.instantiatesList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.instantiatesList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.instantiatesList = l;
       }
       return l;
     }
@@ -10842,15 +10447,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CanonicalType> l = this.importsList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.importsList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.importsList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.importsList = l;
       }
       return l;
     }
@@ -10921,13 +10521,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.software;
-            if (v == null) {
-              v = new CapabilityStatementSoftwareComponent(this.modelContext);
-              this.software = v;
-            }
-          }
+          v = new CapabilityStatementSoftwareComponent(this.modelContext);
+          this.software = v;
         }
       }
       return v;
@@ -10964,13 +10559,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.implementation;
-            if (v == null) {
-              v = new CapabilityStatementImplementationComponent(this.modelContext);
-              this.implementation = v;
-            }
-          }
+          v = new CapabilityStatementImplementationComponent(this.modelContext);
+          this.implementation = v;
         }
       }
       return v;
@@ -11007,13 +10597,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fhirVersion;
-            if (v == null) {
-              v = new Enumeration<FHIRVersion>(modelContext, new FHIRVersionEnumFactory(modelContext));
-              this.fhirVersion = v;
-            }
-          }
+          v = new Enumeration<FHIRVersion>(modelContext, new FHIRVersionEnumFactory(modelContext));
+          this.fhirVersion = v;
         }
       }
       return v;
@@ -11064,15 +10649,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CodeType> l = this.formatList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.formatList;
-          if (l == null) {
-            l = new BaseList<CodeType>(this);
-            this.formatList = l;
-          }
-        }
+        l = new BaseList<CodeType>(this);
+        this.formatList = l;
       }
       return l;
     }
@@ -11135,15 +10715,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<Enumeration<PatchMimeTypes>> l = this.patchFormatList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Enumeration<PatchMimeTypes>>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.patchFormatList;
-          if (l == null) {
-            l = new BaseList<Enumeration<PatchMimeTypes>>(this);
-            this.patchFormatList = l;
-          }
-        }
+        l = new BaseList<Enumeration<PatchMimeTypes>>(this);
+        this.patchFormatList = l;
       }
       return l;
     }
@@ -11206,15 +10781,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CodeType> l = this.acceptLanguageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.acceptLanguageList;
-          if (l == null) {
-            l = new BaseList<CodeType>(this);
-            this.acceptLanguageList = l;
-          }
-        }
+        l = new BaseList<CodeType>(this);
+        this.acceptLanguageList = l;
       }
       return l;
     }
@@ -11277,15 +10847,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CanonicalType> l = this.implementationGuideList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.implementationGuideList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.implementationGuideList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.implementationGuideList = l;
       }
       return l;
     }
@@ -11348,15 +10913,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CapabilityStatementRestComponent> l = this.restList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CapabilityStatementRestComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.restList;
-          if (l == null) {
-            l = new BaseList<CapabilityStatementRestComponent>(this);
-            this.restList = l;
-          }
-        }
+        l = new BaseList<CapabilityStatementRestComponent>(this);
+        this.restList = l;
       }
       return l;
     }
@@ -11416,15 +10976,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CapabilityStatementMessagingComponent> l = this.messagingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CapabilityStatementMessagingComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.messagingList;
-          if (l == null) {
-            l = new BaseList<CapabilityStatementMessagingComponent>(this);
-            this.messagingList = l;
-          }
-        }
+        l = new BaseList<CapabilityStatementMessagingComponent>(this);
+        this.messagingList = l;
       }
       return l;
     }
@@ -11484,15 +11039,10 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
       List<CapabilityStatementDocumentComponent> l = this.documentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CapabilityStatementDocumentComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.documentList;
-          if (l == null) {
-            l = new BaseList<CapabilityStatementDocumentComponent>(this);
-            this.documentList = l;
-          }
-        }
+        l = new BaseList<CapabilityStatementDocumentComponent>(this);
+        this.documentList = l;
       }
       return l;
     }

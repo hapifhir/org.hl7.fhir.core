@@ -72,30 +72,30 @@ public class Basic extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Kind of Resource")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-independent-resource-types")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Identifies the patient, practitioner, device or any other resource that is the "focus" of this resource.
      */
     @Child(name = "subject", type = {Reference.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identifies the focus of this resource")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Identifies when the resource was first created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When created")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * Indicates who was responsible for creating the resource instance.
      */
     @Child(name = "author", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class, Device.class, CareTeam.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who created")
-    protected volatile Reference author;
+    protected Reference author;
 
-    private static final long serialVersionUID = -986918057L;
+    private static final long serialVersionUID = -2050628583L;
 
   /**
    * Constructor
@@ -132,15 +132,10 @@ public class Basic extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -208,13 +203,8 @@ public class Basic extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -251,13 +241,8 @@ public class Basic extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -294,13 +279,8 @@ public class Basic extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -363,13 +343,8 @@ public class Basic extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.author;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.author = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.author = v;
         }
       }
       return v;

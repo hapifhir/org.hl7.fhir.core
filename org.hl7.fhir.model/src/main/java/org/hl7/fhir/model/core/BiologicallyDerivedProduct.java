@@ -67,37 +67,37 @@ public class BiologicallyDerivedProduct extends DomainResource {
          */
         @Child(name = "collector", type = {Practitioner.class, PractitionerRole.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Individual performing the collection")
-        protected volatile Reference collector;
+        protected Reference collector;
 
         /**
          * The patient providing the product.
          */
         @Child(name = "sourcePatient", type = {Patient.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The patient who underwent the medical procedure to collect the product")
-        protected volatile Reference sourcePatient;
+        protected Reference sourcePatient;
 
         /**
          * The entity, such as a hospital or vendor in the case of a processed/manipulated/manufactured product, providing the product.
          */
         @Child(name = "sourceOrganization", type = {Organization.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The organization that facilitated the collection")
-        protected volatile Reference sourceOrganization;
+        protected Reference sourceOrganization;
 
         /**
          * Time of product collection.
          */
         @Child(name = "collected", type = {DateTimeType.class, Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time of product collection")
-        protected volatile DataType collected;
+        protected DataType collected;
 
         /**
          * The procedure performed to collect the biologically derived product.
          */
         @Child(name = "procedure", type = {Procedure.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The procedure involved in the collection")
-        protected volatile Reference procedure;
+        protected Reference procedure;
 
-        private static final long serialVersionUID = -1306370100L;
+        private static final long serialVersionUID = 774423340L;
 
     /**
      * Constructor
@@ -131,13 +131,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.collector;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.collector = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.collector = v;
             }
           }
           return v;
@@ -174,13 +169,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourcePatient;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.sourcePatient = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.sourcePatient = v;
             }
           }
           return v;
@@ -217,13 +207,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.sourceOrganization;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.sourceOrganization = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.sourceOrganization = v;
             }
           }
           return v;
@@ -263,13 +248,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.collected;
-              if (v == null) {
-                v = new DateTimeType();
-                this.collected = v;
-              }
-            }
+            v = new DateTimeType();
+            this.collected = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -291,13 +271,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.collected;
-              if (v == null) {
-                v = new Period();
-                this.collected = v;
-              }
-            }
+            v = new Period();
+            this.collected = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -341,13 +316,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.procedure;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.procedure = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.procedure = v;
             }
           }
           return v;
@@ -630,16 +600,16 @@ public class BiologicallyDerivedProduct extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that specifies the property")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/biologicallyderived-product-property-type-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Property values.
          */
         @Child(name = "value", type = {BooleanType.class, IntegerType.class, CodeableConcept.class, Period.class, Quantity.class, Range.class, Ratio.class, StringType.class, Attachment.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Property values")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -685,13 +655,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -731,13 +696,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -759,13 +719,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -787,13 +742,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -815,13 +765,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -843,13 +788,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -871,13 +811,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -899,13 +834,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -927,13 +857,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -955,13 +880,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1211,7 +1131,7 @@ public class BiologicallyDerivedProduct extends DomainResource {
     @Child(name = "productCode", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A code that identifies the kind of this biologically derived product")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/biologicallyderived-productcodes")
-    protected volatile CodeableConcept productCode;
+    protected CodeableConcept productCode;
 
     /**
      * Parent product (if any) for this biologically-derived product.
@@ -1246,7 +1166,7 @@ public class BiologicallyDerivedProduct extends DomainResource {
      */
     @Child(name = "biologicalSourceEvent", type = {Identifier.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="An identifier that supports traceability to the event during which material in this product from one or more biological entities was obtained or pooled")
-    protected volatile Identifier biologicalSourceEvent;
+    protected Identifier biologicalSourceEvent;
 
     /**
      * Processing facilities responsible for the labeling and distribution of this biologically derived product.
@@ -1260,7 +1180,7 @@ public class BiologicallyDerivedProduct extends DomainResource {
      */
     @Child(name = "division", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A unique identifier for an aliquot of a product")
-    protected volatile StringType division;
+    protected StringType division;
 
     /**
      * The current status of the product.
@@ -1268,28 +1188,28 @@ public class BiologicallyDerivedProduct extends DomainResource {
     @Child(name = "productStatus", type = {Coding.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="available | unavailable | processed | applied | discarded")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/biologicallyderived-product-status")
-    protected volatile Coding productStatus;
+    protected Coding productStatus;
 
     /**
      * Date, and where relevant time, of expiration.
      */
     @Child(name = "expirationDate", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Date, and where relevant time, of expiration")
-    protected volatile DateTimeType expirationDate;
+    protected DateTimeType expirationDate;
 
     /**
      * How this product was collected.
      */
     @Child(name = "collection", type = {}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How this product was collected")
-    protected volatile BiologicallyDerivedProductCollectionComponent collection;
+    protected BiologicallyDerivedProductCollectionComponent collection;
 
     /**
      * The temperature requirements for storage of the biologically-derived product.
      */
     @Child(name = "storageTempRequirements", type = {Range.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Product storage temperature requirements")
-    protected volatile Range storageTempRequirements;
+    protected Range storageTempRequirements;
 
     /**
      * A property that is specific to this BiologicallyDerviedProduct instance.
@@ -1298,7 +1218,7 @@ public class BiologicallyDerivedProduct extends DomainResource {
     @Description(shortDefinition="A property that is specific to this BiologicallyDerviedProduct instance")
     protected List<BiologicallyDerivedProductPropertyComponent> propertyList;
 
-    private static final long serialVersionUID = 370365028L;
+    private static final long serialVersionUID = 81236778L;
 
   /**
    * Constructor
@@ -1324,15 +1244,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<CodeableConcept> l = this.productCategoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.productCategoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.productCategoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.productCategoryList = l;
       }
       return l;
     }
@@ -1400,13 +1315,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.productCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.productCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.productCode = v;
         }
       }
       return v;
@@ -1435,15 +1345,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<Reference> l = this.parentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.parentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.parentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.parentList = l;
       }
       return l;
     }
@@ -1503,15 +1408,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<Reference> l = this.requestList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.requestList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.requestList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.requestList = l;
       }
       return l;
     }
@@ -1571,15 +1471,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1639,15 +1534,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<Identifier> l = this.therapyIdentifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.therapyIdentifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.therapyIdentifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.therapyIdentifierList = l;
       }
       return l;
     }
@@ -1715,13 +1605,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.biologicalSourceEvent;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.biologicalSourceEvent = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.biologicalSourceEvent = v;
         }
       }
       return v;
@@ -1750,15 +1635,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<Reference> l = this.processingFacilityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.processingFacilityList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.processingFacilityList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.processingFacilityList = l;
       }
       return l;
     }
@@ -1826,13 +1706,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.division;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.division = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.division = v;
         }
       }
       return v;
@@ -1895,13 +1770,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.productStatus;
-            if (v == null) {
-              v = new Coding(this.modelContext);
-              this.productStatus = v;
-            }
-          }
+          v = new Coding(this.modelContext);
+          this.productStatus = v;
         }
       }
       return v;
@@ -1938,13 +1808,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expirationDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.expirationDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.expirationDate = v;
         }
       }
       return v;
@@ -2007,13 +1872,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.collection;
-            if (v == null) {
-              v = new BiologicallyDerivedProductCollectionComponent(this.modelContext);
-              this.collection = v;
-            }
-          }
+          v = new BiologicallyDerivedProductCollectionComponent(this.modelContext);
+          this.collection = v;
         }
       }
       return v;
@@ -2050,13 +1910,8 @@ public class BiologicallyDerivedProduct extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.storageTempRequirements;
-            if (v == null) {
-              v = new Range(this.modelContext);
-              this.storageTempRequirements = v;
-            }
-          }
+          v = new Range(this.modelContext);
+          this.storageTempRequirements = v;
         }
       }
       return v;
@@ -2085,15 +1940,10 @@ public class BiologicallyDerivedProduct extends DomainResource {
       List<BiologicallyDerivedProductPropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BiologicallyDerivedProductPropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<BiologicallyDerivedProductPropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<BiologicallyDerivedProductPropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }

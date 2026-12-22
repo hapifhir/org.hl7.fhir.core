@@ -68,30 +68,30 @@ public class Procedure extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-role")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * Indicates who or what performed the procedure.
          */
         @Child(name = "actor", type = {Practitioner.class, PractitionerRole.class, Organization.class, Patient.class, RelatedPerson.class, Device.class, CareTeam.class, HealthcareService.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who performed the procedure")
-        protected volatile Reference actor;
+        protected Reference actor;
 
         /**
          * The Organization the Patient, RelatedPerson, Device, CareTeam, and HealthcareService was acting on behalf of.
          */
         @Child(name = "onBehalfOf", type = {Organization.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Organization the device or practitioner was acting for")
-        protected volatile Reference onBehalfOf;
+        protected Reference onBehalfOf;
 
         /**
          * Period of time during which the performer was involved in the procedure or performing the procedure.
          */
         @Child(name = "period", type = {Period.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the performer was involved")
-        protected volatile Period period;
+        protected Period period;
 
-        private static final long serialVersionUID = -1450263702L;
+        private static final long serialVersionUID = 1665263894L;
 
     /**
      * Constructor
@@ -136,13 +136,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -179,13 +174,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -222,13 +212,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.onBehalfOf;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.onBehalfOf = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.onBehalfOf = v;
             }
           }
           return v;
@@ -265,13 +250,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -519,16 +499,16 @@ public class Procedure extends DomainResource {
         @Child(name = "action", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Kind of change to device")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/device-action")
-        protected volatile CodeableConcept action;
+        protected CodeableConcept action;
 
         /**
          * The device that was manipulated (changed) during the procedure.
          */
         @Child(name = "manipulated", type = {Device.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Device that was changed")
-        protected volatile Reference manipulated;
+        protected Reference manipulated;
 
-        private static final long serialVersionUID = 654330056L;
+        private static final long serialVersionUID = -1769698468L;
 
     /**
      * Constructor
@@ -573,13 +553,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.action;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.action = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.action = v;
             }
           }
           return v;
@@ -616,13 +591,8 @@ public class Procedure extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.manipulated;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.manipulated = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.manipulated = v;
             }
           }
           return v;
@@ -835,7 +805,7 @@ public class Procedure extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="preparation | in-progress | not-done | on-hold | stopped | completed | entered-in-error | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/event-status")
-    protected volatile Enumeration<EventStatus> status;
+    protected Enumeration<EventStatus> status;
 
     /**
      * Captures the reason for the current state of the procedure.
@@ -843,7 +813,7 @@ public class Procedure extends DomainResource {
     @Child(name = "statusReason", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for current status")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-not-performed-reason")
-    protected volatile CodeableConcept statusReason;
+    protected CodeableConcept statusReason;
 
     /**
      * A code that classifies the procedure for searching, sorting and display purposes (e.g. "Surgical Procedure").
@@ -859,56 +829,56 @@ public class Procedure extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identification of the procedure")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * On whom or on what the procedure was performed. This is usually an individual human, but can also be performed on animals, groups of humans or animals, organizations or practitioners (for licensing), locations or devices (for safety inspections or regulatory authorizations).  If the actual focus of the procedure is different from the subject, the focus element specifies the actual focus of the procedure.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Device.class, Practitioner.class, Organization.class, Location.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Individual or entity the procedure was performed on")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * Who is the target of the procedure when it is not the subject of record only.  If focus is not present, then subject is the focus.  If focus is present and the subject is one of the targets of the procedure, include subject as a focus as well. If focus is present and the subject is not included in focus, it implies that the procedure was only targeted on the focus. For example, when a caregiver is given education for a patient, the caregiver would be the focus and the procedure record is associated with the subject (e.g. patient).  For example, use focus when recording the target of the education, training, or counseling is the parent or relative of a patient.
      */
     @Child(name = "focus", type = {Patient.class, Group.class, RelatedPerson.class, Practitioner.class, Organization.class, CareTeam.class, PractitionerRole.class, Specimen.class}, order=8, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Who is the target of the procedure when it is not the subject of record only")
-    protected volatile Reference focus;
+    protected Reference focus;
 
     /**
      * The Encounter during which this Procedure was created or performed or to which the creation of this record is tightly associated.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The Encounter during which this Procedure was created")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Estimated or actual date, date-time, period, or age when the procedure did occur or is occurring.  Allows a period to support complex procedures that span more than one date, and also allows for the length of the procedure to be captured.
      */
     @Child(name = "occurrence", type = {DateTimeType.class, Period.class, StringType.class, Age.class, Range.class, Timing.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the procedure occurred or is occurring")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * The date the occurrence of the procedure was first captured in the record regardless of Procedure.status (potentially after the occurrence of the event).
      */
     @Child(name = "recorded", type = {DateTimeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the procedure was first captured in the subject's record")
-    protected volatile DateTimeType recorded;
+    protected DateTimeType recorded;
 
     /**
      * Individual who recorded the record and takes responsibility for its content.
      */
     @Child(name = "recorder", type = {Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who recorded the procedure")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * Indicates if this record was captured as a secondary 'reported' record rather than as an original primary source-of-truth record.  It may also indicate the source of the report.
      */
     @Child(name = "reported", type = {BooleanType.class, Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class, Organization.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reported rather than primary record")
-    protected volatile DataType reported;
+    protected DataType reported;
 
     /**
      * Indicates who or what performed the procedure and how they were involved.
@@ -922,7 +892,7 @@ public class Procedure extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where the procedure happened")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * The coded reason or reference why the procedure was performed. This may be a coded entity of some type, be present as text, or be a reference to one of several resources that justify the procedure.
@@ -1000,7 +970,7 @@ public class Procedure extends DomainResource {
     @Description(shortDefinition="Extra information relevant to the procedure")
     protected List<Reference> supportingInfoList;
 
-    private static final long serialVersionUID = 1479869963L;
+    private static final long serialVersionUID = -621749463L;
 
   /**
    * Constructor
@@ -1038,15 +1008,10 @@ public class Procedure extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1106,15 +1071,10 @@ public class Procedure extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1174,15 +1134,10 @@ public class Procedure extends DomainResource {
       List<Reference> l = this.partOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.partOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.partOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.partOfList = l;
       }
       return l;
     }
@@ -1250,13 +1205,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<EventStatus>(modelContext, new EventStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<EventStatus>(modelContext, new EventStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1315,13 +1265,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -1350,15 +1295,10 @@ public class Procedure extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1426,13 +1366,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1469,13 +1404,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1512,13 +1442,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.focus;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.focus = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.focus = v;
         }
       }
       return v;
@@ -1555,13 +1480,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1601,13 +1521,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1629,13 +1544,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Period();
-            this.occurrence = v;
-          }
-        }
+        v = new Period();
+        this.occurrence = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1657,13 +1567,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new StringType();
-            this.occurrence = v;
-          }
-        }
+        v = new StringType();
+        this.occurrence = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1685,13 +1590,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Age();
-            this.occurrence = v;
-          }
-        }
+        v = new Age();
+        this.occurrence = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1713,13 +1613,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Range();
-            this.occurrence = v;
-          }
-        }
+        v = new Range();
+        this.occurrence = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1741,13 +1636,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Timing();
-            this.occurrence = v;
-          }
-        }
+        v = new Timing();
+        this.occurrence = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -1791,13 +1681,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorded;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.recorded = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.recorded = v;
         }
       }
       return v;
@@ -1860,13 +1745,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -1906,13 +1786,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.reported;
-          if (v == null) {
-            v = new BooleanType();
-            this.reported = v;
-          }
-        }
+        v = new BooleanType();
+        this.reported = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1934,13 +1809,8 @@ public class Procedure extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.reported;
-          if (v == null) {
-            v = new Reference();
-            this.reported = v;
-          }
-        }
+        v = new Reference();
+        this.reported = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1976,15 +1846,10 @@ public class Procedure extends DomainResource {
       List<ProcedurePerformerComponent> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProcedurePerformerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<ProcedurePerformerComponent>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<ProcedurePerformerComponent>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -2052,13 +1917,8 @@ public class Procedure extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -2087,15 +1947,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -2155,15 +2010,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.bodyStructureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodyStructureList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.bodyStructureList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.bodyStructureList = l;
       }
       return l;
     }
@@ -2223,15 +2073,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.outcomeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.outcomeList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.outcomeList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.outcomeList = l;
       }
       return l;
     }
@@ -2291,15 +2136,10 @@ public class Procedure extends DomainResource {
       List<Reference> l = this.reportList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reportList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.reportList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.reportList = l;
       }
       return l;
     }
@@ -2359,15 +2199,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.complicationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.complicationList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.complicationList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.complicationList = l;
       }
       return l;
     }
@@ -2427,15 +2262,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.followUpList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.followUpList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.followUpList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.followUpList = l;
       }
       return l;
     }
@@ -2495,15 +2325,10 @@ public class Procedure extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2563,15 +2388,10 @@ public class Procedure extends DomainResource {
       List<ProcedureFocalDeviceComponent> l = this.focalDeviceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ProcedureFocalDeviceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focalDeviceList;
-          if (l == null) {
-            l = new BaseList<ProcedureFocalDeviceComponent>(this);
-            this.focalDeviceList = l;
-          }
-        }
+        l = new BaseList<ProcedureFocalDeviceComponent>(this);
+        this.focalDeviceList = l;
       }
       return l;
     }
@@ -2631,15 +2451,10 @@ public class Procedure extends DomainResource {
       List<CodeableReference> l = this.usedList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.usedList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.usedList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.usedList = l;
       }
       return l;
     }
@@ -2699,15 +2514,10 @@ public class Procedure extends DomainResource {
       List<Reference> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }

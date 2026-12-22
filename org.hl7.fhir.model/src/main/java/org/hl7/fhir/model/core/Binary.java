@@ -67,23 +67,23 @@ public class Binary extends BaseBinary implements IBaseBinary {
     @Child(name = "contentType", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="MimeType of the binary content")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/mimetypes")
-    protected volatile CodeType contentType;
+    protected CodeType contentType;
 
     /**
      * This element identifies another resource that can be used as a proxy of the security sensitivity to use when deciding and enforcing access control rules for the Binary resource. Given that the Binary resource contains very few elements that can be used to determine the sensitivity of the data and relationships to individuals, the referenced resource stands in as a proxy equivalent for this purpose. This referenced resource may be related to the Binary (e.g. DocumentReference), or may be some non-related Resource purely as a security proxy. E.g. to identify that the binary resource relates to a patient, and access should only be granted to applications that have access to the patient.
      */
     @Child(name = "securityContext", type = {Reference.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Identifies another resource to use as proxy when enforcing access control")
-    protected volatile Reference securityContext;
+    protected Reference securityContext;
 
     /**
      * The actual content, base64 encoded.
      */
     @Child(name = "data", type = {Base64BinaryType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The actual content")
-    protected volatile Base64BinaryType data;
+    protected Base64BinaryType data;
 
-    private static final long serialVersionUID = 541004431L;
+    private static final long serialVersionUID = 453180065L;
 
   /**
    * Constructor
@@ -128,13 +128,8 @@ public class Binary extends BaseBinary implements IBaseBinary {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contentType;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.contentType = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.contentType = v;
         }
       }
       return v;
@@ -193,13 +188,8 @@ public class Binary extends BaseBinary implements IBaseBinary {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.securityContext;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.securityContext = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.securityContext = v;
         }
       }
       return v;
@@ -236,13 +226,8 @@ public class Binary extends BaseBinary implements IBaseBinary {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.data;
-            if (v == null) {
-              v = new Base64BinaryType(modelContext);
-              this.data = v;
-            }
-          }
+          v = new Base64BinaryType(modelContext);
+          this.data = v;
         }
       }
       return v;

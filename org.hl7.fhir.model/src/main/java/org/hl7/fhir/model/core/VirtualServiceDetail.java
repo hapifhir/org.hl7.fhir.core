@@ -64,14 +64,14 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
     @Child(name = "channelType", type = {Coding.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Channel Type")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/virtual-service-type")
-    protected volatile Coding channelType;
+    protected Coding channelType;
 
     /**
      * What address or number needs to be used for a user to connect to the virtual service to join. The channelType informs as to which datatype is appropriate to use (requires knowledge of the specific type).
      */
     @Child(name = "address", type = {UrlType.class, StringType.class, ContactPoint.class, ExtendedContactDetail.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Contact address/number")
-    protected volatile DataType address;
+    protected DataType address;
 
     /**
      * A web address that provides additional details on the call, such as alternative/regional call in numbers, or other associated services.
@@ -85,16 +85,16 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
      */
     @Child(name = "maxParticipants", type = {PositiveIntType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Maximum number of participants supported by the virtual service")
-    protected volatile PositiveIntType maxParticipants;
+    protected PositiveIntType maxParticipants;
 
     /**
      * Some systems require an additional factor/value be provided to access the service.
      */
     @Child(name = "sessionKey", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Session Key required by the virtual service")
-    protected volatile StringType sessionKey;
+    protected StringType sessionKey;
 
-    private static final long serialVersionUID = -2015181474L;
+    private static final long serialVersionUID = 1221813100L;
 
   /**
    * Constructor
@@ -128,13 +128,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.channelType;
-            if (v == null) {
-              v = new Coding(this.modelContext);
-              this.channelType = v;
-            }
-          }
+          v = new Coding(this.modelContext);
+          this.channelType = v;
         }
       }
       return v;
@@ -174,13 +169,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.address;
-          if (v == null) {
-            v = new UrlType();
-            this.address = v;
-          }
-        }
+        v = new UrlType();
+        this.address = v;
       }
       if (!(v instanceof UrlType))
         throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -202,13 +192,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.address;
-          if (v == null) {
-            v = new StringType();
-            this.address = v;
-          }
-        }
+        v = new StringType();
+        this.address = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -230,13 +215,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.address;
-          if (v == null) {
-            v = new ContactPoint();
-            this.address = v;
-          }
-        }
+        v = new ContactPoint();
+        this.address = v;
       }
       if (!(v instanceof ContactPoint))
         throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -258,13 +238,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.address;
-          if (v == null) {
-            v = new ExtendedContactDetail();
-            this.address = v;
-          }
-        }
+        v = new ExtendedContactDetail();
+        this.address = v;
       }
       if (!(v instanceof ExtendedContactDetail))
         throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -300,15 +275,10 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
       List<UrlType> l = this.additionalInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UrlType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additionalInfoList;
-          if (l == null) {
-            l = new BaseList<UrlType>(this);
-            this.additionalInfoList = l;
-          }
-        }
+        l = new BaseList<UrlType>(this);
+        this.additionalInfoList = l;
       }
       return l;
     }
@@ -379,13 +349,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.maxParticipants;
-            if (v == null) {
-              v = new PositiveIntType(modelContext);
-              this.maxParticipants = v;
-            }
-          }
+          v = new PositiveIntType(modelContext);
+          this.maxParticipants = v;
         }
       }
       return v;
@@ -444,13 +409,8 @@ public class VirtualServiceDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sessionKey;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.sessionKey = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.sessionKey = v;
         }
       }
       return v;

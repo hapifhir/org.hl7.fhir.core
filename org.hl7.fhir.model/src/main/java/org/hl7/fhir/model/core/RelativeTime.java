@@ -63,21 +63,21 @@ public class RelativeTime extends BackboneType implements ICompositeType {
      */
     @Child(name = "contextReference", type = {Reference.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The specific event occurrence or resource context used as a base point (reference point) in time")
-    protected volatile Reference contextReference;
+    protected Reference contextReference;
 
     /**
      * The type of event used as a base point.  Instances of this definition will establish the context for evaluating the path to determine the base time for the offset.
      */
     @Child(name = "contextDefinition", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The type of event used as a base point")
-    protected volatile CanonicalType contextDefinition;
+    protected CanonicalType contextDefinition;
 
     /**
      * Path to the element defining the basis for the relative time. Any valid FHIRPath expression.
      */
     @Child(name = "contextPath", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Path to the element defining the basis for the relative time")
-    protected volatile StringType contextPath;
+    protected StringType contextPath;
 
     /**
      * Coded representation of the event used as a base point (reference point) in time.
@@ -85,23 +85,23 @@ public class RelativeTime extends BackboneType implements ICompositeType {
     @Child(name = "contextCode", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coded representation of the event used as a base point (reference point) in time")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/relativetime-codes")
-    protected volatile CodeableConcept contextCode;
+    protected CodeableConcept contextCode;
 
     /**
      * An offset or offset range before (negative values) or after (positive values) the event. Range is limited to time-valued quantities (Durations).
      */
     @Child(name = "offset", type = {Duration.class, Range.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="An offset or offset range before (negative values) or after (positive values) the event")
-    protected volatile DataType offset;
+    protected DataType offset;
 
     /**
      * Free-text (human-readable) description.
      */
     @Child(name = "text", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Free-text description")
-    protected volatile StringType text;
+    protected StringType text;
 
-    private static final long serialVersionUID = 2011426790L;
+    private static final long serialVersionUID = 1210214258L;
 
   /**
    * Constructor
@@ -135,13 +135,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contextReference;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.contextReference = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.contextReference = v;
         }
       }
       return v;
@@ -178,13 +173,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contextDefinition;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.contextDefinition = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.contextDefinition = v;
         }
       }
       return v;
@@ -247,13 +237,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contextPath;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.contextPath = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.contextPath = v;
         }
       }
       return v;
@@ -316,13 +301,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contextCode;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.contextCode = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.contextCode = v;
         }
       }
       return v;
@@ -362,13 +342,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.offset;
-          if (v == null) {
-            v = new Duration();
-            this.offset = v;
-          }
-        }
+        v = new Duration();
+        this.offset = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -390,13 +365,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.offset;
-          if (v == null) {
-            v = new Range();
-            this.offset = v;
-          }
-        }
+        v = new Range();
+        this.offset = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -440,13 +410,8 @@ public class RelativeTime extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;

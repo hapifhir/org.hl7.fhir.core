@@ -2578,16 +2578,16 @@ public class Bundle extends Resource implements IBaseBundle {
         @Child(name = "relation", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="See http://www.iana.org/assignments/link-relations/link-relations.xhtml#link-relations-1")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/iana-link-relations")
-        protected volatile Enumeration<LinkRelationTypes> relation;
+        protected Enumeration<LinkRelationTypes> relation;
 
         /**
          * The reference details for the link.
          */
         @Child(name = "url", type = {UriType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference details for the link")
-        protected volatile UriType url;
+        protected UriType url;
 
-        private static final long serialVersionUID = 390649115L;
+        private static final long serialVersionUID = -1020927767L;
 
     /**
      * Constructor
@@ -2633,13 +2633,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relation;
-                if (v == null) {
-                  v = new Enumeration<LinkRelationTypes>(modelContext, new LinkRelationTypesEnumFactory(modelContext));
-                  this.relation = v;
-                }
-              }
+              v = new Enumeration<LinkRelationTypes>(modelContext, new LinkRelationTypesEnumFactory(modelContext));
+              this.relation = v;
             }
           }
           return v;
@@ -2698,13 +2693,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -2925,37 +2915,37 @@ public class Bundle extends Resource implements IBaseBundle {
          */
         @Child(name = "fullUrl", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="URI for resource (e.g. the absolute URL server address, URI for UUID/OID, etc.)")
-        protected volatile UriType fullUrl;
+        protected UriType fullUrl;
 
         /**
          * The Resource for the entry. The purpose/meaning of the resource is determined by the Bundle.type.
          */
         @Child(name = "resource", type = {Resource.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A resource in the bundle")
-        protected volatile Resource resource;
+        protected Resource resource;
 
         /**
          * Information about the search process that lead to the creation of this entry.
          */
         @Child(name = "search", type = {}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Search related information")
-        protected volatile BundleEntrySearchComponent search;
+        protected BundleEntrySearchComponent search;
 
         /**
          * Additional information about how this entry should be processed as part of a transaction or batch.  For history, it shows how the entry was processed to create the version contained in the entry.
          */
         @Child(name = "request", type = {}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Additional execution information (transaction/batch/history)")
-        protected volatile BundleEntryRequestComponent request;
+        protected BundleEntryRequestComponent request;
 
         /**
          * Indicates the results of processing the corresponding 'request' entry in the batch or transaction being responded to or what the results of an operation where when returning history.
          */
         @Child(name = "response", type = {}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Results of execution (transaction/batch/history)")
-        protected volatile BundleEntryResponseComponent response;
+        protected BundleEntryResponseComponent response;
 
-        private static final long serialVersionUID = -999637190L;
+        private static final long serialVersionUID = -1896850640L;
 
     /**
      * Constructor
@@ -2981,15 +2971,10 @@ public class Bundle extends Resource implements IBaseBundle {
           List<BundleLinkComponent> l = this.linkList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<BundleLinkComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.linkList;
-              if (l == null) {
-                l = new BaseList<BundleLinkComponent>(this);
-                this.linkList = l;
-              }
-            }
+            l = new BaseList<BundleLinkComponent>(this);
+            this.linkList = l;
           }
           return l;
         }
@@ -3057,13 +3042,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.fullUrl;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.fullUrl = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.fullUrl = v;
             }
           }
           return v;
@@ -3149,13 +3129,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.search;
-                if (v == null) {
-                  v = new BundleEntrySearchComponent(this.modelContext);
-                  this.search = v;
-                }
-              }
+              v = new BundleEntrySearchComponent(this.modelContext);
+              this.search = v;
             }
           }
           return v;
@@ -3192,13 +3167,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.request;
-                if (v == null) {
-                  v = new BundleEntryRequestComponent(this.modelContext);
-                  this.request = v;
-                }
-              }
+              v = new BundleEntryRequestComponent(this.modelContext);
+              this.request = v;
             }
           }
           return v;
@@ -3235,13 +3205,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.response;
-                if (v == null) {
-                  v = new BundleEntryResponseComponent(this.modelContext);
-                  this.response = v;
-                }
-              }
+              v = new BundleEntryResponseComponent(this.modelContext);
+              this.response = v;
             }
           }
           return v;
@@ -3593,16 +3558,16 @@ public class Bundle extends Resource implements IBaseBundle {
         @Child(name = "mode", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="match | include - why this is in the result set")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/search-entry-mode")
-        protected volatile Enumeration<SearchEntryMode> mode;
+        protected Enumeration<SearchEntryMode> mode;
 
         /**
          * When searching, the server's search ranking score for the entry.
          */
         @Child(name = "score", type = {DecimalType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Search ranking (between 0 and 1)")
-        protected volatile DecimalType score;
+        protected DecimalType score;
 
-        private static final long serialVersionUID = 1327288052L;
+        private static final long serialVersionUID = -1024072320L;
 
     /**
      * Constructor
@@ -3636,13 +3601,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<SearchEntryMode>(modelContext, new SearchEntryModeEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<SearchEntryMode>(modelContext, new SearchEntryModeEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -3705,13 +3665,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.score;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.score = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.score = v;
             }
           }
           return v;
@@ -3950,44 +3905,44 @@ public class Bundle extends Resource implements IBaseBundle {
         @Child(name = "method", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="GET | HEAD | POST | PUT | DELETE | PATCH")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/http-verb")
-        protected volatile Enumeration<HTTPVerb> method;
+        protected Enumeration<HTTPVerb> method;
 
         /**
          * The URL for this entry, relative to the root (the address to which the request is posted).
          */
         @Child(name = "url", type = {UriType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="URL for HTTP equivalent of this entry")
-        protected volatile UriType url;
+        protected UriType url;
 
         /**
          * If the ETag values match, return a 304 Not Modified status. See the API documentation for ["Conditional Read"](http.html#cread).
          */
         @Child(name = "ifNoneMatch", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For managing cache validation")
-        protected volatile StringType ifNoneMatch;
+        protected StringType ifNoneMatch;
 
         /**
          * Only perform the operation if the last updated date matches. See the API documentation for ["Conditional Read"](http.html#cread).
          */
         @Child(name = "ifModifiedSince", type = {InstantType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For managing cache currency")
-        protected volatile InstantType ifModifiedSince;
+        protected InstantType ifModifiedSince;
 
         /**
          * Only perform the operation if the Etag value matches. For more information, see the API section ["Managing Resource Contention"](http.html#concurrency).
          */
         @Child(name = "ifMatch", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For managing update contention")
-        protected volatile StringType ifMatch;
+        protected StringType ifMatch;
 
         /**
          * Instruct the server not to perform the create if a specified resource already exists. For further information, see the API documentation for ["Conditional Create"](http.html#ccreate). This is just the query portion of the URL - what follows the "?" (not including the "?").
          */
         @Child(name = "ifNoneExist", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="For conditional creates")
-        protected volatile StringType ifNoneExist;
+        protected StringType ifNoneExist;
 
-        private static final long serialVersionUID = -1106961680L;
+        private static final long serialVersionUID = 1032515168L;
 
     /**
      * Constructor
@@ -4033,13 +3988,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new Enumeration<HTTPVerb>(modelContext, new HTTPVerbEnumFactory(modelContext));
-                  this.method = v;
-                }
-              }
+              v = new Enumeration<HTTPVerb>(modelContext, new HTTPVerbEnumFactory(modelContext));
+              this.method = v;
             }
           }
           return v;
@@ -4098,13 +4048,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -4163,13 +4108,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ifNoneMatch;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.ifNoneMatch = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.ifNoneMatch = v;
             }
           }
           return v;
@@ -4232,13 +4172,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ifModifiedSince;
-                if (v == null) {
-                  v = new InstantType(modelContext);
-                  this.ifModifiedSince = v;
-                }
-              }
+              v = new InstantType(modelContext);
+              this.ifModifiedSince = v;
             }
           }
           return v;
@@ -4301,13 +4236,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ifMatch;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.ifMatch = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.ifMatch = v;
             }
           }
           return v;
@@ -4370,13 +4300,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.ifNoneExist;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.ifNoneExist = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.ifNoneExist = v;
             }
           }
           return v;
@@ -4699,37 +4624,37 @@ public class Bundle extends Resource implements IBaseBundle {
          */
         @Child(name = "status", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Status response code (text optional)")
-        protected volatile StringType status;
+        protected StringType status;
 
         /**
          * The location header created by processing this operation, populated if the operation returns a location.
          */
         @Child(name = "location", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The location (if the operation returns a location)")
-        protected volatile UriType location;
+        protected UriType location;
 
         /**
          * The Etag for the resource, if the operation for the entry produced a versioned resource (see [Resource Metadata and Versioning](http.html#versioning) and [Managing Resource Contention](http.html#concurrency)).
          */
         @Child(name = "etag", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The Etag for the resource (if relevant)")
-        protected volatile StringType etag;
+        protected StringType etag;
 
         /**
          * The date/time that the resource was modified on the server.
          */
         @Child(name = "lastModified", type = {InstantType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Server's date time modified")
-        protected volatile InstantType lastModified;
+        protected InstantType lastModified;
 
         /**
          * An OperationOutcome containing hints and warnings produced as part of processing this entry in a batch or transaction.
          */
         @Child(name = "outcome", type = {Resource.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="OperationOutcome with hints and warnings (for batch/transaction)")
-        protected volatile Resource outcome;
+        protected Resource outcome;
 
-        private static final long serialVersionUID = 321547631L;
+        private static final long serialVersionUID = -825250791L;
 
     /**
      * Constructor
@@ -4774,13 +4699,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.status = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.status = v;
             }
           }
           return v;
@@ -4839,13 +4759,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.location;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.location = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.location = v;
             }
           }
           return v;
@@ -4908,13 +4823,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.etag;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.etag = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.etag = v;
             }
           }
           return v;
@@ -4977,13 +4887,8 @@ public class Bundle extends Resource implements IBaseBundle {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.lastModified;
-                if (v == null) {
-                  v = new InstantType(modelContext);
-                  this.lastModified = v;
-                }
-              }
+              v = new InstantType(modelContext);
+              this.lastModified = v;
             }
           }
           return v;
@@ -5299,7 +5204,7 @@ public class Bundle extends Resource implements IBaseBundle {
      */
     @Child(name = "identifier", type = {Identifier.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Persistent identifier for the bundle")
-    protected volatile Identifier identifier;
+    protected Identifier identifier;
 
     /**
      * Indicates the purpose of this bundle - how it is intended to be used.
@@ -5307,21 +5212,21 @@ public class Bundle extends Resource implements IBaseBundle {
     @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="document | message | transaction | transaction-response | batch | batch-response | history | searchset | collection | subscription-notification")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/bundle-type")
-    protected volatile Enumeration<BundleType> type;
+    protected Enumeration<BundleType> type;
 
     /**
      * The date/time that the bundle was assembled - i.e. when the resources were placed in the bundle.
      */
     @Child(name = "timestamp", type = {InstantType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the bundle was assembled")
-    protected volatile InstantType timestamp;
+    protected InstantType timestamp;
 
     /**
      * If a set of search matches or a history, this is the (potentially estimated) total number of entries of type 'match' across all pages in the search.  It does not include search.mode = 'include' or 'outcome' entries and it does not provide a count of the number of entries in the Bundle.
      */
     @Child(name = "total", type = {UnsignedIntType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Total matches across all pages")
-    protected volatile UnsignedIntType total;
+    protected UnsignedIntType total;
 
     /**
      * A series of links that provide context to this bundle.
@@ -5342,9 +5247,9 @@ public class Bundle extends Resource implements IBaseBundle {
      */
     @Child(name = "issues", type = {Resource.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="OperationOutcome with issues about the Bundle")
-    protected volatile Resource issues;
+    protected Resource issues;
 
-    private static final long serialVersionUID = -790933473L;
+    private static final long serialVersionUID = -1273237163L;
 
   /**
    * Constructor
@@ -5389,13 +5294,8 @@ public class Bundle extends Resource implements IBaseBundle {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.identifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.identifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.identifier = v;
         }
       }
       return v;
@@ -5432,13 +5332,8 @@ public class Bundle extends Resource implements IBaseBundle {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<BundleType>(modelContext, new BundleTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<BundleType>(modelContext, new BundleTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -5497,13 +5392,8 @@ public class Bundle extends Resource implements IBaseBundle {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.timestamp;
-            if (v == null) {
-              v = new InstantType(modelContext);
-              this.timestamp = v;
-            }
-          }
+          v = new InstantType(modelContext);
+          this.timestamp = v;
         }
       }
       return v;
@@ -5566,13 +5456,8 @@ public class Bundle extends Resource implements IBaseBundle {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.total;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.total = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.total = v;
         }
       }
       return v;
@@ -5623,15 +5508,10 @@ public class Bundle extends Resource implements IBaseBundle {
       List<BundleLinkComponent> l = this.linkList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BundleLinkComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.linkList;
-          if (l == null) {
-            l = new BaseList<BundleLinkComponent>(this);
-            this.linkList = l;
-          }
-        }
+        l = new BaseList<BundleLinkComponent>(this);
+        this.linkList = l;
       }
       return l;
     }
@@ -5691,15 +5571,10 @@ public class Bundle extends Resource implements IBaseBundle {
       List<BundleEntryComponent> l = this.entryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<BundleEntryComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.entryList;
-          if (l == null) {
-            l = new BaseList<BundleEntryComponent>(this);
-            this.entryList = l;
-          }
-        }
+        l = new BaseList<BundleEntryComponent>(this);
+        this.entryList = l;
       }
       return l;
     }

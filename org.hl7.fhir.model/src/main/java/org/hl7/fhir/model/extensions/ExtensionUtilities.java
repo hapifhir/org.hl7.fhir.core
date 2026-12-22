@@ -1396,7 +1396,7 @@ public class ExtensionUtilities {
       if (ext.hasUrl() && ext.getUrl().equals(url)) {
         if (found) {
           throw new FHIRException("Multiple Extensions for "+url);
-        } else if (ext.hasValueIntegerType()) {
+        } else if (ext.hasValueDecimalType()) {
           found = true;
           result = ext.getValueDecimalType().getValue();
         }
@@ -23593,16 +23593,16 @@ public class ExtensionUtilities {
 // Implied Type Slice Extension
 
   public static Extension makeImpliedTypeSliceExt(boolean value) {
-    return new Extension(ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE_EXT).setValue(new BooleanType(value));
+    return new Extension(ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE).setValue(new BooleanType(value));
   }
 
   public static ElementDefinition setImpliedTypeSliceExt(ElementDefinition context, boolean value) {
-    ExtensionUtilities.setExtension(context, ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE_EXT, new BooleanType(value));
+    ExtensionUtilities.setExtension(context, ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE, new BooleanType(value));
     return context;
   }
 
   public static Boolean getImpliedTypeSliceExt(ElementDefinition context) {
-    return ExtensionUtilities.getExtensionBoolean(context, ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE_EXT);
+    return ExtensionUtilities.getExtensionBoolean(context, ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE);
   }
 
 // -- InheritObligationsTools -------------------------------------
@@ -24135,7 +24135,7 @@ public class ExtensionUtilities {
 // Type Profile Constraints Extension
 
   public static Extension makeTypeProfileConstraintsExt(String value) {
-    return new Extension(ExtensionDefinitions.EXT_TYPE_PROFILE_CONSTRAINTS_EXT).setValue(new CodeType(value));
+    return new Extension(ExtensionDefinitions.EXT_TYPE_PROFILE_CONSTRAINTS).setValue(new CodeType(value));
   }
 
 // -- TypeProfileStylesExt -------------------------------------

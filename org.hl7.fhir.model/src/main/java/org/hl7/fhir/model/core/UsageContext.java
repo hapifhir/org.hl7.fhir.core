@@ -63,7 +63,7 @@ public class UsageContext extends DataType implements ICompositeType {
     @Child(name = "code", type = {Coding.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Type of context being specified")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/usage-context-type")
-    protected volatile Coding code;
+    protected Coding code;
 
     /**
      * A value or set of possible values that defines the context specified in this context of use. The interpretation of the value is defined by the code. If a 'range' is specified, then the context means that the artifact applies for any value of the context that falls within range.  If a 'valueset' is specified, then the context means that the artifact applies if a code matches the value set.
@@ -71,9 +71,9 @@ public class UsageContext extends DataType implements ICompositeType {
     @Child(name = "value", type = {CodeableConcept.class, Quantity.class, Range.class, PlanDefinition.class, ResearchStudy.class, HealthcareService.class, Group.class, Location.class, Organization.class, CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Value(s) that define the context")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/use-context")
-    protected volatile DataType value;
+    protected DataType value;
 
-    private static final long serialVersionUID = 812396054L;
+    private static final long serialVersionUID = -1182535978L;
 
   /**
    * Constructor
@@ -119,13 +119,8 @@ public class UsageContext extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new Coding(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new Coding(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -165,13 +160,8 @@ public class UsageContext extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.value = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.value = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -193,13 +183,8 @@ public class UsageContext extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Quantity();
-            this.value = v;
-          }
-        }
+        v = new Quantity();
+        this.value = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -221,13 +206,8 @@ public class UsageContext extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Range();
-            this.value = v;
-          }
-        }
+        v = new Range();
+        this.value = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -249,13 +229,8 @@ public class UsageContext extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Reference();
-            this.value = v;
-          }
-        }
+        v = new Reference();
+        this.value = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -277,13 +252,8 @@ public class UsageContext extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CanonicalType();
-            this.value = v;
-          }
-        }
+        v = new CanonicalType();
+        this.value = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");

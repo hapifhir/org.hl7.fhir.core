@@ -73,56 +73,56 @@ public class PaymentNotice extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | cancelled | draft | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/fm-status")
-    protected volatile Enumeration<FinancialResourceStatusCodes> status;
+    protected Enumeration<FinancialResourceStatusCodes> status;
 
     /**
      * Used to indicate why the status has changed.
      */
     @Child(name = "statusReason", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Reason for status change")
-    protected volatile StringType statusReason;
+    protected StringType statusReason;
 
     /**
      * Reference of resource for which payment is being made.
      */
     @Child(name = "request", type = {Reference.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Request reference")
-    protected volatile Reference request;
+    protected Reference request;
 
     /**
      * Reference of response to resource for which payment is being made.
      */
     @Child(name = "response", type = {Reference.class}, order=4, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Response reference")
-    protected volatile Reference response;
+    protected Reference response;
 
     /**
      * The date when this resource was created.
      */
     @Child(name = "created", type = {DateTimeType.class}, order=5, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Creation date")
-    protected volatile DateTimeType created;
+    protected DateTimeType created;
 
     /**
      * The party who reports the payment notice.
      */
     @Child(name = "reporter", type = {Practitioner.class, PractitionerRole.class, Organization.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Responsible practitioner")
-    protected volatile Reference reporter;
+    protected Reference reporter;
 
     /**
      * A reference to the payment which is the subject of this notice.
      */
     @Child(name = "payment", type = {PaymentReconciliation.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Payment reference")
-    protected volatile Reference payment;
+    protected Reference payment;
 
     /**
      * The date when the above payment action occurred.
      */
     @Child(name = "paymentDate", type = {DateType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Payment or clearing date")
-    protected volatile DateType paymentDate;
+    protected DateType paymentDate;
 
     /**
      * A unique identifier assigned to a claim.
@@ -136,28 +136,28 @@ public class PaymentNotice extends DomainResource {
      */
     @Child(name = "payee", type = {Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Party being paid")
-    protected volatile Reference payee;
+    protected Reference payee;
 
     /**
      * The party who is notified of the payment status.
      */
     @Child(name = "recipient", type = {Organization.class, Patient.class, RelatedPerson.class}, order=11, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Party being notified")
-    protected volatile Reference recipient;
+    protected Reference recipient;
 
     /**
      * The party who received or will receive goods or services.
      */
     @Child(name = "patient", type = {Patient.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Subject of care")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * The amount sent to the payee.
      */
     @Child(name = "amount", type = {Money.class}, order=13, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Monetary amount of the payment")
-    protected volatile Money amount;
+    protected Money amount;
 
     /**
      * A code indicating whether payment has been sent or cleared.
@@ -165,9 +165,9 @@ public class PaymentNotice extends DomainResource {
     @Child(name = "paymentStatus", type = {CodeableConcept.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Issued or cleared Status of the payment")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/payment-status")
-    protected volatile CodeableConcept paymentStatus;
+    protected CodeableConcept paymentStatus;
 
-    private static final long serialVersionUID = 2135090206L;
+    private static final long serialVersionUID = 1716504504L;
 
   /**
    * Constructor
@@ -207,15 +207,10 @@ public class PaymentNotice extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -283,13 +278,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FinancialResourceStatusCodes>(modelContext, new FinancialResourceStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -348,13 +338,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusReason;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.statusReason = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.statusReason = v;
         }
       }
       return v;
@@ -417,13 +402,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.request;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.request = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.request = v;
         }
       }
       return v;
@@ -460,13 +440,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.response;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.response = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.response = v;
         }
       }
       return v;
@@ -503,13 +478,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.created;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.created = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.created = v;
         }
       }
       return v;
@@ -568,13 +538,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.reporter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.reporter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.reporter = v;
         }
       }
       return v;
@@ -611,13 +576,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.payment;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.payment = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.payment = v;
         }
       }
       return v;
@@ -654,13 +614,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.paymentDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.paymentDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.paymentDate = v;
         }
       }
       return v;
@@ -715,15 +670,10 @@ public class PaymentNotice extends DomainResource {
       List<Identifier> l = this.claimIdentifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.claimIdentifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.claimIdentifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.claimIdentifierList = l;
       }
       return l;
     }
@@ -791,13 +741,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.payee;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.payee = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.payee = v;
         }
       }
       return v;
@@ -834,13 +779,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recipient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recipient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recipient = v;
         }
       }
       return v;
@@ -877,13 +817,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -920,13 +855,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.amount;
-            if (v == null) {
-              v = new Money(this.modelContext);
-              this.amount = v;
-            }
-          }
+          v = new Money(this.modelContext);
+          this.amount = v;
         }
       }
       return v;
@@ -963,13 +893,8 @@ public class PaymentNotice extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.paymentStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.paymentStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.paymentStatus = v;
         }
       }
       return v;

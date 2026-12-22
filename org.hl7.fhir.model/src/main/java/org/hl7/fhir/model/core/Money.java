@@ -64,7 +64,7 @@ public class Money extends DataType implements ICompositeType {
      */
     @Child(name = "value", type = {DecimalType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Numerical value (with implicit precision)")
-    protected volatile DecimalType value;
+    protected DecimalType value;
 
     /**
      * ISO 4217 Currency Code.
@@ -72,9 +72,9 @@ public class Money extends DataType implements ICompositeType {
     @Child(name = "currency", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="ISO 4217 Currency Code")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/currencies")
-    protected volatile CodeType currency;
+    protected CodeType currency;
 
-    private static final long serialVersionUID = 96954176L;
+    private static final long serialVersionUID = -1079623250L;
 
   /**
    * Constructor
@@ -108,13 +108,8 @@ public class Money extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.value;
-            if (v == null) {
-              v = new DecimalType(modelContext);
-              this.value = v;
-            }
-          }
+          v = new DecimalType(modelContext);
+          this.value = v;
         }
       }
       return v;
@@ -197,13 +192,8 @@ public class Money extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.currency;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.currency = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.currency = v;
         }
       }
       return v;

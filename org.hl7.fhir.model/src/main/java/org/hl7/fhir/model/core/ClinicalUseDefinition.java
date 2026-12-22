@@ -219,7 +219,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "symptomConditionEffect", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The situation in which the undesirable effect may manifest")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/undesirable-effect-symptom")
-        protected volatile CodeableReference symptomConditionEffect;
+        protected CodeableReference symptomConditionEffect;
 
         /**
          * High level classification of the effect.
@@ -227,7 +227,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "classification", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="High level classification of the effect")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/undesirable-effect-classification")
-        protected volatile CodeableConcept classification;
+        protected CodeableConcept classification;
 
         /**
          * How often the effect is seen.
@@ -235,7 +235,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "frequencyOfOccurrence", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How often the effect is seen")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/undesirable-effect-frequency")
-        protected volatile CodeableConcept frequencyOfOccurrence;
+        protected CodeableConcept frequencyOfOccurrence;
 
         /**
          * Actions for managing the undesirable effect.
@@ -245,7 +245,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/interaction-management")
         protected List<CodeableConcept> managementList;
 
-        private static final long serialVersionUID = 1360218255L;
+        private static final long serialVersionUID = -399082077L;
 
     /**
      * Constructor
@@ -279,13 +279,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.symptomConditionEffect;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.symptomConditionEffect = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.symptomConditionEffect = v;
             }
           }
           return v;
@@ -322,13 +317,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.classification;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.classification = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.classification = v;
             }
           }
           return v;
@@ -365,13 +355,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.frequencyOfOccurrence;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.frequencyOfOccurrence = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.frequencyOfOccurrence = v;
             }
           }
           return v;
@@ -400,15 +385,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableConcept> l = this.managementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.managementList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.managementList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.managementList = l;
           }
           return l;
         }
@@ -692,7 +672,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "diseaseSymptomProcedure", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The situation that is being documented as an indication for this item")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/disease-symptom-procedure")
-        protected volatile CodeableReference diseaseSymptomProcedure;
+        protected CodeableReference diseaseSymptomProcedure;
 
         /**
          * The status of the disease or symptom for the indication, for example "chronic" or "metastatic".
@@ -700,7 +680,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "diseaseStatus", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status of the disease or symptom for the indication")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/disease-status")
-        protected volatile CodeableReference diseaseStatus;
+        protected CodeableReference diseaseStatus;
 
         /**
          * A comorbidity (concurrent condition) or coinfection as part of the indication. Where this repeats it means that any one of these is relevant, rather than all of them needing to be present.
@@ -723,7 +703,7 @@ public class ClinicalUseDefinition extends DomainResource {
          */
         @Child(name = "duration", type = {Range.class, StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Timing or duration information")
-        protected volatile DataType duration;
+        protected DataType duration;
 
         /**
          * An unwanted side effect or negative outcome that may happen if you use the drug (or other subject of this resource) for this indication.
@@ -737,7 +717,7 @@ public class ClinicalUseDefinition extends DomainResource {
          */
         @Child(name = "applicability", type = {Expression.class}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An expression that returns true or false, indicating whether the indication is applicable or not, after having applied its other elements")
-        protected volatile Expression applicability;
+        protected Expression applicability;
 
         /**
          * Information about the use of the medicinal product in relation to other therapies described as part of the contraindication.
@@ -746,7 +726,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Description(shortDefinition="Information about use of the product in relation to other therapies described as part of the contraindication")
         protected List<ClinicalUseDefinitionIndicationOtherTherapyComponent> otherTherapyList;
 
-        private static final long serialVersionUID = -57624734L;
+        private static final long serialVersionUID = 1001064180L;
 
     /**
      * Constructor
@@ -780,13 +760,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diseaseSymptomProcedure;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.diseaseSymptomProcedure = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.diseaseSymptomProcedure = v;
             }
           }
           return v;
@@ -823,13 +798,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diseaseStatus;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.diseaseStatus = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.diseaseStatus = v;
             }
           }
           return v;
@@ -858,15 +828,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableReference> l = this.comorbidityList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.comorbidityList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.comorbidityList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.comorbidityList = l;
           }
           return l;
         }
@@ -926,15 +891,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableReference> l = this.intendedEffectList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.intendedEffectList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.intendedEffectList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.intendedEffectList = l;
           }
           return l;
         }
@@ -1005,13 +965,8 @@ public class ClinicalUseDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.duration;
-              if (v == null) {
-                v = new Range();
-                this.duration = v;
-              }
-            }
+            v = new Range();
+            this.duration = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1033,13 +988,8 @@ public class ClinicalUseDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.duration;
-              if (v == null) {
-                v = new StringType();
-                this.duration = v;
-              }
-            }
+            v = new StringType();
+            this.duration = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1075,15 +1025,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<ClinicalUseDefinitionUndesirableEffectComponent> l = this.undesirableEffectList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ClinicalUseDefinitionUndesirableEffectComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.undesirableEffectList;
-              if (l == null) {
-                l = new BaseList<ClinicalUseDefinitionUndesirableEffectComponent>(this);
-                this.undesirableEffectList = l;
-              }
-            }
+            l = new BaseList<ClinicalUseDefinitionUndesirableEffectComponent>(this);
+            this.undesirableEffectList = l;
           }
           return l;
         }
@@ -1151,13 +1096,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.applicability;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.applicability = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.applicability = v;
             }
           }
           return v;
@@ -1186,15 +1126,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<ClinicalUseDefinitionIndicationOtherTherapyComponent> l = this.otherTherapyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.otherTherapyList;
-              if (l == null) {
-                l = new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this);
-                this.otherTherapyList = l;
-              }
-            }
+            l = new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this);
+            this.otherTherapyList = l;
           }
           return l;
         }
@@ -1605,7 +1540,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "relationshipType", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of relationship between the product indication/contraindication and another therapy")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/therapy-relationship-type")
-        protected volatile CodeableConcept relationshipType;
+        protected CodeableConcept relationshipType;
 
         /**
          * Reference to a specific medication (active substance, medicinal product or class of products, biological, food etc.) as part of an indication or contraindication.
@@ -1613,9 +1548,9 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "treatment", type = {CodeableReference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference to a specific medication, substance etc. as part of an indication or contraindication")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/therapy")
-        protected volatile CodeableReference treatment;
+        protected CodeableReference treatment;
 
-        private static final long serialVersionUID = 99782571L;
+        private static final long serialVersionUID = -1991457401L;
 
     /**
      * Constructor
@@ -1661,13 +1596,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relationshipType;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.relationshipType = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.relationshipType = v;
             }
           }
           return v;
@@ -1704,13 +1634,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.treatment;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.treatment = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.treatment = v;
             }
           }
           return v;
@@ -1906,7 +1831,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "diseaseSymptomProcedure", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The situation that is being documented as contraindicating against this item")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/disease-symptom-procedure")
-        protected volatile CodeableReference diseaseSymptomProcedure;
+        protected CodeableReference diseaseSymptomProcedure;
 
         /**
          * The status of the disease or symptom for the contraindication, for example "chronic" or "metastatic".
@@ -1914,7 +1839,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "diseaseStatus", type = {CodeableReference.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The status of the disease or symptom for the contraindication")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/disease-status")
-        protected volatile CodeableReference diseaseStatus;
+        protected CodeableReference diseaseStatus;
 
         /**
          * A comorbidity (concurrent condition) or coinfection. Where this repeats it means that any one of these is relevant, rather than all of them needing to be present.
@@ -1936,7 +1861,7 @@ public class ClinicalUseDefinition extends DomainResource {
          */
         @Child(name = "applicability", type = {Expression.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An expression that returns true or false, indicating whether the indication is applicable or not, after having applied its other elements")
-        protected volatile Expression applicability;
+        protected Expression applicability;
 
         /**
          * Actions for managing the contraindication.
@@ -1953,7 +1878,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Description(shortDefinition="Information about use of the product in relation to other therapies described as part of the contraindication")
         protected List<ClinicalUseDefinitionIndicationOtherTherapyComponent> otherTherapyList;
 
-        private static final long serialVersionUID = 175574831L;
+        private static final long serialVersionUID = 2092450143L;
 
     /**
      * Constructor
@@ -1987,13 +1912,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diseaseSymptomProcedure;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.diseaseSymptomProcedure = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.diseaseSymptomProcedure = v;
             }
           }
           return v;
@@ -2030,13 +1950,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.diseaseStatus;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.diseaseStatus = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.diseaseStatus = v;
             }
           }
           return v;
@@ -2065,15 +1980,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableReference> l = this.comorbidityList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.comorbidityList;
-              if (l == null) {
-                l = new BaseList<CodeableReference>(this);
-                this.comorbidityList = l;
-              }
-            }
+            l = new BaseList<CodeableReference>(this);
+            this.comorbidityList = l;
           }
           return l;
         }
@@ -2133,15 +2043,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<ClinicalUseDefinitionIndicationComponent> l = this.indicationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ClinicalUseDefinitionIndicationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.indicationList;
-              if (l == null) {
-                l = new BaseList<ClinicalUseDefinitionIndicationComponent>(this);
-                this.indicationList = l;
-              }
-            }
+            l = new BaseList<ClinicalUseDefinitionIndicationComponent>(this);
+            this.indicationList = l;
           }
           return l;
         }
@@ -2209,13 +2114,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.applicability;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.applicability = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.applicability = v;
             }
           }
           return v;
@@ -2244,15 +2144,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableConcept> l = this.managementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.managementList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.managementList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.managementList = l;
           }
           return l;
         }
@@ -2312,15 +2207,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<ClinicalUseDefinitionIndicationOtherTherapyComponent> l = this.otherTherapyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.otherTherapyList;
-              if (l == null) {
-                l = new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this);
-                this.otherTherapyList = l;
-              }
-            }
+            l = new BaseList<ClinicalUseDefinitionIndicationOtherTherapyComponent>(this);
+            this.otherTherapyList = l;
           }
           return l;
         }
@@ -2703,7 +2593,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of the interaction e.g. drug-drug interaction, drug-lab test interaction")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/interaction-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The effect of the interaction, for example "reduced gastric absorption of primary medication".
@@ -2711,7 +2601,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "effect", type = {CodeableReference.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The effect of the interaction, for example \"reduced gastric absorption of primary medication\"")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/interaction-effect")
-        protected volatile CodeableReference effect;
+        protected CodeableReference effect;
 
         /**
          * The incidence of the interaction, e.g. theoretical, observed.
@@ -2719,7 +2609,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "incidence", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The incidence of the interaction, e.g. theoretical, observed")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/interaction-incidence")
-        protected volatile CodeableConcept incidence;
+        protected CodeableConcept incidence;
 
         /**
          * Actions for managing the interaction.
@@ -2735,9 +2625,9 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "severity", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The severity of the interaction")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/reaction-event-severity")
-        protected volatile CodeableConcept severity;
+        protected CodeableConcept severity;
 
-        private static final long serialVersionUID = -416609465L;
+        private static final long serialVersionUID = 454894661L;
 
     /**
      * Constructor
@@ -2763,15 +2653,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<ClinicalUseDefinitionInteractionInteractantComponent> l = this.interactantList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ClinicalUseDefinitionInteractionInteractantComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.interactantList;
-              if (l == null) {
-                l = new BaseList<ClinicalUseDefinitionInteractionInteractantComponent>(this);
-                this.interactantList = l;
-              }
-            }
+            l = new BaseList<ClinicalUseDefinitionInteractionInteractantComponent>(this);
+            this.interactantList = l;
           }
           return l;
         }
@@ -2839,13 +2724,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2882,13 +2762,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.effect;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.effect = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.effect = v;
             }
           }
           return v;
@@ -2925,13 +2800,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.incidence;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.incidence = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.incidence = v;
             }
           }
           return v;
@@ -2960,15 +2830,10 @@ public class ClinicalUseDefinition extends DomainResource {
           List<CodeableConcept> l = this.managementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.managementList;
-              if (l == null) {
-                l = new BaseList<CodeableConcept>(this);
-                this.managementList = l;
-              }
-            }
+            l = new BaseList<CodeableConcept>(this);
+            this.managementList = l;
           }
           return l;
         }
@@ -3036,13 +2901,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.severity;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.severity = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.severity = v;
             }
           }
           return v;
@@ -3351,7 +3211,7 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "item", type = {MedicinalProductDefinition.class, Medication.class, SubstanceDefinition.class, NutritionProduct.class, BiologicallyDerivedProduct.class, ObservationDefinition.class, CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The specific medication, product, food etc. or laboratory test that interacts")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/interactant")
-        protected volatile DataType item;
+        protected DataType item;
 
         /**
          * The route by which the item is administered to cause the interaction.
@@ -3359,9 +3219,9 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "route", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The route by which the item is administered to cause the interaction")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/route-codes")
-        protected volatile CodeableConcept route;
+        protected CodeableConcept route;
 
-        private static final long serialVersionUID = -38975757L;
+        private static final long serialVersionUID = 1434996251L;
 
     /**
      * Constructor
@@ -3409,13 +3269,8 @@ public class ClinicalUseDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.item;
-              if (v == null) {
-                v = new Reference();
-                this.item = v;
-              }
-            }
+            v = new Reference();
+            this.item = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -3437,13 +3292,8 @@ public class ClinicalUseDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.item;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.item = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.item = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -3487,13 +3337,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.route;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.route = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.route = v;
             }
           }
           return v;
@@ -3694,7 +3539,7 @@ public class ClinicalUseDefinition extends DomainResource {
          */
         @Child(name = "description", type = {MarkdownType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A textual definition of this warning, with formatting")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * A coded or unformatted textual definition of this warning.
@@ -3702,9 +3547,9 @@ public class ClinicalUseDefinition extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A coded or unformatted textual definition of this warning")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/warning-type")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
-        private static final long serialVersionUID = -1066330137L;
+        private static final long serialVersionUID = -2101666061L;
 
     /**
      * Constructor
@@ -3738,13 +3583,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -3807,13 +3647,8 @@ public class ClinicalUseDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -4011,7 +3846,7 @@ public class ClinicalUseDefinition extends DomainResource {
     @Child(name = "type", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="indication | contraindication | interaction | undesirable-effect | warning")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/clinical-use-definition-type")
-    protected volatile Enumeration<ClinicalUseDefinitionType> type;
+    protected Enumeration<ClinicalUseDefinitionType> type;
 
     /**
      * A categorisation of the issue, primarily for dividing warnings into subject heading areas such as "Pregnancy and Lactation", "Overdose", "Effects on Ability to Drive and Use Machines".
@@ -4035,35 +3870,35 @@ public class ClinicalUseDefinition extends DomainResource {
     @Child(name = "status", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this is a current issue or one that has been retired etc")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * Describe the possible undesirable effects (negative outcomes) from the use of the medicinal product as treatment.
      */
     @Child(name = "undesirableEffect", type = {}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A possible negative outcome from the use of this treatment")
-    protected volatile ClinicalUseDefinitionUndesirableEffectComponent undesirableEffect;
+    protected ClinicalUseDefinitionUndesirableEffectComponent undesirableEffect;
 
     /**
      * Specifics for when this is an indication.
      */
     @Child(name = "indication", type = {}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specifics for when this is an indication")
-    protected volatile ClinicalUseDefinitionIndicationComponent indication;
+    protected ClinicalUseDefinitionIndicationComponent indication;
 
     /**
      * Specifics for when this is a contraindication.
      */
     @Child(name = "contraindication", type = {}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specifics for when this is a contraindication")
-    protected volatile ClinicalUseDefinitionContraindicationComponent contraindication;
+    protected ClinicalUseDefinitionContraindicationComponent contraindication;
 
     /**
      * Specifics for when this is an interaction.
      */
     @Child(name = "interaction", type = {}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specifics for when this is an interaction")
-    protected volatile ClinicalUseDefinitionInteractionComponent interaction;
+    protected ClinicalUseDefinitionInteractionComponent interaction;
 
     /**
      * The population group to which this applies.
@@ -4084,9 +3919,9 @@ public class ClinicalUseDefinition extends DomainResource {
      */
     @Child(name = "warning", type = {}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Critical environmental, health or physical risks or hazards. For example 'Do not operate heavy machinery', 'May cause drowsiness'")
-    protected volatile ClinicalUseDefinitionWarningComponent warning;
+    protected ClinicalUseDefinitionWarningComponent warning;
 
-    private static final long serialVersionUID = -1382644095L;
+    private static final long serialVersionUID = -1555316979L;
 
   /**
    * Constructor
@@ -4124,15 +3959,10 @@ public class ClinicalUseDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -4200,13 +4030,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<ClinicalUseDefinitionType>(modelContext, new ClinicalUseDefinitionTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<ClinicalUseDefinitionType>(modelContext, new ClinicalUseDefinitionTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -4257,15 +4082,10 @@ public class ClinicalUseDefinition extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -4325,15 +4145,10 @@ public class ClinicalUseDefinition extends DomainResource {
       List<CodeableReference> l = this.subjectList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subjectList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.subjectList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.subjectList = l;
       }
       return l;
     }
@@ -4401,13 +4216,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -4444,13 +4254,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.undesirableEffect;
-            if (v == null) {
-              v = new ClinicalUseDefinitionUndesirableEffectComponent(this.modelContext);
-              this.undesirableEffect = v;
-            }
-          }
+          v = new ClinicalUseDefinitionUndesirableEffectComponent(this.modelContext);
+          this.undesirableEffect = v;
         }
       }
       return v;
@@ -4487,13 +4292,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.indication;
-            if (v == null) {
-              v = new ClinicalUseDefinitionIndicationComponent(this.modelContext);
-              this.indication = v;
-            }
-          }
+          v = new ClinicalUseDefinitionIndicationComponent(this.modelContext);
+          this.indication = v;
         }
       }
       return v;
@@ -4530,13 +4330,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.contraindication;
-            if (v == null) {
-              v = new ClinicalUseDefinitionContraindicationComponent(this.modelContext);
-              this.contraindication = v;
-            }
-          }
+          v = new ClinicalUseDefinitionContraindicationComponent(this.modelContext);
+          this.contraindication = v;
         }
       }
       return v;
@@ -4573,13 +4368,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.interaction;
-            if (v == null) {
-              v = new ClinicalUseDefinitionInteractionComponent(this.modelContext);
-              this.interaction = v;
-            }
-          }
+          v = new ClinicalUseDefinitionInteractionComponent(this.modelContext);
+          this.interaction = v;
         }
       }
       return v;
@@ -4608,15 +4398,10 @@ public class ClinicalUseDefinition extends DomainResource {
       List<Reference> l = this.populationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.populationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.populationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.populationList = l;
       }
       return l;
     }
@@ -4676,15 +4461,10 @@ public class ClinicalUseDefinition extends DomainResource {
       List<CanonicalType> l = this.libraryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.libraryList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.libraryList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.libraryList = l;
       }
       return l;
     }
@@ -4755,13 +4535,8 @@ public class ClinicalUseDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.warning;
-            if (v == null) {
-              v = new ClinicalUseDefinitionWarningComponent(this.modelContext);
-              this.warning = v;
-            }
-          }
+          v = new ClinicalUseDefinitionWarningComponent(this.modelContext);
+          this.warning = v;
         }
       }
       return v;

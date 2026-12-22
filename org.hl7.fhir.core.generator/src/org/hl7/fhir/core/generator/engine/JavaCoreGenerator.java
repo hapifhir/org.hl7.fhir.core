@@ -47,6 +47,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 public class JavaCoreGenerator {
 
@@ -133,20 +134,20 @@ public class JavaCoreGenerator {
       StructureDefinition sd = master.getStructures().get("http://hl7.org/fhir/StructureDefinition/Element");
       genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));      
     }
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) {
         genClassList.add(Utilities.capitalize(sd.getType())+"Type");
       }
     }
 
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.COMPLEXTYPE) {
         if (!Utilities.existsInList(sd.getName(), "Base", "PrimitiveType") && !sd.getName().contains(".") && sd.getAbstract()) {
           genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));
         }
       }
     }
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.COMPLEXTYPE) {
         if (!Utilities.existsInList(sd.getName(), "Base", "PrimitiveType") && !sd.getName().contains(".") && !sd.getAbstract()) {
           genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));
@@ -157,14 +158,14 @@ public class JavaCoreGenerator {
       StructureDefinition sd = master.getStructures().get("http://hl7.org/fhir/StructureDefinition/Resource");
       genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));      
     }
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.RESOURCE) {
         if (!Utilities.existsInList(sd.getName(), "Base", "PrimitiveType") && !sd.getName().contains(".") && sd.getAbstract()) {
           genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));
         }
       }
     }
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() == StructureDefinitionKind.RESOURCE) {
         if (!Utilities.existsInList(sd.getName(), "Base", "PrimitiveType") && !sd.getName().contains(".") && !sd.getAbstract()) {
           genClassList.add(genClass(version, dest, date, config, jid, npm, master, jgen, xgen, rgen, sd, elementInfo));
@@ -206,8 +207,9 @@ public class JavaCoreGenerator {
       System.out.println(" .. Converters (50_N)");
       cvgen.finish();
     }
-    Map<String, StructureDefinition> extensions = new HashMap<>();
-    for (StructureDefinition sd : master.getStructures().getList()) {
+    // sorted by url: the extensions generator numbers duplicate names in the order it meets them
+    Map<String, StructureDefinition> extensions = new TreeMap<>();
+    for (StructureDefinition sd : master.getStructures().getSortedList()) {
       if (ProfileUtilities.isExtensionDefinition(sd)) {
         sd.setUserData("source", "core");
         extensions.put(sd.getUrl(), sd);
@@ -216,7 +218,9 @@ public class JavaCoreGenerator {
     // pinned: an unversioned load takes whatever is newest in the cache, so the generated code changes under you
     loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.extensions#5.4.1", "");
     loadPackageforExtensions(pcm, master, extensions, "hl7.terminology.r5#7.5.0", "tx");
-    loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.tools#current", "tools");
+    // 1.3.1: its extensions are the same as #current's at the time of writing. Note view-hint became a complex
+    // extension after 1.1.2, so it has no generated accessors from 1.3.1 on
+    loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.tools#1.3.1", "tools");
     JavaExtensionsGenerator exgen = new JavaExtensionsGenerator(Utilities.path(dest, "src", "main", "java", "org", "hl7", "fhir", jid, "extensions"), master, config, date, npm.version(), jid, elementInfo, genClassList);
     exgen.generate(extensions);
     System.out.println("Done ("+Long.toString(System.currentTimeMillis()-start)+"ms)");   
@@ -268,7 +272,6 @@ public class JavaCoreGenerator {
     return name;
   }
 
-  @SuppressWarnings("unchecked")
   /**
    * [type-overrides] in configuration.ini: {element path} = {type code}. For an element whose type in the
    * package is wrong and can't be fixed at the source for this build - e.g. NamingSystem.usage is string in
@@ -309,8 +312,9 @@ public class JavaCoreGenerator {
     }
   }
 
+  @SuppressWarnings("unchecked")
   private void markValueSets(Definitions defns, Configuration config) {
-    for (StructureDefinition sd : defns.getStructures().getList()) {
+    for (StructureDefinition sd : defns.getStructures().getSortedList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() != StructureDefinitionKind.PRIMITIVETYPE && !sd.getName().contains(".")) {
         for (ElementDefinition ed : sd.getSnapshot().getElement()) {
           if (ed.hasBinding() && ed.getBinding().hasValueSet() && ed.getBinding().getStrength() == BindingStrength.REQUIRED) {
@@ -329,7 +333,7 @@ public class JavaCoreGenerator {
       }
     }
 
-    for (ValueSet vs : defns.getValuesets().getList()) {
+    for (ValueSet vs : defns.getValuesets().getSortedList()) {
       List<String> list = (List<String>) vs.getUserData("usages");
       boolean shared = false;
       if (list != null && list.size() > 1) {
@@ -349,7 +353,7 @@ public class JavaCoreGenerator {
   }
 
   private void updateExpansions(Definitions master, Definitions expansions) {
-    for (ValueSet vs: master.getValuesets().getList()) {
+    for (ValueSet vs: master.getValuesets().getSortedList()) {
       ValueSet vse = expansions.getValuesets().get(vs.getUrl());
       if (vse != null) {
         vs.setUserData(UserDataNames.EXPANSION, vse);

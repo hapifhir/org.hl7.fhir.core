@@ -67,14 +67,14 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "lockedDate", type = {DateType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Fixed date for references with no specified version (transitive)")
-        protected volatile DateType lockedDate;
+        protected DateType lockedDate;
 
         /**
          * Whether inactive codes - codes that are not approved for current use - are in the value set. If inactive = true, inactive codes are to be included in the expansion, if inactive = false, the inactive codes will not be included in the expansion. If absent, the behavior is determined by the implementation, or by the applicable $expand parameters (but generally, inactive codes would be expected to be included).
          */
         @Child(name = "inactive", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Whether inactive codes are in the value set")
-        protected volatile BooleanType inactive;
+        protected BooleanType inactive;
 
         /**
          * Include one or more codes from a code system or other value set(s).
@@ -97,7 +97,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="Property to return if client doesn't override")
         protected List<StringType> propertyList;
 
-        private static final long serialVersionUID = -1264835700L;
+        private static final long serialVersionUID = 1988461458L;
 
     /**
      * Constructor
@@ -142,13 +142,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.lockedDate;
-                if (v == null) {
-                  v = new DateType(modelContext);
-                  this.lockedDate = v;
-                }
-              }
+              v = new DateType(modelContext);
+              this.lockedDate = v;
             }
           }
           return v;
@@ -211,13 +206,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.inactive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.inactive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.inactive = v;
             }
           }
           return v;
@@ -268,15 +258,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptSetComponent> l = this.includeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptSetComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.includeList;
-              if (l == null) {
-                l = new BaseList<ConceptSetComponent>(this);
-                this.includeList = l;
-              }
-            }
+            l = new BaseList<ConceptSetComponent>(this);
+            this.includeList = l;
           }
           return l;
         }
@@ -336,15 +321,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptSetComponent> l = this.excludeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptSetComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.excludeList;
-              if (l == null) {
-                l = new BaseList<ConceptSetComponent>(this);
-                this.excludeList = l;
-              }
-            }
+            l = new BaseList<ConceptSetComponent>(this);
+            this.excludeList = l;
           }
           return l;
         }
@@ -404,15 +384,10 @@ public class ValueSet extends MetadataResource {
           List<StringType> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -731,14 +706,14 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "system", type = {UriType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The system the codes come from")
-        protected volatile UriType system;
+        protected UriType system;
 
         /**
          * The version of the code system that the codes are selected from, or the special version '*' for all versions.
          */
         @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specific version of the code system referred to")
-        protected volatile StringType version;
+        protected StringType version;
 
         /**
          * Specifies a concept to be included or excluded.
@@ -766,9 +741,9 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "copyright", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="A copyright statement for the specific code system included in the value set")
-        protected volatile MarkdownType copyright;
+        protected MarkdownType copyright;
 
-        private static final long serialVersionUID = 1429514942L;
+        private static final long serialVersionUID = 301857680L;
 
     /**
      * Constructor
@@ -802,13 +777,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.system;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.system = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.system = v;
             }
           }
           return v;
@@ -871,13 +841,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -932,15 +897,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptReferenceComponent> l = this.conceptList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptReferenceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conceptList;
-              if (l == null) {
-                l = new BaseList<ConceptReferenceComponent>(this);
-                this.conceptList = l;
-              }
-            }
+            l = new BaseList<ConceptReferenceComponent>(this);
+            this.conceptList = l;
           }
           return l;
         }
@@ -1000,15 +960,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptSetFilterComponent> l = this.filterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptSetFilterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.filterList;
-              if (l == null) {
-                l = new BaseList<ConceptSetFilterComponent>(this);
-                this.filterList = l;
-              }
-            }
+            l = new BaseList<ConceptSetFilterComponent>(this);
+            this.filterList = l;
           }
           return l;
         }
@@ -1068,15 +1023,10 @@ public class ValueSet extends MetadataResource {
           List<CanonicalType> l = this.valueSetList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.valueSetList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.valueSetList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.valueSetList = l;
           }
           return l;
         }
@@ -1147,13 +1097,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.copyright;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.copyright = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.copyright = v;
             }
           }
           return v;
@@ -1501,14 +1446,14 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code or expression from system")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The text to display to the user for this concept in the context of this valueset. If no display is provided, then applications using the value set use the display specified for the code by the system.
          */
         @Child(name = "display", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Text to display for this code for this value set in this valueset")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * Additional representations for this concept when used in this value set - other languages, aliases, specialized purposes, used for particular purposes, etc.
@@ -1517,7 +1462,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="Additional representations for this concept")
         protected List<ConceptReferenceDesignationComponent> designationList;
 
-        private static final long serialVersionUID = 1982055736L;
+        private static final long serialVersionUID = -190199650L;
 
     /**
      * Constructor
@@ -1562,13 +1507,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1627,13 +1567,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -1688,15 +1623,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptReferenceDesignationComponent> l = this.designationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptReferenceDesignationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.designationList;
-              if (l == null) {
-                l = new BaseList<ConceptReferenceDesignationComponent>(this);
-                this.designationList = l;
-              }
-            }
+            l = new BaseList<ConceptReferenceDesignationComponent>(this);
+            this.designationList = l;
           }
           return l;
         }
@@ -1951,7 +1881,7 @@ public class ValueSet extends MetadataResource {
         @Child(name = "language", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human language of the designation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeType language;
+        protected CodeType language;
 
         /**
          * A code that represents types of uses of designations.
@@ -1959,7 +1889,7 @@ public class ValueSet extends MetadataResource {
         @Child(name = "use", type = {Coding.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Types of uses of designations")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/designation-use")
-        protected volatile Coding use;
+        protected Coding use;
 
         /**
          * Additional codes that detail how this designation would be used, if there is more than one use.
@@ -1974,9 +1904,9 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "value", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The text value for this designation")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = 792191748L;
+        private static final long serialVersionUID = -990063278L;
 
     /**
      * Constructor
@@ -2021,13 +1951,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -2090,13 +2015,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.use;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.use = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.use = v;
             }
           }
           return v;
@@ -2125,15 +2045,10 @@ public class ValueSet extends MetadataResource {
           List<Coding> l = this.additionalUseList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalUseList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.additionalUseList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.additionalUseList = l;
           }
           return l;
         }
@@ -2201,13 +2116,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -2478,7 +2388,7 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "property", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A property/filter defined by the code system")
-        protected volatile CodeType property;
+        protected CodeType property;
 
         /**
          * The kind of operation to perform as a part of the filter criteria.
@@ -2486,14 +2396,14 @@ public class ValueSet extends MetadataResource {
         @Child(name = "op", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="= | is-a | descendent-of | is-not-a | regex | in | not-in | generalizes | child-of | descendent-leaf | exists | property-value-of")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/filter-operator")
-        protected volatile Enumeration<FilterOperator> op;
+        protected Enumeration<FilterOperator> op;
 
         /**
          * ValueSet.compose.include.filter.value is represented as a string, and the string value must be as described in [Using Filter Values](valueset.html#filter-values).
          */
         @Child(name = "value", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code from the system, or regex criteria, or boolean value for exists")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * Nested filters which may be used if and only if the operator allows for a list of concept codes or a value set. This element supports defining the outer filter with a value, or by the application of one or more sub-filters. If one or more sub-filters are present, the intersection of the filters specifies the set of concept codes that are the `value` the operator acts on.
@@ -2502,7 +2412,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="Sub-filter to specify the set of codes")
         protected List<ConceptSetFilterComponent> filterList;
 
-        private static final long serialVersionUID = -1729575623L;
+        private static final long serialVersionUID = -352068445L;
 
     /**
      * Constructor
@@ -2548,13 +2458,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.property;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.property = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.property = v;
             }
           }
           return v;
@@ -2613,13 +2518,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.op;
-                if (v == null) {
-                  v = new Enumeration<FilterOperator>(modelContext, new FilterOperatorEnumFactory(modelContext));
-                  this.op = v;
-                }
-              }
+              v = new Enumeration<FilterOperator>(modelContext, new FilterOperatorEnumFactory(modelContext));
+              this.op = v;
             }
           }
           return v;
@@ -2678,13 +2578,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -2739,15 +2634,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptSetFilterComponent> l = this.filterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptSetFilterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.filterList;
-              if (l == null) {
-                l = new BaseList<ConceptSetFilterComponent>(this);
-                this.filterList = l;
-              }
-            }
+            l = new BaseList<ConceptSetFilterComponent>(this);
+            this.filterList = l;
           }
           return l;
         }
@@ -3028,35 +2918,35 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "identifier", type = {UriType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies the value set expansion (business identifier)")
-        protected volatile UriType identifier;
+        protected UriType identifier;
 
         /**
          * As per paging Search results, the next URLs are opaque to the client, have no dictated structure, and only the server understands them.
          */
         @Child(name = "next", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Opaque urls for paging through expansion results")
-        protected volatile UriType next;
+        protected UriType next;
 
         /**
          * The time at which the expansion was produced by the expanding system.
          */
         @Child(name = "timestamp", type = {DateTimeType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Time ValueSet expansion happened")
-        protected volatile DateTimeType timestamp;
+        protected DateTimeType timestamp;
 
         /**
          * The total number of concepts in the expansion. If the number of concept nodes in this resource is less than the stated number, then the server can return more using the offset parameter. The `total` element SHOULD be present in an expansion. If the `total` element  is not present, the expansion SHALL be treated as one page in a paged expansion.
          */
         @Child(name = "total", type = {IntegerType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Total number of codes in the expansion")
-        protected volatile IntegerType total;
+        protected IntegerType total;
 
         /**
          * If paging is being used, the offset at which this resource starts.  I.e. this resource is a partial view into the expansion. If paging is not being used, this element SHALL NOT be present.
          */
         @Child(name = "offset", type = {IntegerType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Offset at which this resource starts")
-        protected volatile IntegerType offset;
+        protected IntegerType offset;
 
         /**
          * A parameter that controlled the expansion process. These parameters may be used by users of expanded value sets to check whether the expansion is suitable for a particular purpose, or to pick the correct expansion.
@@ -3079,7 +2969,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="Codes in the value set")
         protected List<ValueSetExpansionContainsComponent> containsList;
 
-        private static final long serialVersionUID = -404699747L;
+        private static final long serialVersionUID = 55897095L;
 
     /**
      * Constructor
@@ -3124,13 +3014,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.identifier;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.identifier = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.identifier = v;
             }
           }
           return v;
@@ -3193,13 +3078,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.next;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.next = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.next = v;
             }
           }
           return v;
@@ -3262,13 +3142,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.timestamp;
-                if (v == null) {
-                  v = new DateTimeType(modelContext);
-                  this.timestamp = v;
-                }
-              }
+              v = new DateTimeType(modelContext);
+              this.timestamp = v;
             }
           }
           return v;
@@ -3327,13 +3202,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.total;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.total = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.total = v;
             }
           }
           return v;
@@ -3392,13 +3262,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.offset;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.offset = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.offset = v;
             }
           }
           return v;
@@ -3449,15 +3314,10 @@ public class ValueSet extends MetadataResource {
           List<ValueSetExpansionParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ValueSetExpansionParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<ValueSetExpansionParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<ValueSetExpansionParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -3517,15 +3377,10 @@ public class ValueSet extends MetadataResource {
           List<ValueSetExpansionPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ValueSetExpansionPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<ValueSetExpansionPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<ValueSetExpansionPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -3585,15 +3440,10 @@ public class ValueSet extends MetadataResource {
           List<ValueSetExpansionContainsComponent> l = this.containsList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ValueSetExpansionContainsComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.containsList;
-              if (l == null) {
-                l = new BaseList<ValueSetExpansionContainsComponent>(this);
-                this.containsList = l;
-              }
-            }
+            l = new BaseList<ValueSetExpansionContainsComponent>(this);
+            this.containsList = l;
           }
           return l;
         }
@@ -4001,16 +3851,16 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name as assigned by the client or server")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The value of the parameter.
          */
         @Child(name = "value", type = {StringType.class, BooleanType.class, IntegerType.class, DecimalType.class, UriType.class, CodeType.class, DateTimeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the named parameter")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -872731015L;
+        private static final long serialVersionUID = -935300333L;
 
     /**
      * Constructor
@@ -4055,13 +3905,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -4123,13 +3968,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4151,13 +3991,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4179,13 +4014,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4207,13 +4037,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4235,13 +4060,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4263,13 +4083,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4291,13 +4106,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4529,16 +4339,16 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Identifies the property on the concepts, and when referred to in operations")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Reference to the formal meaning of the property. One possible source of meaning is the [Concept Properties](codesystem-concept-properties.html) code system.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Formal identifier for the property")
-        protected volatile UriType uri;
+        protected UriType uri;
 
-        private static final long serialVersionUID = 516860082L;
+        private static final long serialVersionUID = 987652492L;
 
     /**
      * Constructor
@@ -4583,13 +4393,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -4648,13 +4453,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -4871,42 +4671,42 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "system", type = {UriType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="System value for the code")
-        protected volatile UriType system;
+        protected UriType system;
 
         /**
          * If true, this entry is included in the expansion for navigational purposes, and the user cannot select the code directly as a proper value.
          */
         @Child(name = "abstract", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If user cannot select this entry")
-        protected volatile BooleanType abstract_;
+        protected BooleanType abstract_;
 
         /**
          * If the concept is inactive in the code system that defines it. Inactive codes are those that are no longer to be used, but are maintained by the code system for understanding legacy data. It might not be known or specified whether a concept is inactive (and it may depend on the context of use).
          */
         @Child(name = "inactive", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If concept is inactive in the code system")
-        protected volatile BooleanType inactive;
+        protected BooleanType inactive;
 
         /**
          * The version of the code system from this code was taken. Note that a well-maintained code system does not need the version reported, because the meaning of codes is consistent across versions. However this cannot consistently be assured, and when the meaning is not guaranteed to be consistent, the version SHOULD be exchanged.
          */
         @Child(name = "version", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Version in which this code/display is defined")
-        protected volatile StringType version;
+        protected StringType version;
 
         /**
          * The code for this item in the expansion hierarchy. If this code is missing the entry in the hierarchy is a place holder (abstract) and does not represent a valid code in the value set.
          */
         @Child(name = "code", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code - if blank, this is not a selectable code")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The recommended display for this item in the expansion.
          */
         @Child(name = "display", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="User display for the concept")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * Additional representations for this item - other languages, aliases, specialized purposes, used for particular purposes, etc. These are relevant when the conditions of the expansion do not fix to a single correct representation.
@@ -4929,7 +4729,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="Codes contained under this entry")
         protected List<ValueSetExpansionContainsComponent> containsList;
 
-        private static final long serialVersionUID = 580827826L;
+        private static final long serialVersionUID = -529023464L;
 
     /**
      * Constructor
@@ -4963,13 +4763,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.system;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.system = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.system = v;
             }
           }
           return v;
@@ -5032,13 +4827,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.abstract_;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.abstract_ = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.abstract_ = v;
             }
           }
           return v;
@@ -5097,13 +4887,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.inactive;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.inactive = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.inactive = v;
             }
           }
           return v;
@@ -5162,13 +4947,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -5231,13 +5011,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -5300,13 +5075,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -5361,15 +5131,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptReferenceDesignationComponent> l = this.designationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptReferenceDesignationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.designationList;
-              if (l == null) {
-                l = new BaseList<ConceptReferenceDesignationComponent>(this);
-                this.designationList = l;
-              }
-            }
+            l = new BaseList<ConceptReferenceDesignationComponent>(this);
+            this.designationList = l;
           }
           return l;
         }
@@ -5429,15 +5194,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<ConceptPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<ConceptPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -5497,15 +5257,10 @@ public class ValueSet extends MetadataResource {
           List<ValueSetExpansionContainsComponent> l = this.containsList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ValueSetExpansionContainsComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.containsList;
-              if (l == null) {
-                l = new BaseList<ValueSetExpansionContainsComponent>(this);
-                this.containsList = l;
-              }
-            }
+            l = new BaseList<ValueSetExpansionContainsComponent>(this);
+            this.containsList = l;
           }
           return l;
         }
@@ -5923,14 +5678,14 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to ValueSet.expansion.property.code")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The value of this property.
          */
         @Child(name = "value", type = {CodeType.class, Coding.class, StringType.class, IntegerType.class, BooleanType.class, DateTimeType.class, DecimalType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the property for this concept")
-        protected volatile DataType value;
+        protected DataType value;
 
         /**
          * A subproperty value for this concept.
@@ -5939,7 +5694,7 @@ public class ValueSet extends MetadataResource {
         @Description(shortDefinition="SubProperty value for the concept")
         protected List<ConceptSubPropertyComponent> subPropertyList;
 
-        private static final long serialVersionUID = -334463927L;
+        private static final long serialVersionUID = -1622480093L;
 
     /**
      * Constructor
@@ -5985,13 +5740,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -6053,13 +5803,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6081,13 +5826,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -6109,13 +5849,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6137,13 +5872,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6165,13 +5895,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6193,13 +5918,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6221,13 +5941,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6263,15 +5978,10 @@ public class ValueSet extends MetadataResource {
           List<ConceptSubPropertyComponent> l = this.subPropertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptSubPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.subPropertyList;
-              if (l == null) {
-                l = new BaseList<ConceptSubPropertyComponent>(this);
-                this.subPropertyList = l;
-              }
-            }
+            l = new BaseList<ConceptSubPropertyComponent>(this);
+            this.subPropertyList = l;
           }
           return l;
         }
@@ -6559,16 +6269,16 @@ public class ValueSet extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to ValueSet.expansion.property.code")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The value of this subproperty.
          */
         @Child(name = "value", type = {CodeType.class, Coding.class, StringType.class, IntegerType.class, BooleanType.class, DateTimeType.class, DecimalType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the subproperty for this concept")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -770144333L;
+        private static final long serialVersionUID = 1538320537L;
 
     /**
      * Constructor
@@ -6614,13 +6324,8 @@ public class ValueSet extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -6682,13 +6387,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6710,13 +6410,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -6738,13 +6433,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6766,13 +6456,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6794,13 +6479,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6822,13 +6502,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6850,13 +6525,8 @@ public class ValueSet extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7086,7 +6756,7 @@ public class ValueSet extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this value set, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this value set when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -7100,7 +6770,7 @@ public class ValueSet extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the value set")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which ValueSet is more current.
@@ -7108,21 +6778,21 @@ public class ValueSet extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the value set. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this value set (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the value set.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this value set (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this value set. Enables tracking the life-cycle of the content. The status of the value set applies to the value set definition (ValueSet.compose) and the associated ValueSet metadata. Expansions do not have a state.
@@ -7130,28 +6800,28 @@ public class ValueSet extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this value set is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date (and optionally time) when the value set metadata or content logical definition (.compose) was created or revised.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the value set.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -7165,7 +6835,7 @@ public class ValueSet extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the value set")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate value set instances.
@@ -7187,49 +6857,49 @@ public class ValueSet extends MetadataResource {
      */
     @Child(name = "immutable", type = {BooleanType.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Indicates whether or not any change to the content logical definition may occur")
-    protected volatile BooleanType immutable;
+    protected BooleanType immutable;
 
     /**
      * Explanation of why this value set is needed and why it has been designed as it has.
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this value set is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the value set and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the value set.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the ValueSet was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the ValueSet was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the ValueSet content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=20, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the ValueSet is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptions related to the content of the ValueSet. Topics provide a high-level categorization as well as keywords for the ValueSet that can be useful for filtering and searching.
@@ -7279,16 +6949,16 @@ public class ValueSet extends MetadataResource {
      */
     @Child(name = "compose", type = {}, order=27, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Content logical definition of the value set (CLD)")
-    protected volatile ValueSetComposeComponent compose;
+    protected ValueSetComposeComponent compose;
 
     /**
      * A value set can also be "expanded", where the value set is turned into a simple collection of enumerated codes. This element holds the expansion, if it has been performed.
      */
     @Child(name = "expansion", type = {}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Used when the value set is \"expanded\"")
-    protected volatile ValueSetExpansionComponent expansion;
+    protected ValueSetExpansionComponent expansion;
 
-    private static final long serialVersionUID = -423698134L;
+    private static final long serialVersionUID = 1546292178L;
 
   /**
    * Constructor
@@ -7333,13 +7003,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -7394,15 +7059,10 @@ public class ValueSet extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -7470,13 +7130,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -7542,13 +7197,8 @@ public class ValueSet extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7570,13 +7220,8 @@ public class ValueSet extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -7620,13 +7265,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -7689,13 +7329,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -7758,13 +7393,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -7823,13 +7453,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -7888,13 +7513,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -7957,13 +7577,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -8018,15 +7633,10 @@ public class ValueSet extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -8094,13 +7704,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -8155,15 +7760,10 @@ public class ValueSet extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -8223,15 +7823,10 @@ public class ValueSet extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -8299,13 +7894,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.immutable;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.immutable = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.immutable = v;
         }
       }
       return v;
@@ -8364,13 +7954,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -8433,13 +8018,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -8502,13 +8082,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -8571,13 +8146,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -8640,13 +8210,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -8709,13 +8274,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -8744,15 +8304,10 @@ public class ValueSet extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -8812,15 +8367,10 @@ public class ValueSet extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -8880,15 +8430,10 @@ public class ValueSet extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -8948,15 +8493,10 @@ public class ValueSet extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -9016,15 +8556,10 @@ public class ValueSet extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -9084,15 +8619,10 @@ public class ValueSet extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -9160,13 +8690,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.compose;
-            if (v == null) {
-              v = new ValueSetComposeComponent(this.modelContext);
-              this.compose = v;
-            }
-          }
+          v = new ValueSetComposeComponent(this.modelContext);
+          this.compose = v;
         }
       }
       return v;
@@ -9203,13 +8728,8 @@ public class ValueSet extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expansion;
-            if (v == null) {
-              v = new ValueSetExpansionComponent(this.modelContext);
-              this.expansion = v;
-            }
-          }
+          v = new ValueSetExpansionComponent(this.modelContext);
+          this.expansion = v;
         }
       }
       return v;

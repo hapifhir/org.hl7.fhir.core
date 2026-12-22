@@ -18,6 +18,7 @@
   }
   
   public void addExtension(String url, DataType value) {
+    checkNotFrozen();
     if (disallowExtensions)
       throw new Error("Extensions are not allowed in this context");
     Extension ex = new Extension();
@@ -59,6 +60,7 @@
     * @param theUrl The URL. Must not be blank or null.
     */
    public void removeExtension(String theUrl) {
+     checkNotFrozen();
      for (int i = getExtensionList().size()-1; i >= 0; i--) {
        if (theUrl.equals(getExtensionList().get(i).getUrl()))
          getExtensionList().remove(i);
@@ -76,11 +78,13 @@
     }
 
     public Element setDisallowExtensions(boolean disallowExtensions) {
+      checkNotFrozen();
       this.disallowExtensions = disallowExtensions;
       return this;
     }
 
     public Element noExtensions() {
+      checkNotFrozen();
       this.disallowExtensions = true;
       return this;
     }

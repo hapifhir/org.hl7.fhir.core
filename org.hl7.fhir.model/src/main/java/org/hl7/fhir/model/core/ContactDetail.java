@@ -64,7 +64,7 @@ public class ContactDetail extends DataType implements ICompositeType {
      */
     @Child(name = "name", type = {StringType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of an individual to contact")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * The contact details for the individual (if a name was provided) or the organization.
@@ -73,7 +73,7 @@ public class ContactDetail extends DataType implements ICompositeType {
     @Description(shortDefinition="Contact details for individual or organization")
     protected List<ContactPoint> telecomList;
 
-    private static final long serialVersionUID = -581523901L;
+    private static final long serialVersionUID = 909200419L;
 
   /**
    * Constructor
@@ -107,13 +107,8 @@ public class ContactDetail extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -168,15 +163,10 @@ public class ContactDetail extends DataType implements ICompositeType {
       List<ContactPoint> l = this.telecomList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactPoint>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.telecomList;
-          if (l == null) {
-            l = new BaseList<ContactPoint>(this);
-            this.telecomList = l;
-          }
-        }
+        l = new BaseList<ContactPoint>(this);
+        this.telecomList = l;
       }
       return l;
     }

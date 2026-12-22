@@ -22,6 +22,7 @@
     return webPath;
   }
   public void setWebPath(String webPath) {
+    checkNotFrozen();
     this.webPath = webPath;
   }
 
@@ -38,6 +39,7 @@
   }
 
   public void setSourcePackage(PackageInformation sourcePackage) {
+    checkNotFrozen();
     this.sourcePackage = sourcePackage;
   }
   

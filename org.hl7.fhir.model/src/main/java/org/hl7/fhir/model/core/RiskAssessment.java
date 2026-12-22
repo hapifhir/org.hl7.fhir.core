@@ -69,14 +69,14 @@ public class RiskAssessment extends DomainResource {
         @Child(name = "outcome", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Possible outcome for the subject")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/risk-assessment-outcome-example")
-        protected volatile CodeableConcept outcome;
+        protected CodeableConcept outcome;
 
         /**
          * Indicates how likely the outcome is (in the specified timeframe). Range SHOULD be expressed as a Quantity (with a unit of '%'), rather than as a decimal value to make sure the percentage semantics are clear.
          */
         @Child(name = "probability", type = {DecimalType.class, Quantity.class, Range.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Likelihood of specified outcome")
-        protected volatile DataType probability;
+        protected DataType probability;
 
         /**
          * Indicates how likely the outcome is (in the specified timeframe), expressed as a qualitative value (e.g. low, medium, or high).
@@ -84,30 +84,30 @@ public class RiskAssessment extends DomainResource {
         @Child(name = "qualitativeRisk", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Likelihood of specified outcome as a qualitative value")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/risk-probability")
-        protected volatile CodeableConcept qualitativeRisk;
+        protected CodeableConcept qualitativeRisk;
 
         /**
          * Indicates the risk for this particular subject (with their specific characteristics) divided by the risk of the population in general.  (Numbers greater than 1 = higher risk than the population, numbers less than 1 = lower risk.).
          */
         @Child(name = "relativeRisk", type = {DecimalType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Relative likelihood")
-        protected volatile DecimalType relativeRisk;
+        protected DecimalType relativeRisk;
 
         /**
          * Indicates the period of time or age range of the subject to which the specified probability applies.
          */
         @Child(name = "when", type = {Period.class, Range.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Timeframe or age range")
-        protected volatile DataType when;
+        protected DataType when;
 
         /**
          * Additional information explaining the basis for the prediction.
          */
         @Child(name = "rationale", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Explanation of prediction")
-        protected volatile StringType rationale;
+        protected StringType rationale;
 
-        private static final long serialVersionUID = -515123519L;
+        private static final long serialVersionUID = -1090829193L;
 
     /**
      * Constructor
@@ -141,13 +141,8 @@ public class RiskAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.outcome;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.outcome = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.outcome = v;
             }
           }
           return v;
@@ -187,13 +182,8 @@ public class RiskAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.probability;
-              if (v == null) {
-                v = new DecimalType();
-                this.probability = v;
-              }
-            }
+            v = new DecimalType();
+            this.probability = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -215,13 +205,8 @@ public class RiskAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.probability;
-              if (v == null) {
-                v = new Quantity();
-                this.probability = v;
-              }
-            }
+            v = new Quantity();
+            this.probability = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -243,13 +228,8 @@ public class RiskAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.probability;
-              if (v == null) {
-                v = new Range();
-                this.probability = v;
-              }
-            }
+            v = new Range();
+            this.probability = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -293,13 +273,8 @@ public class RiskAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.qualitativeRisk;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.qualitativeRisk = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.qualitativeRisk = v;
             }
           }
           return v;
@@ -336,13 +311,8 @@ public class RiskAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.relativeRisk;
-                if (v == null) {
-                  v = new DecimalType(modelContext);
-                  this.relativeRisk = v;
-                }
-              }
+              v = new DecimalType(modelContext);
+              this.relativeRisk = v;
             }
           }
           return v;
@@ -428,13 +398,8 @@ public class RiskAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new Period();
-                this.when = v;
-              }
-            }
+            v = new Period();
+            this.when = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -456,13 +421,8 @@ public class RiskAssessment extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.when;
-              if (v == null) {
-                v = new Range();
-                this.when = v;
-              }
-            }
+            v = new Range();
+            this.when = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -506,13 +466,8 @@ public class RiskAssessment extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.rationale;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.rationale = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.rationale = v;
             }
           }
           return v;
@@ -863,14 +818,14 @@ public class RiskAssessment extends DomainResource {
      */
     @Child(name = "basedOn", type = {Reference.class}, order=1, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Request fulfilled by this assessment")
-    protected volatile Reference basedOn;
+    protected Reference basedOn;
 
     /**
      * A reference to a resource that this risk assessment is part of, such as a Procedure.
      */
     @Child(name = "parent", type = {Reference.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Part of this occurrence")
-    protected volatile Reference parent;
+    protected Reference parent;
 
     /**
      * The status of the RiskAssessment, using the same statuses as an Observation.
@@ -878,7 +833,7 @@ public class RiskAssessment extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="registered | in-process | specimen-in-process | preliminary | final | amended | corrected | appended | cancelled | entered-in-error | unknown | cannot-be-obtained")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-status")
-    protected volatile Enumeration<ObservationStatus> status;
+    protected Enumeration<ObservationStatus> status;
 
     /**
      * The algorithm, process or mechanism used to evaluate the risk.
@@ -886,7 +841,7 @@ public class RiskAssessment extends DomainResource {
     @Child(name = "method", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Evaluation mechanism")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/risk-assessment-method-example")
-    protected volatile CodeableConcept method;
+    protected CodeableConcept method;
 
     /**
      * The type or classification of the risk being assessed.
@@ -894,42 +849,42 @@ public class RiskAssessment extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Type of risk")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/risk-assessment-type-example")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The patient or group the risk assessment applies to.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who/what does assessment apply to?")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The encounter where the assessment was performed.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where was assessment performed?")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The date (and possibly time) the risk assessment was performed.
      */
     @Child(name = "occurrence", type = {DateTimeType.class, Period.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When was assessment made?")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * For assessments or prognosis specific to a particular condition, indicates the condition being assessed.
      */
     @Child(name = "condition", type = {Condition.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Condition assessed")
-    protected volatile Reference condition;
+    protected Reference condition;
 
     /**
      * The provider, patient, related person, or software application that performed the assessment.
      */
     @Child(name = "performer", type = {Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Device.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who did assessment?")
-    protected volatile Reference performer;
+    protected Reference performer;
 
     /**
      * The reason the risk assessment was performed.
@@ -957,7 +912,7 @@ public class RiskAssessment extends DomainResource {
      */
     @Child(name = "mitigation", type = {StringType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How to reduce risk")
-    protected volatile StringType mitigation;
+    protected StringType mitigation;
 
     /**
      * Additional comments about the risk assessment.
@@ -966,7 +921,7 @@ public class RiskAssessment extends DomainResource {
     @Description(shortDefinition="Comments on the risk assessment")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = 728446894L;
+    private static final long serialVersionUID = -1806461602L;
 
   /**
    * Constructor
@@ -1004,15 +959,10 @@ public class RiskAssessment extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1080,13 +1030,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.basedOn;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.basedOn = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.basedOn = v;
         }
       }
       return v;
@@ -1123,13 +1068,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.parent;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.parent = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.parent = v;
         }
       }
       return v;
@@ -1166,13 +1106,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<ObservationStatus>(modelContext, new ObservationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<ObservationStatus>(modelContext, new ObservationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1231,13 +1166,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.method;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.method = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.method = v;
         }
       }
       return v;
@@ -1274,13 +1204,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -1317,13 +1242,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1360,13 +1280,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1406,13 +1321,8 @@ public class RiskAssessment extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1434,13 +1344,8 @@ public class RiskAssessment extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Period();
-            this.occurrence = v;
-          }
-        }
+        v = new Period();
+        this.occurrence = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1484,13 +1389,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.condition;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.condition = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.condition = v;
         }
       }
       return v;
@@ -1527,13 +1427,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.performer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.performer = v;
         }
       }
       return v;
@@ -1562,15 +1457,10 @@ public class RiskAssessment extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1630,15 +1520,10 @@ public class RiskAssessment extends DomainResource {
       List<Reference> l = this.basisList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basisList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basisList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basisList = l;
       }
       return l;
     }
@@ -1698,15 +1583,10 @@ public class RiskAssessment extends DomainResource {
       List<RiskAssessmentPredictionComponent> l = this.predictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RiskAssessmentPredictionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.predictionList;
-          if (l == null) {
-            l = new BaseList<RiskAssessmentPredictionComponent>(this);
-            this.predictionList = l;
-          }
-        }
+        l = new BaseList<RiskAssessmentPredictionComponent>(this);
+        this.predictionList = l;
       }
       return l;
     }
@@ -1774,13 +1654,8 @@ public class RiskAssessment extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.mitigation;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.mitigation = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.mitigation = v;
         }
       }
       return v;
@@ -1835,15 +1710,10 @@ public class RiskAssessment extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

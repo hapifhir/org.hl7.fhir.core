@@ -62,37 +62,37 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
      */
     @Child(name = "country", type = {CodeableConcept.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The country in which the marketing status applies")
-    protected volatile CodeableConcept country;
+    protected CodeableConcept country;
 
     /**
      * The jurisdiction in which the marketing status applies.
      */
     @Child(name = "jurisdiction", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The jurisdiction in which the marketing status applies")
-    protected volatile CodeableConcept jurisdiction;
+    protected CodeableConcept jurisdiction;
 
     /**
      * This attribute provides information on the status of the marketing of the item.
      */
     @Child(name = "status", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="This attribute provides information on the status of the marketing of the item")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * The dates that the item is made available on the market by the owner (or where applicable, the manufacturer/distributor) in a country and/or jurisdiction. Note that “on the market” refers to the release of the item into the distribution chain.
      */
     @Child(name = "dateRange", type = {Period.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The dates that the item is made available on the market by the owner (or where applicable, the manufacturer/distributor) in a country and/or jurisdiction. Note that “on the market” refers to the release of the item into the distribution chain")
-    protected volatile Period dateRange;
+    protected Period dateRange;
 
     /**
      * The date when the item is due to be placed back on the market by the owner, manufacturer or distributor, after a suspension.
      */
     @Child(name = "restoreDate", type = {DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date when the item is due to be placed back on the market by the owner, manufacturer or distributor, after a suspension")
-    protected volatile DateTimeType restoreDate;
+    protected DateTimeType restoreDate;
 
-    private static final long serialVersionUID = -233617242L;
+    private static final long serialVersionUID = 2109084522L;
 
   /**
    * Constructor
@@ -137,13 +137,8 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.country;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.country = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.country = v;
         }
       }
       return v;
@@ -180,13 +175,8 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.jurisdiction;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.jurisdiction = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.jurisdiction = v;
         }
       }
       return v;
@@ -223,13 +213,8 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -266,13 +251,8 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dateRange;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.dateRange = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.dateRange = v;
         }
       }
       return v;
@@ -309,13 +289,8 @@ public class MarketingStatus extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.restoreDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.restoreDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.restoreDate = v;
         }
       }
       return v;

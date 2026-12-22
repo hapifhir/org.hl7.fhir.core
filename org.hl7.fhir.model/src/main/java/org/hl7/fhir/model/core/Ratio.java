@@ -62,16 +62,16 @@ public class Ratio extends DataType implements ICompositeType {
      */
     @Child(name = "numerator", type = {Quantity.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Numerator value")
-    protected volatile Quantity numerator;
+    protected Quantity numerator;
 
     /**
      * The value of the denominator.
      */
     @Child(name = "denominator", type = {Quantity.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Denominator value")
-    protected volatile Quantity denominator;
+    protected Quantity denominator;
 
-    private static final long serialVersionUID = 781665149L;
+    private static final long serialVersionUID = 1822832711L;
 
   /**
    * Constructor
@@ -105,13 +105,8 @@ public class Ratio extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.numerator;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.numerator = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.numerator = v;
         }
       }
       return v;
@@ -148,13 +143,8 @@ public class Ratio extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.denominator;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.denominator = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.denominator = v;
         }
       }
       return v;

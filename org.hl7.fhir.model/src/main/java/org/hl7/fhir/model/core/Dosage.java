@@ -66,23 +66,23 @@ public class Dosage extends BackboneType implements ICompositeType {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The kind of dose or rate specified")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/dose-rate-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Amount of medication per dose.
          */
         @Child(name = "dose", type = {Range.class, Quantity.class, Expression.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Amount of medication per dose")
-        protected volatile DataType dose;
+        protected DataType dose;
 
         /**
          * Amount of medication per unit of time.
          */
         @Child(name = "rate", type = {Ratio.class, Range.class, Quantity.class, Expression.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Amount of medication per unit of time")
-        protected volatile DataType rate;
+        protected DataType rate;
 
-        private static final long serialVersionUID = -1910735383L;
+        private static final long serialVersionUID = -775829923L;
 
     /**
      * Constructor
@@ -116,13 +116,8 @@ public class Dosage extends BackboneType implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -162,13 +157,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.dose;
-              if (v == null) {
-                v = new Range();
-                this.dose = v;
-              }
-            }
+            v = new Range();
+            this.dose = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -190,13 +180,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.dose;
-              if (v == null) {
-                v = new Quantity();
-                this.dose = v;
-              }
-            }
+            v = new Quantity();
+            this.dose = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -218,13 +203,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.dose;
-              if (v == null) {
-                v = new Expression();
-                this.dose = v;
-              }
-            }
+            v = new Expression();
+            this.dose = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -271,13 +251,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Ratio();
-                this.rate = v;
-              }
-            }
+            v = new Ratio();
+            this.rate = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -299,13 +274,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Range();
-                this.rate = v;
-              }
-            }
+            v = new Range();
+            this.rate = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -327,13 +297,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Quantity();
-                this.rate = v;
-              }
-            }
+            v = new Quantity();
+            this.rate = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -355,13 +320,8 @@ public class Dosage extends BackboneType implements ICompositeType {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Expression();
-                this.rate = v;
-              }
-            }
+            v = new Expression();
+            this.rate = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -624,7 +584,7 @@ public class Dosage extends BackboneType implements ICompositeType {
      */
     @Child(name = "text", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Free text dosage instructions e.g. SIG")
-    protected volatile StringType text;
+    protected StringType text;
 
     /**
      * Supplemental instructions to the patient on how to take the medication  (e.g. "with meals" or"take half to one hour before food") or warnings for the patient about the medication (e.g. "may cause drowsiness" or "avoid exposure of skin to direct sunlight or sunlamps").
@@ -639,21 +599,21 @@ public class Dosage extends BackboneType implements ICompositeType {
      */
     @Child(name = "patientInstruction", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Patient or consumer oriented instructions")
-    protected volatile StringType patientInstruction;
+    protected StringType patientInstruction;
 
     /**
      * When medication should be administered.
      */
     @Child(name = "timing", type = {Timing.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When medication should be administered")
-    protected volatile Timing timing;
+    protected Timing timing;
 
     /**
      * Indicates whether the Medication is only taken when needed within a specific dosing schedule (Boolean option).
      */
     @Child(name = "asNeeded", type = {BooleanType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Take \"as needed\"")
-    protected volatile BooleanType asNeeded;
+    protected BooleanType asNeeded;
 
     /**
      * Indicates whether the Medication is only taken based on a precondition for taking the Medication (CodeableConcept).
@@ -669,7 +629,7 @@ public class Dosage extends BackboneType implements ICompositeType {
     @Child(name = "site", type = {CodeableReference.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Body site to administer to")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/approach-site-codes")
-    protected volatile CodeableReference site;
+    protected CodeableReference site;
 
     /**
      * How drug should enter body.
@@ -677,7 +637,7 @@ public class Dosage extends BackboneType implements ICompositeType {
     @Child(name = "route", type = {CodeableConcept.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How drug should enter body")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/route-codes")
-    protected volatile CodeableConcept route;
+    protected CodeableConcept route;
 
     /**
      * Technique for administering medication.
@@ -685,7 +645,7 @@ public class Dosage extends BackboneType implements ICompositeType {
     @Child(name = "method", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Technique for administering medication")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administration-method-codes")
-    protected volatile CodeableConcept method;
+    protected CodeableConcept method;
 
     /**
      * Depending on the resource,this is the amount of medication administered, to  be administered or typical amount to be administered.
@@ -699,9 +659,9 @@ public class Dosage extends BackboneType implements ICompositeType {
      */
     @Child(name = "safety", type = {DosageSafety.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Safety Information about the this dosage instructions")
-    protected volatile DosageSafety safety;
+    protected DosageSafety safety;
 
-    private static final long serialVersionUID = -1648772171L;
+    private static final long serialVersionUID = -153182105L;
 
   /**
    * Constructor
@@ -727,15 +687,10 @@ public class Dosage extends BackboneType implements ICompositeType {
       List<DosageCondition> l = this.conditionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DosageCondition>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conditionList;
-          if (l == null) {
-            l = new BaseList<DosageCondition>(this);
-            this.conditionList = l;
-          }
-        }
+        l = new BaseList<DosageCondition>(this);
+        this.conditionList = l;
       }
       return l;
     }
@@ -803,13 +758,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;
@@ -864,15 +814,10 @@ public class Dosage extends BackboneType implements ICompositeType {
       List<CodeableConcept> l = this.additionalInstructionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.additionalInstructionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.additionalInstructionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.additionalInstructionList = l;
       }
       return l;
     }
@@ -940,13 +885,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patientInstruction;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.patientInstruction = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.patientInstruction = v;
         }
       }
       return v;
@@ -1009,13 +949,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.timing;
-            if (v == null) {
-              v = new Timing(this.modelContext);
-              this.timing = v;
-            }
-          }
+          v = new Timing(this.modelContext);
+          this.timing = v;
         }
       }
       return v;
@@ -1052,13 +987,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asNeeded;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.asNeeded = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.asNeeded = v;
         }
       }
       return v;
@@ -1109,15 +1039,10 @@ public class Dosage extends BackboneType implements ICompositeType {
       List<CodeableConcept> l = this.asNeededForList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.asNeededForList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.asNeededForList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.asNeededForList = l;
       }
       return l;
     }
@@ -1185,13 +1110,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.site;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.site = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.site = v;
         }
       }
       return v;
@@ -1228,13 +1148,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.route;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.route = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.route = v;
         }
       }
       return v;
@@ -1271,13 +1186,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.method;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.method = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.method = v;
         }
       }
       return v;
@@ -1306,15 +1216,10 @@ public class Dosage extends BackboneType implements ICompositeType {
       List<DosageDoseAndRateComponent> l = this.doseAndRateList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DosageDoseAndRateComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.doseAndRateList;
-          if (l == null) {
-            l = new BaseList<DosageDoseAndRateComponent>(this);
-            this.doseAndRateList = l;
-          }
-        }
+        l = new BaseList<DosageDoseAndRateComponent>(this);
+        this.doseAndRateList = l;
       }
       return l;
     }
@@ -1382,13 +1287,8 @@ public class Dosage extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.safety;
-            if (v == null) {
-              v = new DosageSafety(this.modelContext);
-              this.safety = v;
-            }
-          }
+          v = new DosageSafety(this.modelContext);
+          this.safety = v;
         }
       }
       return v;

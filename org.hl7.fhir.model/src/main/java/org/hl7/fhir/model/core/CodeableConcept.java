@@ -70,9 +70,9 @@ public class CodeableConcept extends DataType implements ICompositeType {
      */
     @Child(name = "text", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Plain text representation of the concept")
-    protected volatile StringType text;
+    protected StringType text;
 
-    private static final long serialVersionUID = -966281138L;
+    private static final long serialVersionUID = -2118378320L;
 
   /**
    * Constructor
@@ -98,15 +98,10 @@ public class CodeableConcept extends DataType implements ICompositeType {
       List<Coding> l = this.codingList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codingList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.codingList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.codingList = l;
       }
       return l;
     }
@@ -174,13 +169,8 @@ public class CodeableConcept extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;
@@ -504,6 +494,7 @@ public boolean hasCoding(String system, String code) {
 
 
   public void removeCoding(String system, String version, String code) {
+    checkNotFrozen();
     getCodingList().removeIf(c ->
       (system == null || system.equals(c.getSystem())) &&
         (version == null || version.equals(c.getVersion())) &&

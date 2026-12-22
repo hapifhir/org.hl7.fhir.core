@@ -251,16 +251,16 @@ public class MedicationAdministration extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/med-admin-perform-function")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * Indicates who or what performed the medication administration.
          */
         @Child(name = "actor", type = {CodeableReference.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who or what performed the medication administration")
-        protected volatile CodeableReference actor;
+        protected CodeableReference actor;
 
-        private static final long serialVersionUID = 985218734L;
+        private static final long serialVersionUID = 132660798L;
 
     /**
      * Constructor
@@ -305,13 +305,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -348,13 +343,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -547,7 +537,7 @@ public class MedicationAdministration extends DomainResource {
          */
         @Child(name = "text", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Free text dosage instructions e.g. SIG")
-        protected volatile StringType text;
+        protected StringType text;
 
         /**
          * A coded specification of the anatomic site where the medication first entered the body.  For example, "left arm".
@@ -555,7 +545,7 @@ public class MedicationAdministration extends DomainResource {
         @Child(name = "site", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Body site administered to")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/approach-site-codes")
-        protected volatile CodeableConcept site;
+        protected CodeableConcept site;
 
         /**
          * A code specifying the route or physiological path of administration of a therapeutic agent into or onto the patient.  For example, topical, intravenous, etc.
@@ -563,7 +553,7 @@ public class MedicationAdministration extends DomainResource {
         @Child(name = "route", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Path of substance into body")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/route-codes")
-        protected volatile CodeableConcept route;
+        protected CodeableConcept route;
 
         /**
          * A coded value indicating the method by which the medication is intended to be or was introduced into or on the body.  This attribute will most often NOT be populated.  It is most commonly used for injections.  For example, Slow Push, Deep IV.
@@ -571,23 +561,23 @@ public class MedicationAdministration extends DomainResource {
         @Child(name = "method", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How drug was administered")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/administration-method-codes")
-        protected volatile CodeableConcept method;
+        protected CodeableConcept method;
 
         /**
          * The amount of the medication given at one administration event.   Use this value when the administration is essentially an instantaneous event such as a swallowing a tablet or giving an injection.
          */
         @Child(name = "dose", type = {Quantity.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Amount of medication per dose")
-        protected volatile Quantity dose;
+        protected Quantity dose;
 
         /**
          * Identifies the speed with which the medication was or will be introduced into the patient.  Typically, the rate for an infusion e.g. 100 ml per 1 hour or 100 ml/hr.  May also be expressed as a rate per unit of time, e.g. 500 ml per 2 hours.  Other examples:  200 mcg/min or 200 mcg/1 minute; 1 liter/8 hours.
          */
         @Child(name = "rate", type = {Ratio.class, Quantity.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Dose quantity per unit of time")
-        protected volatile DataType rate;
+        protected DataType rate;
 
-        private static final long serialVersionUID = 935709082L;
+        private static final long serialVersionUID = -790059924L;
 
     /**
      * Constructor
@@ -621,13 +611,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.text;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.text = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.text = v;
             }
           }
           return v;
@@ -690,13 +675,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.site;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.site = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.site = v;
             }
           }
           return v;
@@ -733,13 +713,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.route;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.route = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.route = v;
             }
           }
           return v;
@@ -776,13 +751,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.method;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.method = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.method = v;
             }
           }
           return v;
@@ -819,13 +789,8 @@ public class MedicationAdministration extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.dose;
-                if (v == null) {
-                  v = new Quantity(this.modelContext);
-                  this.dose = v;
-                }
-              }
+              v = new Quantity(this.modelContext);
+              this.dose = v;
             }
           }
           return v;
@@ -865,13 +830,8 @@ public class MedicationAdministration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Ratio();
-                this.rate = v;
-              }
-            }
+            v = new Ratio();
+            this.rate = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -893,13 +853,8 @@ public class MedicationAdministration extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.rate;
-              if (v == null) {
-                v = new Quantity();
-                this.rate = v;
-              }
-            }
+            v = new Quantity();
+            this.rate = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1233,7 +1188,7 @@ public class MedicationAdministration extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=3, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="in-progress | not-done | on-hold | completed | entered-in-error | stopped | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-admin-status")
-    protected volatile Enumeration<MedicationAdministrationStatusCodes> status;
+    protected Enumeration<MedicationAdministrationStatusCodes> status;
 
     /**
      * A code indicating why the status of the administration changed.
@@ -1257,21 +1212,21 @@ public class MedicationAdministration extends DomainResource {
     @Child(name = "medication", type = {CodeableReference.class}, order=6, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What was administered")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-codes")
-    protected volatile CodeableReference medication;
+    protected CodeableReference medication;
 
     /**
      * The person or animal or group receiving the medication.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who received medication")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The visit, admission, or other contact between patient and health care provider during which the medication administration was performed.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Encounter administered as part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Additional information (for example, patient height and weight) that supports the administration of the medication.  This attribute can be used to provide documentation of specific characteristics of the patient present at the time of administration.  For example, if the dose says "give "x" if the heartrate exceeds "y"", then the heart rate can be included using this attribute.
@@ -1285,21 +1240,21 @@ public class MedicationAdministration extends DomainResource {
      */
     @Child(name = "occurrence", type = {DateTimeType.class, Period.class, Timing.class}, order=10, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Specific date/time or interval of time during which the administration took place (or did not take place)")
-    protected volatile DataType occurrence;
+    protected DataType occurrence;
 
     /**
      * The date the occurrence of the  MedicationAdministration was first captured in the record - potentially significantly after the occurrence of the event.
      */
     @Child(name = "recorded", type = {DateTimeType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the MedicationAdministration was first captured in the subject's record")
-    protected volatile DateTimeType recorded;
+    protected DateTimeType recorded;
 
     /**
      * An indication that the full dose was not administered.
      */
     @Child(name = "isSubPotent", type = {BooleanType.class}, order=12, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="An indication that the full ordered dose was not administered")
-    protected volatile BooleanType isSubPotent;
+    protected BooleanType isSubPotent;
 
     /**
      * The reason or reasons why the full dose was not administered.
@@ -1329,7 +1284,7 @@ public class MedicationAdministration extends DomainResource {
      */
     @Child(name = "request", type = {MedicationRequest.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Request administration performed against")
-    protected volatile Reference request;
+    protected Reference request;
 
     /**
      * The device that is to be used for the administration of the medication (for example, PCA Pump).
@@ -1350,7 +1305,7 @@ public class MedicationAdministration extends DomainResource {
      */
     @Child(name = "dosage", type = {}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Details of how medication was taken")
-    protected volatile MedicationAdministrationDosageComponent dosage;
+    protected MedicationAdministrationDosageComponent dosage;
 
     /**
      * A summary of the events of interest that have occurred, such as when the administration was verified.
@@ -1359,7 +1314,7 @@ public class MedicationAdministration extends DomainResource {
     @Description(shortDefinition="A list of events of interest in the lifecycle")
     protected List<Reference> eventHistoryList;
 
-    private static final long serialVersionUID = 901107500L;
+    private static final long serialVersionUID = 1772528506L;
 
   /**
    * Constructor
@@ -1399,15 +1354,10 @@ public class MedicationAdministration extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1467,15 +1417,10 @@ public class MedicationAdministration extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -1535,15 +1480,10 @@ public class MedicationAdministration extends DomainResource {
       List<Reference> l = this.partOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.partOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.partOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.partOfList = l;
       }
       return l;
     }
@@ -1611,13 +1551,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<MedicationAdministrationStatusCodes>(modelContext, new MedicationAdministrationStatusCodesEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<MedicationAdministrationStatusCodes>(modelContext, new MedicationAdministrationStatusCodesEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1668,15 +1603,10 @@ public class MedicationAdministration extends DomainResource {
       List<CodeableConcept> l = this.statusReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.statusReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.statusReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.statusReasonList = l;
       }
       return l;
     }
@@ -1736,15 +1666,10 @@ public class MedicationAdministration extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1812,13 +1737,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.medication;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.medication = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.medication = v;
         }
       }
       return v;
@@ -1855,13 +1775,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -1898,13 +1813,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -1933,15 +1843,10 @@ public class MedicationAdministration extends DomainResource {
       List<Reference> l = this.supportingInformationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInformationList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInformationList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInformationList = l;
       }
       return l;
     }
@@ -2012,13 +1917,8 @@ public class MedicationAdministration extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new DateTimeType();
-            this.occurrence = v;
-          }
-        }
+        v = new DateTimeType();
+        this.occurrence = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2040,13 +1940,8 @@ public class MedicationAdministration extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Period();
-            this.occurrence = v;
-          }
-        }
+        v = new Period();
+        this.occurrence = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2068,13 +1963,8 @@ public class MedicationAdministration extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.occurrence;
-          if (v == null) {
-            v = new Timing();
-            this.occurrence = v;
-          }
-        }
+        v = new Timing();
+        this.occurrence = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -2118,13 +2008,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorded;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.recorded = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.recorded = v;
         }
       }
       return v;
@@ -2187,13 +2072,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.isSubPotent;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.isSubPotent = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.isSubPotent = v;
         }
       }
       return v;
@@ -2244,15 +2124,10 @@ public class MedicationAdministration extends DomainResource {
       List<CodeableConcept> l = this.subPotentReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.subPotentReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.subPotentReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.subPotentReasonList = l;
       }
       return l;
     }
@@ -2312,15 +2187,10 @@ public class MedicationAdministration extends DomainResource {
       List<MedicationAdministrationPerformerComponent> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicationAdministrationPerformerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<MedicationAdministrationPerformerComponent>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<MedicationAdministrationPerformerComponent>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -2380,15 +2250,10 @@ public class MedicationAdministration extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -2456,13 +2321,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.request;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.request = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.request = v;
         }
       }
       return v;
@@ -2491,15 +2351,10 @@ public class MedicationAdministration extends DomainResource {
       List<CodeableReference> l = this.deviceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.deviceList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.deviceList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.deviceList = l;
       }
       return l;
     }
@@ -2559,15 +2414,10 @@ public class MedicationAdministration extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2635,13 +2485,8 @@ public class MedicationAdministration extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dosage;
-            if (v == null) {
-              v = new MedicationAdministrationDosageComponent(this.modelContext);
-              this.dosage = v;
-            }
-          }
+          v = new MedicationAdministrationDosageComponent(this.modelContext);
+          this.dosage = v;
         }
       }
       return v;
@@ -2670,15 +2515,10 @@ public class MedicationAdministration extends DomainResource {
       List<Reference> l = this.eventHistoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.eventHistoryList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.eventHistoryList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.eventHistoryList = l;
       }
       return l;
     }

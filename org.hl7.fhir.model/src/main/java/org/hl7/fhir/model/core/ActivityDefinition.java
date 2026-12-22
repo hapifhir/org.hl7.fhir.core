@@ -331,21 +331,21 @@ public class ActivityDefinition extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="careteam | device | group | healthcareservice | location | organization | patient | practitioner | practitionerrole | relatedperson")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-type")
-        protected volatile Enumeration<ActionParticipantType> type;
+        protected Enumeration<ActionParticipantType> type;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeCanonical", type = {CanonicalType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile CanonicalType typeCanonical;
+        protected CanonicalType typeCanonical;
 
         /**
          * The type of participant in the action.
          */
         @Child(name = "typeReference", type = {BiologicallyDerivedProduct.class, CareTeam.class, Device.class, Endpoint.class, HealthcareService.class, Location.class, Medication.class, MedicinalProductDefinition.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, Specimen.class, Substance.class, SubstanceDefinition.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Who or what can participate")
-        protected volatile Reference typeReference;
+        protected Reference typeReference;
 
         /**
          * The role the participant should play in performing the described action.
@@ -353,7 +353,7 @@ public class ActivityDefinition extends MetadataResource {
         @Child(name = "role", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Nurse, Surgeon, Parent, etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/action-participant-role")
-        protected volatile CodeableConcept role;
+        protected CodeableConcept role;
 
         /**
          * Indicates how the actor will be involved in the action - author, reviewer, witness, etc.
@@ -361,9 +361,9 @@ public class ActivityDefinition extends MetadataResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="E.g. Author, Reviewer, Witness, etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/action-participant-function-example")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
-        private static final long serialVersionUID = -19838789L;
+        private static final long serialVersionUID = -245111715L;
 
     /**
      * Constructor
@@ -397,13 +397,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<ActionParticipantType>(modelContext, new ActionParticipantTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -466,13 +461,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeCanonical;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.typeCanonical = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.typeCanonical = v;
             }
           }
           return v;
@@ -535,13 +525,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeReference;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.typeReference = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.typeReference = v;
             }
           }
           return v;
@@ -578,13 +563,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.role;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.role = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.role = v;
             }
           }
           return v;
@@ -621,13 +601,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -899,16 +874,16 @@ public class ActivityDefinition extends MetadataResource {
          */
         @Child(name = "path", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The path to the element to be set dynamically")
-        protected volatile StringType path;
+        protected StringType path;
 
         /**
          * An expression specifying the value of the customized element.
          */
         @Child(name = "expression", type = {Expression.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="An expression that provides the dynamic value for the customization")
-        protected volatile Expression expression;
+        protected Expression expression;
 
-        private static final long serialVersionUID = 1386035988L;
+        private static final long serialVersionUID = 1230642886L;
 
     /**
      * Constructor
@@ -954,13 +929,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.path;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.path = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.path = v;
             }
           }
           return v;
@@ -1019,13 +989,8 @@ public class ActivityDefinition extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expression;
-                if (v == null) {
-                  v = new Expression(this.modelContext);
-                  this.expression = v;
-                }
-              }
+              v = new Expression(this.modelContext);
+              this.expression = v;
             }
           }
           return v;
@@ -1215,7 +1180,7 @@ public class ActivityDefinition extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this activity definition, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this activity definition when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -1229,7 +1194,7 @@ public class ActivityDefinition extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the activity definition")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -1237,28 +1202,28 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the activity definition. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this activity definition (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the activity definition.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this activity definition (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * An explanatory or alternate title for the activity definition giving additional information about its content.
      */
     @Child(name = "subtitle", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Subordinate title of the activity definition")
-    protected volatile StringType subtitle;
+    protected StringType subtitle;
 
     /**
      * The status of this activity definition. Enables tracking the life-cycle of the content.
@@ -1266,14 +1231,14 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=7, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this activity definition is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * A code, group definition, or canonical reference that describes  or identifies the intended subject of the activity being defined.  Canonical references are allowed to support the definition of protocols for drug and substance quality specifications, and is allowed to reference a MedicinalProductDefinition, SubstanceDefinition, AdministrableProductDefinition, ManufacturedItemDefinition, or PackagedProductDefinition resource.
@@ -1281,21 +1246,21 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "subject", type = {CodeableConcept.class, Group.class, MedicinalProductDefinition.class, SubstanceDefinition.class, AdministrableProductDefinition.class, ManufacturedItemDefinition.class, PackagedProductDefinition.class, CanonicalType.class}, order=9, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Type of individual the activity definition is intended for")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/participant-resource-types")
-    protected volatile DataType subject;
+    protected DataType subject;
 
     /**
      * The date  (and optionally time) when the activity definition was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the activity definition changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the activity definition.
      */
     @Child(name = "publisher", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -1309,7 +1274,7 @@ public class ActivityDefinition extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Natural language description of the activity definition")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate activity definition instances.
@@ -1331,49 +1296,49 @@ public class ActivityDefinition extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this activity definition is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A detailed description of how the activity definition is used from a clinical perspective.
      */
     @Child(name = "usage", type = {MarkdownType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Describes the clinical usage of the activity definition")
-    protected volatile MarkdownType usage;
+    protected MarkdownType usage;
 
     /**
      * A copyright statement relating to the activity definition and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the activity definition.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=19, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=20, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the activity definition was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=21, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the activity definition was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the activity definition content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=22, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the activity definition is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptive topics related to the content of the activity. Topics provide a high-level categorization of the activity that can be useful for filtering and searching.
@@ -1431,14 +1396,14 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "kind", type = {CodeType.class}, order=30, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Kind of resource")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-resource-types")
-    protected volatile Enumeration<RequestResourceTypes> kind;
+    protected Enumeration<RequestResourceTypes> kind;
 
     /**
      * A profile to which the target of the activity definition is expected to conform.
      */
     @Child(name = "profile", type = {CanonicalType.class}, order=31, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What profile the resource needs to conform to")
-    protected volatile CanonicalType profile;
+    protected CanonicalType profile;
 
     /**
      * Detailed description of the type of activity; e.g. What lab test, what procedure, what kind of encounter.
@@ -1446,7 +1411,7 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=32, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Detail type of activity")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Indicates the level of authority/intentionality associated with the activity and where the request should fit into the workflow chain.
@@ -1454,7 +1419,7 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "intent", type = {CodeType.class}, order=33, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="proposal | solicit-offer | offer-response | plan | directive | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-intent")
-    protected volatile Enumeration<RequestIntent> intent;
+    protected Enumeration<RequestIntent> intent;
 
     /**
      * Indicates how quickly the activity  should be addressed with respect to other requests.
@@ -1462,21 +1427,21 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "priority", type = {CodeType.class}, order=34, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * Set this to true if the definition is to indicate that a particular activity should NOT be performed. If true, this element should be interpreted to reinforce a negative coding. For example NPO as a code with a doNotPerform of true would still indicate to NOT perform the action.
      */
     @Child(name = "doNotPerform", type = {BooleanType.class}, order=35, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="True if the activity should not be performed")
-    protected volatile BooleanType doNotPerform;
+    protected BooleanType doNotPerform;
 
     /**
      * The timing or frequency upon which the described activity is to occur.
      */
     @Child(name = "timing", type = {Timing.class, Age.class, Range.class, Duration.class, RelativeTime.class}, order=36, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When activity is to occur")
-    protected volatile DataType timing;
+    protected DataType timing;
 
     /**
      * If a CodeableConcept is present, it indicates the pre-condition for performing the service.  For example "pain", "on flare-up", etc.
@@ -1484,14 +1449,14 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "asNeeded", type = {BooleanType.class, CodeableConcept.class}, order=37, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Preconditions for service")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-as-needed-reason")
-    protected volatile DataType asNeeded;
+    protected DataType asNeeded;
 
     /**
      * Identifies the facility where the activity will occur; e.g. home, hospital, specific clinic, etc.
      */
     @Child(name = "location", type = {CodeableReference.class}, order=38, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Where it should happen")
-    protected volatile CodeableReference location;
+    protected CodeableReference location;
 
     /**
      * Indicates who should participate in performing the action described.
@@ -1506,21 +1471,21 @@ public class ActivityDefinition extends MetadataResource {
     @Child(name = "product", type = {Medication.class, MedicinalProductDefinition.class, Ingredient.class, SubstanceDefinition.class, CodeableConcept.class}, order=40, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What's administered/supplied")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medication-codes")
-    protected volatile DataType product;
+    protected DataType product;
 
     /**
      * Identifies the quantity expected to be consumed at once (per dose, per meal, etc.).
      */
     @Child(name = "quantity", type = {Quantity.class}, order=41, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="How much is administered/consumed/supplied")
-    protected volatile Quantity quantity;
+    protected Quantity quantity;
 
     /**
      * Provides detailed dosage instructions in the same way that they are described for MedicationRequest resources.
      */
     @Child(name = "dosageInstruction", type = {DosageDetails.class}, order=42, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Detailed dosage instructions")
-    protected volatile DosageDetails dosageInstruction;
+    protected DosageDetails dosageInstruction;
 
     /**
      * Indicates the sites on the subject's body where the procedure should be performed (I.e. the target sites).
@@ -1556,7 +1521,7 @@ public class ActivityDefinition extends MetadataResource {
      */
     @Child(name = "transform", type = {CanonicalType.class}, order=47, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Transform to apply the template")
-    protected volatile CanonicalType transform;
+    protected CanonicalType transform;
 
     /**
      * Dynamic values that will be evaluated to produce values for elements of the resulting resource. For example, if the dosage of a medication must be computed based on the patient's weight, a dynamic value would be used to specify an expression that calculated the weight, and the path on the request resource that would contain the result.
@@ -1565,7 +1530,7 @@ public class ActivityDefinition extends MetadataResource {
     @Description(shortDefinition="Dynamic aspects of the definition")
     protected List<ActivityDefinitionDynamicValueComponent> dynamicValueList;
 
-    private static final long serialVersionUID = 1245039210L;
+    private static final long serialVersionUID = -617455370L;
 
   /**
    * Constructor
@@ -1610,13 +1575,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -1671,15 +1631,10 @@ public class ActivityDefinition extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1747,13 +1702,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -1819,13 +1769,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1847,13 +1792,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1897,13 +1837,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -1966,13 +1901,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -2035,13 +1965,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subtitle;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.subtitle = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.subtitle = v;
         }
       }
       return v;
@@ -2104,13 +2029,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -2169,13 +2089,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -2237,13 +2152,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.subject = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.subject = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2265,13 +2175,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new Reference();
-            this.subject = v;
-          }
-        }
+        v = new Reference();
+        this.subject = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2293,13 +2198,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.subject;
-          if (v == null) {
-            v = new CanonicalType();
-            this.subject = v;
-          }
-        }
+        v = new CanonicalType();
+        this.subject = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2343,13 +2243,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2412,13 +2307,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -2473,15 +2363,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -2549,13 +2434,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2610,15 +2490,10 @@ public class ActivityDefinition extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -2678,15 +2553,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -2754,13 +2624,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -2823,13 +2688,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.usage;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.usage = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.usage = v;
         }
       }
       return v;
@@ -2892,13 +2752,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -2961,13 +2816,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -3030,13 +2880,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -3099,13 +2944,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -3168,13 +3008,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -3203,15 +3038,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -3271,15 +3101,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -3339,15 +3164,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -3407,15 +3227,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -3475,15 +3290,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -3543,15 +3353,10 @@ public class ActivityDefinition extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -3611,15 +3416,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CanonicalType> l = this.libraryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.libraryList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.libraryList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.libraryList = l;
       }
       return l;
     }
@@ -3690,13 +3490,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<RequestResourceTypes>(modelContext, new RequestResourceTypesEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<RequestResourceTypes>(modelContext, new RequestResourceTypesEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -3759,13 +3554,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.profile;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.profile = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.profile = v;
         }
       }
       return v;
@@ -3828,13 +3618,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -3871,13 +3656,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<RequestIntent>(modelContext, new RequestIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -3940,13 +3720,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -4009,13 +3784,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doNotPerform;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.doNotPerform = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.doNotPerform = v;
         }
       }
       return v;
@@ -4077,13 +3847,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new Timing();
-            this.timing = v;
-          }
-        }
+        v = new Timing();
+        this.timing = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -4105,13 +3870,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new Age();
-            this.timing = v;
-          }
-        }
+        v = new Age();
+        this.timing = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -4133,13 +3893,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new Range();
-            this.timing = v;
-          }
-        }
+        v = new Range();
+        this.timing = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4161,13 +3916,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new Duration();
-            this.timing = v;
-          }
-        }
+        v = new Duration();
+        this.timing = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -4189,13 +3939,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new RelativeTime();
-            this.timing = v;
-          }
-        }
+        v = new RelativeTime();
+        this.timing = v;
       }
       if (!(v instanceof RelativeTime))
         throw new FHIRException("Type mismatch: the type RelativeTime was expected, but "+v.getClass().getName()+" was encountered");
@@ -4242,13 +3987,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.asNeeded;
-          if (v == null) {
-            v = new BooleanType();
-            this.asNeeded = v;
-          }
-        }
+        v = new BooleanType();
+        this.asNeeded = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4270,13 +4010,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.asNeeded;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.asNeeded = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.asNeeded = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4320,13 +4055,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new CodeableReference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new CodeableReference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -4355,15 +4085,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ActivityDefinitionParticipantComponent> l = this.participantList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ActivityDefinitionParticipantComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.participantList;
-          if (l == null) {
-            l = new BaseList<ActivityDefinitionParticipantComponent>(this);
-            this.participantList = l;
-          }
-        }
+        l = new BaseList<ActivityDefinitionParticipantComponent>(this);
+        this.participantList = l;
       }
       return l;
     }
@@ -4434,13 +4159,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.product;
-          if (v == null) {
-            v = new Reference();
-            this.product = v;
-          }
-        }
+        v = new Reference();
+        this.product = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4462,13 +4182,8 @@ public class ActivityDefinition extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.product;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.product = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.product = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4512,13 +4227,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.quantity;
-            if (v == null) {
-              v = new Quantity(this.modelContext);
-              this.quantity = v;
-            }
-          }
+          v = new Quantity(this.modelContext);
+          this.quantity = v;
         }
       }
       return v;
@@ -4555,13 +4265,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dosageInstruction;
-            if (v == null) {
-              v = new DosageDetails(this.modelContext);
-              this.dosageInstruction = v;
-            }
-          }
+          v = new DosageDetails(this.modelContext);
+          this.dosageInstruction = v;
         }
       }
       return v;
@@ -4590,15 +4295,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CodeableConcept> l = this.bodySiteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.bodySiteList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.bodySiteList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.bodySiteList = l;
       }
       return l;
     }
@@ -4658,15 +4358,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CanonicalType> l = this.specimenRequirementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specimenRequirementList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.specimenRequirementList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.specimenRequirementList = l;
       }
       return l;
     }
@@ -4729,15 +4424,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CanonicalType> l = this.observationRequirementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.observationRequirementList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.observationRequirementList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.observationRequirementList = l;
       }
       return l;
     }
@@ -4800,15 +4490,10 @@ public class ActivityDefinition extends MetadataResource {
       List<CanonicalType> l = this.observationResultRequirementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.observationResultRequirementList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.observationResultRequirementList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.observationResultRequirementList = l;
       }
       return l;
     }
@@ -4879,13 +4564,8 @@ public class ActivityDefinition extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.transform;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.transform = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.transform = v;
         }
       }
       return v;
@@ -4940,15 +4620,10 @@ public class ActivityDefinition extends MetadataResource {
       List<ActivityDefinitionDynamicValueComponent> l = this.dynamicValueList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ActivityDefinitionDynamicValueComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dynamicValueList;
-          if (l == null) {
-            l = new BaseList<ActivityDefinitionDynamicValueComponent>(this);
-            this.dynamicValueList = l;
-          }
-        }
+        l = new BaseList<ActivityDefinitionDynamicValueComponent>(this);
+        this.dynamicValueList = l;
       }
       return l;
     }

@@ -385,14 +385,14 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code that identifies the filter")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * A description of how or why the filter is used.
          */
         @Child(name = "description", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How or why the filter is used")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * A list of operators that can be used with the filter.
@@ -407,9 +407,9 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "value", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code from the system, or regex criteria, or boolean value for exists")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -2071656604L;
+        private static final long serialVersionUID = 1234438396L;
 
     /**
      * Constructor
@@ -456,13 +456,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -521,13 +516,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -582,15 +572,10 @@ public class CodeSystem extends MetadataResource {
           List<Enumeration<FilterOperator>> l = this.operatorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<FilterOperator>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.operatorList;
-              if (l == null) {
-                l = new BaseList<Enumeration<FilterOperator>>(this);
-                this.operatorList = l;
-              }
-            }
+            l = new BaseList<Enumeration<FilterOperator>>(this);
+            this.operatorList = l;
           }
           return l;
         }
@@ -661,13 +646,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -939,21 +919,21 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifies the property on the concepts, and when referred to in operations")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Reference to the formal meaning of the property. One possible source of meaning is the [Concept Properties](codesystem-concept-properties.html) code system.
          */
         @Child(name = "uri", type = {UriType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Formal identifier for the property")
-        protected volatile UriType uri;
+        protected UriType uri;
 
         /**
          * A description of the property- why it is defined, and how its value might be used.
          */
         @Child(name = "description", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Why the property is defined, and/or what it conveys")
-        protected volatile StringType description;
+        protected StringType description;
 
         /**
          * The type of the property value. Properties of type "code" contain a code defined by the code system or another code system.
@@ -961,9 +941,9 @@ public class CodeSystem extends MetadataResource {
         @Child(name = "type", type = {CodeType.class}, order=4, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="code | Coding | string | integer | boolean | dateTime | decimal")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/concept-property-type")
-        protected volatile Enumeration<PropertyType> type;
+        protected Enumeration<PropertyType> type;
 
-        private static final long serialVersionUID = 1052925611L;
+        private static final long serialVersionUID = 802597909L;
 
     /**
      * Constructor
@@ -1009,13 +989,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1074,13 +1049,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new UriType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new UriType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -1143,13 +1113,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -1212,13 +1177,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new Enumeration<PropertyType>(modelContext, new PropertyTypeEnumFactory(modelContext));
-                  this.type = v;
-                }
-              }
+              v = new Enumeration<PropertyType>(modelContext, new PropertyTypeEnumFactory(modelContext));
+              this.type = v;
             }
           }
           return v;
@@ -1485,21 +1445,21 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code that identifies concept")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * A human readable string that is the recommended default way to present this concept to a user.
          */
         @Child(name = "display", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Text to display to the user")
-        protected volatile StringType display;
+        protected StringType display;
 
         /**
          * The formal definition of the concept. The code system resource does not make formal definitions required, because of the prevalence of legacy systems. However, they are highly recommended, as without them there is no formal meaning associated with the concept.
          */
         @Child(name = "definition", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Formal definition")
-        protected volatile StringType definition;
+        protected StringType definition;
 
         /**
          * Additional representations for the concept - other languages, aliases, specialized purposes, used for particular purposes, etc.
@@ -1522,7 +1482,7 @@ public class CodeSystem extends MetadataResource {
         @Description(shortDefinition="Child Concepts (is-a/contains/categorizes)")
         protected List<ConceptDefinitionComponent> conceptList;
 
-        private static final long serialVersionUID = -1471620808L;
+        private static final long serialVersionUID = -384447172L;
 
     /**
      * Constructor
@@ -1567,13 +1527,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1632,13 +1587,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.display;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.display = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.display = v;
             }
           }
           return v;
@@ -1701,13 +1651,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.definition;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.definition = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.definition = v;
             }
           }
           return v;
@@ -1762,15 +1707,10 @@ public class CodeSystem extends MetadataResource {
           List<ConceptDefinitionDesignationComponent> l = this.designationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptDefinitionDesignationComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.designationList;
-              if (l == null) {
-                l = new BaseList<ConceptDefinitionDesignationComponent>(this);
-                this.designationList = l;
-              }
-            }
+            l = new BaseList<ConceptDefinitionDesignationComponent>(this);
+            this.designationList = l;
           }
           return l;
         }
@@ -1830,15 +1770,10 @@ public class CodeSystem extends MetadataResource {
           List<ConceptPropertyComponent> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptPropertyComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<ConceptPropertyComponent>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<ConceptPropertyComponent>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -1898,15 +1833,10 @@ public class CodeSystem extends MetadataResource {
           List<ConceptDefinitionComponent> l = this.conceptList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<ConceptDefinitionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conceptList;
-              if (l == null) {
-                l = new BaseList<ConceptDefinitionComponent>(this);
-                this.conceptList = l;
-              }
-            }
+            l = new BaseList<ConceptDefinitionComponent>(this);
+            this.conceptList = l;
           }
           return l;
         }
@@ -2254,7 +2184,7 @@ public class CodeSystem extends MetadataResource {
         @Child(name = "language", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Human language of the designation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeType language;
+        protected CodeType language;
 
         /**
          * A code that details how this designation would be used.
@@ -2262,7 +2192,7 @@ public class CodeSystem extends MetadataResource {
         @Child(name = "use", type = {Coding.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Details how this designation would be used")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/designation-use")
-        protected volatile Coding use;
+        protected Coding use;
 
         /**
          * Additional codes that detail how this designation would be used, if there is more than one use.
@@ -2277,9 +2207,9 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "value", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The text value for this designation")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = 792191748L;
+        private static final long serialVersionUID = -990063278L;
 
     /**
      * Constructor
@@ -2324,13 +2254,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -2393,13 +2318,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.use;
-                if (v == null) {
-                  v = new Coding(this.modelContext);
-                  this.use = v;
-                }
-              }
+              v = new Coding(this.modelContext);
+              this.use = v;
             }
           }
           return v;
@@ -2428,15 +2348,10 @@ public class CodeSystem extends MetadataResource {
           List<Coding> l = this.additionalUseList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.additionalUseList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.additionalUseList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.additionalUseList = l;
           }
           return l;
         }
@@ -2504,13 +2419,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -2781,16 +2691,16 @@ public class CodeSystem extends MetadataResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Reference to CodeSystem.property.code or a FHIR defined concept-property")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * The value of this property.
          */
         @Child(name = "value", type = {CodeType.class, Coding.class, StringType.class, IntegerType.class, BooleanType.class, DateTimeType.class, DecimalType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Value of the property for this concept")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -770144333L;
+        private static final long serialVersionUID = 1538320537L;
 
     /**
      * Constructor
@@ -2836,13 +2746,8 @@ public class CodeSystem extends MetadataResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -2904,13 +2809,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2932,13 +2832,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2960,13 +2855,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2988,13 +2878,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3016,13 +2901,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3044,13 +2924,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3072,13 +2947,8 @@ public class CodeSystem extends MetadataResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3308,7 +3178,7 @@ public class CodeSystem extends MetadataResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this code system, represented as a URI (globally unique) (Coding.system)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this code system when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -3322,7 +3192,7 @@ public class CodeSystem extends MetadataResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the code system (Coding.version)")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which CodeSystem is more current.
@@ -3330,21 +3200,21 @@ public class CodeSystem extends MetadataResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the code system. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this code system (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the code system.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this code system (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this code system. Enables tracking the life-cycle of the content.
@@ -3352,28 +3222,28 @@ public class CodeSystem extends MetadataResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this code system is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the code system was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the code system changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the code system.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -3387,7 +3257,7 @@ public class CodeSystem extends MetadataResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the code system")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate code system instances.
@@ -3409,42 +3279,42 @@ public class CodeSystem extends MetadataResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this code system is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the code system and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the code system.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The date on which the resource content was approved by the publisher. Approval happens once when the content is officially approved for usage.
      */
     @Child(name = "approvalDate", type = {DateType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the CodeSystem was approved by publisher")
-    protected volatile DateType approvalDate;
+    protected DateType approvalDate;
 
     /**
      * The date on which the resource content was last reviewed. Review happens periodically after approval but does not change the original approval date.
      */
     @Child(name = "lastReviewDate", type = {DateType.class}, order=18, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="When the CodeSystem was last reviewed by the publisher")
-    protected volatile DateType lastReviewDate;
+    protected DateType lastReviewDate;
 
     /**
      * The period during which the CodeSystem content was or is planned to be in active use.
      */
     @Child(name = "effectivePeriod", type = {Period.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the CodeSystem is expected to be used")
-    protected volatile Period effectivePeriod;
+    protected Period effectivePeriod;
 
     /**
      * Descriptions related to the content of the CodeSystem. Topics provide a high-level categorization as well as keywords for the CodeSystem that can be useful for filtering and searching.
@@ -3494,14 +3364,14 @@ public class CodeSystem extends MetadataResource {
      */
     @Child(name = "caseSensitive", type = {BooleanType.class}, order=26, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If code comparison is case sensitive")
-    protected volatile BooleanType caseSensitive;
+    protected BooleanType caseSensitive;
 
     /**
      * Canonical reference to the value set that contains all codes in the code system independent of code status.
      */
     @Child(name = "valueSet", type = {CanonicalType.class}, order=27, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical reference to the value set with entire code system")
-    protected volatile CanonicalType valueSet;
+    protected CanonicalType valueSet;
 
     /**
      * The meaning of the hierarchy of concepts as represented in this resource.
@@ -3509,21 +3379,21 @@ public class CodeSystem extends MetadataResource {
     @Child(name = "hierarchyMeaning", type = {CodeType.class}, order=28, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="grouped-by | is-a | part-of | classified-with")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/codesystem-hierarchy-meaning")
-    protected volatile Enumeration<CodeSystemHierarchyMeaning> hierarchyMeaning;
+    protected Enumeration<CodeSystemHierarchyMeaning> hierarchyMeaning;
 
     /**
      * The code system defines a compositional (post-coordination) grammar.
      */
     @Child(name = "compositional", type = {BooleanType.class}, order=29, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If code system defines a compositional grammar")
-    protected volatile BooleanType compositional;
+    protected BooleanType compositional;
 
     /**
      * This flag is used to signify that the code system does not commit to concept permanence across versions. If true, a version must be specified when referencing this code system.
      */
     @Child(name = "versionNeeded", type = {BooleanType.class}, order=30, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If definitions are not stable")
-    protected volatile BooleanType versionNeeded;
+    protected BooleanType versionNeeded;
 
     /**
      * The extent of the content of the code system (the concepts and codes it defines) are represented in this resource instance.
@@ -3531,21 +3401,21 @@ public class CodeSystem extends MetadataResource {
     @Child(name = "content", type = {CodeType.class}, order=31, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="not-present | example | fragment | complete | supplement")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/codesystem-content-mode")
-    protected volatile Enumeration<CodeSystemContentMode> content;
+    protected Enumeration<CodeSystemContentMode> content;
 
     /**
      * The canonical URL of the code system that this code system supplement is adding designations and properties to.
      */
     @Child(name = "supplements", type = {CanonicalType.class}, order=32, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical URL of Code System this adds designations and properties to")
-    protected volatile CanonicalType supplements;
+    protected CanonicalType supplements;
 
     /**
      * The total number of concepts defined by the code system. Where the code system has a compositional grammar, the basis of this count is defined by the system steward.
      */
     @Child(name = "count", type = {UnsignedIntType.class}, order=33, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Total concepts in the code system")
-    protected volatile UnsignedIntType count;
+    protected UnsignedIntType count;
 
     /**
      * A filter that can be used in a value set compose statement when selecting concepts using a filter.
@@ -3568,7 +3438,7 @@ public class CodeSystem extends MetadataResource {
     @Description(shortDefinition="Concepts in the code system")
     protected List<ConceptDefinitionComponent> conceptList;
 
-    private static final long serialVersionUID = -1954052629L;
+    private static final long serialVersionUID = 934052623L;
 
   /**
    * Constructor
@@ -3614,13 +3484,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3675,15 +3540,10 @@ public class CodeSystem extends MetadataResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3751,13 +3611,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3823,13 +3678,8 @@ public class CodeSystem extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3851,13 +3701,8 @@ public class CodeSystem extends MetadataResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3901,13 +3746,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3970,13 +3810,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -4039,13 +3874,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -4104,13 +3934,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -4169,13 +3994,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -4238,13 +4058,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -4299,15 +4114,10 @@ public class CodeSystem extends MetadataResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -4375,13 +4185,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -4436,15 +4241,10 @@ public class CodeSystem extends MetadataResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4504,15 +4304,10 @@ public class CodeSystem extends MetadataResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -4580,13 +4375,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -4649,13 +4439,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -4718,13 +4503,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -4787,13 +4567,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.approvalDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.approvalDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.approvalDate = v;
         }
       }
       return v;
@@ -4856,13 +4631,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastReviewDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.lastReviewDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.lastReviewDate = v;
         }
       }
       return v;
@@ -4925,13 +4695,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.effectivePeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.effectivePeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.effectivePeriod = v;
         }
       }
       return v;
@@ -4960,15 +4725,10 @@ public class CodeSystem extends MetadataResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -5028,15 +4788,10 @@ public class CodeSystem extends MetadataResource {
       List<ContactDetail> l = this.authorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.authorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.authorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.authorList = l;
       }
       return l;
     }
@@ -5096,15 +4851,10 @@ public class CodeSystem extends MetadataResource {
       List<ContactDetail> l = this.editorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.editorList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.editorList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.editorList = l;
       }
       return l;
     }
@@ -5164,15 +4914,10 @@ public class CodeSystem extends MetadataResource {
       List<ContactDetail> l = this.reviewerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reviewerList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.reviewerList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.reviewerList = l;
       }
       return l;
     }
@@ -5232,15 +4977,10 @@ public class CodeSystem extends MetadataResource {
       List<ContactDetail> l = this.endorserList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.endorserList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.endorserList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.endorserList = l;
       }
       return l;
     }
@@ -5300,15 +5040,10 @@ public class CodeSystem extends MetadataResource {
       List<RelatedArtifact> l = this.relatedArtifactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RelatedArtifact>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relatedArtifactList;
-          if (l == null) {
-            l = new BaseList<RelatedArtifact>(this);
-            this.relatedArtifactList = l;
-          }
-        }
+        l = new BaseList<RelatedArtifact>(this);
+        this.relatedArtifactList = l;
       }
       return l;
     }
@@ -5376,13 +5111,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.caseSensitive;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.caseSensitive = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.caseSensitive = v;
         }
       }
       return v;
@@ -5441,13 +5171,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.valueSet;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.valueSet = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.valueSet = v;
         }
       }
       return v;
@@ -5510,13 +5235,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.hierarchyMeaning;
-            if (v == null) {
-              v = new Enumeration<CodeSystemHierarchyMeaning>(modelContext, new CodeSystemHierarchyMeaningEnumFactory(modelContext));
-              this.hierarchyMeaning = v;
-            }
-          }
+          v = new Enumeration<CodeSystemHierarchyMeaning>(modelContext, new CodeSystemHierarchyMeaningEnumFactory(modelContext));
+          this.hierarchyMeaning = v;
         }
       }
       return v;
@@ -5579,13 +5299,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.compositional;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.compositional = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.compositional = v;
         }
       }
       return v;
@@ -5644,13 +5359,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.versionNeeded;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.versionNeeded = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.versionNeeded = v;
         }
       }
       return v;
@@ -5709,13 +5419,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.content;
-            if (v == null) {
-              v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
-              this.content = v;
-            }
-          }
+          v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
+          this.content = v;
         }
       }
       return v;
@@ -5774,13 +5479,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.supplements;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.supplements = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.supplements = v;
         }
       }
       return v;
@@ -5843,13 +5543,8 @@ public class CodeSystem extends MetadataResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.count;
-            if (v == null) {
-              v = new UnsignedIntType(modelContext);
-              this.count = v;
-            }
-          }
+          v = new UnsignedIntType(modelContext);
+          this.count = v;
         }
       }
       return v;
@@ -5900,15 +5595,10 @@ public class CodeSystem extends MetadataResource {
       List<CodeSystemFilterComponent> l = this.filterList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeSystemFilterComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.filterList;
-          if (l == null) {
-            l = new BaseList<CodeSystemFilterComponent>(this);
-            this.filterList = l;
-          }
-        }
+        l = new BaseList<CodeSystemFilterComponent>(this);
+        this.filterList = l;
       }
       return l;
     }
@@ -5968,15 +5658,10 @@ public class CodeSystem extends MetadataResource {
       List<PropertyComponent> l = this.propertyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<PropertyComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.propertyList;
-          if (l == null) {
-            l = new BaseList<PropertyComponent>(this);
-            this.propertyList = l;
-          }
-        }
+        l = new BaseList<PropertyComponent>(this);
+        this.propertyList = l;
       }
       return l;
     }
@@ -6036,15 +5721,10 @@ public class CodeSystem extends MetadataResource {
       List<ConceptDefinitionComponent> l = this.conceptList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ConceptDefinitionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conceptList;
-          if (l == null) {
-            l = new BaseList<ConceptDefinitionComponent>(this);
-            this.conceptList = l;
-          }
-        }
+        l = new BaseList<ConceptDefinitionComponent>(this);
+        this.conceptList = l;
       }
       return l;
     }

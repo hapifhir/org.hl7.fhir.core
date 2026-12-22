@@ -249,21 +249,21 @@ public class HumanName extends DataType implements ICompositeType {
     @Child(name = "use", type = {CodeType.class}, order=0, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="usual | official | temp | nickname | anonymous | old | maiden")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/name-use")
-    protected volatile Enumeration<NameUse> use;
+    protected Enumeration<NameUse> use;
 
     /**
      * Specifies the entire name as it should be displayed e.g. on an application UI. This may be provided instead of or as well as the specific parts.
      */
     @Child(name = "text", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Text representation of the full name")
-    protected volatile StringType text;
+    protected StringType text;
 
     /**
      * The part of a name that links to the genealogy. In some cultures (e.g. Eritrea) the family name of a son is the first name of his father.
      */
     @Child(name = "family", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Family name (often called 'Surname')")
-    protected volatile StringType family;
+    protected StringType family;
 
     /**
      * Given name.
@@ -291,9 +291,9 @@ public class HumanName extends DataType implements ICompositeType {
      */
     @Child(name = "period", type = {Period.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period when name was/is in use")
-    protected volatile Period period;
+    protected Period period;
 
-    private static final long serialVersionUID = 1019609601L;
+    private static final long serialVersionUID = 1665240983L;
 
   /**
    * Constructor
@@ -327,13 +327,8 @@ public class HumanName extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<NameUse>(modelContext, new NameUseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<NameUse>(modelContext, new NameUseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -396,13 +391,8 @@ public class HumanName extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;
@@ -465,13 +455,8 @@ public class HumanName extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.family;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.family = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.family = v;
         }
       }
       return v;
@@ -526,15 +511,10 @@ public class HumanName extends DataType implements ICompositeType {
       List<StringType> l = this.givenList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.givenList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.givenList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.givenList = l;
       }
       return l;
     }
@@ -597,15 +577,10 @@ public class HumanName extends DataType implements ICompositeType {
       List<StringType> l = this.prefixList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.prefixList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.prefixList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.prefixList = l;
       }
       return l;
     }
@@ -668,15 +643,10 @@ public class HumanName extends DataType implements ICompositeType {
       List<StringType> l = this.suffixList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.suffixList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.suffixList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.suffixList = l;
       }
       return l;
     }
@@ -747,13 +717,8 @@ public class HumanName extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;

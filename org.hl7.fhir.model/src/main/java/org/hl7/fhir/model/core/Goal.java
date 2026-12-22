@@ -417,7 +417,7 @@ public class Goal extends DomainResource {
          */
         @Child(name = "participant", type = {Patient.class, Practitioner.class, RelatedPerson.class, PractitionerRole.class, CareTeam.class, Organization.class, Group.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Individual or organization whose acceptance is reflected")
-        protected volatile Reference participant;
+        protected Reference participant;
 
         /**
          * Indicates whether the specified individual has accepted the goal or not.
@@ -425,7 +425,7 @@ public class Goal extends DomainResource {
         @Child(name = "status", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="agree | disagree | pending")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-accept-status")
-        protected volatile Enumeration<GoalAcceptStatus> status;
+        protected Enumeration<GoalAcceptStatus> status;
 
         /**
          * Indicates the relative priority assigned to the goal by the stakeholder.
@@ -433,9 +433,9 @@ public class Goal extends DomainResource {
         @Child(name = "priority", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Priority of goal for individual")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/goal-priority")
-        protected volatile CodeableConcept priority;
+        protected CodeableConcept priority;
 
-        private static final long serialVersionUID = 537718632L;
+        private static final long serialVersionUID = -750371370L;
 
     /**
      * Constructor
@@ -480,13 +480,8 @@ public class Goal extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.participant;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.participant = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.participant = v;
             }
           }
           return v;
@@ -523,13 +518,8 @@ public class Goal extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.status;
-                if (v == null) {
-                  v = new Enumeration<GoalAcceptStatus>(modelContext, new GoalAcceptStatusEnumFactory(modelContext));
-                  this.status = v;
-                }
-              }
+              v = new Enumeration<GoalAcceptStatus>(modelContext, new GoalAcceptStatusEnumFactory(modelContext));
+              this.status = v;
             }
           }
           return v;
@@ -592,13 +582,8 @@ public class Goal extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.priority;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.priority = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.priority = v;
             }
           }
           return v;
@@ -820,23 +805,23 @@ public class Goal extends DomainResource {
         @Child(name = "measure", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The parameter whose value is being tracked")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/observation-codes")
-        protected volatile CodeableConcept measure;
+        protected CodeableConcept measure;
 
         /**
          * The target value of the focus to be achieved to signify the fulfillment of the goal, e.g. 150 pounds, 7.0%. Either the high or low or both values of the range can be specified. When a low value is missing, it indicates that the goal is achieved at any focus value at or below the high value. Similarly, if the high value is missing, it indicates that the goal is achieved at any focus value at or above the low value. A CodeableConcept target value could be Positive, Negative, Abnormal, Normal, Present, Absent, Yes, No.
          */
         @Child(name = "detail", type = {Quantity.class, Range.class, CodeableConcept.class, StringType.class, BooleanType.class, IntegerType.class, Ratio.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The target value to be achieved")
-        protected volatile DataType detail;
+        protected DataType detail;
 
         /**
          * Indicates either the date or the duration after start by which the goal should be met.
          */
         @Child(name = "due", type = {DateType.class, Duration.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reach goal on or before")
-        protected volatile DataType due;
+        protected DataType due;
 
-        private static final long serialVersionUID = -1311522509L;
+        private static final long serialVersionUID = 1296293095L;
 
     /**
      * Constructor
@@ -870,13 +855,8 @@ public class Goal extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.measure;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.measure = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.measure = v;
             }
           }
           return v;
@@ -916,13 +896,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Quantity();
-                this.detail = v;
-              }
-            }
+            v = new Quantity();
+            this.detail = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -944,13 +919,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Range();
-                this.detail = v;
-              }
-            }
+            v = new Range();
+            this.detail = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -972,13 +942,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.detail = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.detail = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1000,13 +965,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new StringType();
-                this.detail = v;
-              }
-            }
+            v = new StringType();
+            this.detail = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1028,13 +988,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new BooleanType();
-                this.detail = v;
-              }
-            }
+            v = new BooleanType();
+            this.detail = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1056,13 +1011,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new IntegerType();
-                this.detail = v;
-              }
-            }
+            v = new IntegerType();
+            this.detail = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1084,13 +1034,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.detail;
-              if (v == null) {
-                v = new Ratio();
-                this.detail = v;
-              }
-            }
+            v = new Ratio();
+            this.detail = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1137,13 +1082,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.due;
-              if (v == null) {
-                v = new DateType();
-                this.due = v;
-              }
-            }
+            v = new DateType();
+            this.due = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1165,13 +1105,8 @@ public class Goal extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.due;
-              if (v == null) {
-                v = new Duration();
-                this.due = v;
-              }
-            }
+            v = new Duration();
+            this.due = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1445,7 +1380,7 @@ public class Goal extends DomainResource {
     @Child(name = "lifecycleStatus", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="proposed | planned | accepted | active | on-hold | completed | cancelled | entered-in-error | rejected | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-status")
-    protected volatile Enumeration<GoalLifecycleStatus> lifecycleStatus;
+    protected Enumeration<GoalLifecycleStatus> lifecycleStatus;
 
     /**
      * Captures the reason for the current lifecycle status.
@@ -1461,14 +1396,14 @@ public class Goal extends DomainResource {
     @Child(name = "achievementStatus", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="in-progress | improving | worsening | no-change | achieved | sustaining | not-achieved | no-progress | not-attainable")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-achievement")
-    protected volatile CodeableConcept achievementStatus;
+    protected CodeableConcept achievementStatus;
 
     /**
      * Identifies when the current achievement status took effect.  I.e. When achieved, when improving, etc.
      */
     @Child(name = "achievementStatusDate", type = {DateType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When goal achievement status took effect")
-    protected volatile DateType achievementStatusDate;
+    protected DateType achievementStatusDate;
 
     /**
      * Indicates a category the goal falls within.
@@ -1483,7 +1418,7 @@ public class Goal extends DomainResource {
      */
     @Child(name = "continuous", type = {BooleanType.class}, order=6, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="After meeting the goal, ongoing activity is needed to sustain the goal objective")
-    protected volatile BooleanType continuous;
+    protected BooleanType continuous;
 
     /**
      * Identifies the mutually agreed level of importance associated with reaching/sustaining the goal.
@@ -1491,7 +1426,7 @@ public class Goal extends DomainResource {
     @Child(name = "priority", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="high-priority | medium-priority | low-priority")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/goal-priority")
-    protected volatile CodeableConcept priority;
+    protected CodeableConcept priority;
 
     /**
      * Human-readable and/or coded description of a specific desired objective of care, such as "control blood pressure" or "negotiate an obstacle course" or "dance with child at wedding".
@@ -1499,14 +1434,14 @@ public class Goal extends DomainResource {
     @Child(name = "description", type = {CodeableConcept.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Code or text describing goal")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-description")
-    protected volatile CodeableConcept description;
+    protected CodeableConcept description;
 
     /**
      * Identifies the patient, group or organization for whom the goal is being established.
      */
     @Child(name = "subject", type = {Patient.class, Group.class, Organization.class}, order=9, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who this goal is intended for")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The date or event after which the goal should begin being pursued.
@@ -1514,7 +1449,7 @@ public class Goal extends DomainResource {
     @Child(name = "start", type = {DateType.class, CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When goal pursuit begins")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/goal-start-event")
-    protected volatile DataType start;
+    protected DataType start;
 
     /**
      * Information about the acceptance and relative priority assigned to the goal by the patient, practitioners and other stakeholders.
@@ -1535,14 +1470,14 @@ public class Goal extends DomainResource {
      */
     @Child(name = "recorder", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Group.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who recorded the goal")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * Indicates whose goal this is - patient goal, practitioner goal, etc.
      */
     @Child(name = "source", type = {Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class, CareTeam.class, Group.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who's responsible for creating Goal?")
-    protected volatile Reference source;
+    protected Reference source;
 
     /**
      * The identified conditions and other resources that provide the context for why the goal exists.
@@ -1558,7 +1493,7 @@ public class Goal extends DomainResource {
     @Description(shortDefinition="Comments about the goal")
     protected List<Annotation> noteList;
 
-    private static final long serialVersionUID = -582323351L;
+    private static final long serialVersionUID = 338716087L;
 
   /**
    * Constructor
@@ -1597,15 +1532,10 @@ public class Goal extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1673,13 +1603,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lifecycleStatus;
-            if (v == null) {
-              v = new Enumeration<GoalLifecycleStatus>(modelContext, new GoalLifecycleStatusEnumFactory(modelContext));
-              this.lifecycleStatus = v;
-            }
-          }
+          v = new Enumeration<GoalLifecycleStatus>(modelContext, new GoalLifecycleStatusEnumFactory(modelContext));
+          this.lifecycleStatus = v;
         }
       }
       return v;
@@ -1730,15 +1655,10 @@ public class Goal extends DomainResource {
       List<CodeableConcept> l = this.lifecycleStatusReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.lifecycleStatusReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.lifecycleStatusReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.lifecycleStatusReasonList = l;
       }
       return l;
     }
@@ -1806,13 +1726,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.achievementStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.achievementStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.achievementStatus = v;
         }
       }
       return v;
@@ -1849,13 +1764,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.achievementStatusDate;
-            if (v == null) {
-              v = new DateType(modelContext);
-              this.achievementStatusDate = v;
-            }
-          }
+          v = new DateType(modelContext);
+          this.achievementStatusDate = v;
         }
       }
       return v;
@@ -1910,15 +1820,10 @@ public class Goal extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -1986,13 +1891,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.continuous;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.continuous = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.continuous = v;
         }
       }
       return v;
@@ -2051,13 +1951,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.priority = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.priority = v;
         }
       }
       return v;
@@ -2094,13 +1989,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.description = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -2137,13 +2027,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -2183,13 +2068,8 @@ public class Goal extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.start;
-          if (v == null) {
-            v = new DateType();
-            this.start = v;
-          }
-        }
+        v = new DateType();
+        this.start = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2211,13 +2091,8 @@ public class Goal extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.start;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.start = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.start = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2253,15 +2128,10 @@ public class Goal extends DomainResource {
       List<GoalAcceptanceComponent> l = this.acceptanceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GoalAcceptanceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.acceptanceList;
-          if (l == null) {
-            l = new BaseList<GoalAcceptanceComponent>(this);
-            this.acceptanceList = l;
-          }
-        }
+        l = new BaseList<GoalAcceptanceComponent>(this);
+        this.acceptanceList = l;
       }
       return l;
     }
@@ -2321,15 +2191,10 @@ public class Goal extends DomainResource {
       List<GoalTargetComponent> l = this.targetList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<GoalTargetComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.targetList;
-          if (l == null) {
-            l = new BaseList<GoalTargetComponent>(this);
-            this.targetList = l;
-          }
-        }
+        l = new BaseList<GoalTargetComponent>(this);
+        this.targetList = l;
       }
       return l;
     }
@@ -2397,13 +2262,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -2440,13 +2300,8 @@ public class Goal extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.source;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.source = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.source = v;
         }
       }
       return v;
@@ -2475,15 +2330,10 @@ public class Goal extends DomainResource {
       List<Reference> l = this.addressesList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.addressesList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.addressesList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.addressesList = l;
       }
       return l;
     }
@@ -2543,15 +2393,10 @@ public class Goal extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }

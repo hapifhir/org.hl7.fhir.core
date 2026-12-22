@@ -1019,7 +1019,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write(indent+"  @Override\n");
     write(indent+"  public Base setProperty(String name, Base value) throws FHIRException {\n");
     if (isR6()) {
-      write(indent+"  checkNotFrozen();\n");
+      write(indent+"    checkNotFrozen();\n");
     }
     boolean first = true;
     for (ElementDefinition e : children) {
@@ -1211,7 +1211,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write(indent+"  @Override\n");
     write(indent+"  public Base addChild(String name) throws FHIRException {\n");
     if (isR6()) {
-      write(indent+"  checkNotFrozen();\n");
+      write(indent+"    checkNotFrozen();\n");
     }
     boolean first = true;
     for (ElementDefinition e : children) {
@@ -1950,10 +1950,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		} else {
       jdoc(indent, replaceTitle(analysis.getName(), e.getDefinition()));
       writeAttributeAnnotation(indent, e, order, tn, analysis.getName(), analysis.getStructure());
-      // R6: volatile, as the getter creates a missing element on first read, under a lock, and a thread
-      // that reads the field without the lock must see the new element fully built (a list field needs no
-      // volatile, as a BaseList's own fields are final - see generateLazyListGetter)
-      writeWithHash(indent+"protected "+(isR6() ? "volatile " : "")+tn+" "+getElementName(e.getName(), true)+";\n");
+      writeWithHash(indent+"protected "+tn+" "+getElementName(e.getName(), true)+";\n");
       write("\n");
 		}
 	}
@@ -2262,13 +2259,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
           write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
 		    } else {
   		    write(indent+"  "+tn+" t = new "+tn+"("+newArgs(tn)+");\n");
-  		    if (isR6()) {
-  		      write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
-  		    } else {
-  		      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-  		      write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
-  		      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
-  		    }
+  		    writeListAdd(indent, e, tn);
   		    write(indent+"  return t;\n");
 		    }
 		    write(indent+"}\n");
@@ -2284,13 +2275,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		    }
 		    write(indent+"  "+tn+" t = new "+tn+"("+newArgs(tn)+");\n");
 		    write(indent+"  t.setValue(value);\n");
-		    if (isR6()) {
-		      write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
-		    } else {
-		      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		      write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
-		      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
-		    }
+		    writeListAdd(indent, e, tn);
 		    write(indent+"  return this;\n");
 		    write(indent+"}\n");
 		    write("\n");
@@ -2332,13 +2317,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");		        
 		        } else {
 		          write(indent+"  "+tn+" t = new "+tn+"();\n");
-		          if (isR6()) {
-		            write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
-		          } else {
-		            write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		            write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
-		            write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
-		          }
+		          writeListAdd(indent, e, tn);
 		          write(indent+"  return t;\n");
 		        }
 		        write(indent+"}\n");
@@ -2360,13 +2339,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		      } else {
 		        write(indent+"  if (t == null)\n");
 		        write(indent+"    return this;\n");
-		        if (isR6()) {
-		          write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
-		        } else {
-		          write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		          write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
-		          write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
-		        }
+		        writeListAdd(indent, e, tn);
 		      }
           write(indent+"  return this;\n");
 		      write(indent+"}\n");
@@ -2381,13 +2354,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		      }
 		      write(indent+"  if (t == null)\n");
 		      write(indent+"    return this;\n");
-		      if (isR6()) {
-		        write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
-		      } else {
-		        write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		        write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
-		        write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
-		      }
+		      writeListAdd(indent, e, tn);
 		      write(indent+"  return this;\n");
 		      write(indent+"}\n");
 		      write("\n");          
@@ -2408,7 +2375,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		        // a frozen object isn't changed: the caller gets a detached empty element, itself frozen, so
 		        // reading it gives nothing and writing to it fails (as writing to the frozen object would)
 		        write(indent+"    if (isFrozen()) {\n");
-		        write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? "new "+tn+"("+newArgs(tn)+")" : "new "+tn+"()")+";\n");
+		        write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? "new "+tn+"("+newArgs(tn)+")" : "new "+tn+"(this.modelContext)")+";\n");
 		        write(indent+"      d.freeze();\n");
 		        write(indent+"      return d;\n");
 		        write(indent+"    }\n");
@@ -2437,27 +2404,17 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
            */
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() { \n");
           if (isR6()) {
-            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")", true);
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")");
           } else {
-            write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-            write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-            write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-            write(indent+"    else if (Configuration.doAutoCreate())\n");
-            write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+newArgs(tn)+"); // bb\n");
-            write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+            writeLegacyElementGetterBody(indent, className, e, "new "+tn+"("+newArgs(tn)+")", "bb");
           }
           write(indent+"}\n");
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
           if (isR6()) {
-            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")", true);
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")");
           } else {
-            write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-            write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-            write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-            write(indent+"    else if (Configuration.doAutoCreate())\n");
-            write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+newArgs(tn)+"); // bb\n");
-            write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+            writeLegacyElementGetterBody(indent, className, e, "new "+tn+"("+newArgs(tn)+")", "bb");
           }
           write(indent+"}\n");
         }
@@ -2534,21 +2491,17 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         if (!tn.equals("Resource") && !tn.equals("DataType") && !tn.endsWith(".DataType") && !isAbstract(e.getTypeFirstRep().getCode())) {
           if (isR6()) {
             if ("XhtmlNode".equals(tn)) {
-              // an XhtmlNode is not a Base, so it can't be frozen: a frozen object hands out a detached one
-              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")", false);
+              // a frozen object hands out a detached div, frozen like the rest of the tree (an XhtmlNode can be frozen)
+              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")");
             } else {
-              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)", true);
+              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)");
             }
           } else {
-            write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-            write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-            write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-            write(indent+"    else if (Configuration.doAutoCreate())\n");
-            if ("XhtmlNode".equals(tn))
-              write(indent+"      this."+getElementName(e.getName(), true)+" = new XhtmlNode(NodeType.Element, \"div\"); // cc.1\n");
-            else
-              write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"(); // cc\n");
-            write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+            if ("XhtmlNode".equals(tn)) {
+              writeLegacyElementGetterBody(indent, className, e, "new XhtmlNode(NodeType.Element, \"div\")", "cc.1");
+            } else {
+              writeLegacyElementGetterBody(indent, className, e, "new "+tn+"()", "cc");
+            }
           }
         } else {
           write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
@@ -2564,17 +2517,12 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
               write(indent+"  "+tn+" v = this."+getElementName(e.getName(), true)+";\n");
               write(indent+"  if (v == null) {\n");
               write(indent+"    if (isFrozen()) {\n");
-              write(indent+"      "+ttn+" d = new "+ttn+"();\n");
+              write(indent+"      "+ttn+" d = new "+ttn+"(this.modelContext);\n");
               write(indent+"      d.freeze();\n");
               write(indent+"      return d;\n");
               write(indent+"    }\n");
-              write(indent+"    synchronized (this) {\n");
-              write(indent+"      v = this."+getElementName(e.getName(), true)+";\n");
-              write(indent+"      if (v == null) {\n");
-              write(indent+"        v = new "+ttn+"();\n");
-              write(indent+"        this."+getElementName(e.getName(), true)+" = v;\n");
-              write(indent+"      }\n");
-              write(indent+"    }\n");
+              write(indent+"    v = new "+ttn+"(this.modelContext);\n");
+              write(indent+"    this."+getElementName(e.getName(), true)+" = v;\n");
               write(indent+"  }\n");
               write(indent+"  if (!(v instanceof "+ttn+"))\n");
               write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+v.getClass().getName()+\" was encountered\");\n");
@@ -2775,42 +2723,61 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
   }
 
   /**
-   * R6: the body of a repeating element's list getter. The list is created on first read, so a getter is a
-   * write, and several threads may read the same (shared, e.g. cached) object at once. So:
-   * - creation happens under the object's lock, and the field is read again under it, so only one list
-   *   is ever stored and every caller gets that one (two lists, one replacing the other, would lose
-   *   whatever was added to the first);
-   * - the getter returns its local, not the field read again;
-   * - the field needn't be volatile: a BaseList's fields are final, so a thread that sees the reference
-   *   without the lock sees a fully built list;
-   * - a frozen object is not changed: an empty, unmodifiable list is returned instead.
-   * This makes reading thread safe. Writing to a shared object still isn't (see Base.freeze()).
-   * Same as the core generator's (org.hl7.fhir.core.generator JavaResourceGenerator)
+   * The statements that add t to the element's list (in an addXXX method): R6 adds through the lazy getter, so
+   * the list is created under the lock and the add is checked for frozen; r5 creates the list in place
+   */
+  private void writeListAdd(String indent, ElementDefinition e, String tn) throws IOException {
+    if (isR6()) {
+      write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
+    } else {
+      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
+      write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
+      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+    }
+  }
+
+  /**
+   * r5's body of a getter that creates a missing single element (R6 uses generateLazyElementGetter): no lock,
+   * no frozen check. marker is the trailing comment on the line that creates it (bb, cc or cc.1)
+   */
+  private void writeLegacyElementGetterBody(String indent, String className, ElementDefinition e, String newExpr, String marker) throws IOException {
+    write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
+    write(indent+"    if (Configuration.errorOnAutoCreate())\n");
+    write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
+    write(indent+"    else if (Configuration.doAutoCreate())\n");
+    write(indent+"      this."+getElementName(e.getName(), true)+" = "+newExpr+"; // "+marker+"\n");
+    write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+  }
+
+  /**
+   * R6: the body of a repeating element's list getter. The list is created on first read, so on an
+   * unfrozen object the getter is a write, with no lock: an unfrozen object is for one thread at a time, and
+   * anything shared between threads is frozen first (see the class documentation of Base).
+   * A frozen object is not changed: it returns a new empty list that it owns but doesn't store, so adding
+   * to it throws the same frozen error as any other change (BaseList checks its owner)
+   *
+   * The same helper is in org.hl7.fhir.core.generator/src/org/hl7/fhir/core/generator/codegen/JavaResourceGenerator.java (the core generator): keep the two in step
    */
   private void generateLazyListGetter(String indent, String field, String type) throws IOException {
     write(indent+"  List<"+type+"> l = this."+field+";\n");
     write(indent+"  if (l == null) {\n");
     write(indent+"    if (isFrozen()) {\n");
-    write(indent+"      return java.util.Collections.emptyList();\n");
+    write(indent+"      return new BaseList<"+type+">(this); // not stored: changing it throws the frozen error\n");
     write(indent+"    }\n");
-    write(indent+"    synchronized (this) {\n");
-    write(indent+"      l = this."+field+";\n");
-    write(indent+"      if (l == null) {\n");
-    write(indent+"        l = new BaseList<"+type+">(this);\n");
-    write(indent+"        this."+field+" = l;\n");
-    write(indent+"      }\n");
-    write(indent+"    }\n");
+    write(indent+"    l = new BaseList<"+type+">(this);\n");
+    write(indent+"    this."+field+" = l;\n");
     write(indent+"  }\n");
     write(indent+"  return l;\n");
   }
 
   /**
    * R6: the body of a getter that creates a missing single element (when Configuration.doAutoCreate()): as
-   * for lists (see generateLazyListGetter), it's created under the object's lock and only one is stored, but
-   * the field is volatile (see generateField), as the element's own fields aren't final. A frozen object isn't
-   * changed: the caller gets a detached empty element, frozen too when it can be (an XhtmlNode can't)
+   * for lists (see generateLazyListGetter), that's a write, with no lock. A frozen object isn't changed: the
+   * caller gets a detached empty element, itself frozen (an XhtmlNode div too)
+   *
+   * The same helper is in org.hl7.fhir.core.generator/src/org/hl7/fhir/core/generator/codegen/JavaResourceGenerator.java (the core generator): keep the two in step
    */
-  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr, boolean freezable) throws IOException {
+  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr) throws IOException {
     write(indent+"  "+type+" v = this."+field+";\n");
     write(indent+"  if (v == null) {\n");
     write(indent+"    if (Configuration.errorOnAutoCreate()) {\n");
@@ -2819,18 +2786,11 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write(indent+"    if (Configuration.doAutoCreate()) {\n");
     write(indent+"      if (isFrozen()) {\n");
     write(indent+"        "+type+" d = "+newExpr+";\n");
-    if (freezable) {
-      write(indent+"        d.freeze();\n");
-    }
+    write(indent+"        d.freeze();\n");
     write(indent+"        return d;\n");
     write(indent+"      }\n");
-    write(indent+"      synchronized (this) {\n");
-    write(indent+"        v = this."+field+";\n");
-    write(indent+"        if (v == null) {\n");
-    write(indent+"          v = "+newExpr+";\n");
-    write(indent+"          this."+field+" = v;\n");
-    write(indent+"        }\n");
-    write(indent+"      }\n");
+    write(indent+"      v = "+newExpr+";\n");
+    write(indent+"      this."+field+" = v;\n");
     write(indent+"    }\n");
     write(indent+"  }\n");
     write(indent+"  return v;\n");
@@ -2917,7 +2877,11 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         listGenericType = tn;
       }
       write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"List() { \n");
-      write(indent+"  return new ArrayList<>();\n");
+      if (isR6()) {
+        write(indent+"  return unimplementedList(\""+escapeJavaString(e.getName())+"\"); // changes throw, like the setters\n");
+      } else {
+        write(indent+"  return new ArrayList<>();\n");
+      }
       write(indent+"}\n");
       /*
        * setXXX(List<foo>) for repeating type

@@ -94,9 +94,11 @@ public class Tuple extends Base {
 
   @Override
   public void setIdBase(String value) {
+    checkNotFrozen();
   }
 
   public void addProperty(String s, List<Base> list) {
+    checkNotFrozen();
     properties.put(s, list); 
   }
   

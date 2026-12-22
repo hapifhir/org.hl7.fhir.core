@@ -311,7 +311,7 @@ public class DosageCondition extends BackboneType implements ICompositeType {
     @Child(name = "code", type = {CodeableConcept.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The specific event occurrence or resource context used as a base point (reference point) in time")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/dosage-condition-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * Additional details about the event - depends on the code.
@@ -319,7 +319,7 @@ public class DosageCondition extends BackboneType implements ICompositeType {
     @Child(name = "details", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Additional details about the event - depends on the code")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/dosage-condition-details")
-    protected volatile CodeableConcept details;
+    protected CodeableConcept details;
 
     /**
      * How the value is tested.
@@ -327,23 +327,23 @@ public class DosageCondition extends BackboneType implements ICompositeType {
     @Child(name = "operation", type = {CodeType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="eq | ne | in | nin | gt | lt | ge | le | sa | eb | ap")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/comparison-operation")
-    protected volatile Enumeration<ComparisonOperationVS> operation;
+    protected Enumeration<ComparisonOperationVS> operation;
 
     /**
      * The value for this critera.
      */
     @Child(name = "value", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The value for this critera")
-    protected volatile DataType value;
+    protected DataType value;
 
     /**
      * Free-text (human-readable) description.
      */
     @Child(name = "text", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Free-text description")
-    protected volatile StringType text;
+    protected StringType text;
 
-    private static final long serialVersionUID = 2075010946L;
+    private static final long serialVersionUID = 2072490934L;
 
   /**
    * Constructor
@@ -388,13 +388,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -431,13 +426,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.details;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.details = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.details = v;
         }
       }
       return v;
@@ -474,13 +464,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.operation;
-            if (v == null) {
-              v = new Enumeration<ComparisonOperationVS>(modelContext, new ComparisonOperationVSEnumFactory(modelContext));
-              this.operation = v;
-            }
-          }
+          v = new Enumeration<ComparisonOperationVS>(modelContext, new ComparisonOperationVSEnumFactory(modelContext));
+          this.operation = v;
         }
       }
       return v;
@@ -546,13 +531,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Base64BinaryType();
-            this.value = v;
-          }
-        }
+        v = new Base64BinaryType();
+        this.value = v;
       }
       if (!(v instanceof Base64BinaryType))
         throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -574,13 +554,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new BooleanType();
-            this.value = v;
-          }
-        }
+        v = new BooleanType();
+        this.value = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -602,13 +577,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CanonicalType();
-            this.value = v;
-          }
-        }
+        v = new CanonicalType();
+        this.value = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -630,13 +600,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CodeType();
-            this.value = v;
-          }
-        }
+        v = new CodeType();
+        this.value = v;
       }
       if (!(v instanceof CodeType))
         throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -658,13 +623,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new DateType();
-            this.value = v;
-          }
-        }
+        v = new DateType();
+        this.value = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -686,13 +646,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new DateTimeType();
-            this.value = v;
-          }
-        }
+        v = new DateTimeType();
+        this.value = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -714,13 +669,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new DecimalType();
-            this.value = v;
-          }
-        }
+        v = new DecimalType();
+        this.value = v;
       }
       if (!(v instanceof DecimalType))
         throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -742,13 +692,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new IdType();
-            this.value = v;
-          }
-        }
+        v = new IdType();
+        this.value = v;
       }
       if (!(v instanceof IdType))
         throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -770,13 +715,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new InstantType();
-            this.value = v;
-          }
-        }
+        v = new InstantType();
+        this.value = v;
       }
       if (!(v instanceof InstantType))
         throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -798,13 +738,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new IntegerType();
-            this.value = v;
-          }
-        }
+        v = new IntegerType();
+        this.value = v;
       }
       if (!(v instanceof IntegerType))
         throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -826,13 +761,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Integer64Type();
-            this.value = v;
-          }
-        }
+        v = new Integer64Type();
+        this.value = v;
       }
       if (!(v instanceof Integer64Type))
         throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -854,13 +784,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new MarkdownType();
-            this.value = v;
-          }
-        }
+        v = new MarkdownType();
+        this.value = v;
       }
       if (!(v instanceof MarkdownType))
         throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -882,13 +807,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new OidType();
-            this.value = v;
-          }
-        }
+        v = new OidType();
+        this.value = v;
       }
       if (!(v instanceof OidType))
         throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -910,13 +830,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new PositiveIntType();
-            this.value = v;
-          }
-        }
+        v = new PositiveIntType();
+        this.value = v;
       }
       if (!(v instanceof PositiveIntType))
         throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -938,13 +853,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new StringType();
-            this.value = v;
-          }
-        }
+        v = new StringType();
+        this.value = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -966,13 +876,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new TimeType();
-            this.value = v;
-          }
-        }
+        v = new TimeType();
+        this.value = v;
       }
       if (!(v instanceof TimeType))
         throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -994,13 +899,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new UnsignedIntType();
-            this.value = v;
-          }
-        }
+        v = new UnsignedIntType();
+        this.value = v;
       }
       if (!(v instanceof UnsignedIntType))
         throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1022,13 +922,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new UriType();
-            this.value = v;
-          }
-        }
+        v = new UriType();
+        this.value = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1050,13 +945,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new UrlType();
-            this.value = v;
-          }
-        }
+        v = new UrlType();
+        this.value = v;
       }
       if (!(v instanceof UrlType))
         throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1078,13 +968,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new UuidType();
-            this.value = v;
-          }
-        }
+        v = new UuidType();
+        this.value = v;
       }
       if (!(v instanceof UuidType))
         throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1106,13 +991,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Address();
-            this.value = v;
-          }
-        }
+        v = new Address();
+        this.value = v;
       }
       if (!(v instanceof Address))
         throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -1134,13 +1014,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Age();
-            this.value = v;
-          }
-        }
+        v = new Age();
+        this.value = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1162,13 +1037,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Annotation();
-            this.value = v;
-          }
-        }
+        v = new Annotation();
+        this.value = v;
       }
       if (!(v instanceof Annotation))
         throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -1190,13 +1060,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Attachment();
-            this.value = v;
-          }
-        }
+        v = new Attachment();
+        this.value = v;
       }
       if (!(v instanceof Attachment))
         throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -1218,13 +1083,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.value = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.value = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -1246,13 +1106,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new CodeableReference();
-            this.value = v;
-          }
-        }
+        v = new CodeableReference();
+        this.value = v;
       }
       if (!(v instanceof CodeableReference))
         throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1274,13 +1129,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Coding();
-            this.value = v;
-          }
-        }
+        v = new Coding();
+        this.value = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1302,13 +1152,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new ContactPoint();
-            this.value = v;
-          }
-        }
+        v = new ContactPoint();
+        this.value = v;
       }
       if (!(v instanceof ContactPoint))
         throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -1330,13 +1175,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Count();
-            this.value = v;
-          }
-        }
+        v = new Count();
+        this.value = v;
       }
       if (!(v instanceof Count))
         throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -1358,13 +1198,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Distance();
-            this.value = v;
-          }
-        }
+        v = new Distance();
+        this.value = v;
       }
       if (!(v instanceof Distance))
         throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -1386,13 +1221,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Duration();
-            this.value = v;
-          }
-        }
+        v = new Duration();
+        this.value = v;
       }
       if (!(v instanceof Duration))
         throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -1414,13 +1244,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new HumanName();
-            this.value = v;
-          }
-        }
+        v = new HumanName();
+        this.value = v;
       }
       if (!(v instanceof HumanName))
         throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -1442,13 +1267,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Identifier();
-            this.value = v;
-          }
-        }
+        v = new Identifier();
+        this.value = v;
       }
       if (!(v instanceof Identifier))
         throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -1470,13 +1290,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Money();
-            this.value = v;
-          }
-        }
+        v = new Money();
+        this.value = v;
       }
       if (!(v instanceof Money))
         throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -1498,13 +1313,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Period();
-            this.value = v;
-          }
-        }
+        v = new Period();
+        this.value = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1526,13 +1336,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Quantity();
-            this.value = v;
-          }
-        }
+        v = new Quantity();
+        this.value = v;
       }
       if (!(v instanceof Quantity))
         throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -1554,13 +1359,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Range();
-            this.value = v;
-          }
-        }
+        v = new Range();
+        this.value = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1582,13 +1382,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Ratio();
-            this.value = v;
-          }
-        }
+        v = new Ratio();
+        this.value = v;
       }
       if (!(v instanceof Ratio))
         throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -1610,13 +1405,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new RatioRange();
-            this.value = v;
-          }
-        }
+        v = new RatioRange();
+        this.value = v;
       }
       if (!(v instanceof RatioRange))
         throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -1638,13 +1428,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Reference();
-            this.value = v;
-          }
-        }
+        v = new Reference();
+        this.value = v;
       }
       if (!(v instanceof Reference))
         throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -1666,13 +1451,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new SampledData();
-            this.value = v;
-          }
-        }
+        v = new SampledData();
+        this.value = v;
       }
       if (!(v instanceof SampledData))
         throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -1694,13 +1474,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Signature();
-            this.value = v;
-          }
-        }
+        v = new Signature();
+        this.value = v;
       }
       if (!(v instanceof Signature))
         throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -1722,13 +1497,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Timing();
-            this.value = v;
-          }
-        }
+        v = new Timing();
+        this.value = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -1750,13 +1520,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new ContactDetail();
-            this.value = v;
-          }
-        }
+        v = new ContactDetail();
+        this.value = v;
       }
       if (!(v instanceof ContactDetail))
         throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -1778,13 +1543,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new DataRequirement();
-            this.value = v;
-          }
-        }
+        v = new DataRequirement();
+        this.value = v;
       }
       if (!(v instanceof DataRequirement))
         throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -1806,13 +1566,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Expression();
-            this.value = v;
-          }
-        }
+        v = new Expression();
+        this.value = v;
       }
       if (!(v instanceof Expression))
         throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -1834,13 +1589,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new ParameterDefinition();
-            this.value = v;
-          }
-        }
+        v = new ParameterDefinition();
+        this.value = v;
       }
       if (!(v instanceof ParameterDefinition))
         throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -1862,13 +1612,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new RelatedArtifact();
-            this.value = v;
-          }
-        }
+        v = new RelatedArtifact();
+        this.value = v;
       }
       if (!(v instanceof RelatedArtifact))
         throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -1890,13 +1635,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new TriggerDefinition();
-            this.value = v;
-          }
-        }
+        v = new TriggerDefinition();
+        this.value = v;
       }
       if (!(v instanceof TriggerDefinition))
         throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -1918,13 +1658,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new UsageContext();
-            this.value = v;
-          }
-        }
+        v = new UsageContext();
+        this.value = v;
       }
       if (!(v instanceof UsageContext))
         throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -1946,13 +1681,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Availability();
-            this.value = v;
-          }
-        }
+        v = new Availability();
+        this.value = v;
       }
       if (!(v instanceof Availability))
         throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -1974,13 +1704,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new ExtendedContactDetail();
-            this.value = v;
-          }
-        }
+        v = new ExtendedContactDetail();
+        this.value = v;
       }
       if (!(v instanceof ExtendedContactDetail))
         throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -2002,13 +1727,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new VirtualServiceDetail();
-            this.value = v;
-          }
-        }
+        v = new VirtualServiceDetail();
+        this.value = v;
       }
       if (!(v instanceof VirtualServiceDetail))
         throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -2030,13 +1750,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Dosage();
-            this.value = v;
-          }
-        }
+        v = new Dosage();
+        this.value = v;
       }
       if (!(v instanceof Dosage))
         throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -2058,13 +1773,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.value;
-          if (v == null) {
-            v = new Meta();
-            this.value = v;
-          }
-        }
+        v = new Meta();
+        this.value = v;
       }
       if (!(v instanceof Meta))
         throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -2108,13 +1818,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;

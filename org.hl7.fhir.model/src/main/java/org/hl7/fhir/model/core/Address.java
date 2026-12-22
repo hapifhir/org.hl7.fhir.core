@@ -334,7 +334,7 @@ public class Address extends DataType implements ICompositeType {
     @Child(name = "use", type = {CodeType.class}, order=0, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="home | work | temp | old | billing - purpose of this address")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/address-use")
-    protected volatile Enumeration<AddressUse> use;
+    protected Enumeration<AddressUse> use;
 
     /**
      * Distinguishes between physical addresses (those you can visit) and mailing addresses (e.g. PO Boxes and care-of addresses). Most addresses are both.
@@ -342,14 +342,14 @@ public class Address extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="postal | physical | both")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/address-type")
-    protected volatile Enumeration<AddressType> type;
+    protected Enumeration<AddressType> type;
 
     /**
      * Specifies the entire address as it should be displayed e.g. on a postal label, using a newline delimiter for each line (e.g., \n). This may be provided instead of or as well as the specific parts.
      */
     @Child(name = "text", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Text representation of the address")
-    protected volatile StringType text;
+    protected StringType text;
 
     /**
      * This component contains the house number, apartment number, street name, street direction,  P.O. Box number, delivery hints, and similar address information.
@@ -363,44 +363,44 @@ public class Address extends DataType implements ICompositeType {
      */
     @Child(name = "city", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of city, town etc.")
-    protected volatile StringType city;
+    protected StringType city;
 
     /**
      * The name of the administrative area (county).
      */
     @Child(name = "district", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="District name (aka county)")
-    protected volatile StringType district;
+    protected StringType district;
 
     /**
      * Sub-unit of a country with limited sovereignty in a federally organized country. A code may be used if codes are in common use (e.g. US 2 letter state codes).
      */
     @Child(name = "state", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Sub-unit of country (abbreviations ok)")
-    protected volatile StringType state;
+    protected StringType state;
 
     /**
      * A postal code designating a region defined by the postal service.
      */
     @Child(name = "postalCode", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Postal code for area")
-    protected volatile StringType postalCode;
+    protected StringType postalCode;
 
     /**
      * Country - a nation as commonly understood or generally accepted.
      */
     @Child(name = "country", type = {StringType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Country (e.g. may be ISO 3166 2 or 3 letter code)")
-    protected volatile StringType country;
+    protected StringType country;
 
     /**
      * Time period when address was/is in use.
      */
     @Child(name = "period", type = {Period.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period when address was/is in use")
-    protected volatile Period period;
+    protected Period period;
 
-    private static final long serialVersionUID = 1354297604L;
+    private static final long serialVersionUID = -1134992124L;
 
   /**
    * Constructor
@@ -434,13 +434,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.use;
-            if (v == null) {
-              v = new Enumeration<AddressUse>(modelContext, new AddressUseEnumFactory(modelContext));
-              this.use = v;
-            }
-          }
+          v = new Enumeration<AddressUse>(modelContext, new AddressUseEnumFactory(modelContext));
+          this.use = v;
         }
       }
       return v;
@@ -503,13 +498,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<AddressType>(modelContext, new AddressTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<AddressType>(modelContext, new AddressTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -572,13 +562,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.text;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.text = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.text = v;
         }
       }
       return v;
@@ -633,15 +618,10 @@ public class Address extends DataType implements ICompositeType {
       List<StringType> l = this.lineList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.lineList;
-          if (l == null) {
-            l = new BaseList<StringType>(this);
-            this.lineList = l;
-          }
-        }
+        l = new BaseList<StringType>(this);
+        this.lineList = l;
       }
       return l;
     }
@@ -712,13 +692,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.city;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.city = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.city = v;
         }
       }
       return v;
@@ -781,13 +756,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.district;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.district = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.district = v;
         }
       }
       return v;
@@ -850,13 +820,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.state;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.state = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.state = v;
         }
       }
       return v;
@@ -919,13 +884,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.postalCode;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.postalCode = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.postalCode = v;
         }
       }
       return v;
@@ -988,13 +948,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.country;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.country = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.country = v;
         }
       }
       return v;
@@ -1057,13 +1012,8 @@ public class Address extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;

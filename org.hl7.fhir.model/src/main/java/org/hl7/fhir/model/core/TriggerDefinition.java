@@ -279,35 +279,35 @@ public class TriggerDefinition extends DataType implements ICompositeType {
     @Child(name = "type", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="named-event | periodic | data-changed | data-added | data-modified | data-removed | data-accessed | data-access-ended | subscription-topic")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/trigger-type")
-    protected volatile Enumeration<TriggerType> type;
+    protected Enumeration<TriggerType> type;
 
     /**
      * A formal name for the event. This may be an absolute URI that identifies the event formally (e.g. from a trigger registry), or a simple relative URI that identifies the event in a local context.
      */
     @Child(name = "name", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name or URI that identifies the event")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A code that identifies the event.
      */
     @Child(name = "code", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coded definition of the event")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * A reference to a SubscriptionTopic resource that defines the event. If this element is provided, no other information about the trigger definition may be supplied.
      */
     @Child(name = "subscriptionTopic", type = {CanonicalType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What event")
-    protected volatile CanonicalType subscriptionTopic;
+    protected CanonicalType subscriptionTopic;
 
     /**
      * The timing of the event (if this is a periodic trigger).
      */
     @Child(name = "timing", type = {Timing.class, DateType.class, DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Timing of the event")
-    protected volatile DataType timing;
+    protected DataType timing;
 
     /**
      * The triggering data of the event (if this is a data trigger). If more than one data is requirement is specified, then all the data requirements must be true.
@@ -321,9 +321,9 @@ public class TriggerDefinition extends DataType implements ICompositeType {
      */
     @Child(name = "condition", type = {Expression.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether the event triggers (boolean expression)")
-    protected volatile Expression condition;
+    protected Expression condition;
 
-    private static final long serialVersionUID = 82978228L;
+    private static final long serialVersionUID = -286421260L;
 
   /**
    * Constructor
@@ -368,13 +368,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new Enumeration<TriggerType>(modelContext, new TriggerTypeEnumFactory(modelContext));
-              this.type = v;
-            }
-          }
+          v = new Enumeration<TriggerType>(modelContext, new TriggerTypeEnumFactory(modelContext));
+          this.type = v;
         }
       }
       return v;
@@ -433,13 +428,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -502,13 +492,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -545,13 +530,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subscriptionTopic;
-            if (v == null) {
-              v = new CanonicalType(modelContext);
-              this.subscriptionTopic = v;
-            }
-          }
+          v = new CanonicalType(modelContext);
+          this.subscriptionTopic = v;
         }
       }
       return v;
@@ -617,13 +597,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new Timing();
-            this.timing = v;
-          }
-        }
+        v = new Timing();
+        this.timing = v;
       }
       if (!(v instanceof Timing))
         throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -645,13 +620,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new DateType();
-            this.timing = v;
-          }
-        }
+        v = new DateType();
+        this.timing = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -673,13 +643,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.timing;
-          if (v == null) {
-            v = new DateTimeType();
-            this.timing = v;
-          }
-        }
+        v = new DateTimeType();
+        this.timing = v;
       }
       if (!(v instanceof DateTimeType))
         throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -715,15 +680,10 @@ public class TriggerDefinition extends DataType implements ICompositeType {
       List<DataRequirement> l = this.dataList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirement>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dataList;
-          if (l == null) {
-            l = new BaseList<DataRequirement>(this);
-            this.dataList = l;
-          }
-        }
+        l = new BaseList<DataRequirement>(this);
+        this.dataList = l;
       }
       return l;
     }
@@ -791,13 +751,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.condition;
-            if (v == null) {
-              v = new Expression(this.modelContext);
-              this.condition = v;
-            }
-          }
+          v = new Expression(this.modelContext);
+          this.condition = v;
         }
       }
       return v;

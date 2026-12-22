@@ -561,9 +561,9 @@ public class Task extends DomainResource {
          */
         @Child(name = "value", type = {Reference.class, CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="What task is acting on")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1103968886L;
+        private static final long serialVersionUID = -36626282L;
 
     /**
      * Constructor
@@ -611,13 +611,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -639,13 +634,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -828,16 +818,16 @@ public class Task extends DomainResource {
         @Child(name = "function", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of performance")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-performer-function-code")
-        protected volatile CodeableConcept function;
+        protected CodeableConcept function;
 
         /**
          * The actor or entity who performed the task.
          */
         @Child(name = "actor", type = {Practitioner.class, Device.class, Organization.class, PractitionerRole.class, CareTeam.class, Patient.class, RelatedPerson.class, Group.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Who performed the task")
-        protected volatile Reference actor;
+        protected Reference actor;
 
-        private static final long serialVersionUID = -1220984139L;
+        private static final long serialVersionUID = 48812613L;
 
     /**
      * Constructor
@@ -882,13 +872,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.function;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.function = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.function = v;
             }
           }
           return v;
@@ -925,13 +910,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.actor;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.actor = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.actor = v;
             }
           }
           return v;
@@ -1124,14 +1104,14 @@ public class Task extends DomainResource {
          */
         @Child(name = "repetitions", type = {PositiveIntType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="How many times to repeat")
-        protected volatile PositiveIntType repetitions;
+        protected PositiveIntType repetitions;
 
         /**
          * The time-period for which fulfillment is sought. This must fall within the overall time period authorized in the referenced request.  E.g. ServiceRequest.occurrence[x].
          */
         @Child(name = "period", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When fulfillment is sought")
-        protected volatile Period period;
+        protected Period period;
 
         /**
          * For requests directed at multiple potential recipients or targets, this is used to specify the individual or entity from whom fulfillment is being sought.
@@ -1140,7 +1120,7 @@ public class Task extends DomainResource {
         @Description(shortDefinition="Individual or entity from whom fulfillment is being sought")
         protected List<Reference> recipientList;
 
-        private static final long serialVersionUID = 1300140697L;
+        private static final long serialVersionUID = 1358044375L;
 
     /**
      * Constructor
@@ -1174,13 +1154,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.repetitions;
-                if (v == null) {
-                  v = new PositiveIntType(modelContext);
-                  this.repetitions = v;
-                }
-              }
+              v = new PositiveIntType(modelContext);
+              this.repetitions = v;
             }
           }
           return v;
@@ -1239,13 +1214,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.period;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.period = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.period = v;
             }
           }
           return v;
@@ -1274,15 +1244,10 @@ public class Task extends DomainResource {
           List<Reference> l = this.recipientList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.recipientList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.recipientList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.recipientList = l;
           }
           return l;
         }
@@ -1538,16 +1503,16 @@ public class Task extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for the input")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-inputoutput-parameter-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The value of the input parameter as a basic type.
          */
         @Child(name = "value", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Content to use in performing the task")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -1593,13 +1558,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1639,13 +1599,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1667,13 +1622,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1695,13 +1645,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1723,13 +1668,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1751,13 +1691,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1779,13 +1714,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1807,13 +1737,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1835,13 +1760,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1863,13 +1783,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new InstantType();
-                this.value = v;
-              }
-            }
+            v = new InstantType();
+            this.value = v;
           }
           if (!(v instanceof InstantType))
             throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1891,13 +1806,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1919,13 +1829,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Integer64Type();
-                this.value = v;
-              }
-            }
+            v = new Integer64Type();
+            this.value = v;
           }
           if (!(v instanceof Integer64Type))
             throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -1947,13 +1852,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1975,13 +1875,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new OidType();
-                this.value = v;
-              }
-            }
+            v = new OidType();
+            this.value = v;
           }
           if (!(v instanceof OidType))
             throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2003,13 +1898,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new PositiveIntType();
-                this.value = v;
-              }
-            }
+            v = new PositiveIntType();
+            this.value = v;
           }
           if (!(v instanceof PositiveIntType))
             throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2031,13 +1921,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2059,13 +1944,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2087,13 +1967,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.value = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.value = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2115,13 +1990,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2143,13 +2013,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UrlType();
-                this.value = v;
-              }
-            }
+            v = new UrlType();
+            this.value = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2171,13 +2036,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UuidType();
-                this.value = v;
-              }
-            }
+            v = new UuidType();
+            this.value = v;
           }
           if (!(v instanceof UuidType))
             throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2199,13 +2059,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Address();
-                this.value = v;
-              }
-            }
+            v = new Address();
+            this.value = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -2227,13 +2082,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Age();
-                this.value = v;
-              }
-            }
+            v = new Age();
+            this.value = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -2255,13 +2105,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Annotation();
-                this.value = v;
-              }
-            }
+            v = new Annotation();
+            this.value = v;
           }
           if (!(v instanceof Annotation))
             throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -2283,13 +2128,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -2311,13 +2151,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2339,13 +2174,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableReference();
-                this.value = v;
-              }
-            }
+            v = new CodeableReference();
+            this.value = v;
           }
           if (!(v instanceof CodeableReference))
             throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2367,13 +2197,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -2395,13 +2220,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactPoint();
-                this.value = v;
-              }
-            }
+            v = new ContactPoint();
+            this.value = v;
           }
           if (!(v instanceof ContactPoint))
             throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -2423,13 +2243,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Count();
-                this.value = v;
-              }
-            }
+            v = new Count();
+            this.value = v;
           }
           if (!(v instanceof Count))
             throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -2451,13 +2266,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Distance();
-                this.value = v;
-              }
-            }
+            v = new Distance();
+            this.value = v;
           }
           if (!(v instanceof Distance))
             throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -2479,13 +2289,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Duration();
-                this.value = v;
-              }
-            }
+            v = new Duration();
+            this.value = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -2507,13 +2312,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new HumanName();
-                this.value = v;
-              }
-            }
+            v = new HumanName();
+            this.value = v;
           }
           if (!(v instanceof HumanName))
             throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -2535,13 +2335,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Identifier();
-                this.value = v;
-              }
-            }
+            v = new Identifier();
+            this.value = v;
           }
           if (!(v instanceof Identifier))
             throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -2563,13 +2358,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Money();
-                this.value = v;
-              }
-            }
+            v = new Money();
+            this.value = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -2591,13 +2381,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2619,13 +2404,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -2647,13 +2427,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2675,13 +2450,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -2703,13 +2473,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RatioRange();
-                this.value = v;
-              }
-            }
+            v = new RatioRange();
+            this.value = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -2731,13 +2496,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -2759,13 +2519,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new SampledData();
-                this.value = v;
-              }
-            }
+            v = new SampledData();
+            this.value = v;
           }
           if (!(v instanceof SampledData))
             throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -2787,13 +2542,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Signature();
-                this.value = v;
-              }
-            }
+            v = new Signature();
+            this.value = v;
           }
           if (!(v instanceof Signature))
             throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -2815,13 +2565,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Timing();
-                this.value = v;
-              }
-            }
+            v = new Timing();
+            this.value = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -2843,13 +2588,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ContactDetail))
             throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -2871,13 +2611,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DataRequirement();
-                this.value = v;
-              }
-            }
+            v = new DataRequirement();
+            this.value = v;
           }
           if (!(v instanceof DataRequirement))
             throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -2899,13 +2634,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -2927,13 +2657,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ParameterDefinition();
-                this.value = v;
-              }
-            }
+            v = new ParameterDefinition();
+            this.value = v;
           }
           if (!(v instanceof ParameterDefinition))
             throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -2955,13 +2680,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RelatedArtifact();
-                this.value = v;
-              }
-            }
+            v = new RelatedArtifact();
+            this.value = v;
           }
           if (!(v instanceof RelatedArtifact))
             throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -2983,13 +2703,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TriggerDefinition();
-                this.value = v;
-              }
-            }
+            v = new TriggerDefinition();
+            this.value = v;
           }
           if (!(v instanceof TriggerDefinition))
             throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -3011,13 +2726,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UsageContext();
-                this.value = v;
-              }
-            }
+            v = new UsageContext();
+            this.value = v;
           }
           if (!(v instanceof UsageContext))
             throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -3039,13 +2749,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Availability();
-                this.value = v;
-              }
-            }
+            v = new Availability();
+            this.value = v;
           }
           if (!(v instanceof Availability))
             throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -3067,13 +2772,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ExtendedContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ExtendedContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ExtendedContactDetail))
             throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -3095,13 +2795,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new VirtualServiceDetail();
-                this.value = v;
-              }
-            }
+            v = new VirtualServiceDetail();
+            this.value = v;
           }
           if (!(v instanceof VirtualServiceDetail))
             throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -3123,13 +2818,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Dosage();
-                this.value = v;
-              }
-            }
+            v = new Dosage();
+            this.value = v;
           }
           if (!(v instanceof Dosage))
             throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -3151,13 +2841,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Meta();
-                this.value = v;
-              }
-            }
+            v = new Meta();
+            this.value = v;
           }
           if (!(v instanceof Meta))
             throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -3631,16 +3316,16 @@ public class Task extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Label for output")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-inputoutput-parameter-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * The value of the Output parameter as a basic type.
          */
         @Child(name = "value", type = {Base64BinaryType.class, BooleanType.class, CanonicalType.class, CodeType.class, DateType.class, DateTimeType.class, DecimalType.class, IdType.class, InstantType.class, IntegerType.class, Integer64Type.class, MarkdownType.class, OidType.class, PositiveIntType.class, StringType.class, TimeType.class, UnsignedIntType.class, UriType.class, UrlType.class, UuidType.class, Address.class, Age.class, Annotation.class, Attachment.class, CodeableConcept.class, CodeableReference.class, Coding.class, ContactPoint.class, Count.class, Distance.class, Duration.class, HumanName.class, Identifier.class, Money.class, Period.class, Quantity.class, Range.class, Ratio.class, RatioRange.class, Reference.class, SampledData.class, Signature.class, Timing.class, ContactDetail.class, DataRequirement.class, Expression.class, ParameterDefinition.class, RelatedArtifact.class, TriggerDefinition.class, UsageContext.class, Availability.class, ExtendedContactDetail.class, VirtualServiceDetail.class, Dosage.class, Meta.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Result of output")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -3686,13 +3371,8 @@ public class Task extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -3732,13 +3412,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Base64BinaryType();
-                this.value = v;
-              }
-            }
+            v = new Base64BinaryType();
+            this.value = v;
           }
           if (!(v instanceof Base64BinaryType))
             throw new FHIRException("Type mismatch: the type Base64BinaryType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3760,13 +3435,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3788,13 +3458,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CanonicalType();
-                this.value = v;
-              }
-            }
+            v = new CanonicalType();
+            this.value = v;
           }
           if (!(v instanceof CanonicalType))
             throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3816,13 +3481,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeType();
-                this.value = v;
-              }
-            }
+            v = new CodeType();
+            this.value = v;
           }
           if (!(v instanceof CodeType))
             throw new FHIRException("Type mismatch: the type CodeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3844,13 +3504,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3872,13 +3527,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3900,13 +3550,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3928,13 +3573,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3956,13 +3596,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new InstantType();
-                this.value = v;
-              }
-            }
+            v = new InstantType();
+            this.value = v;
           }
           if (!(v instanceof InstantType))
             throw new FHIRException("Type mismatch: the type InstantType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3984,13 +3619,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4012,13 +3642,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Integer64Type();
-                this.value = v;
-              }
-            }
+            v = new Integer64Type();
+            this.value = v;
           }
           if (!(v instanceof Integer64Type))
             throw new FHIRException("Type mismatch: the type Integer64Type was expected, but "+v.getClass().getName()+" was encountered");
@@ -4040,13 +3665,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4068,13 +3688,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new OidType();
-                this.value = v;
-              }
-            }
+            v = new OidType();
+            this.value = v;
           }
           if (!(v instanceof OidType))
             throw new FHIRException("Type mismatch: the type OidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4096,13 +3711,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new PositiveIntType();
-                this.value = v;
-              }
-            }
+            v = new PositiveIntType();
+            this.value = v;
           }
           if (!(v instanceof PositiveIntType))
             throw new FHIRException("Type mismatch: the type PositiveIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4124,13 +3734,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4152,13 +3757,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4180,13 +3780,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UnsignedIntType();
-                this.value = v;
-              }
-            }
+            v = new UnsignedIntType();
+            this.value = v;
           }
           if (!(v instanceof UnsignedIntType))
             throw new FHIRException("Type mismatch: the type UnsignedIntType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4208,13 +3803,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UriType();
-                this.value = v;
-              }
-            }
+            v = new UriType();
+            this.value = v;
           }
           if (!(v instanceof UriType))
             throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4236,13 +3826,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UrlType();
-                this.value = v;
-              }
-            }
+            v = new UrlType();
+            this.value = v;
           }
           if (!(v instanceof UrlType))
             throw new FHIRException("Type mismatch: the type UrlType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4264,13 +3849,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UuidType();
-                this.value = v;
-              }
-            }
+            v = new UuidType();
+            this.value = v;
           }
           if (!(v instanceof UuidType))
             throw new FHIRException("Type mismatch: the type UuidType was expected, but "+v.getClass().getName()+" was encountered");
@@ -4292,13 +3872,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Address();
-                this.value = v;
-              }
-            }
+            v = new Address();
+            this.value = v;
           }
           if (!(v instanceof Address))
             throw new FHIRException("Type mismatch: the type Address was expected, but "+v.getClass().getName()+" was encountered");
@@ -4320,13 +3895,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Age();
-                this.value = v;
-              }
-            }
+            v = new Age();
+            this.value = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -4348,13 +3918,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Annotation();
-                this.value = v;
-              }
-            }
+            v = new Annotation();
+            this.value = v;
           }
           if (!(v instanceof Annotation))
             throw new FHIRException("Type mismatch: the type Annotation was expected, but "+v.getClass().getName()+" was encountered");
@@ -4376,13 +3941,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -4404,13 +3964,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -4432,13 +3987,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableReference();
-                this.value = v;
-              }
-            }
+            v = new CodeableReference();
+            this.value = v;
           }
           if (!(v instanceof CodeableReference))
             throw new FHIRException("Type mismatch: the type CodeableReference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4460,13 +4010,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Coding();
-                this.value = v;
-              }
-            }
+            v = new Coding();
+            this.value = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -4488,13 +4033,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactPoint();
-                this.value = v;
-              }
-            }
+            v = new ContactPoint();
+            this.value = v;
           }
           if (!(v instanceof ContactPoint))
             throw new FHIRException("Type mismatch: the type ContactPoint was expected, but "+v.getClass().getName()+" was encountered");
@@ -4516,13 +4056,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Count();
-                this.value = v;
-              }
-            }
+            v = new Count();
+            this.value = v;
           }
           if (!(v instanceof Count))
             throw new FHIRException("Type mismatch: the type Count was expected, but "+v.getClass().getName()+" was encountered");
@@ -4544,13 +4079,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Distance();
-                this.value = v;
-              }
-            }
+            v = new Distance();
+            this.value = v;
           }
           if (!(v instanceof Distance))
             throw new FHIRException("Type mismatch: the type Distance was expected, but "+v.getClass().getName()+" was encountered");
@@ -4572,13 +4102,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Duration();
-                this.value = v;
-              }
-            }
+            v = new Duration();
+            this.value = v;
           }
           if (!(v instanceof Duration))
             throw new FHIRException("Type mismatch: the type Duration was expected, but "+v.getClass().getName()+" was encountered");
@@ -4600,13 +4125,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new HumanName();
-                this.value = v;
-              }
-            }
+            v = new HumanName();
+            this.value = v;
           }
           if (!(v instanceof HumanName))
             throw new FHIRException("Type mismatch: the type HumanName was expected, but "+v.getClass().getName()+" was encountered");
@@ -4628,13 +4148,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Identifier();
-                this.value = v;
-              }
-            }
+            v = new Identifier();
+            this.value = v;
           }
           if (!(v instanceof Identifier))
             throw new FHIRException("Type mismatch: the type Identifier was expected, but "+v.getClass().getName()+" was encountered");
@@ -4656,13 +4171,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Money();
-                this.value = v;
-              }
-            }
+            v = new Money();
+            this.value = v;
           }
           if (!(v instanceof Money))
             throw new FHIRException("Type mismatch: the type Money was expected, but "+v.getClass().getName()+" was encountered");
@@ -4684,13 +4194,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Period();
-                this.value = v;
-              }
-            }
+            v = new Period();
+            this.value = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -4712,13 +4217,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -4740,13 +4240,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -4768,13 +4263,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Ratio();
-                this.value = v;
-              }
-            }
+            v = new Ratio();
+            this.value = v;
           }
           if (!(v instanceof Ratio))
             throw new FHIRException("Type mismatch: the type Ratio was expected, but "+v.getClass().getName()+" was encountered");
@@ -4796,13 +4286,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RatioRange();
-                this.value = v;
-              }
-            }
+            v = new RatioRange();
+            this.value = v;
           }
           if (!(v instanceof RatioRange))
             throw new FHIRException("Type mismatch: the type RatioRange was expected, but "+v.getClass().getName()+" was encountered");
@@ -4824,13 +4309,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Reference();
-                this.value = v;
-              }
-            }
+            v = new Reference();
+            this.value = v;
           }
           if (!(v instanceof Reference))
             throw new FHIRException("Type mismatch: the type Reference was expected, but "+v.getClass().getName()+" was encountered");
@@ -4852,13 +4332,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new SampledData();
-                this.value = v;
-              }
-            }
+            v = new SampledData();
+            this.value = v;
           }
           if (!(v instanceof SampledData))
             throw new FHIRException("Type mismatch: the type SampledData was expected, but "+v.getClass().getName()+" was encountered");
@@ -4880,13 +4355,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Signature();
-                this.value = v;
-              }
-            }
+            v = new Signature();
+            this.value = v;
           }
           if (!(v instanceof Signature))
             throw new FHIRException("Type mismatch: the type Signature was expected, but "+v.getClass().getName()+" was encountered");
@@ -4908,13 +4378,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Timing();
-                this.value = v;
-              }
-            }
+            v = new Timing();
+            this.value = v;
           }
           if (!(v instanceof Timing))
             throw new FHIRException("Type mismatch: the type Timing was expected, but "+v.getClass().getName()+" was encountered");
@@ -4936,13 +4401,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ContactDetail))
             throw new FHIRException("Type mismatch: the type ContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -4964,13 +4424,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DataRequirement();
-                this.value = v;
-              }
-            }
+            v = new DataRequirement();
+            this.value = v;
           }
           if (!(v instanceof DataRequirement))
             throw new FHIRException("Type mismatch: the type DataRequirement was expected, but "+v.getClass().getName()+" was encountered");
@@ -4992,13 +4447,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Expression();
-                this.value = v;
-              }
-            }
+            v = new Expression();
+            this.value = v;
           }
           if (!(v instanceof Expression))
             throw new FHIRException("Type mismatch: the type Expression was expected, but "+v.getClass().getName()+" was encountered");
@@ -5020,13 +4470,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ParameterDefinition();
-                this.value = v;
-              }
-            }
+            v = new ParameterDefinition();
+            this.value = v;
           }
           if (!(v instanceof ParameterDefinition))
             throw new FHIRException("Type mismatch: the type ParameterDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -5048,13 +4493,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new RelatedArtifact();
-                this.value = v;
-              }
-            }
+            v = new RelatedArtifact();
+            this.value = v;
           }
           if (!(v instanceof RelatedArtifact))
             throw new FHIRException("Type mismatch: the type RelatedArtifact was expected, but "+v.getClass().getName()+" was encountered");
@@ -5076,13 +4516,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TriggerDefinition();
-                this.value = v;
-              }
-            }
+            v = new TriggerDefinition();
+            this.value = v;
           }
           if (!(v instanceof TriggerDefinition))
             throw new FHIRException("Type mismatch: the type TriggerDefinition was expected, but "+v.getClass().getName()+" was encountered");
@@ -5104,13 +4539,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new UsageContext();
-                this.value = v;
-              }
-            }
+            v = new UsageContext();
+            this.value = v;
           }
           if (!(v instanceof UsageContext))
             throw new FHIRException("Type mismatch: the type UsageContext was expected, but "+v.getClass().getName()+" was encountered");
@@ -5132,13 +4562,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Availability();
-                this.value = v;
-              }
-            }
+            v = new Availability();
+            this.value = v;
           }
           if (!(v instanceof Availability))
             throw new FHIRException("Type mismatch: the type Availability was expected, but "+v.getClass().getName()+" was encountered");
@@ -5160,13 +4585,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new ExtendedContactDetail();
-                this.value = v;
-              }
-            }
+            v = new ExtendedContactDetail();
+            this.value = v;
           }
           if (!(v instanceof ExtendedContactDetail))
             throw new FHIRException("Type mismatch: the type ExtendedContactDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -5188,13 +4608,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new VirtualServiceDetail();
-                this.value = v;
-              }
-            }
+            v = new VirtualServiceDetail();
+            this.value = v;
           }
           if (!(v instanceof VirtualServiceDetail))
             throw new FHIRException("Type mismatch: the type VirtualServiceDetail was expected, but "+v.getClass().getName()+" was encountered");
@@ -5216,13 +4631,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Dosage();
-                this.value = v;
-              }
-            }
+            v = new Dosage();
+            this.value = v;
           }
           if (!(v instanceof Dosage))
             throw new FHIRException("Type mismatch: the type Dosage was expected, but "+v.getClass().getName()+" was encountered");
@@ -5244,13 +4654,8 @@ public class Task extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Meta();
-                this.value = v;
-              }
-            }
+            v = new Meta();
+            this.value = v;
           }
           if (!(v instanceof Meta))
             throw new FHIRException("Type mismatch: the type Meta was expected, but "+v.getClass().getName()+" was encountered");
@@ -5735,7 +5140,7 @@ public class Task extends DomainResource {
      */
     @Child(name = "groupIdentifier", type = {Identifier.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Requisition or grouper id")
-    protected volatile Identifier groupIdentifier;
+    protected Identifier groupIdentifier;
 
     /**
      * Task that this particular task is part of.
@@ -5750,7 +5155,7 @@ public class Task extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | requested | received | accepted | +")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-status")
-    protected volatile Enumeration<TaskStatus> status;
+    protected Enumeration<TaskStatus> status;
 
     /**
      * An explanation as to why this task is held, failed, was refused, etc.
@@ -5766,7 +5171,7 @@ public class Task extends DomainResource {
     @Child(name = "businessStatus", type = {CodeableConcept.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="E.g. \"Specimen collected\", \"IV prepped\"")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-business-status")
-    protected volatile CodeableConcept businessStatus;
+    protected CodeableConcept businessStatus;
 
     /**
      * Indicates the "level" of actionability associated with the Task, i.e. this a proposed task, a planned task, an actionable task, etc.
@@ -5774,7 +5179,7 @@ public class Task extends DomainResource {
     @Child(name = "intent", type = {CodeType.class}, order=7, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="unknown | proposal | plan | order | original-order | reflex-order | filler-order | instance-order | option")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-intent")
-    protected volatile Enumeration<TaskIntent> intent;
+    protected Enumeration<TaskIntent> intent;
 
     /**
      * Indicates how quickly the Task should be addressed with respect to other requests.
@@ -5782,14 +5187,14 @@ public class Task extends DomainResource {
     @Child(name = "priority", type = {CodeType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="routine | urgent | asap | stat")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/request-priority")
-    protected volatile Enumeration<RequestPriority> priority;
+    protected Enumeration<RequestPriority> priority;
 
     /**
      * If true indicates that the Task is asking for the specified action to *not* occur.
      */
     @Child(name = "doNotPerform", type = {BooleanType.class}, order=9, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="True if Task is prohibiting action")
-    protected volatile BooleanType doNotPerform;
+    protected BooleanType doNotPerform;
 
     /**
      * A name or code (or both) briefly describing what the task involves.
@@ -5797,14 +5202,14 @@ public class Task extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Task Type")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/task-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * A free-text description of what is to be performed.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human-readable explanation of task")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The request being fulfilled or the resource being manipulated (changed, suspended, etc.) by this task.
@@ -5818,49 +5223,49 @@ public class Task extends DomainResource {
      */
     @Child(name = "for", type = {Reference.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Beneficiary of the Task")
-    protected volatile Reference for_;
+    protected Reference for_;
 
     /**
      * The healthcare event  (e.g. a patient and healthcare provider interaction) during which this task was created.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=14, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Healthcare event during which this task originated")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Indicates the start and/or end of the period of time when completion of the task is desired to take place.
      */
     @Child(name = "requestedPeriod", type = {Period.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the task should be performed")
-    protected volatile Period requestedPeriod;
+    protected Period requestedPeriod;
 
     /**
      * Identifies the time action was first taken against the task (start) and/or the time final action was taken against the task prior to marking it as completed (end).
      */
     @Child(name = "executionPeriod", type = {Period.class}, order=16, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Start and end time of execution")
-    protected volatile Period executionPeriod;
+    protected Period executionPeriod;
 
     /**
      * The date and time this task was created.
      */
     @Child(name = "authoredOn", type = {DateTimeType.class}, order=17, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Task Creation Date")
-    protected volatile DateTimeType authoredOn;
+    protected DateTimeType authoredOn;
 
     /**
      * The date and time of last modification to this task.
      */
     @Child(name = "lastModified", type = {DateTimeType.class}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Task Last Modified Date")
-    protected volatile DateTimeType lastModified;
+    protected DateTimeType lastModified;
 
     /**
      * The creator of the task.
      */
     @Child(name = "requester", type = {Device.class, Group.class, Organization.class, Patient.class, Practitioner.class, PractitionerRole.class, RelatedPerson.class}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who is asking for task to be done")
-    protected volatile Reference requester;
+    protected Reference requester;
 
     /**
      * The kind of participant or specific participant that should perform the task.
@@ -5875,7 +5280,7 @@ public class Task extends DomainResource {
      */
     @Child(name = "owner", type = {Practitioner.class, PractitionerRole.class, Organization.class, CareTeam.class, Patient.class, RelatedPerson.class, Group.class}, order=21, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Responsible individual")
-    protected volatile Reference owner;
+    protected Reference owner;
 
     /**
      * The entity who performed the requested task.
@@ -5889,7 +5294,7 @@ public class Task extends DomainResource {
      */
     @Child(name = "location", type = {Location.class}, order=23, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where task occurs")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * A description, code, or reference indicating why this task needs to be performed.
@@ -5925,7 +5330,7 @@ public class Task extends DomainResource {
      */
     @Child(name = "restriction", type = {}, order=28, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Constraints on fulfillment tasks")
-    protected volatile TaskRestrictionComponent restriction;
+    protected TaskRestrictionComponent restriction;
 
     /**
      * Additional information that may be needed in the execution of the task.
@@ -5941,7 +5346,7 @@ public class Task extends DomainResource {
     @Description(shortDefinition="Information produced as part of task")
     protected List<TaskOutputComponent> outputList;
 
-    private static final long serialVersionUID = -1683200155L;
+    private static final long serialVersionUID = -1678846875L;
 
   /**
    * Constructor
@@ -5979,15 +5384,10 @@ public class Task extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -6047,15 +5447,10 @@ public class Task extends DomainResource {
       List<Reference> l = this.basedOnList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.basedOnList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.basedOnList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.basedOnList = l;
       }
       return l;
     }
@@ -6123,13 +5518,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.groupIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.groupIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.groupIdentifier = v;
         }
       }
       return v;
@@ -6158,15 +5548,10 @@ public class Task extends DomainResource {
       List<Reference> l = this.partOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.partOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.partOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.partOfList = l;
       }
       return l;
     }
@@ -6234,13 +5619,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<TaskStatus>(modelContext, new TaskStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<TaskStatus>(modelContext, new TaskStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -6291,15 +5671,10 @@ public class Task extends DomainResource {
       List<CodeableReference> l = this.statusReasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.statusReasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.statusReasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.statusReasonList = l;
       }
       return l;
     }
@@ -6367,13 +5742,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.businessStatus;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.businessStatus = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.businessStatus = v;
         }
       }
       return v;
@@ -6410,13 +5780,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.intent;
-            if (v == null) {
-              v = new Enumeration<TaskIntent>(modelContext, new TaskIntentEnumFactory(modelContext));
-              this.intent = v;
-            }
-          }
+          v = new Enumeration<TaskIntent>(modelContext, new TaskIntentEnumFactory(modelContext));
+          this.intent = v;
         }
       }
       return v;
@@ -6475,13 +5840,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.priority;
-            if (v == null) {
-              v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
-              this.priority = v;
-            }
-          }
+          v = new Enumeration<RequestPriority>(modelContext, new RequestPriorityEnumFactory(modelContext));
+          this.priority = v;
         }
       }
       return v;
@@ -6544,13 +5904,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.doNotPerform;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.doNotPerform = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.doNotPerform = v;
         }
       }
       return v;
@@ -6609,13 +5964,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -6652,13 +6002,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -6713,15 +6058,10 @@ public class Task extends DomainResource {
       List<TaskFocusComponent> l = this.focusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TaskFocusComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.focusList;
-          if (l == null) {
-            l = new BaseList<TaskFocusComponent>(this);
-            this.focusList = l;
-          }
-        }
+        l = new BaseList<TaskFocusComponent>(this);
+        this.focusList = l;
       }
       return l;
     }
@@ -6789,13 +6129,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.for_;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.for_ = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.for_ = v;
         }
       }
       return v;
@@ -6832,13 +6167,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -6875,13 +6205,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requestedPeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.requestedPeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.requestedPeriod = v;
         }
       }
       return v;
@@ -6918,13 +6243,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.executionPeriod;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.executionPeriod = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.executionPeriod = v;
         }
       }
       return v;
@@ -6961,13 +6281,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.authoredOn;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.authoredOn = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.authoredOn = v;
         }
       }
       return v;
@@ -7030,13 +6345,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lastModified;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.lastModified = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.lastModified = v;
         }
       }
       return v;
@@ -7099,13 +6409,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requester;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.requester = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.requester = v;
         }
       }
       return v;
@@ -7134,15 +6439,10 @@ public class Task extends DomainResource {
       List<CodeableReference> l = this.requestedPerformerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.requestedPerformerList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.requestedPerformerList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.requestedPerformerList = l;
       }
       return l;
     }
@@ -7210,13 +6510,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.owner;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.owner = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.owner = v;
         }
       }
       return v;
@@ -7245,15 +6540,10 @@ public class Task extends DomainResource {
       List<TaskPerformerComponent> l = this.performerList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TaskPerformerComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.performerList;
-          if (l == null) {
-            l = new BaseList<TaskPerformerComponent>(this);
-            this.performerList = l;
-          }
-        }
+        l = new BaseList<TaskPerformerComponent>(this);
+        this.performerList = l;
       }
       return l;
     }
@@ -7321,13 +6611,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -7356,15 +6641,10 @@ public class Task extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -7424,15 +6704,10 @@ public class Task extends DomainResource {
       List<Reference> l = this.insuranceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.insuranceList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.insuranceList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.insuranceList = l;
       }
       return l;
     }
@@ -7492,15 +6767,10 @@ public class Task extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -7560,15 +6830,10 @@ public class Task extends DomainResource {
       List<Reference> l = this.relevantHistoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.relevantHistoryList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.relevantHistoryList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.relevantHistoryList = l;
       }
       return l;
     }
@@ -7636,13 +6901,8 @@ public class Task extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.restriction;
-            if (v == null) {
-              v = new TaskRestrictionComponent(this.modelContext);
-              this.restriction = v;
-            }
-          }
+          v = new TaskRestrictionComponent(this.modelContext);
+          this.restriction = v;
         }
       }
       return v;
@@ -7671,15 +6931,10 @@ public class Task extends DomainResource {
       List<TaskInputComponent> l = this.inputList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TaskInputComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.inputList;
-          if (l == null) {
-            l = new BaseList<TaskInputComponent>(this);
-            this.inputList = l;
-          }
-        }
+        l = new BaseList<TaskInputComponent>(this);
+        this.inputList = l;
       }
       return l;
     }
@@ -7739,15 +6994,10 @@ public class Task extends DomainResource {
       List<TaskOutputComponent> l = this.outputList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TaskOutputComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.outputList;
-          if (l == null) {
-            l = new BaseList<TaskOutputComponent>(this);
-            this.outputList = l;
-          }
-        }
+        l = new BaseList<TaskOutputComponent>(this);
+        this.outputList = l;
       }
       return l;
     }

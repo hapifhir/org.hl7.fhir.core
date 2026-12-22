@@ -1041,7 +1041,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "url", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Canonical reference to structure definition")
-        protected volatile CanonicalType url;
+        protected CanonicalType url;
 
         /**
          * How the referenced structure is used in this mapping.
@@ -1049,23 +1049,23 @@ public class StructureMap extends CanonicalResource {
         @Child(name = "mode", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="source | queried | target | produced")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/uv/mapping-language/ValueSet/vs-map-model-mode")
-        protected volatile Enumeration<StructureMapModelModeVS> mode;
+        protected Enumeration<StructureMapModelModeVS> mode;
 
         /**
          * The name used for this type in the map.
          */
         @Child(name = "alias", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name for type in this map")
-        protected volatile StringType alias;
+        protected StringType alias;
 
         /**
          * Documentation that describes how the structure is used in the mapping.
          */
         @Child(name = "documentation", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation on use of structure")
-        protected volatile StringType documentation;
+        protected StringType documentation;
 
-        private static final long serialVersionUID = 1569887985L;
+        private static final long serialVersionUID = 1187987701L;
 
     /**
      * Constructor
@@ -1109,13 +1109,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -1174,13 +1169,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<StructureMapModelModeVS>(modelContext, new StructureMapModelModeVSEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<StructureMapModelModeVS>(modelContext, new StructureMapModelModeVSEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -1239,13 +1229,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.alias;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.alias = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.alias = v;
             }
           }
           return v;
@@ -1308,13 +1293,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -1580,16 +1560,16 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {IdType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Constant name")
-        protected volatile IdType name;
+        protected IdType name;
 
         /**
          * A FHIRPath expression that is the value of this variable.
          */
         @Child(name = "value", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="FHIRPath expression - value of the constant")
-        protected volatile StringType value;
+        protected StringType value;
 
-        private static final long serialVersionUID = -249679062L;
+        private static final long serialVersionUID = -1871432208L;
 
     /**
      * Constructor
@@ -1623,13 +1603,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -1692,13 +1667,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -1912,14 +1882,14 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Human-readable label")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * Another group that this group adds rules to.
          */
         @Child(name = "extends", type = {IdType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Another group that this group adds rules to")
-        protected volatile IdType extends_;
+        protected IdType extends_;
 
         /**
          * If this is the default rule set to apply for the source type or this combination of types.
@@ -1927,14 +1897,14 @@ public class StructureMap extends CanonicalResource {
         @Child(name = "typeMode", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="types | type-and-types")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/uv/mapping-language/ValueSet/vs-map-group-type-mode")
-        protected volatile Enumeration<StructureMapGroupTypeModeVS> typeMode;
+        protected Enumeration<StructureMapGroupTypeModeVS> typeMode;
 
         /**
          * Additional supporting documentation that explains the purpose of the group and the types of mappings within it.
          */
         @Child(name = "documentation", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Additional description/explanation for group")
-        protected volatile StringType documentation;
+        protected StringType documentation;
 
         /**
          * A name assigned to an instance of data. The instance must be provided when the mapping is invoked.
@@ -1950,7 +1920,7 @@ public class StructureMap extends CanonicalResource {
         @Description(shortDefinition="Transform Rule from source to target")
         protected List<StructureMapGroupRuleComponent> ruleList;
 
-        private static final long serialVersionUID = -193260370L;
+        private static final long serialVersionUID = -307787882L;
 
     /**
      * Constructor
@@ -1994,13 +1964,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -2059,13 +2024,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.extends_;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.extends_ = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.extends_ = v;
             }
           }
           return v;
@@ -2128,13 +2088,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.typeMode;
-                if (v == null) {
-                  v = new Enumeration<StructureMapGroupTypeModeVS>(modelContext, new StructureMapGroupTypeModeVSEnumFactory(modelContext));
-                  this.typeMode = v;
-                }
-              }
+              v = new Enumeration<StructureMapGroupTypeModeVS>(modelContext, new StructureMapGroupTypeModeVSEnumFactory(modelContext));
+              this.typeMode = v;
             }
           }
           return v;
@@ -2197,13 +2152,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -2258,15 +2208,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupInputComponent> l = this.inputList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupInputComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.inputList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupInputComponent>(this);
-                this.inputList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupInputComponent>(this);
+            this.inputList = l;
           }
           return l;
         }
@@ -2326,15 +2271,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleComponent> l = this.ruleList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.ruleList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleComponent>(this);
-                this.ruleList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleComponent>(this);
+            this.ruleList = l;
           }
           return l;
         }
@@ -2672,14 +2612,14 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name for this instance of data")
-        protected volatile IdType name;
+        protected IdType name;
 
         /**
          * Type for this instance of data.
          */
         @Child(name = "type", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type for this instance of data")
-        protected volatile StringType type;
+        protected StringType type;
 
         /**
          * Mode for this instance of data.
@@ -2687,16 +2627,16 @@ public class StructureMap extends CanonicalResource {
         @Child(name = "mode", type = {CodeType.class}, order=3, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="source | target")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/uv/mapping-language/ValueSet/vs-map-input-mode")
-        protected volatile Enumeration<StructureMapInputModeVS> mode;
+        protected Enumeration<StructureMapInputModeVS> mode;
 
         /**
          * Documentation for this instance of data.
          */
         @Child(name = "documentation", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation for this instance of data")
-        protected volatile StringType documentation;
+        protected StringType documentation;
 
-        private static final long serialVersionUID = -876669479L;
+        private static final long serialVersionUID = -1522659781L;
 
     /**
      * Constructor
@@ -2740,13 +2680,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -2805,13 +2740,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2874,13 +2804,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.mode;
-                if (v == null) {
-                  v = new Enumeration<StructureMapInputModeVS>(modelContext, new StructureMapInputModeVSEnumFactory(modelContext));
-                  this.mode = v;
-                }
-              }
+              v = new Enumeration<StructureMapInputModeVS>(modelContext, new StructureMapInputModeVSEnumFactory(modelContext));
+              this.mode = v;
             }
           }
           return v;
@@ -2939,13 +2864,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -3211,7 +3131,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {IdType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of the rule for internal references")
-        protected volatile IdType name;
+        protected IdType name;
 
         /**
          * Source inputs to the mapping.
@@ -3246,9 +3166,9 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "documentation", type = {StringType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation for this instance of data")
-        protected volatile StringType documentation;
+        protected StringType documentation;
 
-        private static final long serialVersionUID = -1903693457L;
+        private static final long serialVersionUID = -361220035L;
 
     /**
      * Constructor
@@ -3291,13 +3211,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -3352,15 +3267,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleSourceComponent> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleSourceComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleSourceComponent>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleSourceComponent>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -3420,15 +3330,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleTargetComponent> l = this.targetList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleTargetComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.targetList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleTargetComponent>(this);
-                this.targetList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleTargetComponent>(this);
+            this.targetList = l;
           }
           return l;
         }
@@ -3488,15 +3393,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleComponent> l = this.ruleList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.ruleList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleComponent>(this);
-                this.ruleList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleComponent>(this);
+            this.ruleList = l;
           }
           return l;
         }
@@ -3556,15 +3456,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleDependentComponent> l = this.dependentList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleDependentComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.dependentList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleDependentComponent>(this);
-                this.dependentList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleDependentComponent>(this);
+            this.dependentList = l;
           }
           return l;
         }
@@ -3632,13 +3527,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -3979,35 +3869,35 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "context", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type or variable this rule applies to")
-        protected volatile IdType context;
+        protected IdType context;
 
         /**
          * Specified minimum cardinality for the element. This is optional; if present, it acts an implicit check on the input content.
          */
         @Child(name = "min", type = {UnsignedIntType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specified minimum cardinality")
-        protected volatile UnsignedIntType min;
+        protected UnsignedIntType min;
 
         /**
          * Specified maximum cardinality for the element - a number or a "*". This is optional; if present, it acts an implicit check on the input content (* just serves as documentation; it's the default value).
          */
         @Child(name = "max", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specified maximum cardinality (number or *)")
-        protected volatile StringType max;
+        protected StringType max;
 
         /**
          * Specified type for the element. This works as a condition on the mapping - use for polymorphic elements.
          */
         @Child(name = "type", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Rule only applies if source has this type")
-        protected volatile StringType type;
+        protected StringType type;
 
         /**
          * A FHIRPath expression that returns value(s) to use if the source object has no value.
          */
         @Child(name = "defaultValue", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Default value FHIRPath expression")
-        protected volatile StringType defaultValue;
+        protected StringType defaultValue;
 
         /**
          * Optional field for this source.
@@ -4022,37 +3912,37 @@ public class StructureMap extends CanonicalResource {
         @Child(name = "listMode", type = {CodeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="first | not_first | last | not_last | only_one")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/uv/mapping-language/ValueSet/vs-map-source-list-mode")
-        protected volatile Enumeration<StructureMapSourceListModeVS> listMode;
+        protected Enumeration<StructureMapSourceListModeVS> listMode;
 
         /**
          * Named context for field, if a field is specified.
          */
         @Child(name = "variable", type = {IdType.class}, order=8, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Named context for field, if a field is specified")
-        protected volatile IdType variable;
+        protected IdType variable;
 
         /**
          * FHIRPath expression  - must be true or the rule does not apply.
          */
         @Child(name = "condition", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="FHIRPath expression  - must be true or the rule does not apply")
-        protected volatile StringType condition;
+        protected StringType condition;
 
         /**
          * FHIRPath expression  - must be true or the mapping engine throws an error instead of completing.
          */
         @Child(name = "check", type = {StringType.class}, order=10, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="FHIRPath expression  - must be true or the mapping engine throws an error instead of completing")
-        protected volatile StringType check;
+        protected StringType check;
 
         /**
          * A FHIRPath expression which specifies a message to put in the transform log when content matching the source rule is found.
          */
         @Child(name = "logMessage", type = {StringType.class}, order=11, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Message to put in log if source exists (FHIRPath)")
-        protected volatile StringType logMessage;
+        protected StringType logMessage;
 
-        private static final long serialVersionUID = 1437641787L;
+        private static final long serialVersionUID = 54737765L;
 
     /**
      * Constructor
@@ -4095,13 +3985,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.context;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.context = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.context = v;
             }
           }
           return v;
@@ -4160,13 +4045,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.min;
-                if (v == null) {
-                  v = new UnsignedIntType(modelContext);
-                  this.min = v;
-                }
-              }
+              v = new UnsignedIntType(modelContext);
+              this.min = v;
             }
           }
           return v;
@@ -4225,13 +4105,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.max;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.max = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.max = v;
             }
           }
           return v;
@@ -4294,13 +4169,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.type = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -4363,13 +4233,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.defaultValue;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.defaultValue = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.defaultValue = v;
             }
           }
           return v;
@@ -4424,15 +4289,10 @@ public class StructureMap extends CanonicalResource {
           List<StringType> l = this.elementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.elementList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.elementList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.elementList = l;
           }
           return l;
         }
@@ -4503,13 +4363,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.listMode;
-                if (v == null) {
-                  v = new Enumeration<StructureMapSourceListModeVS>(modelContext, new StructureMapSourceListModeVSEnumFactory(modelContext));
-                  this.listMode = v;
-                }
-              }
+              v = new Enumeration<StructureMapSourceListModeVS>(modelContext, new StructureMapSourceListModeVSEnumFactory(modelContext));
+              this.listMode = v;
             }
           }
           return v;
@@ -4572,13 +4427,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.variable;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.variable = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.variable = v;
             }
           }
           return v;
@@ -4641,13 +4491,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.condition;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.condition = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.condition = v;
             }
           }
           return v;
@@ -4710,13 +4555,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.check;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.check = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.check = v;
             }
           }
           return v;
@@ -4779,13 +4619,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.logMessage;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.logMessage = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.logMessage = v;
             }
           }
           return v;
@@ -5255,7 +5090,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "context", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Variable this rule applies to")
-        protected volatile StringType context;
+        protected StringType context;
 
         /**
          * Field to create in the context.
@@ -5269,7 +5104,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "variable", type = {IdType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Named context for field, if desired, and a field is specified")
-        protected volatile IdType variable;
+        protected IdType variable;
 
         /**
          * If field is a list, how to manage the list.
@@ -5284,7 +5119,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "listRuleId", type = {IdType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Internal rule reference for shared list items")
-        protected volatile IdType listRuleId;
+        protected IdType listRuleId;
 
         /**
          * How the data is copied / created.
@@ -5292,7 +5127,7 @@ public class StructureMap extends CanonicalResource {
         @Child(name = "transform", type = {CodeType.class}, order=6, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="create | copy +")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/uv/mapping-language/ValueSet/vs-map-transform")
-        protected volatile Enumeration<StructureMapTransformVS> transform;
+        protected Enumeration<StructureMapTransformVS> transform;
 
         /**
          * Parameters to the transform.
@@ -5301,7 +5136,7 @@ public class StructureMap extends CanonicalResource {
         @Description(shortDefinition="Parameters to the transform")
         protected List<StructureMapGroupRuleTargetParameterComponent> parameterList;
 
-        private static final long serialVersionUID = -1263702838L;
+        private static final long serialVersionUID = -1861717062L;
 
     /**
      * Constructor
@@ -5335,13 +5170,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.context;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.context = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.context = v;
             }
           }
           return v;
@@ -5396,15 +5226,10 @@ public class StructureMap extends CanonicalResource {
           List<StringType> l = this.elementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StringType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.elementList;
-              if (l == null) {
-                l = new BaseList<StringType>(this);
-                this.elementList = l;
-              }
-            }
+            l = new BaseList<StringType>(this);
+            this.elementList = l;
           }
           return l;
         }
@@ -5475,13 +5300,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.variable;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.variable = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.variable = v;
             }
           }
           return v;
@@ -5536,15 +5356,10 @@ public class StructureMap extends CanonicalResource {
           List<Enumeration<StructureMapTargetListModeVS>> l = this.listModeList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<StructureMapTargetListModeVS>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.listModeList;
-              if (l == null) {
-                l = new BaseList<Enumeration<StructureMapTargetListModeVS>>(this);
-                this.listModeList = l;
-              }
-            }
+            l = new BaseList<Enumeration<StructureMapTargetListModeVS>>(this);
+            this.listModeList = l;
           }
           return l;
         }
@@ -5615,13 +5430,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.listRuleId;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.listRuleId = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.listRuleId = v;
             }
           }
           return v;
@@ -5684,13 +5494,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.transform;
-                if (v == null) {
-                  v = new Enumeration<StructureMapTransformVS>(modelContext, new StructureMapTransformVSEnumFactory(modelContext));
-                  this.transform = v;
-                }
-              }
+              v = new Enumeration<StructureMapTransformVS>(modelContext, new StructureMapTransformVSEnumFactory(modelContext));
+              this.transform = v;
             }
           }
           return v;
@@ -5745,15 +5550,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleTargetParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleTargetParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleTargetParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleTargetParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -6142,16 +5942,16 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of the transform parameter")
-        protected volatile CodeType name;
+        protected CodeType name;
 
         /**
          * Parameter value - variable or literal.
          */
         @Child(name = "value", type = {IdType.class, StringType.class, BooleanType.class, IntegerType.class, DecimalType.class, DateType.class, TimeType.class, DateTimeType.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Parameter value - variable or literal")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -986143787L;
+        private static final long serialVersionUID = -2016133577L;
 
     /**
      * Constructor
@@ -6194,13 +5994,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -6266,13 +6061,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6294,13 +6084,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6322,13 +6107,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6350,13 +6130,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6378,13 +6153,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6406,13 +6176,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6434,13 +6199,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6462,13 +6222,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -6710,7 +6465,7 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "name", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Name of a rule or group to apply")
-        protected volatile IdType name;
+        protected IdType name;
 
         /**
          * Parameter to pass to the rule or group.
@@ -6719,7 +6474,7 @@ public class StructureMap extends CanonicalResource {
         @Description(shortDefinition="Parameter to pass to the rule or group")
         protected List<StructureMapGroupRuleDependentParameterComponent> parameterList;
 
-        private static final long serialVersionUID = -633326822L;
+        private static final long serialVersionUID = -64986886L;
 
     /**
      * Constructor
@@ -6763,13 +6518,8 @@ public class StructureMap extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -6820,15 +6570,10 @@ public class StructureMap extends CanonicalResource {
           List<StructureMapGroupRuleDependentParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<StructureMapGroupRuleDependentParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<StructureMapGroupRuleDependentParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<StructureMapGroupRuleDependentParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -7052,9 +6797,9 @@ public class StructureMap extends CanonicalResource {
          */
         @Child(name = "value", type = {IdType.class, StringType.class, BooleanType.class, IntegerType.class, DecimalType.class, DateType.class, TimeType.class, DateTimeType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Parameter value - variable or literal")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = 1103968886L;
+        private static final long serialVersionUID = -36626282L;
 
     /**
      * Constructor
@@ -7100,13 +6845,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IdType();
-                this.value = v;
-              }
-            }
+            v = new IdType();
+            this.value = v;
           }
           if (!(v instanceof IdType))
             throw new FHIRException("Type mismatch: the type IdType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7128,13 +6868,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new StringType();
-                this.value = v;
-              }
-            }
+            v = new StringType();
+            this.value = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7156,13 +6891,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7184,13 +6914,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7212,13 +6937,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DecimalType();
-                this.value = v;
-              }
-            }
+            v = new DecimalType();
+            this.value = v;
           }
           if (!(v instanceof DecimalType))
             throw new FHIRException("Type mismatch: the type DecimalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7240,13 +6960,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7268,13 +6983,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new TimeType();
-                this.value = v;
-              }
-            }
+            v = new TimeType();
+            this.value = v;
           }
           if (!(v instanceof TimeType))
             throw new FHIRException("Type mismatch: the type TimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7296,13 +7006,8 @@ public class StructureMap extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateTimeType();
-                this.value = v;
-              }
-            }
+            v = new DateTimeType();
+            this.value = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7510,7 +7215,7 @@ public class StructureMap extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this structure map, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this structure map when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -7524,7 +7229,7 @@ public class StructureMap extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the structure map")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -7532,21 +7237,21 @@ public class StructureMap extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the structure map. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this structure map (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the structure map.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this structure map (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this structure map. Enables tracking the life-cycle of the content.
@@ -7554,28 +7259,28 @@ public class StructureMap extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
+    protected Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this structure map is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the structure map was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the structure map changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the structure map.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -7589,7 +7294,7 @@ public class StructureMap extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the structure map")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate structure map instances.
@@ -7611,21 +7316,21 @@ public class StructureMap extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this structure map is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the structure map and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the structure map.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * A structure definition used by this map. The structure definition may describe instances that are converted, or the instances that are produced.
@@ -7655,7 +7360,7 @@ public class StructureMap extends CanonicalResource {
     @Description(shortDefinition="Named sections for reader convenience")
     protected List<StructureMapGroupComponent> groupList;
 
-    private static final long serialVersionUID = -1574985444L;
+    private static final long serialVersionUID = -932589004L;
 
   /**
    * Constructor
@@ -7701,13 +7406,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -7758,15 +7458,10 @@ public class StructureMap extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -7834,13 +7529,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -7906,13 +7596,8 @@ public class StructureMap extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -7934,13 +7619,8 @@ public class StructureMap extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -7984,13 +7664,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -8049,13 +7724,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -8118,13 +7788,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<org.hl7.fhir.model.core.Enumerations.PublicationStatus>(modelContext, new org.hl7.fhir.model.core.Enumerations.PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -8183,13 +7848,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -8248,13 +7908,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -8317,13 +7972,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -8378,15 +8028,10 @@ public class StructureMap extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -8454,13 +8099,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -8515,15 +8155,10 @@ public class StructureMap extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -8583,15 +8218,10 @@ public class StructureMap extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -8659,13 +8289,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -8728,13 +8353,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -8797,13 +8417,8 @@ public class StructureMap extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -8858,15 +8473,10 @@ public class StructureMap extends CanonicalResource {
       List<StructureMapStructureComponent> l = this.structureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StructureMapStructureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.structureList;
-          if (l == null) {
-            l = new BaseList<StructureMapStructureComponent>(this);
-            this.structureList = l;
-          }
-        }
+        l = new BaseList<StructureMapStructureComponent>(this);
+        this.structureList = l;
       }
       return l;
     }
@@ -8926,15 +8536,10 @@ public class StructureMap extends CanonicalResource {
       List<CanonicalType> l = this.import_List;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.import_List;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.import_List = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.import_List = l;
       }
       return l;
     }
@@ -8997,15 +8602,10 @@ public class StructureMap extends CanonicalResource {
       List<StructureMapConstComponent> l = this.const_List;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StructureMapConstComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.const_List;
-          if (l == null) {
-            l = new BaseList<StructureMapConstComponent>(this);
-            this.const_List = l;
-          }
-        }
+        l = new BaseList<StructureMapConstComponent>(this);
+        this.const_List = l;
       }
       return l;
     }
@@ -9065,15 +8665,10 @@ public class StructureMap extends CanonicalResource {
       List<StructureMapGroupComponent> l = this.groupList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<StructureMapGroupComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.groupList;
-          if (l == null) {
-            l = new BaseList<StructureMapGroupComponent>(this);
-            this.groupList = l;
-          }
-        }
+        l = new BaseList<StructureMapGroupComponent>(this);
+        this.groupList = l;
       }
       return l;
     }

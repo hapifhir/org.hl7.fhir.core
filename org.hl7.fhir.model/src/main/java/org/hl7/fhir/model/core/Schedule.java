@@ -72,7 +72,7 @@ public class Schedule extends DomainResource {
      */
     @Child(name = "active", type = {BooleanType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="Whether this schedule is in active use")
-    protected volatile BooleanType active;
+    protected BooleanType active;
 
     /**
      * A broad categorization of the service that is to be performed during this appointment.
@@ -103,7 +103,7 @@ public class Schedule extends DomainResource {
      */
     @Child(name = "name", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Human-readable label")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * Slots that reference this schedule resource provide the availability details to these referenced resource(s).
@@ -117,16 +117,16 @@ public class Schedule extends DomainResource {
      */
     @Child(name = "planningHorizon", type = {Period.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Period of time covered by schedule")
-    protected volatile Period planningHorizon;
+    protected Period planningHorizon;
 
     /**
      * Comments on the availability to describe any extended information. Such as custom constraints on the slots that may be associated.
      */
     @Child(name = "comment", type = {MarkdownType.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Comments on availability")
-    protected volatile MarkdownType comment;
+    protected MarkdownType comment;
 
-    private static final long serialVersionUID = 623472042L;
+    private static final long serialVersionUID = 1070373462L;
 
   /**
    * Constructor
@@ -163,15 +163,10 @@ public class Schedule extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -239,13 +234,8 @@ public class Schedule extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.active;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.active = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.active = v;
         }
       }
       return v;
@@ -296,15 +286,10 @@ public class Schedule extends DomainResource {
       List<CodeableConcept> l = this.serviceCategoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceCategoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.serviceCategoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.serviceCategoryList = l;
       }
       return l;
     }
@@ -364,15 +349,10 @@ public class Schedule extends DomainResource {
       List<CodeableReference> l = this.serviceTypeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.serviceTypeList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.serviceTypeList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.serviceTypeList = l;
       }
       return l;
     }
@@ -432,15 +412,10 @@ public class Schedule extends DomainResource {
       List<CodeableConcept> l = this.specialtyList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialtyList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialtyList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialtyList = l;
       }
       return l;
     }
@@ -508,13 +483,8 @@ public class Schedule extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -569,15 +539,10 @@ public class Schedule extends DomainResource {
       List<Reference> l = this.actorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actorList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.actorList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.actorList = l;
       }
       return l;
     }
@@ -645,13 +610,8 @@ public class Schedule extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.planningHorizon;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.planningHorizon = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.planningHorizon = v;
         }
       }
       return v;
@@ -688,13 +648,8 @@ public class Schedule extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.comment;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.comment = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.comment = v;
         }
       }
       return v;

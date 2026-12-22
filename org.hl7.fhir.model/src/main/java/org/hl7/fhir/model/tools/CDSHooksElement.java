@@ -65,9 +65,9 @@ public abstract class CDSHooksElement extends LogicalBase implements ICompositeT
      */
     @Child(name = "extension", type = {CDSHooksExtensions.class}, order=0, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Object that has Named Extension Properties")
-    protected volatile CDSHooksExtensions extension;
+    protected CDSHooksExtensions extension;
 
-    private static final long serialVersionUID = -2095703406L;
+    private static final long serialVersionUID = -1235240782L;
 
   /**
    * Constructor
@@ -101,13 +101,8 @@ public abstract class CDSHooksElement extends LogicalBase implements ICompositeT
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.extension;
-            if (v == null) {
-              v = new CDSHooksExtensions(this.modelContext);
-              this.extension = v;
-            }
-          }
+          v = new CDSHooksExtensions(this.modelContext);
+          this.extension = v;
         }
       }
       return v;

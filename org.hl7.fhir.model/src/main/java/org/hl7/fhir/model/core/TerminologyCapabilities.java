@@ -305,16 +305,16 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "name", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A name the software is known by")
-        protected volatile StringType name;
+        protected StringType name;
 
         /**
          * The version identifier for the software covered by this statement.
          */
         @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Version covered by this statement")
-        protected volatile StringType version;
+        protected StringType version;
 
-        private static final long serialVersionUID = 469606599L;
+        private static final long serialVersionUID = 880478305L;
 
     /**
      * Constructor
@@ -359,13 +359,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -424,13 +419,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.version;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.version = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.version = v;
             }
           }
           return v;
@@ -647,30 +637,30 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "description", type = {MarkdownType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes this specific instance")
-        protected volatile MarkdownType description;
+        protected MarkdownType description;
 
         /**
          * An absolute base URL for the implementation.
          */
         @Child(name = "url", type = {UrlType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Base URL for the implementation")
-        protected volatile UrlType url;
+        protected UrlType url;
 
         /**
          * This element provides a description of how fragments are supported (or not).
          */
         @Child(name = "fragmentSupport", type = {MarkdownType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes how fragments are supported")
-        protected volatile MarkdownType fragmentSupport;
+        protected MarkdownType fragmentSupport;
 
         /**
          * This element provides a description of how supplements are supported (or not).
          */
         @Child(name = "supplementSupport", type = {MarkdownType.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Describes how supplements are supported")
-        protected volatile MarkdownType supplementSupport;
+        protected MarkdownType supplementSupport;
 
-        private static final long serialVersionUID = 1631306994L;
+        private static final long serialVersionUID = 2100767128L;
 
     /**
      * Constructor
@@ -715,13 +705,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.description;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.description = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.description = v;
             }
           }
           return v;
@@ -780,13 +765,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.url;
-                if (v == null) {
-                  v = new UrlType(modelContext);
-                  this.url = v;
-                }
-              }
+              v = new UrlType(modelContext);
+              this.url = v;
             }
           }
           return v;
@@ -849,13 +829,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.fragmentSupport;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.fragmentSupport = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.fragmentSupport = v;
             }
           }
           return v;
@@ -918,13 +893,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.supplementSupport;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.supplementSupport = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.supplementSupport = v;
             }
           }
           return v;
@@ -1194,7 +1164,7 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "uri", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Canonical identifier for the code system, represented as a URI (no version portion)")
-        protected volatile CanonicalType uri;
+        protected CanonicalType uri;
 
         /**
          * Canonical identifier for a supported supplement to this code system. Supplements listed here supplement all versions of the code system. This reference SHOULD be version specific.
@@ -1209,7 +1179,7 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="How to compare versions")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-        protected volatile DataType versionAlgorithm;
+        protected DataType versionAlgorithm;
 
         /**
          * For the code system, a list of versions that are supported by the server.
@@ -1224,16 +1194,16 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Child(name = "content", type = {CodeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="not-present | example | fragment | complete | supplement")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/codesystem-content-mode")
-        protected volatile Enumeration<CodeSystemContentMode> content;
+        protected Enumeration<CodeSystemContentMode> content;
 
         /**
          * True if subsumption is supported for this version of the code system.
          */
         @Child(name = "subsumption", type = {BooleanType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether subsumption is supported")
-        protected volatile BooleanType subsumption;
+        protected BooleanType subsumption;
 
-        private static final long serialVersionUID = -2075605711L;
+        private static final long serialVersionUID = 572859029L;
 
     /**
      * Constructor
@@ -1267,13 +1237,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.uri;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.uri = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.uri = v;
             }
           }
           return v;
@@ -1328,15 +1293,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<CanonicalType> l = this.supplementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.supplementList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.supplementList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.supplementList = l;
           }
           return l;
         }
@@ -1410,13 +1370,8 @@ public class TerminologyCapabilities extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.versionAlgorithm;
-              if (v == null) {
-                v = new StringType();
-                this.versionAlgorithm = v;
-              }
-            }
+            v = new StringType();
+            this.versionAlgorithm = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1438,13 +1393,8 @@ public class TerminologyCapabilities extends CanonicalResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.versionAlgorithm;
-              if (v == null) {
-                v = new Coding();
-                this.versionAlgorithm = v;
-              }
-            }
+            v = new Coding();
+            this.versionAlgorithm = v;
           }
           if (!(v instanceof Coding))
             throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -1480,15 +1430,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<TerminologyCapabilitiesCodeSystemVersionComponent> l = this.versionList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TerminologyCapabilitiesCodeSystemVersionComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.versionList;
-              if (l == null) {
-                l = new BaseList<TerminologyCapabilitiesCodeSystemVersionComponent>(this);
-                this.versionList = l;
-              }
-            }
+            l = new BaseList<TerminologyCapabilitiesCodeSystemVersionComponent>(this);
+            this.versionList = l;
           }
           return l;
         }
@@ -1556,13 +1501,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.content;
-                if (v == null) {
-                  v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
-                  this.content = v;
-                }
-              }
+              v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
+              this.content = v;
             }
           }
           return v;
@@ -1625,13 +1565,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subsumption;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.subsumption = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.subsumption = v;
             }
           }
           return v;
@@ -1968,14 +1903,14 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "value", type = {StringType.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Code system business version")
-        protected volatile StringType value;
+        protected StringType value;
 
         /**
          * If this is the default version for this code system.
          */
         @Child(name = "isDefault", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="If this is the default version for this code system")
-        protected volatile BooleanType isDefault;
+        protected BooleanType isDefault;
 
         /**
          * The extent of the content of the code system (the concepts and codes it defines) are represented in this resource instance.
@@ -1983,7 +1918,7 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Child(name = "content", type = {CodeType.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="not-present | example | fragment | complete | supplement")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/codesystem-content-mode")
-        protected volatile Enumeration<CodeSystemContentMode> content;
+        protected Enumeration<CodeSystemContentMode> content;
 
         /**
          * Canonical identifier for a supported supplement to this code system. Supplements listed here supplement this specific version of the code system (and by implication, not all of the supported versions). This reference SHOULD be version specific.
@@ -1997,7 +1932,7 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "compositional", type = {BooleanType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="If compositional grammar is supported")
-        protected volatile BooleanType compositional;
+        protected BooleanType compositional;
 
         /**
          * Language Displays supported.
@@ -2021,7 +1956,7 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Description(shortDefinition="Properties supported for $lookup")
         protected List<CodeType> propertyList;
 
-        private static final long serialVersionUID = -294071384L;
+        private static final long serialVersionUID = 1027212724L;
 
     /**
      * Constructor
@@ -2055,13 +1990,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.value;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.value = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.value = v;
             }
           }
           return v;
@@ -2124,13 +2054,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.isDefault;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.isDefault = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.isDefault = v;
             }
           }
           return v;
@@ -2189,13 +2114,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.content;
-                if (v == null) {
-                  v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
-                  this.content = v;
-                }
-              }
+              v = new Enumeration<CodeSystemContentMode>(modelContext, new CodeSystemContentModeEnumFactory(modelContext));
+              this.content = v;
             }
           }
           return v;
@@ -2250,15 +2170,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<CanonicalType> l = this.supplementList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.supplementList;
-              if (l == null) {
-                l = new BaseList<CanonicalType>(this);
-                this.supplementList = l;
-              }
-            }
+            l = new BaseList<CanonicalType>(this);
+            this.supplementList = l;
           }
           return l;
         }
@@ -2329,13 +2244,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.compositional;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.compositional = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.compositional = v;
             }
           }
           return v;
@@ -2386,15 +2296,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<CodeType> l = this.languageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.languageList;
-              if (l == null) {
-                l = new BaseList<CodeType>(this);
-                this.languageList = l;
-              }
-            }
+            l = new BaseList<CodeType>(this);
+            this.languageList = l;
           }
           return l;
         }
@@ -2457,15 +2362,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<TerminologyCapabilitiesCodeSystemVersionFilterComponent> l = this.filterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TerminologyCapabilitiesCodeSystemVersionFilterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.filterList;
-              if (l == null) {
-                l = new BaseList<TerminologyCapabilitiesCodeSystemVersionFilterComponent>(this);
-                this.filterList = l;
-              }
-            }
+            l = new BaseList<TerminologyCapabilitiesCodeSystemVersionFilterComponent>(this);
+            this.filterList = l;
           }
           return l;
         }
@@ -2525,15 +2425,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<CodeType> l = this.propertyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.propertyList;
-              if (l == null) {
-                l = new BaseList<CodeType>(this);
-                this.propertyList = l;
-              }
-            }
+            l = new BaseList<CodeType>(this);
+            this.propertyList = l;
           }
           return l;
         }
@@ -2936,7 +2831,7 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "code", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Code of the property supported")
-        protected volatile CodeType code;
+        protected CodeType code;
 
         /**
          * Operations supported for the property.
@@ -2945,7 +2840,7 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Description(shortDefinition="Operations supported for the property")
         protected List<CodeType> opList;
 
-        private static final long serialVersionUID = 2035688224L;
+        private static final long serialVersionUID = 822176064L;
 
     /**
      * Constructor
@@ -2991,13 +2886,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -3048,15 +2938,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<CodeType> l = this.opList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<CodeType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.opList;
-              if (l == null) {
-                l = new BaseList<CodeType>(this);
-                this.opList = l;
-              }
-            }
+            l = new BaseList<CodeType>(this);
+            this.opList = l;
           }
           return l;
         }
@@ -3287,9 +3172,9 @@ public class TerminologyCapabilities extends CanonicalResource {
         @Child(name = "globals", type = {CodeType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="not-supported | explicit | implicit")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/global-langpack-support")
-        protected volatile Enumeration<GlobalLangPackSupportVS> globals;
+        protected Enumeration<GlobalLangPackSupportVS> globals;
 
-        private static final long serialVersionUID = -1419069406L;
+        private static final long serialVersionUID = -2127485374L;
 
     /**
      * Constructor
@@ -3323,13 +3208,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.globals;
-                if (v == null) {
-                  v = new Enumeration<GlobalLangPackSupportVS>(modelContext, new GlobalLangPackSupportVSEnumFactory(modelContext));
-                  this.globals = v;
-                }
-              }
+              v = new Enumeration<GlobalLangPackSupportVS>(modelContext, new GlobalLangPackSupportVSEnumFactory(modelContext));
+              this.globals = v;
             }
           }
           return v;
@@ -3522,21 +3402,21 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "hierarchical", type = {BooleanType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the server can return nested value sets")
-        protected volatile BooleanType hierarchical;
+        protected BooleanType hierarchical;
 
         /**
          * Whether the server supports paging on expansion.
          */
         @Child(name = "paging", type = {BooleanType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the server supports paging on expansion")
-        protected volatile BooleanType paging;
+        protected BooleanType paging;
 
         /**
          * True if requests for incomplete expansions are allowed.
          */
         @Child(name = "incomplete", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Allow request for incomplete expansions?")
-        protected volatile BooleanType incomplete;
+        protected BooleanType incomplete;
 
         /**
          * Supported expansion parameter.
@@ -3550,9 +3430,9 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "textFilter", type = {MarkdownType.class}, order=5, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Documentation about text searching works")
-        protected volatile MarkdownType textFilter;
+        protected MarkdownType textFilter;
 
-        private static final long serialVersionUID = 824343185L;
+        private static final long serialVersionUID = 1343935467L;
 
     /**
      * Constructor
@@ -3586,13 +3466,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.hierarchical;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.hierarchical = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.hierarchical = v;
             }
           }
           return v;
@@ -3651,13 +3526,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.paging;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.paging = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.paging = v;
             }
           }
           return v;
@@ -3716,13 +3586,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.incomplete;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.incomplete = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.incomplete = v;
             }
           }
           return v;
@@ -3773,15 +3638,10 @@ public class TerminologyCapabilities extends CanonicalResource {
           List<TerminologyCapabilitiesExpansionParameterComponent> l = this.parameterList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<TerminologyCapabilitiesExpansionParameterComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.parameterList;
-              if (l == null) {
-                l = new BaseList<TerminologyCapabilitiesExpansionParameterComponent>(this);
-                this.parameterList = l;
-              }
-            }
+            l = new BaseList<TerminologyCapabilitiesExpansionParameterComponent>(this);
+            this.parameterList = l;
           }
           return l;
         }
@@ -3849,13 +3709,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.textFilter;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.textFilter = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.textFilter = v;
             }
           }
           return v;
@@ -4156,16 +4011,16 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "name", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Name of the supported expansion parameter")
-        protected volatile CodeType name;
+        protected CodeType name;
 
         /**
          * Description of support for parameter.
          */
         @Child(name = "documentation", type = {MarkdownType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Description of support for parameter")
-        protected volatile MarkdownType documentation;
+        protected MarkdownType documentation;
 
-        private static final long serialVersionUID = 1683393059L;
+        private static final long serialVersionUID = 914596229L;
 
     /**
      * Constructor
@@ -4210,13 +4065,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.name;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.name = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.name = v;
             }
           }
           return v;
@@ -4275,13 +4125,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.documentation;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.documentation = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.documentation = v;
             }
           }
           return v;
@@ -4498,9 +4343,9 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "translations", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether translations are validated")
-        protected volatile BooleanType translations;
+        protected BooleanType translations;
 
-        private static final long serialVersionUID = -2016071519L;
+        private static final long serialVersionUID = 1900539585L;
 
     /**
      * Constructor
@@ -4545,13 +4390,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.translations;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.translations = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.translations = v;
             }
           }
           return v;
@@ -4739,9 +4579,9 @@ public class TerminologyCapabilities extends CanonicalResource {
          */
         @Child(name = "needsMap", type = {BooleanType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the client must identify the map")
-        protected volatile BooleanType needsMap;
+        protected BooleanType needsMap;
 
-        private static final long serialVersionUID = -829152514L;
+        private static final long serialVersionUID = -1302662882L;
 
     /**
      * Constructor
@@ -4786,13 +4626,8 @@ public class TerminologyCapabilities extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.needsMap;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.needsMap = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.needsMap = v;
             }
           }
           return v;
@@ -4978,7 +4813,7 @@ public class TerminologyCapabilities extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this terminology capabilities, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this terminology capabilities when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -4992,7 +4827,7 @@ public class TerminologyCapabilities extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the terminology capabilities")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -5000,21 +4835,21 @@ public class TerminologyCapabilities extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the terminology capabilities. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this terminology capabilities (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the terminology capabilities.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this terminology capabilities (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this terminology capabilities. Enables tracking the life-cycle of the content.
@@ -5022,28 +4857,28 @@ public class TerminologyCapabilities extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this terminology capabilities is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the terminology capabilities was last significantly changed. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the terminology capabilities changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the terminology capabilities.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -5057,7 +4892,7 @@ public class TerminologyCapabilities extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the terminology capabilities")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate terminology capabilities instances.
@@ -5079,21 +4914,21 @@ public class TerminologyCapabilities extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this terminology capabilities is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the terminology capabilities and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the terminology capabilities.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * The way that this statement is intended to be used, to describe an actual running instance of software, a particular product (kind, not instance of software) or a class of implementation (e.g. a desired purchase).
@@ -5101,28 +4936,28 @@ public class TerminologyCapabilities extends CanonicalResource {
     @Child(name = "kind", type = {CodeType.class}, order=17, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="instance | capability | requirements")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/capability-statement-kind")
-    protected volatile Enumeration<CapabilityStatementKind> kind;
+    protected Enumeration<CapabilityStatementKind> kind;
 
     /**
      * Software that is covered by this terminology capability statement.  It is used when the statement describes the capabilities of a particular software version, independent of an installation.
      */
     @Child(name = "software", type = {}, order=18, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Software that is covered by this terminology capability statement")
-    protected volatile TerminologyCapabilitiesSoftwareComponent software;
+    protected TerminologyCapabilitiesSoftwareComponent software;
 
     /**
      * Identifies a specific implementation instance that is described by the terminology capability statement - i.e. a particular installation, rather than the capabilities of a software program.
      */
     @Child(name = "implementation", type = {}, order=19, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this describes a specific instance")
-    protected volatile TerminologyCapabilitiesImplementationComponent implementation;
+    protected TerminologyCapabilitiesImplementationComponent implementation;
 
     /**
      * Whether the server supports lockedDate.
      */
     @Child(name = "lockedDate", type = {BooleanType.class}, order=20, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether lockedDate is supported")
-    protected volatile BooleanType lockedDate;
+    protected BooleanType lockedDate;
 
     /**
      * Identifies a code system that is supported by the server. If there is a no code system URL, then this declares the general assumptions a client can make about support for any CodeSystem resource.
@@ -5136,14 +4971,14 @@ public class TerminologyCapabilities extends CanonicalResource {
      */
     @Child(name = "supplements", type = {}, order=22, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Supplement Support Information")
-    protected volatile TerminologyCapabilitiesSupplementsComponent supplements;
+    protected TerminologyCapabilitiesSupplementsComponent supplements;
 
     /**
      * Information about the [ValueSet/$expand](valueset-operation-expand.html) operation.
      */
     @Child(name = "expansion", type = {}, order=23, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information about the [ValueSet/$expand](valueset-operation-expand.html) operation")
-    protected volatile TerminologyCapabilitiesExpansionComponent expansion;
+    protected TerminologyCapabilitiesExpansionComponent expansion;
 
     /**
      * The degree to which the server supports the code search parameter on ValueSet, if it is supported.
@@ -5151,23 +4986,23 @@ public class TerminologyCapabilities extends CanonicalResource {
     @Child(name = "codeSearch", type = {CodeType.class}, order=24, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="in-compose | in-expansion | in-compose-or-expansion")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/code-search-support")
-    protected volatile Enumeration<CodeSearchSupport> codeSearch;
+    protected Enumeration<CodeSearchSupport> codeSearch;
 
     /**
      * Information about the [ValueSet/$validate-code](valueset-operation-validate-code.html) operation.
      */
     @Child(name = "validateCode", type = {}, order=25, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information about the [ValueSet/$validate-code](valueset-operation-validate-code.html) operation")
-    protected volatile TerminologyCapabilitiesValidateCodeComponent validateCode;
+    protected TerminologyCapabilitiesValidateCodeComponent validateCode;
 
     /**
      * Information about the [ConceptMap/$translate](conceptmap-operation-translate.html) operation.
      */
     @Child(name = "translation", type = {}, order=26, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Information about the [ConceptMap/$translate](conceptmap-operation-translate.html) operation")
-    protected volatile TerminologyCapabilitiesTranslationComponent translation;
+    protected TerminologyCapabilitiesTranslationComponent translation;
 
-    private static final long serialVersionUID = -490023679L;
+    private static final long serialVersionUID = -1247399131L;
 
   /**
    * Constructor
@@ -5214,13 +5049,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -5275,15 +5105,10 @@ public class TerminologyCapabilities extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -5351,13 +5176,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -5423,13 +5243,8 @@ public class TerminologyCapabilities extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -5451,13 +5266,8 @@ public class TerminologyCapabilities extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -5501,13 +5311,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -5570,13 +5375,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -5639,13 +5439,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -5704,13 +5499,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -5769,13 +5559,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -5834,13 +5619,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -5895,15 +5675,10 @@ public class TerminologyCapabilities extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -5971,13 +5746,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -6032,15 +5802,10 @@ public class TerminologyCapabilities extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -6100,15 +5865,10 @@ public class TerminologyCapabilities extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -6176,13 +5936,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -6245,13 +6000,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -6314,13 +6064,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -6383,13 +6128,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.kind;
-            if (v == null) {
-              v = new Enumeration<CapabilityStatementKind>(modelContext, new CapabilityStatementKindEnumFactory(modelContext));
-              this.kind = v;
-            }
-          }
+          v = new Enumeration<CapabilityStatementKind>(modelContext, new CapabilityStatementKindEnumFactory(modelContext));
+          this.kind = v;
         }
       }
       return v;
@@ -6448,13 +6188,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.software;
-            if (v == null) {
-              v = new TerminologyCapabilitiesSoftwareComponent(this.modelContext);
-              this.software = v;
-            }
-          }
+          v = new TerminologyCapabilitiesSoftwareComponent(this.modelContext);
+          this.software = v;
         }
       }
       return v;
@@ -6491,13 +6226,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.implementation;
-            if (v == null) {
-              v = new TerminologyCapabilitiesImplementationComponent(this.modelContext);
-              this.implementation = v;
-            }
-          }
+          v = new TerminologyCapabilitiesImplementationComponent(this.modelContext);
+          this.implementation = v;
         }
       }
       return v;
@@ -6534,13 +6264,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.lockedDate;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.lockedDate = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.lockedDate = v;
         }
       }
       return v;
@@ -6591,15 +6316,10 @@ public class TerminologyCapabilities extends CanonicalResource {
       List<TerminologyCapabilitiesCodeSystemComponent> l = this.codeSystemList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<TerminologyCapabilitiesCodeSystemComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeSystemList;
-          if (l == null) {
-            l = new BaseList<TerminologyCapabilitiesCodeSystemComponent>(this);
-            this.codeSystemList = l;
-          }
-        }
+        l = new BaseList<TerminologyCapabilitiesCodeSystemComponent>(this);
+        this.codeSystemList = l;
       }
       return l;
     }
@@ -6667,13 +6387,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.supplements;
-            if (v == null) {
-              v = new TerminologyCapabilitiesSupplementsComponent(this.modelContext);
-              this.supplements = v;
-            }
-          }
+          v = new TerminologyCapabilitiesSupplementsComponent(this.modelContext);
+          this.supplements = v;
         }
       }
       return v;
@@ -6710,13 +6425,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.expansion;
-            if (v == null) {
-              v = new TerminologyCapabilitiesExpansionComponent(this.modelContext);
-              this.expansion = v;
-            }
-          }
+          v = new TerminologyCapabilitiesExpansionComponent(this.modelContext);
+          this.expansion = v;
         }
       }
       return v;
@@ -6753,13 +6463,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.codeSearch;
-            if (v == null) {
-              v = new Enumeration<CodeSearchSupport>(modelContext, new CodeSearchSupportEnumFactory(modelContext));
-              this.codeSearch = v;
-            }
-          }
+          v = new Enumeration<CodeSearchSupport>(modelContext, new CodeSearchSupportEnumFactory(modelContext));
+          this.codeSearch = v;
         }
       }
       return v;
@@ -6822,13 +6527,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.validateCode;
-            if (v == null) {
-              v = new TerminologyCapabilitiesValidateCodeComponent(this.modelContext);
-              this.validateCode = v;
-            }
-          }
+          v = new TerminologyCapabilitiesValidateCodeComponent(this.modelContext);
+          this.validateCode = v;
         }
       }
       return v;
@@ -6865,13 +6565,8 @@ public class TerminologyCapabilities extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.translation;
-            if (v == null) {
-              v = new TerminologyCapabilitiesTranslationComponent(this.modelContext);
-              this.translation = v;
-            }
-          }
+          v = new TerminologyCapabilitiesTranslationComponent(this.modelContext);
+          this.translation = v;
         }
       }
       return v;

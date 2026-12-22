@@ -68,44 +68,44 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
          */
         @Child(name = "accessToken", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="OAuth 2.0 access token giving access to FHIR server")
-        protected volatile StringType accessToken;
+        protected StringType accessToken;
 
         /**
          * The type of token provided.  (Present to support future extensibility)
          */
         @Child(name = "tokenType", type = {CodeType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Bearer")
-        protected volatile CodeType tokenType;
+        protected CodeType tokenType;
 
         /**
          * The lifetime in seconds of the access token.
          */
         @Child(name = "expiresIn", type = {IntegerType.class}, order=3, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="The lifetime in seconds of the access token")
-        protected volatile IntegerType expiresIn;
+        protected IntegerType expiresIn;
 
         /**
          * The scopes the access token grants the CDS Service
          */
         @Child(name = "scope", type = {StringType.class}, order=4, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Scopes granted by access token")
-        protected volatile StringType scope;
+        protected StringType scope;
 
         /**
          * The OAuth 2.0 client identifier of the CDS Service, as registered with the CDS Client's authorization server
          */
         @Child(name = "subject", type = {StringType.class}, order=5, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="OAuth 2.0 client identifier of the CDS Service")
-        protected volatile StringType subject;
+        protected StringType subject;
 
         /**
          * The OAuth 2.0 client identifier of the CDS Service, as registered with the CDS Client's authorization server
          */
         @Child(name = "patient", type = {IdType.class}, order=6, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="OAuth 2.0 client identifier of the CDS Service")
-        protected volatile IdType patient;
+        protected IdType patient;
 
-        private static final long serialVersionUID = 1809565531L;
+        private static final long serialVersionUID = -324152635L;
 
     /**
      * Constructor
@@ -152,13 +152,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.accessToken;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.accessToken = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.accessToken = v;
             }
           }
           return v;
@@ -217,13 +212,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.tokenType;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.tokenType = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.tokenType = v;
             }
           }
           return v;
@@ -282,13 +272,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.expiresIn;
-                if (v == null) {
-                  v = new IntegerType(modelContext);
-                  this.expiresIn = v;
-                }
-              }
+              v = new IntegerType(modelContext);
+              this.expiresIn = v;
             }
           }
           return v;
@@ -347,13 +332,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.scope;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.scope = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.scope = v;
             }
           }
           return v;
@@ -412,13 +392,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.subject;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.subject = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.subject = v;
             }
           }
           return v;
@@ -477,13 +452,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.patient;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.patient = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.patient = v;
             }
           }
           return v;
@@ -798,16 +768,16 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
          */
         @Child(name = "key", type = {CodeType.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of FHIR query")
-        protected volatile CodeType key;
+        protected CodeType key;
 
         /**
          * What was found by executing the search or read requested by the CDS Hooks Service in the context of this particular hook invocation
          */
         @Child(name = "value", type = {Resource.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Results of query/read")
-        protected volatile Resource value;
+        protected Resource value;
 
-        private static final long serialVersionUID = 2101584953L;
+        private static final long serialVersionUID = -1749143321L;
 
     /**
      * Constructor
@@ -851,13 +821,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new CodeType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new CodeType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -1089,35 +1054,35 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
      */
     @Child(name = "hook", type = {CodeType.class}, order=0, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The hook that triggered this CDS Service call")
-    protected volatile CodeType hook;
+    protected CodeType hook;
 
     /**
      * While working in the CDS Client, a user can perform multiple actions in series or in parallel. For example, a clinician might prescribe two drugs in a row; each prescription action would be assigned a unique hookInstance. This allows a CDS Service to uniquely identify each hook invocation
      */
     @Child(name = "hookInstance", type = {UuidType.class}, order=1, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="A UUID for this particular hook call")
-    protected volatile UuidType hookInstance;
+    protected UuidType hookInstance;
 
     /**
      * The base URL of the CDS Client's FHIR server. If fhirAuthorization is provided, this field is REQUIRED. The scheme MUST be https when production data is exchanged
      */
     @Child(name = "fhirServer", type = {UrlType.class}, order=2, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The base URL of the CDS Client's FHIR server")
-    protected volatile UrlType fhirServer;
+    protected UrlType fhirServer;
 
     /**
      * A structure holding an OAuth 2.0 bearer access token granting the CDS Service access to FHIR resources, along with supplemental information relating to the token
      */
     @Child(name = "fhirAuthorization", type = {CDSHooksElement.class}, order=3, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Authorization info for service to use when querying")
-    protected volatile CDSHooksRequestFhirAuthorizationComponent fhirAuthorization;
+    protected CDSHooksRequestFhirAuthorizationComponent fhirAuthorization;
 
     /**
      * Hook-specific contextual data that the CDS service will need
      */
     @Child(name = "context", type = {CDSHookContext.class}, order=4, min=1, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Contextual data always needed for this hook type")
-    protected volatile CDSHookContext context;
+    protected CDSHookContext context;
 
     /**
      * An object containing key/value pairs of FHIR queries that this Request is requesting the CDS Client to perform and provide on each Request call. The key is a string that describes the type of data being requested and the value is a string representing the FHIR query
@@ -1126,7 +1091,7 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
     @Description(shortDefinition="Additional information requested by service for this hook type")
     protected List<CDSHooksRequestPrefetchComponent> prefetchList;
 
-    private static final long serialVersionUID = 955388565L;
+    private static final long serialVersionUID = -1509417601L;
 
   /**
    * Constructor
@@ -1171,13 +1136,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.hook;
-            if (v == null) {
-              v = new CodeType(modelContext);
-              this.hook = v;
-            }
-          }
+          v = new CodeType(modelContext);
+          this.hook = v;
         }
       }
       return v;
@@ -1236,13 +1196,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.hookInstance;
-            if (v == null) {
-              v = new UuidType(modelContext);
-              this.hookInstance = v;
-            }
-          }
+          v = new UuidType(modelContext);
+          this.hookInstance = v;
         }
       }
       return v;
@@ -1301,13 +1256,8 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.fhirServer;
-            if (v == null) {
-              v = new UrlType(modelContext);
-              this.fhirServer = v;
-            }
-          }
+          v = new UrlType(modelContext);
+          this.fhirServer = v;
         }
       }
       return v;
@@ -1408,15 +1358,10 @@ public class CDSHooksRequest extends CDSHooksElement implements ICompositeType {
       List<CDSHooksRequestPrefetchComponent> l = this.prefetchList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CDSHooksRequestPrefetchComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.prefetchList;
-          if (l == null) {
-            l = new BaseList<CDSHooksRequestPrefetchComponent>(this);
-            this.prefetchList = l;
-          }
-        }
+        l = new BaseList<CDSHooksRequestPrefetchComponent>(this);
+        this.prefetchList = l;
       }
       return l;
     }

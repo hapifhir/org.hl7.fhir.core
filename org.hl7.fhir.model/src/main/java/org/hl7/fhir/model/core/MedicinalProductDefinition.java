@@ -68,16 +68,16 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Allows the contact to be classified, for example QPPV, Pharmacovigilance Enquiry Information")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-contact-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A product specific contact, person (in a role), or an organization.
          */
         @Child(name = "contact", type = {Organization.class, PractitionerRole.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A product specific contact, person (in a role), or an organization")
-        protected volatile Reference contact;
+        protected Reference contact;
 
-        private static final long serialVersionUID = 1751059906L;
+        private static final long serialVersionUID = -1034951858L;
 
     /**
      * Constructor
@@ -122,13 +122,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -165,13 +160,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contact;
-                if (v == null) {
-                  v = new Reference(this.modelContext);
-                  this.contact = v;
-                }
-              }
+              v = new Reference(this.modelContext);
+              this.contact = v;
             }
           }
           return v;
@@ -364,7 +354,7 @@ public class MedicinalProductDefinition extends DomainResource {
          */
         @Child(name = "productName", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The full product name")
-        protected volatile StringType productName;
+        protected StringType productName;
 
         /**
          * Type of product name, such as rINN, BAN, Proprietary, Non-Proprietary.
@@ -372,7 +362,7 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Type of product name, such as rINN, BAN, Proprietary, Non-Proprietary")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-name-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * Coding words or phrases of the name.
@@ -388,7 +378,7 @@ public class MedicinalProductDefinition extends DomainResource {
         @Description(shortDefinition="Country and jurisdiction where the name applies")
         protected List<MedicinalProductDefinitionNameUsageComponent> usageList;
 
-        private static final long serialVersionUID = -937731638L;
+        private static final long serialVersionUID = -744494250L;
 
     /**
      * Constructor
@@ -433,13 +423,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.productName;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.productName = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.productName = v;
             }
           }
           return v;
@@ -498,13 +483,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -533,15 +513,10 @@ public class MedicinalProductDefinition extends DomainResource {
           List<MedicinalProductDefinitionNamePartComponent> l = this.partList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MedicinalProductDefinitionNamePartComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.partList;
-              if (l == null) {
-                l = new BaseList<MedicinalProductDefinitionNamePartComponent>(this);
-                this.partList = l;
-              }
-            }
+            l = new BaseList<MedicinalProductDefinitionNamePartComponent>(this);
+            this.partList = l;
           }
           return l;
         }
@@ -601,15 +576,10 @@ public class MedicinalProductDefinition extends DomainResource {
           List<MedicinalProductDefinitionNameUsageComponent> l = this.usageList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<MedicinalProductDefinitionNameUsageComponent>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.usageList;
-              if (l == null) {
-                l = new BaseList<MedicinalProductDefinitionNameUsageComponent>(this);
-                this.usageList = l;
-              }
-            }
+            l = new BaseList<MedicinalProductDefinitionNameUsageComponent>(this);
+            this.usageList = l;
           }
           return l;
         }
@@ -894,7 +864,7 @@ public class MedicinalProductDefinition extends DomainResource {
          */
         @Child(name = "part", type = {StringType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A fragment of a product name")
-        protected volatile StringType part;
+        protected StringType part;
 
         /**
          * Identifying type for this part of the name (e.g. strength part).
@@ -902,9 +872,9 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Identifying type for this part of the name (e.g. strength part)")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-name-part-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
-        private static final long serialVersionUID = -71189675L;
+        private static final long serialVersionUID = -697885121L;
 
     /**
      * Constructor
@@ -950,13 +920,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.part;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.part = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.part = v;
             }
           }
           return v;
@@ -1015,13 +980,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1214,7 +1174,7 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "country", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Country code for where this name applies")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/country")
-        protected volatile CodeableConcept country;
+        protected CodeableConcept country;
 
         /**
          * Jurisdiction code for where this name applies. A jurisdiction may be a sub- or supra-national entity (e.g. a state or a geographic region).
@@ -1222,7 +1182,7 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "jurisdiction", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Jurisdiction code for where this name applies")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/jurisdiction")
-        protected volatile CodeableConcept jurisdiction;
+        protected CodeableConcept jurisdiction;
 
         /**
          * Language code for this name.
@@ -1230,9 +1190,9 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "language", type = {CodeableConcept.class}, order=3, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Language code for this name")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/all-languages")
-        protected volatile CodeableConcept language;
+        protected CodeableConcept language;
 
-        private static final long serialVersionUID = -1913059893L;
+        private static final long serialVersionUID = -635548723L;
 
     /**
      * Constructor
@@ -1277,13 +1237,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.country;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.country = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.country = v;
             }
           }
           return v;
@@ -1320,13 +1275,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.jurisdiction;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.jurisdiction = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.jurisdiction = v;
             }
           }
           return v;
@@ -1363,13 +1313,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.language;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.language = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.language = v;
             }
           }
           return v;
@@ -1590,7 +1535,7 @@ public class MedicinalProductDefinition extends DomainResource {
          */
         @Child(name = "product", type = {CodeableReference.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Reference to another product, e.g. for linking authorised to investigational product")
-        protected volatile CodeableReference product;
+        protected CodeableReference product;
 
         /**
          * The type of relationship, for instance branded to generic, virtual to actual product, product to development product (investigational), parallel import version.
@@ -1598,9 +1543,9 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of relationship, for instance branded to generic or virtual to actual product")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-cross-reference-type")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
-        private static final long serialVersionUID = -1904978966L;
+        private static final long serialVersionUID = -1091583478L;
 
     /**
      * Constructor
@@ -1645,13 +1590,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.product;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.product = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.product = v;
             }
           }
           return v;
@@ -1688,13 +1628,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1888,14 +1823,14 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableReference.class}, order=1, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The type of manufacturing operation e.g. manufacturing itself, re-packaging")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-manufacturing-activity")
-        protected volatile CodeableReference type;
+        protected CodeableReference type;
 
         /**
          * Date range of applicability.
          */
         @Child(name = "effectiveDate", type = {Period.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Date range of applicability")
-        protected volatile Period effectiveDate;
+        protected Period effectiveDate;
 
         /**
          * The organization or establishment responsible for (or associated with) the particular process or step, examples include the manufacturer, importer, agent.
@@ -1910,9 +1845,9 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "confidentialityIndicator", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Specifies whether this process is considered proprietary or confidential")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-confidentiality")
-        protected volatile CodeableConcept confidentialityIndicator;
+        protected CodeableConcept confidentialityIndicator;
 
-        private static final long serialVersionUID = 1700292776L;
+        private static final long serialVersionUID = 102583288L;
 
     /**
      * Constructor
@@ -1946,13 +1881,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableReference(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableReference(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -1989,13 +1919,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.effectiveDate;
-                if (v == null) {
-                  v = new Period(this.modelContext);
-                  this.effectiveDate = v;
-                }
-              }
+              v = new Period(this.modelContext);
+              this.effectiveDate = v;
             }
           }
           return v;
@@ -2024,15 +1949,10 @@ public class MedicinalProductDefinition extends DomainResource {
           List<Reference> l = this.organizationList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.organizationList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.organizationList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.organizationList = l;
           }
           return l;
         }
@@ -2100,13 +2020,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.confidentialityIndicator;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.confidentialityIndicator = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.confidentialityIndicator = v;
             }
           }
           return v;
@@ -2358,16 +2273,16 @@ public class MedicinalProductDefinition extends DomainResource {
         @Child(name = "type", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A code expressing the type of characteristic")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/product-characteristic-codes")
-        protected volatile CodeableConcept type;
+        protected CodeableConcept type;
 
         /**
          * A value for the characteristic.text.
          */
         @Child(name = "value", type = {CodeableConcept.class, MarkdownType.class, Quantity.class, Range.class, IntegerType.class, DateType.class, BooleanType.class, Attachment.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="A value for the characteristic")
-        protected volatile DataType value;
+        protected DataType value;
 
-        private static final long serialVersionUID = -2095523268L;
+        private static final long serialVersionUID = -2083074000L;
 
     /**
      * Constructor
@@ -2412,13 +2327,8 @@ public class MedicinalProductDefinition extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.type;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.type = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.type = v;
             }
           }
           return v;
@@ -2458,13 +2368,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new CodeableConcept();
-                this.value = v;
-              }
-            }
+            v = new CodeableConcept();
+            this.value = v;
           }
           if (!(v instanceof CodeableConcept))
             throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -2486,13 +2391,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new MarkdownType();
-                this.value = v;
-              }
-            }
+            v = new MarkdownType();
+            this.value = v;
           }
           if (!(v instanceof MarkdownType))
             throw new FHIRException("Type mismatch: the type MarkdownType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2514,13 +2414,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Quantity();
-                this.value = v;
-              }
-            }
+            v = new Quantity();
+            this.value = v;
           }
           if (!(v instanceof Quantity))
             throw new FHIRException("Type mismatch: the type Quantity was expected, but "+v.getClass().getName()+" was encountered");
@@ -2542,13 +2437,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Range();
-                this.value = v;
-              }
-            }
+            v = new Range();
+            this.value = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2570,13 +2460,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new IntegerType();
-                this.value = v;
-              }
-            }
+            v = new IntegerType();
+            this.value = v;
           }
           if (!(v instanceof IntegerType))
             throw new FHIRException("Type mismatch: the type IntegerType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2598,13 +2483,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new DateType();
-                this.value = v;
-              }
-            }
+            v = new DateType();
+            this.value = v;
           }
           if (!(v instanceof DateType))
             throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2626,13 +2506,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new BooleanType();
-                this.value = v;
-              }
-            }
+            v = new BooleanType();
+            this.value = v;
           }
           if (!(v instanceof BooleanType))
             throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2654,13 +2529,8 @@ public class MedicinalProductDefinition extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.value;
-              if (v == null) {
-                v = new Attachment();
-                this.value = v;
-              }
-            }
+            v = new Attachment();
+            this.value = v;
           }
           if (!(v instanceof Attachment))
             throw new FHIRException("Type mismatch: the type Attachment was expected, but "+v.getClass().getName()+" was encountered");
@@ -2904,7 +2774,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "type", type = {CodeableConcept.class}, order=1, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Regulatory type, e.g. Investigational or Authorized")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-type")
-    protected volatile CodeableConcept type;
+    protected CodeableConcept type;
 
     /**
      * If this medicine applies to human or veterinary uses.
@@ -2912,14 +2782,14 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "domain", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If this medicine applies to human or veterinary uses")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-domain")
-    protected volatile CodeableConcept domain;
+    protected CodeableConcept domain;
 
     /**
      * A business identifier relating to a specific version of the product, this is commonly used to support revisions to an existing product.
      */
     @Child(name = "version", type = {StringType.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="A business identifier relating to a specific version of the product")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * The status within the lifecycle of this product record. A high-level status, this is not intended to duplicate details carried elsewhere such as legal status, or authorization status.
@@ -2927,21 +2797,21 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "status", type = {CodeableConcept.class}, order=4, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="The status within the lifecycle of this product record")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile CodeableConcept status;
+    protected CodeableConcept status;
 
     /**
      * The date at which the given status became applicable.
      */
     @Child(name = "statusDate", type = {DateTimeType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The date at which the given status became applicable")
-    protected volatile DateTimeType statusDate;
+    protected DateTimeType statusDate;
 
     /**
      * General description of this product.
      */
     @Child(name = "description", type = {MarkdownType.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="General description of this product")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The dose form for a single part product, or combined form of a multiple part product. This is one concept that describes all the components. It does not represent the form with components physically mixed, if that might be necessary, for which see (AdministrableProductDefinition.administrableDoseForm).
@@ -2949,7 +2819,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "combinedPharmaceuticalDoseForm", type = {CodeableConcept.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The dose form for a single part product, or combined form of a multiple part product")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/combined-dose-form")
-    protected volatile CodeableConcept combinedPharmaceuticalDoseForm;
+    protected CodeableConcept combinedPharmaceuticalDoseForm;
 
     /**
      * The path by which the product is taken into or makes contact with the body. In some regions this is referred to as the licensed or approved route. See also AdministrableProductDefinition resource. MedicinalProductDefinition.route is the same concept as AdministrableProductDefinition.routeOfAdministration.code, and they cannot be used together.
@@ -2964,7 +2834,7 @@ public class MedicinalProductDefinition extends DomainResource {
      */
     @Child(name = "indication", type = {MarkdownType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Description of indication(s) for this product, used when structured indications are not required")
-    protected volatile MarkdownType indication;
+    protected MarkdownType indication;
 
     /**
      * The legal status of supply of the medicinal product as classified by the regulator.
@@ -2972,7 +2842,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "legalStatusOfSupply", type = {CodeableConcept.class}, order=10, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The legal status of supply of the medicinal product as classified by the regulator")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/legal-status-of-supply")
-    protected volatile CodeableConcept legalStatusOfSupply;
+    protected CodeableConcept legalStatusOfSupply;
 
     /**
      * Whether the Medicinal Product is subject to additional monitoring for regulatory reasons, such as heightened reporting requirements.
@@ -2980,7 +2850,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "additionalMonitoringIndicator", type = {CodeableConcept.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Whether the Medicinal Product is subject to additional monitoring for regulatory reasons")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-additional-monitoring")
-    protected volatile CodeableConcept additionalMonitoringIndicator;
+    protected CodeableConcept additionalMonitoringIndicator;
 
     /**
      * Whether the Medicinal Product is subject to special measures for regulatory reasons, such as a requirement to conduct post-authorization studies.
@@ -2996,7 +2866,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Child(name = "pediatricUseIndicator", type = {CodeableConcept.class}, order=13, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="If authorised for use in children")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/medicinal-product-pediatric-use")
-    protected volatile CodeableConcept pediatricUseIndicator;
+    protected CodeableConcept pediatricUseIndicator;
 
     /**
      * Allows the product to be classified by various systems, commonly WHO ATC.
@@ -3108,7 +2978,7 @@ public class MedicinalProductDefinition extends DomainResource {
     @Description(shortDefinition="Key product features such as \"sugar free\", \"modified release\"")
     protected List<MedicinalProductDefinitionCharacteristicComponent> characteristicList;
 
-    private static final long serialVersionUID = 43692727L;
+    private static final long serialVersionUID = 173253265L;
 
   /**
    * Constructor
@@ -3145,15 +3015,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3221,13 +3086,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.type;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.type = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.type = v;
         }
       }
       return v;
@@ -3264,13 +3124,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.domain;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.domain = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.domain = v;
         }
       }
       return v;
@@ -3307,13 +3162,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3376,13 +3226,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.status = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.status = v;
         }
       }
       return v;
@@ -3419,13 +3264,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.statusDate;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.statusDate = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.statusDate = v;
         }
       }
       return v;
@@ -3488,13 +3328,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3557,13 +3392,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.combinedPharmaceuticalDoseForm;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.combinedPharmaceuticalDoseForm = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.combinedPharmaceuticalDoseForm = v;
         }
       }
       return v;
@@ -3592,15 +3422,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.routeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.routeList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.routeList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.routeList = l;
       }
       return l;
     }
@@ -3668,13 +3493,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.indication;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.indication = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.indication = v;
         }
       }
       return v;
@@ -3737,13 +3557,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.legalStatusOfSupply;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.legalStatusOfSupply = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.legalStatusOfSupply = v;
         }
       }
       return v;
@@ -3780,13 +3595,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.additionalMonitoringIndicator;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.additionalMonitoringIndicator = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.additionalMonitoringIndicator = v;
         }
       }
       return v;
@@ -3815,15 +3625,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.specialMeasuresList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.specialMeasuresList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.specialMeasuresList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.specialMeasuresList = l;
       }
       return l;
     }
@@ -3891,13 +3696,8 @@ public class MedicinalProductDefinition extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.pediatricUseIndicator;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.pediatricUseIndicator = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.pediatricUseIndicator = v;
         }
       }
       return v;
@@ -3926,15 +3726,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.classificationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.classificationList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.classificationList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.classificationList = l;
       }
       return l;
     }
@@ -3994,15 +3789,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MarketingStatus> l = this.marketingStatusList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MarketingStatus>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.marketingStatusList;
-          if (l == null) {
-            l = new BaseList<MarketingStatus>(this);
-            this.marketingStatusList = l;
-          }
-        }
+        l = new BaseList<MarketingStatus>(this);
+        this.marketingStatusList = l;
       }
       return l;
     }
@@ -4062,15 +3852,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.packagedMedicinalProductList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.packagedMedicinalProductList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.packagedMedicinalProductList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.packagedMedicinalProductList = l;
       }
       return l;
     }
@@ -4130,15 +3915,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Reference> l = this.comprisedOfList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.comprisedOfList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.comprisedOfList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.comprisedOfList = l;
       }
       return l;
     }
@@ -4198,15 +3978,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableConcept> l = this.ingredientList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.ingredientList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.ingredientList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.ingredientList = l;
       }
       return l;
     }
@@ -4266,15 +4041,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<CodeableReference> l = this.impurityList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.impurityList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.impurityList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.impurityList = l;
       }
       return l;
     }
@@ -4334,15 +4104,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Reference> l = this.attachedDocumentList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.attachedDocumentList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.attachedDocumentList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.attachedDocumentList = l;
       }
       return l;
     }
@@ -4402,15 +4167,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Reference> l = this.masterFileList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.masterFileList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.masterFileList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.masterFileList = l;
       }
       return l;
     }
@@ -4470,15 +4230,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MedicinalProductDefinitionContactComponent> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicinalProductDefinitionContactComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<MedicinalProductDefinitionContactComponent>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<MedicinalProductDefinitionContactComponent>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -4538,15 +4293,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Reference> l = this.clinicalTrialList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.clinicalTrialList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.clinicalTrialList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.clinicalTrialList = l;
       }
       return l;
     }
@@ -4606,15 +4356,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<Coding> l = this.codeList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.codeList;
-          if (l == null) {
-            l = new BaseList<Coding>(this);
-            this.codeList = l;
-          }
-        }
+        l = new BaseList<Coding>(this);
+        this.codeList = l;
       }
       return l;
     }
@@ -4674,15 +4419,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MedicinalProductDefinitionNameComponent> l = this.nameList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicinalProductDefinitionNameComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.nameList;
-          if (l == null) {
-            l = new BaseList<MedicinalProductDefinitionNameComponent>(this);
-            this.nameList = l;
-          }
-        }
+        l = new BaseList<MedicinalProductDefinitionNameComponent>(this);
+        this.nameList = l;
       }
       return l;
     }
@@ -4742,15 +4482,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MedicinalProductDefinitionCrossReferenceComponent> l = this.crossReferenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicinalProductDefinitionCrossReferenceComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.crossReferenceList;
-          if (l == null) {
-            l = new BaseList<MedicinalProductDefinitionCrossReferenceComponent>(this);
-            this.crossReferenceList = l;
-          }
-        }
+        l = new BaseList<MedicinalProductDefinitionCrossReferenceComponent>(this);
+        this.crossReferenceList = l;
       }
       return l;
     }
@@ -4810,15 +4545,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MedicinalProductDefinitionOperationComponent> l = this.operationList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicinalProductDefinitionOperationComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.operationList;
-          if (l == null) {
-            l = new BaseList<MedicinalProductDefinitionOperationComponent>(this);
-            this.operationList = l;
-          }
-        }
+        l = new BaseList<MedicinalProductDefinitionOperationComponent>(this);
+        this.operationList = l;
       }
       return l;
     }
@@ -4878,15 +4608,10 @@ public class MedicinalProductDefinition extends DomainResource {
       List<MedicinalProductDefinitionCharacteristicComponent> l = this.characteristicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<MedicinalProductDefinitionCharacteristicComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.characteristicList;
-          if (l == null) {
-            l = new BaseList<MedicinalProductDefinitionCharacteristicComponent>(this);
-            this.characteristicList = l;
-          }
-        }
+        l = new BaseList<MedicinalProductDefinitionCharacteristicComponent>(this);
+        this.characteristicList = l;
       }
       return l;
     }

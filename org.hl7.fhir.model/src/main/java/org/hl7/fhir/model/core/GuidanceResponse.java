@@ -232,7 +232,7 @@ public class GuidanceResponse extends DomainResource {
      */
     @Child(name = "requestIdentifier", type = {Identifier.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The identifier of the request associated with this response, if any")
-    protected volatile Identifier requestIdentifier;
+    protected Identifier requestIdentifier;
 
     /**
      * Business identifiers assigned to this guidance response by the performer and/or other systems.  These identifiers remain constant as the resource is updated and propagates from server to server.
@@ -247,7 +247,7 @@ public class GuidanceResponse extends DomainResource {
     @Child(name = "module", type = {UriType.class, CanonicalType.class, CodeableConcept.class}, order=2, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="What guidance was requested")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/guidance-module-code-example")
-    protected volatile DataType module;
+    protected DataType module;
 
     /**
      * Descriptive topics related to the guidance. Topics provide a high-level categorization of the guidance that can be useful for filtering and searching.
@@ -263,42 +263,42 @@ public class GuidanceResponse extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=4, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="success | data-requested | data-required | in-progress | failure | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/guidance-response-status")
-    protected volatile Enumeration<GuidanceResponseStatus> status;
+    protected Enumeration<GuidanceResponseStatus> status;
 
     /**
      * The individual or set of individuals the action is being or was performed on.
      */
     @Child(name = "subject", type = {Patient.class, Group.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Individual service was done for/to")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The Encounter during which this guidance response was created or to which the creation of this record is tightly associated.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Encounter the guidance response is part of")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * Indicates when the guidance response was processed.
      */
     @Child(name = "occurrenceDateTime", type = {DateTimeType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When the guidance response was processed")
-    protected volatile DateTimeType occurrenceDateTime;
+    protected DateTimeType occurrenceDateTime;
 
     /**
      * Provides a reference to the device that performed the guidance.
      */
     @Child(name = "performer", type = {Device.class}, order=8, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Device returning the guidance")
-    protected volatile Reference performer;
+    protected Reference performer;
 
     /**
      * The principal physical location where the guidance response was performed.
      */
     @Child(name = "location", type = {Location.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Where guidance response occurred")
-    protected volatile Reference location;
+    protected Reference location;
 
     /**
      * Describes the reason for the guidance response in coded or textual form, or Indicates the reason the request was initiated. This is typically provided as a parameter to the evaluation and echoed by the service, although for some use cases, such as subscription- or event-based scenarios, it may provide an indication of the cause for the response.
@@ -326,14 +326,14 @@ public class GuidanceResponse extends DomainResource {
      */
     @Child(name = "inputParameters", type = {Parameters.class}, order=13, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="What parameters")
-    protected volatile Reference inputParameters;
+    protected Reference inputParameters;
 
     /**
      * The output parameters of the evaluation, if any. Many modules will result in the return of specific resources such as procedure or communication requests that are returned as part of the operation result. However, modules may define specific outputs that would be returned as the result of the evaluation, and these would be returned in this element.
      */
     @Child(name = "outputParameters", type = {Parameters.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="The output parameters of the evaluation, if any")
-    protected volatile Reference outputParameters;
+    protected Reference outputParameters;
 
     /**
      * An indicator of the urgency or importance of the guidance response.
@@ -341,7 +341,7 @@ public class GuidanceResponse extends DomainResource {
     @Child(name = "indicator", type = {CodeableConcept.class}, order=15, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Urgency/importance of the response")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/cdshooks-indicator")
-    protected volatile CodeableConcept indicator;
+    protected CodeableConcept indicator;
 
     /**
      * The actions, if any, produced by the evaluation of the artifact.
@@ -357,7 +357,7 @@ public class GuidanceResponse extends DomainResource {
     @Description(shortDefinition="Additional required data")
     protected List<DataRequirement> dataRequirementList;
 
-    private static final long serialVersionUID = 1585110258L;
+    private static final long serialVersionUID = 1368066114L;
 
   /**
    * Constructor
@@ -403,13 +403,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.requestIdentifier;
-            if (v == null) {
-              v = new Identifier(this.modelContext);
-              this.requestIdentifier = v;
-            }
-          }
+          v = new Identifier(this.modelContext);
+          this.requestIdentifier = v;
         }
       }
       return v;
@@ -438,15 +433,10 @@ public class GuidanceResponse extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -517,13 +507,8 @@ public class GuidanceResponse extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.module;
-          if (v == null) {
-            v = new UriType();
-            this.module = v;
-          }
-        }
+        v = new UriType();
+        this.module = v;
       }
       if (!(v instanceof UriType))
         throw new FHIRException("Type mismatch: the type UriType was expected, but "+v.getClass().getName()+" was encountered");
@@ -545,13 +530,8 @@ public class GuidanceResponse extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.module;
-          if (v == null) {
-            v = new CanonicalType();
-            this.module = v;
-          }
-        }
+        v = new CanonicalType();
+        this.module = v;
       }
       if (!(v instanceof CanonicalType))
         throw new FHIRException("Type mismatch: the type CanonicalType was expected, but "+v.getClass().getName()+" was encountered");
@@ -573,13 +553,8 @@ public class GuidanceResponse extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.module;
-          if (v == null) {
-            v = new CodeableConcept();
-            this.module = v;
-          }
-        }
+        v = new CodeableConcept();
+        this.module = v;
       }
       if (!(v instanceof CodeableConcept))
         throw new FHIRException("Type mismatch: the type CodeableConcept was expected, but "+v.getClass().getName()+" was encountered");
@@ -615,15 +590,10 @@ public class GuidanceResponse extends DomainResource {
       List<CodeableConcept> l = this.topicList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.topicList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.topicList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.topicList = l;
       }
       return l;
     }
@@ -691,13 +661,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<GuidanceResponseStatus>(modelContext, new GuidanceResponseStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<GuidanceResponseStatus>(modelContext, new GuidanceResponseStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -756,13 +721,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -799,13 +759,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -842,13 +797,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.occurrenceDateTime;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.occurrenceDateTime = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.occurrenceDateTime = v;
         }
       }
       return v;
@@ -911,13 +861,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.performer;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.performer = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.performer = v;
         }
       }
       return v;
@@ -954,13 +899,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.location;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.location = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.location = v;
         }
       }
       return v;
@@ -989,15 +929,10 @@ public class GuidanceResponse extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -1057,15 +992,10 @@ public class GuidanceResponse extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -1125,15 +1055,10 @@ public class GuidanceResponse extends DomainResource {
       List<Reference> l = this.evaluationMessageList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.evaluationMessageList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.evaluationMessageList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.evaluationMessageList = l;
       }
       return l;
     }
@@ -1201,13 +1126,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.inputParameters;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.inputParameters = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.inputParameters = v;
         }
       }
       return v;
@@ -1244,13 +1164,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.outputParameters;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.outputParameters = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.outputParameters = v;
         }
       }
       return v;
@@ -1287,13 +1202,8 @@ public class GuidanceResponse extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.indicator;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.indicator = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.indicator = v;
         }
       }
       return v;
@@ -1322,15 +1232,10 @@ public class GuidanceResponse extends DomainResource {
       List<Reference> l = this.resultList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.resultList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.resultList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.resultList = l;
       }
       return l;
     }
@@ -1390,15 +1295,10 @@ public class GuidanceResponse extends DomainResource {
       List<DataRequirement> l = this.dataRequirementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<DataRequirement>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.dataRequirementList;
-          if (l == null) {
-            l = new BaseList<DataRequirement>(this);
-            this.dataRequirementList = l;
-          }
-        }
+        l = new BaseList<DataRequirement>(this);
+        this.dataRequirementList = l;
       }
       return l;
     }

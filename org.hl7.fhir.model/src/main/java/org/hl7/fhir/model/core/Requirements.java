@@ -218,7 +218,7 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Source of imported statements")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * The key of a statement to treat as part of the set of requirements defined in this instance.
@@ -227,7 +227,7 @@ public class Requirements extends CanonicalResource {
         @Description(shortDefinition="Statement key")
         protected List<IdType> keyList;
 
-        private static final long serialVersionUID = -705078241L;
+        private static final long serialVersionUID = 751499775L;
 
     /**
      * Constructor
@@ -272,13 +272,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -329,15 +324,10 @@ public class Requirements extends CanonicalResource {
           List<IdType> l = this.keyList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IdType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.keyList;
-              if (l == null) {
-                l = new BaseList<IdType>(this);
-                this.keyList = l;
-              }
-            }
+            l = new BaseList<IdType>(this);
+            this.keyList = l;
           }
           return l;
         }
@@ -567,16 +557,16 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Actor referenced")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * A unique string used to reference the actor from specific requirements.
          */
         @Child(name = "key", type = {IdType.class}, order=2, min=0, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Unique label for actor (used in statements)")
-        protected volatile IdType key;
+        protected IdType key;
 
-        private static final long serialVersionUID = -381487009L;
+        private static final long serialVersionUID = -448361333L;
 
     /**
      * Constructor
@@ -621,13 +611,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -686,13 +671,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -909,14 +889,14 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "key", type = {IdType.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Key that identifies this statement")
-        protected volatile IdType key;
+        protected IdType key;
 
         /**
          * A short human usable label for this statement.
          */
         @Child(name = "label", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Short Human label for this statement")
-        protected volatile StringType label;
+        protected StringType label;
 
         /**
          * A short human usable label for this statement.
@@ -931,14 +911,14 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "conditionality", type = {BooleanType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Set to true if requirements statement is conditional")
-        protected volatile BooleanType conditionality;
+        protected BooleanType conditionality;
 
         /**
          * The actual requirement for human consumption.
          */
         @Child(name = "requirement", type = {MarkdownType.class}, order=5, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="The actual requirement")
-        protected volatile MarkdownType requirement;
+        protected MarkdownType requirement;
 
         /**
          * Categorization might be done automatically (inferred by code) or manually by user assertion. The absence of a category may limit the ability to determine when the element should be handled, so strong consideration should be given to how systems will be able to determine category values for legacy data and how data that cannot be categorized will be handled. As well, some categories might not be mutually exclusive, so systems should prepare for multiple declared categories - even within a single category 'axis'.
@@ -953,14 +933,14 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "derivedFrom", type = {}, order=7, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Another statement this is refining, tightening, or establishing more context for")
-        protected volatile RequirementsStatementDerivedFromComponent derivedFrom;
+        protected RequirementsStatementDerivedFromComponent derivedFrom;
 
         /**
          * Identifies a higher-level requirement or statement which this referencing statement is a logical sub-requirement of.  I.e. This statement is a necessary step to achieving the referenced requirement/statement.
          */
         @Child(name = "partOf", type = {}, order=8, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Higher-level requirement or statement which this is a logical sub-requirement of")
-        protected volatile RequirementsStatementPartOfComponent partOf;
+        protected RequirementsStatementPartOfComponent partOf;
 
         /**
          * A reference to another artifact that satisfies this requirement. This could be a profile, extension, or an element in one of those, or a CapabilityStatement, OperationDefinition, SearchParameter, CodeSystem(/code), ValueSet, Library etc.
@@ -990,7 +970,7 @@ public class Requirements extends CanonicalResource {
         @Description(shortDefinition="Key of relevant actor")
         protected List<IdType> actorList;
 
-        private static final long serialVersionUID = -2032247244L;
+        private static final long serialVersionUID = -1016175042L;
 
     /**
      * Constructor
@@ -1036,13 +1016,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -1101,13 +1076,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.label;
-                if (v == null) {
-                  v = new StringType(modelContext);
-                  this.label = v;
-                }
-              }
+              v = new StringType(modelContext);
+              this.label = v;
             }
           }
           return v;
@@ -1162,15 +1132,10 @@ public class Requirements extends CanonicalResource {
           List<Enumeration<ConformanceExpectation>> l = this.conformanceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Enumeration<ConformanceExpectation>>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.conformanceList;
-              if (l == null) {
-                l = new BaseList<Enumeration<ConformanceExpectation>>(this);
-                this.conformanceList = l;
-              }
-            }
+            l = new BaseList<Enumeration<ConformanceExpectation>>(this);
+            this.conformanceList = l;
           }
           return l;
         }
@@ -1241,13 +1206,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.conditionality;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.conditionality = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.conditionality = v;
             }
           }
           return v;
@@ -1306,13 +1266,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.requirement;
-                if (v == null) {
-                  v = new MarkdownType(modelContext);
-                  this.requirement = v;
-                }
-              }
+              v = new MarkdownType(modelContext);
+              this.requirement = v;
             }
           }
           return v;
@@ -1363,15 +1318,10 @@ public class Requirements extends CanonicalResource {
           List<Coding> l = this.categoryList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Coding>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.categoryList;
-              if (l == null) {
-                l = new BaseList<Coding>(this);
-                this.categoryList = l;
-              }
-            }
+            l = new BaseList<Coding>(this);
+            this.categoryList = l;
           }
           return l;
         }
@@ -1439,13 +1389,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.derivedFrom;
-                if (v == null) {
-                  v = new RequirementsStatementDerivedFromComponent(this.modelContext);
-                  this.derivedFrom = v;
-                }
-              }
+              v = new RequirementsStatementDerivedFromComponent(this.modelContext);
+              this.derivedFrom = v;
             }
           }
           return v;
@@ -1482,13 +1427,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.partOf;
-                if (v == null) {
-                  v = new RequirementsStatementPartOfComponent(this.modelContext);
-                  this.partOf = v;
-                }
-              }
+              v = new RequirementsStatementPartOfComponent(this.modelContext);
+              this.partOf = v;
             }
           }
           return v;
@@ -1517,15 +1457,10 @@ public class Requirements extends CanonicalResource {
           List<UrlType> l = this.satisfiedByList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UrlType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.satisfiedByList;
-              if (l == null) {
-                l = new BaseList<UrlType>(this);
-                this.satisfiedByList = l;
-              }
-            }
+            l = new BaseList<UrlType>(this);
+            this.satisfiedByList = l;
           }
           return l;
         }
@@ -1588,15 +1523,10 @@ public class Requirements extends CanonicalResource {
           List<UrlType> l = this.referenceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<UrlType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.referenceList;
-              if (l == null) {
-                l = new BaseList<UrlType>(this);
-                this.referenceList = l;
-              }
-            }
+            l = new BaseList<UrlType>(this);
+            this.referenceList = l;
           }
           return l;
         }
@@ -1659,15 +1589,10 @@ public class Requirements extends CanonicalResource {
           List<Reference> l = this.sourceList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.sourceList;
-              if (l == null) {
-                l = new BaseList<Reference>(this);
-                this.sourceList = l;
-              }
-            }
+            l = new BaseList<Reference>(this);
+            this.sourceList = l;
           }
           return l;
         }
@@ -1727,15 +1652,10 @@ public class Requirements extends CanonicalResource {
           List<IdType> l = this.actorList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<IdType>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.actorList;
-              if (l == null) {
-                l = new BaseList<IdType>(this);
-                this.actorList = l;
-              }
-            }
+            l = new BaseList<IdType>(this);
+            this.actorList = l;
           }
           return l;
         }
@@ -2253,16 +2173,16 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to Requirements instance")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * The key, either within this resource or the specified Requirements resource this statement is derivedFrom.
          */
         @Child(name = "key", type = {IdType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of referenced statement")
-        protected volatile IdType key;
+        protected IdType key;
 
-        private static final long serialVersionUID = -381487009L;
+        private static final long serialVersionUID = -448361333L;
 
     /**
      * Constructor
@@ -2307,13 +2227,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -2376,13 +2291,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -2595,16 +2505,16 @@ public class Requirements extends CanonicalResource {
          */
         @Child(name = "reference", type = {CanonicalType.class}, order=1, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Pointer to Requirements instance")
-        protected volatile CanonicalType reference;
+        protected CanonicalType reference;
 
         /**
          * The key, either within this resource or the specified Requirements resource this statement is a part of.
          */
         @Child(name = "key", type = {IdType.class}, order=2, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Key of referenced statement")
-        protected volatile IdType key;
+        protected IdType key;
 
-        private static final long serialVersionUID = -381487009L;
+        private static final long serialVersionUID = -448361333L;
 
     /**
      * Constructor
@@ -2649,13 +2559,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.reference;
-                if (v == null) {
-                  v = new CanonicalType(modelContext);
-                  this.reference = v;
-                }
-              }
+              v = new CanonicalType(modelContext);
+              this.reference = v;
             }
           }
           return v;
@@ -2718,13 +2623,8 @@ public class Requirements extends CanonicalResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.key;
-                if (v == null) {
-                  v = new IdType(modelContext);
-                  this.key = v;
-                }
-              }
+              v = new IdType(modelContext);
+              this.key = v;
             }
           }
           return v;
@@ -2935,7 +2835,7 @@ public class Requirements extends CanonicalResource {
      */
     @Child(name = "url", type = {UriType.class}, order=0, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Canonical identifier for this Requirements, represented as a URI (globally unique)")
-    protected volatile UriType url;
+    protected UriType url;
 
     /**
      * A formal identifier that is used to identify this Requirements when it is represented in other formats, or referenced in a specification, model, design or an instance.
@@ -2949,7 +2849,7 @@ public class Requirements extends CanonicalResource {
      */
     @Child(name = "version", type = {StringType.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Business version of the Requirements")
-    protected volatile StringType version;
+    protected StringType version;
 
     /**
      * Indicates the mechanism used to compare versions to determine which is more current.
@@ -2957,21 +2857,21 @@ public class Requirements extends CanonicalResource {
     @Child(name = "versionAlgorithm", type = {StringType.class, Coding.class}, order=3, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="How to compare versions")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/version-algorithm")
-    protected volatile DataType versionAlgorithm;
+    protected DataType versionAlgorithm;
 
     /**
      * A natural language name identifying the Requirements. This name should be usable as an identifier for the module by machine processing applications such as code generation.
      */
     @Child(name = "name", type = {StringType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this Requirements (computer friendly)")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * A short, descriptive, user-friendly title for the Requirements.
      */
     @Child(name = "title", type = {StringType.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name for this Requirements (human friendly)")
-    protected volatile StringType title;
+    protected StringType title;
 
     /**
      * The status of this Requirements. Enables tracking the life-cycle of the content.
@@ -2979,28 +2879,28 @@ public class Requirements extends CanonicalResource {
     @Child(name = "status", type = {CodeType.class}, order=6, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="draft | active | retired | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/publication-status")
-    protected volatile Enumeration<PublicationStatus> status;
+    protected Enumeration<PublicationStatus> status;
 
     /**
      * A Boolean value to indicate that this Requirements is authored for testing purposes (or education/evaluation/marketing) and no version of this resource will ever be intended for genuine usage.
      */
     @Child(name = "experimental", type = {BooleanType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="For testing only - never for real usage")
-    protected volatile BooleanType experimental;
+    protected BooleanType experimental;
 
     /**
      * The date  (and optionally time) when the Requirements was published. The date must change when the business version changes and it must change if the status code changes. In addition, it should change when the substantive content of the Requirements changes.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=8, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Date last changed")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * The name of the organization or individual responsible for the release and ongoing maintenance of the Requirements.
      */
     @Child(name = "publisher", type = {StringType.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Name of the publisher/steward (organization or individual)")
-    protected volatile StringType publisher;
+    protected StringType publisher;
 
     /**
      * Contact details to assist a user in finding and communicating with the publisher.
@@ -3014,7 +2914,7 @@ public class Requirements extends CanonicalResource {
      */
     @Child(name = "description", type = {MarkdownType.class}, order=11, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Natural language description of the requirements")
-    protected volatile MarkdownType description;
+    protected MarkdownType description;
 
     /**
      * The content was developed with a focus and intent of supporting the contexts that are listed. These contexts may be general categories (gender, age, ...) or may be references to specific programs (insurance plans, studies, ...) and may be used to assist with indexing and searching for appropriate Requirements instances.
@@ -3036,21 +2936,21 @@ public class Requirements extends CanonicalResource {
      */
     @Child(name = "purpose", type = {MarkdownType.class}, order=14, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Why this Requirements is defined")
-    protected volatile MarkdownType purpose;
+    protected MarkdownType purpose;
 
     /**
      * A copyright statement relating to the Requirements and/or its contents. Copyright statements are notices of intellectual property ownership and can include restrictions on the use and publishing of the Requirements.
      */
     @Child(name = "copyright", type = {MarkdownType.class}, order=15, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Notice about intellectual property ownership, can include restrictions on use")
-    protected volatile MarkdownType copyright;
+    protected MarkdownType copyright;
 
     /**
      * A short string (<50 characters), suitable for inclusion in a page footer that identifies the copyright holder, effective period, and optionally whether rights are restricted. (e.g. 'All rights reserved', 'Some rights reserved').
      */
     @Child(name = "copyrightLabel", type = {StringType.class}, order=16, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="Copyright holder and year(s)")
-    protected volatile StringType copyrightLabel;
+    protected StringType copyrightLabel;
 
     /**
      * Another set of Requirements that this set of Requirements builds on and updates.
@@ -3087,7 +2987,7 @@ public class Requirements extends CanonicalResource {
     @Description(shortDefinition="Conformance requirement statement")
     protected List<RequirementsStatementComponent> statementList;
 
-    private static final long serialVersionUID = -66929358L;
+    private static final long serialVersionUID = 1499937878L;
 
   /**
    * Constructor
@@ -3132,13 +3032,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.url;
-            if (v == null) {
-              v = new UriType(modelContext);
-              this.url = v;
-            }
-          }
+          v = new UriType(modelContext);
+          this.url = v;
         }
       }
       return v;
@@ -3193,15 +3088,10 @@ public class Requirements extends CanonicalResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -3269,13 +3159,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.version;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.version = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.version = v;
         }
       }
       return v;
@@ -3341,13 +3226,8 @@ public class Requirements extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new StringType();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new StringType();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -3369,13 +3249,8 @@ public class Requirements extends CanonicalResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.versionAlgorithm;
-          if (v == null) {
-            v = new Coding();
-            this.versionAlgorithm = v;
-          }
-        }
+        v = new Coding();
+        this.versionAlgorithm = v;
       }
       if (!(v instanceof Coding))
         throw new FHIRException("Type mismatch: the type Coding was expected, but "+v.getClass().getName()+" was encountered");
@@ -3419,13 +3294,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -3488,13 +3358,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.title;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.title = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.title = v;
         }
       }
       return v;
@@ -3557,13 +3422,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<PublicationStatus>(modelContext, new PublicationStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -3622,13 +3482,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.experimental;
-            if (v == null) {
-              v = new BooleanType(modelContext);
-              this.experimental = v;
-            }
-          }
+          v = new BooleanType(modelContext);
+          this.experimental = v;
         }
       }
       return v;
@@ -3687,13 +3542,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -3756,13 +3606,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.publisher;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.publisher = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.publisher = v;
         }
       }
       return v;
@@ -3817,15 +3662,10 @@ public class Requirements extends CanonicalResource {
       List<ContactDetail> l = this.contactList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<ContactDetail>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.contactList;
-          if (l == null) {
-            l = new BaseList<ContactDetail>(this);
-            this.contactList = l;
-          }
-        }
+        l = new BaseList<ContactDetail>(this);
+        this.contactList = l;
       }
       return l;
     }
@@ -3893,13 +3733,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.description;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.description = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.description = v;
         }
       }
       return v;
@@ -3954,15 +3789,10 @@ public class Requirements extends CanonicalResource {
       List<UsageContext> l = this.useContextList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UsageContext>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.useContextList;
-          if (l == null) {
-            l = new BaseList<UsageContext>(this);
-            this.useContextList = l;
-          }
-        }
+        l = new BaseList<UsageContext>(this);
+        this.useContextList = l;
       }
       return l;
     }
@@ -4022,15 +3852,10 @@ public class Requirements extends CanonicalResource {
       List<CodeableConcept> l = this.jurisdictionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.jurisdictionList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.jurisdictionList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.jurisdictionList = l;
       }
       return l;
     }
@@ -4098,13 +3923,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.purpose;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.purpose = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.purpose = v;
         }
       }
       return v;
@@ -4167,13 +3987,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyright;
-            if (v == null) {
-              v = new MarkdownType(modelContext);
-              this.copyright = v;
-            }
-          }
+          v = new MarkdownType(modelContext);
+          this.copyright = v;
         }
       }
       return v;
@@ -4236,13 +4051,8 @@ public class Requirements extends CanonicalResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.copyrightLabel;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.copyrightLabel = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.copyrightLabel = v;
         }
       }
       return v;
@@ -4297,15 +4107,10 @@ public class Requirements extends CanonicalResource {
       List<CanonicalType> l = this.derivedFromList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CanonicalType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.derivedFromList;
-          if (l == null) {
-            l = new BaseList<CanonicalType>(this);
-            this.derivedFromList = l;
-          }
-        }
+        l = new BaseList<CanonicalType>(this);
+        this.derivedFromList = l;
       }
       return l;
     }
@@ -4368,15 +4173,10 @@ public class Requirements extends CanonicalResource {
       List<RequirementsImportsComponent> l = this.importsList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RequirementsImportsComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.importsList;
-          if (l == null) {
-            l = new BaseList<RequirementsImportsComponent>(this);
-            this.importsList = l;
-          }
-        }
+        l = new BaseList<RequirementsImportsComponent>(this);
+        this.importsList = l;
       }
       return l;
     }
@@ -4436,15 +4236,10 @@ public class Requirements extends CanonicalResource {
       List<UrlType> l = this.referenceList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<UrlType>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.referenceList;
-          if (l == null) {
-            l = new BaseList<UrlType>(this);
-            this.referenceList = l;
-          }
-        }
+        l = new BaseList<UrlType>(this);
+        this.referenceList = l;
       }
       return l;
     }
@@ -4507,15 +4302,10 @@ public class Requirements extends CanonicalResource {
       List<RequirementsActorComponent> l = this.actorList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RequirementsActorComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.actorList;
-          if (l == null) {
-            l = new BaseList<RequirementsActorComponent>(this);
-            this.actorList = l;
-          }
-        }
+        l = new BaseList<RequirementsActorComponent>(this);
+        this.actorList = l;
       }
       return l;
     }
@@ -4575,15 +4365,10 @@ public class Requirements extends CanonicalResource {
       List<RequirementsStatementComponent> l = this.statementList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<RequirementsStatementComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.statementList;
-          if (l == null) {
-            l = new BaseList<RequirementsStatementComponent>(this);
-            this.statementList = l;
-          }
-        }
+        l = new BaseList<RequirementsStatementComponent>(this);
+        this.statementList = l;
       }
       return l;
     }

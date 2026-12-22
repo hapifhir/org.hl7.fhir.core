@@ -42,6 +42,70 @@ import java.util.*;
 /**
  * Base class that sits below all FHIR Objects
  *
+ * <h2>Threads: anything shared must be frozen</h2>
+ *
+ * You can use Base derived objects across threads in three different ways:
+ * <ol>
+ * <li>write, read, etc on one thread at a time - this is perfectly safe</li>
+ * <li>write in one thread and read in more than one thread at a time - with a major caveat, see below</li>
+ * <li>write in one thread, freeze the object, and then share it with other threads</li>
+ * </ol>
+ *
+ * The problem with the second model is that the reader functions getX() of various kinds do some
+ * lazy construction. Writing to the objects in one thread and then sharing them for reading is safe
+ * <b>if and only if</b> you do not use the getters that perform lazy construction.
+ *
+ * <p>In practice this means: check hasX() before any use of any getX() variant.
+ *
+ * <p>Note: this is hard to do; the objects want you to just use getX(), and they work the way they work for
+ * compatibility with previous FHIR versions R2-R5, and it's easiest to use these getters.
+ *
+ * <p>If you freeze the object before sharing, then the getters do not perform lazy construction, or they do it
+ * in a thread-safe fashion. For this reason, it is highly recommended to freeze the objects before reading
+ * them in a multi-threaded fashion.
+ *
+ * <h3>Freezing: Details</h3>
+ * Unless every reader keeps to the hasX() rule above, an object (or tree) that more than one thread uses must 
+ * be frozen (freeze()) before any other thread can see it. Ramifications:
+ * <ul>
+ * <li><b>Reading an unfrozen object through its getters is not thread safe.</b> Getters write: getX() creates a missing element 
+ *   (when Configuration.doAutoCreate()), getXList() creates a missing list, and getXFirstRep() adds an 
+ *   element to an empty list. Two threads reading the same unfrozen object can each add a first element, 
+ *   or one can see a list while the other is adding to it. Reading is not "obviously safe", so a tree 
+ *   that is shared because it's only read (a cached conformance resource, say) should still be frozen.</li>
+ * <li><b>Freeze before sharing, not after.</b> Freezing doesn't wait for, undo or detect a change already 
+ *   under way in another thread: once a second thread can see the tree, it's too late to freeze it.</li>
+ * <li><b>Share it with a safe handoff.</b> Freezing doesn't publish the tree. Hand it to other threads in a 
+ *   way that makes everything written before the handoff visible to them: starting the thread, submitting 
+ *   to an executor, a concurrent collection, a lock, or a volatile or final field. Do that after freeze(), 
+ *   and the other threads see both the content and the frozen state.</li>
+ * <li><b>Frozen getters never write.</b> On a frozen object, getX() for a missing element returns a 
+ *   detached, empty, frozen element, getXList() for a missing list returns an empty list that isn't 
+ *   stored, and getXFirstRep() on an empty list returns a detached frozen element. So reading code works 
+ *   unchanged, but each such call allocates: in hot paths, test hasX() first. The detached element isn't 
+ *   part of the tree, so two calls return different objects.</li>
+ * <li><b>Every change throws IllegalStateException</b> ("This X is frozen and cannot be changed"): setters, 
+ *   addX(), the list operations of getXList() (including on the empty list above), setProperty(), 
+ *   makeProperty() (even when the child exists: it says the caller is about to write), addChild(), 
+ *   removeChild(), and copyValues() into a frozen target. Writing through a getter (getX().setY(..)) 
+ *   throws too, instead of losing the change on a detached element.</li>
+ * <li><b>The model context is frozen with the content</b>: see freeze(). Make it consistent first.</li>
+ * <li><b>Freezing reaches what forEachChild() reaches.</b> An object that sits in more than one tree is 
+ *   frozen in all of them. Objects held in user data are not part of the tree, and aren't frozen.</li>
+ * <li><b>User data stays writable</b> after freeze(): it's a thread safe side channel (a ConcurrentHashMap). 
+ *   freezeUserData() closes it too.</li>
+ * <li><b>Not covered by freezing:</b> format comments and validation information can still be changed on a 
+ *   frozen object, and aren't thread safe. Don't change them on a shared tree. Reading them is safe: on a 
+ *   frozen object with no format comments, getFormatCommentsPre() and getFormatCommentsPost() return an 
+ *   empty list that isn't stored, and the composers test hasFormatCommentPre()/Post() first.</li>
+ * <li><b>To change a shared tree</b>, don't unfreeze it (other threads may be reading it): copy() it (the 
+ *   copy isn't frozen), change the copy, freeze the copy, and publish it in place of the original. 
+ *   unfreeze() is only for a tree no other thread can see any more.</li>
+ * <li><b>Java serialisation doesn't carry the frozen state</b>: a deserialised tree is unfrozen.</li>
+ * </ul>
+ * Nothing in the model backs this up for an unfrozen object: the getters take no lock, and neither the 
+ * fields nor the frozen flags are volatile. Freezing first, and the safe handoff, are what make sharing 
+ * work. (User data is the exception: its map is safe to use from several threads)
  */
 public abstract class Base implements Serializable, IBase, IElement {
 
@@ -51,22 +115,34 @@ public abstract class Base implements Serializable, IBase, IElement {
    * 1. context
    *
    * This might be null, in which case no context has been provided, and no version information is available
+   *
+   * Note that the model context isn't Serializable, so although Base is, a tree that has a model context 
+   * can't be Java serialised (it fails with NotSerializableException). If you think that's a problem, 
+   * discuss it on https://chat.fhir.org/#narrow/channel/179167-hapi
     */
   @Getter protected IModelContext modelContext;
 
   /**
    * 2. Freezing support.
    *
-   * The object can be frozen (thread-safe support). Once frozen, any changess are rejected.
+   * The object can be frozen (thread-safe support). Once frozen, any changes are rejected. See the class 
+   * documentation: anything shared between threads must be frozen first.
+   *
+   * That includes the modelContext: it is frozen with the content (see freeze())
    *
    * Note that a frozen object can be unfrozen
+   *
+   * Transient: freezing isn't serialised (PrimitiveType is Externalizable and writes only its value, 
+   * so it couldn't be carried consistently). A deserialised tree is unfrozen
+   *
+   * Not volatile: it's set before the object is shared, and the handoff makes it visible to other threads
    */
-  @Getter volatile boolean frozen;
+  @Getter private transient boolean frozen;
 
   /**
-   * freezing the userData is a choice; it's a thread safe side channel
+   * freezing the userData is a choice; it's a thread safe side channel. Transient, as frozen is
    */
-  @Getter volatile boolean userDataFrozen;
+  @Getter private transient boolean userDataFrozen;
 
   /**
    * 3. User data. User appended data items - allow users to add extra information to the class
@@ -125,7 +201,7 @@ public abstract class Base implements Serializable, IBase, IElement {
     if (modelContext == null) {
       return; // FIXME: really?
     }
-    checkNotFrozen();
+    checkModelContextNotFrozen(modelContext);
     if (this.modelContext != null && !this.modelContext.isCompatibleModelContext(modelContext)) {
       throw new FHIRException("Attempt to change the model context of an instance that already has one ("+describeContext(this.modelContext)+" -> "+describeContext(modelContext)+")");
     }
@@ -141,12 +217,35 @@ public abstract class Base implements Serializable, IBase, IElement {
    * since the tree may be in a mixed state
    */
   public void changeModelContext(IModelContext modelContext) {
-    checkNotFrozen();
-    this.modelContext = modelContext;
+    // a frozen node anywhere in the tree stops the change before anything is changed, not part way down
+    checkNoFrozenModelContext(modelContext);
+    imposeModelContext(modelContext);
+  }
+
+  private void checkNoFrozenModelContext(IModelContext modelContext) {
+    checkModelContextNotFrozen(modelContext);
     forEachChild((parent, name, index, child) -> {
-      child.changeModelContext(modelContext);
+      child.checkNoFrozenModelContext(modelContext);
       return false;
     });
+  }
+
+  private void imposeModelContext(IModelContext modelContext) {
+    this.modelContext = modelContext;
+    forEachChild((parent, name, index, child) -> {
+      child.imposeModelContext(modelContext);
+      return false;
+    });
+  }
+
+  /**
+   * A frozen object's model context is frozen with it (see freeze()). The message names the 
+   * context problem: the usual cause is a tree that wasn't given a consistent context before it was frozen
+   */
+  private void checkModelContextNotFrozen(IModelContext newContext) {
+    if (frozen) {
+      throw new IllegalStateException("The model context of a frozen "+fhirType()+" cannot be changed ("+describeContext(this.modelContext)+" -> "+describeContext(newContext)+"): a tree's model context must be consistent before it is frozen");
+    }
   }
 
   /**
@@ -216,6 +315,9 @@ public abstract class Base implements Serializable, IBase, IElement {
     try {
       new ModelContextChecker(expected, adopt).check(this);
     } catch (ModelContextMismatch e) {
+      if (e.frozen) {
+        throw new FHIRException("Model context mismatch at "+fhirType()+e.getPath()+": expected "+describeContext(expected)+" but found no context on a frozen node, which can't adopt one: a tree's model context must be consistent before it is frozen");
+      }
       throw new FHIRException("Model context mismatch at "+fhirType()+e.getPath()+": expected "+describeContext(expected)+" but found "+describeContext(e.found));
     }
   }
@@ -237,6 +339,10 @@ public abstract class Base implements Serializable, IBase, IElement {
       if (node.modelContext == null) {
         if (!adopt) {
           throw new ModelContextMismatch(null);
+        }
+        if (node.frozen) {
+          // a frozen node's context is frozen with it (see freeze())
+          throw new ModelContextMismatch(null, true);
         }
         node.modelContext = expected;
       } else if (node.modelContext != expected && !node.modelContext.isCompatibleModelContext(expected)) {
@@ -261,10 +367,16 @@ public abstract class Base implements Serializable, IBase, IElement {
     private static final long serialVersionUID = 1L;
     private final transient IModelContext found;
     private final List<String> segments = new ArrayList<>(); // innermost first
+    private final boolean frozen; // the node has no context, and can't adopt one because it's frozen
 
     private ModelContextMismatch(IModelContext found) {
+      this(found, false);
+    }
+
+    private ModelContextMismatch(IModelContext found, boolean frozen) {
       super(null, null, false, false); // control flow only - no stack trace
       this.found = found;
+      this.frozen = frozen;
     }
 
     private String getPath() {
@@ -298,7 +410,18 @@ public abstract class Base implements Serializable, IBase, IElement {
   /**
    * Freeze an object - and all it's contained objects
    *
+   * Do this before any other thread can see the object: see the class documentation for what freezing 
+   * guarantees and what it doesn't.
+   *
    * Note that if an object lives in more than one tree, it's frozen in all of them.
+   *
+   * Freezing fixes the model context too: changing it is no more thread safe than changing the content. 
+   * So a frozen node that has no model context can't adopt one, and setModelContext, changeModelContext, 
+   * checkModelContext and assertModelContext throw rather than change a frozen node's context. That means 
+   * writing the content (which checks the context, and adopts the parser's context where there is none) 
+   * may fail if the tree doesn't have a consistent model context. It's up to the host application to make 
+   * the tree's model context consistent before freezing it: give the tree a context (e.g. 
+   * assertModelContext(context), or changeModelContext(context)), then freeze it
    */
   public void freeze() {
     this.frozen = true;
@@ -328,7 +451,9 @@ public abstract class Base implements Serializable, IBase, IElement {
   /**
    * Freeze an object's userData - and all it's contained objects
    *
-   * UserData is separate to the object itself; freezing it is a separate decision
+   * This freezes the objects too (as freeze() does): it doesn't make sense to freeze the user data 
+   * of objects that can still be changed. Freezing the user data is a separate decision from 
+   * freezing the objects, so freeze() alone leaves the user data open, as a thread safe side channel
    *
    * Note that if an object lives in more than one tree, it's userData frozen in all of them.
    */
@@ -343,7 +468,7 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   protected void checkNotFrozen() {
     if (frozen) {
-      throw new Error("This object is frozen and cannot be changed");
+      throw new IllegalStateException("This "+fhirType()+" is frozen and cannot be changed");
     }
   }
 
@@ -374,7 +499,7 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   private void checkUserDataNotFrozen() {
     if (userDataFrozen) {
-      throw new Error("This object is frozen and cannot be changed");
+      throw new IllegalStateException("The user data of this "+fhirType()+" is frozen and cannot be changed");
     }
   }
 
@@ -407,9 +532,7 @@ public abstract class Base implements Serializable, IBase, IElement {
   public void setUserDataINN(String name, Object value) {
     if (value == null)
       return;
-    if (userDataFrozen) {
-      throw new Error("This object is frozen and cannot be changed");
-    }
+    checkUserDataNotFrozen();
     userDataForWrite().put(name, value);
   }
 
@@ -504,18 +627,34 @@ public abstract class Base implements Serializable, IBase, IElement {
     return formatCommentsPost != null && !formatCommentsPost.isEmpty();
   }
   
-  /** the comments that appeared before this element in the source (never null - created on demand) */
+  /**
+   * the comments that appeared before this element in the source (never null - created on demand). A frozen 
+   * object that has none gets an empty, unmodifiable list that isn't stored: reading a frozen object never 
+   * writes it (see the class documentation). Use hasFormatCommentPre() to test without allocating
+   */
   public List<String> getFormatCommentsPre() {
-    if (formatCommentsPre == null)
-      formatCommentsPre = new ArrayList<String>();
-    return formatCommentsPre;
+    List<String> l = formatCommentsPre;
+    if (l == null) {
+      if (frozen) {
+        return Collections.emptyList();
+      }
+      l = new ArrayList<String>();
+      formatCommentsPre = l;
+    }
+    return l;
   }
   
-  /** the comments that appeared after this element in the source (never null - created on demand) */
+  /** the comments that appeared after this element in the source: as for getFormatCommentsPre() */
   public List<String> getFormatCommentsPost() {
-    if (formatCommentsPost == null)
-      formatCommentsPost = new ArrayList<String>();
-    return formatCommentsPost;
+    List<String> l = formatCommentsPost;
+    if (l == null) {
+      if (frozen) {
+        return Collections.emptyList();
+      }
+      l = new ArrayList<String>();
+      formatCommentsPost = l;
+    }
+    return l;
   }  
 
   public void copyFormatComments(Base other) {
@@ -903,11 +1042,50 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   /**
+   * The list a generated getXList() returns for a property this type inherits from an interface (e.g.
+   * CanonicalResource) but doesn't implement: always empty, and any change throws the same Error as the
+   * property's setters and adders, rather than going into a list that nothing keeps
+   */
+  protected <T> List<T> unimplementedList(String property) {
+    final String message = "The resource type \""+fhirType()+"\" does not implement the property \""+property+"\"";
+    return new AbstractList<T>() {
+      @Override
+      public T get(int index) {
+        throw new IndexOutOfBoundsException("Index: "+index+", Size: 0");
+      }
+
+      @Override
+      public int size() {
+        return 0;
+      }
+
+      @Override
+      public T set(int index, T element) {
+        throw new Error(message);
+      }
+
+      @Override
+      public void add(int index, T element) {
+        throw new Error(message);
+      }
+
+      @Override
+      public T remove(int index) {
+        throw new Error(message);
+      }
+    };
+  }
+
+  /**
    * Return the named child, creating it if necessary: existing values (or, for lists, a newly 
    * appended element) are returned rather than replaced - unlike addChild, which always makes a 
    * new instance. Primitives return their element (a primitive stands in for its own "value"). 
-   * Throws for unknown names and for children that cannot be made (e.g. abstract resources). 
+   * Throws for unknown names and for children that cannot be made (e.g. abstract resources).
    * Overridden by the generated classes.
+   * <p>
+   * This is a write operation: the caller is going to change what it gets back. So on a frozen object it
+   * throws IllegalStateException, even when the child already exists and nothing would be created. To read a
+   * child, use getChildValues() or getNamedProperty()
    */
   public Base makeProperty(String name) throws FHIRException {
     throw new FHIRException("Attempt to make an invalid property '"+name+"' on type "+fhirType());
@@ -1100,6 +1278,11 @@ public abstract class Base implements Serializable, IBase, IElement {
    * options down to every child they copy) and call super
    */
   public void copyValues(Base dst, EnumSet<CopyObjectOptions> options) {
+    // the generated overrides call super first, so this rejects a frozen dst before anything is copied onto it
+    dst.checkNotFrozen();
+    if (options.contains(CopyObjectOptions.USER_DATA)) {
+      dst.checkUserDataNotFrozen();
+    }
     dst.setModelContext(modelContext); // no-op on the normal path (copy() constructs dst with this context); adopts a fresh dst; throws rather than corrupting a dst that belongs to a different context
     if (options.contains(CopyObjectOptions.USER_DATA)) {
       Map<String, Object> ud = userData;

@@ -40,7 +40,9 @@ public class JavaExtensionsGenerator {
     List<String> urls = Utilities.sorted(extensions.keySet());
     Set<String> names = new HashSet<>();
     Set<String> dups = new HashSet<>();
-    for (StructureDefinition sd : extensions.values()) {
+    // in url order (not the map's): duplicate names are numbered in the order they're met
+    for (String url : urls) {
+      StructureDefinition sd = extensions.get(url);
       if (names.contains(sd.getName())) {
         dups.add(sd.getName());
         System.out.println("Duplicate name: " + sd.getName() + " " + sd.getVersionedUrl());
@@ -48,7 +50,8 @@ public class JavaExtensionsGenerator {
         names.add(sd.getName());
       }
     }
-    for (StructureDefinition sd : extensions.values()) {
+    for (String url : urls) {
+      StructureDefinition sd = extensions.get(url);
       if (config.getIni().hasProperty("ExtensionNames", sd.getUrl())) {
         sd.setUserData("name", config.getIni().getStringProperty("ExtensionNames", sd.getUrl()));        
       } else if (dups.contains(sd.getName())) {

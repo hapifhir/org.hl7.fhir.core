@@ -203,7 +203,7 @@ public class FamilyMemberHistory extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=true)
         @Description(shortDefinition="Condition, allergy, or intolerance suffered by relation")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Indicates what happened following the condition.  If the condition resulted in death, deceased date is captured on the relation.
@@ -211,21 +211,21 @@ public class FamilyMemberHistory extends DomainResource {
         @Child(name = "outcome", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="deceased | permanent disability | etc")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/condition-outcome")
-        protected volatile CodeableConcept outcome;
+        protected CodeableConcept outcome;
 
         /**
          * This condition contributed to the cause of death of the related person. If contributedToDeath is not populated, then it is unknown.
          */
         @Child(name = "contributedToDeath", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the condition contributed to the cause of death")
-        protected volatile BooleanType contributedToDeath;
+        protected BooleanType contributedToDeath;
 
         /**
          * Either the age of onset, range of approximate age or descriptive string can be recorded.  For conditions with multiple occurrences, this describes the first known occurrence.
          */
         @Child(name = "onset", type = {Age.class, Range.class, Period.class, StringType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When condition first manifested")
-        protected volatile DataType onset;
+        protected DataType onset;
 
         /**
          * An area where general notes can be placed about this specific condition.
@@ -234,7 +234,7 @@ public class FamilyMemberHistory extends DomainResource {
         @Description(shortDefinition="Extra information about condition")
         protected List<Annotation> noteList;
 
-        private static final long serialVersionUID = 1581678712L;
+        private static final long serialVersionUID = 1740056208L;
 
     /**
      * Constructor
@@ -279,13 +279,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -322,13 +317,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.outcome;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.outcome = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.outcome = v;
             }
           }
           return v;
@@ -365,13 +355,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contributedToDeath;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.contributedToDeath = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.contributedToDeath = v;
             }
           }
           return v;
@@ -433,13 +418,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.onset;
-              if (v == null) {
-                v = new Age();
-                this.onset = v;
-              }
-            }
+            v = new Age();
+            this.onset = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -461,13 +441,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.onset;
-              if (v == null) {
-                v = new Range();
-                this.onset = v;
-              }
-            }
+            v = new Range();
+            this.onset = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -489,13 +464,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.onset;
-              if (v == null) {
-                v = new Period();
-                this.onset = v;
-              }
-            }
+            v = new Period();
+            this.onset = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -517,13 +487,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.onset;
-              if (v == null) {
-                v = new StringType();
-                this.onset = v;
-              }
-            }
+            v = new StringType();
+            this.onset = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -559,15 +524,10 @@ public class FamilyMemberHistory extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -893,7 +853,7 @@ public class FamilyMemberHistory extends DomainResource {
         @Child(name = "code", type = {CodeableConcept.class}, order=1, min=1, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Procedures performed on the related person")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/procedure-code")
-        protected volatile CodeableConcept code;
+        protected CodeableConcept code;
 
         /**
          * Indicates what happened following the procedure. If the procedure resulted in death, deceased date is captured on the relation.
@@ -901,21 +861,21 @@ public class FamilyMemberHistory extends DomainResource {
         @Child(name = "outcome", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="What happened following the procedure")
         @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/clinical-findings")
-        protected volatile CodeableConcept outcome;
+        protected CodeableConcept outcome;
 
         /**
          * This procedure contributed to the cause of death of the related person. If contributedToDeath is not populated, then it is unknown.
          */
         @Child(name = "contributedToDeath", type = {BooleanType.class}, order=3, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="Whether the procedure contributed to the cause of death")
-        protected volatile BooleanType contributedToDeath;
+        protected BooleanType contributedToDeath;
 
         /**
          * Estimated or actual date, date-time, period, or age when the procedure was performed. Allows a period to support complex procedures that span more than one date, and also allows for the length of the procedure to be captured.
          */
         @Child(name = "performed", type = {Age.class, Range.class, Period.class, StringType.class, DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=false)
         @Description(shortDefinition="When the procedure was performed")
-        protected volatile DataType performed;
+        protected DataType performed;
 
         /**
          * An area where general notes can be placed about this specific procedure.
@@ -924,7 +884,7 @@ public class FamilyMemberHistory extends DomainResource {
         @Description(shortDefinition="Extra information about the procedure")
         protected List<Annotation> noteList;
 
-        private static final long serialVersionUID = 1285189179L;
+        private static final long serialVersionUID = 1117407315L;
 
     /**
      * Constructor
@@ -969,13 +929,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.code;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.code = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.code = v;
             }
           }
           return v;
@@ -1012,13 +967,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.outcome;
-                if (v == null) {
-                  v = new CodeableConcept(this.modelContext);
-                  this.outcome = v;
-                }
-              }
+              v = new CodeableConcept(this.modelContext);
+              this.outcome = v;
             }
           }
           return v;
@@ -1055,13 +1005,8 @@ public class FamilyMemberHistory extends DomainResource {
                 d.freeze();
                 return d;
               }
-              synchronized (this) {
-                v = this.contributedToDeath;
-                if (v == null) {
-                  v = new BooleanType(modelContext);
-                  this.contributedToDeath = v;
-                }
-              }
+              v = new BooleanType(modelContext);
+              this.contributedToDeath = v;
             }
           }
           return v;
@@ -1123,13 +1068,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.performed;
-              if (v == null) {
-                v = new Age();
-                this.performed = v;
-              }
-            }
+            v = new Age();
+            this.performed = v;
           }
           if (!(v instanceof Age))
             throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -1151,13 +1091,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.performed;
-              if (v == null) {
-                v = new Range();
-                this.performed = v;
-              }
-            }
+            v = new Range();
+            this.performed = v;
           }
           if (!(v instanceof Range))
             throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -1179,13 +1114,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.performed;
-              if (v == null) {
-                v = new Period();
-                this.performed = v;
-              }
-            }
+            v = new Period();
+            this.performed = v;
           }
           if (!(v instanceof Period))
             throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -1207,13 +1137,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.performed;
-              if (v == null) {
-                v = new StringType();
-                this.performed = v;
-              }
-            }
+            v = new StringType();
+            this.performed = v;
           }
           if (!(v instanceof StringType))
             throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1235,13 +1160,8 @@ public class FamilyMemberHistory extends DomainResource {
               d.freeze();
               return d;
             }
-            synchronized (this) {
-              v = this.performed;
-              if (v == null) {
-                v = new DateTimeType();
-                this.performed = v;
-              }
-            }
+            v = new DateTimeType();
+            this.performed = v;
           }
           if (!(v instanceof DateTimeType))
             throw new FHIRException("Type mismatch: the type DateTimeType was expected, but "+v.getClass().getName()+" was encountered");
@@ -1277,15 +1197,10 @@ public class FamilyMemberHistory extends DomainResource {
           List<Annotation> l = this.noteList;
           if (l == null) {
             if (isFrozen()) {
-              return java.util.Collections.emptyList();
+              return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
             }
-            synchronized (this) {
-              l = this.noteList;
-              if (l == null) {
-                l = new BaseList<Annotation>(this);
-                this.noteList = l;
-              }
-            }
+            l = new BaseList<Annotation>(this);
+            this.noteList = l;
           }
           return l;
         }
@@ -1621,7 +1536,7 @@ public class FamilyMemberHistory extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=1, max=1, modifier=true, summary=true)
     @Description(shortDefinition="partial | completed | entered-in-error | health-unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/history-status")
-    protected volatile Enumeration<FamilyHistoryStatus> status;
+    protected Enumeration<FamilyHistoryStatus> status;
 
     /**
      * Describes why the family member's history is not available.
@@ -1629,42 +1544,42 @@ public class FamilyMemberHistory extends DomainResource {
     @Child(name = "dataAbsentReason", type = {CodeableConcept.class}, order=2, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="subject-unknown | withheld | unable-to-obtain | deferred")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/history-absent-reason")
-    protected volatile CodeableConcept dataAbsentReason;
+    protected CodeableConcept dataAbsentReason;
 
     /**
      * The person who this history concerns.
      */
     @Child(name = "patient", type = {Patient.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Patient history is about")
-    protected volatile Reference patient;
+    protected Reference patient;
 
     /**
      * The date (and possibly time) when the family member history was recorded or last updated.
      */
     @Child(name = "date", type = {DateTimeType.class}, order=4, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="When history was recorded or last updated")
-    protected volatile DateTimeType date;
+    protected DateTimeType date;
 
     /**
      * Individual who recorded the record and takes responsibility for its content.
      */
     @Child(name = "recorder", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class, CareTeam.class, Group.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who recorded the family member history")
-    protected volatile Reference recorder;
+    protected Reference recorder;
 
     /**
      * Individual or device that is making the family member history statement.
      */
     @Child(name = "asserter", type = {Practitioner.class, PractitionerRole.class, Patient.class, RelatedPerson.class, Organization.class, CareTeam.class, Device.class, Group.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Person or device that asserts this family member history")
-    protected volatile Reference asserter;
+    protected Reference asserter;
 
     /**
      * This will either be a name or a description; e.g. "Aunt Susan", "my cousin with the red hair".
      */
     @Child(name = "name", type = {StringType.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="The family member described")
-    protected volatile StringType name;
+    protected StringType name;
 
     /**
      * The type of relationship this person has to the patient (father, mother, brother etc.).
@@ -1672,7 +1587,7 @@ public class FamilyMemberHistory extends DomainResource {
     @Child(name = "relationship", type = {CodeableConcept.class}, order=8, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Relationship to the subject")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/v3-FamilyMember")
-    protected volatile CodeableConcept relationship;
+    protected CodeableConcept relationship;
 
     /**
      * A context-specific sex value for the family member which can inform clinical decision making in relation to treatment of the patient. This element SHALL NOT be used to reflect the family member's gender identity.
@@ -1680,28 +1595,28 @@ public class FamilyMemberHistory extends DomainResource {
     @Child(name = "sex", type = {CodeableConcept.class}, order=9, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="female-typical | male-typical | specified | unknown")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://terminology.hl7.org/ValueSet/sex-parameter-for-clinical-use")
-    protected volatile CodeableConcept sex;
+    protected CodeableConcept sex;
 
     /**
      * The actual or approximate date of birth of the relative.
      */
     @Child(name = "born", type = {Period.class, DateType.class, StringType.class}, order=10, min=0, max=1, modifier=false, summary=false)
     @Description(shortDefinition="(approximate) date of birth")
-    protected volatile DataType born;
+    protected DataType born;
 
     /**
      * The age of the relative at the time the family member history is recorded.
      */
     @Child(name = "age", type = {Age.class, Range.class, StringType.class}, order=11, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="(approximate) age")
-    protected volatile DataType age;
+    protected DataType age;
 
     /**
      * Deceased flag or the actual or approximate age of the relative at the time of death for the family member history record.
      */
     @Child(name = "deceased", type = {BooleanType.class, Age.class, Range.class, DateType.class, StringType.class}, order=12, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Dead? How old/when?")
-    protected volatile DataType deceased;
+    protected DataType deceased;
 
     /**
      * Describes why the family member history occurred in coded or textual form, or Indicates a Condition, Observation, AllergyIntolerance, or QuestionnaireResponse that justifies this family member history event.
@@ -1732,7 +1647,7 @@ public class FamilyMemberHistory extends DomainResource {
     @Description(shortDefinition="Procedures that the related person had")
     protected List<FamilyMemberHistoryProcedureComponent> procedureList;
 
-    private static final long serialVersionUID = 1077086813L;
+    private static final long serialVersionUID = 128127437L;
 
   /**
    * Constructor
@@ -1771,15 +1686,10 @@ public class FamilyMemberHistory extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -1847,13 +1757,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FamilyHistoryStatus>(modelContext, new FamilyHistoryStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FamilyHistoryStatus>(modelContext, new FamilyHistoryStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -1912,13 +1817,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.dataAbsentReason;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.dataAbsentReason = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.dataAbsentReason = v;
         }
       }
       return v;
@@ -1955,13 +1855,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.patient;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.patient = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.patient = v;
         }
       }
       return v;
@@ -1998,13 +1893,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.date;
-            if (v == null) {
-              v = new DateTimeType(modelContext);
-              this.date = v;
-            }
-          }
+          v = new DateTimeType(modelContext);
+          this.date = v;
         }
       }
       return v;
@@ -2067,13 +1957,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.recorder;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.recorder = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.recorder = v;
         }
       }
       return v;
@@ -2110,13 +1995,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.asserter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.asserter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.asserter = v;
         }
       }
       return v;
@@ -2153,13 +2033,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.name;
-            if (v == null) {
-              v = new StringType(modelContext);
-              this.name = v;
-            }
-          }
+          v = new StringType(modelContext);
+          this.name = v;
         }
       }
       return v;
@@ -2222,13 +2097,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.relationship;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.relationship = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.relationship = v;
         }
       }
       return v;
@@ -2265,13 +2135,8 @@ public class FamilyMemberHistory extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.sex;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.sex = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.sex = v;
         }
       }
       return v;
@@ -2311,13 +2176,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.born;
-          if (v == null) {
-            v = new Period();
-            this.born = v;
-          }
-        }
+        v = new Period();
+        this.born = v;
       }
       if (!(v instanceof Period))
         throw new FHIRException("Type mismatch: the type Period was expected, but "+v.getClass().getName()+" was encountered");
@@ -2339,13 +2199,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.born;
-          if (v == null) {
-            v = new DateType();
-            this.born = v;
-          }
-        }
+        v = new DateType();
+        this.born = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2367,13 +2222,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.born;
-          if (v == null) {
-            v = new StringType();
-            this.born = v;
-          }
-        }
+        v = new StringType();
+        this.born = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2420,13 +2270,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.age;
-          if (v == null) {
-            v = new Age();
-            this.age = v;
-          }
-        }
+        v = new Age();
+        this.age = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -2448,13 +2293,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.age;
-          if (v == null) {
-            v = new Range();
-            this.age = v;
-          }
-        }
+        v = new Range();
+        this.age = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2476,13 +2316,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.age;
-          if (v == null) {
-            v = new StringType();
-            this.age = v;
-          }
-        }
+        v = new StringType();
+        this.age = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2529,13 +2364,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new BooleanType();
-            this.deceased = v;
-          }
-        }
+        v = new BooleanType();
+        this.deceased = v;
       }
       if (!(v instanceof BooleanType))
         throw new FHIRException("Type mismatch: the type BooleanType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2557,13 +2387,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new Age();
-            this.deceased = v;
-          }
-        }
+        v = new Age();
+        this.deceased = v;
       }
       if (!(v instanceof Age))
         throw new FHIRException("Type mismatch: the type Age was expected, but "+v.getClass().getName()+" was encountered");
@@ -2585,13 +2410,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new Range();
-            this.deceased = v;
-          }
-        }
+        v = new Range();
+        this.deceased = v;
       }
       if (!(v instanceof Range))
         throw new FHIRException("Type mismatch: the type Range was expected, but "+v.getClass().getName()+" was encountered");
@@ -2613,13 +2433,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new DateType();
-            this.deceased = v;
-          }
-        }
+        v = new DateType();
+        this.deceased = v;
       }
       if (!(v instanceof DateType))
         throw new FHIRException("Type mismatch: the type DateType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2641,13 +2456,8 @@ public class FamilyMemberHistory extends DomainResource {
           d.freeze();
           return d;
         }
-        synchronized (this) {
-          v = this.deceased;
-          if (v == null) {
-            v = new StringType();
-            this.deceased = v;
-          }
-        }
+        v = new StringType();
+        this.deceased = v;
       }
       if (!(v instanceof StringType))
         throw new FHIRException("Type mismatch: the type StringType was expected, but "+v.getClass().getName()+" was encountered");
@@ -2683,15 +2493,10 @@ public class FamilyMemberHistory extends DomainResource {
       List<CodeableReference> l = this.reasonList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableReference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.reasonList;
-          if (l == null) {
-            l = new BaseList<CodeableReference>(this);
-            this.reasonList = l;
-          }
-        }
+        l = new BaseList<CodeableReference>(this);
+        this.reasonList = l;
       }
       return l;
     }
@@ -2751,15 +2556,10 @@ public class FamilyMemberHistory extends DomainResource {
       List<Annotation> l = this.noteList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Annotation>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.noteList;
-          if (l == null) {
-            l = new BaseList<Annotation>(this);
-            this.noteList = l;
-          }
-        }
+        l = new BaseList<Annotation>(this);
+        this.noteList = l;
       }
       return l;
     }
@@ -2819,15 +2619,10 @@ public class FamilyMemberHistory extends DomainResource {
       List<FamilyMemberHistoryConditionComponent> l = this.conditionList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<FamilyMemberHistoryConditionComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.conditionList;
-          if (l == null) {
-            l = new BaseList<FamilyMemberHistoryConditionComponent>(this);
-            this.conditionList = l;
-          }
-        }
+        l = new BaseList<FamilyMemberHistoryConditionComponent>(this);
+        this.conditionList = l;
       }
       return l;
     }
@@ -2887,15 +2682,10 @@ public class FamilyMemberHistory extends DomainResource {
       List<FamilyMemberHistoryProcedureComponent> l = this.procedureList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<FamilyMemberHistoryProcedureComponent>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.procedureList;
-          if (l == null) {
-            l = new BaseList<FamilyMemberHistoryProcedureComponent>(this);
-            this.procedureList = l;
-          }
-        }
+        l = new BaseList<FamilyMemberHistoryProcedureComponent>(this);
+        this.procedureList = l;
       }
       return l;
     }

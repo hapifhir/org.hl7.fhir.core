@@ -192,7 +192,7 @@ public class Flag extends DomainResource {
     @Child(name = "status", type = {CodeType.class}, order=1, min=0, max=1, modifier=true, summary=true)
     @Description(shortDefinition="active | inactive | entered-in-error")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/flag-status")
-    protected volatile Enumeration<FlagStatus> status;
+    protected Enumeration<FlagStatus> status;
 
     /**
      * Allows a flag to be divided into different categories like clinical, administrative etc. Intended to be used as a means of filtering which flags are displayed to particular user or in a given context.
@@ -208,35 +208,35 @@ public class Flag extends DomainResource {
     @Child(name = "code", type = {CodeableConcept.class}, order=3, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Coded or textual message to display to user")
     @ca.uhn.fhir.model.api.annotation.Binding(valueSet="http://hl7.org/fhir/ValueSet/flag-code")
-    protected volatile CodeableConcept code;
+    protected CodeableConcept code;
 
     /**
      * The patient, related person, location, group, organization, or practitioner etc. this is about record this flag is associated with.
      */
     @Child(name = "subject", type = {Patient.class, RelatedPerson.class, Location.class, Group.class, Organization.class, Practitioner.class, PractitionerRole.class, PlanDefinition.class, Medication.class, Procedure.class}, order=4, min=1, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Who/What is flag about?")
-    protected volatile Reference subject;
+    protected Reference subject;
 
     /**
      * The period of time from the activation of the flag to inactivation of the flag. If the flag is active, the end of the period should be unspecified.
      */
     @Child(name = "period", type = {Period.class}, order=5, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Time period when flag is active")
-    protected volatile Period period;
+    protected Period period;
 
     /**
      * This alert is only relevant during the encounter.
      */
     @Child(name = "encounter", type = {Encounter.class}, order=6, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Alert relevant during encounter")
-    protected volatile Reference encounter;
+    protected Reference encounter;
 
     /**
      * The person, organization or device that created the flag.
      */
     @Child(name = "author", type = {Device.class, Organization.class, Patient.class, RelatedPerson.class, Practitioner.class, PractitionerRole.class}, order=7, min=0, max=1, modifier=false, summary=true)
     @Description(shortDefinition="Flag creator")
-    protected volatile Reference author;
+    protected Reference author;
 
     /**
      * Additional information that may be relevant to the flag, such as why the flag was created or how to guide management of the flag.
@@ -245,7 +245,7 @@ public class Flag extends DomainResource {
     @Description(shortDefinition="Extra information to use in context of the flag")
     protected List<Reference> supportingInfoList;
 
-    private static final long serialVersionUID = 548031252L;
+    private static final long serialVersionUID = 606603198L;
 
   /**
    * Constructor
@@ -283,15 +283,10 @@ public class Flag extends DomainResource {
       List<Identifier> l = this.identifierList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Identifier>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.identifierList;
-          if (l == null) {
-            l = new BaseList<Identifier>(this);
-            this.identifierList = l;
-          }
-        }
+        l = new BaseList<Identifier>(this);
+        this.identifierList = l;
       }
       return l;
     }
@@ -359,13 +354,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.status;
-            if (v == null) {
-              v = new Enumeration<FlagStatus>(modelContext, new FlagStatusEnumFactory(modelContext));
-              this.status = v;
-            }
-          }
+          v = new Enumeration<FlagStatus>(modelContext, new FlagStatusEnumFactory(modelContext));
+          this.status = v;
         }
       }
       return v;
@@ -420,15 +410,10 @@ public class Flag extends DomainResource {
       List<CodeableConcept> l = this.categoryList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<CodeableConcept>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.categoryList;
-          if (l == null) {
-            l = new BaseList<CodeableConcept>(this);
-            this.categoryList = l;
-          }
-        }
+        l = new BaseList<CodeableConcept>(this);
+        this.categoryList = l;
       }
       return l;
     }
@@ -496,13 +481,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.code;
-            if (v == null) {
-              v = new CodeableConcept(this.modelContext);
-              this.code = v;
-            }
-          }
+          v = new CodeableConcept(this.modelContext);
+          this.code = v;
         }
       }
       return v;
@@ -539,13 +519,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.subject;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.subject = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.subject = v;
         }
       }
       return v;
@@ -582,13 +557,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.period;
-            if (v == null) {
-              v = new Period(this.modelContext);
-              this.period = v;
-            }
-          }
+          v = new Period(this.modelContext);
+          this.period = v;
         }
       }
       return v;
@@ -625,13 +595,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.encounter;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.encounter = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.encounter = v;
         }
       }
       return v;
@@ -668,13 +633,8 @@ public class Flag extends DomainResource {
             d.freeze();
             return d;
           }
-          synchronized (this) {
-            v = this.author;
-            if (v == null) {
-              v = new Reference(this.modelContext);
-              this.author = v;
-            }
-          }
+          v = new Reference(this.modelContext);
+          this.author = v;
         }
       }
       return v;
@@ -703,15 +663,10 @@ public class Flag extends DomainResource {
       List<Reference> l = this.supportingInfoList;
       if (l == null) {
         if (isFrozen()) {
-          return java.util.Collections.emptyList();
+          return new BaseList<Reference>(this); // not stored: changing it throws the frozen error
         }
-        synchronized (this) {
-          l = this.supportingInfoList;
-          if (l == null) {
-            l = new BaseList<Reference>(this);
-            this.supportingInfoList = l;
-          }
-        }
+        l = new BaseList<Reference>(this);
+        this.supportingInfoList = l;
       }
       return l;
     }
