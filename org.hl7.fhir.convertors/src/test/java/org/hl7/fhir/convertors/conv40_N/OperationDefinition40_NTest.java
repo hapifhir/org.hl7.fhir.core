@@ -1,13 +1,13 @@
 package org.hl7.fhir.convertors.conv40_N;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.OperationDefinition;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
  * R4 OperationDefinition has no copyright: R6's goes in a cross-version extension, but only when there is one

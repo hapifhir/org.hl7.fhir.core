@@ -8,7 +8,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.PositiveInt4
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.DataRequirement;
-import org.hl7.fhir.r4b.model.Enumerations;
 
 public class DataRequirement43_N {
   public static org.hl7.fhir.model.core.DataRequirement convertDataRequirement(org.hl7.fhir.r4b.model.DataRequirement src) throws FHIRException {
@@ -39,7 +38,7 @@ public class DataRequirement43_N {
     org.hl7.fhir.r4b.model.DataRequirement tgt = new org.hl7.fhir.r4b.model.DataRequirement();
     ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().copyElement(src, tgt);
     if (src.hasType()) {
-      tgt.setType(Enumerations.FHIRAllTypes.fromCode(src.getType().toCode()));
+      Utilities43_N.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_DATAREQ_TYPE_R5);
     }
     for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList())
       tgt.getProfile().add(Canonical43_N.convertCanonical(t));

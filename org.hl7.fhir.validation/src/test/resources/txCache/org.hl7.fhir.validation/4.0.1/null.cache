@@ -1,0 +1,106 @@
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "extension" : [{
+      "extension" : [{
+        "url" : "name",
+        "valueCode" : "activeOnly"
+      },
+      {
+        "url" : "value",
+        "valueString" : "true"
+      }],
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-expansion-parameter"
+    }],
+    "include" : [{
+      "valueSet" : ["http://hl7.org/fhir/test/ValueSet/vs-exp-sub"]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "urn:uuid:0ba65e41-a081-349a-a732-93bef583c197",
+  "name" : "VsExpContainsVersionDifferent",
+  "title" : "Value Set Expansion Test - vs-exp-contains-version-different",
+  "status" : "active",
+  "experimental" : true,
+  "expansion" : {
+    "identifier" : "urn:uuid:bd0d5f71-aaf4-492a-9b74-7fde0fc6eb1f",
+    "timestamp" : "2026-12-08T11:32:27.753Z",
+    "total" : 2,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "activeOnly",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "urn:uuid:0ba65e41-a081-349a-a732-93bef583c197"
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "http://hl7.org/fhir/test/ValueSet/vs-exp-sub|1.0.0"
+    },
+    {
+      "name" : "used-valueset",
+      "valueUri" : "http://hl7.org/fhir/test/ValueSet/vs-exp-sub|1.0.0"
+    },
+    {
+      "name" : "warning-experimental",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0"
+    }],
+    "contains" : [{
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "a",
+      "display" : "Alpha"
+    },
+    {
+      "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
+      "code" : "b",
+      "display" : "Beta"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------

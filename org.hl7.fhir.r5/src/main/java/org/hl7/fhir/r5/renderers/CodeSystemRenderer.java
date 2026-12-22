@@ -1,11 +1,5 @@
 package org.hl7.fhir.r5.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -33,17 +27,21 @@ import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext.MultiLanguagePolicy;
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.CodeSystemHierarchy;
+import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities.CodeSystemNavigator;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.LoincLinker;
-
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 public class CodeSystemRenderer extends TerminologyRenderer {
@@ -818,15 +816,14 @@ public class CodeSystemRenderer extends TerminologyRenderer {
   }
 
   private String describeContent(CodeSystemContentMode content, CodeSystem cs) {
-    switch (content) {
-    case COMPLETE: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_COMPLETE));
-    case NOTPRESENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_NOTPRESENT));
-    case EXAMPLE: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_EXAMPLE));
-    case FRAGMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_FRAGMENT));
-    case SUPPLEMENT: return (context.formatPhrase(RenderingI18nContext.CODE_SYS_SUPPLEMENT));
-    default:
-      return "?? illegal content status value "+(content == null ? "(null)" : content.toCode());
-    }
+    return switch (content) {
+      case COMPLETE -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_COMPLETE));
+      case NOTPRESENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_NOTPRESENT));
+      case EXAMPLE -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_EXAMPLE));
+      case FRAGMENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_FRAGMENT));
+      case SUPPLEMENT -> (context.formatPhrase(RenderingI18nContext.CODE_SYS_SUPPLEMENT));
+      default -> "?? illegal content status value " + content.toCode();
+    };
   }
 
 

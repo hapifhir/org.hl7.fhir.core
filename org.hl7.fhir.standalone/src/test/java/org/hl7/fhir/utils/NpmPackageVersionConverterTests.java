@@ -1,17 +1,17 @@
 package org.hl7.fhir.utils;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.hl7.fhir.standalone.utilities.NpmPackageVersionConverter;
+import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import org.hl7.fhir.standalone.utilities.NpmPackageVersionConverter;
-import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class NpmPackageVersionConverterTests implements ResourceLoaderTests {
   @org.junit.jupiter.api.Test

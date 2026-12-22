@@ -1,7 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.ContactPoint40_N;
@@ -11,11 +10,11 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Base64Binary
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.DateTime40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Device;
 import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.model.core.Enumerations;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -73,7 +72,7 @@ public class Device40_N {
     for (org.hl7.fhir.r4.model.Identifier t : src.getIdentifier())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
     if (src.hasDefinition())
-      tgt.setDefinitionElement(Reference40_N.convertReferenceToCanonical(src.getDefinition()));
+      tgt.setDefinitionElement(Reference40_N.convertReferenceToCanonical(src.getDefinition(), CrossVersionElements40_N.url("Device", "4.0", "definition")));
     for (org.hl7.fhir.r4.model.Device.DeviceUdiCarrierComponent t : src.getUdiCarrier())
       tgt.addUdiCarrier(convertDeviceUdiCarrierComponent(t));
     if (src.hasStatus())
@@ -148,7 +147,7 @@ public class Device40_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.addIdentifier(Identifier40_N.convertIdentifier(t));
     if (src.hasDefinition())
-      tgt.setDefinition(Reference40_N.convertCanonicalToReference(src.getDefinitionElement()));
+      tgt.setDefinition(Reference40_N.convertCanonicalToReference(src.getDefinitionElement(), CrossVersionElements40_N.url("Device", "4.0", "definition")));
     for (org.hl7.fhir.model.core.Device.DeviceUdiCarrierComponent t : src.getUdiCarrierList())
       tgt.addUdiCarrier(convertDeviceUdiCarrierComponent(t));
     if (src.hasStatus())

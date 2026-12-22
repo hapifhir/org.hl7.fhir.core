@@ -1,15 +1,15 @@
 package org.hl7.fhir.r5.context;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import java.io.IOException;
-
-import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * BaseWorkerContext.classifyExpansionFailure: which failures of an $expand are the server's answer about the value set

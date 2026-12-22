@@ -1,5 +1,20 @@
 package org.hl7.fhir.test;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.IntegerType;
+import org.hl7.fhir.model.core.Patient;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -7,21 +22,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.fhirpath.ExpressionNode;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.IntegerType;
-import org.hl7.fhir.model.core.Patient;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 
 /**
  * Tests for the evaluate()/evaluateToBoolean() overloads that take a map of variables to put in

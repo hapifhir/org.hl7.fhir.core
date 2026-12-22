@@ -33,7 +33,6 @@ import java.io.*;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -111,18 +110,53 @@ public class ManagedFileAccess {
    *
    * @param paths the folders, absolute or relative to the current folder
    */
-  public static void setAllowedPaths(List<String> paths) {
+  public static synchronized void setAllowedPaths(List<String> paths) {
+    allowedPaths = java.util.Collections.unmodifiableList(getRealAndUniquePaths(paths));
+  }
+
+  /**
+   * Resolves each path to where it really is (see {@link #realPath}), or to its normalised absolute form if it can't
+   * be resolved, then drops duplicates and paths inside other ones (see {@link #getUniquePaths})
+   *
+   * <p>
+   * A folder can have more than one real name. On Windows, a mapped network drive (K:\ig) is also its share
+   * (\\server\share\ig): toRealPath() keeps the drive letter, but File.getCanonicalPath() gives the share (since Java
+   * 24 it asks the file system for the final name), so code that lists a folder by canonical paths then asks for files
+   * under the share. So the folder is allowed by its canonical name too, where that differs. It's the same folder, as
+   * the file system names it: this allows nothing new
+   *
+   * @param paths the folders, absolute or relative to the current folder. Null entries are ignored
+   * @return the real paths, with no duplicates and none inside another
+   */
+  private static @Nonnull List<String> getRealAndUniquePaths(List<String> paths) {
     final List<String> realPaths = new ArrayList<>();
     if (paths != null) {
       for (String path : paths) {
         if (path != null) {
           java.nio.file.Path realPath = realPath(path);
           realPaths.add(realPath != null ? realPath.toString() : java.nio.file.Paths.get(path).toAbsolutePath().normalize().toString());
+          java.nio.file.Path canonicalPath = realPathOfCanonicalName(path);
+          if (canonicalPath != null) {
+            realPaths.add(canonicalPath.toString());
+          }
         }
       }
     }
-    final List<String> uniquePaths = getUniquePaths(realPaths);
-    allowedPaths = java.util.Collections.unmodifiableList(uniquePaths);
+    return getUniquePaths(realPaths);
+  }
+
+  /**
+   * The real path (see {@link #realPath}) of the name File.getCanonicalPath() gives an existing folder: that's what
+   * {@link #inAllowedPaths} makes of a path under the folder that was named that way. Null if the folder doesn't exist
+   * or can't be resolved
+   */
+  private static @Nullable java.nio.file.Path realPathOfCanonicalName(String path) {
+    try {
+      File f = new File(path);
+      return f.isDirectory() ? realPath(f.getCanonicalPath()) : null;
+    } catch (IOException | SecurityException e) {
+      return null;
+    }
   }
 
   protected static @Nonnull List<String> getUniquePaths(List<String> realPaths) {
@@ -144,6 +178,39 @@ public class ManagedFileAccess {
 
   public static List<String> getAllowedPaths() {
     return new ArrayList<>(allowedPaths);
+  }
+
+  /**
+   * Whether file access is limited to some folders (see {@link #setAllowedPaths(List)}). If it isn't, any path can be accessed
+   */
+  public static boolean isLimitedToAllowedPaths() {
+    return !allowedPaths.isEmpty();
+  }
+
+  /**
+   * Adds folders to the ones file access is limited to. Only when it is limited (see {@link #isLimitedToAllowedPaths()}):
+   * otherwise there's nothing to add to - an empty list means no limit, so adding a folder to it would turn "anywhere"
+   * into "only here"
+   *
+   * @param paths the folders, absolute or relative to the current folder
+   * @throws IllegalStateException if file access isn't limited
+   */
+  public static synchronized void addAllowedPaths(List<String> paths) {
+    if (allowedPaths.isEmpty()) {
+      throw new IllegalStateException("File access isn't limited to any folders, so folders can't be added to the allowed ones");
+    }
+    // the existing paths were resolved when they were set, so they are kept as they are: resolving them again could
+    // follow a link created since then (to somewhere outside the limit). Only the new ones are resolved
+    final List<String> allowed = new ArrayList<>(allowedPaths);
+    allowed.addAll(getRealAndUniquePaths(paths));
+    allowedPaths = java.util.Collections.unmodifiableList(getUniquePaths(allowed));
+  }
+
+  /**
+   * see {@link #addAllowedPaths(List)}
+   */
+  public static void addAllowedPath(String path) {
+    addAllowedPaths(java.util.Collections.singletonList(path));
   }
 
   /**

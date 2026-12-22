@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.utils.client;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r5.model.Bundle;
@@ -22,15 +15,25 @@ import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.TerminologyCapabilities;
 import org.hl7.fhir.r5.utils.client.network.Client;
 import org.hl7.fhir.r5.utils.client.network.ResourceRequest;
-
-import org.hl7.fhir.utilities.http.HTTPRequest;
 import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.http.HTTPRequest;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.stubbing.OngoingStubbing;
 import org.mockito.*;
 
-import okhttp3.Headers;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.times;
@@ -187,35 +190,6 @@ class FHIRToolingClientTest {
   }
 
   @Test
-  void getTerminologyCapabilitiesFailsForJSON() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("TerminologyCapabilities"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenReturn(new ResourceRequest<>(new TerminologyCapabilities(), 200, "location"));
-
-    toolingClient.setClientHeaders(getHeaders());
-    toolingClient.getTerminologyCapabilities();
-    Mockito.verify(mockClient, times(2)).issueGetResourceRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.anyString(),
-      headersArgumentCaptor.capture(), ArgumentMatchers.anyString(), ArgumentMatchers.anyLong());
-
-    Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
-    checkHeaders(argumentCaptorValue);
-  }
-
-  @Test
-  void getTerminologyCapabilitiesStatementFailsForJSONandXML() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("TerminologyCapabilities"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenThrow(new FHIRFormatError("dummy error 2"));
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
-    toolingClient.setClientHeaders(getHeaders());
-    Exception exception = assertThrows(FHIRException.class, () -> { ArgumentCaptor<Headers> headersArgumentCaptor = ArgumentCaptor.forClass(Headers.class);
-      toolingClient.getTerminologyCapabilities(); });
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
-  }
-
-  @Test
   void getCapabilitiesStatement() throws IOException {
     Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
         ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
@@ -231,37 +205,6 @@ class FHIRToolingClientTest {
     assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
     Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
     checkHeaders(argumentCaptorValue);
-  }
-
-  @Test
-  void getCapabilitiesStatementFailsForJSON() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenReturn(new ResourceRequest<>(new CapabilityStatement(), 200, "location"));
-
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
-    toolingClient.setClientHeaders(getHeaders());
-    toolingClient.getCapabilitiesStatement();
-    Mockito.verify(mockClient, times(2)).issueGetResourceRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.anyString(),
-      headersArgumentCaptor.capture(), ArgumentMatchers.anyString(), ArgumentMatchers.anyLong());
-    assertEquals(ResourceFormat.RESOURCE_XML.getHeader(), toolingClient.getPreferredResourceFormat());
-
-    Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
-    checkHeaders(argumentCaptorValue);
-  }
-
-  @Test
-  void getCapabilitiesStatementFailsForJSONandXML() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenThrow(new FHIRFormatError("dummy error 2"));
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
-    toolingClient.setClientHeaders(getHeaders());
-    Exception exception = assertThrows(FHIRException.class, () -> { ArgumentCaptor<Headers> headersArgumentCaptor = ArgumentCaptor.forClass(Headers.class);
-    toolingClient.getCapabilitiesStatement(); });
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
   }
 
   @Test
@@ -282,40 +225,128 @@ class FHIRToolingClientTest {
 
   }
 
-  @Test
-  void getCapabilitiesStatementQuickFailsForJSON() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement-Quick"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenReturn(new ResourceRequest<>(new CapabilityStatement(), 200, "location"));
+  /** the three ways of fetching the server's metadata, and the message each sends */
+  enum MetadataFetch {
+    TERMINOLOGY_CAPABILITIES("TerminologyCapabilities"),
+    CAPABILITY_STATEMENT("CapabilitiesStatement"),
+    CAPABILITY_STATEMENT_QUICK("CapabilitiesStatement-Quick");
 
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+    final String message;
 
-    toolingClient.setClientHeaders(getHeaders());
-    toolingClient.getCapabilitiesStatementQuick();
-    Mockito.verify(mockClient, times(2)).issueGetResourceRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.anyString(),
-      headersArgumentCaptor.capture(), ArgumentMatchers.anyString(), ArgumentMatchers.anyLong());
-
-    Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
-    checkHeaders(argumentCaptorValue);
-    assertEquals(ResourceFormat.RESOURCE_XML.getHeader(), toolingClient.getPreferredResourceFormat());
-
+    MetadataFetch(String message) {
+      this.message = message;
+    }
   }
 
-  @Test
-  void getCapabilitiesStatementQuickFailsForJSONandXML() throws IOException {
-    Mockito.when(mockClient.issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.eq("CapabilitiesStatement-Quick"), Mockito.anyLong()))
-      .thenThrow(new FHIRFormatError("dummy error"))
-      .thenThrow(new FHIRFormatError("dummy error 2"));
+  private Resource fetch(MetadataFetch f) {
+    switch (f) {
+    case TERMINOLOGY_CAPABILITIES: return toolingClient.getTerminologyCapabilities();
+    case CAPABILITY_STATEMENT: return toolingClient.getCapabilitiesStatement();
+    default: return toolingClient.getCapabilitiesStatementQuick();
+    }
+  }
+
+  private ResourceRequest<Resource> metadata(MetadataFetch f) {
+    Resource r = f == MetadataFetch.TERMINOLOGY_CAPABILITIES ? new TerminologyCapabilities() : new CapabilityStatement();
+    return new ResourceRequest<>(r, 200, "location");
+  }
+
+  private OngoingStubbing<ResourceRequest<Resource>> whenMetadataFetched(MetadataFetch f) throws IOException {
+    return Mockito.when(mockClient.<Resource>issueGetResourceRequest(Mockito.any(URI.class), Mockito.anyString(),
+        ArgumentMatchers.any(), Mockito.eq(f.message), Mockito.anyLong()));
+  }
+
+  /** checks the headers of the metadata requests, and returns the formats they asked for, in order */
+  private List<String> formatsAskedFor(MetadataFetch f, int requests) throws IOException {
+    ArgumentCaptor<String> formats = ArgumentCaptor.forClass(String.class);
+    Mockito.verify(mockClient, times(requests)).issueGetResourceRequest(ArgumentMatchers.any(URI.class), formats.capture(),
+      headersArgumentCaptor.capture(), ArgumentMatchers.eq(f.message), ArgumentMatchers.anyLong());
+    checkHeaders(headersArgumentCaptor.getValue());
+    return formats.getAllValues();
+  }
+
+  /** the server's ways of saying it won't answer in the format asked for: 406, 415, or an answer that can't be read */
+  private static EFhirClientException formatFailure(int code) {
+    return code == 200
+      ? new EFhirClientException(200, "Error parsing response message: dummy error", new FHIRFormatError("dummy error"))
+      : new EFhirClientException(code, "dummy error " + code);
+  }
+
+  private static Stream<Arguments> formatFailures() {
+    List<Arguments> list = new ArrayList<>();
+    for (MetadataFetch f : MetadataFetch.values()) {
+      for (int code : new int[] {406, 415, 200}) {
+        list.add(Arguments.of(f, code));
+      }
+    }
+    return list.stream();
+  }
+
+  @ParameterizedTest
+  @MethodSource("formatFailures")
+  void metadataIsFetchedAsXmlWhenTheServerWontGiveItAsJson(MetadataFetch f, int code) throws IOException {
+    whenMetadataFetched(f).thenThrow(formatFailure(code)).thenReturn(metadata(f));
 
     toolingClient.setClientHeaders(getHeaders());
     assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
-    Exception exception = assertThrows(FHIRException.class, () -> {
-      toolingClient.getCapabilitiesStatementQuick();
-    });
-    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+    assertNotNull(fetch(f));
+    List<String> formats = formatsAskedFor(f, 2);
+    assertTrue(formats.get(0).startsWith(ResourceFormat.RESOURCE_JSON.getHeader()), formats.get(0));
+    assertTrue(formats.get(1).startsWith(ResourceFormat.RESOURCE_XML.getHeader()), "the second attempt asks for XML: " + formats.get(1));
+    assertEquals(ResourceFormat.RESOURCE_XML.getHeader(), toolingClient.getPreferredResourceFormat(), "a client that isn't frozen uses the format that worked");
+  }
 
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataThatCantBeHadInAnyFormatFails(MetadataFetch f) throws IOException {
+    EFhirClientException xmlFailure = formatFailure(406);
+    whenMetadataFetched(f).thenThrow(formatFailure(415)).thenThrow(xmlFailure);
+
+    toolingClient.setClientHeaders(getHeaders());
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertSame(xmlFailure, e.getCause(), "the last failure is the cause");
+    List<String> formats = formatsAskedFor(f, 2);
+    assertTrue(formats.get(1).startsWith(ResourceFormat.RESOURCE_XML.getHeader()), formats.get(1));
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+  }
+
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataIsntAskedForInAnotherFormatWhenTheServerCantBeReached(MetadataFetch f) throws IOException {
+    IOException unreachable = new IOException("Connection refused");
+    whenMetadataFetched(f).thenThrow(unreachable).thenReturn(metadata(f));
+
+    toolingClient.setClientHeaders(getHeaders());
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertSame(unreachable, e.getCause());
+    assertEquals(1, formatsAskedFor(f, 1).size(), "the other format isn't tried");
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+  }
+
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void metadataIsntAskedForInAnotherFormatWhenTheServerFails(MetadataFetch f) throws IOException {
+    EFhirClientException failure = new EFhirClientException(500, "Internal Server Error");
+    whenMetadataFetched(f).thenThrow(failure).thenReturn(metadata(f));
+
+    toolingClient.setClientHeaders(getHeaders());
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertSame(failure, e.getCause());
+    assertEquals(1, formatsAskedFor(f, 1).size(), "the other format isn't tried");
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat());
+  }
+
+  @ParameterizedTest
+  @EnumSource(MetadataFetch.class)
+  void aFrozenClientFailsWhenTheServerOnlyAnswersInAnotherFormat(MetadataFetch f) throws IOException {
+    whenMetadataFetched(f).thenThrow(formatFailure(415)).thenReturn(metadata(f));
+
+    toolingClient.setClientHeaders(getHeaders());
+    toolingClient.freeze();
+    FHIRException e = assertThrows(FHIRException.class, () -> fetch(f));
+    assertTrue(e.getMessage().contains("only answers in " + ResourceFormat.RESOURCE_XML.getHeader()), e.getMessage());
+    assertEquals(2, formatsAskedFor(f, 2).size());
+    assertEquals(ResourceFormat.RESOURCE_JSON.getHeader(), toolingClient.getPreferredResourceFormat(), "a frozen client's format doesn't change");
   }
 
   @Test

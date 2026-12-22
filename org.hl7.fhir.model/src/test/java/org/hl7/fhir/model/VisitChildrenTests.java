@@ -1,14 +1,17 @@
 package org.hl7.fhir.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Narrative;
+import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
+import org.hl7.fhir.model.core.Patient;
+import org.hl7.fhir.model.core.StringType;
+import org.hl7.fhir.model.core.XhtmlType;
+import org.hl7.fhir.utilities.xhtml.NodeType;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Modifier;
 import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -19,15 +22,11 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.stream.Stream;
 
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.Narrative;
-import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
-import org.hl7.fhir.model.core.Patient;
-import org.hl7.fhir.model.core.StringType;
-import org.hl7.fhir.model.core.XhtmlType;
-import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Base.forEachChild() / the generated visitChildren() - the fast alternative to listChildren()

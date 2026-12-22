@@ -5,11 +5,11 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.apache.commons.collections4.map.HashedMap;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.services.liquid.LiquidEngine;
 import org.hl7.fhir.services.liquid.LiquidEngine.ILiquidEngineIncludeResolver;
 import org.hl7.fhir.services.liquid.LiquidEngine.LiquidDocument;
-import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -19,12 +19,12 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class LiquidEngineTests implements ILiquidEngineIncludeResolver {
 

@@ -1,12 +1,12 @@
 package org.hl7.fhir.utilities.xhtml;
 
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.ListIterator;
-
-import org.hl7.fhir.utilities.Utilities;
 
 public class XhtmlNodeList extends XhtmlFluent implements List<XhtmlNode>, java.io.Serializable {
 

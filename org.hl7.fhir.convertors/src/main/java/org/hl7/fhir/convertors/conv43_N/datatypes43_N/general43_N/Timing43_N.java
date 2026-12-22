@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.BackboneElement43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.DateTime43_N;
@@ -12,6 +10,8 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.UnsignedInt4
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.Timing;
+
+import java.util.stream.Collectors;
 
 public class Timing43_N {
   public static org.hl7.fhir.r4b.model.Timing convertTiming(org.hl7.fhir.model.core.Timing src) throws FHIRException {

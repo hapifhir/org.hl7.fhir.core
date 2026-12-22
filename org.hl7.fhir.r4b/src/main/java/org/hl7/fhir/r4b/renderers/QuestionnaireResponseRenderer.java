@@ -1,43 +1,29 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
-import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.Base;
-import org.hl7.fhir.r4b.model.CanonicalType;
-import org.hl7.fhir.r4b.model.CodeType;
-import org.hl7.fhir.r4b.model.CodeableConcept;
-import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.DataType;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Expression;
-import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.QuestionnaireResponse;
 import org.hl7.fhir.r4b.model.QuestionnaireResponse.QuestionnaireResponseItemAnswerComponent;
 import org.hl7.fhir.r4b.model.QuestionnaireResponse.QuestionnaireResponseItemComponent;
-import org.hl7.fhir.r4b.model.ValueSet;
-import org.hl7.fhir.r4b.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
-import org.hl7.fhir.r4b.renderers.utils.ElementWrappers.ResourceWrapperMetaElement;
 import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
-import org.hl7.fhir.r4b.terminologies.ValueSetExpander.ValueSetExpansionOutcome;
-import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
-import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Cell;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Piece;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
+import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 /**
  * Rendering framework:

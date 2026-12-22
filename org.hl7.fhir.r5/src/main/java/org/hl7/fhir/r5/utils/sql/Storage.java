@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.utils.sql;
 
-import java.util.List;
-
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.utils.sql.Validator.TrueFalseOrUnknown;
+
+import java.util.List;
 
 
 

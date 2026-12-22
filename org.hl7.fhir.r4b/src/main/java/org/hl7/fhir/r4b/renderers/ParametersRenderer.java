@@ -1,24 +1,10 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.elementmodel.Element;
-import org.hl7.fhir.r4b.model.Bundle;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntryRequestComponent;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntryResponseComponent;
-import org.hl7.fhir.r4b.model.Bundle.BundleEntrySearchComponent;
-import org.hl7.fhir.r4b.model.Bundle.BundleType;
-import org.hl7.fhir.r4b.model.Composition;
-import org.hl7.fhir.r4b.model.DomainResource;
 import org.hl7.fhir.r4b.model.Parameters;
 import org.hl7.fhir.r4b.model.Parameters.ParametersParameterComponent;
-import org.hl7.fhir.r4b.model.Provenance;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.BaseWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.PropertyWrapper;
@@ -28,6 +14,10 @@ import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
 import org.hl7.fhir.r4b.utils.EOperationOutcome;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.List;
 
 /**
  * Rendering framework:

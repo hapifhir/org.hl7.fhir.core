@@ -2,6 +2,13 @@ package org.hl7.fhir.convertors.loaders.loaderRN;
 
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.Bundle.*;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.context.PackageResourceLoader;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,14 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.Bundle.*;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.services.context.PackageResourceLoader;
 
 
 /*

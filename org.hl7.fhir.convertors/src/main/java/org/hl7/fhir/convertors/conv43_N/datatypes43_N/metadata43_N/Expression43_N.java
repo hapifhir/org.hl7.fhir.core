@@ -7,11 +7,9 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Id43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Uri43_N;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Expression;
 import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.ExtensionHelper;
-import org.hl7.fhir.r4b.model.StringType;
-import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.Expression;
 
 public class Expression43_N {
 

@@ -59,10 +59,10 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+import org.w3c.dom.ls.LSInput;
+
 import java.io.InputStream;
 import java.io.Reader;
-
-import org.w3c.dom.ls.LSInput;
 
 public class SchemaInputSource implements LSInput {
 

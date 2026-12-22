@@ -1,14 +1,14 @@
 package org.hl7.fhir.r5.terminologies;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities.CodeSystemNavigator;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * CodeSystemNavigator and mergeSupplements look concepts up through indexes rather than by searching the code

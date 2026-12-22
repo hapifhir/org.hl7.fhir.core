@@ -1,33 +1,35 @@
 package org.hl7.fhir.r5.terminologies.client;
 
+import lombok.Getter;
+import lombok.Setter;
+import org.hl7.fhir.exceptions.TerminologyServiceException;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.model.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache;
+import org.hl7.fhir.r5.utils.client.EFhirClientException;
+import org.hl7.fhir.utilities.VersionUtilities;
+import org.hl7.fhir.utilities.http.HTTPHeader;
+import org.hl7.fhir.utilities.logging.ILoggingService;
+
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import lombok.Getter;
-import lombok.Setter;
-import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.logging.ILoggingService;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.r5.model.*;
-import org.hl7.fhir.r5.model.TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent;
-import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache;
-import org.hl7.fhir.r5.utils.client.EFhirClientException;
-import org.hl7.fhir.r5.utils.client.network.ClientHeaders;
-
-
-import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.http.HTTPHeader;
-
-
+/**
+ * One terminology server, as a TerminologyClientManager uses it: the client that talks to it, what is known about
+ * the server (its capabilities, what it has cached), and the server side cache.
+ * <p>
+ * <b>The client is frozen.</b> Creating a context freezes its client (ITerminologyClient5.freeze()): the client is shared
+ * by every thread that uses the manager, so from then on changing its headers, format, languages or request id
+ * provider throws an IllegalStateException. Configure a client before it is given to a manager. The context itself
+ * changes one thing on the client while it is in use: the cache id, when the server issues one or loses it.
+ */
 public class TerminologyClientContext {
   public static final String MIN_TEST_VERSION = "1.6.0";
   public static final String TX_BATCH_VERSION = "1.7.8"; // actually, it's 17.7., but there was an error in the tx.fhir.org code around this
@@ -122,21 +124,30 @@ public class TerminologyClientContext {
     this.txCache = txCache;
     this.master = master;
     this.logger = logger;
+    // A context is how a TerminologyClientManager owns a client, and the client is shared by every thread
+    // that uses the manager from here on: its configuration (headers, format, languages) can't change any
+    // more. Anything that tries gets an IllegalStateException. The cache-id can change (see applyCacheIdHeader),
+    // and so can what the manager passes on: user agent, logger, retry count.
+    // The server's metadata is fetched first, while the client is still this context's own: if the server only
+    // answers in another format, the client switches to it now, rather than failing once it's frozen
     initialize();
+    client.freeze();
 
     // Engage server-side caching. If this client instance already carries a
     // cache-id header, another TerminologyClientContext has already started a
     // cache on it (e.g. the IG publisher's version comparators wrap the master
     // client in their own per-version contexts). Adopt that cache rather than
-    // starting a second one: addClientHeader appends, so starting again would
-    // leave two X-Cache-Id headers on every request, which the server reads as
-    // a single unknown id "id1, id2" and rejects. The adopting context re-sends
+    // starting a second one. The adopting context re-sends
     // resources it hasn't seen the server cache (its own bookkeeping starts
     // empty), which is harmless because the cache is unsealed.
     String adopted = (TerminologyClientContext.canUseCacheId && serverSupportsCacheControl()) ? existingCacheIdHeader() : null;
     if (adopted != null) {
       this.cacheId = adopted;
       this.cacheOwned = false;
+      if (client.getCacheId() == null) {
+        // it was given as a client header, which isn't sent (see FHIRBaseToolingClient.generateHeaders)
+        client.setCacheId(adopted);
+      }
     } else {
       this.cacheId = startCache();
       this.cacheOwned = this.cacheId != null;
@@ -202,12 +213,36 @@ public class TerminologyClientContext {
     return cached;
   }
 
+  /**
+   * The key a resource is listed by in the server's cache (see getCached()): its versioned url (url|version, or just
+   * the url when it has no version). The same whichever way it was sent - as a tx-resource, or as an operation's
+   * value set - since the server keeps both
+   */
+  public static String cacheKey(CanonicalResource cr) {
+    return cr.getVUrl();
+  }
+
   public boolean alreadyCached(CanonicalResource cr) {
-    return cached.contains(cr.getVUrl());
+    return cached.contains(cacheKey(cr));
   }
 
   public void addToCache(CanonicalResource cr) {
-    cached.add(cr.getVUrl());
+    cached.add(cacheKey(cr));
+  }
+
+  /**
+   * Whether the server's cache has this value set (sent as an operation's value set, or as a tx-resource: the
+   * server keeps both), so that it can be named by its url instead of being sent again
+   */
+  public boolean isValueSetCached(ValueSet vs) {
+    return usingCache() && vs != null && vs.getUrl() != null && cached.contains(cacheKey(vs));
+  }
+
+  /** A value set sent as an operation's value set: the server's cache has it now (see isValueSetCached) */
+  public void valueSetCached(ValueSet vs) {
+    if (usingCache() && vs != null && vs.getUrl() != null) {
+      cached.add(cacheKey(vs));
+    }
   }
 
   public String getAddress() {
@@ -376,10 +411,14 @@ public class TerminologyClientContext {
   }
 
   /**
-   * @return the value of an existing cache-id header already present on this
-   * context's client (set by another context sharing the same client), or null.
+   * @return the cache-id this context's client is already using (set by another context sharing
+   * the same client), or null. A client that was given the id as a client header is recognised too.
    */
   private String existingCacheIdHeader() {
+    String id = client.getCacheId();
+    if (id != null) {
+      return id;
+    }
     if (client.getClientHeaders() == null) {
       return null;
     }
@@ -410,11 +449,12 @@ public class TerminologyClientContext {
   }
 
   /**
-   * Add the server-issued cache-id as a persistent request header on this context's
-   * client, so every subsequent request carries it.
+   * Give the client the server-issued cache-id, so every subsequent request carries it. The cache-id
+   * is not one of the client's headers: it is the one thing about a client that changes while other
+   * threads are using it, and the client publishes it safely (and lets it change when it is frozen).
    */
   private void applyCacheIdHeader(String id) {
-    client.addClientHeader(new HTTPHeader(CACHE_ID_HEADER, id));
+    client.setCacheId(id);
   }
 
   private void checkFeature() {
@@ -457,19 +497,22 @@ public class TerminologyClientContext {
   }
 
   /**
-   * true if the server's TerminologyCapabilities lists the code system (and version, if there is
-   * one), and doesn't say its content is anything other than complete or fragment. An R4 server
-   * says what the content is in the cross-version extension
+   * @deprecated use supportsSystem: this no longer looks at TerminologyCapabilities.codeSystem.content
    */
+  @Deprecated
   public boolean listsWithContent(String canonical) throws IOException {
-    TerminologyCapabilitiesCodeSystemComponent tccs = findSystemDeclaration(canonical);
-    if (tccs == null) {
-      return false;
-    }
-    String content = tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
-    return content == null || Utilities.existsInList(content, "complete", "fragment");
+    return supportsSystem(canonical);
   }
 
+  /**
+   * true if the server's TerminologyCapabilities lists the code system (and version, if system has
+   * one: system may be a canonical with a |version; for SNOMED CT, an edition matches the versions
+   * of it). In the tx ecosystem, listing a code system (version) there says the server supports it -
+   * it can $validate-code against it - whatever TerminologyCapabilities.codeSystem.content says:
+   * servers list stubs for code systems they hold in their own tables (e.g. SNOMED CT, with
+   * content = not-present), and don't list code systems they can't validate against (Dec 2026,
+   * agreed with Ontoserver). So the content isn't looked at here
+   */
   public boolean supportsSystem(String system) throws IOException {
     return findSystemDeclaration(system) != null;
   }
@@ -489,7 +532,7 @@ public class TerminologyClientContext {
           }
           if (system.startsWith("http://snomed.info/sct")) { // edition matching logic
             for (TerminologyCapabilities.TerminologyCapabilitiesCodeSystemVersionComponent v : tccs.getVersion()) {
-              if (v.getCode().startsWith(version)) {
+              if (v.hasCode() && v.getCode().startsWith(version)) {
                 return tccs;
               }
             }
@@ -634,16 +677,8 @@ public class TerminologyClientContext {
     setTxCaching(cacheId != null);
   }
 
-  /** Take the cache-id header off the client, leaving its other headers as they are. */
+  /** Take the cache-id off the client. Its headers are as they were. */
   private void removeCacheIdHeader() {
-    List<HTTPHeader> keep = new ArrayList<>();
-    if (client.getClientHeaders() != null) {
-      for (HTTPHeader h : client.getClientHeaders()) {
-        if (!CACHE_ID_HEADER.equalsIgnoreCase(h.getName())) {
-          keep.add(h);
-        }
-      }
-    }
-    client.setClientHeaders(new ClientHeaders(keep));
+    client.setCacheId(null);
   }
 }

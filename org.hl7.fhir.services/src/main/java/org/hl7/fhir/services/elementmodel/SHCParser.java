@@ -12,6 +12,7 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -20,7 +21,6 @@ import org.hl7.fhir.utilities.json.model.*;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 
 import java.io.*;
 import java.net.ConnectException;
@@ -427,8 +427,6 @@ public class SHCParser extends ParserBase {
   }
 
   static String[] splitToken(String token) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] parts = token.split("\\.");
     if (parts.length == 2 && token.endsWith(".")) {
       //Tokens with alg='none' have empty String as Signature.

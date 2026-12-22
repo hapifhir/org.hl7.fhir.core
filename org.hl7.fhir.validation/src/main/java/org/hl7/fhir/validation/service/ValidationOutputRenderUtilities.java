@@ -1,12 +1,11 @@
 package org.hl7.fhir.validation.service;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.validation.service.renderers.*;

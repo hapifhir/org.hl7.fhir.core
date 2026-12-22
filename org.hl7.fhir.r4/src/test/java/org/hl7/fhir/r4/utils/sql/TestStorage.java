@@ -1,10 +1,9 @@
 package org.hl7.fhir.r4.utils.sql;
 
-import java.util.List;
-
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.utilities.json.model.JsonArray;
-import org.hl7.fhir.utilities.json.model.JsonObject;
+
+import java.util.List;
 
 /**
  * Test implementation of Storage interface for SQL on FHIR tests.

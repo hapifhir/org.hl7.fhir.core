@@ -1,19 +1,19 @@
 package org.hl7.fhir.r5.fhirpath;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.ElementDefinition;
+import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.Property;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.StructureDefinition;
-import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class FHIRPathUtilityClasses {
 
@@ -100,24 +100,24 @@ public class FHIRPathUtilityClasses {
       }
     }
 
-    private String getNamespace() {
-      if ((instance instanceof Resource)) {
-        return "FHIR";
-      } else if (!(instance instanceof Element) || ((Element)instance).isDisallowExtensions()) {
-        return "System";
-      } else {
-        return "FHIR";
+    /**
+     * Whether a value is a FHIRPath System value (a literal, or a value the engine made) rather than FHIR content.
+     * Resources and element model nodes are always FHIR content; an element of the generated classes is FHIR
+     * content unless it has been marked as not allowing extensions (which is how the engine makes System values)
+     */
+    public static boolean isSystemValue(Base value) {
+      if (value instanceof Resource || value.isResource() || value instanceof org.hl7.fhir.r5.elementmodel.Element) {
+        return false;
       }
+      return !(value instanceof Element) || ((Element) value).isDisallowExtensions();
+    }
+
+    private String getNamespace() {
+      return isSystemValue(instance) ? "System" : "FHIR";
     }
 
     private String getName() {
-      if ((instance instanceof Resource)) {
-        return instance.fhirType();
-      } else if (!(instance instanceof Element) || ((Element)instance).isDisallowExtensions()) {
-        return Utilities.capitalize(instance.fhirType());
-      } else {
-        return instance.fhirType();
-      }
+      return isSystemValue(instance) ? Utilities.capitalize(instance.fhirType()) : instance.fhirType();
     }
 
     @Override

@@ -9,13 +9,13 @@ import org.hl7.fhir.validation.cli.picocli.options.*;
 import org.hl7.fhir.validation.service.ValidateSourceParameters;
 import org.hl7.fhir.validation.service.ValidationService;
 import org.hl7.fhir.validation.service.ValidatorWatchMode;
-import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import org.hl7.fhir.validation.service.WatchParameters;
+import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import picocli.CommandLine;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.util.*;
+import javax.annotation.Nonnull;
 
 @CommandLine.Command(
   description = """

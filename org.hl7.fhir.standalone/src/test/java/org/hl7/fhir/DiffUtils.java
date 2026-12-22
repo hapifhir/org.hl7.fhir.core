@@ -2,7 +2,6 @@ package org.hl7.fhir;
 
 import com.github.difflib.patch.AbstractDelta;
 import com.github.difflib.patch.Patch;
-
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 import java.io.IOException;

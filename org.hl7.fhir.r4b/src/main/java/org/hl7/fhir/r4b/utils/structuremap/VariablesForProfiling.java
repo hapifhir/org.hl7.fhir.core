@@ -4,7 +4,6 @@ import org.hl7.fhir.r4b.elementmodel.Property;
 import org.hl7.fhir.r4b.fhirpath.TypeDetails;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 
-
 import java.util.ArrayList;
 import java.util.List;
 

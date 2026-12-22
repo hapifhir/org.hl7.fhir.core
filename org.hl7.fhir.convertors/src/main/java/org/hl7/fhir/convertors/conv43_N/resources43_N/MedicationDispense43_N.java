@@ -11,9 +11,9 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Dosage43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.DosageDetails;
+import org.hl7.fhir.model.core.MedicationDispense.MedicationDispenseStatusCodesEnumFactory;
 import org.hl7.fhir.r4b.model.Enumeration;
 import org.hl7.fhir.r4b.model.MedicationDispense;
-import org.hl7.fhir.model.core.MedicationDispense.MedicationDispenseStatusCodesEnumFactory;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

@@ -1,8 +1,5 @@
 package org.hl7.fhir.r5.renderers; 
  
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -23,13 +20,14 @@ import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
  
 
 public class OperationDefinitionRenderer extends TerminologyRenderer { 
@@ -92,7 +90,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getInputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getInputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getInputProfile());         
+        p.code().tx(opd.getInputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       
@@ -103,7 +101,7 @@ public class OperationDefinitionRenderer extends TerminologyRenderer {
       StructureDefinition sd = context.getContext().fetchResource(StructureDefinition.class, opd.getOutputProfile(),
         ExtensionUtilities.getVersionResolutionRules(opd.getOutputProfileElement()), null, opd);
       if (sd == null) { 
-        p.pre().tx(opd.getOutputProfile());         
+        p.code().tx(opd.getOutputProfile());         
       } else { 
         p.ah(context.prefixLocalHref(sd.getWebPath())).tx(sd.present());                  
       }       

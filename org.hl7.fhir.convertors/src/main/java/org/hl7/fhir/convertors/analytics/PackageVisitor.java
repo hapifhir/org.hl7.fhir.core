@@ -1,15 +1,7 @@
 package org.hl7.fhir.convertors.analytics;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.util.*;
-
-import javax.xml.parsers.ParserConfigurationException;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -29,6 +21,11 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
+
 @Slf4j
 public class PackageVisitor {
 
@@ -40,6 +37,12 @@ public class PackageVisitor {
   private List<PackageServer> cachePackageServers = null;
   public void setCachePackageServers(List<PackageServer> packageServers) {
     this.cachePackageServers = packageServers;
+  }
+
+  private boolean allowDuplicateNames;
+  /** see {@link FilesystemPackageCacheManager#setAllowDuplicateNames(boolean)} - for the XIG, which takes what it can */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
   }
 
   public static class PackageContext {
@@ -167,6 +170,7 @@ public class PackageVisitor {
     pcm = cachePackageServers == null
       ? new FilesystemPackageCacheManager.Builder().build()
       : new FilesystemPackageCacheManager.Builder().withPackageServers(cachePackageServers).build();
+    pcm.setAllowDuplicateNames(allowDuplicateNames);
 
     Set<String> pidList = getAllPackages();
 
@@ -233,8 +237,6 @@ public class PackageVisitor {
       cpidSet.add(pid);
       if (step == 0 || (step == 1 && i < t/2) || (step == 2 && i >= t/2)) {
         long ms1 = System.currentTimeMillis();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = url.split("\\/");
         String repo = "https://build.fhir.org/ig/"+p[0]+"/"+p[1];
         JsonObject manifest = JsonParser.parseObjectFromUrl(repo+"/package.manifest.json");
@@ -245,7 +247,9 @@ public class PackageVisitor {
           res.checkThrowException();
           FileUtilities.bytesToFile(res.getContent(), co);
         }
-        NpmPackage npm = NpmPackage.fromPackage(ManagedFileAccess.inStream(co));          
+        NpmPackage npm = allowDuplicateNames
+          ? NpmPackage.fromPackageAllowingDuplicateNames(ManagedFileAccess.inStream(co), pid)
+          : NpmPackage.fromPackage(ManagedFileAccess.inStream(co));
         String fv = npm.fhirVersion();
         long ms2 = System.currentTimeMillis();
 

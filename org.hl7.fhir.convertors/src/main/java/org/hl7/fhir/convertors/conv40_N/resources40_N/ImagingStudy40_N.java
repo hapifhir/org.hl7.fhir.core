@@ -1,8 +1,6 @@
 package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Annotation40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
@@ -11,6 +9,8 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.DateTime40_N
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Id40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.UnsignedInt40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionDatatype40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.*;
@@ -297,8 +297,11 @@ public class ImagingStudy40_N {
     CrossVersionElements40_N.extensionsToElementsForPath(src.getExtension(), tgt, "ImagingStudy.series.instance", "6.0", "numberOfFrames");
     // R4 sopClass is a Coding of the oid (as a uri); R6 is just the oid. If the R4 coding has more, it's kept
     if (src.hasSopClass()) {
-      if (src.getSopClass().hasCode())
+      if (src.getSopClass().hasCode()) {
         tgt.setSopClass(src.getSopClass().getCode());
+        // the code becomes sopClass: its id and extensions go on the sopClass element
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getSopClass().getCodeElement(), tgt.getSopClassElement());
+      }
       if (!(SOP_CLASS_SYSTEM.equals(src.getSopClass().getSystem()) && src.getSopClass().getCode() != null && src.getSopClass().getCode().startsWith("urn:oid:"))
         || src.getSopClass().hasDisplay() || src.getSopClass().hasVersion() || src.getSopClass().hasUserSelected() || src.getSopClass().hasId() || src.getSopClass().hasExtension())
         tgt.getSopClassElement().addExtension(SOP_CLASS_EXTENSION_URL, Coding40_N.convertCoding(src.getSopClass()));
@@ -321,8 +324,11 @@ public class ImagingStudy40_N {
     if (src.hasSopClassElement()) {
       if (src.getSopClassElement().hasExtension(SOP_CLASS_EXTENSION_URL))
         tgt.setSopClass(Coding40_N.convertCoding((org.hl7.fhir.model.core.Coding) src.getSopClassElement().getExtensionByUrl(SOP_CLASS_EXTENSION_URL).getValue()));
-      else if (src.hasSopClass())
+      else if (src.hasSopClass()) {
         tgt.setSopClass(new org.hl7.fhir.r4.model.Coding(SOP_CLASS_SYSTEM, src.getSopClass(), null));
+        // sopClass becomes the Coding's code: its id and extensions go on the code element
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getSopClassElement(), tgt.getSopClass().getCodeElement());
+      }
     }
     if (src.hasUid())
       tgt.setUidElement(Id40_N.convertId(src.getUidElement()));

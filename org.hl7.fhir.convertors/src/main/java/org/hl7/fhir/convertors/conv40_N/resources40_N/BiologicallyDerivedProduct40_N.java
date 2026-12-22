@@ -113,6 +113,8 @@ public class BiologicallyDerivedProduct40_N {
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getProductCategoryList()) {
       String code = tgt.hasProductCategory() ? null : codeIn(t, CATEGORY_SYSTEM, "organ", "tissue", "fluid", "cells", "biologicalAgent");
       if (code != null) {
+        // the concept's id and extensions are the code's (categoryFor puts them back)
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, tgt.getProductCategoryElement());
         tgt.getProductCategoryElement().setValueAsString(code);
         CodeableConcept40_N.keepCodeableConcept(t, tgt.getProductCategoryElement(), categoryFor(tgt.getProductCategoryElement()), CATEGORY_URL);
       } else
@@ -123,6 +125,8 @@ public class BiologicallyDerivedProduct40_N {
     if (src.hasProductStatus()) {
       org.hl7.fhir.model.core.Coding c = src.getProductStatus();
       if ((!c.hasSystem() || STATUS_SYSTEM.equals(c.getSystem())) && ("available".equals(c.getCode()) || "unavailable".equals(c.getCode()))) {
+        // the coding's id and extensions are the code's (statusFor puts them back)
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(c, tgt.getStatusElement());
         tgt.getStatusElement().setValueAsString(c.getCode());
         if (!c.equalsDeep(statusFor(tgt.getStatusElement())))
           tgt.getStatusElement().addExtension(STATUS_URL, Coding40_N.convertCoding(c));

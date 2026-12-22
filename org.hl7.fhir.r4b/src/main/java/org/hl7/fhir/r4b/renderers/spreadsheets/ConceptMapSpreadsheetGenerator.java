@@ -1,10 +1,8 @@
 package org.hl7.fhir.r4b.renderers.spreadsheets;
 
-import java.io.FileOutputStream;
 
 import org.apache.poi.ss.usermodel.Sheet;
 import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.context.SimpleWorkerContext;
 import org.hl7.fhir.r4b.model.ConceptMap;
 import org.hl7.fhir.r4b.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.r4b.model.ConceptMap.SourceElementComponent;

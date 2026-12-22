@@ -1,7 +1,5 @@
 package org.hl7.fhir.core.generator.engine;
 
-import java.io.IOException;
-
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.CodeSystem;
@@ -13,6 +11,8 @@ import org.hl7.fhir.r5.model.SearchParameter;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+
+import java.io.IOException;
 
 public class DefinitionsLoaderR5 {
 

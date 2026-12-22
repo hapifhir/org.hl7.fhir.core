@@ -1,12 +1,8 @@
 package org.hl7.fhir.r5.test.profiles;
 
-import java.io.IOException;
-import java.util.UUID;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.model.MedicinalProductDefinition;
-import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.test.profiles.codegen.DkCoreDeCprIdentifier;
 import org.hl7.fhir.r5.test.profiles.codegen.DkCorePatient;
 import org.hl7.fhir.r5.test.profiles.codegen.MedicinalProductDefinitionUvEpi;
@@ -17,6 +13,9 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 

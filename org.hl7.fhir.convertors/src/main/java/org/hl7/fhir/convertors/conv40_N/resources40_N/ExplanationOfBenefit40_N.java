@@ -2,7 +2,6 @@ package org.hl7.fhir.convertors.conv40_N.resources40_N;
 
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Attachment40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.CodeableConcept40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
@@ -16,9 +15,9 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.DateTime40_N
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Decimal40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.PositiveInt40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.Reference40_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Enumeration;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.ExplanationOfBenefit;
@@ -1240,8 +1239,11 @@ public class ExplanationOfBenefit40_N {
       org.hl7.fhir.model.core.CodeableConcept kept = CodeableConcept40_N.keptCodeableConcept(src.getTypeElement(), CrossVersionElements40_N.url("ExplanationOfBenefit.processNote", "5.0", "type"));
       if (kept != null)
         tgt.setType(kept);
-      else
+      else {
         tgt.getType().addCoding().setSystem("http://hl7.org/fhir/note-type").setCode(src.getType().toCode());
+        // the code's id and extensions are the R4 type's
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getTypeElement(), tgt.getType().getCodingFirstRep().getCodeElement());
+      }
     }
     if (src.hasText())
       tgt.setTextElement(String40_N.convertStringToMarkdown(src.getTextElement()));
@@ -1260,12 +1262,22 @@ public class ExplanationOfBenefit40_N {
       tgt.setNumberElement(PositiveInt40_N.convertPositiveInt(src.getNumberElement()));
     if (src.hasType()) {
       // R4 type is a code: if it can't make the same R6 concept, the concept is kept in a 5.0 extension on it
-      if (src.getType().hasCoding("http://hl7.org/fhir/note-type"))
-        tgt.setType(org.hl7.fhir.r4.model.Enumerations.NoteType.fromCode(src.getType().getCode("http://hl7.org/fhir/note-type")));
+      org.hl7.fhir.model.core.Coding noteType = null;
+      for (org.hl7.fhir.model.core.Coding c : src.getType().getCodingList())
+        if (noteType == null && "http://hl7.org/fhir/note-type".equals(c.getSystem()))
+          noteType = c;
+      if (noteType != null) {
+        tgt.setType(org.hl7.fhir.r4.model.Enumerations.NoteType.fromCode(noteType.getCode()));
+        // the code's id and extensions are the R4 type's
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(noteType.getCodeElement(), tgt.getTypeElement());
+      }
       org.hl7.fhir.model.core.CodeableConcept regen = null;
       if (tgt.hasType()) {
         regen = new org.hl7.fhir.model.core.CodeableConcept();
-        regen.addCoding().setSystem("http://hl7.org/fhir/note-type").setCode(tgt.getType().toCode());
+        // (with the R4 type's id and extensions, on the code)
+        org.hl7.fhir.model.core.CodeType code = new org.hl7.fhir.model.core.CodeType(tgt.getType().toCode());
+        ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(tgt.getTypeElement(), code);
+        regen.addCoding().setSystem("http://hl7.org/fhir/note-type").setCodeElement(code);
       }
       CodeableConcept40_N.keepCodeableConcept(src.getType(), tgt.getTypeElement(), regen, CrossVersionElements40_N.url("ExplanationOfBenefit.processNote", "5.0", "type"));
     }

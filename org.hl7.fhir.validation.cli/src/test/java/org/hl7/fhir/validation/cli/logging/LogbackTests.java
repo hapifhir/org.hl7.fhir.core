@@ -3,11 +3,7 @@ package org.hl7.fhir.validation.cli.logging;
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.core.joran.spi.JoranException;
 import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.validation.cli.logging.LogbackUtilities;
 import org.junit.jupiter.api.AfterEach;
-
-import java.util.Set;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -16,12 +12,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.hl7.fhir.validation.cli.logging.LoggingTestUtil.captureLogOutput;
 import static org.hl7.fhir.validation.cli.logging.LogbackUtilities.setLogLevel;
 import static org.hl7.fhir.validation.cli.logging.LogbackUtilities.setLogbackConfig;
+import static org.hl7.fhir.validation.cli.logging.LoggingTestUtil.captureLogOutput;
 
 
 public class LogbackTests {

@@ -30,14 +30,14 @@ package org.hl7.fhir.dstu2.model;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
-import java.util.ArrayList;
-import java.util.List;
-
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.model.api.annotation.SearchParamDefinition;
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Prospective warnings of potential issues when providing care to the patient.

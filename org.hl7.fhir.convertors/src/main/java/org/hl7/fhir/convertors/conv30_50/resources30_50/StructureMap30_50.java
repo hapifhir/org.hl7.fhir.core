@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv30_50.resources30_50;
 
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.context.ConversionContext30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.ContactDetail30_50;
 import org.hl7.fhir.convertors.conv30_50.datatypes30_50.UsageContext30_50;
@@ -19,6 +17,8 @@ import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.StructureMap;
 import org.hl7.fhir.r5.model.StructureMap.StructureMapGroupRuleTargetParameterComponent;
+
+import java.util.stream.Collectors;
 
 public class StructureMap30_50 {
 

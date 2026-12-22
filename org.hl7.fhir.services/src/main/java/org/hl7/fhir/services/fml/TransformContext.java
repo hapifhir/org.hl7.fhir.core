@@ -1,10 +1,10 @@
 package org.hl7.fhir.services.fml;
 
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+
 import java.util.IdentityHashMap;
 import java.util.Map;
-
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.fml.StructureMap;
 
 public class TransformContext {
   private Object appInfo;

@@ -1,19 +1,18 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
+import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellReference;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.HashMap;
 import java.util.Map;
 
 
@@ -61,8 +60,6 @@ public class ExcelDataProvider extends TableDataProvider {
       }
     }
     if (range != null ) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = range.split(":");
       CellReference startCell = new CellReference(parts[0]);
       startRow = startCell.getRow();

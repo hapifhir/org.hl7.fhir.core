@@ -1,0 +1,533 @@
+package org.hl7.fhir.r5.terminologies.client;
+
+import org.hl7.fhir.r5.context.IWorkerContext.VersionResolutionRules;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.extensions.ExtensionUtilities;
+import org.hl7.fhir.r5.model.Enumerations.CodeSystemContentMode;
+import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.r5.model.*;
+import org.hl7.fhir.r5.terminologies.ImplicitValueSets;
+import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
+import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.utilities.*;
+
+import java.io.IOException;
+import java.util.*;
+
+/**
+ * What goes in a request to a terminology server: the parameters of an operation, the resources it depends on (the
+ * value set, the value sets it imports, their code systems and supplements), and whether each goes in full or by
+ * reference because the server's cache holds it already.
+ *
+ * Holds no state of its own: everything it reads comes from the host (the worker context) or the terminology client
+ * context it's given, so one builder serves every thread. What the server holds is read and recorded through the
+ * TerminologyClientContext, as it was when this code was in BaseWorkerContext, and that isn't safe across threads yet.
+ */
+public class TxRequestBuilder {
+
+  /** What the builder reads from the worker context */
+  public interface IRequestHost {
+    <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules);
+
+    <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference);
+
+    List<CodeSystem> getSupplements(CodeSystem cs);
+
+    List<CodeSystem> getSupplements(String url);
+
+    /** a copy, to add to */
+    Parameters getExpansionParameters();
+
+    /** the context's own, not copied: read only */
+    Parameters getExpansionParametersForCacheToken();
+
+    ILoggingService getLogger();
+
+    String formatMessage(String theMessage, Object... theMessageArguments);
+  }
+
+  private final IRequestHost host;
+
+  public TxRequestBuilder(IRequestHost host) {
+    this.host = host;
+  }
+
+  /**
+   * The parameters of an $expand of vs on the server tcd: the context's expansion parameters, with the ones the
+   * operation needs (called through BaseWorkerContext.constructParameters, which subclasses can override)
+   */
+  public Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tcd, ValueSet vs, boolean hierarchical) {
+    Parameters p = host.getExpansionParameters();
+    p.setParameter("includeDefinition", false);
+    p.setParameter("excludeNested", !hierarchical);
+
+    addDependentResources(opCtxt, tcd, p, vs);
+    return p;
+  }
+
+  public Parameters constructParameters(ValidationOptions options, Coding coding) {
+    Parameters pIn = new Parameters();
+    if (options.isGuessSystem()) {
+      pIn.addParameter().setName("inferSystem").setValue(new BooleanType(true));
+      pIn.addParameter().setName("code").setValue(coding.getCodeElement());
+    } else {
+      pIn.addParameter().setName("coding").setValue(coding);
+    }
+    setTerminologyOptions(options, pIn);
+    return pIn;
+  }
+
+  public Parameters constructParameters(ValidationOptions options, CodeableConcept codeableConcept) {
+    Parameters pIn = new Parameters();
+    pIn.addParameter().setName("codeableConcept").setValue(codeableConcept);
+    setTerminologyOptions(options, pIn);
+    return pIn;
+  }
+
+  public Parameters constructParameters(ValidationOptions options, CodingValidationRequest codingValidationRequest) {
+    Parameters pIn = new Parameters();
+    if (options.isGuessSystem()) {
+      pIn.addParameter().setName("inferSystem").setValue(new BooleanType(true));
+      pIn.addParameter().setName("code").setValue(codingValidationRequest.getCoding().getCodeElement());
+    } else {
+      pIn.addParameter().setName("coding").setValue(codingValidationRequest.getCoding());
+    }
+    pIn.addParameters(host.getExpansionParameters());
+    return pIn;
+  }
+
+  public void setTerminologyOptions(ValidationOptions options, Parameters pIn) {
+    if (options.hasLanguages()) {
+      pIn.addParameter("displayLanguage", options.getLanguages().toParameterValue());
+    }
+    if (options.isMembershipOnly()) {
+      pIn.addParameter("valueset-membership-only", true);
+    }
+    if (options.isDisplayWarningMode()) {
+      pIn.addParameter("lenient-display-validation", true);
+    }
+    if (options.isVersionFlexible()) {
+      pIn.addParameter("default-to-latest-version", true);
+    }
+  }
+
+  public void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
+    if (vs != null) {
+      if (terminologyClientContext != null && terminologyClientContext.isValueSetCached(vs)) {
+        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
+        if (vs.hasVersion()) {
+          pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
+        }
+      } else if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
+        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
+      } else {
+        if (vs.hasCompose() && vs.hasExpansion()) {
+          vs = copyWithoutExpansion(vs);
+        }
+        pin.addParameter().setName("valueSet").setResource(vs);
+        if (terminologyClientContext != null) {
+          terminologyClientContext.valueSetCached(vs);
+        }
+      }
+      addDependentResources(opCtxt, terminologyClientContext, pin, vs);
+    }
+    if (systems != null) {
+      for (String s : systems) {
+        addDependentCodeSystem(opCtxt, terminologyClientContext, pin, s, null, null);
+      }
+    }
+    // cache-id is no longer sent as a parameter; it travels as an HTTP header
+    // (X-Cache-Id) set on the per-server client when its cache was started.
+    for (ParametersParameterComponent pp : pin.getParameter()) {
+      if (pp.getName().equals("profile")) {
+        throw new Error(host.formatMessage(I18nConstants.CAN_ONLY_SPECIFY_PROFILE_IN_THE_CONTEXT));
+      }
+    }
+    Parameters contextParams = host.getExpansionParametersForCacheToken(); // read once: another thread can replace it
+    if (contextParams == null) {
+      throw new Error(host.formatMessage(I18nConstants.NO_EXPANSIONPROFILE_PROVIDED));
+    }
+    String defLang = null;
+    for (ParametersParameterComponent pp : contextParams.getParameter()) {
+      if ("defaultDisplayLanguage".equals(pp.getName())) {
+        defLang = pp.getValue().primitiveValue();
+      } else if ("displayLanguage".equals(pp.getName()) && pin.hasParameter("displayLanguage")) {
+        pin.setParameter(pp);
+      } else if (!requestHasInstead(pin, pp)) {
+        pin.addParameter(pp);
+      }
+    }
+    if (defLang != null && !pin.hasParameter("displayLanguage")) {
+      pin.addParameter().setName("displayLanguage").setValue(new CodeType(defLang));
+    }
+
+    if (options.isDisplayWarningMode()) {
+      pin.addParameter("mode", "lenient-display-validation");
+    }
+    pin.addParameter("diagnostics", true);
+  }
+
+  /**
+   * whether the request already has a parameter that takes the place of the context's one: the same one, if it can only
+   * appear once, or the one for the same url (system-version and the like). A repeating parameter never does: they add
+   * up (see ExpansionParameterRules)
+   */
+  private static boolean requestHasInstead(Parameters pin, ParametersParameterComponent pp) {
+    String v = pp.hasValue() ? pp.getValue().primitiveValue() : null;
+    for (ParametersParameterComponent t : pin.getParameter()) {
+      if (ExpansionParameterRules.replaces(t.getName(), t.hasValue() ? t.getValue().primitiveValue() : null, pp.getName(), v)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  public void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs) {
+    addDependentResources(opCtxt, tc, pin, vs, new HashSet<>());
+  }
+
+  /**
+   * visited: the value sets already walked for this request. A value set the server holds goes by reference, so it
+   * isn't in pin to stop the walk, and value sets that import each other would be walked until the stack overflows
+   */
+  private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs, Set<String> visited) {
+    if (vs.hasUrl() && !visited.add(vs.getVUrl())) {
+      return;
+    }
+    // send the value set's own required supplements too: through its code systems, a supplement to a particular
+    // version is only found when the copy of the code system we resolve is that version
+    for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+      if (ext.hasValueCanonicalType()) {
+        String url = ext.getValueCanonicalType().asStringValue();
+        CodeSystem supp = host.fetchResource(CodeSystem.class, url, ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
+        if (supp != null) {
+          if (opCtxt != null) {
+            opCtxt.seeSupplement(supp);
+          }
+          if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
+            checkAddToParams(tc, pin, supp);
+          }
+        }
+      }
+    }
+    for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
+      addDependentResources(opCtxt, tc, pin, inc, vs, visited);
+    }
+    for (ConceptSetComponent inc : vs.getCompose().getExclude()) {
+      addDependentResources(opCtxt, tc, pin, inc, vs, visited);
+    }
+  }
+
+  private void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ConceptSetComponent inc, Resource src, Set<String> visited) {
+    for (CanonicalType c : inc.getValueSet()) {
+      ValueSet vs = host.fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
+      // an implicit value set the server knows by its url isn't sent (#2784)
+      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && !hasCanonicalResource(pin, "tx-resource", vs.getVUrl())) {
+        checkAddToParams(tc, pin, vs);
+        addDependentResources(opCtxt, tc, pin, vs, visited);
+      }
+    }
+    String sys = inc.getSystem();
+    addDependentCodeSystem(opCtxt, tc, pin, sys, src, inc);
+  }
+
+  public void addDependentCodeSystem(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, String sys, Resource src, Element element) {
+    CodeSystem cs = host.fetchResource(CodeSystem.class, sys, ExtensionUtilities.getVersionResolutionRules(element), null, src);
+    if (cs != null && !hasCanonicalResource(pin, "tx-resource", cs.getVUrl()) && (cs.getContent() == CodeSystemContentMode.COMPLETE || cs.getContent() == CodeSystemContentMode.FRAGMENT)
+      && !serverHasPackagedCopy(tc, cs)) {
+      checkAddToParams(tc, pin, cs);
+    }
+    for (CodeSystem supp : dependentSupplements(cs, sys, pin)) {
+      if (opCtxt != null) {
+        opCtxt.seeSupplement(supp);
+      }
+      if (!hasCanonicalResource(pin, "tx-resource", supp.getVUrl())) {
+        checkAddToParams(tc, pin, supp);
+      }
+    }
+  }
+
+  /**
+   * The supplements sent with the code system sys, resolved as cs: those of cs, those by url (the resource might not
+   * be versioned, or we might not have a copy), and those of the version the parameters fix
+   */
+  private Set<CodeSystem> dependentSupplements(CodeSystem cs, String sys, Parameters pin) {
+    Set<CodeSystem> res = new LinkedHashSet<>(host.getSupplements(cs));
+    if (sys != null) {
+      res.addAll(host.getSupplements(sys));
+      if (!sys.contains("!")) {
+        String fixed = getFixedVersion(sys, pin);
+        if (fixed != null) {
+          res.addAll(host.getSupplements(fixed));
+        }
+      }
+    }
+    return res;
+  }
+
+  /**
+   * the supplements sent with an include that is expanded on a server, so that an answer from the tx cache sees the
+   * same ones. The parameters are the ones the request starts from (constructParameters copies them, and only adds
+   * parameters that don't fix a version)
+   */
+  public Set<CodeSystem> getSupplementsSentWith(ConceptSetComponent inc) {
+    Parameters p = host.getExpansionParametersForCacheToken();
+    Set<CodeSystem> res = new LinkedHashSet<>();
+    addSupplementsSentWith(inc, null, p == null ? new Parameters() : p, res, new HashSet<>());
+    return res;
+  }
+
+  /** follows addDependentResources: the include's code system, and the value sets it imports, with what they draw on */
+  private void addSupplementsSentWith(ConceptSetComponent inc, Resource src, Parameters pin, Set<CodeSystem> res, Set<String> imported) {
+    for (CanonicalType c : inc.getValueSet()) {
+      ValueSet vs = host.fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src);
+      if (vs != null && !ImplicitValueSets.isSentByUrl(vs) && imported.add(vs.getVUrl())) {
+        for (Extension ext : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED)) {
+          if (ext.hasValueCanonicalType()) {
+            CodeSystem supp = host.fetchResource(CodeSystem.class, ext.getValueCanonicalType().asStringValue(), ExtensionUtilities.getVersionResolutionRules(ext.getValue()));
+            if (supp != null) {
+              res.add(supp);
+            }
+          }
+        }
+        for (ConceptSetComponent i : vs.getCompose().getInclude()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+        for (ConceptSetComponent i : vs.getCompose().getExclude()) {
+          addSupplementsSentWith(i, vs, pin, res, imported);
+        }
+      }
+    }
+    CodeSystem cs = host.fetchResource(CodeSystem.class, inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), null, src);
+    res.addAll(dependentSupplements(cs, inc.getSystem(), pin));
+  }
+
+  /**
+   * true if the code system came from a loaded package (not from the IG being built, or the files being
+   * validated: those are always sent, as they may differ from what the server has), and the server lists
+   * that version of it in its TerminologyCapabilities, with any content but example there (so a code system
+   * the server lists as not-present or supplement isn't sent either: the server is taken to support it. One
+   * it lists as example is sent: ours is complete or a fragment, which addDependentCodeSystem checks, and
+   * that's better than the server's example). Then the server has the same code system already, and sending it
+   * is only cost: the IG publisher sent the full ICD-10-CM (28 MB, from fhir.tx.support) to tx.fhir.org,
+   * which has it, and that took the server 2 seconds to take in, each run (2026-11-20)
+   */
+  private boolean serverHasPackagedCopy(TerminologyClientContext tc, CodeSystem cs) {
+    if (tc == null || !cs.hasVersion() || cs.getSourcePackage() == null || !cs.getSourcePackage().isFromNpmPackage()) {
+      return false;
+    }
+    try {
+      TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(cs.getVUrl());
+      if (tccs == null) {
+        return false;
+      }
+      return !"example".equals(declaredContent(tccs));
+    } catch (Exception e) {
+      // not known: send it
+      return false;
+    }
+  }
+
+  public static String getFixedVersion(String sys, Parameters pin) {
+    for (ParametersParameterComponent p : pin.getParameter()) {
+      if (Utilities.existsInList(p.getName(), "system-version", "force-system-version", "default-system-version")) {
+        if (p.hasValuePrimitive() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(sys)) {
+          return p.getValue().primitiveValue();
+        }
+      }
+    }
+    return null;
+  }
+
+  private boolean checkAddToParams(TerminologyClientContext tc, Parameters pin, CanonicalResource cr) {
+    if (cr instanceof CodeSystem && cr.hasUserData(UserDataNames.tx_from_server)) {
+      // a code system read from a terminology server (findTxResource) isn't the IG's or the user's: the server has
+      // it already, and tx.fhir.org refuses a tx-resource for a code system it supports itself (#2937)
+      host.getLogger().logDebugMessage(LogCategory.CONTEXT, "not sent, from " + cr.getUserString(UserDataNames.tx_from_server) + ": " + cr.getVUrl());
+      return false;
+    }
+    boolean cache = false;
+    boolean addToParams = false;
+    if (tc.usingCache()) {
+      if (!tc.alreadyCached(cr)) {
+        tc.addToCache(cr);
+
+        host.getLogger().logDebugMessage(LogCategory.CONTEXT, "add to cache: " + cr.getVUrl());
+
+        addToParams = true;
+        cache = true;
+      } else {
+        host.getLogger().logDebugMessage(LogCategory.CONTEXT, "already cached: " + cr.getVUrl());
+      }
+    } else {
+      addToParams = true;
+    }
+    if (addToParams) {
+      pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
+    }
+    return cache;
+  }
+
+  /**
+   * A value set sent as a tx-resource, without its expansion when the server won't use it: the
+   * server expands the compose, and uses an expansion it's sent only when there's no compose, or
+   * when a code system the compose includes isn't one it has, or not in the version the compose
+   * names. So the expansion is left out when there's a compose and the server lists every code
+   * system the compose names in its TerminologyCapabilities, as complete or a fragment, in the
+   * version the compose names if it names one. When that isn't known, the value set is sent as it is. (The operation's
+   * own valueSet goes without its expansion whenever there's a compose: addServerValidationParameters.)
+   * VSAC value sets in IG packages carry their expansions: tx.fhir.org was sent 12 MB of them (RxNorm
+   * medication value sets) with every new cache, and expanded the compose anyway (2026-12)
+   */
+  private CanonicalResource withoutUnusedExpansion(TerminologyClientContext tc, CanonicalResource cr) {
+    if (!(cr instanceof ValueSet) || tc == null) {
+      return cr;
+    }
+    ValueSet vs = (ValueSet) cr;
+    if (!vs.hasCompose() || !vs.hasExpansion()) {
+      return cr;
+    }
+    try {
+      if (tc.getTxCapabilities() == null) {
+        return cr;
+      }
+      for (ConceptSetComponent inc : vs.getCompose().getInclude()) {
+        if ((inc.hasSystem() && !serverCanExpand(tc, systemAndVersion(inc))) || hasUnresolvedImport(inc, vs)) {
+          return cr;
+        }
+      }
+      for (ConceptSetComponent exc : vs.getCompose().getExclude()) {
+        if ((exc.hasSystem() && !serverCanExpand(tc, systemAndVersion(exc))) || hasUnresolvedImport(exc, vs)) {
+          return cr;
+        }
+      }
+    } catch (Exception e) {
+      // not known: send it as it is
+      return cr;
+    }
+    return copyWithoutExpansion(vs);
+  }
+
+  /**
+   * Whether the server can expand an include of the code system (in the version, if one is named): it lists it in
+   * its TerminologyCapabilities, and says that what it has is complete or a fragment. A code system it lists as an
+   * example, as not-present or as a supplement, or without saying what content it has, may not be one it can
+   * expand, and then the expansion it's sent is its only answer
+   */
+  private boolean serverCanExpand(TerminologyClientContext tc, String system) throws IOException {
+    TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs = tc.findSystemDeclaration(system);
+    if (tccs == null) {
+      return false;
+    }
+    String content = declaredContent(tccs);
+    return "complete".equals(content) || "fragment".equals(content);
+  }
+
+  /** what a server says the content of a code system it lists is (an R4 server says it in the cross-version extension). null if it doesn't say */
+  private String declaredContent(TerminologyCapabilities.TerminologyCapabilitiesCodeSystemComponent tccs) {
+    return tccs.hasContent() ? tccs.getContent().toCode() : tccs.getExtensionString(ExtensionDefinitions.EXT_TX_CAPS_CONTENT);
+  }
+
+  /**
+   * true if the include (or exclude) imports a value set we don't have, so that it isn't sent either
+   * (addDependentResources): the server may not have that value set, and then the expansion is all it
+   * has to go on
+   */
+  private boolean hasUnresolvedImport(ConceptSetComponent inc, ValueSet src) {
+    for (CanonicalType c : inc.getValueSet()) {
+      if (host.fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, src) == null) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * A copy of the value set to send to a terminology server in place of one that has both a compose
+   * and an expansion, where the server is to work from the compose: what identifies the value set
+   * (and where it came from), its implicit rules, its extensions (they say how the compose is processed) and the compose. The expansion isn't
+   * copied (it can be megabytes), nor the narrative or the descriptive content, which the server
+   * doesn't use
+   */
+  private ValueSet copyWithoutExpansion(ValueSet vs) {
+    ValueSet copy = new ValueSet();
+    copy.setId(vs.getId());
+    // (implicit rules decide whether the value set can be used at all, and the package it came from decides
+    // which versions of what it refers to are the ones it means: addDependentResources)
+    if (vs.hasImplicitRulesElement()) {
+      copy.setImplicitRulesElement(vs.getImplicitRulesElement().copy());
+    }
+    copy.setSourcePackage(vs.getSourcePackage());
+    if (vs.hasMeta()) {
+      copy.setMeta(vs.getMeta().copy());
+    }
+    if (vs.hasLanguageElement()) {
+      copy.setLanguageElement(vs.getLanguageElement().copy());
+    }
+    for (Resource r : vs.getContained()) {
+      copy.addContained(r.copy());
+    }
+    for (Extension e : vs.getExtension()) {
+      copy.addExtension(e.copy());
+    }
+    for (Extension e : vs.getModifierExtension()) {
+      copy.addModifierExtension(e.copy());
+    }
+    if (vs.hasUrlElement()) {
+      copy.setUrlElement(vs.getUrlElement().copy());
+    }
+    for (Identifier id : vs.getIdentifier()) {
+      copy.addIdentifier(id.copy());
+    }
+    if (vs.hasVersionElement()) {
+      copy.setVersionElement(vs.getVersionElement().copy());
+    }
+    if (vs.hasVersionAlgorithm()) {
+      copy.setVersionAlgorithm(vs.getVersionAlgorithm().copy());
+    }
+    if (vs.hasNameElement()) {
+      copy.setNameElement(vs.getNameElement().copy());
+    }
+    if (vs.hasTitleElement()) {
+      copy.setTitleElement(vs.getTitleElement().copy());
+    }
+    if (vs.hasStatusElement()) {
+      copy.setStatusElement(vs.getStatusElement().copy());
+    }
+    if (vs.hasExperimentalElement()) {
+      copy.setExperimentalElement(vs.getExperimentalElement().copy());
+    }
+    if (vs.hasDateElement()) {
+      copy.setDateElement(vs.getDateElement().copy());
+    }
+    if (vs.hasImmutableElement()) {
+      copy.setImmutableElement(vs.getImmutableElement().copy());
+    }
+    if (vs.hasCompose()) {
+      copy.setCompose(vs.getCompose().copy());
+    }
+    if (vs.hasScope()) {
+      copy.setScope(vs.getScope().copy());
+    }
+    return copy;
+  }
+
+  private String systemAndVersion(ConceptSetComponent inc) {
+    return inc.hasVersion() ? inc.getSystem()+"|"+inc.getVersion() : inc.getSystem();
+  }
+
+  private boolean hasCanonicalResource(Parameters pin, String name, String vUrl) {
+    for (ParametersParameterComponent p : pin.getParameter()) {
+      if (name.equals(p.getName()) && p.hasResource() &&
+        p.getResource() instanceof CanonicalResource && vUrl.equals(((CanonicalResource) p.getResource()).getVUrl())) {
+        return true;
+      }
+    }
+    return false;
+  }
+}

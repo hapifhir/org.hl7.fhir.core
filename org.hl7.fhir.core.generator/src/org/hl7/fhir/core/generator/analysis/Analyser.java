@@ -1,9 +1,5 @@
 package org.hl7.fhir.core.generator.analysis;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 import org.hl7.fhir.core.generator.codegen.Configuration;
 import org.hl7.fhir.core.generator.codegen.JavaBaseGenerator;
 import org.hl7.fhir.core.generator.engine.Definitions;
@@ -22,6 +18,10 @@ import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class Analyser {
 

@@ -1,9 +1,9 @@
 package org.hl7.fhir.r5.model;
 
 
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
+
+import java.util.List;
 /**
  * Used for extensions of type 'named-elements'
  */
@@ -156,4 +156,3 @@ public class NamedElementExtension extends Element  {
 
 
 }
-

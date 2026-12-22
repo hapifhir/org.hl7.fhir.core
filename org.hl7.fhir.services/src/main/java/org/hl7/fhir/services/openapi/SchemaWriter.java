@@ -4,7 +4,6 @@ package org.hl7.fhir.services.openapi;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import org.hl7.fhir.services.openapi.BaseWriter;
 
 
 public class SchemaWriter extends BaseWriter {

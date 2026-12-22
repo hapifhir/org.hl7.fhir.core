@@ -3,21 +3,21 @@ package org.hl7.fhir.standalone.terminology.client;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.terminology.ITerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
+import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.ToolingClientLogger;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -32,10 +32,21 @@ import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.*;
 
 
+/**
+ * The terminology servers a worker context uses: the master server, and whatever other servers the ecosystem
+ * routes requests to. Each is held as a TerminologyClientContext.
+ * <p>
+ * <b>The manager owns its clients, and they are frozen.</b> A client given to setMasterClient(), and every client
+ * the manager creates for another server, is frozen (see ITerminologyClientN.freeze()), because it is shared by every thread
+ * using the worker context. Set a client up - client headers, format, languages, request id provider - before
+ * giving it to the manager: afterwards those setters throw an IllegalStateException, whoever calls them. What can
+ * still be changed is what this class passes on to the master client - setUserAgent(), setLogger() and
+ * setRetryCount() - and the cache id, which the contexts look after.
+ */
 public class TerminologyClientManager implements ITerminologyClientManager {
 
   private ImplicitValueSets implicitValueSets;
@@ -776,8 +787,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
 
   /**
    * Whether a candidate server has the content of a code system (canonical may have a version).
-   * What its TerminologyCapabilities says comes first: if it lists the code system, and doesn't say
-   * the content is anything other than complete or fragment, that's enough. Otherwise its CodeSystem
+   * What its TerminologyCapabilities says comes first: if it lists the code system, that's enough,
+   * whatever content it reports (listing it says the server supports it). Otherwise its CodeSystem
    * resources are searched for, and one with complete or fragment content is needed.
    *
    * Only candidates are checked (see actuallySupportsAll): a server that provides services for a
@@ -794,7 +805,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     try {
       var client = findClientContext(server, null, false);
-      if (client.listsWithContent(canonical)) {
+      if (client.supportsSystem(canonical)) {
         serverSupportMap.put(key, true);
         return true;
       }

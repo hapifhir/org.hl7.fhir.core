@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.comparison;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.r5.comparison.ResourceComparer.MessageCounts;
-
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class StructuralMatch<T> {

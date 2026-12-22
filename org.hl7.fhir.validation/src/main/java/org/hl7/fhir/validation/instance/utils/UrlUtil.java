@@ -18,8 +18,6 @@ public class UrlUtil {
     }
 
     if (value.startsWith("data:")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = value.substring(5).split("\\,");
       if (p.length < 2) {
         return context.formatMessage(I18nConstants.XHTML_URL_DATA_NO_DATA, value);        
@@ -44,7 +42,7 @@ public class UrlUtil {
       Set<Character> invalidChars = new HashSet<>();
       int c = 0;
       for (char ch : value.toCharArray()) {
-        if (!(Character.isDigit(ch) || Character.isAlphabetic(ch) || Utilities.existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|' ))) {
+        if (!Utilities.isValidUrlChar(ch)) { // the same list escapeUrlChars uses
           c++;
           invalidChars.add(ch);
         }

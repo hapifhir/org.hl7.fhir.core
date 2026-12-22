@@ -1,21 +1,17 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-
-import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent;
-import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.r4b.model.Coding;
-import org.hl7.fhir.r4b.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.CodeSystem;
+import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.DomainResource;
+import org.hl7.fhir.r4b.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r4b.model.Narrative;
 import org.hl7.fhir.r4b.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r4b.model.Reference;
@@ -35,6 +31,9 @@ import org.hl7.fhir.r4b.utils.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 
 /**
  * Rendering framework:

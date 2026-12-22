@@ -1,12 +1,12 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.metadata40_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.Utilities40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.general40_N.Coding40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Canonical40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.PositiveInt40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.String40_N;
+import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.DataRequirement;
 
@@ -41,7 +41,7 @@ public class DataRequirement40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "valueFilter");
     if (src.hasType()) {
-      Utilities40_N.convertType(src.getTypeElement(), tgt.getTypeElement());   
+      Utilities40_N.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_DATAREQ_TYPE_R5);   
     }
     for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList())
       tgt.getProfile().add(Canonical40_N.convertCanonical(t));

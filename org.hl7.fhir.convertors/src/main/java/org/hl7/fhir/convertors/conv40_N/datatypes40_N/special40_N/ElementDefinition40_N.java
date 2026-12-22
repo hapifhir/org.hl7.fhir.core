@@ -1,8 +1,5 @@
 package org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N;
 
-import org.hl7.fhir.convertors.conv40_N.datatypes40_N.special40_N.CrossVersionElements40_N;
-import java.util.stream.Collectors;
-
 import org.hl7.fhir.convertors.VersionConvertorConstants;
 import org.hl7.fhir.convertors.context.ConversionContext40_N;
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.BackboneElement40_N;
@@ -19,15 +16,17 @@ import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.UnsignedInt4
 import org.hl7.fhir.convertors.conv40_N.datatypes40_N.primitive40_N.Uri40_N;
 import org.hl7.fhir.convertors.conv40_N.resources40_N.Enumerations40_N;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
+import org.hl7.fhir.model.core.UsageContext;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CanonicalType;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.MarkdownType;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
-import org.hl7.fhir.model.core.UsageContext;
+
+import java.util.stream.Collectors;
 
 public class ElementDefinition40_N {
   
@@ -552,7 +551,8 @@ public class ElementDefinition40_N {
     if (src.hasHuman()) tgt.setHumanElement(String40_N.convertString(src.getHumanElement()));
     if (src.hasExpression()) tgt.setExpressionElement(String40_N.convertString(src.getExpressionElement()));
     if (src.hasXpath()) {
-      tgt.addExtension(new org.hl7.fhir.model.core.Extension(org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT, new org.hl7.fhir.model.core.StringType(src.getXpath())));
+      // with the xpath's own id and extensions
+      tgt.addExtension(new org.hl7.fhir.model.core.Extension(org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT, String40_N.convertString(src.getXpathElement())));
     }
     if (src.hasExtension(VersionConvertorConstants.EXT_CONSTRAINT_SUPPRESS)) {
       tgt.setSuppressElement(Boolean40_N.convertBoolean((org.hl7.fhir.r4.model.BooleanType) src.getExtensionByUrl(VersionConvertorConstants.EXT_CONSTRAINT_SUPPRESS).getValueAsPrimitive()));
@@ -571,7 +571,11 @@ public class ElementDefinition40_N {
     if (src.hasHuman()) tgt.setHumanElement(String40_N.convertString(src.getHumanElement()));
     if (src.hasExpression()) tgt.setExpressionElement(String40_N.convertString(src.getExpressionElement()));
     if (org.hl7.fhir.model.extensions.ExtensionUtilities.hasExtension(src, org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT)) {
-      tgt.setXpath(org.hl7.fhir.model.extensions.ExtensionUtilities.readStringExtension(src, org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT));
+      org.hl7.fhir.model.core.Extension xe = src.getExtensionByUrl(org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT);
+      if (xe.getValue() instanceof org.hl7.fhir.model.core.StringType)
+        tgt.setXpathElement(String40_N.convertString((org.hl7.fhir.model.core.StringType) xe.getValue()));
+      else
+        tgt.setXpath(org.hl7.fhir.model.extensions.ExtensionUtilities.readStringExtension(src, org.hl7.fhir.r5.extensions.ExtensionDefinitions.EXT_XPATH_CONSTRAINT));
     }
     if (src.hasSuppress()) {
       tgt.addExtension(VersionConvertorConstants.EXT_CONSTRAINT_SUPPRESS, Boolean40_N.convertBoolean(src.getSuppressElement()));
@@ -648,9 +652,11 @@ public class ElementDefinition40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt, "key", "valueSet", "purpose", "documentation", "shortDoco", "usage", "any");
     if (src.hasExtension("key")) {
       tgt.setKeyElement(new org.hl7.fhir.model.core.IdType(src.getExtensionByUrl("key").getValue().primitiveValue()));
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl("key").getValue(), tgt.getKeyElement());
     }
     if (src.hasExtension("purpose")) {
       tgt.getPurposeElement().setValueAsString(src.getExtensionByUrl("purpose").getValue().primitiveValue());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getExtensionByUrl("purpose").getValue(), tgt.getPurposeElement());
     }
     if (src.hasExtension("valueSet")) {
       tgt.setValueSetElement(Canonical40_N.convertCanonical((CanonicalType) src.getExtensionByUrl("valueSet").getValue()));
@@ -674,11 +680,16 @@ public class ElementDefinition40_N {
     if (src == null) return null;
     org.hl7.fhir.r4.model.Extension tgt = new Extension(ExtensionDefinitions.EXT_BINDING_ADDITIONAL);
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    if (src.hasKey()) {
-      tgt.addExtension(new Extension("key", new org.hl7.fhir.r4.model.IdType(src.getKey())));
+    // key and purpose with their own ids and extensions
+    if (src.hasKeyElement()) {
+      org.hl7.fhir.r4.model.IdType key = new org.hl7.fhir.r4.model.IdType(src.getKey());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getKeyElement(), key);
+      tgt.addExtension(new Extension("key", key));
     }
-    if (src.hasPurpose()) {
-      tgt.addExtension(new Extension("purpose", new org.hl7.fhir.r4.model.CodeType(src.getPurposeElement().primitiveValue())));
+    if (src.hasPurposeElement()) {
+      org.hl7.fhir.r4.model.CodeType purpose = new org.hl7.fhir.r4.model.CodeType(src.getPurposeElement().primitiveValue());
+      ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src.getPurposeElement(), purpose);
+      tgt.addExtension(new Extension("purpose", purpose));
     }
     if (src.hasValueSet()) {
       tgt.addExtension(new Extension("valueSet", Canonical40_N.convertCanonical(src.getValueSetElement())));

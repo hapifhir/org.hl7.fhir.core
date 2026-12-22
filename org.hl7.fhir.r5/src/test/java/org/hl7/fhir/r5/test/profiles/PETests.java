@@ -28,24 +28,20 @@ package org.hl7.fhir.r5.test.profiles;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.List;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Observation;
 import org.hl7.fhir.r5.model.Resource;
+import org.hl7.fhir.r5.profilemodel.PEBuilder;
+import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.r5.profilemodel.PEDefinition;
 import org.hl7.fhir.r5.profilemodel.PEInstance;
+import org.hl7.fhir.r5.profilemodel.PEInstance.PEInstanceDataKind;
 import org.hl7.fhir.r5.profilemodel.PEType;
 import org.hl7.fhir.r5.profilemodel.gen.PECodeGenerator;
 import org.hl7.fhir.r5.profilemodel.gen.PECodeGenerator.ExtensionPolicy;
-import org.hl7.fhir.r5.profilemodel.PEBuilder;
-import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
-import org.hl7.fhir.r5.profilemodel.PEInstance.PEInstanceDataKind;
 import org.hl7.fhir.r5.test.utils.CompareUtilities;
 import org.hl7.fhir.r5.test.utils.TestPackageLoader;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
@@ -56,6 +52,10 @@ import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
@@ -424,7 +424,9 @@ public class PETests {
 
 
   private void checkGeneratedJava(String name) throws FileNotFoundException, IOException {
-    String actual = Utilities.normalize(FileUtilities.fileToString(Utilities.path("[tmp]", "codegen", name+".java")));
+    String raw = FileUtilities.fileToString(Utilities.path("[tmp]", "codegen", name+".java"));
+    Assertions.assertFalse(raw.contains("\r"), "Generated code for "+name+" contains CR characters, but should use LF line endings");
+    String actual = Utilities.normalize(raw);
     String expected = Utilities.normalize(TestingUtilities.loadTestResource("r5", "profiles", name+".java"));
     String msg = new CompareUtilities().checkTextIsSame(name, expected, actual);
     if (msg != null) {      

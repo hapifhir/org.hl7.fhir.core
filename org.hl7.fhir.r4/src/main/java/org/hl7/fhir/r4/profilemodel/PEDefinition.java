@@ -28,14 +28,7 @@ package org.hl7.fhir.r4.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.xmlbeans.impl.xb.xsdschema.All;
 import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.ElementDefinition;
 import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4.model.StructureDefinition;
@@ -44,6 +37,11 @@ import org.hl7.fhir.r4.model.ValueSet;
 import org.hl7.fhir.r4.profilemodel.PEDefinition.PEDefinitionElementMode;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public abstract class PEDefinition {
 
@@ -423,5 +421,3 @@ public abstract class PEDefinition {
     return definition.hasSliceName();
   }
 }
-
-

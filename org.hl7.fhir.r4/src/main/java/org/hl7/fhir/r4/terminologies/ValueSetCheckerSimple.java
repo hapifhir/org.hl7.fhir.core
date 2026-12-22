@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4.terminologies;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -53,9 +48,13 @@ import org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.r4.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Deprecated(forRemoval = true)
 @Slf4j
@@ -132,8 +131,13 @@ public class ValueSetCheckerSimple implements ValueSetChecker {
     }
 
     ValidationResult res = null;
-    if (cs != null)
+    if (cs != null) {
       res = validateCode(code, cs);
+    } else {
+      // (only when the code is in the expansion: otherwise, it's thrown above) the code system isn't available, so
+      // the value set's expansion is taken at face value (#2664)
+      res = new ValidationResult(IssueSeverity.WARNING, "Code found in expansion, however: " + warningMessage);
+    }
 
     // then, if we have a value set, we check it's in the value set
     if ((res == null || res.isOk()) && valueset != null && !codeInValueSet(system, code.getCode())) {

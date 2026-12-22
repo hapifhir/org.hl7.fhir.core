@@ -13,7 +13,7 @@ class StandAloneValidatorFetcherTests {
   /**
    * findResource is the context's ICanonicalResourceLocator: the callers are the worker context
    * (a code system it doesn't know) and the validator server's /canonical (-autoLoadPackages),
-   * neither of which is a validator. It cast the caller to IResourceValidator, and swallowed the
+   * neither of which is a validator. It used to cast the caller to a validator, and swallowed the
    * ClassCastException, so it never looked for anything.
    */
   @Test

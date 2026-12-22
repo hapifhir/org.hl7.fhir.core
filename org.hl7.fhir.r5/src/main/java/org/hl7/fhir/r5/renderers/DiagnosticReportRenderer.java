@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.renderers; 
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -12,11 +7,14 @@ import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.Resolver.ResourceWithReference;
 import org.hl7.fhir.r5.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class DiagnosticReportRenderer extends ResourceRenderer { 
@@ -160,9 +158,12 @@ public class DiagnosticReportRenderer extends ResourceRenderer {
 
   private void populateSubjectSummary(RenderingStatus status, XhtmlNode container, ResourceWrapper subject) throws UnsupportedEncodingException, FHIRException, IOException, EOperationOutcome { 
     ResourceWithReference r = resolveReference(subject); 
-    if (r == null) 
+    if (r == null) {
       container.tx(context.formatPhrase(RenderingI18nContext.DIAG_REP_REND_UNABLE)); 
-    else if (r.getResource().fhirType().equals("Patient")) 
+    } else if (r.getResource() == null) {
+      // resolved to a location but no resource - render the reference as given (display / reference) 
+      renderReference(status, container, subject);
+    } else if (r.getResource().fhirType().equals("Patient")) 
       generatePatientSummary(status, container, r.getResource()); 
     else 
       container.tx(context.formatPhrase(RenderingI18nContext.GENERAL_TODO)); 
@@ -265,8 +266,6 @@ public class DiagnosticReportRenderer extends ResourceRenderer {
     for (ObservationNode o : observations) { 
       if (o.resolution != null && o.resolution.getResource() != null) {
         ResourceWrapper obs = o.resolution.getResource();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean issMatches = iss != null && iss.matches(obs.child("issued"));
         if (obs != null && obs.has("issued") && (iss == null || !issMatches)) {
           return true; 
@@ -288,8 +287,6 @@ public class DiagnosticReportRenderer extends ResourceRenderer {
       }
       ResourceWrapper obs = o.resolution.getResource();
       if (obs != null) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //False positive: not using String.matches
         boolean effMatches = eff != null && eff.matches(obs.child("effective[x]"));
         if (obs != null && obs.has("effective[x]") && (eff == null || !effMatches)) {
           return true;
@@ -432,8 +429,6 @@ public class DiagnosticReportRenderer extends ResourceRenderer {
       if (!list.isEmpty()) { 
         boolean first = true;
         for (ResourceWrapper b : list) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //False positive: not using String.matches
           boolean diffMatches = diff != null && diff.matches(b);
           if (diff == null || !diffMatches) {
             if (first) first = false; else td.tx(", ");

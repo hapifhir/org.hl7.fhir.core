@@ -1,19 +1,21 @@
 package org.hl7.fhir.r4b.fhirpath;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.ElementDefinition;
+import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StringType;
-import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.utilities.Utilities;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class FHIRPathUtilityClasses {
+
 
   public static class FHIRConstant extends Base {
 
@@ -55,6 +57,7 @@ public class FHIRPathUtilityClasses {
     public Base copy() {
       throw new Error("Not Implemented");
     }
+
   }
 
   public static class ClassTypeInfo extends Base {
@@ -94,24 +97,24 @@ public class FHIRPathUtilityClasses {
       }
     }
 
-    private String getNamespace() {
-      if ((instance instanceof Resource)) {
-        return "FHIR";
-      } else if (!(instance instanceof Element) || ((Element) instance).isDisallowExtensions()) {
-        return "System";
-      } else {
-        return "FHIR";
+    /**
+     * Whether a value is a FHIRPath System value (a literal, or a value the engine made) rather than FHIR content.
+     * Resources and element model nodes are always FHIR content; an element of the generated classes is FHIR
+     * content unless it has been marked as not allowing extensions (which is how the engine makes System values)
+     */
+    public static boolean isSystemValue(Base value) {
+      if (value instanceof Resource || value.isResource() || value instanceof org.hl7.fhir.r4b.elementmodel.Element) {
+        return false;
       }
+      return !(value instanceof Element) || ((Element) value).isDisallowExtensions();
+    }
+
+    private String getNamespace() {
+      return isSystemValue(instance) ? "System" : "FHIR";
     }
 
     private String getName() {
-      if ((instance instanceof Resource)) {
-        return instance.fhirType();
-      } else if (!(instance instanceof Element) || ((Element) instance).isDisallowExtensions()) {
-        return Utilities.capitalize(instance.fhirType());
-      } else {
-        return instance.fhirType();
-      }
+      return isSystemValue(instance) ? Utilities.capitalize(instance.fhirType()) : instance.fhirType();
     }
 
     @Override
@@ -124,11 +127,17 @@ public class FHIRPathUtilityClasses {
   public static class TypedElementDefinition {
     private ElementDefinition element;
     private String type;
+    private StructureDefinition src;
 
-    public TypedElementDefinition(ElementDefinition element, String type) {
+    public TypedElementDefinition(StructureDefinition src, ElementDefinition element, String type) {
       super();
       this.element = element;
       this.type = type;
+      this.src = src;
+    }
+
+    public TypedElementDefinition(ElementDefinition element, String type) {
+      this(null, element, type);
     }
 
     public TypedElementDefinition(ElementDefinition element) {
@@ -167,8 +176,11 @@ public class FHIRPathUtilityClasses {
       }
     }
 
+    public StructureDefinition getSrc() {
+      return src;
+    }
   }
-  
+
   public static class FunctionDetails {
     private String description;
     private int minParameters;
@@ -194,5 +206,4 @@ public class FHIRPathUtilityClasses {
     }
 
   }
-
 }

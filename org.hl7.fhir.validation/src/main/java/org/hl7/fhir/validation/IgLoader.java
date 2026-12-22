@@ -1,40 +1,26 @@
 package org.hl7.fhir.validation;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.context.IContextResourceLoaderN;
-import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.Constants;
 import org.hl7.fhir.model.core.ImplementationGuide;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.core.formats.XmlParser;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.r5.utils.structuremap.StructureMapUtilities;
-import org.hl7.fhir.services.xver.XVerExtensionManagerNew;
+import org.hl7.fhir.services.context.IContextResourceLoaderN;
+import org.hl7.fhir.services.fml.StructureMapTools;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.ByteProvider;
-import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -49,8 +35,20 @@ import org.hl7.fhir.validation.ValidatorUtils.SourceFile;
 import org.hl7.fhir.validation.service.utils.Common;
 import org.hl7.fhir.validation.service.utils.VersionSourceInformation;
 
-import lombok.Getter;
-import lombok.Setter;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 @Slf4j
 public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.ILoaderFactory {
@@ -115,8 +113,11 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
   }
 
   /**
+   * Load a package (and the packages it depends on) into the context.
    *
-   * @param igs
+   * @param igs not used, and can be null. If a list is passed, each ImplementationGuide resource that is loaded is
+   *   added to it, as it always was, but nothing in this library reads the list afterwards: the implementation
+   *   guides are found in the context (IWorkerContext.allImplementationGuides()). The parameter will be removed
    * @param binaries
    * @param src Source of the IG
    *
@@ -126,6 +127,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
    *
    * @see IgLoader#loadIgSource(String, boolean, boolean) loadIgSource for detailed description of the src parameter
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name pattern, safe")
   public void loadIg(List<ImplementationGuide> igs,
                      Map<String, ByteProvider> binaries,
                      String src,
@@ -133,7 +135,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
 
     final SourceWithFHIRVersion sourceWithFHIRVersion = new SourceWithFHIRVersion(src);
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name pattern, safe
     NpmPackage npm = sourceWithFHIRVersion.getSource().matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX_OPT) && !ManagedFileAccess.file(sourceWithFHIRVersion.getSource()).exists() ? getPackageCacheManager().loadPackage(sourceWithFHIRVersion.getSource(), null) : null;
     if (npm == null && ManagedFileAccess.file(sourceWithFHIRVersion.getSource()).exists()) {
@@ -187,7 +188,9 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
             getContext().cacheResource(r);
             if (r instanceof ImplementationGuide) {
               canonical = ((ImplementationGuide) r).getUrl();
-              igs.add((ImplementationGuide) r);
+              if (igs != null) {
+                igs.add((ImplementationGuide) r);
+              }
               if (canonical.contains("/ImplementationGuide/")) {
                 Resource r2 = r.copy(Base.COPY_NOTHING);
                 ((ImplementationGuide) r2).setUrl(canonical.substring(0, canonical.indexOf("/ImplementationGuide/")));
@@ -260,6 +263,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
    * @throws FHIRException
    * @throws IOException
    */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name patterns, safe")
   public Map<String, ByteProvider> loadIgSource(String src,
                                           boolean recursive,
                                           boolean explore) throws FHIRException, IOException {
@@ -277,7 +281,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
         return fetchFromUrl(src + (v == null ? "" : "|" + v), explore);
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name patterns, safe
     boolean isPackageRef = src.matches(FilesystemPackageCacheManager.PACKAGE_REGEX) || src.matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX);
     File f = ManagedFileAccess.file(Utilities.path(src));
@@ -464,6 +467,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     }
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored package name patterns, safe")
   private Map<String, ByteProvider> loadIgSourceForVersion(String src,
                                                      boolean recursive,
                                                      boolean explore,
@@ -483,7 +487,6 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       }
     }
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored package name patterns, safe
     boolean isPackageRef = src.matches(FilesystemPackageCacheManager.PACKAGE_REGEX) || src.matches(FilesystemPackageCacheManager.PACKAGE_VERSION_REGEX);
     File f = ManagedFileAccess.file(Utilities.path(src));

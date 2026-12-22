@@ -1,25 +1,25 @@
 package org.hl7.fhir.services.renderers;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
-import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.model.core.ValueSet.ConceptReferenceDesignationComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.JurisdictionUtilities;
+import org.hl7.fhir.model.utilities.SnomedUtilities;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
+import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.utilities.NamingSystemUtilities;
-import org.hl7.fhir.model.utilities.JurisdictionUtilities;
-import org.hl7.fhir.model.utilities.SnomedUtilities;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
@@ -110,8 +110,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
         String right = text.substring(text.indexOf("]]]")+3); 
         String path = null; 
         String url = link; 
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = link.split("\\#");
         if (parts[0].contains(".")) { 
           path = parts[0]; 
@@ -186,8 +184,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
 
   public static String describeVersion(String version) { 
     if (version.startsWith("http://snomed.info/sct")) { 
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] p = version.split("\\/");
       String ed = null; 
       String dt = ""; 
@@ -2004,8 +2000,6 @@ public class DataRenderer extends Renderer implements CodeResolver {
 
     ResourceWrapper lowC = q.child("low");
     ResourceWrapper highC = q.child("high");
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //False positive: not using String.matches
     boolean sameUnits = (lowC != null && highC != null) && ((lowC.has("unit") && highC.has("unit") && lowC.child("unit").matches(highC.child("unit")))
         || (lowC.has("code") && highC.has("code") && lowC.child("code").matches(highC.child("code"))));
     String low = "?"; 

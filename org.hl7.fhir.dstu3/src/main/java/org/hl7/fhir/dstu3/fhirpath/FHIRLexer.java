@@ -83,10 +83,13 @@ public class FHIRLexer {
       return true;
 
     if ((current.charAt(0) >= 'A' && current.charAt(0) <= 'Z') || (current.charAt(0) >= 'a' && current.charAt(0) <= 'z')) {
-      for (int i = 1; i < current.length(); i++) 
-        if (!( (current.charAt(1) >= 'A' && current.charAt(1) <= 'Z') || (current.charAt(1) >= 'a' && current.charAt(1) <= 'z') ||
-            (current.charAt(1) >= '0' && current.charAt(1) <= '9')))
+      // the same characters next() reads into a name
+      for (int i = 1; i < current.length(); i++) {
+        char ch = current.charAt(i);
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_')) {
           return false;
+        }
+      }
       return true;
     }
     return false;

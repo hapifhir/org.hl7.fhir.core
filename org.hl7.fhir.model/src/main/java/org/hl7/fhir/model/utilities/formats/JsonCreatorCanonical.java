@@ -31,6 +31,8 @@ package org.hl7.fhir.model.utilities.formats;
 
 
 
+import org.hl7.fhir.utilities.json.JsonUtilities;
+
 import java.io.IOException;
 import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
@@ -57,11 +59,23 @@ public class JsonCreatorCanonical implements JsonCreator {
     }
   }
 
+  // numbers given as text (valueNum) are written as given, not as RFC 8785 has them: the lexical-preserving
+  // canonicalization of the JAdES proposal (for discussion), where 1.10 stays 1.10
+  private boolean lexical;
+
+  public void setLexical(boolean lexical) {
+    this.lexical = lexical;
+  }
+
   private class JsonCanPresentedNumberValue extends JsonCanValue {
     private String value;
     private JsonCanPresentedNumberValue(String name, String value) {
       super(name);
-      this.value = canonicaliseDecimal(value);  
+      if (lexical && !JsonUtilities.isJsonNumber(value)) {
+        // written as given, it has to be a number as JSON has them, or what's written isn't JSON
+        throw new NumberFormatException("'" + value + "' is not a JSON number");
+      }
+      this.value = lexical ? value : canonicaliseDecimal(value);  
     }
     
   }
@@ -122,7 +136,7 @@ public class JsonCreatorCanonical implements JsonCreator {
   
   public JsonCreatorCanonical(OutputStreamWriter osw) {
     stack = new Stack<JsonCanObject>();
-    jj = new JsonCreatorDirect(osw, false, false);
+    jj = new JsonCreatorDirect(osw, false, false).setCanonicalEscaping(true);
     name = null;
   }
 

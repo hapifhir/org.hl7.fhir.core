@@ -1,11 +1,5 @@
 package org.hl7.fhir.convertors.loaders.loaderR4;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -35,7 +29,6 @@ import java.util.UUID;
   
  */
 
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_14_40;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_14_40;
 import org.hl7.fhir.dstu2016may.formats.JsonParser;
@@ -54,12 +47,18 @@ import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4.model.UriType;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
 public class R2016MayToR4Loader extends BaseLoaderR4 implements IContextResourceLoader {
 
   private final BaseAdvisor_14_40 advisor = new BaseAdvisor_14_40();
 
   public R2016MayToR4Loader() {
-    super(new String[0], null);
+    super(new String[0], new NullLoaderKnowledgeProviderR4());
   }
 
   @Override

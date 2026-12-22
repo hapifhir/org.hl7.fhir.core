@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities;
 
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
@@ -8,7 +10,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 public class CompressionUtilities {
   public static void unzip(InputStream zip, String target) throws IOException {

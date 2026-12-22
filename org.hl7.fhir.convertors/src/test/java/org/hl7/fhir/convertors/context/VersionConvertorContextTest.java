@@ -1,11 +1,11 @@
 package org.hl7.fhir.convertors.context;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.junit.jupiter.api.Test;
+
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.junit.jupiter.api.Test;
 
 class VersionConvertorContextTest {
 

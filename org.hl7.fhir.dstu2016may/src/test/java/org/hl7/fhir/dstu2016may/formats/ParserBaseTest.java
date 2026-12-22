@@ -1,8 +1,8 @@
 package org.hl7.fhir.dstu2016may.formats;
 
-import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.dstu2016may.model.Resource;
 import org.hl7.fhir.dstu2016may.model.Type;
+import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

@@ -1,20 +1,19 @@
 package org.hl7.fhir.r5.renderers;
 
+import org.hl7.fhir.r5.elementmodel.Element;
+import org.hl7.fhir.r5.model.Binary;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.xhtml.NodeType;
+import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.r5.elementmodel.Element;
-import org.hl7.fhir.r5.model.Binary;
-import org.hl7.fhir.utilities.FileUtilities;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xhtml.NodeType;
-import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 
 public class BinaryRenderer {

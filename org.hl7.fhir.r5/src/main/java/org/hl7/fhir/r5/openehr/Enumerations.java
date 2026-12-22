@@ -33,7 +33,6 @@ package org.hl7.fhir.r5.openehr;
 
 
 import org.hl7.fhir.instance.model.api.*;
-import org.hl7.fhir.exceptions.FHIRException;
 
 public class Enumerations {
 
@@ -42,4 +41,3 @@ public class Enumerations {
 
 
 }
-

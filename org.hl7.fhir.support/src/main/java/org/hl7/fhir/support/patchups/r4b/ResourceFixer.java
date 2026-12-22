@@ -1,11 +1,5 @@
 package org.hl7.fhir.support.patchups.r4b;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.HashSet;
-import java.util.Set;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4b.formats.JsonParser;
@@ -15,8 +9,12 @@ import org.hl7.fhir.r4b.model.CodeSystem.CodeSystemContentMode;
 import org.hl7.fhir.r4b.model.CodeSystem.CodeSystemHierarchyMeaning;
 import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r4b.model.Resource;
-
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @SuppressWarnings("checkstyle:systemout")

@@ -19,7 +19,6 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.validation.ValidationEngine;
-import org.hl7.fhir.validation.instance.InstanceValidatorFactory;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,13 +30,13 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayOutputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -81,9 +80,6 @@ public class StructureMappingTests {
         System.out.println("generate snapshot for " + sd.getUrl());
         new ContextUtilities(context).generateSnapshot(sd);
       }
-    }
-    if (context.getValidatorFactory() == null) {
-      context.setValidatorFactory(new InstanceValidatorFactory());
     }
   }
 

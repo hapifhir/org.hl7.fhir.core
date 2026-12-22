@@ -1,9 +1,5 @@
 package org.hl7.fhir.r4b.test;
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.io.IOException;
-
 import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4b.formats.XmlParser;
 import org.hl7.fhir.r4b.model.CapabilityStatement;
@@ -23,6 +19,10 @@ import org.hl7.fhir.r4b.model.StructureMap;
 import org.hl7.fhir.r4b.model.TerminologyCapabilities;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class ResourceTests {
 

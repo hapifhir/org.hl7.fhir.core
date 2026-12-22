@@ -8,11 +8,10 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Period43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.Encounter;
 import org.hl7.fhir.model.core.CodeableReference;
 import org.hl7.fhir.model.core.Encounter.ReasonComponent;
 import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.model.core.Enumerations;
+import org.hl7.fhir.r4b.model.Encounter;
 
 /*
   Copyright (c) 2011+, HL7, Inc.

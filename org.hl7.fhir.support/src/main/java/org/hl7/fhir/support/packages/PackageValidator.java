@@ -1,9 +1,5 @@
 package org.hl7.fhir.support.packages;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -13,6 +9,10 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.PackageClient;
 import org.hl7.fhir.utilities.npm.PackageInfo;
 import org.hl7.fhir.utilities.npm.PackageServer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.List;
 
 @Slf4j
 public class PackageValidator {

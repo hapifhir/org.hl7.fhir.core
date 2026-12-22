@@ -121,9 +121,12 @@ public class PackageInformation {
     return b;
   }
 
+  /**
+   * whether this is a package of HL7 Terminology (THO): hl7.terminology itself, or one of its version specific
+   * packages (hl7.terminology.r4 etc.). THO content overrides the same content in the core packages
+   */
   public boolean isTHO() {
-    boolean b = id.startsWith("hl7.terminology.r");
-    return b;
+    return id != null && id.startsWith("hl7.terminology");
   }
 
   public String getVID() {

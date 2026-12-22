@@ -1,9 +1,6 @@
 package org.hl7.fhir.r5.test;
 
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
-
+import com.google.gson.JsonElement;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.hl7.fhir.utilities.json.JsonTrackingParser;
 import org.hl7.fhir.utilities.json.JsonTrackingParser.LocationData;
@@ -12,8 +9,9 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
 
 public class JsonParserSpeedTests {
 

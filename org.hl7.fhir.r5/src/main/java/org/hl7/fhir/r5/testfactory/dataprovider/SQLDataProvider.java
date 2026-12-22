@@ -1,5 +1,7 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
+import org.hl7.fhir.exceptions.FHIRException;
+
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -10,8 +12,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.exceptions.FHIRException;
 
 
 /**
