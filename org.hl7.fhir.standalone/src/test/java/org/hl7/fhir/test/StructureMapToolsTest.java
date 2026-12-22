@@ -426,7 +426,7 @@ public class StructureMapToolsTest implements ITransformerServices {
   }
 
   @Override
-  public Base resolveReference(FHIRPathEngine engine, Object appContext, String url, Identifier identifier, Base refContext) throws FHIRException {
+  public Base resolveReference(Object appContext, String url) throws FHIRException {
     return null;
   }
 
