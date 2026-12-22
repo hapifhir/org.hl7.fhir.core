@@ -305,7 +305,7 @@ public class PackageReGenerator {
             if (verbose) log.info("Generating Expansion for "+n+" ... ");
             ValueSetExpansionOutcome exp = context.expandVS(e.valueSet, true, hierarchical);
             if (exp.isOk()) {
-              e.valueSet.setExpansion(exp.getValueset().getExpansion());
+              e.valueSet.setExpansion(exp.getValueset().getExpansion().copy(Base.COPY_DATA)); // the one in the cache is frozen
               if (verbose) log.info("Generated Expansion for "+n);
             } else {
               e.valueSet.setExpansion(null);

@@ -26,6 +26,7 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 
 import java.util.ArrayList;
@@ -414,6 +415,22 @@ public class ValueSetProcessBase {
     List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
     issues.addAll(makeIssue(IssueSeverity.ERROR, type, path, msg,  code, null, msgId));
     throw new VSCheckerException(msg, issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
+  }
+
+  /**
+   * A regex filter whose value isn't a valid regex: the value set can't be expanded, and whether a
+   * code is in it can't be decided. That's an error in the request - a server returns a 4xx with an
+   * OperationOutcome - whatever the filter is on (the code, a property the code system defines, or
+   * a built-in property), rather than the filter matching nothing. FHIRsmith does the same
+   * (compileFilterRegex in tx/cs/cs-api.js)
+   */
+  protected void checkFilterRegex(ValueSet.ConceptSetFilterComponent fc, String path) {
+    if (fc.getOp() == Enumerations.FilterOperator.REGEX && fc.getValue() != null) {
+      String error = RegexTimeout.syntaxError(fc.getValue());
+      if (error != null) {
+        throw failWithRequestIssue(IssueType.INVALID, OpIssueCode.VSProcessing, path, I18nConstants.INVALID_REGEX, fc.getValue(), error);
+      }
+    }
   }
 
   /**

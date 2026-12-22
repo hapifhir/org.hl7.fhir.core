@@ -62,7 +62,7 @@ public class TxServiceTestHelper {
     org.hl7.fhir.model.core.Parameters p = (org.hl7.fhir.model.core.Parameters) requestParameters;
     OperationOutcome operationOutcome = checkParameterModifiers(context, p);
     if (operationOutcome == null) {
-      operationOutcome = checkRequest(p, isCodeSystem);
+      operationOutcome = checkRequest(context, p, isCodeSystem);
     }
     ValueSet valueSet = null;
     String valueSetUrl = null;
@@ -318,19 +318,18 @@ public class TxServiceTestHelper {
    * system (and no inferSystem) names nothing. A server reports these from its operation layer,
    * as a 4xx with an OperationOutcome, before its terminology engine ever sees them. There is no
    * HTTP layer here and no API to report it through, so the tester answers them itself rather
-   * than making the terminology engine invent a way to say "your request was malformed"
+   * than making the terminology engine invent a way to say "your request was malformed". The
+   * messages are the ones FHIRsmith uses (tx/workers/validate.js), which is what the tx-ecosystem
+   * tests expect of tx.fhir.org
    */
-  private static OperationOutcome checkRequest(org.hl7.fhir.model.core.Parameters p, boolean isCodeSystem) {
-    String msg;
+  private static OperationOutcome checkRequest(IWorkerContext context, org.hl7.fhir.model.core.Parameters p, boolean isCodeSystem) {
     if (p.hasParameter("coding") || p.hasParameter("codeableConcept")) {
       return null;
-    } else if (!p.hasParameter("code")) {
-      msg = "No code to validate: the request has no code, coding or codeableConcept parameter";
-    } else if (!p.hasParameter(isCodeSystem ? "url" : "system") && !p.getParameterBool("inferSystem")) {
-      msg = "No system for the code to validate: the request has a code, but no "+(isCodeSystem ? "url" : "system")+" parameter, and did not ask for the system to be inferred";
-    } else {
+    } else if (p.hasParameter("code") && (p.hasParameter(isCodeSystem ? "url" : "system") || p.getParameterBool("inferSystem"))) {
       return null;
     }
+    // no code, or a code with no system (and no request to infer it)
+    String msg = context.formatMessage(isCodeSystem ? I18nConstants.VALIDATE_NO_CODE_CS : I18nConstants.VALIDATE_NO_CODE_VS);
     OperationOutcome operationOutcome = new OperationOutcome();
     OperationOutcome.OperationOutcomeIssueComponent issue = operationOutcome.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.INVALID);
     CodeableConcept details = issue.getDetails();

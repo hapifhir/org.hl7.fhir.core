@@ -1500,6 +1500,7 @@ public class BaseWorkerContextTests {
     String url = "http://example.org/CodeSystem/versioned";
     String canonical = version == null ? url : url + "|" + version;
     CodeSystem cs = new CodeSystem().setUrl(url).setVersion(version);
+    cs.setIdBase("versioned");
     Mockito.when(terminologyCache.hasCodeSystem(canonical)).thenReturn(true);
     Mockito.when(terminologyCache.getCodeSystem(canonical))
         .thenReturn(new TerminologyCache.SourcedCodeSystem("https://tx.example.org/r4", cs));
@@ -1920,6 +1921,39 @@ public class BaseWorkerContextTests {
       assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
       TxRequestBuilder.resolveHeld(pin, held ? Set.of(a.getVUrl(), b.getVUrl()) : Set.of());
       assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  /**
+   * The value set the request is about, when the server holds it, is named by url and version in its place: the
+   * valueSet parameter is replaced by url and valueSetVersion, ahead of the tx-resources, and those go as they would
+   */
+  @Test
+  void aHeldValueSetIsNamedByUrlAndVersionInItsPlace() throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      Parameters pin = new Parameters();
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
+      assertEquals("valueSet", pin.getParameterList().get(0).getName());
+
+      TxRequestBuilder.resolveHeld(pin, Set.of(op.getVUrl()));
+
+      assertNull(pin.getParameter("valueSet"));
+      assertEquals("url", pin.getParameterList().get(0).getName());
+      assertEquals(op.getUrl(), pin.getParameterList().get(0).getValue().primitiveValue());
+      assertEquals("valueSetVersion", pin.getParameterList().get(1).getName());
+      assertEquals("1", pin.getParameterList().get(1).getValue().primitiveValue());
+      assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
       TerminologyClientContext.setCanUseCacheId(false);
       TerminologyClientContext.setAllowNonConformantServers(false);

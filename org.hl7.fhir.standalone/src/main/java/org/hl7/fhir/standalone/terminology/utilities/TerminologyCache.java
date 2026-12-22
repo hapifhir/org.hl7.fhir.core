@@ -39,6 +39,7 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.formats.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
@@ -94,6 +95,35 @@ import javax.annotation.Nullable;
  * deferred flush (see {@link #deferredFlush}). Otherwise, a cache that is dropped without being
  * saved loses them.
  *
+ * <h2>Threads</h2>
+ *
+ * <p>A worker context's terminology operations run on many threads at once, and they all use its one cache. Everything
+ * this class holds in memory is read and changed under {@code lock} (the context's lock): the named caches and what
+ * their entries depend on, the server ids, and the value sets and code systems fetched from servers. The files that
+ * record the last two - servers.ini and the externals files - are written from a copy taken under the lock; the
+ * externals files outside it, in the order the copies were taken, so an older copy never overwrites a newer one. The
+ * capability statement caches have their own lock (see {@link CommonsTerminologyCapabilitiesCache}).
+ *
+ * <p>What is handed out is safe to read in any thread, because it can't be changed. Expansions, and the capability
+ * statements, are frozen (see {@link Base#freeze()}) as they are cached or read from disk, and every caller gets the
+ * same one: {@link #cacheExpansion} freezes what it is given, so that the caller that worked it out can't change it
+ * either. To change one, copy() it. The properties from a $lookup are unmodifiable. A validation result is not shared:
+ * what is held is frozen, and each caller gets a copy that it can change. The same goes for the fetched value sets and
+ * code systems - a new copy each time, which the context freezes when it registers it.
+ *
+ * <p>What is not for concurrent use, by the worker context's threading model: creating the cache, {@link #clear()},
+ * and {@link #unload()}. Unloading is terminal - the whole terminology subsystem is being shut down (the IG publisher
+ * does it to reclaim memory; a server would only do it as it closes): a copy of the context that shares this cache
+ * can't use it afterwards.
+ *
+ * <p>A named cache is written to disk outside the lock, so a save doesn't hold up the other threads. The thread that
+ * saves it claims it under the lock ({@link NamedCache#saving}), so only one thread writes a file at a time; reads the
+ * file, if another process has changed it; takes the entries to write, and merges in what it read, under the lock; and
+ * then writes them. An entry doesn't change once it is held, so it can be written without the lock. What is stored or
+ * removed meanwhile is for the next save. A store never waits for a save that another thread is doing, but
+ * {@link #save()}, {@link #clear()} and {@link #unload()} do. That wait is on the lock itself, not on a second one, so
+ * it can't deadlock with a thread that holds the lock.
+ *
  * @author graha
  *
  */
@@ -103,18 +133,6 @@ public class TerminologyCache {
 
   // writes the properties of a $lookup result into the cache files - without escaping <, >, = and ', so they stay readable
   private static final Gson PROPERTIES_GSON = new GsonBuilder().disableHtmlEscaping().create();
-
-  // TODO (thread-safety): locking in this class is inconsistent. The validation / expansion /
-  // subsumption read+write paths (getValidation, cacheValidation, getExpansion, cacheExpansion,
-  // getSubsumes, cacheSubsumes, store, save) all synchronize on `lock`, but several other paths
-  // that mutate or iterate shared state take no lock:
-  //   - getServerId() mutates serverMap (and writes servers.ini)
-  //   - cacheValueSet() / cacheCodeSystem() mutate vsCache / csCache and iterate them to rewrite
-  //     the vs-externals.json / cs-externals.json files
-  //   - getReport() iterates caches and the per-NamedCache entry sets
-  // If this cache is ever touched from more than one thread, those are data races / potential
-  // ConcurrentModificationExceptions. The intended threading model needs to be decided, and then
-  // either `lock` extended to cover these paths or it documented that they are single-threaded.
 
   public static class SourcedCodeSystem {
     private String server;
@@ -137,6 +155,8 @@ public class TerminologyCache {
   public static class SourcedCodeSystemEntry {
     private String server;
     private String filename;
+    /** the code system itself, in a cache that has no folder to keep it in */
+    private CodeSystem resource;
     
     public SourcedCodeSystemEntry(String server, String filename) {
       super();
@@ -172,6 +192,8 @@ public class TerminologyCache {
   public static class SourcedValueSetEntry {
     private String server;
     private String filename;
+    /** the value set itself, in a cache that has no folder to keep it in */
+    private ValueSet resource;
     
     public SourcedValueSetEntry(String server, String filename) {
       super();
@@ -327,11 +349,24 @@ public class TerminologyCache {
 
     protected PropertiesResult(Map<String, List<String>> properties) {
       super();
-      this.properties = properties;
+      this.properties = unmodifiable(properties);
     }
 
+    /** unmodifiable: every caller that asks gets this one */
     public Map<String, List<String>> getProperties() {
       return properties;
+    }
+
+    /** an unmodifiable copy, lists and all. null for null */
+    public static Map<String, List<String>> unmodifiable(Map<String, List<String>> properties) {
+      if (properties == null) {
+        return null;
+      }
+      Map<String, List<String>> res = new HashMap<>();
+      for (Map.Entry<String, List<String>> e : properties.entrySet()) {
+        res.put(e.getKey(), Collections.unmodifiableList(new ArrayList<>(e.getValue())));
+      }
+      return Collections.unmodifiableMap(res);
     }
 
   }
@@ -497,6 +532,18 @@ public class TerminologyCache {
      * top - see {@link #mergeWithDiskCache}.
      */
     private String nonce = null;
+    /**
+     * True from when the entries are removed (see {@link TerminologyCache#removeCS}) until that has been saved. The
+     * removed entries may still be in the file, and a merge must not bring them back: one that says what it depends on
+     * comes back as foreign, and so isn't used, but nothing would ever stop the use of one that doesn't
+     */
+    private boolean cleared = false;
+    /**
+     * True while a thread is writing this cache out, which it does without the lock. Only that thread touches the file,
+     * and nonce, until it is false again; whoever needs it to have finished waits on the lock (see
+     * {@link TerminologyCache#awaitSave})
+     */
+    private boolean saving = false;
 
     protected NamedCache(String name) {
       this.name = name;
@@ -560,6 +607,10 @@ public class TerminologyCache {
   private Set<String> vsTransient = new HashSet<>();
   private Set<String> csTransient = new HashSet<>();
   private Map<String, String> serverMap = new HashMap<>();
+  /** the externals files are written one at a time, each from a copy numbered when it was taken (see writeExternals) */
+  private final Object externalsWriteLock = new Object();
+  private long externalsCopies;
+  private final Map<String, Long> externalsWritten = new HashMap<>();
 
   @Getter @Setter private static boolean noCaching;
   @Getter @Setter private static boolean cacheErrors;
@@ -684,24 +735,31 @@ public class TerminologyCache {
     }
   }
 
+  /**
+   * The id of a server in this cache: made the first time it is asked for, and recorded in servers.ini. Under the
+   * lock, file and all: two threads asking for two servers at once could otherwise make the same id for both, or each
+   * write servers.ini without the other's. It happens once for each server
+   */
   public String getServerId(String address) throws IOException  {
-    if (serverMap.containsKey(address)) {
-      return serverMap.get(address);
+    synchronized (lock) {
+      if (serverMap.containsKey(address)) {
+        return serverMap.get(address);
+      }
+      String base = serverIdBase(address);
+      String id = base;
+      int i = 1;
+      while (serverMap.containsValue(id)) {
+        i++;
+        id = base + i;
+      }
+      serverMap.put(address, id);
+      if (folder != null) {
+        IniFile ini = new IniFile(Utilities.path(folder, "servers.ini"));
+        ini.setStringProperty("servers", id, address, null);
+        ini.save();
+      }
+      return id;
     }
-    String base = serverIdBase(address);
-    String id = base;
-    int i = 1;
-    while (serverMap.containsValue(id)) {
-      i++;
-      id = base + i;
-    }
-    serverMap.put(address, id);
-    if (folder != null) {
-      IniFile ini = new IniFile(Utilities.path(folder, "servers.ini"));
-      ini.setStringProperty("servers", id, address, null);
-      ini.save();
-    }
-    return id;
   }
 
   /**
@@ -774,17 +832,22 @@ public class TerminologyCache {
     }
   }
 
+  /**
+   * Save what is pending and empty the cache. Terminal: the terminology subsystem is being shut down, and nothing may
+   * use the cache - or a context that shares it - afterwards (see Threads, above)
+   */
   public void unload() {
     synchronized (lock) {
       if (droppedEntries > 0) {
         log.warn("Terminology cache: " + droppedEntries + " cached answers were dropped because what they depend on changed");
       }
     }
-    // not useable after this is called. All of it happens under the lock: a deferred flush that
-    // has already started can't be cancelled, only kept waiting for the lock, and it must not
+    // not useable after this is called. All of it happens under the lock, once any save that is under way has finished:
+    // a deferred flush that has already started can't be cancelled, only kept waiting for the lock, and it must not
     // get in between the save below and unloaded being set - by the time it gets the lock, it
-    // finds the cache unloaded and does nothing.
+    // finds the cache unloaded and does nothing. The save below is under the lock too, since nothing else is to use it.
     synchronized (lock) {
+      awaitSaves();
       // No deferred flush is needed once we're done - even a write that fails in save() is
       // abandoned, since this cache is finished - so cancel them before saving.
       for (NamedCache nc : caches.values()) {
@@ -805,18 +868,21 @@ public class TerminologyCache {
   }
 
   public void clear() throws IOException {
-    for (NamedCache nc : caches.values()) {
-      cancelFlush(nc);
+    synchronized (lock) {
+      awaitSaves(); // or it would put back a file that is deleted here
+      for (NamedCache nc : caches.values()) {
+        cancelFlush(nc);
+      }
+      if (folder != null) {
+        deleteCacheFiles();
+      }
+      caches.clear();
+      vsCache.clear();
+      csCache.clear();
+      vsTransient.clear();
+      csTransient.clear();
+      dependents.clear();
     }
-    if (folder != null) {
-      deleteCacheFiles();
-    }
-    caches.clear();
-    vsCache.clear();
-    csCache.clear();
-    vsTransient.clear();
-    csTransient.clear();
-    dependents.clear();
   }
   
   /**
@@ -876,7 +942,9 @@ public class TerminologyCache {
     return capabilityStatementCache.get(address);
   }
 
+  /** capabilityStatement is frozen, since every thread that asks gets this one */
   public void cacheCapabilityStatement(String address, CapabilityStatement capabilityStatement) throws IOException {
+    freeze(capabilityStatement);
     if (noCaching) {
       return;
     } 
@@ -893,7 +961,19 @@ public class TerminologyCache {
     return terminologyCapabilitiesCache.get(address);
   }
 
+  private void freeze(Resource resource) {
+    if (resource != null) {
+      // a frozen resource can't be given a model context, and it can't be saved without one
+      if (resource.getModelContext() == null) {
+        resource.setModelContext(context.getModelContext());
+      }
+      resource.freeze();
+    }
+  }
+
+  /** terminologyCapabilities is frozen, since every thread that asks gets this one */
   public void cacheTerminologyCapabilities(String address, TerminologyCapabilities terminologyCapabilities) throws IOException {
+    freeze(terminologyCapabilities);
     if (noCaching) {
       return;
     }
@@ -1156,6 +1236,10 @@ public class TerminologyCache {
     return nc;
   }
 
+  /**
+   * The cached expansion for the token, or null. This is the cached object itself, not a copy: every
+   * caller gets the same one, so it must not be changed (see {@link ValueSetExpansionOutcome}).
+   */
   public ValueSetExpansionOutcome getExpansion(CacheToken cacheToken) {
     CacheEntry e;
     synchronized (lock) {
@@ -1170,21 +1254,33 @@ public class TerminologyCache {
   }
 
   public void cacheExpansion(CacheToken cacheToken, ValueSetExpansionOutcome res, boolean persistent) {
+    if (res != null) {
+      // whether or not it ends up in the cache, so what a caller can do with it doesn't depend on that
+      res.freeze(context.getModelContext());
+    }
     CacheEntry e = newEntry(cacheToken, persistent);
     if (e == null) {
       return;
     }
     e.e = res;
+    NamedCache toSave = null;
     synchronized (lock) {
       if (stillHolds(cacheToken, e)) {
-        store(cacheToken, persistent, getNamedCache(cacheToken), e);
+        toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
       }
     }
+    write(toSave);
   }
 
-  public void store(CacheToken cacheToken, boolean persistent, NamedCache nc, CacheEntry e) {
+  /**
+   * Under the lock: hold the entry.
+   *
+   * @return the cache it is in, if it is time to save that: it is claimed for the caller, which must call
+   *   {@link #write} once it has let go of the lock. Otherwise null
+   */
+  private NamedCache store(CacheToken cacheToken, boolean persistent, NamedCache nc, CacheEntry e) {
     if (noCaching) {
-      return;
+      return null;
     }
 
     // Two kinds of result describe the state of the terminology server rather than the content
@@ -1220,12 +1316,14 @@ public class TerminologyCache {
       // Coalesce frequent writes: only flush if it's been at least SAVE_DELAY_MS since
       // the last save for this NamedCache. Entries that miss the window stay in memory
       // until the next write past the deadline, or until save() is called explicitly.
-      if (now - nc.lastSaveAt >= saveDelayMs) {
-        save(nc, now);
-      } else if (deferredFlush) {
+      // If another thread is saving it now, this entry may have missed that save, and waits for the next one.
+      if (now - nc.lastSaveAt >= saveDelayMs && claim(nc, now)) {
+        return nc;
+      } else if (deferredFlush && folder != null) {
         scheduleFlush(nc, nc.lastSaveAt + saveDelayMs - now);
       }
     }
+    return null;
   }
 
   private boolean isCodeSystemUnsupported(CacheEntry e) {
@@ -1285,15 +1383,21 @@ public class TerminologyCache {
     if (cacheToken.getKey() == null) {
       return null;
     }
+    CacheEntry e;
     synchronized (lock) {
       requestCount++;
       NamedCache nc = getNamedCache(cacheToken);
-      CacheEntry e = nc.map.get(cacheToken.getKey());
+      e = nc.map.get(cacheToken.getKey());
       if (e != null && !e.foreign) {
         hitCount++;
-        return new ValidationResult(e.v);
+      } else {
+        networkCount++;
+        e = null;
       }
-      networkCount++;
+    }
+    if (e != null) {
+      // the caller gets its own, to change as it likes. What is held is frozen, so it can be copied without the lock
+      return new ValidationResult(e.v);
     }
     captureDependencies(cacheToken);
     return null;
@@ -1305,12 +1409,14 @@ public class TerminologyCache {
       if (e == null) {
         return;
       }
-      e.v = new ValidationResult(res);
+      e.v = new ValidationResult(res).freeze(context.getModelContext());
+      NamedCache toSave = null;
       synchronized (lock) {
         if (stillHolds(cacheToken, e)) {
-          store(cacheToken, persistent, getNamedCache(cacheToken), e);
+          toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
         }
       }
+      write(toSave);
     }
   }
 
@@ -1484,8 +1590,10 @@ public class TerminologyCache {
     }
   }
 
+  /** under the lock, for an entry that is held */
   private void unindex(CacheEntry e) {
-    if (e != null && e.dependencies != null) {
+    // one that isn't held yet (it is being read from a file, which may be without the lock) isn't in there
+    if (e != null && e.owner != null && e.dependencies != null) {
       for (Dependency d : e.dependencies) {
         Set<CacheEntry> s = dependents.get(d.url);
         if (s != null && s.remove(e) && s.isEmpty()) {
@@ -1730,17 +1838,69 @@ public class TerminologyCache {
    * <p>{@link #store} coalesces writes into ~{@value #SAVE_DELAY_MS}ms windows, so a
    * NamedCache that has just been written to may still be holding entries in memory.
    * Call this on shutdown (or any other moment you need on-disk consistency) to make
-   * sure nothing in flight is lost.
+   * sure nothing in flight is lost: when it returns, everything stored before it was called has
+   * been written, by this thread or another (unless the write failed, which is logged).
    */
   public void save() {
+    List<NamedCache> all;
     synchronized (lock) {
-      long now = System.currentTimeMillis();
-      for (NamedCache nc : caches.values()) {
-        if (nc.dirty) {
-          save(nc, now);
-        }
+      all = new ArrayList<>(caches.values());
+    }
+    for (NamedCache nc : all) {
+      boolean claimed;
+      synchronized (lock) {
+        awaitSave(nc); // it may have started before the last of what is there now was stored
+        // it isn't ours to write if the cache has been unloaded or cleared
+        claimed = nc.dirty && caches.get(nc.name) == nc && claim(nc, System.currentTimeMillis());
+      }
+      if (claimed) {
+        write(nc);
       }
     }
+  }
+
+  /**
+   * Under the lock: take on saving this cache, if it is kept on disk and no other thread is saving it. The caller must
+   * then call {@link #write}, not holding the lock if it can help it
+   */
+  private boolean claim(NamedCache nc, long now) {
+    if (folder == null || nc.saving) {
+      return false;
+    }
+    nc.saving = true;
+    // whether or not the write works, so a write that keeps failing (a read-only folder, say)
+    // retries once per SAVE_DELAY_MS window rather than on every single store.
+    nc.lastSaveAt = now;
+    return true;
+  }
+
+  /** Under the lock, which it lets go of while it waits: returns when no thread is saving this cache */
+  private void awaitSave(NamedCache nc) {
+    boolean interrupted = false;
+    while (nc.saving) {
+      try {
+        lock.wait();
+      } catch (InterruptedException e) {
+        interrupted = true; // it won't be long, and what follows depends on it
+      }
+    }
+    if (interrupted) {
+      Thread.currentThread().interrupt();
+    }
+  }
+
+  /** Under the lock, which it lets go of while it waits: returns when no thread is saving any of the caches */
+  private void awaitSaves() {
+    boolean waited;
+    do {
+      waited = false;
+      for (NamedCache nc : new ArrayList<>(caches.values())) {
+        if (nc.saving) {
+          awaitSave(nc);
+          waited = true; // and another may have started meanwhile
+        }
+      }
+    } while (waited);
   }
 
   private <K extends Resource> void save(K resource, String title) {
@@ -1932,18 +2092,19 @@ public class TerminologyCache {
    * they are never written; where disk has a persistent answer for a request we only hold
    * transiently, we take the disk entry - a real answer beats a local outage, and keeping it
    * is also what stops our save from dropping it from the file.
+   *
+   * <p>Under the lock; the file was read before, without it.
    */
-  private void mergeWithDiskCache(NamedCache memoryCache) {
-    NamedCache diskCache = readNamedCache(memoryCache.name+CACHE_FILE_EXTENSION, memoryCache.name);
-    if (diskCache == null) {
-      return; // unreadable: keep what we have rather than losing that too
-    }
+  private void mergeWithDiskCache(NamedCache memoryCache, NamedCache diskCache) {
     Set<CacheEntry> mergedCacheList = new LinkedHashSet<CacheEntry>();
     for (CacheEntry diskEntry : diskCache.list) {
-      String key = String.valueOf(hashJson(diskEntry.request));
+      String key = diskEntry.key;
       CacheEntry memoryEntry = memoryCache.map.get(key);
       if (memoryEntry != null && memoryEntry.persistent) {
         continue; // ours is newer; it goes in below, after everything from disk
+      }
+      if (memoryCache.cleared && (diskEntry.dependencies == null || diskEntry.dependencies.length == 0)) {
+        continue; // removed since the file was read
       }
       mergedCacheList.add(diskEntry);
       // what it depends on was checked against another process's context, not this one
@@ -1957,58 +2118,94 @@ public class TerminologyCache {
     memoryCache.nonce = diskCache.nonce;
   }
 
-  private void save(NamedCache namedCache, long lastSaveAt) {
-    if (folder == null)
+  /**
+   * Save a cache that the caller has claimed (see {@link #claim}), and let go of the claim, whatever happens. Null does
+   * nothing. Not to be called holding the lock, except by unload(): it takes it when it needs it
+   */
+  private void write(NamedCache namedCache) {
+    if (namedCache == null) {
       return;
-
-    // Another process sharing this cache folder may have rewritten this file since we last
-    // read or wrote it; fold what it learned in before we save over the top. Costs one line
-    // read unless the file really has changed.
-    if (shouldMergeWithDiskCache(namedCache)) {
-      mergeWithDiskCache(namedCache);
     }
-
-    // Write the whole file into a scratch file beside it and swap that into place once it is
-    // complete, rather than writing over the live file. Anything reading concurrently - another
-    // validator process sharing this cache folder, our own load(), TerminologyCacheManager
-    // zipping the folder up, a git add in the auto-builder - then sees either the old file or
-    // the new one, never a truncated one. See FileUtilities.replaceFileAtomically.
+    boolean taken = false;
+    boolean cleared = false;
     boolean saved = false;
+    String nonce = null;
     try {
-      String target = Utilities.path(folder, namedCache.name+CACHE_FILE_EXTENSION);
-      try (AutoCloseableTempFile tempFile = new AutoCloseableTempFile(tempFileFor(target))) {
-        // the writer has to be closed - so everything is flushed - before the swap, or the file
-        // that lands in place can be missing its tail (and on Windows the move of a file that is
-        // still open fails outright)
-        try (BufferedWriter tempFileWriter = new BufferedWriter(new OutputStreamWriter(ManagedFileAccess.outStream(tempFile.getFilePath()), StandardCharsets.UTF_8))) {
-          tempFileWriter.write(ENTRY_MARKER+"\r\n");
-          JsonParser jsonParser = new JsonParser(context.getModelContext());
-          jsonParser.setOutputStyle(OutputStyle.PRETTY);
-          for (CacheEntry cacheEntry : namedCache.list) {
-            writeCacheEntryToFile(cacheEntry, tempFileWriter, jsonParser);
-          }
+      // Another process sharing this cache folder may have rewritten this file since we last
+      // read or wrote it; fold what it learned in before we save over the top. Costs one line
+      // read unless the file really has changed. If it can't be read, that's null, and we keep
+      // what we have rather than losing that too.
+      NamedCache diskCache = shouldMergeWithDiskCache(namedCache) ? readNamedCache(namedCache.name+CACHE_FILE_EXTENSION, namedCache.name) : null;
+      List<CacheEntry> entries;
+      synchronized (lock) {
+        if (diskCache != null) {
+          mergeWithDiskCache(namedCache, diskCache);
         }
-        FileUtilities.replaceFileAtomically(ManagedFileAccess.file(tempFile.getFilePath()), ManagedFileAccess.file(target));
-        tempFile.setDeleted();
+        entries = new ArrayList<>(namedCache.list);
+        // from here on, these say what has happened since the entries were taken
+        cleared = namedCache.cleared;
+        namedCache.cleared = false;
+        namedCache.dirty = false;
+        taken = true;
       }
-      // The nonce goes in the partner file, and only once the cache itself is in place: if we
-      // die between the two, the nonce is stale or missing and the next save merges, which is
-      // the safe way round.
-      String nonce = UUID.randomUUID().toString();
-      namedCache.nonce = writeNonce(namedCache.name, nonce, ManagedFileAccess.file(target).length()) ? nonce : null;
+      nonce = writeCacheFile(namedCache.name, entries);
       saved = true;
     } catch (Exception e) {
       log.error("error saving "+namedCache.name+": "+e.getMessage(), e);
+    } finally {
+      synchronized (lock) {
+        boolean more = taken && namedCache.dirty;
+        if (saved) {
+          namedCache.nonce = nonce;
+        } else {
+          // A failed write leaves the cache dirty so that the next save retries these entries,
+          // instead of clearing the flag and dropping them silently.
+          namedCache.dirty = true;
+          namedCache.cleared = namedCache.cleared || cleared;
+        }
+        namedCache.saving = false;
+        if (more && deferredFlush) {
+          // changed since: a flush that came due while this was writing left it to us
+          scheduleFlush(namedCache, namedCache.lastSaveAt + saveDelayMs - System.currentTimeMillis());
+        } else if (saved) {
+          cancelFlush(namedCache);
+        }
+        lock.notifyAll();
+      }
     }
-    // A failed write leaves the cache dirty so that the next save retries these entries,
-    // instead of clearing the flag and dropping them silently. lastSaveAt is advanced either
-    // way, so a write that keeps failing (a read-only folder, say) retries once per
-    // SAVE_DELAY_MS window rather than on every single store.
-    namedCache.dirty = !saved;
-    namedCache.lastSaveAt = lastSaveAt;
-    if (saved) {
-      cancelFlush(namedCache);
+  }
+
+  /**
+   * Write the whole file into a scratch file beside it and swap that into place once it is
+   * complete, rather than writing over the live file. Anything reading concurrently - another
+   * validator process sharing this cache folder, our own load(), TerminologyCacheManager
+   * zipping the folder up, a git add in the auto-builder - then sees either the old file or
+   * the new one, never a truncated one. See FileUtilities.replaceFileAtomically.
+   *
+   * @return the nonce written beside it, or null if that couldn't be written
+   */
+  private String writeCacheFile(String name, List<CacheEntry> entries) throws IOException {
+    String target = Utilities.path(folder, name+CACHE_FILE_EXTENSION);
+    try (AutoCloseableTempFile tempFile = new AutoCloseableTempFile(tempFileFor(target))) {
+      // the writer has to be closed - so everything is flushed - before the swap, or the file
+      // that lands in place can be missing its tail (and on Windows the move of a file that is
+      // still open fails outright)
+      try (BufferedWriter tempFileWriter = new BufferedWriter(new OutputStreamWriter(ManagedFileAccess.outStream(tempFile.getFilePath()), StandardCharsets.UTF_8))) {
+        tempFileWriter.write(ENTRY_MARKER+"\r\n");
+        JsonParser jsonParser = new JsonParser(context.getModelContext());
+        jsonParser.setOutputStyle(OutputStyle.PRETTY);
+        for (CacheEntry cacheEntry : entries) {
+          writeCacheEntryToFile(cacheEntry, tempFileWriter, jsonParser);
+        }
+      }
+      FileUtilities.replaceFileAtomically(ManagedFileAccess.file(tempFile.getFilePath()), ManagedFileAccess.file(target));
+      tempFile.setDeleted();
     }
+    // The nonce goes in the partner file, and only once the cache itself is in place: if we
+    // die between the two, the nonce is stale or missing and the next save merges, which is
+    // the safe way round.
+    String nonce = UUID.randomUUID().toString();
+    return writeNonce(name, nonce, ManagedFileAccess.file(target).length()) ? nonce : null;
   }
 
   /**
@@ -2022,13 +2219,16 @@ public class TerminologyCache {
   }
 
   private void deferredFlush(NamedCache namedCache) {
+    boolean claimed;
     synchronized (lock) {
       namedCache.pendingFlush = null;
       // the cache may have been unloaded or cleared since this was scheduled - in which case
-      // this NamedCache is no longer ours to write
-      if (!unloaded && namedCache.dirty && caches.get(namedCache.name) == namedCache) {
-        save(namedCache, System.currentTimeMillis());
-      }
+      // this NamedCache is no longer ours to write. If another thread is saving it, that thread
+      // schedules another flush if there is anything it missed
+      claimed = !unloaded && namedCache.dirty && caches.get(namedCache.name) == namedCache && claim(namedCache, System.currentTimeMillis());
+    }
+    if (claimed) {
+      write(namedCache);
     }
   }
 
@@ -2083,6 +2283,9 @@ public class TerminologyCache {
       writer.write("  \"error\" : \""+Utilities.escapeJson(cacheEntry.e.getError()).trim()+"\"\r\n}\r\n");
     } else if (cacheEntry.s != null) {
       writer.write("s: {\r\n");
+      if (cacheEntry.dependencies != null) {
+        writer.write("  \"depends-on\" : "+dependenciesJson(cacheEntry.dependencies)+",\r\n");
+      }
       writer.write("  \"result\" : "+ cacheEntry.s.result+"\r\n}\r\n");
     } else if (cacheEntry.p != null) {
       writer.write("p: {\r\n");
@@ -2146,10 +2349,12 @@ public class TerminologyCache {
         if (first) first = false; else writer.write(",\r\n");
         writer.write("  \"unknown-systems\" : \""+Utilities.escapeJson(CommaSeparatedStringBuilder.join(",", cacheEntry.v.getUnknownSystems())).trim()+"\"");
       }
-      if (cacheEntry.v.getParameters() != null) {
+      if (cacheEntry.v.isErrorIsDisplayIssue()) {
         if (first) first = false; else writer.write(",\r\n");
-        writer.write("  \"parameters\" : "+ json.composeString(cacheEntry.v.getParameters()).trim()+"\r\n");
+        writer.write("  \"error-is-display-issue\" : true");
       }
+      // the server's parameters are kept in memory, but not written: everything in them that is used is already here,
+      // and they would double the size of the file (getOrMakeParameters makes them again)
       if (cacheEntry.v.getIssues() != null) {
         if (first) first = false; else writer.write(",\r\n");
         OperationOutcome oo = new OperationOutcome();
@@ -2185,6 +2390,7 @@ public class TerminologyCache {
       if (address != null) {
         JsonObject o = (JsonObject) new com.google.gson.JsonParser().parse(src);
         Resource resource = new JsonParser(context.getModelContext()).parse(o);
+        resource.freeze();
 
         if (fn.startsWith(CAPABILITY_STATEMENT_TITLE)) {
           this.capabilityStatementCache.put(address, (CapabilityStatement) resource);
@@ -2282,12 +2488,17 @@ public class TerminologyCache {
       ce.v.setServer(server);
       ce.v.setStatus(inactive, status);
       ce.v.setDiagnostics(loadJS(o.get("diagnostics")));
+      ce.v.setErrorIsDisplayIssue("true".equals(loadJS(o.get("error-is-display-issue"))));
       if (oo != null) {
         ce.v.setIssues(oo.getIssueList());
       }
       if (p != null) {
         ce.v.setParameters(p);
       }
+      ce.v.freeze(context.getModelContext());
+    }
+    if (ce.e != null) {
+      ce.e.freeze(context.getModelContext());
     }
     return ce;
   }
@@ -2375,7 +2586,8 @@ public class TerminologyCache {
 
       // Mirror store()'s dedup so the set and map stay consistent even if a file somehow
       // holds the same request twice: the last occurrence wins, no orphan is left behind.
-      CacheEntry previous = nc.map.put(String.valueOf(hashJson(cacheEntry.request)), cacheEntry);
+      cacheEntry.key = String.valueOf(hashJson(cacheEntry.request));
+      CacheEntry previous = nc.map.put(cacheEntry.key, cacheEntry);
       if (previous != null) {
         nc.list.remove(previous);
       }
@@ -2539,14 +2751,25 @@ public class TerminologyCache {
     return b.toString();
   }
 
+  /**
+   * Removes the answers about this code system, and from the file at the next save: it is saved over what is there, or
+   * if another process has written the file since, or it has no nonce, it is merged without the answers that don't say
+   * what they depend on (see {@link NamedCache#cleared})
+   */
   public void removeCS(String url) {
     synchronized (lock) {
       String name = getSystemNameKeyGenerator().getNameForSystem(url);
-      if (caches.containsKey(name)) {
-        for (CacheEntry e : caches.get(name).map.values()) {
+      NamedCache nc = caches.get(name);
+      if (nc != null) {
+        for (CacheEntry e : nc.map.values()) {
           unindex(e);
         }
-        caches.remove(name);
+        if (!nc.list.isEmpty()) {
+          nc.cleared = true;
+          nc.dirty = true;
+        }
+        nc.map.clear();
+        nc.list.clear();
       }
     }   
   }
@@ -2576,16 +2799,28 @@ public class TerminologyCache {
   }
 
   public boolean hasValueSet(String canonical) {
-    return vsCache.containsKey(canonical);
+    synchronized (lock) {
+      return vsCache.containsKey(canonical);
+    }
   }
 
   public boolean hasCodeSystem(String canonical) {
-    return csCache.containsKey(canonical);
+    synchronized (lock) {
+      return csCache.containsKey(canonical);
+    }
   }
 
   public SourcedValueSet getValueSet(String canonical) {
-    SourcedValueSetEntry sp = vsCache.get(canonical);
-    if (sp == null || folder == null) {
+    SourcedValueSetEntry sp;
+    synchronized (lock) {
+      sp = vsCache.get(canonical);
+    }
+    if (sp == null) {
+      return null;
+    } else if (sp.resource != null) {
+      // a copy, as one read from a file is: the caller can change it, and it is given to every context that asks
+      return new SourcedValueSet(sp.getServer(), sp.resource.copy(Base.COPY_NOTHING));
+    } else if (folder == null) {
       return null;
     } else {
       try {
@@ -2597,8 +2832,16 @@ public class TerminologyCache {
   }
 
   public SourcedCodeSystem getCodeSystem(String canonical) {
-    SourcedCodeSystemEntry sp = csCache.get(canonical);
-    if (sp == null || folder == null) {
+    SourcedCodeSystemEntry sp;
+    synchronized (lock) {
+      sp = csCache.get(canonical);
+    }
+    if (sp == null) {
+      return null;
+    } else if (sp.resource != null) {
+      // a copy, as one read from a file is: the caller can change it, and it is given to every context that asks
+      return new SourcedCodeSystem(sp.getServer(), sp.resource.copy(Base.COPY_NOTHING));
+    } else if (folder == null) {
       return null;
     } else {
       try {
@@ -2606,6 +2849,25 @@ public class TerminologyCache {
       } catch (Exception e) {
         return null;
       }
+    }
+  }
+
+  /**
+   * Write an externals file from a copy of what it records, taken under the lock and numbered then: outside the lock,
+   * one file at a time, and only if no later copy has been written already - two threads that cache at once write in
+   * either order, and the older copy must not end up on disk
+   */
+  private void writeExternals(String name, org.hl7.fhir.utilities.json.model.JsonObject j, long copy) throws IOException {
+    if (folder == null) {
+      return;
+    }
+    synchronized (externalsWriteLock) {
+      Long written = externalsWritten.get(name);
+      if (written != null && written > copy) {
+        return;
+      }
+      org.hl7.fhir.utilities.json.parser.JsonParser.compose(j, ManagedFileAccess.file(Utilities.path(folder, name)), true);
+      externalsWritten.put(name, copy);
     }
   }
 
@@ -2620,44 +2882,51 @@ public class TerminologyCache {
     if (canonical == null) {
       return;
     }
-    if (persistent) {
-      vsTransient.remove(canonical);
-    } else {
-      vsTransient.add(canonical);
-    }
     try {
-      if (svs == null) {
-        vsCache.put(canonical, null);
-      } else {
-        String uuid = UUIDUtilities.makeUuidLC();
-        String fn = "vs-"+uuid+".json";
+      // the vs file is written before the entry that names it is put in the cache: another thread can read it as soon
+      // as it is there. Each has its own name, so this needs no lock
+      SourcedValueSetEntry entry = null;
+      if (svs != null) {
+        String fn = "vs-"+UUIDUtilities.makeUuidLC()+".json";
         if (folder != null) {
           new JsonParser(context.getModelContext()).composeFile(Utilities.path(folder, fn), svs.getVs());
         }
-        vsCache.put(canonical, new SourcedValueSetEntry(svs.getServer(), fn));
-      }    
+        entry = new SourcedValueSetEntry(svs.getServer(), fn);
+        if (folder == null) {
+          // hasValueSet() says it is known, so it has to be here to be given out
+          entry.resource = svs.getVs();
+        }
+      }
       org.hl7.fhir.utilities.json.model.JsonObject j = new org.hl7.fhir.utilities.json.model.JsonObject();
-      for (String k : vsCache.keySet()) {
-        if (vsTransient.contains(k)) {
-          continue;
-        }
-        SourcedValueSetEntry sve = vsCache.get(k);
-        if (sve == null) {
-          j.add(k, new JsonNull());
+      long copy;
+      synchronized (lock) {
+        if (persistent) {
+          vsTransient.remove(canonical);
         } else {
-          org.hl7.fhir.utilities.json.model.JsonObject e = new org.hl7.fhir.utilities.json.model.JsonObject();
-          e.set("server", sve.getServer());
-          if (sve.getFilename() != null) {
-            e.set("filename", sve.getFilename());
-          }
-          j.add(k, e);
+          vsTransient.add(canonical);
         }
+        vsCache.put(canonical, entry);
+        for (String k : vsCache.keySet()) {
+          if (vsTransient.contains(k)) {
+            continue;
+          }
+          SourcedValueSetEntry sve = vsCache.get(k);
+          if (sve == null) {
+            j.add(k, new JsonNull());
+          } else {
+            org.hl7.fhir.utilities.json.model.JsonObject e = new org.hl7.fhir.utilities.json.model.JsonObject();
+            e.set("server", sve.getServer());
+            if (sve.getFilename() != null) {
+              e.set("filename", sve.getFilename());
+            }
+            j.add(k, e);
+          }
+        }
+        copy = ++externalsCopies;
       }
-      if (folder != null) {
-        org.hl7.fhir.utilities.json.parser.JsonParser.compose(j, ManagedFileAccess.file(Utilities.path(folder, "vs-externals.json")), true);
-      }
+      writeExternals("vs-externals.json", j, copy);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Error caching ValueSet "+canonical+": "+e.getMessage(), e);
     }
   }
 
@@ -2672,44 +2941,51 @@ public class TerminologyCache {
     if (canonical == null) {
       return;
     }
-    if (persistent) {
-      csTransient.remove(canonical);
-    } else {
-      csTransient.add(canonical);
-    }
     try {
-      if (scs == null) {
-        csCache.put(canonical, null);
-      } else {
-        String uuid = UUIDUtilities.makeUuidLC();
-        String fn = "cs-"+uuid+".json";
+      // the cs file is written before the entry that names it is put in the cache: another thread can read it as soon
+      // as it is there. Each has its own name, so this needs no lock
+      SourcedCodeSystemEntry entry = null;
+      if (scs != null) {
+        String fn = "cs-"+UUIDUtilities.makeUuidLC()+".json";
         if (folder != null) {
           new JsonParser(context.getModelContext()).composeFile(Utilities.path(folder, fn), scs.getCs());
         }
-        csCache.put(canonical, new SourcedCodeSystemEntry(scs.getServer(), fn));
-      }    
+        entry = new SourcedCodeSystemEntry(scs.getServer(), fn);
+        if (folder == null) {
+          // hasCodeSystem() says it is known, so it has to be here to be given out
+          entry.resource = scs.getCs();
+        }
+      }
       org.hl7.fhir.utilities.json.model.JsonObject j = new org.hl7.fhir.utilities.json.model.JsonObject();
-      for (String k : csCache.keySet()) {
-        if (csTransient.contains(k)) {
-          continue;
-        }
-        SourcedCodeSystemEntry sve = csCache.get(k);
-        if (sve == null) {
-          j.add(k, new JsonNull());
+      long copy;
+      synchronized (lock) {
+        if (persistent) {
+          csTransient.remove(canonical);
         } else {
-          org.hl7.fhir.utilities.json.model.JsonObject e = new org.hl7.fhir.utilities.json.model.JsonObject();
-          e.set("server", sve.getServer());
-          if (sve.getFilename() != null) {
-            e.set("filename", sve.getFilename());
-          }
-          j.add(k, e);
+          csTransient.add(canonical);
         }
+        csCache.put(canonical, entry);
+        for (String k : csCache.keySet()) {
+          if (csTransient.contains(k)) {
+            continue;
+          }
+          SourcedCodeSystemEntry sve = csCache.get(k);
+          if (sve == null) {
+            j.add(k, new JsonNull());
+          } else {
+            org.hl7.fhir.utilities.json.model.JsonObject e = new org.hl7.fhir.utilities.json.model.JsonObject();
+            e.set("server", sve.getServer());
+            if (sve.getFilename() != null) {
+              e.set("filename", sve.getFilename());
+            }
+            j.add(k, e);
+          }
+        }
+        copy = ++externalsCopies;
       }
-      if (folder != null) {
-        org.hl7.fhir.utilities.json.parser.JsonParser.compose(j, ManagedFileAccess.file(Utilities.path(folder, "cs-externals.json")), true);
-      }
+      writeExternals("cs-externals.json", j, copy);
     } catch (Exception e) {
-      e.printStackTrace();
+      log.error("Error caching CodeSystem "+canonical+": "+e.getMessage(), e);
     }
   }
 
@@ -2741,27 +3017,30 @@ public class TerminologyCache {
      requestCount++;
      NamedCache nc = getNamedCache(cacheToken);
      CacheEntry e = nc.map.get(cacheToken.getKey());
-     if (e == null) {
-       networkCount++;
-       return null;
-     } else {
+     if (e != null && !e.foreign) {
        hitCount++;
        return e.s.result;
      }
+     networkCount++;
    }
-   
+   captureDependencies(cacheToken);
+   return null;
   }
 
   public void cacheSubsumes(CacheToken cacheToken, Boolean b, boolean persistent) {
     if (cacheToken.getKey() != null) {
-      synchronized (lock) {      
-        NamedCache nc = getNamedCache(cacheToken);
-        CacheEntry e = new CacheEntry();
-        e.request = cacheToken.getRequest();
-        e.persistent = persistent;
-        e.s = new SubsumesResult(b);
-        store(cacheToken, persistent, nc, e);
-      }    
+      CacheEntry e = newEntry(cacheToken, persistent);
+      if (e == null) {
+        return;
+      }
+      e.s = new SubsumesResult(b);
+      NamedCache toSave = null;
+      synchronized (lock) {
+        if (stillHolds(cacheToken, e)) {
+          toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
+        }
+      }
+      write(toSave);
     }
   }
 
@@ -2779,7 +3058,10 @@ public class TerminologyCache {
     return ct;
   }
 
-  /** what's cached for the token, or null if there's nothing cached */
+  /**
+   * what's cached for the token, or null if there's nothing cached. This is the cached result
+   * itself, not a copy: every caller gets the same map and lists, so they can't be changed
+   */
   public PropertiesResult getLookupProperties(CacheToken cacheToken) {
     if (cacheToken.getKey() == null) {
       return null;
@@ -2800,23 +3082,27 @@ public class TerminologyCache {
 
   public void cacheLookupProperties(CacheToken cacheToken, Map<String, List<String>> properties, boolean persistent) {
     if (cacheToken.getKey() != null) {
+      NamedCache toSave = null;
       synchronized (lock) {
         NamedCache nc = getNamedCache(cacheToken);
         CacheEntry e = new CacheEntry();
         e.request = cacheToken.getRequest();
         e.persistent = persistent;
         e.p = new PropertiesResult(properties);
-        store(cacheToken, persistent, nc, e);
+        toSave = store(cacheToken, persistent, nc, e);
       }
+      write(toSave);
     }
   }
 
   public String getReport() {
-    int c = 0;
-    for (NamedCache nc : caches.values()) {
-      c += nc.list.size();
+    synchronized (lock) {
+      int c = 0;
+      for (NamedCache nc : caches.values()) {
+        c += nc.list.size();
+      }
+      return "txCache report: "+
+        c+" entries in "+caches.size()+" buckets + "+vsCache.size()+" VS, "+csCache.size()+" CS & "+serverMap.size()+" SM. Hitcount = "+hitCount+"/"+requestCount+", "+networkCount;
     }
-    return "txCache report: "+
-      c+" entries in "+caches.size()+" buckets + "+vsCache.size()+" VS, "+csCache.size()+" CS & "+serverMap.size()+" SM. Hitcount = "+hitCount+"/"+requestCount+", "+networkCount;
   }
 }

@@ -330,6 +330,44 @@ public class FHIRPathParserTests {
     Assertions.assertEquals("a", quantity.getCode());
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"'abc'", "12", "1.5", "true", "5 'mg'", "3 days", "@2020-01-01", "%resource"})
+  void testLiteralsAreFrozen(String expression) {
+    Assertions.assertTrue(fp.parse(expression).getConstant().isFrozen());
+  }
+
+  @Test
+  void testEvaluatingALiteralCannotChangeTheExpression() {
+    var string = fp.parse("'abc'");
+    var stringResult = (org.hl7.fhir.model.core.StringType) fp.evaluate((org.hl7.fhir.model.Base) null, string).get(0);
+    Assertions.assertThrows(IllegalStateException.class, () -> stringResult.setValue("changed"));
+    Assertions.assertEquals("abc", fp.evaluate((org.hl7.fhir.model.Base) null, string).get(0).primitiveValue());
+
+    var quantity = fp.parse("5 'mg'");
+    var quantityResult = (org.hl7.fhir.model.core.Quantity) fp.evaluate((org.hl7.fhir.model.Base) null, quantity).get(0);
+    Assertions.assertThrows(IllegalStateException.class, () -> quantityResult.setCode("g"));
+    Assertions.assertThrows(IllegalStateException.class, () -> quantityResult.getValueElement().setValue(6));
+    Assertions.assertEquals("5 'mg'", quantity.toString());
+
+    // a copy is the caller's own
+    var copy = quantityResult.copy(org.hl7.fhir.model.Base.COPY_NOTHING);
+    copy.setCode("g");
+    Assertions.assertEquals("mg", quantityResult.getCode());
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {
+      "(-5).abs() = 5", "(-(5 'mg')).abs() = 5 'mg'", "5 'mg' + 5 'mg' = 10 'mg'", "2 * 5 'mg' = 10 'mg'", "-(5 'mg') = 0 'mg' - 5 'mg'",
+      "(5 'mg').lowBoundary() < 5 'mg'", "(5 'mg').highBoundary() > 5 'mg'", "@2020-01-01 + 3 days = @2020-01-04", "@T10:00:00 + 1 hour = @T11:00:00",
+      "'abc'.replace('b', 'x') = 'axc'", "('a' | 'b' | 'a').count() = 2", "'5 \\'mg\\''.toQuantity() = 5 'mg'", "(1 | 2).aggregate($this + $total, 0) = 3",
+      "'a'.type().name = 'String'", "(5 'mg').value = 5", "(5 'mg').comparator.empty()"})
+  void testOperationsWorkOnFrozenLiterals(String expression) {
+    var node = fp.parse(expression);
+    // twice: the second evaluation uses the same literals
+    Assertions.assertEquals("true", fp.evaluateToString(null, null, null, null, node), expression);
+    Assertions.assertEquals("true", fp.evaluateToString(null, null, null, null, node), expression);
+  }
+
   @Test
   void testFhirPathParserLexerConstantBooleanInBrackets() {
     var parseTree = fp.parse(" ( true ) ");

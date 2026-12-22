@@ -175,7 +175,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 
 		for (String s : sorted(analysis.getEnums().keySet())) {
   		EnumInfo e = analysis.getEnums().get(s);
-		  generateEnum(e);
+		  generateEnum(e, analysis.getClassName());
 		}
     for (TypeInfo t : analysis.getTypeList()) {
 		  generateType(analysis, t);
@@ -909,6 +909,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     boolean isInterface = analysis.isInterface();
     write(indent+"  @Override\n");
     write(indent+"  public void removeChild(String name, Base value) throws FHIRException {\n");
+    write(indent+"    checkNotFrozen();\n");
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -951,6 +952,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write(indent+"  @Override\n");
     if (isR6()) {
       write(indent+"  public Base makeProperty(String name) throws FHIRException {\n");
+      write(indent+"    checkNotFrozen();\n");
       write(indent+"    switch (name) {\n");
     } else {
       write(indent+"  public Base makeProperty(int hash, String name) throws FHIRException {\n");
@@ -1016,6 +1018,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     boolean isInterface = analysis.isInterface();
     write(indent+"  @Override\n");
     write(indent+"  public Base setProperty(String name, Base value) throws FHIRException {\n");
+    if (isR6()) {
+      write(indent+"    checkNotFrozen();\n");
+    }
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -1205,6 +1210,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     
     write(indent+"  @Override\n");
     write(indent+"  public Base addChild(String name) throws FHIRException {\n");
+    if (isR6()) {
+      write(indent+"    checkNotFrozen();\n");
+    }
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -1415,7 +1423,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     return e.getPath().equals(e.getBase().getPath());
   }
 
-  private void generateEnum(EnumInfo e) throws Exception {
+  private void generateEnum(EnumInfo e, String className) throws Exception {
 		String tn = e.getName();
 		String tns = tn;
 		if (tn.startsWith("Enumeration<")) {
@@ -1523,6 +1531,11 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     write("            default: return \"?\";\n");
     write("          }\n"); 
     write("        }\n"); 
+    // manual code for an enum local to a class: {config}/{Class}.{Enum}.java (shared enums are done
+    // in JavaEnumerationsGenerator, keyed by the enum name alone)
+    if (config.getAdornments().containsKey(className+"."+tns)) {
+      write(config.getAdornments().get(className+"."+tns)+"\n");
+    }
 
 		write("    }\n");
 		write("\n");
@@ -2046,8 +2059,13 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
     return b.toString();
   }
 
+  /**
+   * Write a field declaration, and add it to the text that serialVersionUID is the hash of. The hash is always of the 
+   * text with windows line endings, whatever is written: that's how the published values were made, and a class's 
+   * serialVersionUID shouldn't change unless its fields do
+   */
   private void writeWithHash(String string) throws IOException {
-    allfields = allfields + string;
+    allfields = allfields + string.replace("\r\n", "\n").replace("\n", "\r\n");
     write(string);
   }
 
@@ -2153,9 +2171,13 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         write(indent+"  }\n");
         write(indent+"  return list;\n");
 		  } else {
-		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+listGenericType+">(this)" : "ArrayList<"+listGenericType+">()")+";\n");
-		    write(indent+"  return this."+getElementName(e.getName(), true)+"List;\n");
+		    if (isR6()) {
+		      generateLazyListGetter(indent, getElementName(e.getName(), true)+"List", listGenericType);
+		    } else {
+		      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
+		      write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+listGenericType+">();\n");
+		      write(indent+"  return this."+getElementName(e.getName(), true)+"List;\n");
+		    }
 		  }
 		  write(indent+"}\n\n");
 
@@ -2164,6 +2186,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		   */
 		  jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
 		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \n");
+		  if (isR6()) {
+		    write(indent+"  checkNotFrozen();\n");
+		  }
 		  if (!e.unbounded()) {
         write(indent+"  if (the" + getTitle(getElementName(e.getName(), false)) + ".size() == 0) {\n");
         write(indent+"    this."+getElementName(e.getName(), true)+" = null;\n");
@@ -2227,6 +2252,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		     */
 		    jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() {//2 \n");
+		    if (isR6()) {
+		      write(indent+"  checkNotFrozen();\n");
+		    }
 		    if (!e.unbounded()) {
           write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
           write(indent+"    this."+getElementName(e.getName(), true)+" = new "+tn+"();\n");
@@ -2236,9 +2264,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
           write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
 		    } else {
   		    write(indent+"  "+tn+" t = new "+tn+"("+newArgs(tn)+");\n");
-  		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-  		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+tn+">(this)" : "ArrayList<"+tn+">()")+";\n");
-  		    write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+  		    writeListAdd(indent, e, tn);
   		    write(indent+"  return t;\n");
 		    }
 		    write(indent+"}\n");
@@ -2249,11 +2275,12 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		     */
 		    jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { //1\n");
+		    if (isR6()) {
+		      write(indent+"  checkNotFrozen();\n");
+		    }
 		    write(indent+"  "+tn+" t = new "+tn+"("+newArgs(tn)+");\n");
 		    write(indent+"  t.setValue(value);\n");
-		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+tn+">(this)" : "ArrayList<"+tn+">()")+";\n");
-		    write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		    writeListAdd(indent, e, tn);
 		    write(indent+"  return this;\n");
 		    write(indent+"}\n");
 		    write("\n");
@@ -2283,6 +2310,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		         * addXXX() for repeatable composite
 		         */
 		        write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() { //3a\n");
+		        if (isR6()) {
+		          write(indent+"  checkNotFrozen();\n");
+		        }
 		        if (!e.unbounded()) {
 		          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
 		          write(indent+"    this."+getElementName(e.getName(), true)+" = new "+tn+"();\n");
@@ -2292,9 +2322,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");		        
 		        } else {
 		          write(indent+"  "+tn+" t = new "+tn+"();\n");
-		          write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		          write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+tn+">(this)" : "ArrayList<"+tn+">()")+";\n");
-		          write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		          writeListAdd(indent, e, tn);
 		          write(indent+"  return t;\n");
 		        }
 		        write(indent+"}\n");
@@ -2304,6 +2332,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		       * addXXX(foo) for repeatable composite
 		       */
 		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3b\n");
+		      if (isR6()) {
+		        write(indent+"  checkNotFrozen();\n");
+		      }
 		      if (!e.unbounded()) {
             write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
             write(indent+"    this."+getElementName(e.getName(), true)+" = t;\n");
@@ -2313,9 +2344,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		      } else {
 		        write(indent+"  if (t == null)\n");
 		        write(indent+"    return this;\n");
-		        write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		        write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+tn+">(this)" : "ArrayList<"+tn+">()")+";\n");
-		        write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		        writeListAdd(indent, e, tn);
 		      }
           write(indent+"  return this;\n");
 		      write(indent+"}\n");
@@ -2325,11 +2354,12 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		       * addXXX(foo) for repeatable composite
 		       */
 		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3c\n");
+		      if (isR6()) {
+		        write(indent+"  checkNotFrozen();\n");
+		      }
 		      write(indent+"  if (t == null)\n");
 		      write(indent+"    return this;\n");
-		      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		      write(indent+"    this."+getElementName(e.getName(), true)+"List = new "+(isR6() ? "BaseList<"+tn+">(this)" : "ArrayList<"+tn+">()")+";\n");
-		      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		      writeListAdd(indent, e, tn);
 		      write(indent+"  return this;\n");
 		      write(indent+"}\n");
 		      write("\n");          
@@ -2345,6 +2375,15 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 		        write(indent+"  if (get"+getTitle(getElementName(e.getName(), false))+"List().isEmpty()) {\n");
 		      } else {
             write(indent+"  if ("+getElementName(e.getName(), false)+" == null) {\n");
+		      }
+		      if (isR6()) {
+		        // a frozen object isn't changed: the caller gets a detached empty element, itself frozen, so
+		        // reading it gives nothing and writing to it fails (as writing to the frozen object would)
+		        write(indent+"    if (isFrozen()) {\n");
+		        write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? "new "+tn+"("+newArgs(tn)+")" : "new "+tn+"(this.modelContext)")+";\n");
+		        write(indent+"      d.freeze();\n");
+		        write(indent+"      return d;\n");
+		        write(indent+"    }\n");
 		      }
 		      if ((definitions.hasPrimitiveType(e.typeSummary()))) {
 		        write(indent+"    add" + getTitle(getElementName(e.getName(), false)) + "Element();\n");
@@ -2369,21 +2408,19 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
            * Reference#getReferenceElement is defined differently in BaseReference.java?
            */
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() { \n");
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+newArgs(tn)+"); // bb\n");
-          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+          if (isR6()) {
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")");
+          } else {
+            writeLegacyElementGetterBody(indent, className, e, "new "+tn+"("+newArgs(tn)+")", "bb");
+          }
           write(indent+"}\n");
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+newArgs(tn)+"); // bb\n");
-          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+          if (isR6()) {
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"("+newArgs(tn)+")");
+          } else {
+            writeLegacyElementGetterBody(indent, className, e, "new "+tn+"("+newArgs(tn)+")", "bb");
+          }
           write(indent+"}\n");
         }
         write("\n");
@@ -2398,6 +2435,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+"). This is the underlying object with id, value and extensions. The accessor \"get"+getTitle(getElementName(e.getName(), false))+"\" gives direct access to the value");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) { \n");
+        if (isR6()) {
+          write(indent+"  checkNotFrozen();\n");
+        }
         if (isR6() && !"XhtmlNode".equals(tn)) {
           // an XhtmlNode is not a Base, so it doesn't carry a model context
           write(indent+"  if (value != null) {\n");
@@ -2454,16 +2494,23 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
         if (!tn.equals("Resource") && !tn.equals("DataType") && !tn.endsWith(".DataType") && !isAbstract(e.getTypeFirstRep().getCode())) {
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          if ("XhtmlNode".equals(tn))
-            write(indent+"      this."+getElementName(e.getName(), true)+" = new XhtmlNode(NodeType.Element, \"div\"); // cc.1\n");
-          else
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+(isR6() ? "this.modelContext" : "")+"); // cc\n");
+          if (isR6()) {
+            if ("XhtmlNode".equals(tn)) {
+              // a frozen object hands out a detached div, frozen like the rest of the tree (an XhtmlNode can be frozen)
+              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")");
+            } else {
+              generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)");
+            }
+          } else {
+            if ("XhtmlNode".equals(tn)) {
+              writeLegacyElementGetterBody(indent, className, e, "new XhtmlNode(NodeType.Element, \"div\")", "cc.1");
+            } else {
+              writeLegacyElementGetterBody(indent, className, e, "new "+tn+"()", "cc");
+            }
+          }
+        } else {
+          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
         }
-        write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
         write(indent+"}\n");
         write("\n");
         if (e.getTypeList().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
@@ -2471,11 +2518,27 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
             jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
             String ttn = getTypename(t);
             write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException { \n");
-            write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-            write(indent+"    this."+getElementName(e.getName(), true)+" = new "+ttn+"();\n");
-            write(indent+"  if (!(this."+getElementName(e.getName(), true)+" instanceof "+ttn+"))\n");
-            write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+this."+getElementName(e.getName(), true)+".getClass().getName()+\" was encountered\");\n");
-            write(indent+"  return ("+ttn+") this."+getElementName(e.getName(), true)+";\n");
+            if (isR6()) {
+              write(indent+"  "+tn+" v = this."+getElementName(e.getName(), true)+";\n");
+              write(indent+"  if (v == null) {\n");
+              write(indent+"    if (isFrozen()) {\n");
+              write(indent+"      "+ttn+" d = new "+ttn+"(this.modelContext);\n");
+              write(indent+"      d.freeze();\n");
+              write(indent+"      return d;\n");
+              write(indent+"    }\n");
+              write(indent+"    v = new "+ttn+"(this.modelContext);\n");
+              write(indent+"    this."+getElementName(e.getName(), true)+" = v;\n");
+              write(indent+"  }\n");
+              write(indent+"  if (!(v instanceof "+ttn+"))\n");
+              write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+v.getClass().getName()+\" was encountered\");\n");
+              write(indent+"  return ("+ttn+") v;\n");
+            } else {
+              write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
+              write(indent+"    this."+getElementName(e.getName(), true)+" = new "+ttn+"();\n");
+              write(indent+"  if (!(this."+getElementName(e.getName(), true)+" instanceof "+ttn+"))\n");
+              write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+this."+getElementName(e.getName(), true)+".getClass().getName()+\" was encountered\");\n");
+              write(indent+"  return ("+ttn+") this."+getElementName(e.getName(), true)+";\n");
+            }
             write(indent+"}\n");
             write("\n");
             write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
@@ -2490,6 +2553,9 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) { \n");
+        if (isR6()) {
+          write(indent+"  checkNotFrozen();\n");
+        }
         if (e.getTypeList().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
           write(indent+"  if (value != null && !(");
           boolean first = true;
@@ -2661,9 +2727,86 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 
   }
 
+  /**
+   * The statements that add t to the element's list (in an addXXX method): R6 adds through the lazy getter, so
+   * the add is checked for frozen; r5 creates the list in place
+   */
+  private void writeListAdd(String indent, ElementDefinition e, String tn) throws IOException {
+    if (isR6()) {
+      write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
+    } else {
+      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
+      write(indent+"    this."+getElementName(e.getName(), true)+"List = new ArrayList<"+tn+">();\n");
+      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+    }
+  }
+
+  /**
+   * r5's body of a getter that creates a missing single element (R6 uses generateLazyElementGetter): no lock,
+   * no frozen check. marker is the trailing comment on the line that creates it (bb, cc or cc.1)
+   */
+  private void writeLegacyElementGetterBody(String indent, String className, ElementDefinition e, String newExpr, String marker) throws IOException {
+    write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
+    write(indent+"    if (Configuration.errorOnAutoCreate())\n");
+    write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
+    write(indent+"    else if (Configuration.doAutoCreate())\n");
+    write(indent+"      this."+getElementName(e.getName(), true)+" = "+newExpr+"; // "+marker+"\n");
+    write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+  }
+
+  /**
+   * R6: the body of a repeating element's list getter. The list is created on first read, so on an
+   * unfrozen object the getter is a write, with no lock: an unfrozen object is for one thread at a time, and
+   * anything shared between threads is frozen first (see the class documentation of Base).
+   * A frozen object is not changed: it returns a new empty list that it owns but doesn't store, so adding
+   * to it throws the same frozen error as any other change (BaseList checks its owner)
+   *
+   * The same helper is in org.hl7.fhir.core.generator/src/org/hl7/fhir/core/generator/codegen/JavaResourceGenerator.java (the core generator): keep the two in step
+   */
+  private void generateLazyListGetter(String indent, String field, String type) throws IOException {
+    write(indent+"  List<"+type+"> l = this."+field+";\n");
+    write(indent+"  if (l == null) {\n");
+    write(indent+"    if (isFrozen()) {\n");
+    write(indent+"      return new BaseList<"+type+">(this); // not stored: changing it throws the frozen error\n");
+    write(indent+"    }\n");
+    write(indent+"    l = new BaseList<"+type+">(this);\n");
+    write(indent+"    this."+field+" = l;\n");
+    write(indent+"  }\n");
+    write(indent+"  return l;\n");
+  }
+
+  /**
+   * R6: the body of a getter that creates a missing single element (when Configuration.doAutoCreate()): as
+   * for lists (see generateLazyListGetter), that's a write, with no lock. A frozen object isn't changed: the
+   * caller gets a detached empty element, itself frozen (an XhtmlNode div too)
+   *
+   * The same helper is in org.hl7.fhir.core.generator/src/org/hl7/fhir/core/generator/codegen/JavaResourceGenerator.java (the core generator): keep the two in step
+   */
+  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr) throws IOException {
+    write(indent+"  "+type+" v = this."+field+";\n");
+    write(indent+"  if (v == null) {\n");
+    write(indent+"    if (Configuration.errorOnAutoCreate()) {\n");
+    write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(field)+"\");\n");
+    write(indent+"    }\n");
+    write(indent+"    if (Configuration.doAutoCreate()) {\n");
+    write(indent+"      if (isFrozen()) {\n");
+    write(indent+"        "+type+" d = "+newExpr+";\n");
+    write(indent+"        d.freeze();\n");
+    write(indent+"        return d;\n");
+    write(indent+"      }\n");
+    write(indent+"      v = "+newExpr+";\n");
+    write(indent+"      this."+field+" = v;\n");
+    write(indent+"    }\n");
+    write(indent+"  }\n");
+    write(indent+"  return v;\n");
+  }
+
   private void generateSetter(ElementDefinition e, String indent, String className, String tn, String simpleType, String rn) throws IOException {
     jdoc(indent, "@param value "+replaceTitle(rn, e.getDefinition()));
     write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { \n");
+    if (isR6()) {
+      write(indent+"  checkNotFrozen();\n");
+    }
     if ("long".equals(simpleType) || "double".equals(simpleType)) {
       write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+newArgs(tn)+");\n");
       write(indent+"    this."+getElementName(e.getName(), true)+".setValue(value);\n");      
@@ -2739,14 +2882,18 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         listGenericType = tn;
       }
       write(indent+"public List<"+listGenericType+"> get"+getTitle(getElementName(e.getName(), false))+"List() { \n");
-      write(indent+"  return new ArrayList<>();\n");
+      if (isR6()) {
+        write(indent+"  return unimplementedList(\""+escapeJavaString(e.getName())+"\"); // changes throw, like the setters\n");
+      } else {
+        write(indent+"  return new ArrayList<>();\n");
+      }
       write(indent+"}\n");
       /*
        * setXXX(List<foo>) for repeating type
        */
       jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
       write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + ") { \n");
-      write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+      write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
       write(indent+"}\n");
 
       if (!isR6()) {
@@ -2776,7 +2923,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
          */
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element(){//2 \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
 
         /*
@@ -2784,7 +2931,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
          */
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { //1\n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
 
         /*
@@ -2800,21 +2947,21 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
            * addXXX() for repeatable composite
            */
           write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() { //3g\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
           write(indent+"}\n");
 
           /*
            * addXXX(foo) for repeatable composite
            */
           write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3h\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
           write(indent+"}\n");
         } else {
           /*
            * addXXX(foo) for repeatable composite
            */
           write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3i\n");
-          write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
           write(indent+"}\n");
         }
 
@@ -2824,7 +2971,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         if (!"DomainResource".equals(className)) {
           jdoc(indent, "@return The first repetition of repeating field {@link #"+getElementName(e.getName(), true)+"}, creating it if it does not already exist {2}");
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"FirstRep() { \n");
-          write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+          write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
           write(indent+"}\n");
         }
       }
@@ -2839,7 +2986,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
         }
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\");\n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\");\n");
         write(indent+"}\n");
         write("\n");
 
@@ -2852,10 +2999,10 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+"). This is the underlying object with id, value and extensions. The accessor \"get"+getTitle(getElementName(e.getName(), false))+"\" gives direct access to the value");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
         write(indent+"public "+simpleType+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
         generateUnimplementedSetter(analysis, e, indent, className, tn, simpleType, analysis.getName());
 
@@ -2867,14 +3014,14 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
       } else {
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
         if (e.getTypeList().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
           for (TypeRefComponent t : e.getTypeList()) {
             jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
             String ttn = getTypename(t);
             write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
-            write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+            write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
             write(indent+"}\n");
             write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
             write(indent+"  return false;////K \n");
@@ -2886,7 +3033,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
         write(indent+"}\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) { \n");
-        write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+        write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
         write(indent+"}\n");
         write("\n");
       }
@@ -2898,7 +3045,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
   private void generateUnimplementedSetter(Analysis analysis, ElementDefinition e, String indent, String className, String tn, String simpleType, String rn) throws IOException {
     jdoc(indent, "@param value "+replaceTitle(rn, e.getDefinition()));
     write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { \n");
-    write(indent+"  throw new Error(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
+    write(indent+"  throw new UnsupportedOperationException(\"The resource type \\\""+analysis.getName()+"\\\" does not implement the property \\\""+e.getName()+"\\\"\"); \n");
     write(indent+"}\n");
   }
 }

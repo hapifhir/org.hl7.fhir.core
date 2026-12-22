@@ -223,7 +223,11 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   public void see(T r, PackageInformation packgeInfo) {
     if (r != null) {
       if (!r.hasId()) {
-        r.setId(UUID.randomUUID().toString());
+        if (r.isFrozen()) {
+          throw new IllegalStateException("Cannot register a frozen resource that does not have an ID");
+        } else {
+          r.setId(UUID.randomUUID().toString());
+        }
       }
       if (packgeInfo != null) {
         CachedCanonicalResource<T> cr = indexedResources.get(packgeInfo.getVID()+":"+ r.getUrl() + "|" + r.getVersion());

@@ -1,6 +1,7 @@
 package org.hl7.fhir.services.terminology;
 
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.*;
@@ -59,6 +60,9 @@ public class ValidationResult {
     this.inactive = validationResult.inactive;
     this.status = validationResult.status;
     this.server = validationResult.server;
+    this.errorIsDisplayIssue = validationResult.errorIsDisplayIssue;
+    // big, and read only: a frozen one can be shared
+    this.parameters = validationResult.parameters == null || validationResult.parameters.isFrozen() ? validationResult.parameters : validationResult.parameters.copy(Base.COPY_NOTHING);
   }
 
   public ValidationResult(IssueSeverity severity, String message, List<OperationOutcomeIssueComponent> issues) {
@@ -508,6 +512,34 @@ public class ValidationResult {
       return p;
     } else {
       return parameters;
+    }
+  }
+
+  /**
+   * Freeze the parts of this result (see {@link Base#freeze()}), for one that is shared between threads: they can't be
+   * changed after this. The result itself still can be, so whoever shares it hands out copies, as the terminology
+   * cache does. A copy's parts aren't frozen, except for the parameters.
+   *
+   * @param modelContext given to any part that has no model context, since it can't be given one once it is frozen
+   */
+  public ValidationResult freeze(IModelContext modelContext) {
+    freeze(definition, modelContext);
+    freeze(codeableConcept, modelContext);
+    freeze(parameters, modelContext);
+    if (issues != null) {
+      for (OperationOutcomeIssueComponent issue : issues) {
+        freeze(issue, modelContext);
+      }
+    }
+    return this;
+  }
+
+  private static void freeze(Base b, IModelContext modelContext) {
+    if (b != null) {
+      if (b.getModelContext() == null) {
+        b.setModelContext(modelContext);
+      }
+      b.freeze();
     }
   }
 

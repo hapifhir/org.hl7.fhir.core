@@ -721,6 +721,8 @@ public interface IWorkerContext {
    * @param source - the valueset to expand
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -734,6 +736,8 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param source - the valueset to expand
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, ValueSet source);
@@ -747,6 +751,8 @@ public interface IWorkerContext {
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
    * @param count - maximum concepts to return
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -763,12 +769,16 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param uri - valueset uri.
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, String uri); // set to 0 to just check existence
 
   /**
    * ValueSet Expansion - see $expand, but resolves the binding first
+   *
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
    *  
    * @param src
    * @return
@@ -972,6 +982,9 @@ public interface IWorkerContext {
    * @param properties the codes of the properties wanted - and "designation" for the active
    *   designations, which come back as designation:{use code} (e.g. designation:900000000000003001
    *   for a SNOMED CT fully specified name)
+   * The map and its lists are shared with other callers and threads, so don't change them (copy
+   * them first).
+   *
    * @return the values of each of those properties that the concept has, as strings (the code,
    *   for a code or Coding); empty if it has none of them; null if the concept couldn't be looked
    *   up (no terminology server, an unknown code, the server failed...)

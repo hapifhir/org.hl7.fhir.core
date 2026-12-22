@@ -7,6 +7,7 @@ import org.hl7.fhir.context.CacheTestUtils;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.terminology.CacheToken;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
@@ -97,6 +98,151 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     assertNull(cache.getFolder());
     TerminologyCache legacy = new TerminologyCache(new Object(), "n/a", TestingUtilities.getSharedWorkerContext());
     assertNull(legacy.getFolder());
+  }
+
+  /** a memory only cache gives out what it says it has, a new copy each time, as one with a folder does */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void testFetchedResourcesAreGivenOut(boolean memoryOnly) throws IOException {
+    TerminologyCache cache = memoryOnly ? createTerminologyCache() : createEmptyTerminologyCache();
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/fetched");
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl("http://example.org/fhir/CodeSystem/fetched");
+    cache.cacheValueSet(vs.getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", vs));
+    cache.cacheCodeSystem(cs.getUrl(), new TerminologyCache.SourcedCodeSystem("http://tx.example.org", cs));
+    cache.cacheValueSet("http://example.org/fhir/ValueSet/unknown", null);
+
+    assertTrue(cache.hasValueSet(vs.getUrl()));
+    TerminologyCache.SourcedValueSet svs = cache.getValueSet(vs.getUrl());
+    assertEquals("http://tx.example.org", svs.getServer());
+    assertEquals(vs.getUrl(), svs.getVs().getUrl());
+    assertNotSame(svs.getVs(), cache.getValueSet(vs.getUrl()).getVs());
+    assertTrue(cache.hasCodeSystem(cs.getUrl()));
+    TerminologyCache.SourcedCodeSystem scs = cache.getCodeSystem(cs.getUrl());
+    assertEquals("http://tx.example.org", scs.getServer());
+    assertEquals(cs.getUrl(), scs.getCs().getUrl());
+    assertNotSame(scs.getCs(), cache.getCodeSystem(cs.getUrl()).getCs());
+    assertTrue(cache.hasValueSet("http://example.org/fhir/ValueSet/unknown"));
+    assertNull(cache.getValueSet("http://example.org/fhir/ValueSet/unknown"));
+  }
+
+  @Test
+  void testCachedValidationSaysWhatTheOriginalDid() throws IOException {
+    Path dir = createTempCacheDirectory();
+    TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    ValidationResult wrongDisplay = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "wrong display", null).setErrorIsDisplayIssue(true);
+    Parameters p = new Parameters();
+    p.addParameter("x-only-the-server-says", "this");
+    wrongDisplay.setParameters(p);
+    assertTrue(wrongDisplay.isOk());
+    cache.cacheValidation(token, wrongDisplay, true);
+
+    ValidationResult cached = cache.getValidation(token);
+    assertTrue(cached.isOk());
+    assertTrue(cached.isErrorIsDisplayIssue());
+    assertEquals("this", cached.getOrMakeParameters().getParameterString("x-only-the-server-says"));
+
+    // the parameters aren't written: they are made again from the rest
+    cache.save();
+    ValidationResult reloaded = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext()).getValidation(token);
+    assertTrue(reloaded.isOk());
+    assertTrue(reloaded.isErrorIsDisplayIssue());
+    assertEquals("wrong display", reloaded.getOrMakeParameters().getParameterString("message"));
+    deleteTempCacheDirectory(dir);
+  }
+
+  /** an expansion is given to every caller that asks, so it is frozen: from when it is cached, and when it is read from a file */
+  @Test
+  void testCachedExpansionIsFrozen() throws IOException {
+    Path dir = createTempCacheDirectory();
+    TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+    ValueSet vs = new ValueSet(); // with no model context
+    vs.setUrl("http://example.org/fhir/ValueSet/test");
+    vs.getExpansion().addContains().setSystem("http://example.org/sys").setCode("a");
+    ValueSetExpansionOutcome outcome = new ValueSetExpansionOutcome(vs);
+    CacheToken token = cache.generateExpandToken(vs, new ExpansionOptions());
+    cache.cacheExpansion(token, outcome, true);
+
+    assertSame(outcome, cache.getExpansion(token));
+    assertExpansionIsFrozen(outcome);
+    vs.setUserData("test", "value");
+    assertEquals("value", vs.getUserData("test"));
+    ValueSet copy = vs.copy(Base.COPY_NOTHING);
+    copy.getExpansion().addContains().setCode("b");
+    assertEquals(1, vs.getExpansion().getContainsList().size());
+
+    // it is written, though it had no model context when it was given to the cache
+    cache.save();
+    ValueSetExpansionOutcome reloaded = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext()).getExpansion(token);
+    assertNotSame(outcome, reloaded);
+    assertExpansionIsFrozen(reloaded);
+    deleteTempCacheDirectory(dir);
+  }
+
+  private void assertExpansionIsFrozen(ValueSetExpansionOutcome outcome) {
+    assertTrue(outcome.isFrozen());
+    assertTrue(outcome.getValueset().isFrozen());
+    assertThrows(IllegalStateException.class, () -> outcome.setTxLink("x"));
+    assertThrows(UnsupportedOperationException.class, () -> outcome.getAllErrors().add("x"));
+    assertThrows(IllegalStateException.class, () -> outcome.getValueset().setUrl("x"));
+    assertThrows(IllegalStateException.class, () -> outcome.getValueset().getExpansion().getContainsList().get(0).setCode("x"));
+    assertTrue(outcome.getValueset().getExpansion().getContainsList().get(0).getContainsList().isEmpty());
+  }
+
+  @Test
+  void testCachedExpansionIssuesAreFrozen() throws IOException {
+    TerminologyCache cache = createTerminologyCache();
+    List<OperationOutcome.OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.add(new OperationOutcome.OperationOutcomeIssueComponent());
+    ValueSetExpansionOutcome outcome = new ValueSetExpansionOutcome("error", TerminologyServiceErrorClass.UNKNOWN, null, issues);
+    CacheToken token = cache.generateExpandToken("http://example.org/fhir/ValueSet/test", new ExpansionOptions());
+    cache.cacheExpansion(token, outcome, false);
+    assertThrows(IllegalStateException.class, () -> cache.getExpansion(token).getIssues().get(0).setDiagnostics("x"));
+    assertThrows(UnsupportedOperationException.class, () -> cache.getExpansion(token).getIssues().clear());
+  }
+
+  /** each caller gets its own validation result, that it can change without changing the one that is cached */
+  @Test
+  void testCachedValidationCanBeChangedByTheCaller() throws IOException {
+    TerminologyCache cache = createTerminologyCache();
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    List<OperationOutcome.OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.add(new OperationOutcome.OperationOutcomeIssueComponent().addExpression("Coding.code"));
+    issues.get(0).getDetails().setText("issue");
+    ValidationResult original = new ValidationResult(ValidationMessage.IssueSeverity.WARNING, "message", issues);
+    cache.cacheValidation(token, original, false);
+
+    original.trimPath("Coding");
+    cache.getValidation(token).trimPath("Coding");
+    assertEquals("Coding.code", cache.getValidation(token).getIssues().get(0).getExpressionList().get(0).primitiveValue());
+  }
+
+  @Test
+  void testCachedCapabilitiesAndPropertiesCanNotBeChanged() throws IOException {
+    Path dir = createTempCacheDirectory();
+    TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+    cache.cacheTerminologyCapabilities("http://tx.example.org", new TerminologyCapabilities());
+    cache.cacheCapabilityStatement("http://tx.example.org", new CapabilityStatement());
+    TerminologyCache next = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+    for (TerminologyCache c : new TerminologyCache[] {cache, next}) {
+      assertThrows(IllegalStateException.class, () -> c.getTerminologyCapabilities("http://tx.example.org").setUrl("x"));
+      assertThrows(IllegalStateException.class, () -> c.getCapabilityStatement("http://tx.example.org").setUrl("x"));
+    }
+
+    Map<String, List<String>> properties = new HashMap<>();
+    properties.put("p", new ArrayList<>(List.of("v")));
+    CacheToken token = cache.generateLookupPropertiesToken("http://example.org/sys", null, "code", java.util.Set.of("p"));
+    cache.cacheLookupProperties(token, properties, true);
+    properties.get("p").add("later");
+    Map<String, List<String>> cached = cache.getLookupProperties(token).getProperties();
+    assertEquals(List.of("v"), cached.get("p"));
+    assertThrows(UnsupportedOperationException.class, () -> cached.put("q", List.of()));
+    assertThrows(UnsupportedOperationException.class, () -> cached.get("p").add("x"));
+    deleteTempCacheDirectory(dir);
   }
 
   @Test
@@ -633,6 +779,90 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
 
     private ValidationResult valid() {
       return new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "valid", null);
+    }
+
+    private CacheToken subsumesToken(TerminologyCache cache, Map<String, String> dependencies) {
+      Coding parent = new Coding("http://example.org/fhir/CodeSystem/local", "a", null);
+      Coding child = new Coding("http://example.org/fhir/CodeSystem/local", "b", null);
+      CacheToken token = cache.generateSubsumesToken(CacheTestUtils.validationOptions, parent, child, new Parameters());
+      if (dependencies != null) {
+        token.setDependencies(() -> new HashMap<>(dependencies));
+      }
+      return token;
+    }
+
+    @Test
+    void testSubsumptionIsDroppedWhenTheCodeSystemChanges() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      cache.setDependencyResolver(resolver());
+      states.put(CS, "a");
+      cache.cacheSubsumes(subsumesToken(cache, states), true, true);
+      cache.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertEquals(Boolean.TRUE, cache.getSubsumes(subsumesToken(cache, null)));
+
+      states.put(CS, "b");
+      cache.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertNull(cache.getSubsumes(subsumesToken(cache, null)));
+    }
+
+    @Test
+    void testSubsumptionIsCheckedInTheNextRun() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      cacheA.cacheSubsumes(subsumesToken(cacheA, Map.of(CS, "a")), true, true);
+      cacheA.save();
+
+      states.put(CS, "a");
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      cacheB.setDependencyResolver(resolver());
+      cacheB.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertEquals(Boolean.TRUE, cacheB.getSubsumes(subsumesToken(cacheB, null)));
+
+      states.put(CS, "b");
+      TerminologyCache cacheC = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      cacheC.setDependencyResolver(resolver());
+      cacheC.invalidate("http://example.org/fhir/CodeSystem/local");
+      assertNull(cacheC.getSubsumes(subsumesToken(cacheC, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /**
+     * What removeCS removes stays removed when the cache is saved, though it is still in the file until then: whether
+     * or not it says what it depends on, and whether or not the file has a nonce (one from version control doesn't),
+     * without which the save merges what is in the file
+     */
+    @ParameterizedTest
+    @CsvSource({"true,true", "true,false", "false,true", "false,false"})
+    void testRemovedAnswersDoNotComeBackFromTheFile(boolean hasDependencies, boolean hasNonce) throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      Map<String, String> dependencies = hasDependencies ? Map.of(CS, "a") : null;
+      cacheA.cacheSubsumes(subsumesToken(cacheA, dependencies), true, true);
+      cacheA.cacheValidation(validationToken(cacheA, dependencies), valid(), true);
+      cacheA.save();
+      if (!hasNonce) {
+        for (File f : dir.toFile().listFiles((d, n) -> n.endsWith(".nonce"))) {
+          Files.delete(f.toPath());
+        }
+      }
+
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      assertEquals(Boolean.TRUE, cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.removeCS("http://example.org/fhir/CodeSystem/local");
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.save();
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      assertNull(cacheB.getValidation(validationToken(cacheB, null)));
+
+      // an answer cached since is kept, and the next run has it
+      cacheB.cacheSubsumes(subsumesToken(cacheB, null), false, true);
+      cacheB.save();
+      TerminologyCache cacheC = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      assertEquals(Boolean.FALSE, cacheC.getSubsumes(subsumesToken(cacheC, null)));
+      if (!hasDependencies) {
+        assertNull(cacheC.getValidation(validationToken(cacheC, null)));
+      }
+      deleteTempCacheDirectory(dir);
     }
 
     @Test

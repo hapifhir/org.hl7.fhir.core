@@ -2,8 +2,8 @@ package org.hl7.fhir.standalone.terminology.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Parameters;
-import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.utilities.http.ResponseHeaderWatch;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 
 import java.util.Collection;
@@ -56,9 +56,10 @@ import java.util.concurrent.locks.ReentrantLock;
  * </ol>
  * and an answer may be used unless
  * <ol start="3">
- * <li><b>the cache was replaced since the request was admitted</b> - the answer is discarded and the request made
- * again, from the start, against the new cache. This holds for every request, including those that refer to nothing,
- * so that "the cache id never changes between a request's decision and its send" is true without exception.</li>
+ * <li><b>the cache was replaced since the request was admitted, and the request found it gone too</b> - it is made
+ * again, from the start, against the new cache. Any other answer, or error, stands: the server gave it with the cache
+ * the request was sent with, which it still had. Sending it again would repeat a request the server answered (a
+ * timeout, a 5xx), and a request that found nothing amiss would fail once the cache had gone twice.</li>
  * </ol>
  * The decision on what a request sends in full and what by reference, and the record of what the server holds, are
  * made only here, under this coordinator's lock.
@@ -91,20 +92,22 @@ import java.util.concurrent.locks.ReentrantLock;
  * <li><b>send</b> (no lock): the request takes out what goes by reference ({@link Request#send}) and sends.</li>
  * <li><b>complete</b> (lock): the ticket's in-flight count is given back, and then
  * <ul>
- * <li>if the generation has changed since the ticket was issued, the answer is discarded, whatever it was, and the
- * request made again (rule 3);</li>
- * <li>an answer: the claims become PRESENT, and the answer goes to the caller;</li>
+ * <li>if the generation has changed since the ticket was issued (another request found the cache gone, and it is
+ * being replaced), the ticket's claims went with the holdings. If this request found the cache gone too, it is made
+ * again (rule 3); otherwise its answer or error goes to the caller;</li>
+ * <li>the claims: the server says in the X-Cache-Added response header whether the request added what it sent to
+ * the cache (see "Knowing what a request added" on the tools IG's terminology-caching page), whatever the status of
+ * the answer. {@code true}: the claims become PRESENT - an operation that failed after the server added them (an
+ * unknown code system, a value set it can't expand) still leaves them in the cache, and sending them again would be
+ * a re-send, which the server may refuse. {@code false}: the claims are dropped - the server refused the request (a
+ * 422 for a resource sent again, or a request too big for any cache), the cache is sealed, or it's gone. No header
+ * (a server from before X-Cache-Added, or an answer from a proxy, or no answer at all): the claims become PRESENT
+ * for an answer, and are dropped for an error - whether the server took the request in isn't known, and a reference
+ * to something it doesn't have is a wrong answer, where sending it again is at worst refused;</li>
+ * <li>an answer goes to the caller;</li>
  * <li>"cache gone" (tx-issue-type cache-id-unknown, see {@link TerminologyClientContext#isCacheGone}): the cache is
  * restarted (below) and the request made again;</li>
- * <li>another error the server answered with a 4xx status: the claims become PRESENT, and the error goes to the
- * caller. The server took the request in, and a server with a cache stores what a request sends before it runs the
- * operation (FHIRsmith adds the tx-resources and the operation's value set to the cache first, and then works on the
- * request), so an operation that fails - an unknown code system, a value set it can't expand - still leaves them in
- * the cache. Sending them again would be a re-send, which the server may refuse (FHIRsmith refuses one of a resource
- * it holds with more than {@code cacheResendMaxConcepts} concepts, every time, until the cache is replaced);</li>
- * <li>any other error - a 5xx, a timeout, a connection that failed: the claims are dropped and the error goes to the
- * caller. Whether the server took the request in isn't known, and a reference to something it doesn't have is a
- * wrong answer, where sending it again is at worst refused.</li>
+ * <li>any other error goes to the caller.</li>
  * </ul>
  * Every thread waiting on the lock is woken.</li>
  * </ol>
@@ -113,7 +116,7 @@ import java.util.concurrent.locks.ReentrantLock;
  *
  * The thread whose current request found the cache gone sets the session STARTING, moves to a new generation and
  * forgets everything the server held, so no new request is admitted. It waits until every request of the old
- * generation has been answered (their answers are discarded by rule 3 and they wait to be admitted again), takes the
+ * generation has been answered (those that found the cache gone too wait to be admitted again: rule 3), takes the
  * cache id off the client, starts a new cache ({@code $cache-control}, outside the lock: STARTING keeps everyone out)
  * and gives the client the new id. If no new cache can be started, the session is NONE and requests go without one,
  * everything in full.
@@ -396,20 +399,25 @@ public final class ServerCacheCoordinator {
       Ticket ticket = admit(needs);
       T answer = null;
       RuntimeException error = null;
+      Boolean added;
       boolean mayRetry = again < MAX_SESSION_RETRIES;
-      try {
-        // from here on, complete() must be reached, or the ticket's claims and its in-flight count are never given
-        // back, and everyone waiting for them waits for ever
-        logDecision(ticket, logger);
-        answer = request.send(ticket.byReference);
-      } catch (RuntimeException e) {
-        error = e;
-      } catch (Error e) {
-        // not an answer: give the claims back, so no one waits for them for ever
-        complete(client, ticket, e, false, logger);
-        throw e;
+      // what the server says about the cache in its answer (X-Cache-Added), reported by the HTTP layer on this thread
+      try (ResponseHeaderWatch watch = ResponseHeaderWatch.open(TerminologyClientContext.CACHE_ID_HEADER, TerminologyClientContext.CACHE_ADDED_HEADER)) {
+        try {
+          // from here on, complete() must be reached, or the ticket's claims and its in-flight count are never given
+          // back, and everyone waiting for them waits for ever
+          logDecision(ticket, logger);
+          answer = request.send(ticket.byReference);
+        } catch (RuntimeException e) {
+          error = e;
+        } catch (Error e) {
+          // not an answer: give the claims back, so no one waits for them for ever
+          complete(client, ticket, e, Boolean.FALSE, false, logger);
+          throw e;
+        }
+        added = cacheAdded(watch);
       }
-      Outcome outcome = complete(client, ticket, error, mayRetry, logger);
+      Outcome outcome = complete(client, ticket, error, added, mayRetry, logger);
       if (outcome == Outcome.ACCEPTED) {
         return answer;
       }
@@ -430,7 +438,9 @@ public final class ServerCacheCoordinator {
     lock.lock();
     try {
       while (true) {
-        awaitNotStarting();
+        while (state == SessionState.STARTING) {
+          awaitToBeAdmitted();
+        }
         if (state != SessionState.ACTIVE || needs.isEmpty()) {
           // no cache, or nothing to decide: everything goes as it was built
           return issue(Collections.emptySet(), Collections.emptySet());
@@ -446,7 +456,7 @@ public final class ServerCacheCoordinator {
         if (conflict) {
           // nothing has been claimed yet, so there is nothing to give back: wait until something is settled, then
           // look again (all or nothing)
-          changed.awaitUninterruptibly();
+          awaitToBeAdmitted();
           continue;
         }
         Set<String> claims = new LinkedHashSet<>();
@@ -469,6 +479,24 @@ public final class ServerCacheCoordinator {
     }
   }
 
+  /**
+   * Wait, before admission, for something to change. Lock held, and nothing claimed. Interruptible, so that a thread
+   * pool can be stopped while its threads wait to send (an interrupted request fails, with the thread's interrupt
+   * status set). There's no time limit: what it waits for - a request in flight, a cache being started - ends when the
+   * server answers or the HTTP timeout passes.
+   * <p>
+   * The other waits aren't interruptible: they are made with the session STARTING, and leaving one would leave every
+   * other request waiting for ever. They too only wait for requests in flight, which the HTTP timeout ends
+   */
+  private void awaitToBeAdmitted() {
+    try {
+      changed.await();
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new FHIRException("Interrupted while waiting to send a request to the terminology server");
+    }
+  }
+
   /** a ticket in the current generation, counted in flight. Lock held */
   private Ticket issue(Set<String> claims, Set<String> byReference) {
     Ticket ticket = new Ticket(generation, claims, byReference);
@@ -480,10 +508,12 @@ public final class ServerCacheCoordinator {
    * The request's answer (error null) or error is in: give back its in-flight count, and decide what happens to the
    * answer (rule 3), to its claims, and - for "cache gone" - to the session.
    *
+   * @param added    what the server said in X-Cache-Added: whether the request added what it sent to the cache. null
+   *                 if it didn't say
    * @param mayRetry whether the request may be made again. If not, "cache gone" is the caller's error, and the cache
    *                 isn't replaced now: the next request finds it gone, and replaces it then
    */
-  private Outcome complete(ITerminologyClientN client, Ticket ticket, Throwable error, boolean mayRetry, ILoggingService logger) {
+  private Outcome complete(ITerminologyClientN client, Ticket ticket, Throwable error, Boolean added, boolean mayRetry, ILoggingService logger) {
     String lost = null;
     lock.lock();
     try {
@@ -493,21 +523,16 @@ public final class ServerCacheCoordinator {
       }
       changed.signalAll();
       if (ticket.generation != generation) {
-        // rule 3: what this request assumed about the cache was about one that is gone. Its claims went with the
-        // holdings when the generation changed
-        return Outcome.AGAIN;
-      }
-      if (error == null) {
-        for (String key : ticket.claims) {
-          if (holdings.get(key) == ticket) {
-            holdings.put(key, PRESENT);
-          }
+        // the cache this request was sent with has been replaced since: its claims went with the holdings when the
+        // generation changed. Rule 3: if it found the cache gone too, it goes again, with the new one. Otherwise the
+        // server answered it with the cache it was sent with, and that stands - a timeout or a 5xx isn't sent again
+        if (error != null && mayRetry && TerminologyClientContext.isCacheGone(error)) {
+          return Outcome.AGAIN;
         }
-        return Outcome.ACCEPTED;
+        return error == null ? Outcome.ACCEPTED : Outcome.FAILED;
       }
-      boolean gone = TerminologyClientContext.isCacheGone(error);
-      if (!gone && isAnswered4xx(error)) {
-        // the server took the request in, and stored what it sent before it failed the operation
+      // the server said whether it added what the request sent; if it didn't say, an answer means it did
+      if (added != null ? added : error == null) {
         for (String key : ticket.claims) {
           if (holdings.get(key) == ticket) {
             holdings.put(key, PRESENT);
@@ -516,6 +541,10 @@ public final class ServerCacheCoordinator {
       } else {
         dropClaims(ticket);
       }
+      if (error == null) {
+        return Outcome.ACCEPTED;
+      }
+      boolean gone = TerminologyClientContext.isCacheGone(error);
       if (gone && mayRetry && state == SessionState.STARTING) {
         // the cache is being ended (see end()): wait for that, and go again
         return Outcome.AGAIN;
@@ -545,17 +574,23 @@ public final class ServerCacheCoordinator {
   }
 
   /**
-   * Whether the server answered the request with a 4xx status: it took the request in, and failed it as a client
-   * error. So, as far as the cache is concerned, it has what the request sent (see the class javadoc)
+   * What the server said in X-Cache-Added, in its answer to the request: TRUE, it added what the request sent to the
+   * cache; FALSE, it added none of it; null, it didn't say - no answer came, or the answer had no X-Cache-Added (from
+   * a server from before it, or from a proxy), or one that isn't true or false
    */
-  static boolean isAnswered4xx(Throwable error) {
-    for (Throwable c = error; c != null; c = c.getCause() == c ? null : c.getCause()) {
-      if (c instanceof EFhirClientException) {
-        int code = ((EFhirClientException) c).getCode();
-        return code >= 400 && code < 500;
-      }
+  static Boolean cacheAdded(ResponseHeaderWatch watch) {
+    String value = watch.isAnswered() ? watch.getValue() : null;
+    if (value == null) {
+      return null;
     }
-    return false;
+    value = value.trim();
+    if ("true".equalsIgnoreCase(value)) {
+      return Boolean.TRUE;
+    }
+    if ("false".equalsIgnoreCase(value)) {
+      return Boolean.FALSE;
+    }
+    return null;
   }
 
   /** the ticket's claims are not on the server (as far as is known). Lock held */
