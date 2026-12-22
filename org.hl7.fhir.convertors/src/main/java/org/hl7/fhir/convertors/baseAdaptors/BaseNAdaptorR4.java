@@ -143,9 +143,18 @@ public class BaseNAdaptorR4 extends Base {
   @Override
   public void copyUserData(Base other) {
     // merge, as R6 does: names only on this object are kept
-    for (String n : other.getUserDataNames()) {
-      wrapped.setUserData(n, other.getUserData(n));
+    for (Map.Entry<String, Object> e : other.getUserDataSnapshot().entrySet()) {
+      wrapped.setUserData(e.getKey(), e.getValue());
     }
+  }
+
+  @Override
+  public Map<String, Object> getUserDataSnapshot() {
+    Map<String, Object> res = new HashMap<>();
+    for (String n : wrapped.getUserDataNames()) {
+      res.put(n, wrapped.getUserData(n));
+    }
+    return res;
   }
 
   @Override

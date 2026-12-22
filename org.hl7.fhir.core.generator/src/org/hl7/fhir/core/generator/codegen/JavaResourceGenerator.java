@@ -180,7 +180,7 @@ public class JavaResourceGenerator extends JavaBaseGenerator {
 
 		for (String s : sorted(analysis.getEnums().keySet())) {
   		EnumInfo e = analysis.getEnums().get(s);
-		  generateEnum(e);
+		  generateEnum(e, analysis.getClassName());
 		}
     for (TypeInfo t : analysis.getTypeList()) {
 		  generateType(analysis, t);
@@ -891,6 +891,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
   
     write(indent+"  @Override\n");
     write(indent+"  public Base makeProperty(String name) throws FHIRException {\n");
+    write(indent+"    checkNotFrozen();\n");
     write(indent+"    switch (name) {\n");
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -939,6 +940,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     boolean isInterface = analysis.isInterface();
     write(indent+"  @Override\n");
     write(indent+"  public Base setProperty(String name, Base value) throws FHIRException {\n");
+    write(indent+"    checkNotFrozen();\n");
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -990,6 +992,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     boolean isInterface = analysis.isInterface();
     write(indent+"  @Override\n");
     write(indent+"  public void removeChild(String name, Base value) throws FHIRException {\n");
+    write(indent+"    checkNotFrozen();\n");
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -1067,6 +1070,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     
     write(indent+"  @Override\n");
     write(indent+"  public Base addChild(String name) throws FHIRException {\n");
+    write(indent+"    checkNotFrozen();\n");
     boolean first = true;
     for (ElementDefinition e : children) {
       if (!isInterface) { 
@@ -1266,7 +1270,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     return e.getPath().equals(e.getBase().getPath());
   }
 
-  private void generateEnum(EnumInfo e) throws Exception {
+  private void generateEnum(EnumInfo e, String className) throws Exception {
 		String tn = e.getName();
 		String tns = tn;
 		if (tn.startsWith("Enumeration<")) {
@@ -1375,6 +1379,11 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
     write("            default: return \"?\";\n");
     write("          }\n"); 
     write("        }\n"); 
+    // manual code for an enum local to a class: configuration/{Class}.{Enum}.java (shared enums are done
+    // in JavaEnumerationsGenerator, keyed by the enum name alone)
+    if (config.getAdornments().containsKey(className+"."+tns)) {
+      write(config.getAdornments().get(className+"."+tns)+"\n");
+    }
 
 		write("    }\n");
 		write("\n");
@@ -1735,7 +1744,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		} else {
       jdoc(indent, replaceTitle(analysis.getName(), e.getDefinition()));
       writeAttributeAnnotation(indent, e, order, tn, analysis.getName(), analysis.getStructure());
-      writeWithHash(indent+"protected "+tn+" "+getElementName(e.getName(), true)+";\n");
+      // volatile: the getter creates a missing element on first read, under a lock, and a thread that
+      // reads the field without the lock must see the new element fully built (a list field needs no
+      // volatile, as a BaseList's own fields are final - see generateLazyListGetter)
+      writeWithHash(indent+"protected volatile "+tn+" "+getElementName(e.getName(), true)+";\n");
       write("\n");
 		}
 	}
@@ -1936,9 +1948,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write(indent+"  }\n");
         write(indent+"  return list;\n");
 		  } else {
-		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+listGenericType+">(this);\n");
-		    write(indent+"  return this."+getElementName(e.getName(), true)+"List;\n");
+		    generateLazyListGetter(indent, getElementName(e.getName(), true)+"List", listGenericType);
 		  }
 		  write(indent+"}\n\n");
 
@@ -1947,6 +1957,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		   */
 		  jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
 		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + "List" + ") { \n");
+		  write(indent+"  checkNotFrozen();\n");
 		  if (!e.unbounded()) {
         write(indent+"  if (the" + getTitle(getElementName(e.getName(), false)) + "List" + ".size() == 0) {\n");
         write(indent+"    this."+getElementName(e.getName(), true)+" = null;\n");
@@ -1989,6 +2000,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		     */
 		    jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		    write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"Element() {//2 \n");
+		    write(indent+"  checkNotFrozen();\n");
 		    if (!e.unbounded()) {
           write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
           write(indent+"    this."+getElementName(e.getName(), true)+" = new "+tn+"();\n");
@@ -1997,10 +2009,8 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
           write(indent+"  }\n");
           write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
 		    } else {
-  		    write(indent+"  "+tn+" t = new "+tn+"("+( tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+");\n");
-  		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-  		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+tn+">(this);\n");
-  		    write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+  		    write(indent+"  "+tn+" t = "+newPrimitive(tn)+";\n");
+  		    write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
   		    write(indent+"  return t;\n");
 		    }
 		    write(indent+"}\n");
@@ -2011,11 +2021,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		     */
 		    jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
 		    write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { //1\n");
-		    write(indent+"  "+tn+" t = new "+tn+"("+( tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+");\n");
+		    write(indent+"  checkNotFrozen();\n");
+		    write(indent+"  "+tn+" t = "+newPrimitive(tn)+";\n");
 		    write(indent+"  t.setValue(value);\n");
-		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		    write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+tn+">(this);\n");
-		    write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		    write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
 		    write(indent+"  return this;\n");
 		    write(indent+"}\n");
 		    write("\n");
@@ -2028,7 +2037,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		    write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
 		    write(indent+"    return false;\n");
 		    write(indent+"  for ("+tn+" v : this."+getElementName(e.getName(), true)+"List)\n");
-		    if (isJavaPrimitive(e) && !tn.startsWith("Enum")) // GG: not sure why this is different? 
+		    if (config.getIni().hasProperty("versioned-canonical", e.getPath())) {
+		      // configuration.ini [versioned-canonical]: a canonical list where hasX(url) also matches url|version
+		      write(indent+"    if (v.getValue().equals(value) || v.getValue().startsWith(value+\"|\")) // "+sanitizeComment(e.typeSummary())+"\n");
+		    } else if (isJavaPrimitive(e) && !tn.startsWith("Enum")) // GG: not sure why this is different? 
 		      write(indent+"    if (v.getValue().equals(value)) // "+sanitizeComment(e.typeSummary())+"\n");
 		    else
 		      write(indent+"    if (v.getValue().equals(value)) // "+sanitizeComment(e.typeSummary())+"\n");
@@ -2045,6 +2057,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		         * addXXX() for repeatable composite
 		         */
 		        write(indent+"public "+tn+" add"+getTitle(getElementName(e.getName(), false))+"() { //3\n");
+		        write(indent+"  checkNotFrozen();\n");
 		        if (!e.unbounded()) {
 		          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
 		          write(indent+"    this."+getElementName(e.getName(), true)+" = new "+tn+"();\n");
@@ -2054,9 +2067,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");		        
 		        } else {
 		          write(indent+"  "+tn+" t = new "+tn+"();\n");
-		          write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		          write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+tn+">(this);\n");
-		          write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		          write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
 		          write(indent+"  return t;\n");
 		        }
 		        write(indent+"}\n");
@@ -2066,6 +2077,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		       * addXXX(foo) for repeatable composite
 		       */
 		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3\n");
+		      write(indent+"  checkNotFrozen();\n");
 		      if (!e.unbounded()) {
             write(indent+"  if (this."+getElementName(e.getName(), true)+" == null) {\n");
             write(indent+"    this."+getElementName(e.getName(), true)+" = t;\n");
@@ -2075,9 +2087,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		      } else {
 		        write(indent+"  if (t == null)\n");
 		        write(indent+"    return this;\n");
-		        write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		        write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+tn+">(this);\n");
-		        write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		        write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
 		      }
           write(indent+"  return this;\n");
 		      write(indent+"}\n");
@@ -2087,11 +2097,10 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		       * addXXX(foo) for repeatable composite
 		       */
 		      write(indent+"public "+className+" add"+getTitle(getElementName(e.getName(), false))+"("+tn+" t) { //3\n");
+		      write(indent+"  checkNotFrozen();\n");
 		      write(indent+"  if (t == null)\n");
 		      write(indent+"    return this;\n");
-		      write(indent+"  if (this."+getElementName(e.getName(), true)+"List == null)\n");
-		      write(indent+"    this."+getElementName(e.getName(), true)+"List = new BaseList<"+tn+">(this);\n");
-		      write(indent+"  this."+getElementName(e.getName(), true)+"List.add(t);\n");
+		      write(indent+"  get"+getTitle(getElementName(e.getName(), false))+"List().add(t);\n");
 		      write(indent+"  return this;\n");
 		      write(indent+"}\n");
 		      write("\n");          
@@ -2108,6 +2117,13 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 		      } else {
             write(indent+"  if ("+getElementName(e.getName(), false)+" == null) {\n");
 		      }
+		      // a frozen object isn't changed: the caller gets a detached empty element, itself frozen, so
+		      // reading it gives nothing and writing to it fails (as writing to the frozen object would)
+		      write(indent+"    if (isFrozen()) {\n");
+		      write(indent+"      "+tn+" d = "+(definitions.hasPrimitiveType(e.typeSummary()) ? newPrimitive(tn) : "new "+tn+"()")+";\n");
+		      write(indent+"      d.freeze();\n");
+		      write(indent+"      return d;\n");
+		      write(indent+"    }\n");
 		      if ((definitions.hasPrimitiveType(e.typeSummary()))) {
 		        write(indent+"    add" + getTitle(getElementName(e.getName(), false)) + "Element();\n");
 		      } else {
@@ -2131,21 +2147,11 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
            * Reference#getReferenceElement is defined differently in BaseReference.java?
            */
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element_() { \n");
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+( tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+"); // bb\n");
-          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn), true);
           write(indent+"}\n");
         } else { 
           write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"Element() { \n");
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+( tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+"); // bb\n");
-          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
+          generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, newPrimitive(tn), true);
           write(indent+"}\n");
         }
         write("\n");
@@ -2160,6 +2166,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+"). This is the underlying object with id, value and extensions. The accessor \"get"+getTitle(getElementName(e.getName(), false))+"\" gives direct access to the value");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"Element("+tn+" value) { \n");
+        write(indent+"  checkNotFrozen();\n");
         write(indent+"  if (value != null) {\n");
         write(indent+"    value.setModelContext(this.modelContext);\n");
         write(indent+"  }\n");
@@ -2213,16 +2220,15 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+tn+" get"+getTitle(getElementName(e.getName(), false))+"() { \n");
         if (!tn.equals("Resource") && !tn.equals("DataType") && !tn.endsWith(".DataType")) {
-          write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-          write(indent+"    if (Configuration.errorOnAutoCreate())\n");
-          write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(getElementName(e.getName(), true))+"\");\n");
-          write(indent+"    else if (Configuration.doAutoCreate())\n");
-          if ("XhtmlNode".equals(tn))
-            write(indent+"      this."+getElementName(e.getName(), true)+" = new XhtmlNode(NodeType.Element, \"div\"); // cc.1\n");
-          else
-          write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"(this.modelContext); // cc\n");
+          if ("XhtmlNode".equals(tn)) {
+            // an XhtmlNode is not a Base, so it can't be frozen: a frozen object hands out a detached one
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new XhtmlNode(NodeType.Element, \"div\")", false);
+          } else {
+            generateLazyElementGetter(indent, className, getElementName(e.getName(), true), tn, "new "+tn+"(this.modelContext)", true);
+          }
+        } else {
+          write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
         }
-        write(indent+"  return this."+getElementName(e.getName(), true)+";\n");
         write(indent+"}\n");
         write("\n");
         if (e.getType().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
@@ -2230,11 +2236,24 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
             jdoc(indent, "@return {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
             String ttn = getTypename(t);
             write(indent+"public "+ttn+" get"+getTitle(getElementName(e.getName(), false))+ttn+"() throws FHIRException { \n");
-            write(indent+"  if (this."+getElementName(e.getName(), true)+" == null)\n");
-            write(indent+"    this."+getElementName(e.getName(), true)+" = new "+ttn+"();\n");
-            write(indent+"  if (!(this."+getElementName(e.getName(), true)+" instanceof "+ttn+"))\n");
-            write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+this."+getElementName(e.getName(), true)+".getClass().getName()+\" was encountered\");\n");
-            write(indent+"  return ("+ttn+") this."+getElementName(e.getName(), true)+";\n");
+            write(indent+"  "+tn+" v = this."+getElementName(e.getName(), true)+";\n");
+            write(indent+"  if (v == null) {\n");
+            write(indent+"    if (isFrozen()) {\n");
+            write(indent+"      "+ttn+" d = new "+ttn+"();\n");
+            write(indent+"      d.freeze();\n");
+            write(indent+"      return d;\n");
+            write(indent+"    }\n");
+            write(indent+"    synchronized (this) {\n");
+            write(indent+"      v = this."+getElementName(e.getName(), true)+";\n");
+            write(indent+"      if (v == null) {\n");
+            write(indent+"        v = new "+ttn+"();\n");
+            write(indent+"        this."+getElementName(e.getName(), true)+" = v;\n");
+            write(indent+"      }\n");
+            write(indent+"    }\n");
+            write(indent+"  }\n");
+            write(indent+"  if (!(v instanceof "+ttn+"))\n");
+            write(indent+"    throw new FHIRException(\"Type mismatch: the type "+escapeJavaString(ttn)+" was expected, but \"+v.getClass().getName()+\" was encountered\");\n");
+            write(indent+"  return ("+ttn+") v;\n");
             write(indent+"}\n");
             write("\n");
             write(indent+"public boolean has"+getTitle(getElementName(e.getName(), false))+ttn+"() { \n");
@@ -2249,6 +2268,7 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
         write("\n");
         jdoc(indent, "@param value {@link #"+getElementName(e.getName(), true)+"} ("+replaceTitle(analysis.getName(), e.getDefinition())+")");
         write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+tn+" value) { \n");
+        write(indent+"  checkNotFrozen();\n");
         if (e.getType().size() > 1 && (tn.equals("DataType") || !tn.endsWith(".DataType"))) {
           write(indent+"  if (value != null && !(");
           boolean first = true;
@@ -2407,9 +2427,76 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
 
   }
 
+  /**
+   * The body of a repeating element's list getter. The list is created on first read, so a getter is a
+   * write, and several threads may read the same (shared, e.g. cached) object at once. So:
+   * - creation happens under the object's lock, and the field is read again under it, so only one list
+   *   is ever stored and every caller gets that one (two lists, one replacing the other, would lose
+   *   whatever was added to the first);
+   * - the getter returns its local, not the field read again;
+   * - the field needn't be volatile: a BaseList's fields are final, so a thread that sees the reference
+   *   without the lock sees a fully built list;
+   * - a frozen object is not changed: an empty, unmodifiable list is returned instead.
+   * This makes reading thread safe. Writing to a shared object still isn't (see Base.freeze())
+   */
+  private void generateLazyListGetter(String indent, String field, String type) throws IOException {
+    write(indent+"  List<"+type+"> l = this."+field+";\n");
+    write(indent+"  if (l == null) {\n");
+    write(indent+"    if (isFrozen()) {\n");
+    write(indent+"      return java.util.Collections.emptyList();\n");
+    write(indent+"    }\n");
+    write(indent+"    synchronized (this) {\n");
+    write(indent+"      l = this."+field+";\n");
+    write(indent+"      if (l == null) {\n");
+    write(indent+"        l = new BaseList<"+type+">(this);\n");
+    write(indent+"        this."+field+" = l;\n");
+    write(indent+"      }\n");
+    write(indent+"    }\n");
+    write(indent+"  }\n");
+    write(indent+"  return l;\n");
+  }
+
+  /**
+   * The body of a getter that creates a missing single element (when Configuration.doAutoCreate()): as for
+   * lists (see generateLazyListGetter), it's created under the object's lock and only one is stored, but the
+   * field is volatile (see generateField), as the element's own fields aren't final. A frozen object isn't
+   * changed: the caller gets a detached empty element, frozen too when it can be (an XhtmlNode can't)
+   */
+  private void generateLazyElementGetter(String indent, String className, String field, String type, String newExpr, boolean freezable) throws IOException {
+    write(indent+"  "+type+" v = this."+field+";\n");
+    write(indent+"  if (v == null) {\n");
+    write(indent+"    if (Configuration.errorOnAutoCreate()) {\n");
+    write(indent+"      throw new Error(\"Attempt to auto-create "+escapeJavaString(className)+"."+escapeJavaString(field)+"\");\n");
+    write(indent+"    }\n");
+    write(indent+"    if (Configuration.doAutoCreate()) {\n");
+    write(indent+"      if (isFrozen()) {\n");
+    write(indent+"        "+type+" d = "+newExpr+";\n");
+    if (freezable) {
+      write(indent+"        d.freeze();\n");
+    }
+    write(indent+"        return d;\n");
+    write(indent+"      }\n");
+    write(indent+"      synchronized (this) {\n");
+    write(indent+"        v = this."+field+";\n");
+    write(indent+"        if (v == null) {\n");
+    write(indent+"          v = "+newExpr+";\n");
+    write(indent+"          this."+field+" = v;\n");
+    write(indent+"        }\n");
+    write(indent+"      }\n");
+    write(indent+"    }\n");
+    write(indent+"  }\n");
+    write(indent+"  return v;\n");
+  }
+
+  /** the constructor call for a primitive (or Enumeration) element, with this object's model context */
+  private String newPrimitive(String tn) {
+    return "new "+tn+"("+(tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+")";
+  }
+
   private void generateSetter(ElementDefinition e, String indent, String className, String tn, String simpleType, String rn) throws IOException {
     jdoc(indent, "@param value "+replaceTitle(rn, e.getDefinition()));
     write(indent+"public "+className+" set"+getTitle(getElementName(e.getName(), false))+"("+simpleType+" value) { \n");
+    write(indent+"  checkNotFrozen();\n");
     if ("long".equals(simpleType) || "double".equals(simpleType)) {
       write(indent+"      this."+getElementName(e.getName(), true)+" = new "+tn+"("+( tn.startsWith("Enum") ? "modelContext, new "+tn.substring(12, tn.length()-1)+"EnumFactory(modelContext)" : "modelContext")+");\n");
       write(indent+"    this."+getElementName(e.getName(), true)+".setValue(value);\n");      
@@ -2486,7 +2573,8 @@ private void generatePropertyMaker(Analysis analysis, TypeInfo ti, String indent
        * setXXX(List<foo>) for repeating type
        */
       jdoc(indent, "@return Returns a reference to <code>this</code> for easy method chaining");
-      write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + "List" + ") { \n");
+		  write(indent+"public " + className + " set"+getTitle(getElementName(e.getName(), false))+"List(" + "List<"+listGenericType+"> the" + getTitle(getElementName(e.getName(), false)) + "List" + ") { \n");
+		  write(indent+"  checkNotFrozen();\n");
       write(indent+"  throw new Error(\"The resource type \\\""+escapeJavaString(analysis.getName())+"\\\" does not implement the property \\\""+escapeJavaString(e.getName())+"\\\"\"); \n");
       write(indent+"}\n");
 

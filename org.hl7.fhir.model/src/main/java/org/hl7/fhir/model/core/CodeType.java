@@ -143,6 +143,8 @@ public class CodeType extends StringType implements Comparable<CodeType>, ICodin
   }
   
   public CodeType setSystem(String system) {
+    checkNotFrozen();
+
     this.system = system;
     return this;
   }

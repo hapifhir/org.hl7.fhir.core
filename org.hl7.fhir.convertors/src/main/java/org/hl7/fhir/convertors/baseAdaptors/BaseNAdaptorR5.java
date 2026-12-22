@@ -16,7 +16,9 @@ import org.hl7.fhir.r5.model.TypeConvertor;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 
@@ -146,9 +148,18 @@ public class BaseNAdaptorR5 extends Base {
   @Override
   public void copyUserData(Base other) {
     // merge, as R6 does: names only on this object are kept
-    for (String n : other.getUserDataNames()) {
-      wrapped.setUserData(n, other.getUserData(n));
+    for (Map.Entry<String, Object> e : other.getUserDataSnapshot().entrySet()) {
+      wrapped.setUserData(e.getKey(), e.getValue());
     }
+  }
+
+  @Override
+  public Map<String, Object> getUserDataSnapshot() {
+    Map<String, Object> res = new HashMap<>();
+    for (String n : wrapped.getUserDataNames()) {
+      res.put(n, wrapped.getUserData(n));
+    }
+    return res;
   }
 
   @Override

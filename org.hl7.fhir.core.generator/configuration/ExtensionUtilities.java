@@ -1391,6 +1391,34 @@ public class ExtensionUtilities {
     return result;
   }
 
+  public static Long getExtensionLong(Base context, String url) {
+    boolean found = false;
+    Long result = null;
+    for (Extension ext : getAllExtensions(context, url)) {
+      if (ext.hasUrl() && ext.getUrl().equals(url)) {
+        if (found) {
+          throw new FHIRException("Multiple Extensions for "+url);
+        } else if (ext.hasValueInteger64Type()) {
+          found = true;
+          result = ext.getValueInteger64Type().getValue();
+        }
+      }
+    }
+    return result;
+  }
+
+  public static List<Long> getExtensionLongList(Base context, String url) {
+    List<Long> result = new ArrayList<>();
+    for (Extension ext : getAllExtensions(context, url)) {
+      if (ext.hasUrl() && ext.getUrl().equals(url)) {
+        if (ext.hasValueInteger64Type()) {
+          result.add(ext.getValueInteger64Type().getValue());
+        }
+      }
+    }
+    return result;
+  }
+
   public static List<Integer> getExtensionIntList(Base context, String url) {
     List<Integer> result = new ArrayList<>();
     for (Extension ext : getAllExtensions(context, url)) {

@@ -159,23 +159,18 @@
   }
 
 
-  public ParametersParameterComponent getPart(String name) {
-    for (ParametersParameterComponent t : getPartList()) {
-      if (name.equals(t.getName())) {
-        return t;
+  public String getParameterString(String name) {
+    for (ParametersParameterComponent p : getParameterList()) {
+      if (p.getName().equals(name)) {
+        if (p.getValue() instanceof PrimitiveType)
+          return ((PrimitiveType) p.getValue()).primitiveValue();
       }
     }
     return null;
   }
 
-
-  public boolean hasPart(String name) {
-    for (ParametersParameterComponent t : getPartList()) {
-      if (name.equals(t.getName())) {
-        return true;
-      }
-    }
-    return false;
+  public void clearParameters(String name) {
+    getParameterList().removeIf(p -> name.equals(p.getName()));
   }
 
 

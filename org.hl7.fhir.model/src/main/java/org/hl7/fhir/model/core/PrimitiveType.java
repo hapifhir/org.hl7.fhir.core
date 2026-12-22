@@ -121,6 +121,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public void fromStringValue(String theValue) {
+    checkNotFrozen();
 		myStringValue = theValue;
 		if (theValue == null) {
 			myCoercedValue = null;
@@ -176,7 +177,8 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public PrimitiveType<T> setValue(T theValue) {
-		myCoercedValue = theValue;
+    checkNotFrozen();
+    myCoercedValue = theValue;
 		updateStringValue();
 		return this;
 	}
@@ -191,7 +193,8 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	protected void updateStringValue() {
-		if (myCoercedValue == null) {
+    checkNotFrozen();
+    if (myCoercedValue == null) {
 			myStringValue = null;
 		} else {
 			// NB this might be null
@@ -248,6 +251,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
    * Yes, you can cut yourself with this method... 
    */
   protected void forceStringValue(String value) {
+    checkNotFrozen();
     myStringValue = value;
   }
   

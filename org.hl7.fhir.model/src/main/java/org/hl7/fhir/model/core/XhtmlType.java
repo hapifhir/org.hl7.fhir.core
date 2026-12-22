@@ -44,7 +44,9 @@ import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-
+/**
+ * The XHTML is not currently subject to freezing; this will be reviewed in the future
+ */
 public class XhtmlType extends PrimitiveType<String> {
 
   private Narrative place;

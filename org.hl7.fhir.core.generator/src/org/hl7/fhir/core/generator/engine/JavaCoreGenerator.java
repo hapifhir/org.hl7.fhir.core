@@ -100,6 +100,7 @@ public class JavaCoreGenerator {
     Definitions master = VersionUtilities.isR4BVer(version) ? DefinitionsLoaderR4B.load(npm) : DefinitionsLoaderR5.load(npm); 
     master.getPackages().add(npm.name()+"#"+npm.version());
     master.fix();
+    applyTypeOverrides(master, config);
     markValueSets(master, config);
     
     System.out.println("Load hl7.fhir."+pid+".expansions");
@@ -212,8 +213,9 @@ public class JavaCoreGenerator {
         extensions.put(sd.getUrl(), sd);
       }
     }
-    loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.extensions", "");
-    loadPackageforExtensions(pcm, master, extensions, "hl7.terminology.r5", "tx");
+    // pinned: an unversioned load takes whatever is newest in the cache, so the generated code changes under you
+    loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.extensions#5.4.1", "");
+    loadPackageforExtensions(pcm, master, extensions, "hl7.terminology.r5#7.5.0", "tx");
     loadPackageforExtensions(pcm, master, extensions, "hl7.fhir.uv.tools#current", "tools");
     JavaExtensionsGenerator exgen = new JavaExtensionsGenerator(Utilities.path(dest, "src", "main", "java", "org", "hl7", "fhir", jid, "extensions"), master, config, date, npm.version(), jid, elementInfo, genClassList);
     exgen.generate(extensions);
@@ -267,6 +269,46 @@ public class JavaCoreGenerator {
   }
 
   @SuppressWarnings("unchecked")
+  /**
+   * [type-overrides] in configuration.ini: {element path} = {type code}. For an element whose type in the
+   * package is wrong and can't be fixed at the source for this build - e.g. NamingSystem.usage is string in
+   * hl7.fhir.r6.core#6.0.0-snapshot1, where MetadataResource.usage (which NamingSystem implements) is
+   * markdown. Applied to the snapshot and differential before anything is analysed, so the classes and all
+   * the parsers agree
+   */
+  private void applyTypeOverrides(Definitions defns, Configuration config) {
+    String[] paths = config.getIni().getPropertyNames("type-overrides");
+    if (paths == null) {
+      return;
+    }
+    for (String path : paths) {
+      String type = config.getIni().getStringProperty("type-overrides", path).trim();
+      String sdName = path.contains(".") ? path.substring(0, path.indexOf(".")) : path;
+      StructureDefinition sd = defns.getStructures().get("http://hl7.org/fhir/StructureDefinition/"+sdName);
+      if (sd == null) {
+        throw new Error("type-overrides: no StructureDefinition for "+path);
+      }
+      int count = 0;
+      for (ElementDefinition ed : sd.getSnapshot().getElement()) {
+        if (ed.getPath().equals(path)) {
+          ed.getType().clear();
+          ed.addType().setCode(type);
+          count++;
+        }
+      }
+      for (ElementDefinition ed : sd.getDifferential().getElement()) {
+        if (ed.getPath().equals(path) && ed.hasType()) {
+          ed.getType().clear();
+          ed.addType().setCode(type);
+        }
+      }
+      if (count == 0) {
+        throw new Error("type-overrides: no element "+path+" in "+sd.getVersionedUrl());
+      }
+      System.out.println("Type override: "+path+" = "+type);
+    }
+  }
+
   private void markValueSets(Definitions defns, Configuration config) {
     for (StructureDefinition sd : defns.getStructures().getList()) {
       if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && sd.getKind() != StructureDefinitionKind.PRIMITIVETYPE && !sd.getName().contains(".")) {

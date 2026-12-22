@@ -55,7 +55,21 @@ public abstract class Base implements Serializable, IBase, IElement {
   @Getter protected IModelContext modelContext;
 
   /**
-   * 2. User data. User appended data items - allow users to add extra information to the class
+   * 2. Freezing support.
+   *
+   * The object can be frozen (thread-safe support). Once frozen, any changess are rejected.
+   *
+   * Note that a frozen object can be unfrozen
+   */
+  @Getter volatile boolean frozen;
+
+  /**
+   * freezing the userData is a choice; it's a thread safe side channel
+   */
+  @Getter volatile boolean userDataFrozen;
+
+  /**
+   * 3. User data. User appended data items - allow users to add extra information to the class
    */
   /**
    * user data. Thread safe: the map is a ConcurrentHashMap, created lazily with a compare-and-set so that two threads
@@ -74,23 +88,13 @@ public abstract class Base implements Serializable, IBase, IElement {
   private static final java.util.concurrent.atomic.AtomicReferenceFieldUpdater<Base, Map> USER_DATA =
       java.util.concurrent.atomic.AtomicReferenceFieldUpdater.newUpdater(Base.class, Map.class, "userData");
 
-  @SuppressWarnings("unchecked")
-  private Map<String, Object> userDataForWrite() {
-    Map<String, Object> ud = userData;
-    if (ud == null) {
-      USER_DATA.compareAndSet(this, null, new java.util.concurrent.ConcurrentHashMap<String, Object>());
-      ud = userData; // either ours, or the one another thread got in first with
-    }
-    return ud;
-  }
-
   /**
-   * 3. Post Validation Definition information
+   * 4. Post Validation Definition information
    */
   private transient List<ValidationInformation> validationInfo;
 
   /**
-   * 4. comment support - some formats carry comments, and they are captured here
+   * 5. comment support - some formats carry comments, and they are captured here
    */
   private List<String> formatCommentsPre;
   private List<String> formatCommentsPost;
@@ -121,6 +125,7 @@ public abstract class Base implements Serializable, IBase, IElement {
     if (modelContext == null) {
       return; // FIXME: really?
     }
+    checkNotFrozen();
     if (this.modelContext != null && !this.modelContext.isCompatibleModelContext(modelContext)) {
       throw new FHIRException("Attempt to change the model context of an instance that already has one ("+describeContext(this.modelContext)+" -> "+describeContext(modelContext)+")");
     }
@@ -136,6 +141,7 @@ public abstract class Base implements Serializable, IBase, IElement {
    * since the tree may be in a mixed state
    */
   public void changeModelContext(IModelContext modelContext) {
+    checkNotFrozen();
     this.modelContext = modelContext;
     forEachChild((parent, name, index, child) -> {
       child.changeModelContext(modelContext);
@@ -287,6 +293,62 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
   //endregion
 
+  //region Freezing
+
+  /**
+   * Freeze an object - and all it's contained objects
+   *
+   * Note that if an object lives in more than one tree, it's frozen in all of them.
+   */
+  public void freeze() {
+    this.frozen = true;
+    forEachChild((parent, name, index, child) -> {
+      child.freeze();
+      return false;
+    });
+  }
+
+  /**
+   * Unfreeze an object - and all it's contained objects
+   *
+   * Note that if an object lives in more than one tree, it's unfrozen in all of them.
+   *
+   * this routine should be used with real care; typically, once an object is frozen,
+   * it's never safe to unfreeze it
+   */
+  public void unfreeze() {
+    this.frozen = false;
+    this.userDataFrozen = false;
+    forEachChild((parent, name, index, child) -> {
+      child.unfreeze();
+      return false;
+    });
+  }
+
+  /**
+   * Freeze an object's userData - and all it's contained objects
+   *
+   * UserData is separate to the object itself; freezing it is a separate decision
+   *
+   * Note that if an object lives in more than one tree, it's userData frozen in all of them.
+   */
+  public void freezeUserData() {
+    this.userDataFrozen = true;
+    this.frozen = true;
+    forEachChild((parent, name, index, child) -> {
+      child.freezeUserData();
+      return false;
+    });
+  }
+
+  protected void checkNotFrozen() {
+    if (frozen) {
+      throw new Error("This object is frozen and cannot be changed");
+    }
+  }
+
+  //endregion
+
   //region User Data
   /**
    * The named user data item, or null if it is absent or was set to null (hasUserData tells those apart)
@@ -298,17 +360,36 @@ public abstract class Base implements Serializable, IBase, IElement {
     Object v = ud.get(name);
     return v == NULL_USER_DATA ? null : v;
   }
-  
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> userDataForWrite() {
+    checkUserDataNotFrozen();
+    Map<String, Object> ud = userData;
+    if (ud == null) {
+      USER_DATA.compareAndSet(this, null, new java.util.concurrent.ConcurrentHashMap<String, Object>());
+      ud = userData; // either ours, or the one another thread got in first with
+    }
+    return ud;
+  }
+
+  private void checkUserDataNotFrozen() {
+    if (userDataFrozen) {
+      throw new Error("This object is frozen and cannot be changed");
+    }
+  }
+
   /**
    * Set the named user data item, replacing any existing value. A null value is kept as a value:
    * the name stays present, so hasUserData(name) is true and getUserData(name) returns null (clearUserData(name) removes it)
    */
   public void setUserData(String name, Object value) {
+    checkUserDataNotFrozen();
     userDataForWrite().put(name, value == null ? NULL_USER_DATA : value);
   }
 
   /** remove the named user data item, if present */
   public void clearUserData(String name) {
+    checkUserDataNotFrozen();
     Map<String, Object> ud = userData;
     if (ud != null)
       ud.remove(name);
@@ -318,6 +399,7 @@ public abstract class Base implements Serializable, IBase, IElement {
    * Clear all user Data
    */
   public void clearUserData() {
+    checkUserDataNotFrozen();
     userData  = null;
   }
 
@@ -325,6 +407,9 @@ public abstract class Base implements Serializable, IBase, IElement {
   public void setUserDataINN(String name, Object value) {
     if (value == null)
       return;
+    if (userDataFrozen) {
+      throw new Error("This object is frozen and cannot be changed");
+    }
     userDataForWrite().put(name, value);
   }
 
@@ -358,30 +443,51 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   /** merge the other object's user data into this one - shared names are overwritten, others are kept */
   public void copyUserData(Base other) {
-    // through the accessors, not other.userData: a subclass (e.g. a version adaptor) may keep its user data somewhere else
-    Set<String> names = other.getUserDataNames();
-    if (!names.isEmpty()) {
+    // one copy of the other's entries, not names then values: a name removed by another thread in between
+    // would otherwise arrive here as 'set to null'. Through getUserDataSnapshot(), not other.userData: a
+    // subclass (e.g. a version adaptor) may keep its user data somewhere else
+    Map<String, Object> src = other.getUserDataSnapshot();
+    if (!src.isEmpty()) {
       Map<String, Object> ud = userDataForWrite();
-      for (String n : names) {
-        Object v = other.getUserData(n);
-        ud.put(n, v == null ? NULL_USER_DATA : v);
+      for (Map.Entry<String, Object> e : src.entrySet()) {
+        ud.put(e.getKey(), e.getValue() == null ? NULL_USER_DATA : e.getValue());
       }
     }
   }
 
-  public Set<String> getUserDataNames() {
+  /**
+   * A copy of this object's user data: each name with its value, or null for a name set to null. Each entry
+   * is one that was present together (other threads may change the user data while it is copied, so the
+   * copy as a whole may mix earlier and later entries). A subclass that keeps its user data somewhere else
+   * overrides this along with the other accessors
+   */
+  public Map<String, Object> getUserDataSnapshot() {
+    Map<String, Object> res = new HashMap<>();
     Map<String, Object> ud = userData;
-    if (ud == null) {
-      return new HashSet<>();
-    } else {
-      return ud.keySet();
+    if (ud != null) {
+      for (Map.Entry<String, Object> e : ud.entrySet()) {
+        res.put(e.getKey(), e.getValue() == NULL_USER_DATA ? null : e.getValue());
+      }
     }
+    return res;
+  }
+
+  public Set<String> getUserDataNames() {
+    Set<String> set = new HashSet<>();
+    Map<String, Object> ud = userData;
+    if (ud != null) {
+      set.addAll(ud.keySet());
+    }
+    return set;
   }
 
   //endregion
 
   //region Format Comments
 
+  // technically, format comments are not subject to freezing.
+  // we could make them so, but the yield for this seems small;
+  // their only use is round-tripping. (well, except that it's not; so this is a todo)
 
   /** true if any source-format comments (XML/JSON comments captured by the parsers for round-tripping) are present */
   public boolean hasFormatComment() {
@@ -411,7 +517,6 @@ public abstract class Base implements Serializable, IBase, IElement {
       formatCommentsPost = new ArrayList<String>();
     return formatCommentsPost;
   }  
-  
 
   public void copyFormatComments(Base other) {
     if (other.hasFormatComment()) {
@@ -1031,6 +1136,9 @@ public abstract class Base implements Serializable, IBase, IElement {
   //endregion
 
   //region Validation Information
+
+  // todo: make this freezeable or return a copy in getValidationInfo
+
   /** true if the validator has recorded any definition matches on this element */
   public boolean hasValidationInfo() {
     return validationInfo != null;
@@ -1061,6 +1169,7 @@ public abstract class Base implements Serializable, IBase, IElement {
    * same structure/definition/mode again returns the existing record rather than duplicating it
    */
   public ValidationInformation addDefinition(StructureDefinition structure, ElementDefinition defn, ValidationInformation.ValidationMode mode) {
+    checkNotFrozen();
     if (validationInfo == null) {
       validationInfo = new ArrayList<>();
     }

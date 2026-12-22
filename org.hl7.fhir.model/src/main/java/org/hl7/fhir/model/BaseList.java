@@ -62,6 +62,7 @@ public class BaseList<E extends Base> extends AbstractList<E> implements Seriali
 
   @Override
   public E set(int index, E element) {
+    owner.checkNotFrozen();
     if (element != null) {
       element.setModelContext(owner.modelContext);
     }
@@ -70,6 +71,7 @@ public class BaseList<E extends Base> extends AbstractList<E> implements Seriali
 
   @Override
   public void add(int index, E element) {
+    owner.checkNotFrozen();
     if (element != null) {
       element.setModelContext(owner.modelContext);
     }
@@ -79,6 +81,7 @@ public class BaseList<E extends Base> extends AbstractList<E> implements Seriali
 
   @Override
   public E remove(int index) {
+    owner.checkNotFrozen();
     modCount++;
     return list.remove(index);
   }

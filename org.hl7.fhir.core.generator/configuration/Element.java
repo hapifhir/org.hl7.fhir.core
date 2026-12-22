@@ -242,10 +242,6 @@
   public StandardsStatus getStandardsStatus() {
     return ExtensionUtilities.getStandardsStatus(this);
   }
-  
-  public void setStandardsStatus(StandardsStatus status) {
-    ExtensionUtilities.setStandardsStatus(this, status, null, null);
-  }
 
    public FhirPublication getFHIRPublicationVersion() {
      return FhirPublication.R6;

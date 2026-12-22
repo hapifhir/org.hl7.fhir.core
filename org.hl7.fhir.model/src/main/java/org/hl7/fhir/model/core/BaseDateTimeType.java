@@ -424,6 +424,8 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
   }
 
   private void clearTimeZone() {
+    checkNotFrozen();
+
     myTimeZone = null;
     myTimeZoneZulu = false;
   }
@@ -683,6 +685,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
 
   @Override
   protected Date parse(String theValue) throws DataFormatException {
+    checkNotFrozen();
     Calendar cal = new GregorianCalendar(0, 0, 0);
     cal.setTimeZone(TimeZone.getDefault());
     String value = theValue;
@@ -814,6 +817,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
   }
 
   private void setFieldValue(int theField, int theValue, String theFractionalSeconds, int theMinimum, int theMaximum) {
+    checkNotFrozen();
     validateValueInRange(theValue, theMinimum, theMaximum);
     Calendar cal;
     if (getValue() == null) {
@@ -897,6 +901,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    * @throws DataFormatException
    */
   public void setPrecision(TemporalPrecisionEnum thePrecision) throws DataFormatException {
+    checkNotFrozen();
     if (thePrecision == null) {
       throw new NullPointerException("Precision may not be null");
     }
@@ -913,6 +918,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
   }
 
   private BaseDateTimeType setTimeZone(String theWholeValue, String theValue) {
+    checkNotFrozen();
 
     if (isBlank(theValue)) {
       throwBadDateFormat(theWholeValue);
@@ -934,6 +940,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
   }
 
   public BaseDateTimeType setTimeZone(TimeZone theTimeZone) {
+    checkNotFrozen();
     myTimeZone = theTimeZone;
     myTimeZoneZulu = false;
     updateStringValue();
@@ -941,6 +948,7 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
   }
 
   public BaseDateTimeType setTimeZoneZulu(boolean theTimeZoneZulu) {
+    checkNotFrozen();
     myTimeZoneZulu = theTimeZoneZulu;
     myTimeZone = null;
     updateStringValue();
@@ -970,6 +978,8 @@ public abstract class BaseDateTimeType extends PrimitiveType<Date> {
    * @throws DataFormatException
    */
   public void setValue(Date theValue, TemporalPrecisionEnum thePrecision) throws DataFormatException {
+    checkNotFrozen();
+
     if (getTimeZone() == null) {
       setTimeZone(TimeZone.getDefault());
     }

@@ -271,7 +271,7 @@ public class JavaExtensionsFactoryGenerator extends JavaBaseGenerator {
     case "integer" : return new TypeTuple("int", "Integer", type, "IntegerType");
     case "positiveInt" : return new TypeTuple("int", "Integer",  type, "PositiveIntType");
     case "unsignedInt" : return new TypeTuple("int", "Integer",type, "UnsignedType");
-    case "integer64" : return new TypeTuple("long", "UInteger", type, "Integer64Type");
+    case "integer64" : return new TypeTuple("long", "Long", type, "Integer64Type");
     case "base64Binary" : return new TypeTuple("byte[]", "byte[]", type, "Base64BinaryType");
     case "decimal" : return new TypeTuple("float", "BigDecimal", type, "DecimalType");
     }
