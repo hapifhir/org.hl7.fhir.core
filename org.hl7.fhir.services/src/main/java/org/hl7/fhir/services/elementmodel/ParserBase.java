@@ -32,20 +32,19 @@ package org.hl7.fhir.services.elementmodel;
 
 import lombok.Getter;
 import lombok.Setter;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
-
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.IDigitalSignatureServices;
@@ -203,7 +202,7 @@ public abstract class ParserBase {
   	      return baseSd;
   	    }
   	  }
-  	  for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+  	  for (StructureDefinition sd : context.fetchSpecializations()) {
   	    if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/de-")) {
   	      String type = urlTail(sd.getType());
           if(name.equals(type) && (ns.equals(FormatUtilities.FHIR_NS)) && !ExtensionUtilities.hasAnyOfExtensions(sd, ExtensionDefinitions.EXT_XML_NAMESPACE, ExtensionDefinitions.EXT_XML_NAMESPACE_DEPRECATED))
@@ -253,13 +252,13 @@ public abstract class ParserBase {
 	    contextUtilities.generateSnapshot(base); 
 	    return base;
 	  }
-    for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+    for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getTypeName()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
         contextUtilities.generateSnapshot(sd); 
         return sd;
       }
     }
-    for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+    for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getUrl()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
         contextUtilities.generateSnapshot(sd); 
         return sd;

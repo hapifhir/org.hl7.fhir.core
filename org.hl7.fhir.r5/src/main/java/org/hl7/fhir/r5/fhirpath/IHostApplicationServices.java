@@ -26,6 +26,18 @@ import java.util.List;
  *
  *  Note that his used to be called IEvaluationContext in the FHIRPathEngine class, but was renamed
  *  due to a broken interface - see comments at https://github.com/hapifhir/org.hl7.fhir.core/releases/tag/6.6.0
+ *
+ * Frames and threads: the callbacks made while evaluating an expression (resolveConstant, executeFunction,
+ * resolveReference, conformsToProfile and resolveValueSet) each have a version that is also passed the frame of the
+ * evaluation (see FHIRPathEngine.FHIRPathEvaluationFrame). The engine calls those versions, and by default they call
+ * the versions without the frame. An implementation that evaluates FHIRPath again during a callback should override
+ * the frame version and pass the frame on to the engine, so that the evaluation it makes has the same settings, and
+ * adds to the same trace log. An engine can be used on more than one thread at once, so an implementation must be
+ * safe to call from more than one thread, if the application does that.
+ *
+ * The callbacks made while checking types (resolveConstantType, checkFunction, resolveFunction and paramIsType) must
+ * not call back into the engine: by the time they are called, the engine has already checked the parameters, and
+ * anything else they need should be worked out by the application before the check
  */
 
 public interface IHostApplicationServices {
@@ -48,6 +60,14 @@ public interface IHostApplicationServices {
    * @return the value of the constant , or an empty list, though the host application can choose to throw an exception
    */
   public List<Base> resolveConstant(FHIRPathEngine engine, Object appContext, String name, FHIRPathConstantEvaluationMode mode) throws PathEngineException;
+
+  /**
+   * as resolveConstant(engine, appContext, name, mode), with the frame of the evaluation, to pass to the engine if
+   * this evaluates FHIRPath again. The engine calls this; by default, it calls the version without the frame
+   */
+  public default List<Base> resolveConstant(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, String name, FHIRPathConstantEvaluationMode mode) throws PathEngineException {
+    return resolveConstant(engine, appContext, name, mode);
+  }
 
 
   /**
@@ -104,6 +124,15 @@ public interface IHostApplicationServices {
   public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, List<Base> focus, String functionName, List<List<Base>> parameters);
 
   /**
+   * as executeFunction(engine, appContext, focus, functionName, parameters), with the frame of the evaluation, to
+   * pass to the engine if this evaluates FHIRPath again. The engine calls this; by default, it calls the version
+   * without the frame
+   */
+  public default List<Base> executeFunction(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, List<Base> focus, String functionName, List<List<Base>> parameters) {
+    return executeFunction(engine, appContext, focus, functionName, parameters);
+  }
+
+  /**
    * Implementation of resolve() function. Passed a string/identifier, return matching resource, if one is known - else null
    *
    * The signature of this method was changed as of version 6.8.2+. We could have added another routine, but that
@@ -122,6 +151,15 @@ public interface IHostApplicationServices {
   public Base resolveReference(FHIRPathEngine engine, Object appContext, String url, Identifier identifier, Base refContext) throws FHIRException;
 
   /**
+   * as resolveReference(engine, appContext, url, identifier, refContext), with the frame of the evaluation, to pass
+   * to the engine if this evaluates FHIRPath again. The engine calls this; by default, it calls the version without
+   * the frame
+   */
+  public default Base resolveReference(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, String url, Identifier identifier, Base refContext) throws FHIRException {
+    return resolveReference(engine, appContext, url, identifier, refContext);
+  }
+
+  /**
    * given an item, return the resource that contains it.
    *
    * You can't tell this from the item itself
@@ -132,12 +170,40 @@ public interface IHostApplicationServices {
    */
   public Base findContainingResource(Object appContext, Base item);
 
+  /**
+   * Use the validator to test whether the item conformsTo the profile or IG identified in URL
+   *
+   * Note: the IG part is an extension to the definition in the FHIR specification
+   *
+   * @param engine - the engine that this call is on behalf of
+   * @param appContext - the appContext passed to the engine
+   * @param item - the item to be tested for conformance to the profile or IG
+   * @param url - the URL of the profile or IG
+   * @return
+   * @throws FHIRException
+   */
   public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException;
+
+  /**
+   * as conformsToProfile(engine, appContext, item, url), with the frame of the evaluation, to pass to the engine if
+   * this evaluates FHIRPath again. The engine calls this; by default, it calls the version without the frame
+   */
+  public default boolean conformsToProfile(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, Base item, String url) throws FHIRException {
+    return conformsToProfile(engine, appContext, item, url);
+  }
 
   /*
    * return the value set referenced by the url, which has been used in memberOf()
    */
   public ValueSet resolveValueSet(FHIRPathEngine engine, Object appContext, String url);
+
+  /**
+   * as resolveValueSet(engine, appContext, url), with the frame of the evaluation. The engine calls this; by
+   * default, it calls the version without the frame
+   */
+  public default ValueSet resolveValueSet(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, String url) {
+    return resolveValueSet(engine, appContext, url);
+  }
 
   /**
    * For the moment, there can only be one parameter if it's a type parameter

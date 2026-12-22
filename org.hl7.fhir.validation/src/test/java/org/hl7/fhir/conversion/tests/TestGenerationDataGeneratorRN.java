@@ -4,7 +4,6 @@ import org.hl7.fhir.convertors.analytics.PackageVisitor;
 import org.hl7.fhir.convertors.analytics.PackageVisitor.IPackageVisitorProcessor;
 import org.hl7.fhir.convertors.analytics.PackageVisitor.PackageContext;
 import org.hl7.fhir.convertors.context.ContextResourceLoaderFactory;
-import org.hl7.fhir.convertors.loaders.loaderR5.NullLoaderKnowledgeProviderR5;
 import org.hl7.fhir.convertors.loaders.loaderRN.NullLoaderKnowledgeProviderRN;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
@@ -27,11 +26,11 @@ import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.PackagedResourceFile;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
 
 @SuppressWarnings("checkstyle:systemout")
 public class TestGenerationDataGeneratorRN implements IPackageVisitorProcessor {

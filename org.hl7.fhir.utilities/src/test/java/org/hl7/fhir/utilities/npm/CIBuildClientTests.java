@@ -2,13 +2,12 @@ package org.hl7.fhir.utilities.npm;
 
 import okhttp3.HttpUrl;
 import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-
-import okhttp3.mockwebserver.MockWebServer;
 import org.mockito.Mockito;
 
 import java.io.IOException;
@@ -61,6 +60,46 @@ public class CIBuildClientTests {
     "  \"name\" : \""+ DUMMY_PACKAGE_NAME +"\",\n" +
     "  \"jurisdiction\" : \"urn:iso:std:iso:3166#CA\"\n" +
     "}";
+
+  /** a branch name goes in a url: a bad one is refused before anything is asked of the server */
+  @Test
+  public void aBadBranchIsRefused() throws IOException {
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+    for (String branch : new String[] {"../../x", "a/b", "-x", ""}) {
+      org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class, () -> ciBuildClient.loadFromCIBuild(DUMMY_PACKAGE, branch), branch);
+    }
+    assertThat(server.getRequestCount()).isEqualTo(0);
+  }
+
+  /** a package the build server has no build of: the error names the server, not its whole list of builds */
+  @Test
+  void aPackageWithNoBuildIsReported() {
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+    enqueueJson(server, dummyQas);
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ciBuildClient.loadFromCIBuild("my.other.package", null));
+    assertThat(e.getMessage()).isEqualTo("The package 'my.other.package' has no entry on the current build server (" + ciBuildClient.getRootUrl() + ")");
+  }
+
+  /** the list of builds can't be read (the server is down): the error says so, rather than that the package has no build */
+  @Test
+  void anUnreadableBuildListIsReported() {
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+    // every request (the HTTP layer's retries, and the client's try again a second later)
+    server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+      @Override
+      public MockResponse dispatch(okhttp3.mockwebserver.RecordedRequest request) {
+        return new MockResponse().setResponseCode(503);
+      }
+    });
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ciBuildClient.loadFromCIBuild(DUMMY_PACKAGE, null));
+    assertThat(e.getMessage()).startsWith("Unable to load the package '" + DUMMY_PACKAGE + "' from the current build server: the list of builds at "
+      + ciBuildClient.getRootUrl() + "/ig/qas.json could not be read (");
+  }
 
   @Test
   public void testOnlyOneQasQueryUnderRefreshThreshold() throws IOException, InterruptedException {
@@ -141,6 +180,28 @@ public class CIBuildClientTests {
     assertThat(wrongDate).isNotEqualTo(DUMMY_PACKAGE_DATE);
     doReturn(wrongDate).when(npmPackage).date();
     assertFalse(ciBuildClient.isCurrent(DUMMY_PACKAGE, npmPackage));
+  }
+
+  @Test
+  void testIsCurrentBranchPackage() throws IOException, InterruptedException {
+    // a branch's ci-build (current$branch) is checked against the branch's own manifest
+    MockWebServer server = new MockWebServer();
+    CIBuildClient ciBuildClient = getCiBuildClient(server);
+
+    enqueueJson(server, dummyQas);
+    enqueueJson(server, dummyManifest);
+
+    NpmPackage npmPackage = Mockito.spy(NpmPackage.empty());
+    doReturn(DUMMY_PACKAGE_DATE).when(npmPackage).date();
+    assertTrue(ciBuildClient.isCurrent(DUMMY_PACKAGE, npmPackage, "my-branch"));
+
+    server.takeRequest(); // qas.json
+    // JsonParser.parseObjectFromUrl adds ?nocache=<time>, so compare the path without the query
+    assertThat(server.takeRequest().getRequestUrl().encodedPath()).isEqualTo("/ig/Dummy-Organisation/dummy-project/branches/my-branch/package.manifest.json");
+
+    enqueueJson(server, dummyManifest);
+    doReturn("1092302309").when(npmPackage).date();
+    assertFalse(ciBuildClient.isCurrent(DUMMY_PACKAGE, npmPackage, "my-branch"));
   }
 
   private static void enqueueDummyTgzStream(MockWebServer server, String fake_tgz) {

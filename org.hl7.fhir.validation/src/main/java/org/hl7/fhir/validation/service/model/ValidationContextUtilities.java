@@ -1,9 +1,10 @@
 package org.hl7.fhir.validation.service.model;
 
+import org.hl7.fhir.validation.service.WatchParameters;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import org.hl7.fhir.validation.service.WatchParameters;
 
 /**
  * This class is intended to provide backward compatibility for the deprecated ValidationContext class.
@@ -78,7 +79,6 @@ public class ValidationContextUtilities {
     validationContext.setHintAboutNonMustSupport(instanceValidatorParameters.isHintAboutNonMustSupport());
     validationContext.setHtmlOutput(instanceValidatorParameters.getHtmlOutput());
     validationContext.setOutputStyle(instanceValidatorParameters.getOutputStyle());
-    validationContext.setR5BundleRelativeReferencePolicy(instanceValidatorParameters.getR5BundleRelativeReferencePolicy());
     validationContext.setExtensions(instanceValidatorParameters.getExtensions());
     validationContext.setUsages(instanceValidatorParameters.getUsages());
     validationContext.setLaunchContexts(instanceValidatorParameters.getLaunchContexts());
@@ -101,8 +101,8 @@ public class ValidationContextUtilities {
     validationContext.setExpansionParameters(instanceValidatorParameters.getExpansionParameters());
     validationContext.setProfiles(instanceValidatorParameters.getProfiles());
     validationContext.setDoImplicitFHIRPathStringConversion(instanceValidatorParameters.isDoImplicitFHIRPathStringConversion());
+    validationContext.setFhirPathTypesCaseInsensitive(instanceValidatorParameters.isFhirPathTypesCaseInsensitive());
     validationContext.setAllowDoubleQuotesInFHIRPath(instanceValidatorParameters.isAllowDoubleQuotesInFHIRPath());
-    validationContext.setCheckIPSCodes(instanceValidatorParameters.isCheckIPSCodes());
     validationContext.setBundleValidationRules(new ArrayList<>(instanceValidatorParameters.getBundleValidationRules()));
     validationContext.setJurisdiction(instanceValidatorParameters.getJurisdiction());
   }
@@ -213,7 +213,6 @@ public class ValidationContextUtilities {
     instanceValidatorParameters.setHintAboutNonMustSupport(validationContext.isHintAboutNonMustSupport());
     instanceValidatorParameters.setHtmlOutput(validationContext.getHtmlOutput());
     instanceValidatorParameters.setOutputStyle(validationContext.getOutputStyle());
-    instanceValidatorParameters.setR5BundleRelativeReferencePolicy(validationContext.getR5BundleRelativeReferencePolicy());
     instanceValidatorParameters.setExtensions(validationContext.getExtensions());
     instanceValidatorParameters.setUsages(validationContext.getUsages());
     instanceValidatorParameters.setLaunchContexts(validationContext.getLaunchContexts());
@@ -236,8 +235,8 @@ public class ValidationContextUtilities {
     instanceValidatorParameters.setExpansionParameters(validationContext.getExpansionParameters());
     instanceValidatorParameters.setProfiles(validationContext.getProfiles());
     instanceValidatorParameters.setDoImplicitFHIRPathStringConversion(validationContext.isDoImplicitFHIRPathStringConversion());
+    instanceValidatorParameters.setFhirPathTypesCaseInsensitive(validationContext.isFhirPathTypesCaseInsensitive());
     instanceValidatorParameters.setAllowDoubleQuotesInFHIRPath(validationContext.isAllowDoubleQuotesInFHIRPath());
-    instanceValidatorParameters.setCheckIPSCodes(validationContext.isCheckIPSCodes());
     instanceValidatorParameters.setBundleValidationRules(new ArrayList<>(validationContext.getBundleValidationRules()));
     instanceValidatorParameters.setJurisdiction(validationContext.getJurisdiction());
     return instanceValidatorParameters;

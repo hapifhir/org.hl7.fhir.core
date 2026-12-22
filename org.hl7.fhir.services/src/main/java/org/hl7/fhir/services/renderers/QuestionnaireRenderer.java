@@ -1,23 +1,23 @@
 package org.hl7.fhir.services.renderers;
 
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.terminology.ExpansionOptions;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.QuestionnaireRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.terminology.ExpansionOptions;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
@@ -28,11 +28,11 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import javax.annotation.Nonnull;
 import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.List;
+import javax.annotation.Nonnull;
 
 
 @Slf4j
@@ -296,7 +296,9 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
     r.getCells().add(c1); 
     String txt = (i.has("prefix") ? i.primitiveValue("prefix") + ". " : "") + i.primitiveValue("text"); 
     r.getCells().add(gen.new Cell(null, null, txt, null, null)); 
-    r.getCells().add(gen.new Cell(null, null, ("true".equals(i.primitiveValue("required")) ? "1" : "0")+".."+("true".equals(i.primitiveValue("repeats")) ? "*" : "1"), null, null)); 
+    // display items can't have cardinality (que-6, que-9 for repeats), so don't show any
+    String card = "display".equals(type) ? "" : ("true".equals(i.primitiveValue("required")) ? "1" : "0")+".."+("true".equals(i.primitiveValue("repeats")) ? "*" : "1");
+    r.getCells().add(gen.new Cell(null, null, card, null, null)); 
     if (i.child("type").hasExtension(ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL)) { 
       status.setExtensions(true);
       String t = i.child("type").extensionString(ExtensionDefinitions.EXT_QUESTIONNAIRE_ITEM_TYPE_ORIGINAL); 
@@ -368,7 +370,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
         } 
       } 
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       if (!defn.getPieces().isEmpty()) defn.addPiece(gen.new Piece("br")); 
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_VALUE)+" "), null)); 
       if (i.hasPrimitiveValue("answerValueSet") && i.primitiveValue("answerValueSet").startsWith("#")) { 
@@ -452,6 +454,16 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
         addExpression(p, e.child("value"), context.formatPhrase(RenderingI18nContext.QUEST_CAND), "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-Questionnaire-candidateExpression"); 
       }  
     } 
+
+    if (i.has("code")) {
+      if (!defn.getPieces().isEmpty()) defn.addPiece(gen.new Piece("br"));
+      defn.getPieces().add(gen.new Piece(null, context.formatPhrasePlural(i.children("code").size(), RenderingI18nContext.QUEST_QUESTION_CODE)+" ", null));
+      boolean first = true;
+      for (ResourceWrapper c : i.children("code")) {
+        if (first) first = false; else defn.getPieces().add(gen.new Piece(null, ", ", null));
+        renderCoding(gen, defn.getPieces(), c);
+      }
+    }
 
     for (ResourceWrapper c : i.children("item")) { 
       renderTreeItem(status, gen, r.getSubRows(), q, c, hasFlags); 
@@ -581,12 +593,10 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_ENABLE)+" "), null)); 
       defn.getPieces().add(gen.new Piece(null, context.formatPhrase(RenderingI18nContext.GENERAL_TODO), null));       
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       if (!defn.getPieces().isEmpty()) defn.addPiece(gen.new Piece("br")); 
       defn.getPieces().add(gen.new Piece(null, (context.formatPhrase(RenderingI18nContext.QUEST_VALUE)+" "), null)); 
-      if (Utilities.noString(i.primitiveValue("answerValueSet"))) {
-        // this is a weird place to be, but there's not much we can do.
-      } else if (i.primitiveValue("answerValueSet").startsWith("#")) {
+      if (i.primitiveValue("answerValueSet").startsWith("#")) {
         ResourceWrapper vs = q.getContained(i.primitiveValue("answerValueSet").substring(1)); 
         if (vs == null) { 
           defn.getPieces().add(gen.new Piece(null, i.primitiveValue("answerValueSet"), null));                     
@@ -825,9 +835,9 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
     if (i.has("enableWhen")) { 
       item(ul, context.formatPhrase(RenderingI18nContext.QUEST_EN), "todo"); 
     } 
-    if (i.has("answerValueSet")) { 
+    if (i.hasPrimitiveValue("answerValueSet")) { 
       XhtmlNode ans = item(ul, context.formatPhrase(RenderingI18nContext.QUEST_ANSWERS)); 
-      if (!Utilities.noString(i.primitiveValue("answerValueSet")) && i.primitiveValue("answerValueSet").startsWith("#")) { 
+      if (i.primitiveValue("answerValueSet").startsWith("#")) { 
         ResourceWrapper vs = q.getContained(i.primitiveValue("answerValueSet").substring(1)); 
         if (vs == null) {
           ans.tx(i.primitiveValue("answerValueSet"));
@@ -906,9 +916,8 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
   @Nonnull 
   private String getImgPath(String code) throws IOException { 
-    return context.getLocalPrefix().length() > 0 
-        ? Utilities.path(context.getLocalPrefix(), code) 
-            : Utilities.path(code); 
+    // a URL, not a file path: always '/', whatever the OS (Utilities.path would use '\\' on Windows)
+    return context.getLocalPrefix().length() > 0 ? Utilities.pathURL(context.getLocalPrefix(), code) : code;
   } 
 
   private void item(XhtmlNode ul, String name, String value, String valueLink) { 
@@ -930,9 +939,10 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
 
   private void listOptions(ResourceWrapper q, ResourceWrapper i, XhtmlNode select) { 
-    if (i.has("answerValueSet")) { 
+    // has() is true for an answerValueSet with no value (e.g. only extensions), which would hide the answerOptions (#2634)
+    if (i.has("answerValueSet") && !Utilities.noString(i.primitiveValue("answerValueSet"))) { 
       ValueSet vs = null; 
-      if (!Utilities.noString(i.primitiveValue("answerValueSet")) && i.primitiveValue("answerValueSet").startsWith("#")) { 
+      if (i.primitiveValue("answerValueSet").startsWith("#")) { 
         ResourceWrapper contained = q.getContained(i.primitiveValue("answerValueSet").substring(1));
         vs = contained == null ? null : (ValueSet) contained.getResourceNative(); 
         if (vs != null && !vs.hasUrl()) { 
@@ -956,6 +966,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
       } 
     } else if (i.has("answerOption")) { 
       renderItemOptions(select, i);  
+      return;
     }  
     select.option("a", "??", false);     
   } 
@@ -1056,7 +1067,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
 
     // content control 
     defn(tbl, context.formatPhrase(RenderingI18nContext.QUEST_MAX_LENGTH), qi.primitiveValue("maxLength")); 
-    if (qi.has("answerValueSet")) { 
+    if (qi.hasPrimitiveValue("answerValueSet")) { 
       defn(tbl, context.formatPhrase(RenderingI18nContext.GENERAL_VALUESET), qi.primitiveValue("definition"),
         context.getWorker().findTxResource(ValueSet.class, qi.primitiveValue("answerValueSet"),
           ExtensionUtilities.getVersionResolutionRulesBase(qi.getBaseForChild("answerValueSet")), null, q.getResourceNative()));

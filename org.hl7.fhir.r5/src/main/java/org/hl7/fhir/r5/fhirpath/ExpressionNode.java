@@ -31,14 +31,14 @@ package org.hl7.fhir.r5.fhirpath;
 
 
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.Quantity;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.utilities.SourceLocation;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class ExpressionNode {
 
@@ -52,14 +52,17 @@ public class ExpressionNode {
     Empty, Not, Exists, SubsetOf, SupersetOf, IsDistinct, Distinct, Count, Where, Select, All, Repeat, Aggregate, Item /*implicit from name[]*/, As, Is, Single,
     First, Last, Tail, Skip, Take, Union, Combine, Intersect, Exclude, Iif, Upper, Lower, ToChars, IndexOf, Substring, StartsWith, EndsWith, Matches, MatchesFull, ReplaceMatches, Contains, Replace, Length,  
     Children, Descendants, MemberOf, Trace, DefineVariable, Check, Today, Now, Resolve, Extension, AllFalse, AnyFalse, AllTrue, AnyTrue,
-    HasValue, OfType, Type, ConvertsToBoolean, ConvertsToInteger, ConvertsToString, ConvertsToDecimal, ConvertsToQuantity, ConvertsToDateTime, ConvertsToDate, ConvertsToTime, ToBoolean, ToInteger, ToString, ToDecimal, ToQuantity, ToDateTime, ToTime, ConformsTo,
+    HasValue, OfType, Type, ConvertsToBoolean, ConvertsToInteger, ConvertsToString, ConvertsToDecimal, ConvertsToQuantity, ConvertsToDateTime, ConvertsToDate, ConvertsToTime, ToBoolean, ToInteger, ToString, ToDecimal, ToQuantity, ToDateTime, ToDate, ToTime, ConformsTo,
     Round, Sqrt, Abs, Ceiling, Exp, Floor, Ln, Log, Power, Truncate,
     
     // R3 functions
     Encode, Decode, Escape, Unescape, Trim, Split, Join, LowBoundary, HighBoundary, Precision, Sort, Coalesce,
     
     // Local extensions to FHIRPath
-    HtmlChecks1, HtmlChecks2, Comparable, hasTemplateIdOf, Debug, Section, Entry;
+    HtmlChecks1, HtmlChecks2, Comparable, hasTemplateIdOf, Debug,
+
+    // Document functions (see DocumentFunctions) - local extensions too
+    Section, Entry, EntryIn, Resources, ResourcesIn, SameSubject, HasCoding, IsKnown, HasData;
 
     public static Function fromCode(String name) {
       if (name.equals("empty")) return Function.Empty;
@@ -136,6 +139,7 @@ public class ExpressionNode {
       if (name.equals("toQuantity")) return Function.ToQuantity;
       if (name.equals("toBoolean")) return Function.ToBoolean;
       if (name.equals("toDateTime")) return Function.ToDateTime;
+      if (name.equals("toDate")) return Function.ToDate;
       if (name.equals("toTime")) return Function.ToTime;
       if (name.equals("convertsToInteger")) return Function.ConvertsToInteger;
       if (name.equals("convertsToDecimal")) return Function.ConvertsToDecimal;
@@ -165,6 +169,13 @@ public class ExpressionNode {
       if (name.equals("debug")) return Function.Debug;
       if (name.equals("section")) return Function.Section;
       if (name.equals("entry")) return Function.Entry;
+      if (name.equals("entryIn")) return Function.EntryIn;
+      if (name.equals("resources")) return Function.Resources;
+      if (name.equals("resourcesIn")) return Function.ResourcesIn;
+      if (name.equals("sameSubject")) return Function.SameSubject;
+      if (name.equals("hasCoding")) return Function.HasCoding;
+      if (name.equals("isKnown")) return Function.IsKnown;
+      if (name.equals("hasData")) return Function.HasData;
 
       return null;
     }
@@ -244,6 +255,7 @@ public class ExpressionNode {
       case ToBoolean : return "toBoolean";
       case ToQuantity : return "toQuantity";
       case ToDateTime : return "toDateTime";
+      case ToDate : return "toDate";
       case ToTime : return "toTime";
       case ConvertsToInteger : return "convertsToInteger";
       case ConvertsToDecimal : return "convertsToDecimal";
@@ -252,7 +264,7 @@ public class ExpressionNode {
       case ConvertsToQuantity : return "convertsToQuantity";
       case ConvertsToDateTime : return "convertsToDateTime";
       case ConvertsToDate : return "convertsToDate";
-      case ConvertsToTime : return "isTime";
+      case ConvertsToTime : return "convertsToTime";
       case ConformsTo : return "conformsTo";
       case Round : return "round";
       case Sqrt : return "sqrt";
@@ -273,6 +285,13 @@ public class ExpressionNode {
         case Debug: return "debug";
         case Section: return "section";
         case Entry: return "entry";
+        case EntryIn: return "entryIn";
+        case Resources: return "resources";
+        case ResourcesIn: return "resourcesIn";
+        case SameSubject: return "sameSubject";
+        case HasCoding: return "hasCoding";
+        case IsKnown: return "isKnown";
+        case HasData: return "hasData";
       default: return "?custom?";
       }
     }
@@ -394,8 +413,10 @@ public class ExpressionNode {
 	private SourceLocation end;
 	private SourceLocation opStart;
 	private SourceLocation opEnd;
-	private TypeDetails types;
-	private TypeDetails opTypes;
+	// what the first type check of this node found (see setTypesIfAbsent). A parsed expression can be checked on more
+	// than one thread at once, so these are only written once, and read without a lock
+	private volatile TypeDetails types;
+	private volatile TypeDetails opTypes;
 
 
 	public ExpressionNode(int uniqueId) {
@@ -457,6 +478,10 @@ public class ExpressionNode {
 			b.append("(");
 			b.append(group.toString());
 			b.append(")");
+			break;
+		case Unary:
+			// a sign and its operand: -x (not as an operation, ' - x')
+			return operation.toCode() + (opNext == null ? "" : opNext.toString());
 		}
 		if (inner != null) {
 			if (!((ExpressionNode.Kind.Function == inner.getKind()) && (ExpressionNode.Function.Item == inner.getFunction()))) {
@@ -743,6 +768,26 @@ public class ExpressionNode {
 
 	public void setOpTypes(TypeDetails opTypes) {
 		this.opTypes = opTypes;
+	}
+
+	/**
+	 * Records what a type check found for this node, unless a check already has. The types are for use after the
+	 * check (they aren't used to check or evaluate), and the first check's are kept: a parsed expression can be checked
+	 * more than once, and on more than one thread at once
+	 */
+	public synchronized void setTypesIfAbsent(TypeDetails types) {
+		if (this.types == null) {
+			this.types = types;
+		}
+	}
+
+	/**
+	 * as setTypesIfAbsent, for the types of the operation this node starts
+	 */
+	public synchronized void setOpTypesIfAbsent(TypeDetails opTypes) {
+		if (this.opTypes == null) {
+			this.opTypes = opTypes;
+		}
 	}
 
   public List<String> getDistalNames() {

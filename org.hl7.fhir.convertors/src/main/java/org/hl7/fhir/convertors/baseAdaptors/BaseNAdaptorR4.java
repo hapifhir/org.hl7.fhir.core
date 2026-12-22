@@ -1,6 +1,5 @@
 package org.hl7.fhir.convertors.baseAdaptors;
 
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -12,11 +11,11 @@ import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.ICoding;
 import org.hl7.fhir.r4.model.Constants;
-import org.hl7.fhir.r4.model.Factory;
 import org.hl7.fhir.r4.model.ResourceFactory;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.util.*;
+import javax.annotation.Nullable;
 
 /**
  * this class maps the RN base to an R4 implementation
@@ -128,8 +127,7 @@ public class BaseNAdaptorR4 extends Base {
 
   @Override
   public boolean hasUserData(String name) {
-    // R4's hasUserData is true for an entry with a null value; here, as in R6, it isn't
-    return wrapped.getUserData(name) != null;
+    return wrapped.hasUserData(name);
   }
 
   @Override
@@ -139,21 +137,50 @@ public class BaseNAdaptorR4 extends Base {
 
   @Override
   public int getUserInt(String name) {
-    // not delegated: R4's version fails on an entry with a null value, where R6 returns 0
-    return super.getUserInt(name);
+    return wrapped.getUserInt(name);
   }
 
   @Override
   public void copyUserData(Base other) {
     // merge, as R6 does: names only on this object are kept
-    for (String n : other.getUserDataNames()) {
-      wrapped.setUserData(n, other.getUserData(n));
+    for (Map.Entry<String, Object> e : other.getUserDataSnapshot().entrySet()) {
+      wrapped.setUserData(e.getKey(), e.getValue());
     }
   }
 
+  /**
+   * The wrapped object's map can't be read in one step, so this reads the names, then each value: a name 
+   * cleared in between reads as null, so a null value whose name is no longer present is left out (a null 
+   * value that is present is kept, as R6 keeps it)
+   */
+  @Override
+  public Map<String, Object> getUserDataSnapshot() {
+    Map<String, Object> res = new HashMap<>();
+    for (String n : getUserDataNames()) {
+      Object v = wrapped.getUserData(n);
+      if (v != null || wrapped.hasUserData(n)) {
+        res.put(n, v);
+      }
+    }
+    return res;
+  }
+
+  /** a copy, as R6 returns: the wrapped object's live key set would change under the caller */
   @Override
   public Set<String> getUserDataNames() {
-    return wrapped.getUserDataNames();
+    return new HashSet<>(wrapped.getUserDataNames());
+  }
+
+  /**
+   * Freezing isn't supported: the adaptor's content and user data are the wrapped object's, which can't be frozen, 
+   * so a frozen adaptor would still be changed by every mutator (they all delegate to the wrapped object). 
+   * Unfreezing does nothing, since the adaptor is never frozen
+   */
+  @Override
+  protected void applyFreezing(Freezing freezing) {
+    if (freezing != Freezing.NONE) {
+      throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
+    }
   }
 
   @Override
@@ -313,7 +340,8 @@ public class BaseNAdaptorR4 extends Base {
 
   }
 
-  private static org.hl7.fhir.r4.model.@Nullable Base getBaseAsR4(Base value) {
+  @Nullable
+  private static org.hl7.fhir.r4.model.Base getBaseAsR4(Base value) {
     org.hl7.fhir.r4.model.Base v = null;
     if (value != null) {
       if (value instanceof BaseNAdaptorR4) {

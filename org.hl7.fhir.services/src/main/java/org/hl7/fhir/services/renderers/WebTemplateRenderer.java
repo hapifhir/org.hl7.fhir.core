@@ -5,14 +5,14 @@ import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.services.terminology.ValidationResult;
+import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Cell;
@@ -258,7 +258,7 @@ public class WebTemplateRenderer extends ResourceRenderer {
       ResourceWrapper versionId = r.child("semver");
 
       if (lang != null || versionId != null) {
-        XhtmlNode div = x.div().style("display: inline-block").style("background-color: #d9e0e7").style("padding: 6px")
+        XhtmlNode div = x.div().style("display: inline-block").style("background-color: #fbffeb").style("padding: 6px")
             .style("margin: 4px").style("border: 1px solid #8da1b4")
             .style("border-radius: 5px").style("line-height: 60%");
 

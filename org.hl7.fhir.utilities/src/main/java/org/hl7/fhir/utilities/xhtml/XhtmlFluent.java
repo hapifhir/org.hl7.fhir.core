@@ -1,12 +1,12 @@
 package org.hl7.fhir.utilities.xhtml;
 
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.MarkDownProcessor;
 import org.hl7.fhir.utilities.MarkDownProcessor.Dialect;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.io.IOException;
 
 public abstract class XhtmlFluent {
 
@@ -384,4 +384,5 @@ public abstract class XhtmlFluent {
     }
     return first;
   }
+
 }

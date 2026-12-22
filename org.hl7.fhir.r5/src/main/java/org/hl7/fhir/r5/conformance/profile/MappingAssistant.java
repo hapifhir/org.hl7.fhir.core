@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.conformance.profile;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.Element;
@@ -14,13 +7,18 @@ import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionMappingComponent;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionMappingComponent;
-
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.CSVReader;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 public class MappingAssistant {
@@ -87,7 +85,7 @@ public class MappingAssistant {
           if (!md.hasComment() && m.hasComment()) {
             md.setComment(m.getComment());
           }
-          if (!m.getIdentity().equals(md.getIdentity())) {
+          if (m.hasIdentity() && !m.getIdentity().equals(md.getIdentity())) {
             renames.put(m.getIdentity(), md.getIdentity());
           }
         }
@@ -105,7 +103,7 @@ public class MappingAssistant {
   
   private boolean nameExists(String n) {
     for (StructureDefinitionMappingComponent md : masterList) {
-      if (n.equals(md.getIdentity())) {
+      if (n != null && n.equals(md.getIdentity())) {
         return true;
       }      
     }
@@ -156,11 +154,25 @@ public class MappingAssistant {
   }
 
 
+  /**
+   * base is the differential's element and derived is the element inherited from the base profile (the caller
+   * reverses them - see ProfileUtilities.updateFromDefinition).
+   * <p>
+   * A differential mapping that carries the elementdefinition-suppress extension is not added to the snapshot,
+   * and it removes the inherited mapping it matches: the same identity and map. If the inherited map is a list
+   * that was appended to (see compareMaps), just that entry is removed from the list (#2669)
+   */
   public void merge(ElementDefinition base, ElementDefinition derived) {
+    List<ElementDefinitionMappingComponent> suppressed = new ArrayList<>();
+    for (ElementDefinitionMappingComponent m : base.getMapping()) {
+      if (isSuppressed(m)) {
+        suppressed.add(m);
+      }
+    }
     List<ElementDefinitionMappingComponent> list = new ArrayList<>();
     addMappings(list, base.getMapping(), renames);
     if (derived.hasMapping()) {
-      addMappings(list, derived.getMapping(), null);
+      addMappings(list, suppressed.isEmpty() ? derived.getMapping() : removeSuppressed(derived.getMapping(), suppressed), null);
     }
     derived.setMapping(list);
     
@@ -171,6 +183,40 @@ public class MappingAssistant {
       }
     }
 
+  }
+
+  private List<ElementDefinitionMappingComponent> removeSuppressed(List<ElementDefinitionMappingComponent> inherited, List<ElementDefinitionMappingComponent> suppressed) {
+    List<ElementDefinitionMappingComponent> res = new ArrayList<>();
+    for (ElementDefinitionMappingComponent m : inherited) {
+      ElementDefinitionMappingComponent r = m;
+      for (ElementDefinitionMappingComponent s : suppressed) {
+        // s names a mapping the derived profile declares. r is the base's - compare it as the derived profile knows
+        // it: renamed (to the derived profile's identity for the same mapping, or away from an identity the derived
+        // profile uses for a different one), and only by its own identity if it isn't renamed
+        if (r != null && s.hasMap() && r.hasMap() && java.util.Objects.equals(s.getIdentity(), renames.getOrDefault(r.getIdentity(), r.getIdentity()))) {
+          String sm = s.getMap().trim();
+          if (sm.equals(r.getMap().trim())) {
+            r = null;
+          } else {
+            List<String> parts = CSVReader.splitString(r.getMap());
+            if (parts.size() > 1 && parts.contains(sm)) {
+              CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(",");
+              for (String p : parts) {
+                if (!p.equals(sm)) {
+                  b.append(p);
+                }
+              }
+              r = r.copy();
+              r.setMap(b.toString());
+            }
+          }
+        }
+      }
+      if (r != null) {
+        res.add(r);
+      }
+    }
+    return res;
   }
 
   private void addMappings(List<ElementDefinitionMappingComponent> destination, List<ElementDefinitionMappingComponent> source, Map<String, String> renames2) {
@@ -209,7 +255,7 @@ public class MappingAssistant {
 
   private StructureDefinitionMappingComponent findDefinition(String name) {
     for (StructureDefinitionMappingComponent t : masterList) {
-      if (t.getIdentity().equals(name)) {
+      if (name != null && name.equals(t.getIdentity())) { // identity is required, but may be missing in invalid content
         return t;
       }
     }
@@ -218,11 +264,11 @@ public class MappingAssistant {
 
   private boolean compareMaps(String name, ElementDefinitionMappingComponent s, ElementDefinitionMappingComponent d) {
     
-    if (d.getIdentity().equals(name) && d.getMap().equals(s.getMap())) {
+    if (java.util.Objects.equals(d.getIdentity(), name) && java.util.Objects.equals(d.getMap(), s.getMap())) {
       return true;
     }
     if (VersionUtilities.isR5Plus(version)) {
-      if (d.getIdentity().equals(name)) {
+      if (java.util.Objects.equals(d.getIdentity(), name)) {
         switch (mappingMergeMode) {
         case APPEND:
           if (!Utilities.splitStrings(d.getMap(), "\\,").contains(s.getMap())) {

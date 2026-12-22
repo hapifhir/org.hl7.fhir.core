@@ -6,6 +6,7 @@ import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.validation.cli.picocli.options.InstanceValidatorOptions;
+import org.hl7.fhir.validation.http.ParamNames;
 import org.hl7.fhir.validation.service.ValidationOutputRenderSummary;
 import org.hl7.fhir.validation.service.ValidationOutputRenderUtilities;
 import picocli.CommandLine;
@@ -19,8 +20,6 @@ import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.concurrent.Callable;
-
-import org.hl7.fhir.validation.http.ParamNames;
 
 /**
  * HTTP client command for interacting with the FHIR validator HTTP server.
@@ -221,9 +220,6 @@ public class HTTPClientCommand implements Callable<Integer> {
     if (instanceValidatorOptions.outputStyle != null) {
       uriBuilder.addParameter(ParamNames.OUTPUT_STYLE, instanceValidatorOptions.outputStyle);
     }
-    if (instanceValidatorOptions.r5BundleRelativeReferencePolicy != null) {
-      uriBuilder.addParameter(ParamNames.R5_BUNDLE_RELATIVE_REFERENCE_POLICY, instanceValidatorOptions.r5BundleRelativeReferencePolicy);
-    }
     if (instanceValidatorOptions.questionnaireMode != null) {
       uriBuilder.addParameter(ParamNames.QUESTIONNAIRE_MODE, instanceValidatorOptions.questionnaireMode);
     }
@@ -235,9 +231,6 @@ public class HTTPClientCommand implements Callable<Integer> {
     }
     if (instanceValidatorOptions.htmlInMarkdownCheck != null) {
       uriBuilder.addParameter(ParamNames.HTML_IN_MARKDOWN_CHECK, instanceValidatorOptions.htmlInMarkdownCheck);
-    }
-    if (instanceValidatorOptions.checkDisplay != null) {
-      uriBuilder.addParameter(ParamNames.CHECK_DISPLAY, instanceValidatorOptions.checkDisplay);
     }
     if (instanceValidatorOptions.resourceIdRule != null) {
       uriBuilder.addParameter(ParamNames.RESOURCE_ID_RULE, instanceValidatorOptions.resourceIdRule);
@@ -289,11 +282,11 @@ public class HTTPClientCommand implements Callable<Integer> {
     if (instanceValidatorOptions.doImplicitFHIRPathStringConversion) {
       uriBuilder.addParameter(ParamNames.DO_IMPLICIT_FHIR_PATH_STRING_CONVERSION, "true");
     }
+    if (instanceValidatorOptions.fhirPathTypesCaseInsensitive) {
+      uriBuilder.addParameter(ParamNames.FHIR_PATH_TYPES_CASE_INSENSITIVE, "true");
+    }
     if (instanceValidatorOptions.allowDoubleQuotesInFHIRPath) {
       uriBuilder.addParameter(ParamNames.ALLOW_DOUBLE_QUOTES_IN_FHIR_PATH, "true");
-    }
-    if (instanceValidatorOptions.checkIPSCodes) {
-      uriBuilder.addParameter(ParamNames.CHECK_IPS_CODES, "true");
     }
 
     // Numeric fields
@@ -324,8 +317,6 @@ public class HTTPClientCommand implements Callable<Integer> {
     // compactProfiles - each entry is a comma-delimited list of profiles
     if (instanceValidatorOptions.compactProfiles != null) {
       for (String compactProfile : instanceValidatorOptions.compactProfiles) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] profileParts = compactProfile.split(",");
         for (String profile : profileParts) {
           String trimmed = profile.trim();

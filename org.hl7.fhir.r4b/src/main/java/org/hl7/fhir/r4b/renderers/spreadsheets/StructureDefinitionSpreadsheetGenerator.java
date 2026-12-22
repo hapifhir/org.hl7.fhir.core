@@ -1,46 +1,19 @@
 package org.hl7.fhir.r4b.renderers.spreadsheets;
 
-import java.io.IOException;
-import java.io.OutputStream;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import org.apache.poi.ss.usermodel.BorderStyle;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.ConditionalFormattingRule;
-import org.apache.poi.ss.usermodel.FillPatternType;
-import org.apache.poi.ss.usermodel.Font;
 import org.apache.poi.ss.usermodel.FontFormatting;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.PatternFormatting;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.SheetConditionalFormatting;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
+import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
-import org.hl7.fhir.r4b.context.SimpleWorkerContext;
+import org.hl7.fhir.r4b.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4b.formats.JsonParser;
 import org.hl7.fhir.r4b.formats.XmlParser;
 import org.hl7.fhir.r4b.model.CanonicalType;
@@ -59,7 +32,7 @@ import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionContextComp
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionMappingComponent;
 import org.hl7.fhir.r4b.model.UriType;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.TextStreamWriter;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTAutoFilter;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTCustomFilter;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTCustomFilters;
@@ -67,8 +40,13 @@ import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTFilterColumn;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.CTFilters;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.STFilterOperator;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
+
 @Deprecated(forRemoval = true)
-@Slf4j
 public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
   private XmlParser xml = new XmlParser();
   private JsonParser json = new JsonParser();
@@ -92,7 +70,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   public StructureDefinitionSpreadsheetGenerator renderStructureDefinition(StructureDefinition sd) throws Exception {
     if (sd == null) {
-      log.warn("no structure!");
+      throw new IllegalArgumentException("no structure!");
     }
     if (!sd.hasSnapshot()) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NEEDS_A_SNAPSHOT));

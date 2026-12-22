@@ -2,37 +2,15 @@ package org.hl7.fhir.utilities.validation;
 
 import lombok.Getter;
 import lombok.Setter;
-import lombok.With;
-import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.TreeSet;
+
 public class ValidationOptions {
-
-  public enum R5BundleRelativeReferencePolicy {
-    DEFAULT,
-    NEVER,
-    ALWAYS;
-
-    public String toCode() {
-      switch (this) {
-      case ALWAYS: return "always";
-      case DEFAULT: return "default";
-      case NEVER: return "never";
-      }
-      return null;
-    }
-
-    public static R5BundleRelativeReferencePolicy fromCode(String code) {
-      switch (code) {
-      case "always": return ALWAYS;
-      case "default": return DEFAULT;
-      case "never": return NEVER;
-      }
-      throw new FHIRException("bad code "+code);
-    }
-  }
 
   private AcceptLanguageHeader langs = null;
   private boolean useServer = true;
@@ -45,13 +23,41 @@ public class ValidationOptions {
   private boolean useValueSetDisplays;
   private boolean englishOk = true;
   private boolean activeOnly = false;
-  private boolean exampleOK = false;
+  /**
+   * Whether a code can be checked against a code system whose content is 'example' (CodeSystem.content = example). By
+   * default it can't: an example code system only has some of its codes, so a code that isn't there may still be
+   * valid. Not to be confused with isExample(), which is about the content being validated. (In the cache key, this
+   * is "exampleOK")
+   */
+  private boolean checkCodeSystemExampleContent = false;
   final private FhirPublication fhirVersion;
-  private R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy = R5BundleRelativeReferencePolicy.DEFAULT;
   private boolean isDefaultLang = false;
   private boolean noAbstract = false;
 
   @Getter @Setter private Object externalSource;
+
+  /**
+   * Packages whose draft resources aren't reported as draft when other content depends on them: each is a package id,
+   * optionally with #version (the version must then match exactly). A package id also covers the FHIR version
+   * specific copies of that package ({id}.r4, {id}.r5 etc: hl7.fhir.uv.extensions covers hl7.fhir.uv.extensions.r4).
+   * This only affects what is said about the resources that come from these packages - it is applied locally, and
+   * isn't sent to terminology servers. It is part of the cache key (toJson), though, because the results worked out
+   * locally depend on it; the order of the list, and duplicates in it, don't matter.
+   * <p>
+   * The list itself is returned, to be filled when the options are set up, before they're used (it isn't thread safe)
+   */
+  @Getter private List<String> suppressedDraftPackages = new ArrayList<>();
+
+  /**
+   * The content being validated is an example: it doesn't matter that it uses experimental content, so that isn't
+   * reported. Applied locally, and isn't sent to terminology servers, but part of the cache key (toJson), as
+   * suppressedDraftPackages. Not to be confused with isCheckCodeSystemExampleContent(), which is about code systems
+   * whose content is 'example'.
+   * <p>
+   * The validator sets this for each resource, from ValidationFrame.setExample (see ValidationFrame.getTxOptions):
+   * setting it on the validator's settings has no effect
+   */
+  @Getter @Setter private boolean example;
   
   public ValidationOptions() { this(FhirPublication.R5); }
 
@@ -326,39 +332,22 @@ public class ValidationOptions {
     return this;
   }
 
-  public boolean isExampleOK() {
-    return exampleOK;
+  public boolean isCheckCodeSystemExampleContent() {
+    return checkCodeSystemExampleContent;
   }
 
-  public ValidationOptions setExampleOK(boolean exampleOK) {
-    this.exampleOK = exampleOK;
+  public ValidationOptions setCheckCodeSystemExampleContent(boolean checkCodeSystemExampleContent) {
+    this.checkCodeSystemExampleContent = checkCodeSystemExampleContent;
     return this;
   }
   
-  public ValidationOptions withExampleOK() {
+  public ValidationOptions withCheckCodeSystemExampleContent() {
     ValidationOptions n = this.copy();
-    n.exampleOK = true;
+    n.checkCodeSystemExampleContent = true;
     return n;
   }
 
   
-  public R5BundleRelativeReferencePolicy getR5BundleRelativeReferencePolicy() {
-    return r5BundleRelativeReferencePolicy;
-  }
-
-  public void setR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy) {
-    if (r5BundleRelativeReferencePolicy == null) {
-      r5BundleRelativeReferencePolicy = R5BundleRelativeReferencePolicy.DEFAULT;
-    } 
-    this.r5BundleRelativeReferencePolicy = r5BundleRelativeReferencePolicy;
-  }
-
-  public ValidationOptions withR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy) {
-    ValidationOptions n = this.copy();
-    n.setR5BundleRelativeReferencePolicy(r5BundleRelativeReferencePolicy);
-    return n;
-  }
-
   public ValidationOptions copy() {
     ValidationOptions n = new ValidationOptions(fhirVersion);
     n.langs = langs == null ? null : langs.copy();
@@ -373,20 +362,20 @@ public class ValidationOptions {
     n.membershipOnly = membershipOnly;
     n.useValueSetDisplays = useValueSetDisplays;   
     n.displayWarningMode = displayWarningMode;
-    n.exampleOK = exampleOK;
+    n.checkCodeSystemExampleContent = checkCodeSystemExampleContent;
     n.englishOk = englishOk;
     n.externalSource = externalSource;
-    n.r5BundleRelativeReferencePolicy = r5BundleRelativeReferencePolicy;
+    n.suppressedDraftPackages.addAll(suppressedDraftPackages);
+    n.example = example;
     return n;
   }
   
 
   public String toJson() {
     return "\"langs\":\""+( langs == null ? "" : langs.toString())+"\", \"useServer\":\""+Boolean.toString(useServer)+"\", \"useClient\":\""+Boolean.toString(useClient)+"\", "+
-      "\"guessSystem\":\""+Boolean.toString(guessSystem)+"\", \"noAbstract\":\""+Boolean.toString(noAbstract)+"\", \"activeOnly\":\""+Boolean.toString(activeOnly)+(exampleOK ? "\", \"exampleOK\":\""+Boolean.toString(exampleOK) : "")+
+      "\"guessSystem\":\""+Boolean.toString(guessSystem)+"\", \"noAbstract\":\""+Boolean.toString(noAbstract)+"\", \"activeOnly\":\""+Boolean.toString(activeOnly)+(checkCodeSystemExampleContent ? "\", \"exampleOK\":\""+Boolean.toString(checkCodeSystemExampleContent) : "")+
        "\", \"membershipOnly\":\""+Boolean.toString(membershipOnly)+"\", \"displayWarningMode\":\""+Boolean.toString(displayWarningMode)+
        "\", \"versionFlexible\":\""+Boolean.toString(versionFlexible)+"\""+
-       (r5BundleRelativeReferencePolicy != R5BundleRelativeReferencePolicy.DEFAULT ? ", \"r5BundleRelativeReferencePolicy\":\""+r5BundleRelativeReferencePolicy.toCode()+"\"" : "")+
        // everything below here also changes the answer, so it has to be part of the terminology cache key
        // (see TerminologyCache.generateValidationToken). Each is only emitted when it is not at its default
        // value, so that cache entries recorded before these were added still match where they never varied
@@ -394,7 +383,48 @@ public class ValidationOptions {
        (useValueSetDisplays ? ", \"useValueSetDisplays\":\"true\"" : "")+
        (vsAsUrl ? ", \"vsAsUrl\":\"true\"" : "")+
        (isDefaultLang ? ", \"isDefaultLang\":\"true\"" : "")+
-       (externalSource == null ? "" : ", \"externalSource\":\""+Utilities.escapeJson(externalSource.toString())+"\"");
+       (externalSource == null ? "" : ", \"externalSource\":\""+Utilities.escapeJson(externalSource.toString())+"\"")+
+       (suppressedDraftPackages.isEmpty() ? "" : ", \"suppressedDraftPackages\":\""+Utilities.escapeJson(String.join(",", new TreeSet<>(suppressedDraftPackages)))+"\"")+ // sorted, without duplicates: the same packages give the same key
+       (example ? ", \"example\":\"true\"" : "");
+  }
+
+  /**
+   * Whether a draft resource from this package is not to be reported as draft (see suppressedDraftPackages). A resource
+   * that doesn't come from a package (packageId is null) is always reported
+   */
+  public boolean isDraftSuppressed(String packageId, String packageVersion) {
+    if (packageId == null) {
+      return false;
+    }
+    for (String p : suppressedDraftPackages) {
+      if (p.contains("#")) {
+        if (isPackageOrVersionSpecificCopy(p.substring(0, p.indexOf("#")), packageId) && p.substring(p.indexOf("#") + 1).equals(packageVersion)) {
+          return true;
+        }
+      } else if (isPackageOrVersionSpecificCopy(p, packageId)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** the suffixes of the FHIR version specific copies of a package (hl7.fhir.uv.extensions.r4 etc) */
+  private static final String[] FHIR_VERSION_SUFFIXES = {".r2", ".r2b", ".r3", ".r4", ".r4b", ".r5", ".r6"};
+
+  /** whether packageId is id, or one of its FHIR version specific copies (id.r4, id.r5 etc) */
+  private static boolean isPackageOrVersionSpecificCopy(String id, String packageId) {
+    if (packageId.equals(id)) {
+      return true;
+    }
+    if (packageId.startsWith(id)) {
+      String suffix = packageId.substring(id.length());
+      for (String s : FHIR_VERSION_SUFFIXES) {
+        if (s.equals(suffix)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   public String langSummary() {

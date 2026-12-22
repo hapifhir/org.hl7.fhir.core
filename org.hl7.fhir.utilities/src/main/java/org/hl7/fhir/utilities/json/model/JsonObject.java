@@ -1,5 +1,9 @@
 package org.hl7.fhir.utilities.json.model;
 
+import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.json.JsonException;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -7,14 +11,8 @@ import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
-
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.json.JsonException;
 
 
 public class JsonObject extends JsonElement {
@@ -367,7 +365,7 @@ public class JsonObject extends JsonElement {
     if (Utilities.noString(source) || "null".equals(source)) {
       return null;
     } else if (source.length() <= 10) {
-      Date d = new SimpleDateFormat("yyyy-mm-dd").parse(source);
+      Date d = new SimpleDateFormat("yyyy-MM-dd").parse(source);
       return d.toInstant();
     } else {
       OffsetDateTime odt = OffsetDateTime.parse(source);
@@ -426,15 +424,28 @@ public class JsonObject extends JsonElement {
   }
   
   public JsonObject deepCopy() {
-    return (JsonObject) make().copy(this);
+    return deepCopy(false);
+  }
+
+  public JsonObject deepCopy(boolean copyUserData) {
+    return (JsonObject) make().copy(this, copyUserData);
   }
 
   @Override
-  protected JsonElement copy(JsonElement other) {
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    super.copy(other, copyUserData);
     JsonObject o = (JsonObject) other;
+    // as the parser adds them: duplicate names are kept (the last one wins in the map), along with the json5 flags
     for (JsonProperty p : o.getProperties()) {
-      add(p.getName(), p.getValue().deepCopy());
+      JsonProperty np = new JsonProperty(p.getName(), p.getValue().deepCopy(copyUserData));
+      np.setNoComma(p.isNoComma());
+      np.setUnquotedName(p.isUnquotedName());
+      np.setUnquotedValue(p.isUnquotedValue());
+      np.setTag(p.getTag());
+      properties.add(np);
+      propMap.put(np.getName(), np);
     }
+    extraComma = o.extraComma;
     return this;
   }
   

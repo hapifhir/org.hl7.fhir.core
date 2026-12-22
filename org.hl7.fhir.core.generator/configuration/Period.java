@@ -7,8 +7,8 @@
      * </p>  
    */
   public Period setStart( Date theDate,  TemporalPrecisionEnum thePrecision) { 
-    start = new DateTimeType(theDate, thePrecision);  
-    return this;  
+    // through the element setter: it checks the Period isn't frozen and gives the value the model context
+    return setStartElement(new DateTimeType(theDate, thePrecision));
   } 
 
    /**
@@ -20,6 +20,6 @@
      * </p>  
    */
   public Period setEnd( Date theDate,  TemporalPrecisionEnum thePrecision) { 
-    end = new DateTimeType(theDate, thePrecision);  
-    return this;  
+    // through the element setter: it checks the Period isn't frozen and gives the value the model context
+    return setEndElement(new DateTimeType(theDate, thePrecision));
   }

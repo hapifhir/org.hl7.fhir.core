@@ -216,6 +216,7 @@ public class DecimalType extends PrimitiveType<BigDecimal> implements Comparable
 	}
 
   public void setValueAsString(String theString) {
+    checkNotFrozen();
     if (StringUtils.isBlank(theString)) {
       setValue((BigDecimal) null);
       setRepresentation(null);

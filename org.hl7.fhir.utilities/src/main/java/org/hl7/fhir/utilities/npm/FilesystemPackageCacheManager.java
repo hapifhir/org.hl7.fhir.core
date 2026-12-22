@@ -1,19 +1,11 @@
 package org.hl7.fhir.utilities.npm;
 
-import java.io.*;
-
-import java.util.*;
-
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.With;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FileUtils;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
@@ -21,8 +13,17 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.PackageList.PackageListEntry;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.hl7.fhir.utilities.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.io.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -98,6 +99,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   private final List<NpmPackage> temporaryPackages = new ArrayList<>();
 
   private boolean suppressErrors;
+  private boolean allowDuplicateNames;
 
   @Setter
   @Getter
@@ -120,18 +122,30 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     @Getter
     private final FilesystemPackageCacheManagerLocks.LockParameters lockParameters;
 
+    /**
+     * If set, what the package servers answer to catalog searches and version lists, and their 404s for unknown
+     * packages, are kept in it and reused. The list of IG builds on build.fhir.org is not: it is how current
+     * builds are found.
+     * See {@link RegistryAnswerCache}.
+     */
+    @With
+    @Getter
+    private final RegistryAnswerCache registryAnswerCache;
+
     public Builder() throws IOException {
       this.cacheFolder = getUserCacheFolder();
       this.packageServers = getPackageServersFromFHIRSettings();
       this.lockParameters = null;
       this.ciBuildClient = new CIBuildClient();
+      this.registryAnswerCache = null;
     }
 
-    private Builder(File cacheFolder, List<PackageServer> packageServers, CIBuildClient ciBuildClient, FilesystemPackageCacheManagerLocks.LockParameters lockParameters) {
+    private Builder(File cacheFolder, List<PackageServer> packageServers, CIBuildClient ciBuildClient, FilesystemPackageCacheManagerLocks.LockParameters lockParameters, RegistryAnswerCache registryAnswerCache) {
       this.cacheFolder = cacheFolder;
       this.packageServers = packageServers;
       this.ciBuildClient = ciBuildClient;
       this.lockParameters = lockParameters;
+      this.registryAnswerCache = registryAnswerCache;
     }
 
     private File getUserCacheFolder() throws IOException {
@@ -164,7 +178,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       if (!cacheFolder.exists()) {
         throw new FHIRException("The folder '" + cacheFolder + "' could not be found");
       }
-      return new Builder(cacheFolder, this.packageServers, this.ciBuildClient, this.lockParameters);
+      return new Builder(cacheFolder, this.packageServers, this.ciBuildClient, this.lockParameters, this.registryAnswerCache);
     }
 
     public Builder withSystemCacheFolder() throws IOException {
@@ -174,11 +188,11 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       } else {
         systemCacheFolder = ManagedFileAccess.file(Utilities.path("/var", "lib", ".fhir", "packages"));
       }
-      return new Builder(systemCacheFolder,  this.packageServers, this.ciBuildClient, this.lockParameters);
+      return new Builder(systemCacheFolder,  this.packageServers, this.ciBuildClient, this.lockParameters, this.registryAnswerCache);
     }
 
     public Builder withTestingCacheFolder() throws IOException {
-      return new Builder(ManagedFileAccess.file(Utilities.path("[tmp]", ".fhir", "packages")), this.packageServers, this.ciBuildClient, this.lockParameters);
+      return new Builder(ManagedFileAccess.file(Utilities.path("[tmp]", ".fhir", "packages")), this.packageServers, this.ciBuildClient, this.lockParameters, this.registryAnswerCache);
     }
 
     public FilesystemPackageCacheManager build() throws IOException {
@@ -192,7 +206,11 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
           throw e;
         }
       }
-      return new FilesystemPackageCacheManager(cacheFolder, packageServers, ciBuildClient, locks, lockParameters);
+      FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager(cacheFolder, packageServers, ciBuildClient, locks, lockParameters);
+      if (registryAnswerCache != null) {
+        pcm.setClientFactory(server -> new PackageClient(server, registryAnswerCache));
+      }
+      return pcm;
     }
   }
 
@@ -221,8 +239,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       if (!(cacheFolder.exists())) {
         FileUtilities.createDirectory(cacheFolder.getAbsolutePath());
+        checkCacheFolderUsable(true);
         createIniFile();
       } else {
+        checkCacheFolderUsable(false);
         if (!iniFileExists()) {
           createIniFile();
         }
@@ -235,6 +255,26 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       }
       return null;
     });
+  }
+
+  /**
+   * The cache folder has to be a folder that can be listed. Creating it fails silently (File.mkdirs()), and a folder
+   * that can't be read lists as null, so without this the first use of the cache failed with a NullPointerException
+   * instead of saying what's wrong (e.g. the system cache, /var/lib/.fhir/packages, which the user may not be allowed
+   * to create)
+   *
+   * @param created whether the folder has just been created (or that was tried)
+   * @throws IOException saying which folder, and what's wrong with it
+   */
+  private void checkCacheFolderUsable(boolean created) throws IOException {
+    if (!cacheFolder.isDirectory()) {
+      throw new IOException(created
+          ? "The package cache folder "+cacheFolder.getAbsolutePath()+" doesn't exist, and couldn't be created (does this user have permission to create it?)"
+          : "The package cache folder "+cacheFolder.getAbsolutePath()+" isn't a folder");
+    }
+    if (cacheFolder.list() == null) {
+      throw new IOException("The package cache folder "+cacheFolder.getAbsolutePath()+" can't be read by this user");
+    }
   }
 
   /*
@@ -296,6 +336,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   }
 
   private NpmPackage loadPackageInfo(String path) throws IOException {
+    checkDuplicateNamesMarker(path);
     return minimalMemory ? NpmPackage.fromFolderMinimal(path, false) : NpmPackage.fromFolder(path, false);
   }
 
@@ -333,9 +374,34 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     if (version.startsWith("file:")) {
       throw new FHIRException("Cannot add package " + id + " to the package cache - the version '" + version + "' is illegal in this context");
     }
-    if (!(Utilities.existsInList(version, "current", "dev") || VersionUtilities.isSemVer(version, true))) {
-      throw new FHIRException("Cannot add package " + id + " to the package cache - the version '" + version + "' is illegal - must be a valid SemVer, or 'current' or 'dev'");
+    if (!(
+      Utilities.existsInList(version, "current", "dev")
+        || isCurrentBranch(version)
+        || VersionUtilities.isSemVer(version, true)
+    )) {
+      throw new FHIRException("Cannot add package " + id + " to the package cache - the version '" + version + "' is illegal - must be a valid SemVer, or 'current', 'current$branch' or 'dev'");
     }
+  }
+
+  /**
+   * Whether the version is the ci-build of a branch: current$branch. The branch name is used in a
+   * url and a folder name, so it is limited to letters, digits, '.', '_' and '-' (not starting with
+   * one of those three): a branch with a '/' in its name is not supported
+   */
+  public static boolean isCurrentBranch(String version) {
+    if (version == null || !version.startsWith("current$") || version.length() == 8) {
+      return false;
+    }
+    String branch = version.substring(8);
+    for (int i = 0; i < branch.length(); i++) {
+      char ch = branch.charAt(i);
+      boolean ok = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')
+        || (i > 0 && (ch == '.' || ch == '_' || ch == '-'));
+      if (!ok) {
+        return false;
+      }
+    }
+    return true;
   }
 
   protected InputStreamWithSrc loadFromPackageServer(String id, String version) throws FileNotFoundException {
@@ -358,7 +424,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     for (PackageServer nextPackageServer : getPackageServers()) {
       // special case:
       if (!(Utilities.existsInList(id, CommonPackages.ID_PUBPACK, "hl7.terminology.r5") && PackageServer.SECONDARY_SERVER.equals(nextPackageServer.getUrl()))) {
-        PackageClient pc = new PackageClient(nextPackageServer);
+        PackageClient pc = newPackageClient(nextPackageServer);
         try {
           return pc.getLatestVersion(id, milestonesOnly);
         } catch (IOException e) {
@@ -385,7 +451,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     for (PackageServer nextPackageServer : getPackageServers()) {
       // special case:
       if (!(Utilities.existsInList(id, CommonPackages.ID_PUBPACK, "hl7.terminology.r5") && PackageServer.SECONDARY_SERVER.equals(nextPackageServer.getUrl()))) {
-        PackageClient pc = new PackageClient(nextPackageServer);
+        PackageClient pc = newPackageClient(nextPackageServer);
         try {
           return pc.getLatestVersion(id, versionFilter);
         } catch (IOException e) {
@@ -451,6 +517,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     if (!fp.exists()) {
       throw new FHIRException("Package '" + id + "  found in folder " + folder + ", but does not contain a package.json file in /package");
     }
+    checkDuplicateNamesMarker(f.getAbsolutePath());
     return NpmPackage.fromFolder(f.getAbsolutePath());
   }
 
@@ -573,9 +640,13 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
         if (currentPackageFolder.equals(id + "#" + version) || (Utilities.noString(version) && currentPackageFolder.startsWith(id + "#"))) {
           return currentPackageFolder;
         }
-        if (version != null && !Utilities.existsInList(version, "current", "dev") && (VersionUtilities.isSemVerWithWildcards(version) || Utilities.charCount(version, '.') < 2) && currentPackageFolder.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
+        // a version with fewer than two dots is a wildcard (1.0 is 1.0.x), except for the ci-builds: current$branch has
+        // no dots, and isn't a version that VersionUtilities can match
+        if (version != null
+          && !Utilities.existsInList(version, "current", "dev")
+          && !version.startsWith("current$")
+          && (VersionUtilities.isSemVerWithWildcards(version) || Utilities.charCount(version, '.') < 2)
+          && currentPackageFolder.contains("#")) {
           String[] parts = currentPackageFolder.split("#");
           if (parts[0].equals(id) && VersionUtilities.isSemVer(parts[1], true) && VersionUtilities.versionMatches((foundVersion != null ? foundVersion : version), parts[1])) {
             foundVersion = parts[1];
@@ -599,7 +670,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
       String tempDir = Utilities.generateUniqueRandomUUIDPath(cacheFolder.getAbsolutePath());
 
-      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory);
+      NpmPackage extractedNpm = NpmPackage.extractFromTgz(packageTgzInputStream, sourceDesc, tempDir, minimalMemory, allowDuplicateNames);
 
       log.info("");
       log.info("Installing " + stripAlias(actualId) + "#" + version);
@@ -623,7 +694,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
         final NpmPackage tempPackage = loadPackageInfo(tempDir);
         tempPackage.buildIndexes(packageRoot);
 
-        if (!ManagedFileAccess.file(packageRoot).exists() || Utilities.existsInList(version, "current", "dev")) {
+        // a ci-build (current, or a branch's current$branch) replaces the copy it is newer than
+        if (!ManagedFileAccess.file(packageRoot).exists()
+          || Utilities.existsInList(version, "current", "dev")
+          || isCurrentBranch(version)) {
           FileUtilities.createDirectory(packageRoot);
           try {
             FileUtilities.clearDirectory(packageRoot);
@@ -707,6 +781,12 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     }
 
     String actualVersion = checkOKToLoadPackage(statedId, version);
+    // the branch of a current$branch is used in a folder name and a url: check it before either is made
+    if (actualVersion != null
+      && actualVersion.startsWith("current$")
+      && !isCurrentBranch(actualVersion)) {
+      throw new FHIRException("Cannot load package " + statedId + " - the version '" + actualVersion + "' is illegal: the branch must be letters, digits, '.', '_' and '-' (not starting with one of those three)");
+    }
 
     String id = stripAlias(statedId);
     //ok, try to resolve locally
@@ -717,7 +797,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     NpmPackage p = loadPackageFromCacheOnly(id, actualVersion);
     if (p != null) {
       if ("current".equals(actualVersion)) {
-        p = nullIfNotCurrentPackage(id, p);
+        p = nullIfNotCurrentPackage(id, p, null);
+      } else if (isCurrentBranch(actualVersion)) {
+        // a branch's ci-build rolls over too, each time the branch is pushed
+        p = nullIfNotCurrentPackage(id, p, actualVersion.substring(8));
       }
       if (p != null)
         return p;
@@ -725,7 +808,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
     if ("dev".equals(actualVersion)) {
       p = loadPackageFromCacheOnly(id, "current");
-      p = nullIfNotCurrentPackage(id, p);
+      p = nullIfNotCurrentPackage(id, p, null);
       if (p != null)
         return p;
       actualVersion = "current";
@@ -742,7 +825,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       source = fetchSourceFromUrlSpecific(actualVersion);
     } else if ("current".equals(actualVersion) || (actualVersion != null && actualVersion.startsWith("current$"))) {
       // special case - fetch from ci-build server
-      source = ciBuildClient.loadFromCIBuild(id, actualVersion.startsWith("current$") ? version.substring(8) : null);
+      source = ciBuildClient.loadFromCIBuild(id, actualVersion.startsWith("current$") ? actualVersion.substring(8) : null);
     } else {
       source = loadFromPackageServer(id, actualVersion);
     }
@@ -835,10 +918,10 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
    * @param npmPackage
    * @return
    */
-  private NpmPackage nullIfNotCurrentPackage(String id, NpmPackage npmPackage) {
+  private NpmPackage nullIfNotCurrentPackage(String id, NpmPackage npmPackage, String branch) {
     // special case: current versions roll over, and we have to check their currency
     try {
-      return ciBuildClient.isCurrent(id, npmPackage) ? npmPackage : null;
+      return ciBuildClient.isCurrent(id, npmPackage, branch) ? npmPackage : null;
     } catch (Exception e) {
       log.info("Unable to check package currency: " + id + ": " + id);
     }
@@ -1004,6 +1087,34 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
   public void setSuppressErrors(boolean suppressErrors) {
     this.suppressErrors = suppressErrors;
+  }
+
+  public boolean isAllowDuplicateNames() {
+    return allowDuplicateNames;
+  }
+
+  /**
+   * A package that was installed leniently (by a cache manager with allowDuplicateNames), and had files skipped, has
+   * a marker that says so ({@link NpmPackage#DUPLICATE_NAMES_MARKER}). Only a lenient cache manager may use it: for
+   * any other, it's the package the tgz is - one that is refused
+   */
+  private void checkDuplicateNamesMarker(String path) throws IOException {
+    File marker = ManagedFileAccess.file(Utilities.path(path, NpmPackage.DUPLICATE_NAMES_MARKER));
+    if (!allowDuplicateNames && marker.exists()) {
+      throw new IOException("Refusing to load the package at "+path+" - it has more than one file of the same name ("
+        + FileUtilities.fileToString(marker).trim().replace("\n", ", ") + "). It was installed by a tool that "
+        + "takes such packages anyway (the XIG), which skipped all but the first. Delete it from the package cache to load it here");
+    }
+  }
+
+  /**
+   * If true, a package with more than one file of the same name is installed anyway, keeping the first (see
+   * {@link NpmPackage#readTgz(InputStream, String, long, boolean, NpmPackage.TgzEntryHandler)}). For the XIG only: the
+   * package is in the cache, but with a marker ({@link NpmPackage#DUPLICATE_NAMES_MARKER}), and a cache manager that
+   * isn't lenient refuses to load it
+   */
+  public void setAllowDuplicateNames(boolean allowDuplicateNames) {
+    this.allowDuplicateNames = allowDuplicateNames;
   }
 
   public static IPackageProvider getPackageProvider() {

@@ -1,12 +1,5 @@
 package org.hl7.fhir.dstu3.support.utils.client;
 
-
-
-
-
-import java.util.ArrayList;
-import java.util.List;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,6 +31,9 @@ import java.util.List;
 
 import org.hl7.fhir.dstu3.model.OperationOutcome;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * FHIR client exception.
  * 
@@ -66,6 +62,7 @@ public class EFhirClientException extends RuntimeException {
 	
 	public EFhirClientException(int code, String message, List<OperationOutcome> serverErrors) {
 		super(message);
+		this.code = code;
 		if(serverErrors != null && serverErrors.size() > 0) {
 			errors.addAll(serverErrors);
 		}
@@ -77,6 +74,7 @@ public class EFhirClientException extends RuntimeException {
 	
 	public EFhirClientException(int code, String message, Exception cause) {
 		super(message, cause);
+		this.code = code;
 	}
 	
 	/**
@@ -88,6 +86,7 @@ public class EFhirClientException extends RuntimeException {
 	 */
 	public EFhirClientException(int code, String message, OperationOutcome serverError) {
 		super(message);
+		this.code = code;
 		if(serverError != null) {
 			errors.add(serverError);
 		}

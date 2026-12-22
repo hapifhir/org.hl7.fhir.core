@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.formats.XmlParser;
 import org.hl7.fhir.r4.model.DomainResource;
@@ -17,6 +12,10 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
@@ -41,7 +40,7 @@ public class NarrativeGeneratorTests {
   private void process(String path)
       throws FileNotFoundException, IOException, XmlPullParserException, EOperationOutcome, FHIRException {
     XmlParser p = new XmlParser();
-    DomainResource r = (DomainResource) p.parse(ManagedFileAccess.inStream(path));
+    DomainResource r = (DomainResource) p.parseFile(path);
     gen.generate(r, null);
     FileOutputStream s = ManagedFileAccess.outStream(TestingUtilities.resourceNameToFile("gen", "gen.xml"));
     new XmlParser().compose(s, r, true);

@@ -1,16 +1,16 @@
 package org.hl7.fhir.utilities.i18n;
 
-import java.io.File;
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
 
 import static org.hl7.fhir.utilities.i18n.POUtilities.isOutdated;
 
@@ -38,7 +38,7 @@ public class POSource {
   }
   
   public static POSource loadPOFile(String dest) throws FileNotFoundException, IOException {
-    return loadPOFile(FileUtilities.fileToLines(new File(dest)));
+    return loadPOFile(FileUtilities.fileToLines(ManagedFileAccess.file(dest)));
   }
   
   private static POSource loadPOFile(String[] lines) throws FileNotFoundException, IOException {
@@ -74,8 +74,6 @@ public class POSource {
       } else if (line.startsWith("#,")) {
         // retired use of #| because it caused problems with the tools
         String flags = line.substring(2).trim();
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] flagParts = flags.split(",");
         for (String flag : flagParts) {
           poObject.getFlags().add(flag.trim());

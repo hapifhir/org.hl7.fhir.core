@@ -1,15 +1,14 @@
 package org.hl7.fhir.r5.terminologies.validation;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
-import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 
 
@@ -64,7 +63,11 @@ public class ValidationProcessInfo {
     }
     if (msgs.isEmpty()) {
       for (OperationOutcomeIssueComponent issue : issues) {
-        msgs.add(issue.getDetails().getText());
+        // ... but not even then for "this code is not in the value set": that is a note about a
+        // coding that didn't contribute to the outcome, never an explanation of it
+        if (!issue.getDetails().hasCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "this-code-not-in-vs")) {
+          msgs.add(issue.getDetails().getText());
+        }
       }
     }
     Collections.sort(msgs);

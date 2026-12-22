@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
-import org.hl7.fhir.utilities.Utilities;
 
 public class DirectoryVisitor {
   
@@ -22,7 +21,7 @@ public class DirectoryVisitor {
     this.worker = worker;
     this.extensions = extensions;
     if (this.extensions == null) {
-      extensions = new HashSet<>();
+      this.extensions = new HashSet<>();
     }
   }
   

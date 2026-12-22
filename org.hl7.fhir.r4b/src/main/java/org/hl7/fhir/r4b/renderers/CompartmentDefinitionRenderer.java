@@ -1,22 +1,21 @@
 package org.hl7.fhir.r4b.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.r4b.model.DomainResource;
-import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.CompartmentDefinition;
 import org.hl7.fhir.r4b.model.CompartmentDefinition.CompartmentDefinitionResourceComponent;
-import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
+import org.hl7.fhir.r4b.model.Resource;
+import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
+import org.hl7.fhir.r4b.renderers.utils.RenderingContext;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContext;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
-import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 
 /**
  * Rendering framework:

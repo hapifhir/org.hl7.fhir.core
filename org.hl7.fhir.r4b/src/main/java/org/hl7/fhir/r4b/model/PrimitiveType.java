@@ -29,11 +29,7 @@ package org.hl7.fhir.r4b.model;
   
  */
 
-import java.io.Externalizable;
-import java.io.IOException;
-import java.io.ObjectInput;
-import java.io.ObjectOutput;
-
+import ca.uhn.fhir.model.api.IElement;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
@@ -41,7 +37,10 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseHasExtensions;
 import org.hl7.fhir.instance.model.api.IPrimitiveType;
 
-import ca.uhn.fhir.model.api.IElement;
+import java.io.Externalizable;
+import java.io.IOException;
+import java.io.ObjectInput;
+import java.io.ObjectOutput;
 
 public abstract class PrimitiveType<T> extends DataType
     implements IPrimitiveType<T>, IBaseHasExtensions, IElement, Externalizable {
@@ -123,12 +122,12 @@ public abstract class PrimitiveType<T> extends DataType
   }
 
   public boolean hasValue() {
-    return !StringUtils.isBlank(getValueAsString());
+    return !StringUtils.isEmpty(getValueAsString());
   }
 
   @Override
   public boolean isEmpty() {
-    return super.isEmpty() && StringUtils.isBlank(getValueAsString());
+    return super.isEmpty() && StringUtils.isEmpty(getValueAsString());
   }
 
   public boolean isPrimitive() {

@@ -1,27 +1,17 @@
 package org.hl7.fhir.r5.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import lombok.Getter;
-import lombok.Setter;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r5.model.Narrative.NarrativeStatus;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.r5.renderers.utils.Resolver.ResourceReferenceKind;
 import org.hl7.fhir.r5.renderers.utils.Resolver.ResourceWithReference;
@@ -30,9 +20,7 @@ import org.hl7.fhir.r5.renderers.utils.ResourceWrapper.ElementKind;
 import org.hl7.fhir.r5.terminologies.CodeSystemUtilities;
 import org.hl7.fhir.r5.terminologies.NamingSystemUtilities;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
@@ -40,6 +28,15 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Piece;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 public abstract class ResourceRenderer extends DataRenderer {
@@ -318,6 +315,16 @@ public abstract class ResourceRenderer extends DataRenderer {
       display = type.child("display");
       actual = type.child("reference");
       id = type.child("identifier");
+      if (actual == null || !actual.hasPrimitiveValue()) {
+        // target type not allowed by the element: use the target in the alternate-reference extension, keep the outer display
+        ResourceWrapper alternate = getAlternateReference(type);
+        if (alternate != null) {
+          actual = alternate.child("reference");
+          if (display == null) {
+            display = alternate.child("display");
+          }
+        }
+      }
     } else {
       actual = type;
     }
@@ -334,6 +341,8 @@ public abstract class ResourceRenderer extends DataRenderer {
           try {
             if (display != null && display.hasPrimitiveValue()) {
               disp = displayDataType(display);
+            } else if (rr.getResource() == null) {
+              disp = rr.getUrlReference() != null ? rr.getUrlReference() : actual.primitiveValue();
             } else if (recursionCount >= MAX_SUMMARY_RECURSION) {
               disp = "???";
             } else {
@@ -442,6 +451,16 @@ public abstract class ResourceRenderer extends DataRenderer {
       display = type.child("display");
       actual = type.child("reference");
       id = type.child("identifier");
+      if (actual == null || !actual.hasPrimitiveValue()) {
+        // target type not allowed by the element: use the target in the alternate-reference extension, keep the outer display
+        ResourceWrapper alternate = getAlternateReference(type);
+        if (alternate != null) {
+          actual = alternate.child("reference");
+          if (display == null) {
+            display = alternate.child("display");
+          }
+        }
+      }
     } else {
       actual = type;
     }
@@ -481,6 +500,20 @@ public abstract class ResourceRenderer extends DataRenderer {
   }
   
  
+  /**
+   * The target of a reference whose type is not allowed by the element, see http://hl7.org/fhir/StructureDefinition/alternate-reference
+   */
+  private ResourceWrapper getAlternateReference(ResourceWrapper reference) {
+    for (ResourceWrapper ext : reference.extensions(ExtensionDefinitions.EXT_ALTERNATE_REFERENCE)) {
+      ResourceWrapper value = ext.child("value");
+      if (value != null && "Reference".equals(value.fhirType())) {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe")
   private boolean isLocalReference(String url) {
     if (url == null) {
       return false;
@@ -489,7 +522,6 @@ public abstract class ResourceRenderer extends DataRenderer {
       url = url.substring(0, url.indexOf("/_hist"));
     }
     
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regex sourced from known Constants.LOCAL_REF_REGEX; anchored segments, safe
     boolean urlMatchesLocal = url.matches(Constants.LOCAL_REF_REGEX);
     if (urlMatchesLocal) {
@@ -681,7 +713,9 @@ public abstract class ResourceRenderer extends DataRenderer {
         x.ah(context.prefixLocalHref(v)).addText(v.substring(7)); 
       } else { 
         ResourceWithReference rr = resolveReference(resource, uri.primitiveValue(), false);
-        if (rr != null) {
+        if (rr != null && rr.getResource() == null) {
+          x.ah(rr.getWebPath()).addText(rr.getUrlReference() != null ? rr.getUrlReference() : v);
+        } else if (rr != null) {
           x.ah(rr.getWebPath()).addText(context.getRendererFactory().factory(rr.getResource(), context.forContained()).buildSummary(rr.getResource()));
         } else {
           Resource r = context.getContext().fetchResource(Resource.class, v, ExtensionUtilities.getVersionResolutionRules(uri));
@@ -1006,7 +1040,7 @@ public abstract class ResourceRenderer extends DataRenderer {
       ResourceWrapper source = meta == null ? null : meta.child("source");
 
       if (lang != null || versionId != null || lastUpdated != null || ir != null || source != null || meta != null) {
-        XhtmlNode div = x.div().style("display: inline-block").style("background-color: #d9e0e7").style("padding: 6px")
+        XhtmlNode div = x.div().style("display: inline-block").style("background-color: #fbffeb").style("padding: 6px")
             .style("margin: 4px").style("border: 1px solid #8da1b4")
             .style("border-radius: 5px").style("line-height: 60%");
 

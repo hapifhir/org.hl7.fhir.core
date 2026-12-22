@@ -1,10 +1,10 @@
 package org.hl7.fhir.utils.structuremap;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.fml.FHIRPathHostServices;
 import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.junit.jupiter.api.Assertions;

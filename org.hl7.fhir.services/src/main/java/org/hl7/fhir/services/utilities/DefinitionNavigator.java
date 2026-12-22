@@ -30,7 +30,6 @@ package org.hl7.fhir.services.utilities;
  */
 
 
-import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.ElementDefinition;
@@ -38,6 +37,7 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;

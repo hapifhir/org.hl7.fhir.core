@@ -7,16 +7,16 @@ import net.sourceforge.plantuml.SourceStringReader;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ExampleScenario.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.Resolver;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlDocument;
@@ -176,8 +176,9 @@ public class ExampleScenarioRenderer extends TerminologyRenderer {
     plantUml.append(actorKeys.get(op.getInitiator()) + " -> " + actorKeys.get(op.getReceiver()) + ": ");
     plantUml.append(creolLink(op.getTitle(), "#" + context.prefixAnchor(prefixes.get(op)), op.getDescription()));
     if (op.hasRequest()) {
-      plantUml.append(" (" + creolLink("payload", linkForInstance(op.getRequest())) + ")\r\n");
+      plantUml.append(" (" + creolLink("payload", linkForInstance(op.getRequest())) + ")");
     }
+    plantUml.append("\r\n");
     if (op.hasResponse()) {
       plantUml.append("activate " + actorKeys.get(op.getReceiver()) + "\r\n");
       plantUml.append(actorKeys.get(op.getReceiver()) + " --> " + actorKeys.get(op.getInitiator()) + ": ");
@@ -229,7 +230,7 @@ public class ExampleScenarioRenderer extends TerminologyRenderer {
       actorKeys.add(actor.getKey());
     }
     plantUml += String.join(", ", actorKeys);
-    plantUml += " " + text;
+    plantUml += " " + text + "\r\n";
     return plantUml;
   }
 
@@ -478,7 +479,7 @@ public class ExampleScenarioRenderer extends TerminologyRenderer {
     XhtmlNode row = tbl.tr();
     if (step.getPause()) {
       var td = row.td().colspan(7);
-      td.style("opacity: 0.7");
+      td.clss("unchangedStyle");
       td.an(context.prefixAnchor(prefixes.get(step)));
       td.tx("Pause");
     } else {

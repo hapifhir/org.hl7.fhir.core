@@ -1,10 +1,5 @@
 package org.hl7.fhir.r5.renderers.mappings;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.ConceptMap;
@@ -18,6 +13,11 @@ import org.hl7.fhir.r5.renderers.StructureDefinitionRenderer.Column;
 import org.hl7.fhir.r5.renderers.utils.RenderingContext;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public class ConceptMapMappingProvider extends ModelMappingProvider {
 
@@ -35,7 +35,15 @@ public class ConceptMapMappingProvider extends ModelMappingProvider {
 
   @Override
   public Column makeColumn(String id) {
-    return new Column(id, map.getName(), dest.present(), map.getWebPath());
+    return new Column(id, columnTitle(), dest.present(), map.getWebPath());
+  }
+
+  // name is optional in a ConceptMap, and the table rejects an empty title cell
+  private String columnTitle() {
+    if (map.hasName()) {
+      return map.getName();
+    }
+    return map.hasTitle() ? map.getTitle() : map.getIdBase();
   }
 
   @Override
@@ -90,13 +98,18 @@ public class ConceptMapMappingProvider extends ModelMappingProvider {
       x.ahOrNot(relationshipHref(tgt.getRelationship().toCode())).tx(rel(tgt.getRelationship()));
     }
     x.tx(" ");
-    x.ah(ref()+"#"+tgt.getCode()).tx(tgt.getCode());
+    x.ah(ref()+"#"+elementAnchor(tgt.getCode())).tx(tgt.getCode());
     if (tgt.hasComment()) {
       XhtmlNode i = x.i();
       i.tx(" (");
       i.tx(tgt.getComment());
       i.tx(")");
     }
+  }
+
+  // the structure tables build their anchors with [ and ] replaced by _ (e.g. Observation.value_x_)
+  private String elementAnchor(String id) {
+    return id.replace("[", "_").replace("]", "_");
   }
 
   private String rel(ConceptMapRelationship rel) {

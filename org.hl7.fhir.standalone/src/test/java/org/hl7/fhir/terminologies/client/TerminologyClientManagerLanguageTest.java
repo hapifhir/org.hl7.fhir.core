@@ -1,11 +1,11 @@
 package org.hl7.fhir.terminologies.client;
 
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -133,7 +133,7 @@ public class TerminologyClientManagerLanguageTest {
 
   private TestManager makeManager() throws IOException {
     TestManager mgr = new TestManager(new TestFactory(), quietLogger());
-    mgr.setMasterClient(makeFakeClient(MAIN), true);
+    mgr.setMasterClient(makeFakeClient(MAIN), "http://main.example.org/tx-reg");
     return mgr;
   }
 

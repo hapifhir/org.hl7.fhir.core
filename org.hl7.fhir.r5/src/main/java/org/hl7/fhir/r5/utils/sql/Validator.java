@@ -1,21 +1,13 @@
 package org.hl7.fhir.r5.utils.sql;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.regex.Pattern;
-
-import javax.annotation.Nonnull;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode;
+import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.r5.fhirpath.FHIRPathEngine.IssueMessage;
 import org.hl7.fhir.r5.fhirpath.TypeDetails;
 import org.hl7.fhir.r5.model.Base64BinaryType;
 import org.hl7.fhir.r5.model.BooleanType;
@@ -38,9 +30,6 @@ import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.r5.model.UrlType;
 import org.hl7.fhir.r5.model.UuidType;
 import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.r5.fhirpath.FHIRPathEngine.IssueMessage;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonBoolean;
@@ -54,6 +43,16 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import javax.annotation.Nonnull;
+
 // see also org.hl7.fhir.validation.instance.type.ViewDefinitionValidator
 
 
@@ -64,8 +63,7 @@ public class Validator {
     TRUE, FALSE, UNKNOWN
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //fixed anchored pattern from the spec's sql-name invariant, no input of any kind, compiled once
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "fixed anchored pattern from the spec's sql-name invariant, no input of any kind, compiled once")
   private static final Pattern SQL_NAME = Pattern.compile("^[A-Za-z][A-Za-z0-9_]*$");
   private static final String STRUCTURE_DEFINITION_NS = "http://hl7.org/fhir/StructureDefinition/";
   private static final String FHIRPATH_SYSTEM_NS = "http://hl7.org/fhirpath/System.";
@@ -801,8 +799,6 @@ public class Validator {
   }
 
   /** The spec's sql-name invariant: {@code ^[A-Za-z][A-Za-z0-9_]*$}. */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Matcher.matches() on the precompiled SQL_NAME - nothing is compiled per call
   private boolean isValidName(String name) {
     return SQL_NAME.matcher(name).matches();
   }

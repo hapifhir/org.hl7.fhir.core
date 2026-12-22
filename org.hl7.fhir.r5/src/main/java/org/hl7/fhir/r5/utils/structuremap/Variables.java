@@ -3,14 +3,25 @@ package org.hl7.fhir.r5.utils.structuremap;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
 
-public class Variables {
+public class Variables extends org.hl7.fhir.utilities.LimitedExecutionContext {
   private List<Variable> list = new ArrayList<Variable>();
+
+  public Variables() {
+    this(null);
+  }
+
+  /**
+   * @param limits the budget of the transform these belong to (which the FHIRPath the transform runs shares: these
+   *   are the app context the FHIRPath engine is given). Null if there isn't one
+   */
+  public Variables(org.hl7.fhir.utilities.ExecutionLimits limits) {
+    super(limits);
+  }
   private StructureMapConstantResolver constants;
 
   public void add(VariableMode mode, String name, Base object) {
@@ -24,7 +35,7 @@ public class Variables {
   }
 
   public Variables copy() {
-    Variables result = new Variables();
+    Variables result = new Variables(getExecutionLimits());
     result.list.addAll(list);
     result.constants = constants;
     return result;

@@ -1,30 +1,23 @@
 package org.hl7.fhir.validation;
 
-import java.io.BufferedOutputStream;
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.*;
-import java.util.stream.Collectors;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.model.core.ImplementationGuide;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -32,27 +25,37 @@ import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.validation.ValidatorUtils.SourceFile;
-import org.hl7.fhir.validation.service.model.ScanOutputItem;
 import org.hl7.fhir.validation.instance.InstanceValidator;
+import org.hl7.fhir.validation.service.model.ScanOutputItem;
 
-import lombok.Getter;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.*;
 
 @Slf4j
 public class Scanner {
 
   private static final int BUFFER_SIZE = 4096;
 
-  @Getter private final SimpleWorkerContext context;
+  @Getter
+  private final SimpleWorkerContext context;
   @Getter private final InstanceValidator validator;
+  @Getter private final ValidatorSettings settings; // what each validation in the scan is run with
   @Getter private final IgLoader igLoader;
   @Getter private final FHIRPathEngine fhirPathEngine;
 
-  public Scanner(SimpleWorkerContext context, InstanceValidator validator, IgLoader igLoader, FHIRPathEngine fhirPathEngine) {
+  public Scanner(SimpleWorkerContext context, InstanceValidator validator, ValidatorSettings settings, IgLoader igLoader, FHIRPathEngine fhirPathEngine) {
     this.context = context;
     this.validator = validator;
+    this.settings = settings;
     this.igLoader = igLoader;
     this.fhirPathEngine = fhirPathEngine;
   }
@@ -87,7 +90,7 @@ public class Scanner {
       try {
         log.info("Validate " + ref);
         messages.clear();
-        e = getValidator().validate(null, messages, new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
+        e = getValidator().validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
         res.add(new ScanOutputItem(ref.getRef(), null, null, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
       } catch (Exception ex) {
         res.add(new ScanOutputItem(ref.getRef(), null, null, exceptionToOutcome(ex)));
@@ -98,17 +101,6 @@ public class Scanner {
           ImplementationGuide ig = getContext().fetchResource(ImplementationGuide.class, u);
           log.info("Check Guide " + ig.getUrl());
           String canonical = ig.getUrl().contains("/Impl") ? ig.getUrl().substring(0, ig.getUrl().indexOf("/Impl")) : ig.getUrl();
-          String url = getGlobal(ig, rt);
-          if (url != null) {
-            try {
-              log.info("Validate " + ref + " against " + ig.getUrl());
-              messages.clear();
-              getValidator().validate(null, messages, new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), url);
-              res.add(new ScanOutputItem(ref.getRef(), ig, null, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
-            } catch (Exception ex) {
-              res.add(new ScanOutputItem(ref.getRef(), ig, null, exceptionToOutcome(ex)));
-            }
-          }
           Set<String> done = new HashSet<>();
           for (StructureDefinition sd : new ContextUtilities(getContext()).allStructures()) {
             if (!done.contains(sd.getUrl())) {
@@ -117,7 +109,7 @@ public class Scanner {
                 try {
                   log.info("Validate " + ref + " against " + sd.getUrl());
                   messages.clear();
-                  validator.validate(null, messages, new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
+                  validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
                 } catch (Exception ex) {
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, exceptionToOutcome(ex)));
@@ -343,10 +335,12 @@ public class Scanner {
     while (entry != null) {
       String filePath = destDirectory + File.separator + entry.getName();
 
-      final File zipEntryFile = ManagedFileAccess.file(destDirectory, entry.getName());
-      if (!zipEntryFile.toPath().normalize().startsWith(destDirectory)) {
+      // checked before ManagedFileAccess.file(), which refuses a name that leads out of the folder too, but with an
+      // IOException that doesn't say it's the zip entry that's wrong
+      if (!java.nio.file.Paths.get(destDirectory).resolve(entry.getName()).normalize().startsWith(java.nio.file.Paths.get(destDirectory).normalize())) {
         throw new RuntimeException("Entry with an illegal path: " + entry.getName());
       }
+      final File zipEntryFile = ManagedFileAccess.file(destDirectory, entry.getName());
 
       if (!entry.isDirectory()) {
         // if the entry is a file, extract it
@@ -369,13 +363,5 @@ public class Scanner {
       bos.write(bytesIn, 0, read);
     }
     bos.close();
-  }
-
-  protected String getGlobal(ImplementationGuide ig, String rt) {
-    for (ImplementationGuide.ImplementationGuideGlobalComponent igg : ig.getGlobalList()) {
-      if (rt.equals(igg.getType()))
-        return igg.getProfile();
-    }
-    return null;
   }
 }

@@ -1,10 +1,40 @@
 package org.hl7.fhir.validation.tests;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Patient;
+import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.utilities.StructureMapUtilities;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.services.elementmodel.FmlParser;
+import org.hl7.fhir.services.elementmodel.Manager;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fml.StructureMapTools;
+import org.hl7.fhir.services.renderers.RendererFactory;
+import org.hl7.fhir.services.renderers.ResourceRenderer;
+import org.hl7.fhir.services.renderers.StructureMapRenderer;
+import org.hl7.fhir.services.renderers.utils.RenderingContext;
+import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
+import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
+import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
+import org.hl7.fhir.services.testing.CompareUtilities;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.ValidatorUtils;
+import org.hl7.fhir.validation.instance.InstanceValidator;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -13,40 +43,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.services.elementmodel.FmlParser;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.services.renderers.RendererFactory;
-import org.hl7.fhir.services.renderers.ResourceRenderer;
-import org.hl7.fhir.services.renderers.StructureMapRenderer;
-import org.hl7.fhir.services.renderers.utils.RenderingContext;
-import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
-import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMode;
-import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.utilities.xhtml.XhtmlNode;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.core.Patient;
-import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.services.testing.CompareUtilities;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.model.utilities.StructureMapUtilities;
-import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
-import org.hl7.fhir.validation.ValidatorUtils;
-import org.hl7.fhir.validation.ValidatorSettings;
-import org.hl7.fhir.validation.instance.InstanceValidator;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.*;
 
 class StructureMapConstantsTests {
 
@@ -93,14 +90,14 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     utils = new StructureMapTools(context);
     fpe = new FHIRPathEngine(context);
     fmlParser = new FmlParser(context, fpe);
-    validator = new InstanceValidator(context, null, null, null, new ValidatorSettings());
+    validator = new InstanceValidator(context, null, null);
   }
 
   @Test
   void testFmlConstantValidation() throws IOException, FHIRException {
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, SAMPLE_FML);
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
 
     removeKnownIssuesToIgnore(errors);
 
@@ -122,7 +119,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, fml);
     assertTrue(errors.isEmpty(), errors.toString());
 
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
     removeKnownIssuesToIgnore(errors);
 
     assertTrue(errors.isEmpty(), "Expected evaluate output to resolve as " + expectedType + ": " + errors);
@@ -133,7 +130,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, SAMPLE_FML);
     map.getChildrenByName("const").get(0).removeChild("name");
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
 
     removeKnownIssuesToIgnore(errors);
 
@@ -147,7 +144,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, SAMPLE_FML);
     map.getChildrenByName("const").get(0).removeChild("value");
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
 
     removeKnownIssuesToIgnore(errors);
 
@@ -169,7 +166,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, SAMPLE_FML);
     map.getChildrenByName("const").get(0).setChildValue("value", "'Intentional Error in fhirpath");
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
 
     removeKnownIssuesToIgnore(errors);
 
@@ -224,7 +221,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
         "defaultSystem.length as l -> tgt.id = l \"r1\";");
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, fml);
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
     removeKnownIssuesToIgnore(errors);
 
     assertTrue(errors.stream().anyMatch(e -> I18nConstants.SM_SOURCE_PATH_INVALID.equals(e.getMessageId())), errors.toString());
@@ -237,7 +234,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
         "src.id as v -> copy(v) as x \"r1\";");
     List<ValidationMessage> errors = new ArrayList<>();
     org.hl7.fhir.services.elementmodel.Element map = fmlParser.parse(errors, fml);
-    validator.validate(null, errors, null, map);
+    validator.validate(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), null, map);
     removeKnownIssuesToIgnore(errors);
 
     assertTrue(errors.stream().noneMatch(e -> I18nConstants.SM_TARGET_TYPE_UNKNOWN.equals(e.getMessageId())), errors.toString());

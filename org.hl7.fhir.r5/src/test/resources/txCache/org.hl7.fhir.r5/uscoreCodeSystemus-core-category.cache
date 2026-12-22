@@ -1,0 +1,24 @@
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://hl7.org/fhir/us/core/CodeSystem/us-core-category",
+  "code" : "treatment-intervention-preference"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Treatment Intervention Preference",
+  "code" : "treatment-intervention-preference",
+  "system" : "http://hl7.org/fhir/us/core/CodeSystem/us-core-category",
+  "version" : "10.0.0-ballot",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/us/core/CodeSystem/us-core-category/vs|10.0.0-ballot: Validate \"[http://hl7.org/fhir/us/core/CodeSystem/us-core-category#treatment-intervention-preference (\"undefined\")]\"\n2ms http://hl7.org/fhir/us/core/CodeSystem/us-core-category/vs|10.0.0-ballot: Check \"http://hl7.org/fhir/us/core/CodeSystem/us-core-category#treatment-intervention-preference\"\n2ms http://hl7.org/fhir/us/core/CodeSystem/us-core-category/vs|10.0.0-ballot: CodeSystem found: http://hl7.org/fhir/us/core/CodeSystem/us-core-category|10.0.0-ballot for http://hl7.org/fhir/us/core/CodeSystem/us-core-category|10.0.0-ballot\n2ms http://hl7.org/fhir/us/core/CodeSystem/us-core-category/vs|10.0.0-ballot: check code in (http://hl7.org/fhir/us/core/CodeSystem/us-core-category) at Coding\n2ms http://hl7.org/fhir/us/core/CodeSystem/us-core-category/vs|10.0.0-ballot: Code \"treatment-intervention-preference\" found in http://hl7.org/fhir/us/core/CodeSystem/us-core-category|10.0.0-ballot",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/us/core/CodeSystem/us-core-category" : "-",
+    "supplements http://hl7.org/fhir/us/core/CodeSystem/us-core-category" : "-"
+  }
+}
+-------------------------------------------------------------------------------------

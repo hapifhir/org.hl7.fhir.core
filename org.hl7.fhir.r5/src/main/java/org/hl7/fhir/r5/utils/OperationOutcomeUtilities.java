@@ -1,12 +1,5 @@
 package org.hl7.fhir.r5.utils;
 
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -36,17 +29,21 @@ import org.hl7.fhir.r5.model.*;
   
  */
 
-
-
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.Narrative.NarrativeStatus;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.r5.model.OperationOutcome.IssueType;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.List;
 
 public class OperationOutcomeUtilities {
 
@@ -290,9 +287,17 @@ public class OperationOutcomeUtilities {
       return TerminologyServiceErrorClass.UNKNOWN;
     }
 
+  /**
+   * The class of an issue a terminology server reported. The transient issue types (transient, lock-error, timeout,
+   * throttled) are about the server at the time it was asked, not the request: SERVER_ERROR, so the request is asked
+   * again next run rather than the failure being cached
+   */
   public static TerminologyServiceErrorClass getTerminologyErrorClass(OperationOutcomeIssueComponent issue) {
     if (issue.getCode() == IssueType.TOOCOSTLY) {
       return TerminologyServiceErrorClass.TOO_COSTLY;
+    } else if (issue.getCode() == IssueType.TRANSIENT || issue.getCode() == IssueType.LOCKERROR
+        || issue.getCode() == IssueType.TIMEOUT || issue.getCode() == IssueType.THROTTLED) {
+      return TerminologyServiceErrorClass.SERVER_ERROR;
     } else {
       return TerminologyServiceErrorClass.UNKNOWN;
     }

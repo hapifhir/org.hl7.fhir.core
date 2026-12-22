@@ -1,7 +1,23 @@
 package org.hl7.fhir.validation.instance.type;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.formats.JsonParser;
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
+import org.hl7.fhir.validation.ValidationEngine;
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSettings;
+import org.hl7.fhir.validation.instance.InstanceValidator;
+import org.hl7.fhir.validation.tests.utilities.TestUtilities;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -9,23 +25,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
-import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.model.utilities.formats.FhirFormat;
-
-import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
-import org.hl7.fhir.validation.ValidationEngine;
-import org.hl7.fhir.validation.instance.InstanceValidator;
-import org.hl7.fhir.validation.tests.utilities.TestUtilities;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for {@link ViewDefinitionValidator}, the element-model validator used when a
@@ -40,6 +41,7 @@ class ViewDefinitionValidatorTests {
 
   private static ValidationEngine engine;
   private static InstanceValidator validator;
+  private static ValidatorSettings settings;
 
   @BeforeAll
   static void setUpAll() throws Exception {
@@ -50,6 +52,7 @@ class ViewDefinitionValidatorTests {
         .parse(npm.loadResource("StructureDefinition-ViewDefinition.json"));
     engine.getContext().cacheResource(sd);
     validator = engine.getValidator(FhirFormat.JSON);
+    settings = engine.getValidatorSettings();
   }
 
   @AfterAll
@@ -63,7 +66,7 @@ class ViewDefinitionValidatorTests {
 
   private static List<ValidationMessage> validate(String json) {
     List<ValidationMessage> messages = new ArrayList<>();
-    validator.validate(null, messages, new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
+    validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
         FhirFormat.JSON);
     return messages;
   }

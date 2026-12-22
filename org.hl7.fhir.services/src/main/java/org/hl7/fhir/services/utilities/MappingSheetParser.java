@@ -1,25 +1,19 @@
 package org.hl7.fhir.services.utilities;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.ConceptMap.OtherElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.model.core.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.fml.StructureMap.*;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.utilities.CSVReader;
-import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -61,14 +55,10 @@ public class MappingSheetParser {
       return cardinality;
     }
     public int getCardinalityMin() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return Integer.parseInt(parts[0]);
     }
     public String getCardinalityMax() {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = cardinality.split("\\.");
       return parts[2];
     }
@@ -159,8 +149,6 @@ public class MappingSheetParser {
     mr.vocabMapping = csv.value(11);
     mr.derived = csv.value(12);
     if (!Utilities.noString(mr.derived)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] s = mr.derived.split("\\=");
       mr.derived = s[0].trim();
       mr.derivedMapping = s[1].trim();
@@ -267,24 +255,24 @@ public class MappingSheetParser {
       if (row.getDtMapping() != null) {
         src.setVariable("s");
         tgt.setVariable("t");
-        tgt.setTransform(StructureMapTransform.CREATE);
+        tgt.setTransform(StructureMapTransformVS.CREATE);
         StructureMapGroupRuleDependentComponent dep = rule.addDependent();
         dep.setName(row.getDtMapping());
         dep.addParameter().setValue(new IdType("s"));
         dep.addParameter().setValue(new IdType("t"));
       } else if (row.getVocabMapping() != null) {
-        tgt.setTransform(StructureMapTransform.TRANSLATE);
+        tgt.setTransform(StructureMapTransformVS.TRANSLATE);
         tgt.addParameter().setValue(new StringType(row.getVocabMapping()));
         tgt.addParameter().setValue(new IdType("src"));
       } else {
-        tgt.setTransform(StructureMapTransform.COPY);
+        tgt.setTransform(StructureMapTransformVS.COPY);
       }
       rule.setDocumentation(row.getComments());
       if (row.getDerived() != null) { 
         tgt = rule.addTarget();
         tgt.setContext("tgt");
         tgt.addElement(row.getDerived());
-        tgt.setTransform(StructureMapTransform.COPY);
+        tgt.setTransform(StructureMapTransformVS.COPY);
         tgt.addParameter().setValue(new StringType(row.getDerivedMapping()));
       }
     }
@@ -412,15 +400,17 @@ public class MappingSheetParser {
 
   private static final String PFX = "<html lang=\"en\"><link rel=\"stylesheet\" href=\"file:c:\\work\\org.hl7.fhir\\build\\publish\\fhir.css\"/></head><body>\r\n";
   private static final String SFX = "<body></html>";
-  public static void main(String[] args) throws FileNotFoundException, IOException, FHIRException {
-    MappingSheetParser parser = new MappingSheetParser();
-    parser.parse(ManagedFileAccess.inStream(Utilities.path("[tmp]", "v2-pid.csv")), "v2-pid.csv");
-    ConceptMap cm = parser.getConceptMap();
-    StructureMap sm = parser.getStructureMap();
-    new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "sm.json")), sm);
-    new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "cm.json")), cm);
-    FileUtilities.stringToFile(StructureMapTools.render(sm), Utilities.path("[tmp]", "sm.txt"));
-    FileUtilities.stringToFile(PFX+parser.genSheet(cm)+SFX, Utilities.path("[tmp]", "map.html"));
-  }
+  // public static void main(String[] args) throws FileNotFoundException, IOException, FHIRException {
+    // MappingSheetParser parser = new MappingSheetParser();
+    // try (InputStream stream = ManagedFileAccess.inStream(Utilities.path("[tmp]", "v2-pid.csv"))) {
+      // parser.parse(stream, "v2-pid.csv");
+    // }
+    // ConceptMap cm = parser.getConceptMap();
+    // StructureMap sm = parser.getStructureMap();
+    // new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "sm.json"), sm);
+    // new JsonParser(cm.getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "cm.json"), cm);
+    // FileUtilities.stringToFile(StructureMapTools.render(sm), Utilities.path("[tmp]", "sm.txt"));
+    // FileUtilities.stringToFile(PFX+parser.genSheet(cm)+SFX, Utilities.path("[tmp]", "map.html"));
+  // }
 
 }

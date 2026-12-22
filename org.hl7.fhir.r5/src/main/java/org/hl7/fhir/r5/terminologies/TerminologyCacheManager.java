@@ -1,5 +1,12 @@
 package org.hl7.fhir.r5.terminologies;
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.http.HTTPResult;
+import org.hl7.fhir.utilities.http.IHTTPAuthenticationProvider;
+import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.hl7.fhir.utilities.*;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -10,7 +17,6 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Date;
@@ -19,13 +25,6 @@ import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.utilities.*;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.http.HTTPResult;
-import org.hl7.fhir.utilities.http.IHTTPAuthenticationProvider;
-import org.hl7.fhir.utilities.http.ManagedWebAccess;
 
 
 @Slf4j
@@ -143,7 +142,7 @@ public class TerminologyCacheManager {
 
   private void zipDirectory(OutputStream outputStream) throws IOException {
     try (ZipOutputStream zs = new ZipOutputStream(outputStream)) {
-      Path pp = Paths.get(cacheFolder);
+      Path pp = ManagedFileAccess.file(cacheFolder).toPath();
       Files.walk(pp)
       .forEach(path -> {
         try {

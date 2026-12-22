@@ -31,6 +31,10 @@ package org.hl7.fhir.utilities.turtle;
 
 
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
@@ -43,9 +47,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.utilities.Utilities;
 
 public class Turtle {
 
@@ -894,7 +895,7 @@ public class Turtle {
 				String end = "\"";
 				while (cursor < source.length()) {
 					ch = grab();
-          if (b.length() == 2 && ch != '"' && b.equals("\"\"")) { // FIXME SpotBugs issue: EC_UNRELATED_TYPES b.equals("\"\"") is always false (StringBuilder vs String); use b.toString().equals("\"\"")
+          if (b.length() == 2 && ch != '"' && b.toString().equals("\"\"")) {
 						cursor--;
 						break;
 					}
@@ -902,7 +903,7 @@ public class Turtle {
           if (ch == '"') {
             if (b.toString().equals("\"\"\"")) {
               end = "\"\"\"";
-            } else if (!b.toString().equals("\"\"") && b.toString().endsWith(end) && !b.toString().endsWith("\\" + end)) {
+            } else if (!b.toString().equals("\"\"") && b.length() >= 2 * end.length() && b.toString().endsWith(end) && !b.toString().endsWith("\\" + end)) {
               break;
             }
           }
@@ -915,14 +916,14 @@ public class Turtle {
 				end = "'";
 				while (cursor < source.length()) {
 					ch = grab();
-					if (b.equals("''") && ch != '\'') { // FIXME SpotBugs issue: EC_UNRELATED_TYPES b.equals("''") is always false (StringBuilder vs String); use b.toString().equals("''")
+					if (b.toString().equals("''") && ch != '\'') {
 						cursor--;
 						break;
 					}
 					b.append(ch);
 					if (b.toString().equals("'''"))
 						end = "'''";
-					else if (!b.toString().equals("''") && b.toString().endsWith(end))
+					else if (!b.toString().equals("''") && b.length() >= 2 * end.length() && b.toString().endsWith(end))
 						break;
 				}
 				type = LexerTokenType.LITERAL;
@@ -1203,6 +1204,7 @@ public class Turtle {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "bounded, optional non-overlapping group, safe")
   private TTLComplex parseComplex(Lexer lexer) throws FHIRFormatError {
     parseDepth++;
     try {
@@ -1267,7 +1269,6 @@ public class Turtle {
               lexer.token("@");
               String lang = lexer.word();
 
-              @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
               //bounded, optional non-overlapping group, safe
               boolean matchesLangRegex = !lang.matches(LANG_REGEX);
               if (matchesLangRegex) {

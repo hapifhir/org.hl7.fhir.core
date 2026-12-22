@@ -31,6 +31,12 @@ package org.hl7.fhir.utilities.graphql;
 
 
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.graphql.Argument.ArgumentListStatus;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -38,13 +44,6 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.io.StringReader;
 import java.util.Map.Entry;
-
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.graphql.Argument.ArgumentListStatus;
-
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
 
 public class Parser {  
   public static Package parse(String source) throws IOException, EGraphQLException, EGraphEngine {
@@ -152,6 +151,8 @@ public class Parser {
         lexType = LexType.gqlltPunctuation;
         token.append(ch);
       } else if (ch == '.') {
+        // punctuation, whatever came before it (it was left as the type of the token before, so "id ...F" read ... as a name)
+        lexType = LexType.gqlltPunctuation;
         do {
           token.append(ch);
           ch = getNextChar();
@@ -239,7 +240,30 @@ public class Parser {
     next();
   }
 
+  /**
+   * How deeply selections (and object values) can nest. A query comes from whoever sends it, and one nested deeply
+   * enough would run the parser out of stack
+   */
+  public static final int MAX_DEPTH = 100;
+  private int depth;
+
+  private void enter() throws EGraphQLException {
+    depth++;
+    if (depth > MAX_DEPTH) {
+      throw new EGraphQLException("The GraphQL is nested too deeply (more than " + MAX_DEPTH + " levels)");
+    }
+  }
+
   private Value parseValue() throws EGraphQLException, IOException {
+    enter();
+    try {
+      return parseValueInner();
+    } finally {
+      depth--;
+    }
+  }
+
+  private Value parseValueInner() throws EGraphQLException, IOException {
     Value result = null;
     switch (lexType) {
     case gqlltNull: throw new EGraphQLException("Attempt to read a value after reading off the } of the GraphQL statement");
@@ -421,6 +445,15 @@ public class Parser {
   }
 
   private Selection parseSelection() throws EGraphQLException, IOException {
+    enter();
+    try {
+      return parseSelectionInner();
+    } finally {
+      depth--;
+    }
+  }
+
+  private Selection parseSelectionInner() throws EGraphQLException, IOException {
     Selection result = new Selection();
     if (hasPunctuation("...")) {
       consumePunctuation("...");

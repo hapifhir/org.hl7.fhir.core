@@ -1,34 +1,35 @@
 package org.hl7.fhir.services.renderers;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xml.XMLUtil;
+import org.hl7.fhir.utilities.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
+import javax.xml.parsers.ParserConfigurationException;
 
 public class ClassDiagramRenderer {
   private String defnFile;
@@ -105,7 +106,7 @@ public class ClassDiagramRenderer {
     this.context = rc.getContext();
     this.cutils = rc.getContextUtilities();
     this.putils = rc.getProfileUtilities();
-    File f = new File(destFolder);
+    File f = ManagedFileAccess.file(destFolder);
     if (!f.exists()) {
       FileUtilities.createDirectory(destFolder);
     }
@@ -121,7 +122,7 @@ public class ClassDiagramRenderer {
 
   public boolean hasSource() {
     try {
-      File f = new File(Utilities.path(sourceFolder, diagramId+".svg"));
+      File f = ManagedFileAccess.file(Utilities.path(sourceFolder, diagramId+".svg"));
       return f.exists(); 
     } catch (IOException e) {
       return false;
@@ -129,7 +130,7 @@ public class ClassDiagramRenderer {
   }
   
   public String buildClassDiagram(JsonObject control) throws Exception {
-    File f = new File(Utilities.path(sourceFolder, diagramId+".svg"));
+    File f = ManagedFileAccess.file(Utilities.path(sourceFolder, diagramId+".svg"));
     if (f.exists()) {
       parseSvgFile(f, f.getAbsolutePath());
     }
@@ -167,7 +168,7 @@ public class ClassDiagramRenderer {
     this.defnFile = defnFile;
     this.defnSD = sd;
 
-    File f = new File(Utilities.path(sourceFolder, diagramId+".svg"));
+    File f = ManagedFileAccess.file(Utilities.path(sourceFolder, diagramId+".svg"));
     if (f.exists()) {
       parseSvgFile(f, f.getAbsolutePath());
     }
@@ -318,8 +319,6 @@ public class ClassDiagramRenderer {
         if (p.hasAttribute("transform")) {
           String s = p.getAttribute("transform");
           if (s.startsWith("translate(")) {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //single literal character split
             String[] sp = s.substring(10, s.length()-1).split("\\,");
             double tx = Double.valueOf(sp[0]);
             double ty = sp.length > 1 ? Double.valueOf(sp[1]) : 0;
@@ -588,8 +587,6 @@ public class ClassDiagramRenderer {
       if (!path.contains(".")) {
         n = sd.getName();
       } else if (!constraintMode && !children.isEmpty()) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] p = path.split("\\.");
         StringBuilder b =  new StringBuilder();
         for (String s : p) {
@@ -1658,7 +1655,7 @@ public class ClassDiagramRenderer {
   public String buildConstraintDiagram(StructureDefinition profile, String defnFile) throws FHIRException, IOException {
     this.defnFile = defnFile;
     this.defnSD = profile;
-    File f = new File(Utilities.path(sourceFolder, diagramId+".svg"));
+    File f = ManagedFileAccess.file(Utilities.path(sourceFolder, diagramId+".svg"));
     if (f.exists()) {
       parseSvgFile(f, f.getAbsolutePath());
     }

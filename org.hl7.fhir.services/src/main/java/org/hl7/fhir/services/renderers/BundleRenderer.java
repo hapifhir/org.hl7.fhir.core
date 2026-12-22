@@ -6,9 +6,9 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.Bundle.BundleEntryComponent;
 import org.hl7.fhir.model.core.Provenance;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -257,7 +257,9 @@ public class BundleRenderer extends ResourceRenderer {
       if (section.has("text")) {
         ResourceWrapper narrative = section.child("text");
         ResourceWrapper xh = narrative.child("div");
-        x.addChildren(xh.getXhtml());
+        if (xh != null && xh.getXhtml() != null) {
+          x.addChildren(xh.getXhtml());
+        }
       }      
       if (section.has("section")) {
         List<ResourceWrapper> sections = section.children("section");

@@ -59,6 +59,7 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.IModelContext;
 import com.google.gson.*;
 import org.apache.commons.lang3.NotImplementedException;
@@ -71,6 +72,7 @@ import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonTrackingParser;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
@@ -216,7 +218,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
    */
   @Override
   public void compose(OutputStream stream, Resource resource) throws IOException {
-    resource.assertModelContext(modelContext);
+    resource.checkModelContext(modelContext);
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
       json = new JsonCreatorCanonical(osw);
@@ -283,7 +285,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
    * @throws IOException 
    */
   public void compose(JsonCreator writer, Resource resource) throws IOException {
-    resource.assertModelContext(modelContext);
+    resource.checkModelContext(modelContext);
     json = writer;
     composeResource(resource);
   }
@@ -294,7 +296,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
     // object, which is what callers such as the SD renderer's buildJson() rely on for an
     // ElementDefinition.example that carries no value[x]
     if (type != null) {
-      type.assertModelContext(modelContext);
+      type.checkModelContext(modelContext);
     }
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
@@ -378,8 +380,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
     json.valueNum(value);
   }
 
-  @SuppressWarnings("checkstyle:patternUsage")
-  //the FHIR decimal grammar; a fixed literal, never user input
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "the FHIR decimal grammar; a fixed literal, never user input")
   private static final Pattern JSON_NUMBER = Pattern.compile("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
 
   /**
@@ -390,8 +391,6 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
    * fall back to writing the numeric value. Canonical JSON is unaffected: JsonCreatorCanonical runs
    * both routes through JsonNumberCanonicalizer.
    */
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //False positive: Matcher.matches() on pattern which has been independently reviewed
   protected void propDecimal(String name, DecimalType value) throws IOException {
     String s = value.asStringValue();
     if (s != null && JSON_NUMBER.matcher(s).matches()) {
@@ -409,11 +408,28 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
 
 	protected void composeXhtml(String name, XhtmlNode html) throws IOException {
 		if (!Utilities.noString(xhtmlMessage)) {
-      prop(name, "<div>!-- "+xhtmlMessage+" --></div>");
+      prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- "+xhtmlMessage+" --></div>");
 		} else {
 		XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
-		prop(name, comp.compose(html));
+		prop(name, withXhtmlNamespace(html, comp.compose(html)));
 		}
+	}
+
+	/**
+	 * The div must declare the XHTML namespace. If the node doesn't, add the declaration to the composed text
+	 * rather than to the node: composing doesn't change what it composes (and a frozen node can't be changed)
+	 */
+	private String withXhtmlNamespace(XhtmlNode html, String composed) {
+		if (html.getNodeType() == NodeType.Element && html.getNsDecl() == null) {
+			String start = "<"+html.getName();
+			if (composed.startsWith(start) && composed.length() > start.length()) {
+				char next = composed.charAt(start.length());
+				if (next == ' ' || next == '>' || next == '/') {
+					return start+" xmlns=\""+XhtmlComposer.XHTML_NS+"\""+composed.substring(start.length());
+				}
+			}
+		}
+		return composed;
 	}
 
 	protected void open(String name) throws IOException {
@@ -474,7 +490,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
   }
 
 	protected boolean makeComments(Element element) {
-		return handleComments && (style != OutputStyle.CANONICAL) && !(element.getFormatCommentsPre().isEmpty() && element.getFormatCommentsPost().isEmpty());
+		return handleComments && (style != OutputStyle.CANONICAL) && (element.hasFormatCommentPre() || element.hasFormatCommentPost()); // has..(): reading mustn't create the lists
 	}
 	
   protected void composeDomainResource(String name, DomainResource e) throws IOException {

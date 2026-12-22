@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation.special;
 
 import lombok.Getter;
-import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
@@ -154,7 +153,11 @@ public class TxTestData {
   }
 
   public String loadVersion() throws JsonException, IOException {
-    if (version == null) {
+    if (version == null && npm != null) {
+      // the package's own version. tests/history.json stopped being maintained at 1.9.3 (the
+      // history is now a page in the IG), so reading it reports every later release as 1.9.3
+      return npm.version();
+    } else if (version == null) {
       return readHistory(loadBytes("history.json"));
     } else {
       return version;

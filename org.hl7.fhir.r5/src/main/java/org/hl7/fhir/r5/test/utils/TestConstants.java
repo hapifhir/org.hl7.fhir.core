@@ -4,7 +4,6 @@ import java.nio.file.Paths;
 
 
 
-import java.lang.String;
 
 
 public class TestConstants {

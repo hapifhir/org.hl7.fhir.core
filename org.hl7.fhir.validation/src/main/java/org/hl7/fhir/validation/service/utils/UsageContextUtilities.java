@@ -1,7 +1,5 @@
 package org.hl7.fhir.validation.service.utils;
 
-import java.math.BigDecimal;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.Coding;
@@ -10,6 +8,8 @@ import org.hl7.fhir.model.core.Quantity;
 import org.hl7.fhir.model.core.Reference;
 import org.hl7.fhir.model.core.UsageContext;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.math.BigDecimal;
 
 /**
  * Parses the use contexts named on the command line into the UsageContext values the validator

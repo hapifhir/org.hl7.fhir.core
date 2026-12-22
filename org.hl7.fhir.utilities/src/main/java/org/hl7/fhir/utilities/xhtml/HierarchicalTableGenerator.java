@@ -60,18 +60,6 @@ POSSIBILITY OF SUCH DAMAGE.
 
 */
 
-import java.awt.Color;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.util.*;
-
-import javax.imageio.ImageIO;
-
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.codec.binary.Base64;
@@ -81,10 +69,21 @@ import org.commonmark.node.Node;
 import org.commonmark.parser.Parser;
 import org.commonmark.renderer.html.HtmlRenderer;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
+import org.hl7.fhir.utilities.*;
+
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.*;
+import javax.imageio.ImageIO;
 
 public class HierarchicalTableGenerator {
   public static final String RED_BACKGROUND_COLOR = "#B60000";
@@ -150,6 +149,46 @@ public class HierarchicalTableGenerator {
   public static final int CONTINUE_SLICE = 5;
   private static final String BACKGROUND_ALT_COLOR = "#F7F7F7";
   public static boolean ACTIVE_TABLES = false;
+  /**
+   * Whether the output must have no inline scripts or event handlers. Off by default: tables (and copy buttons) use inline
+   * scripts and event handlers, as they always have. The IG publisher turns it on: its pages can't have inline scripts or
+   * event handlers (their content security policy refuses them), so they get data- attributes instead (data-fhir-ht-table
+   * and data-fhir-ht-filters, data-fhir-ht-col-toggles, data-fhir-table-init, and data-fhir-action for what a click or
+   * typing does), and its own script (fhir-publisher-scripts.js) acts on those
+   */
+  public static boolean NO_INLINE_SCRIPTS = false;
+
+  /**
+   * Make an element do something when it's clicked, typed in or loaded: the event handler attribute (event, e.g. onClick)
+   * with inlineJs, or, with NO_INLINE_SCRIPTS, data-fhir-* attributes, which fhir-publisher-scripts.js acts on.
+   * dataAttributes are pairs: the name (after data-fhir-) and the value
+   */
+  public static void scriptHook(XhtmlNode node, String event, String inlineJs, String... dataAttributes) {
+    if (NO_INLINE_SCRIPTS) {
+      for (int i = 0; i + 1 < dataAttributes.length; i += 2) {
+        node.setAttribute("data-fhir-" + dataAttributes[i], dataAttributes[i + 1]);
+      }
+    } else {
+      node.setAttribute(event, inlineJs);
+    }
+  }
+
+  /**
+   * A JavaScript string literal (in single quotes) for the value: anything but an ASCII letter or digit, a space or one of
+   * -_.:/#[]= is written as \\uXXXX, so the literal can't be ended early by a quote, a backslash or a line break, and can't
+   * end a script element (no </script>) or an attribute
+   */
+  public static String jsString(String value) {
+    StringBuilder b = new StringBuilder("'");
+    for (char c : value.toCharArray()) {
+      if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || " -_.:/#[]=".indexOf(c) >= 0) {
+        b.append(c);
+      } else {
+        b.append(String.format("\\u%04X", (int) c));
+      }
+    }
+    return b.append("'").toString();
+  }
   public static String uuid = UUIDUtilities.makeUuidLC();
   private static Set<String> KNOWN_ROLES = Set.of("binding", "constraint", "obligation");;
 
@@ -231,8 +270,6 @@ public class HierarchicalTableGenerator {
       if (attributes == null) {
         return null;
       } else {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] classes = attributes.get("class").split("\\ ");
         for (String clazz : classes) {
           if (KNOWN_ROLES.contains(clazz)) {
@@ -276,7 +313,7 @@ public class HierarchicalTableGenerator {
       return this;
     }
 
-    private Piece addStyleXHTOK(String style) {
+    public Piece addStyleXHTOK(String style) {
       if (this.style != null)
         this.style = this.style+"; "+style;
       else
@@ -392,6 +429,7 @@ public class HierarchicalTableGenerator {
     private boolean innerTable; // if you want a multiline left cell, you have to set this to true
     private TextAlignment alignment = TextAlignment.LEFT;
     private String id;
+    private Map<String, String> attributes; // extra attributes for the td/th (e.g. data-col, for showing and hiding columns)
  
     public Cell() {
       
@@ -421,9 +459,9 @@ public class HierarchicalTableGenerator {
         try {
           Parser parser = Parser.builder().build();
           Node document = parser.parse(md);
-          HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
+          HtmlRenderer renderer = HtmlRenderer.builder().sanitizeUrls(true).escapeHtml(true).build();
           String html = renderer.render(document);  
-          pieces.addAll(htmlToParagraphPieces(html, style));
+          pieces.addAll(htmlToParagraphPieces(html, style, null));
         } catch (Exception e) {
           e.printStackTrace();
         }
@@ -432,29 +470,29 @@ public class HierarchicalTableGenerator {
     }
     
     public Cell addMarkdownNoPara(String md) {
-      return addMarkdownNoPara(md, null);
+      return addMarkdownNoPara(md, null, null);
     }
 
-    public Cell addMarkdownNoPara(String md, String style) {
+    public Cell addMarkdownNoPara(String md, String style, String clss) {
       try {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(md);
-        HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
-        String html = renderer.render(document);  
-        pieces.addAll(htmlToParagraphPieces(html, style));
+        HtmlRenderer renderer = HtmlRenderer.builder().sanitizeUrls(true).escapeHtml(true).build();
+        String html = renderer.render(document);
+        pieces.addAll(htmlToParagraphPieces(html, style, clss));
       } catch (Exception e) {
         e.printStackTrace();
       }
       return this;
     }
 
-    public Cell addMarkdownNoPara(String role, String md, String style) {
+    public Cell addMarkdownNoParaWithRole(String role, String md, String style, String clss) {
       try {
         Parser parser = Parser.builder().build();
         Node document = parser.parse(md);
-        HtmlRenderer renderer = HtmlRenderer.builder().escapeHtml(true).build();
-        String html = renderer.render(document);  
-        List<Piece> hp = htmlToParagraphPieces(html, style);
+        HtmlRenderer renderer = HtmlRenderer.builder().sanitizeUrls(true).escapeHtml(true).build();
+        String html = renderer.render(document);
+        List<Piece> hp = htmlToParagraphPieces(html, style, clss);
         // Trim unwanted trailing line-breaks
         while (!hp.isEmpty() && hp.get(hp.size()-1).getTag() != null && hp.get(hp.size()-1).getTag().equals("br"))
           hp.remove(hp.size()-1);
@@ -467,8 +505,8 @@ public class HierarchicalTableGenerator {
       }
       return this;
     }
-    
-    private List<Piece> htmlToParagraphPieces(String html, String style)  {
+
+    private List<Piece> htmlToParagraphPieces(String html, String style, String clss)  {
       List<Piece> myPieces = new ArrayList<Piece>();
       try {
         XhtmlNode node = new XhtmlParser().parseFragment("<html>"+html+"</html>");
@@ -478,22 +516,22 @@ public class HierarchicalTableGenerator {
             first = false;
           } else {
             myPieces.add(new Piece("br"));
-            myPieces.add(new Piece("br"));            
+            myPieces.add(new Piece("br"));
           }
           if (c.getNodeType() == NodeType.Text) {
             if (!StringUtils.isWhitespace(c.getContent()))
-              addNode(myPieces, c, style);
+              addNode(myPieces, c, style, clss);
           } else if ("p".equals(c.getName())) {
             for (XhtmlNode g : c.getChildNodes()) {
-              addNode(myPieces, g, style);
+              addNode(myPieces, g, style, clss);
             }
           } else {
-           Piece x = new Piece(c.getName());
-           x.getChildren().addAll(c.getChildNodes());
-           if (style != null) {
-             x.addStyleXHTOK(style);
-           }
-           myPieces.add(x);            
+            Piece x = new Piece(c.getName());
+            x.getChildren().addAll(c.getChildNodes());
+            if (style != null) {
+              x.addStyleXHTOK(style);
+            }
+            myPieces.add(x);
           }
         }
       } catch (Exception e) {
@@ -502,47 +540,47 @@ public class HierarchicalTableGenerator {
 
       return myPieces;
     }
-    
+
     private List<Piece> htmlFormattingToPieces(String html) throws IOException, FHIRException {
       List<Piece> myPieces = new ArrayList<Piece>();
       if (html.contains(("<"))) {
         XhtmlNode node = new XhtmlParser().parseFragment("<p>"+html+"</p>");
         for (XhtmlNode c : node.getChildNodes()) {
-          addNode(myPieces, c, null);
+          addNode(myPieces, c, null, null);
         }
       } else
         myPieces.add(new Piece(null, html, null));        
       return myPieces;
     }
     
-    private void addNode(List<Piece> list, XhtmlNode c, String style) {
+    private void addNode(List<Piece> list, XhtmlNode c, String style, String clss) {
       if (c.getNodeType() == NodeType.Text)
-        list.add(styleIt(new Piece(null, c.getContent(), null), style));
+        list.add(styleIt(new Piece(null, c.getContent(), null), style, clss));
       else if (c.getNodeType() == NodeType.Element) {
         if (c.getName().equals("a")) {
-          list.add(styleIt(new Piece(c.getAttribute("href"), c.allText(), c.getAttribute("title")), style));                    
+          list.add(styleIt(new Piece(c.getAttribute("href"), c.allText(), c.getAttribute("title")), style, clss));
         } else if (c.getName().equals("b") || c.getName().equals("em") || c.getName().equals("strong")) {
-          list.add(styleIt(new Piece(null, c.allText(), null).styleAsBold(), style));
+          list.add(styleIt(new Piece(null, c.allText(), null).styleAsBold(), style, clss));
         } else if (c.getName().equals("code")) {
-          list.add(styleIt(new Piece(null, c.allText(), null).styleAsCode(), style));
+          list.add(styleIt(new Piece(null, c.allText(), null).styleAsCode(), style, clss));
         } else if (c.getName().equals("i")) {
-          list.add(styleIt(new Piece(null, c.allText(), null).styleAsItalic(), style));
+          list.add(styleIt(new Piece(null, c.allText(), null).styleAsItalic(), style, clss));
         } else if (c.getName().equals("pre")) {
-          Piece p = styleIt(new Piece(c.getName()).styleAsPre(), style);
+          Piece p = styleIt(new Piece(c.getName()).styleAsPre(), style, clss);
           list.add(p);
           p.getChildren().addAll(c.getChildNodes());
         } else if (c.getName().equals("ul") || c.getName().equals("ol")) {
-          Piece p = styleIt(new Piece(c.getName()), style);
+          Piece p = styleIt(new Piece(c.getName()), style, clss);
           list.add(p);
           p.getChildren().addAll(c.getChildNodes());
         } else if (c.getName().equals("i")) {
-          list.add(styleIt(new Piece(null, c.allText(), null).styleAsItalic(), style));
+          list.add(styleIt(new Piece(null, c.allText(), null).styleAsItalic(), style, clss));
         } else if (c.getName().equals("h1")||c.getName().equals("h2")||c.getName().equals("h3")||c.getName().equals("h4")) {
-          Piece p = styleIt(new Piece(c.getName()), style);
+          Piece p = styleIt(new Piece(c.getName()), style, clss);
           list.add(p);
           p.getChildren().addAll(c.getChildNodes());
         } else if (c.getName().equals("br")) {
-          list.add(styleIt(new Piece(c.getName()), style));
+          list.add(styleIt(new Piece(c.getName()), style, clss));
         } else {
           throw new Error("Not handled yet: "+c.getName());
         }
@@ -550,9 +588,12 @@ public class HierarchicalTableGenerator {
         throw new Error("Unhandled type "+c.getNodeType().toString());
     }
 
-    private Piece styleIt(Piece piece, String style) {
+    private Piece styleIt(Piece piece, String style, String clss) {
       if (style != null) {
         piece.addStyleXHTOK(style);
+      }
+      if (clss != null) {
+        piece.setClass(clss);
       }
       return piece;
     }
@@ -681,12 +722,24 @@ public class HierarchicalTableGenerator {
       this.minWidth = minWidth;
       return this;
     }
+
+    /**
+     * an extra attribute to put on the cell's td/th element
+     */
+    public Cell addAttribute(String name, String value) {
+      if (attributes == null) {
+        attributes = new HashMap<>();
+      }
+      attributes.put(name, value);
+      return this;
+    }
   }
 
   public class Title extends Cell {
     private int width;
     private boolean filter;
     private Map<String, String> checkboxes = new HashMap<String, String>();
+    private String anchor;
 
     public Title(String prefix, String reference, String text, String hint, String suffix, int width) {
       super(prefix, reference, text, hint, suffix);
@@ -738,6 +791,19 @@ public class HierarchicalTableGenerator {
 
     public Title setMinWidth(String minWidth) {
       this.minWidth = minWidth;
+      return this;
+    }
+
+    /**
+     * an anchor on the column heading, so that other content can link to the column. Unlike row anchors,
+     * this is not given the generator's unique local prefix - the caller is responsible for it being unique
+     */
+    public String getAnchor() {
+      return anchor;
+    }
+
+    public Title setAnchor(String anchor) {
+      this.anchor = anchor;
       return this;
     }
   }
@@ -819,6 +885,21 @@ public class HierarchicalTableGenerator {
     
   }
 
+  public static class ColumnToggle {
+    private String key;
+    private String label;
+    public ColumnToggle(String key, String label) {
+      this.key = key;
+      this.label = label;
+    }
+    public String getKey() {
+      return key;
+    }
+    public String getLabel() {
+      return label;
+    }
+  }
+
   public class TableModel {
     private String id;
     private boolean active;
@@ -833,7 +914,30 @@ public class HierarchicalTableGenerator {
     // users get the hierarchy that the tree lines show. Element tables use "." (paths); set to null to turn this off
     private String hierarchySeparator = " / ";
     private String label; // accessible name for the table (aria-label)
+    private List<ColumnToggle> columnToggles = new ArrayList<>();
+    private String columnToggleLabel;
         
+    /**
+     * a column the user can show or hide with a checkbox above the table (active tables only). Every cell in the 
+     * column must have the attribute data-col with the key as its value. The state is stored in local storage by 
+     * key, so all the tables on a web site that use the same key share it
+     */
+    public void addColumnToggle(String key, String label) {
+      columnToggles.add(new ColumnToggle(key, label));
+    }
+
+    public List<ColumnToggle> getColumnToggles() {
+      return columnToggles;
+    }
+
+    public String getColumnToggleLabel() {
+      return columnToggleLabel;
+    }
+
+    public void setColumnToggleLabel(String columnToggleLabel) {
+      this.columnToggleLabel = columnToggleLabel;
+    }
+
     public TableModel(String id, boolean active) {
       super();
       this.id = id;
@@ -1068,8 +1172,8 @@ public class HierarchicalTableGenerator {
     
     for (String s : Utilities.sorted(checkboxes.keySet())) {
       String id = "cb"+mid+"-"+checkboxes.get(s);
-      js += "document.getElementById('"+id+"').checked = 'false' != localStorage.getItem('ht-table-states-"+checkboxes.get(s)+"');\n";
-      js += "filterDesc(document.getElementById('"+mid+"'), '"+checkboxes.get(s)+"', document.getElementById('cb"+mid+"-"+checkboxes.get(s)+"').checked, document.getElementById('pp"+mid+"'));\n";
+      js += "document.getElementById("+jsString(id)+").checked = 'false' != localStorage.getItem("+jsString("ht-table-states-"+checkboxes.get(s))+");\n";
+      js += "filterDesc(document.getElementById("+jsString(mid)+"), "+jsString(checkboxes.get(s))+", document.getElementById("+jsString(id)+").checked, document.getElementById("+jsString("pp"+mid)+"));\n";
     }
 
     return js;
@@ -1124,6 +1228,9 @@ public class HierarchicalTableGenerator {
       for (Title t : model.getTitles()) {
         tc = renderCell(tr, t, "th", null, null, null, false, null, "white", 0, imagePath, border, outputTracker, model, null, true, model.active && t.isFilter(), model.getId(), t.getCheckboxes(), null);
         tc.setAttribute("scope", "col");
+        if (makeTargets && !Utilities.noString(t.getAnchor())) {
+          tc.addTag("a").setAttribute("name", nmTokenize(t.getAnchor())).addText(" ");
+        }
         if (t.width != 0)
           tc.style("width: "+Integer.toString(t.width)+"px");
       }
@@ -1136,7 +1243,7 @@ public class HierarchicalTableGenerator {
         XhtmlNode img = a.addTag("img");
         img.setAttribute("alt", "doco").style("background-color: inherit").setAttribute("src", model.getDocoImg());
         if (model.isActive()) {
-          img.setAttribute("onLoad", "fhirTableInit(this)");
+          scriptHook(img, "onLoad", "fhirTableInit(this)", "table-init", "true"); // fhir-publisher-scripts.js calls fhirTableInit for it
         }
       }
     }
@@ -1171,9 +1278,73 @@ public class HierarchicalTableGenerator {
       a.addText(" "+i18n.formatPhrase(RenderingI18nContext.SD_DOCO));
     }
     if (model.active && script) {
-      table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));      
+      if (NO_INLINE_SCRIPTS) {
+        table.setAttribute("data-fhir-ht-table", model.getId());
+        table.setAttribute("data-fhir-ht-filters", String.join(" ", Utilities.sorted(checkboxes.values())));
+      } else {
+        table.addTag("script").setAttribute("type", "text/javascript").tx(treeFilterJS(model.getId(), checkboxes));
+      }
+    }
+    if (model.active && !model.getColumnToggles().isEmpty()) {
+      return addColumnToggles(model, table);
     }
     return table;
+  }
+
+  /**
+   * A horizontal list of checkboxes above the table, one for each column that can be shown or hidden. All columns
+   * are shown by default; the state of each checkbox is kept in local storage (ht-col-[key]) so that it is shared 
+   * across all the tables on the site, and the checkboxes for the same key on the same page are kept in sync
+   */
+  private XhtmlNode addColumnToggles(TableModel model, XhtmlNode table) {
+    XhtmlNode div = new XhtmlNode(NodeType.Element, "div");
+    XhtmlNode fs = div.addTag("fieldset");
+    fs.setAttribute("id", "ct"+model.getId());
+    if (NO_INLINE_SCRIPTS) {
+      fs.setAttribute("data-fhir-ht-col-toggles", "true");
+    }
+    fs.style("border: none; padding: 0; margin: 0 0 4px 0; font-size: 11px; font-family: verdana");
+    XhtmlNode lg = fs.addTag("legend");
+    lg.style("float: left; padding: 0 6px 0 0; font-weight: bold");
+    lg.tx(model.getColumnToggleLabel() == null ? i18n.formatPhrase(RenderingI18nContext.GENERAL_SHOW) : model.getColumnToggleLabel());
+    for (ColumnToggle ct : model.getColumnToggles()) {
+      XhtmlNode lbl = fs.addTag("label");
+      lbl.style("margin-right: 12px; white-space: nowrap");
+      XhtmlNode input = lbl.addTag("input");
+      input.setAttribute("type", "checkbox");
+      input.setAttribute("checked", "checked");
+      input.setAttribute("data-col-toggle", ct.getKey());
+      scriptHook(input, "onClick", "htColToggle(this)", "action", "ht-col-toggle");
+      lbl.tx(" "+ct.getLabel());
+    }
+    div.addChildNode(table);
+    if (!NO_INLINE_SCRIPTS) {
+      div.addTag("script").setAttribute("type", "text/javascript").tx(columnToggleJS(model.getId()));
+    }
+    return div;
+  }
+
+  private String columnToggleJS(String mid) {
+    StringBuilder b = new StringBuilder();
+    b.append("  // "+uuid+"\n");
+    b.append("if (typeof htColToggle === 'undefined') {\n");
+    b.append("  window.htColApply = function(k, show) {\n");
+    b.append("    document.querySelectorAll('[data-col=\"'+k+'\"]').forEach(function(c) { c.style.display = show ? '' : 'none'; });\n");
+    b.append("    document.querySelectorAll('input[data-col-toggle=\"'+k+'\"]').forEach(function(c) { c.checked = show; });\n");
+    b.append("  };\n");
+    b.append("  window.htColToggle = function(cb) {\n");
+    b.append("    var k = cb.getAttribute('data-col-toggle');\n");
+    b.append("    try { if (cb.checked) { localStorage.removeItem('ht-col-'+k); } else { localStorage.setItem('ht-col-'+k, 'false'); } } catch (e) { }\n");
+    b.append("    htColApply(k, cb.checked);\n");
+    b.append("  };\n");
+    b.append("}\n");
+    b.append("document.querySelectorAll("+jsString("#ct"+mid+" input[data-col-toggle]")+").forEach(function(cb) {\n");
+    b.append("  var k = cb.getAttribute('data-col-toggle');\n");
+    b.append("  var s = null;\n");
+    b.append("  try { s = localStorage.getItem('ht-col-'+k); } catch (e) { }\n");
+    b.append("  if (s === 'false') { htColApply(k, false); }\n");
+    b.append("});\n");
+    return b.toString();
   }
 
 
@@ -1261,6 +1432,11 @@ public class HierarchicalTableGenerator {
     tc.setAttribute("class", "hierarchy");
     if (c.span > 1) {
       tc.colspan(Integer.toString(c.span));
+    }
+    if (c.attributes != null) {
+      for (String n : Utilities.sorted(c.attributes.keySet())) {
+        tc.setAttribute(n, c.attributes.get(n));
+      }
     }
     if (c.getId() != null) {
       tc.setAttribute("id", c.getId());
@@ -1356,7 +1532,7 @@ public class HierarchicalTableGenerator {
           throw new Error("Unrecognized indent level: " + indents.get(indents.size()-1));
         }
         if (table.isActive() && hasChildren) {
-          img.setAttribute("onClick", "tableRowAction(this)");
+          scriptHook(img, "onClick", "tableRowAction(this)", "action", "ht-row");
         }
       }
     }
@@ -1429,7 +1605,6 @@ public class HierarchicalTableGenerator {
         } else {
           a.addChildren(p.getChildren());
         }
-        addStyle(a, p);
         if (p.getTagImg() != null) {
           a.tx(" ");
           a.img(p.getTagImg(), null);
@@ -1476,7 +1651,7 @@ public class HierarchicalTableGenerator {
       XhtmlNode input = span.input("filter",  "filter","text", null, 10);
       input.style("border: 1px #F0F0F0 solid; background-color: rgb(254, 254, 231);");
       input.setAttribute("aria-label", "Filter");
-      input.setAttribute("onInput", "filterTree(document.getElementById('"+mid+"'), event.target.value)");
+      scriptHook(input, "onInput", "filterTree(document.getElementById("+jsString(mid)+"), event.target.value)", "action", "ht-filter", "table", mid);
       if (checkboxes != null) {
         span.tx(" ");
         // a real button, so the filter panel can be opened from the keyboard (Tab to it, Enter or Space);
@@ -1488,7 +1663,7 @@ public class HierarchicalTableGenerator {
         btn.setAttribute("title", "Filters");
         btn.setAttribute("aria-controls", "pp"+mid);
         btn.style("background: none; border: 0; padding: 0; margin: 0; cursor: pointer");
-        btn.setAttribute("onClick", "showPanel(this, document.getElementById('"+mid+"'), document.getElementById('pp"+mid+"'))");
+        scriptHook(btn, "onClick", "showPanel(this, document.getElementById("+jsString(mid)+"), document.getElementById("+jsString("pp"+mid)+"))", "action", "ht-filter-panel", "table", mid);
         btn.img("tree-filter.png", ""); // decorative: the button carries the name
         XhtmlNode popupPanel = span.div();
         popupPanel.attribute("id", "pp"+mid);
@@ -1502,7 +1677,8 @@ public class HierarchicalTableGenerator {
           input = lbl.input(v, v, "checkbox", null, 1);
           input.setAttribute("id", "cb"+mid+"-"+checkboxes.get(s));
           input.setAttribute("checked", "true");
-          input.setAttribute("onClick", "filterDesc(document.getElementById('"+mid+"'), '"+v+"',event.target.checked, document.getElementById('pp"+mid+"'))");
+          scriptHook(input, "onClick", "filterDesc(document.getElementById("+jsString(mid)+"), "+jsString(v)+",event.target.checked, document.getElementById("+jsString("pp"+mid)+"))",
+              "action", "ht-filter-desc", "table", mid, "value", v);
           popupPanel.br();
         }
       }
@@ -1572,7 +1748,6 @@ public class HierarchicalTableGenerator {
    * A "class" in the piece's attributes is merged with its classList, not overwritten by it (or vice versa).
    */
   // StringUtils.split splits on whitespace without a regex; the check is textual and can't tell it from String.split
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
   private void applyPieceAttributes(XhtmlNode node, Piece p) {
     Set<String> classes = new LinkedHashSet<>();
     if (p.classList != null) {

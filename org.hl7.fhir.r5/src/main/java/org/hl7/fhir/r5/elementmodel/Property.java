@@ -31,9 +31,6 @@ package org.hl7.fhir.r5.elementmodel;
 
 
 
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -45,18 +42,16 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.fhirpath.TypeDetails;
 import org.hl7.fhir.r5.formats.FormatUtilities;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ElementDefinition.PropertyRepresentation;
 import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
-
-import org.hl7.fhir.r5.utils.TypesUtilities;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-
 import org.hl7.fhir.utilities.StringPair;
 import org.hl7.fhir.utilities.Utilities;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Slf4j
@@ -86,10 +81,11 @@ public class Property {
   private byte cachedIsJsonList;
   // getType(elementName) result. Only one branch of getType depends on elementName - the choice
   // where the declared types differ - so cacheability is decided from the definition alone,
-  // before elementName is looked at. null is a legitimate result, hence the separate flag, and
-  // nothing is stored on the paths that throw.
-  private String cachedTypeName;
-  private boolean cachedTypeNameSet;
+  // before elementName is looked at. null is a legitimate result, hence the NULL_TYPE marker, and
+  // nothing is stored on the paths that throw. It's one volatile field (not a value + a flag) so that
+  // another thread can never see 'cached' without also seeing the value
+  private static final Object NULL_TYPE = new Object();
+  private volatile Object cachedTypeName; // null: not cached yet
 
   public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils) {
 		this.context = context;
@@ -212,13 +208,13 @@ public class Property {
 	}
 
 	public String getType(String elementName) {
-	  if (cachedTypeNameSet) {
-	    return cachedTypeName;
+	  Object cached = cachedTypeName;
+	  if (cached != null) {
+	    return cached == NULL_TYPE ? null : (String) cached;
 	  }
 	  String result = determineType(elementName);
 	  if (typeIsIndependentOfElementName()) {
-	    cachedTypeName = result;
-	    cachedTypeNameSet = true;
+	    cachedTypeName = result == null ? NULL_TYPE : result;
 	  }
 	  return result;
 	}
@@ -402,7 +398,7 @@ public class Property {
       return definition.getType().size() == 1 && (("Resource".equals(tc) || "DomainResource".equals(tc)) ||  utils.isResource(tc));
     }
 	  else {
-	    return !definition.getPath().contains(".") && (structure.getKind() == StructureDefinitionKind.RESOURCE);
+	    return !definition.getPath().contains(".") && structure != null && structure.getKind() == StructureDefinitionKind.RESOURCE;
 	  }
 	}
 
@@ -834,7 +830,8 @@ public class Property {
   public String getXmlTypeName() {
     TypeRefComponent tr = type;
     if (tr == null) {
-      tr = definition.getTypeFirstRep();
+      // getTypeFirstRep() adds an empty type when there isn't one, and this is reading, not changing, the definition
+      tr = definition.hasType() ? definition.getTypeFirstRep() : new TypeRefComponent();
     }
     StructureDefinition sd = context.fetchTypeDefinition(tr.getWorkingCode());
     return sd.getSnapshot().getElementFirstRep().getPath();

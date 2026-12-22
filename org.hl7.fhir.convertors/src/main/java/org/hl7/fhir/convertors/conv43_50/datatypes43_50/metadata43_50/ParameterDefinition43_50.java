@@ -36,7 +36,7 @@ public class ParameterDefinition43_50 {
     if (src.hasMax()) tgt.setMaxElement(String43_50.convertString(src.getMaxElement()));
     if (src.hasDocumentation()) tgt.setDocumentationElement(String43_50.convertString(src.getDocumentationElement()));
     if (src.hasType()) {
-      Utilities43_50.convertType(src.getTypeElement(), tgt.getTypeElement());   
+      Utilities43_50.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_PARAMDEF_TYPE_R5);   
     }
     if (src.hasProfile()) tgt.setProfileElement(Canonical43_50.convertCanonical(src.getProfileElement()));
     return tgt;

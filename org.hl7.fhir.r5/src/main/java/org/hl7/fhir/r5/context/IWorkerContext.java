@@ -3,8 +3,8 @@ package org.hl7.fhir.r5.context;
 import lombok.Getter;
 import org.fhir.ucum.UcumService;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.profilemodel.PEBuilder;
 import org.hl7.fhir.r5.profilemodel.PEBuilder.PEElementPropertiesPolicy;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientManager;
@@ -13,7 +13,6 @@ import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.validation.IResourceValidator;
 import org.hl7.fhir.r5.utils.validation.ValidationContextCarrier;
-
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
@@ -81,6 +80,16 @@ public interface IWorkerContext {
   public long getDefinitionsVersion();
 
   /**
+   * returns true if the context can store analysis for consumers of the context, so that they know whether to make use of this feature
+   *
+   * note: as a side effect, implementations that return true for this must override fetchResourceRaw() and not generate a snapshot doing so.
+   * @return
+   */
+  public default boolean canStoreAnalysis() {
+    return false;
+  }
+
+  /**
    * as an alternative to tracking, the context can store analysis for consumers of the context,
    * and return them if the loaded set hasn't changed
    *
@@ -97,6 +106,23 @@ public interface IWorkerContext {
    * @return the object previously stored, if there's been no change
    */
   public Object retrieveAnalysis(Class className);
+
+  /**
+   * As storeAnalysis(className, analysis), for an analysis that was worked out from the definitions as they were when
+   * getDefinitionsVersion() was startingDefinitionsVersion (asked before the work started). If they've changed since -
+   * something was loaded while it was being worked out - the analysis may be out of date, and it isn't kept (the
+   * caller can still use it). Without this, an analysis that missed what was just loaded could be kept until the next
+   * time something was loaded
+   *
+   * A context that doesn't track this stores the analysis anyway
+   *
+   * @param className - the class name asking for analysis to be stored
+   * @param analysis the object to store
+   * @param startingDefinitionsVersion the value of getDefinitionsVersion() before the analysis was started
+   */
+  default void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
+    storeAnalysis(className, analysis);
+  }
 
   /**
    * @return The URL that points to the specification for the version loaded
@@ -244,6 +270,20 @@ public interface IWorkerContext {
    * @return type (or exception if there is multiple candidates
    */
   public StructureDefinition fetchTypeDefinition(String typeName);
+
+  /**
+   * As fetchTypeDefinition, but without generating the snapshot of the type definition: for when only the type
+   * definition's own properties are needed (its extensions, kind etc), including while its snapshot is being generated
+   * (e.g. a logical model with elements whose type is the model itself)
+   *
+   * The default is for contexts that don't generate snapshots on demand
+   *
+   * @param typeName
+   * @return the type definition, or null
+   */
+  default public StructureDefinition fetchTypeDefinitionRaw(String typeName) {
+    return fetchTypeDefinition(typeName);
+  }
 
   /**
    * This finds all the structure definitions that have the given typeName
@@ -640,6 +680,31 @@ public interface IWorkerContext {
   }
 
   /**
+   * The CodeSystem supplements whose {@code supplements} is the given system (with no version), or, when a
+   * version is given, the given system with that version (system|version). Every loaded version of each
+   * supplement is returned; the caller chooses between them. Unlike fetchSupplementedCodeSystem, this doesn't
+   * need the supplemented CodeSystem to be loaded (e.g. supplements for urn:ietf:bcp:47)
+   *
+   * A context that indexes supplements loads only the matching ones; the default implementation iterates all
+   * the CodeSystems, which loads them all.
+   *
+   * @param system the URL of the supplemented code system, without a |version suffix
+   * @param version the version of the supplemented code system, or null
+   * @return the matching supplements (never null)
+   */
+  public default List<CodeSystem> fetchSupplementsFor(String system, String version) {
+    List<CodeSystem> res = new ArrayList<>();
+    String versioned = version == null ? null : system + "|" + version;
+    for (CodeSystem cs : fetchResourcesByType(CodeSystem.class)) {
+      if (cs.getContent() == Enumerations.CodeSystemContentMode.SUPPLEMENT && cs.hasSupplements()
+          && (cs.getSupplements().equals(system) || cs.getSupplements().equals(versioned))) {
+        res.add(cs);
+      }
+    }
+    return res;
+  }
+
+  /**
    * ValueSet Expansion - see $expand
    *
    * Note that caching makes a real performance difference, so turn it off with care.
@@ -820,9 +885,8 @@ public interface IWorkerContext {
    *          null to ask only "is this code valid in its own code system", which is the batch equivalent
    *          of {@link #validateCode(ValidationOptions, Coding, ValueSet)} with a null value set.
    *          <p>
-   *          Note that where the single code path uses CodeSystem/$validate-code when there is no value
-   *          set, this method always uses ValueSet/$batch-validate-code, and simply omits the url
-   *          parameter when vs is null.
+   *          As with the single code path, the batch goes to ValueSet/$batch-validate-code when there
+   *          is a value set, and to CodeSystem/$batch-validate-code when vs is null.
    * @param notUsed not used - pass null. This was once a flag doing something, but no caller ever set it, and it did not make sense.
    *          The parameter is retained only so that the signature of this interface does not change.
    *
@@ -864,9 +928,8 @@ public interface IWorkerContext {
    *          null to ask only "is this code valid in its own code system", which is the batch equivalent
    *          of {@link #validateCode(ValidationOptions, Coding, ValueSet)} with a null value set.
    *          <p>
-   *          Note that where the single code path uses CodeSystem/$validate-code when there is no value
-   *          set, this method always uses ValueSet/$batch-validate-code, and simply omits the url
-   *          parameter when vs is null.
+   *          As with the single code path, the batch goes to ValueSet/$batch-validate-code when there
+   *          is a value set, and to CodeSystem/$batch-validate-code when vs is null.
    *
    * @throws FHIRException if no terminology server is available, or the server returns no response to
    *           the batch

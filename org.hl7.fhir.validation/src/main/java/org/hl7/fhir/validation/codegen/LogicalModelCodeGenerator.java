@@ -1,29 +1,10 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.convertors.context.ContextResourceLoaderFactory;
-import org.hl7.fhir.convertors.loaders.loaderR5.NullLoaderKnowledgeProviderR5;
 import org.hl7.fhir.convertors.loaders.loaderRN.NullLoaderKnowledgeProviderRN;
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
 import org.hl7.fhir.model.ModelContext;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.IContextResourceLoaderN;
-import org.hl7.fhir.services.context.IWorkerContext;
-
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext.SimpleWorkerContextBuilder;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.CompartmentDefinition;
@@ -38,13 +19,29 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.context.IContextResourceLoaderN;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext.SimpleWorkerContextBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class LogicalModelCodeGenerator {
@@ -102,7 +99,7 @@ public class LogicalModelCodeGenerator {
     NpmPackage coreNpm = npm;
     IContextResourceLoaderN coreLoader = loader;
     context.connectToTSServer(new TerminologyClientFactory(FhirPublication.R5), "https://tx.fhir.org",
-        "CodeGenerator", null, true);
+        "CodeGenerator", null, FhirSettings.getTxEcosystem());
     context.setExpansionParameters(new Parameters());
     
     Definitions master = new Definitions(context);

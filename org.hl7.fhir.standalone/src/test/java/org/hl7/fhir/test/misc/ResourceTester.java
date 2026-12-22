@@ -29,11 +29,11 @@ POSSIBILITY OF SUCH DAMAGE.
 package org.hl7.fhir.test.misc;
 
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.utilities.formats.IParser;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
-import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.utilities.formats.IParser;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
@@ -61,7 +61,7 @@ public class ResourceTester {
       parser = new JsonParser(TestingUtilities.getSharedWorkerContext().getModelContext());
     else
       parser = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext(),false);
-    Resource resource = parser.parse(ManagedFileAccess.inStream(source));
+    Resource resource = parser.parseFile(source);
 
     FileOutputStream out = ManagedFileAccess.outStream(source.getAbsoluteFile()+".out.json");
     JsonParser jsonPrettyParser = new JsonParser(TestingUtilities.getSharedWorkerContext().getModelContext());
@@ -70,7 +70,7 @@ public class ResourceTester {
     out.close();
 
     JsonParser jsonParser = new JsonParser(TestingUtilities.getSharedWorkerContext().getModelContext());
-    resource = jsonParser.parse(ManagedFileAccess.inStream(source.getAbsoluteFile()+".out.json"));
+    resource = jsonParser.parseFile(source.getAbsoluteFile()+".out.json");
 
     out = ManagedFileAccess.outStream(source.getAbsoluteFile()+".out.xml");
     XmlParser xmlParser = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext());

@@ -1,24 +1,22 @@
 package org.hl7.fhir.r5.test.profiles;
 
 
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.util.TimeZone;
-
 import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.r5.model.Observation;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.formats.XmlParser;
+import org.hl7.fhir.r5.model.Observation;
 import org.hl7.fhir.r5.test.utils.CompareUtilities;
 import org.hl7.fhir.r5.test.utils.TestPackageLoader;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+
+import java.util.TimeZone;
 
 public class GeneratedPEModelTest {
 
@@ -66,7 +64,7 @@ public class GeneratedPEModelTest {
     Assertions.assertEquals(0, tp.getComplex().getExtensions().size());
     
     Observation tgt = tp.build(ctxt);
-    new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "pe-instance-gen.xml")), tgt);
+    new XmlParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "pe-instance-gen.xml"), tgt);
     
     String msg = new CompareUtilities().checkXMLIsSame("PEGEN", TestingUtilities.loadTestResourceStream("r5", "profiles", "pe-instance.xml"), ManagedFileAccess.inStream(Utilities.path("[tmp]", "pe-instance-gen.xml")));
     Assertions.assertNull(msg, msg);

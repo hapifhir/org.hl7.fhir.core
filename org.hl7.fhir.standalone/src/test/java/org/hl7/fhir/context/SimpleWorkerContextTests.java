@@ -1,12 +1,11 @@
 package org.hl7.fhir.context;
 
+import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
-
+import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
-import org.hl7.fhir.services.client.TerminologyClientR6;
-import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.junit.jupiter.api.Assertions;
@@ -70,7 +69,7 @@ public class SimpleWorkerContextTests {
 
     Mockito.doReturn(terminologyCapabilities).when(terminologyCache).getTerminologyCapabilities(address);
 
-    context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), terminologyClient, false);
+    context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), terminologyClient, null);
 
     Mockito.verify(terminologyCache).getTerminologyCapabilities(address);
     Mockito.verify(terminologyClient).getCapabilitiesStatement();
@@ -91,7 +90,7 @@ public class SimpleWorkerContextTests {
 
     TerminologyClientContext.setAllowNonConformantServers(true);
     
-    context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), terminologyClient, false);
+    context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), terminologyClient, null);
 
     Mockito.verify(terminologyCache, times(0)).getTerminologyCapabilities(address);
     Mockito.verify(terminologyCache, times(0)).getCapabilityStatement(address);

@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.regex;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
@@ -23,8 +25,7 @@ import java.util.regex.Pattern;
  * {@link Pattern} is immutable and thread safe; a matcher is still created per call. Some of those
  * expressions don't need the regex engine at all - see {@link PrimitiveRegexes}.</p>
  */
-@SuppressWarnings({"checkstyle:patternUsage", "checkstyle:stringImplicitPatternUsage"})
-//Regex sourced from regex parameter; user-supplied at runtime, with timeout enforcement
+@SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regex sourced from regex parameter; user-supplied at runtime, with timeout enforcement")
 public final class RegexTimeout {
 
   private RegexTimeout() {
@@ -135,6 +136,29 @@ public final class RegexTimeout {
    */
   public static String replaceAll(CharSequence charSequence, String regex, String replacement, long timeoutMillis) throws TimeoutException {
     return runWithDeadline(seq -> patternFor(regex).matcher(seq).replaceAll(replacement), charSequence, timeoutMillis);
+  }
+
+  /**
+   * As {@link #replaceAll(CharSequence, String, String)}, but gives up, returning null, as soon as the result is
+   * longer than maxLength characters: a replacement can make a string many times longer (a pattern that matches
+   * the empty string matches between every character), and this finds out before it's all been made
+   * @param maxLength the most characters the result can have (0 or less: no limit)
+   * @return the resulting string, or null if it would be longer than maxLength
+   * @throws TimeoutException if processing runs longer than the default timeout in milliseconds
+   */
+  public static String replaceAllWithLimit(CharSequence charSequence, String regex, String replacement, int maxLength) throws TimeoutException {
+    return runWithDeadline(seq -> {
+      java.util.regex.Matcher m = patternFor(regex).matcher(seq);
+      StringBuffer b = new StringBuffer();
+      while (m.find()) {
+        m.appendReplacement(b, replacement);
+        if (maxLength > 0 && b.length() > maxLength) {
+          return null;
+        }
+      }
+      m.appendTail(b);
+      return maxLength > 0 && b.length() > maxLength ? null : b.toString();
+    }, charSequence, DEFAULT_TIMEOUT);
   }
 
   /**

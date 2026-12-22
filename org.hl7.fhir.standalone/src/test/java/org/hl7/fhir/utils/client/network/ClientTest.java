@@ -6,11 +6,11 @@ import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.services.utilities.HTMLClientLogger;
 import org.hl7.fhir.services.client.ByteUtils;
 import org.hl7.fhir.services.client.Client;
 import org.hl7.fhir.services.client.ResourceRequest;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.HTMLClientLogger;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.junit.jupiter.api.*;
@@ -180,6 +180,6 @@ class ClientTest {
     Mockito.verify(mockLogger, Mockito.times(1))
       .logRequest(Mockito.anyString(), Mockito.anyString(), Mockito.anyList(), Mockito.any());
     Mockito.verify(mockLogger, Mockito.times(1))
-      .logResponse(Mockito.anyString(), Mockito.anyList(), Mockito.any(), Mockito.anyLong());
+      .logResponse(Mockito.any(), Mockito.anyString(), Mockito.anyList(), Mockito.any(), Mockito.anyLong());
   }
 }

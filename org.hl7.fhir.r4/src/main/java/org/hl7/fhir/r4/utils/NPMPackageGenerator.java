@@ -29,19 +29,10 @@ package org.hl7.fhir.r4.utils;
   
  */
 
-import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.TimeZone;
-
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
@@ -58,13 +49,20 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.npm.PackageEntryNames;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
 import org.hl7.fhir.utilities.npm.ToolsVersion;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.TimeZone;
 
 @Deprecated(forRemoval = true)
 @Slf4j
@@ -99,7 +97,8 @@ public class NPMPackageGenerator {
   }
 
   private String destFile;
-  private Set<String> created = new HashSet<String>();
+  // what the duplicate check goes by: the same file to some systems is an error (see PackageEntryNames)
+  private PackageEntryNames entryNames = new PackageEntryNames();
   private TarArchiveOutputStream tar;
   private ByteArrayOutputStream OutputStream;
   private BufferedOutputStream bufferedOutputStream;
@@ -263,10 +262,9 @@ public class NPMPackageGenerator {
 
   public void addFile(Category cat, String name, byte[] content) throws IOException {
     String path = cat.getDirectory() + name;
-    if (created.contains(path))
+    if (!entryNames.add(path))
       log.warn("Duplicate package file " + path);
     else {
-      created.add(path);
       TarArchiveEntry entry = new TarArchiveEntry(path);
       entry.setSize(content.length);
       tar.putArchiveEntry(entry);
@@ -292,18 +290,25 @@ public class NPMPackageGenerator {
     loadFiles(rootDir, ManagedFileAccess.file(Utilities.path(rootDir, name)));
   }
 
+  /**
+   * The name of a package entry for a file, from its path relative to the folder being packaged. A tar entry's
+   * separator is /, on every platform, so the platform's separator (\ on Windows) is replaced
+   */
+  static String entryName(String relativePath, char separator) {
+    return relativePath.replace(separator, '/');
+  }
+
   public void loadFiles(String root, File dir, String... noload) throws IOException {
     for (File f : dir.listFiles()) {
       if (!Utilities.existsInList(f.getName(), noload)) {
         if (f.isDirectory()) {
           loadFiles(root, f);
         } else {
-          String path = f.getAbsolutePath().substring(root.length() + 1);
+          String path = entryName(f.getAbsolutePath().substring(root.length() + 1), File.separatorChar);
           byte[] content = FileUtilities.fileToBytes(f);
-          if (created.contains(path))
+          if (!entryNames.add(path))
             log.warn("Duplicate package file " + path);
           else {
-            created.add(path);
             TarArchiveEntry entry = new TarArchiveEntry(path);
             entry.setSize(content.length);
             tar.putArchiveEntry(entry);

@@ -1,25 +1,5 @@
 package org.hl7.fhir.services.utilities;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
-
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Stream;
-
 import org.hl7.fhir.model.core.BooleanType;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.DataType;
@@ -47,6 +27,26 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 class PackageDependencyPlannerTest {
 
@@ -199,7 +199,7 @@ class PackageDependencyPlannerTest {
     assertEntries(result, entry("hl7.fhir.r3.core", "3.0.2"), entry("example.first", "1.2.3"),
         entry(packageId, authorVersion));
     assertTrue(result.getWarnings().isEmpty());
-    assertFalse(declared.storedPackageId().hasUserData(UserDataNames.IG_DEP_ALIASED));
+    assertTrue(declared.storedPackageId().hasUserData(UserDataNames.IG_DEP_ALIASED)); // present, but null: not an alias
     assertTrue(declared.storedPackageId().getUserDataNames().contains(UserDataNames.IG_DEP_ALIASED));
     assertNull(declared.storedPackageId().getUserData(UserDataNames.IG_DEP_ALIASED));
   }

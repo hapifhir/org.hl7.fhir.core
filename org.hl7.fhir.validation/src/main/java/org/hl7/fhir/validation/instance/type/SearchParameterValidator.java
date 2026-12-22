@@ -1,25 +1,27 @@
 package org.hl7.fhir.validation.instance.type;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-
-import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.model.core.SearchParameter;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Operation;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.IssueMessage;
-import org.hl7.fhir.model.core.SearchParameter;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
+import org.hl7.fhir.validation.instance.utils.ValidationContext;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 
 public class SearchParameterValidator extends BaseValidator {
 
@@ -39,14 +41,14 @@ public class SearchParameterValidator extends BaseValidator {
     this.fpe = fpe;
   }
   
-  public boolean validateSearchParameter(List<ValidationMessage> errors, Element cs, NodeStack stack) {
+  public boolean validateSearchParameter(ValidationContext valContext, List<ValidationMessage> errors, Element cs, NodeStack stack) {
     boolean ok = true;
 //    String url = cs.getNamedChildValue("url");
     String code = cs.getNamedChildValue("code");
     if (code != null) {
-      warning(errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("."), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, ".");
-      warning(errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("$"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "$");
-      warning(errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("|"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "|");
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("."), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, ".");
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("$"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "$");
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("|"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "|");
     }
     if (cs.hasChild("expression", false)) {
       List<String> bases = new ArrayList<>();
@@ -63,22 +65,22 @@ public class SearchParameterValidator extends BaseValidator {
         }
       }
       if (!bases.isEmpty()) { // that'd be an error somewhere else
-        ok = checkExpression(errors, stack.push(cs.getNamedChild("expression", false), -1, null, null), cs.getNamedChildValue("expression", false), bases) && ok;
+        ok = checkExpression(valContext.getFrame(), errors, stack.push(cs.getNamedChild("expression", false), -1, null, null), cs.getNamedChildValue("expression", false), bases) && ok;
       }
     }
     String master = cs.getNamedChildValue("derivedFrom", false);
     if (!Utilities.noString(master)) {
       SearchParameter sp = context.fetchResource(SearchParameter.class, master, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("derivedFrom")));
-      if (warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp != null, I18nConstants.SEARCHPARAMETER_NOTFOUND, master)) {
+      if (warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp != null, I18nConstants.SEARCHPARAMETER_NOTFOUND, master)) {
         // base must be in the master list of base
         List<Element> bl = cs.getChildren("base");
         for (Element b : bl) {
           if (!isForThisVersion(b)) {
             continue;
           }
-          ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp.hasBase(b.primitiveValue()) || sp.hasBase("Resource"), I18nConstants.SEARCHPARAMETER_BASE_WRONG, master, b.primitiveValue()) && ok;
+          ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp.hasBase(b.primitiveValue()) || sp.hasBase("Resource"), I18nConstants.SEARCHPARAMETER_BASE_WRONG, master, b.primitiveValue()) && ok;
         }
-        ok = rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), !cs.hasChild("type", false) || sp.getType().toCode().equals(cs.getNamedChildValue("type", false)), I18nConstants.SEARCHPARAMETER_TYPE_WRONG, master, sp.getType().toCode(), cs.getNamedChildValue("type", false)) && ok;
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), !cs.hasChild("type", false) || sp.getType().toCode().equals(cs.getNamedChildValue("type", false)), I18nConstants.SEARCHPARAMETER_TYPE_WRONG, master, sp.getType().toCode(), cs.getNamedChildValue("type", false)) && ok;
         if (sp.hasExpression() && cs.hasChild("expression", false) && !sp.getExpression().equals(cs.getNamedChildValue("expression", false))) {
           List<String> bases = new ArrayList<>();
           for (Element b : cs.getChildren("base")) {
@@ -86,15 +88,15 @@ public class SearchParameterValidator extends BaseValidator {
               bases.add(b.primitiveValue());
             }
           }
-          String expThis = canonicalise(cs.getNamedChildValue("expression", false), bases);
-          String expOther = canonicalise(sp.getExpression(), bases); 
-          warning(errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), expThis.equals(expOther), I18nConstants.SEARCHPARAMETER_EXP_WRONG, master, sp.getExpression(), cs.getNamedChildValue("expression", false));
+          String expThis = canonicalise(valContext.getFrame(), cs.getNamedChildValue("expression", false), bases);
+          String expOther = canonicalise(valContext.getFrame(), sp.getExpression(), bases); 
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), expThis.equals(expOther), I18nConstants.SEARCHPARAMETER_EXP_WRONG, master, sp.getExpression(), cs.getNamedChildValue("expression", false));
         }        
       }
     }
     if ("composite".equals(cs.getNamedChildValue("type", false))) {
       List<Element> components = cs.getChildren("component");
-      if (rule(errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), components.size() > 1, I18nConstants.SEARCHPARAMETER_MISSING_COMPONENTS)) {
+      if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), components.size() > 1, I18nConstants.SEARCHPARAMETER_MISSING_COMPONENTS)) {
         // todo: check compositions        
       } else {
         ok = false;
@@ -104,27 +106,28 @@ public class SearchParameterValidator extends BaseValidator {
     return ok;
   }
 
-  private boolean checkExpression(List<ValidationMessage> errors, NodeStack stack, String expression, List<String> bases) {
+  private boolean checkExpression(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, String expression, List<String> bases) {
     boolean ok = true;
     try {
       List<IssueMessage> warnings = new ArrayList<>();
-      fpe.checkOnTypes(null, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, fpe.parse(expression), warnings);
+      FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = frame.newFHIRPathFrame(fpe);
+      ExpressionNode node = fpe.parse(fpFrame, expression);
+      fpe.checkOnTypes(null, fpFrame, "Resource", bases.size() == 1 ? bases.get(0) : "Resource", bases, node, warnings);
+      checkFHIRPathRegexes(frame, errors, stack, node);
       for (IssueMessage m : warnings) {
-        warning(errors, "2023-07-27", IssueType.BUSINESSRULE, stack, m.getId(), false, m.getMessage());
+        warning(frame, errors, "2023-07-27", IssueType.BUSINESSRULE, stack, m.getId(), false, m.getMessage());
       }
     } catch (Exception e) {
-      if (settings.isDebug()) {
+      if (frame.getSettings().isDebug()) {
         e.printStackTrace();
       }
-      ok = rule(errors, "2023-06-19", IssueType.INVALID, stack, false, I18nConstants.ED_SEARCH_EXPRESSION_ERROR, expression, e.getMessage()) && ok;
+      ok = rule(frame, errors, "2023-06-19", IssueType.INVALID, stack, false, I18nConstants.ED_SEARCH_EXPRESSION_ERROR, expression, e.getMessage()) && ok;
     }   
     return ok;
   }
 
-  private String canonicalise(String path, List<String> bases) {  
-    
-    
-    ExpressionNode exp = fpe.parse(path);
+  private String canonicalise(ValidationFrame frame, String path, List<String> bases) {
+    ExpressionNode exp = fpe.parse(frame.newFHIRPathFrame(fpe), path);
     List<ExpressionNode> pass = new ArrayList<>();
     while (exp != null) {
       if ((exp.getKind() != Kind.Name && !(exp.getKind() == Kind.Group && exp.getGroup().getKind() == Kind.Name))) {

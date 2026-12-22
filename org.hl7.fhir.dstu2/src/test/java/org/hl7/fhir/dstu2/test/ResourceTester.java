@@ -28,10 +28,6 @@ POSSIBILITY OF SUCH DAMAGE.
 */
 package org.hl7.fhir.dstu2.test;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-
 import org.hl7.fhir.dstu2.formats.IParser;
 import org.hl7.fhir.dstu2.formats.IParser.OutputStyle;
 import org.hl7.fhir.dstu2.formats.JsonParser;
@@ -39,6 +35,10 @@ import org.hl7.fhir.dstu2.formats.XmlParser;
 import org.hl7.fhir.dstu2.model.Resource;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public class ResourceTester {
 
@@ -60,7 +60,7 @@ public class ResourceTester {
       parser = new JsonParser();
     else
       parser = new XmlParser(false);
-    Resource resource = parser.parse(ManagedFileAccess.inStream(source));
+    Resource resource = parser.parseFile(source);
 
     FileOutputStream out = ManagedFileAccess.outStream(source.getAbsoluteFile() + ".out.json");
     JsonParser jsonPrettyParser = new JsonParser();
@@ -69,7 +69,7 @@ public class ResourceTester {
     out.close();
 
     JsonParser jsonParser = new JsonParser();
-    resource = jsonParser.parse(ManagedFileAccess.inStream(source.getAbsoluteFile() + ".out.json"));
+    resource = jsonParser.parseFile(source.getAbsoluteFile() + ".out.json");
 
     out = ManagedFileAccess.outStream(source.getAbsoluteFile() + ".out.xml");
     XmlParser xmlParser = new XmlParser();

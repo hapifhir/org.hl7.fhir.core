@@ -2,7 +2,6 @@ package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.CodeableConcept43_N;
-import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Coding43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Period43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Code43_N;
@@ -11,7 +10,6 @@ import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Narrative43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N;
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.model.Composition;
 import org.hl7.fhir.model.core.*;
 
 /*
@@ -215,16 +213,16 @@ public class Composition43_N {
       } else {
           switch (src.getValue()) {
               case PERSONAL:
-                  tgt.addCoding().setSystem("http://hl7.org/fhir/composition-attestation-mode").setCode("personal");
+                  tgt.addCoding().setSystem("http://terminology.hl7.org/CodeSystem/composition-attestation-mode").setCode("personal");
                   break;
               case PROFESSIONAL:
-                  tgt.addCoding().setSystem("http://hl7.org/fhir/composition-attestation-mode").setCode("professional");
+                  tgt.addCoding().setSystem("http://terminology.hl7.org/CodeSystem/composition-attestation-mode").setCode("professional");
                   break;
               case LEGAL:
-                  tgt.addCoding().setSystem("http://hl7.org/fhir/composition-attestation-mode").setCode("legal");
+                  tgt.addCoding().setSystem("http://terminology.hl7.org/CodeSystem/composition-attestation-mode").setCode("legal");
                   break;
               case OFFICIAL:
-                  tgt.addCoding().setSystem("http://hl7.org/fhir/composition-attestation-mode").setCode("official");
+                  tgt.addCoding().setSystem("http://terminology.hl7.org/CodeSystem/composition-attestation-mode").setCode("official");
                   break;
               default:
                   break;
@@ -238,7 +236,11 @@ public class Composition43_N {
       return null;
     org.hl7.fhir.r4b.model.Enumeration<org.hl7.fhir.r4b.model.Composition.CompositionAttestationMode> tgt = new org.hl7.fhir.r4b.model.Enumeration<>(new org.hl7.fhir.r4b.model.Composition.CompositionAttestationModeEnumFactory());
     ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().copyElement(src, tgt);
-    switch (src.getCode("http://hl7.org/fhir/composition-attestation-mode")) {
+    String code = src.getCode("http://terminology.hl7.org/CodeSystem/composition-attestation-mode");
+    if (code == null) {
+      code = src.getCode("http://hl7.org/fhir/composition-attestation-mode"); // the system before R6
+    }
+    switch (code == null ? "" : code) {
       case "personal":
         tgt.setValue(org.hl7.fhir.r4b.model.Composition.CompositionAttestationMode.PERSONAL);
         break;
@@ -252,7 +254,7 @@ public class Composition43_N {
         tgt.setValue(org.hl7.fhir.r4b.model.Composition.CompositionAttestationMode.OFFICIAL);
         break;
       default:
-        tgt.setValue(org.hl7.fhir.r4b.model.Composition.CompositionAttestationMode.NULL);
+        // not a code R4 knows: leave the value empty
         break;
     }
     return tgt;

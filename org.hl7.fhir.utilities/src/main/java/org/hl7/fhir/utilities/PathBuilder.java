@@ -1,16 +1,15 @@
 package org.hl7.fhir.utilities;
 
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.With;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.settings.FhirSettings;
-
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.With;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class PathBuilder {
@@ -56,16 +55,18 @@ public class PathBuilder {
    * </p>
    *
    * <p>
-   * If the args contain variables enclosed in square brackets (<code>[ ]</code>), they will be replaced with values in
-   * the built path. There are several built-in variables available, listed below. Any text between square brackets that
-   * does not match these will be replaced by a matching System environment variable if one is available.
+   * The first entry may start with one of the variables below, which is replaced in the built
+   * path. Variables in later entries, and any other text in square brackets, are left as they are.
    * </p>
    *
    * <p>
-   * Built-in variables include:
+   * Variables:
    * <ul>
-   *  <li><i>[tmp]</i> An available temp directory (Java Temp directory, <code>c:\\temp, $TMPDIR, %TEMP%</code>, etc.) </li>
-   *  <li><i>[user]</i> The OS user directory (~, user.home, etc) </li>
+   *  <li><i>[tmp]</i> An available temp directory (<code>c:\temp</code> on Windows if it is
+   *  writable, otherwise the FHIR settings temp path, otherwise <code>java.io.tmpdir</code>). It
+   *  can be followed by more path, for example <code>[tmp]/work</code>.</li>
+   *  <li><i>[user]</i> The OS user directory (<code>user.home</code>). It must be the whole
+   *  entry.</li>
    * </ul>
    * </p>
    *
@@ -115,7 +116,7 @@ public class PathBuilder {
         if (stringBuilder.length() == 0) {
           stringBuilder = new StringBuilder(Paths.get(".").toAbsolutePath().normalize().toString());
         } else {
-          String p = stringBuilder.toString().substring(0, stringBuilder.length() - 1);
+          String p = stringBuilder.substring(0, stringBuilder.length() - 1);
           if (!p.contains(File.separator)) {
             stringBuilder = new StringBuilder();
           } else {
@@ -190,6 +191,11 @@ public class PathBuilder {
 
   protected static boolean hasCTempDir() throws IOException {
     if (!System.getProperty("os.name").toLowerCase().contains("win")) {
+      return false;
+    }
+    // c:\temp is only a candidate: if file access is confined and it isn't one of the allowed folders (e.g. it didn't
+    // exist when the confinement was set up, so [tmp] was somewhere else then), it isn't the temp folder now either
+    if (!ManagedFileAccess.inAllowedPaths(Utilities.C_TEMP_DIR)) {
       return false;
     }
     File tmp = ManagedFileAccess.file(Utilities.C_TEMP_DIR);

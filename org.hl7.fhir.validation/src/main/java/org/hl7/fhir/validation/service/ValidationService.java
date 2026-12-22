@@ -1,46 +1,23 @@
 package org.hl7.fhir.validation.service;
 
-import java.io.ByteArrayInputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.lang.management.ManagementFactory;
-import java.lang.management.MemoryMXBean;
-import java.net.URISyntaxException;
-import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
-
-import javax.annotation.Nonnull;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ModelContext;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.ContextUtilities;
-
-import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ValidatedFragment;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.liquid.BaseTableWrapper;
 import org.hl7.fhir.services.liquid.GlobalObject.GlobalObjectRandomFunction;
 import org.hl7.fhir.services.liquid.LiquidEngine;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.profilemodel.gen.PECodeGenerator;
 import org.hl7.fhir.services.profilemodel.gen.PECodeGenerator.ExtensionPolicy;
 import org.hl7.fhir.services.renderers.RendererFactory;
@@ -48,14 +25,15 @@ import org.hl7.fhir.services.renderers.spreadsheets.CodeSystemSpreadsheetGenerat
 import org.hl7.fhir.services.renderers.spreadsheets.ConceptMapSpreadsheetGenerator;
 import org.hl7.fhir.services.renderers.spreadsheets.StructureDefinitionSpreadsheetGenerator;
 import org.hl7.fhir.services.renderers.spreadsheets.ValueSetSpreadsheetGenerator;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager.InternalLogEvent;
-import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.services.testfactory.TestDataFactory;
 import org.hl7.fhir.services.testfactory.TestDataHostServices;
-import org.hl7.fhir.r5.Constants;
+import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager.InternalLogEvent;
+import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.utilities.FhirPublication;
-import org.hl7.fhir.utilities.SystemExitManager;
 import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.SystemExitManager;
 import org.hl7.fhir.utilities.TimeTracker;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -78,14 +56,34 @@ import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationRecord;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.ValidatorUtils.SourceFile;
-
+import org.hl7.fhir.validation.instance.advisor.BasePolicyAdvisorForFullValidation;
+import org.hl7.fhir.validation.instance.advisor.JsonDrivenPolicyAdvisor;
+import org.hl7.fhir.validation.instance.advisor.TextDrivenPolicyAdvisor;
 import org.hl7.fhir.validation.service.model.*;
 import org.hl7.fhir.validation.service.utils.Common;
 import org.hl7.fhir.validation.service.utils.EngineMode;
 import org.hl7.fhir.validation.service.utils.VersionSourceInformation;
-import org.hl7.fhir.validation.instance.advisor.BasePolicyAdvisorForFullValidation;
-import org.hl7.fhir.validation.instance.advisor.JsonDrivenPolicyAdvisor;
-import org.hl7.fhir.validation.instance.advisor.TextDrivenPolicyAdvisor;
+
+import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.lang.management.ManagementFactory;
+import java.lang.management.MemoryMXBean;
+import java.net.URISyntaxException;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import javax.annotation.Nonnull;
 
 import static org.hl7.fhir.validation.service.ValidationOutputRenderUtilities.renderValidationOutput;
 
@@ -125,7 +123,7 @@ public class ValidationService {
 
   public ValidationService(RendererFactory rendererFactory) {
     sessionCache = new PassiveExpiringSessionCache();
-    runDate = new SimpleDateFormat("hh:mm:ss", new Locale("en", "US")).format(new Date());
+    runDate = new SimpleDateFormat("HH:mm:ss", new Locale("en", "US")).format(new Date());
     this.rendererFactory = rendererFactory;
   }
 
@@ -687,7 +685,7 @@ public class ValidationService {
       }
     }
     final String lineStart = "  Terminology server " + validationEngineParameters.getTxServer();
-    final String txver = validationEngine.setTerminologyServer(validationEngineParameters.getTxServer(), validationEngineParameters.getTxLog(), ver, !validationEngineParameters.getNoEcosystem());
+    final String txver = validationEngine.setTerminologyServer(validationEngineParameters.getTxServer(), validationEngineParameters.getTxLog(), ver, validationEngineParameters.getEffectiveEcosystem());
     log.info(lineStart + " - Version " + txver + " (" + timeTracker.milestone() + ")");
     validationEngine.setDebug(validationEngineParameters.isDoDebug());
     validationEngine.getContext().setLogger(new Slf4JLoggingService(log));
@@ -880,8 +878,9 @@ public class ValidationService {
       org.hl7.fhir.validation.Content cnt = validator.getIgLoader().loadContent(ref.getRef(), "translate", false, true);
       Element e = Manager.parseSingle(validator.getContext(), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());      
       t = t + new LanguageUtils(validator.getContext()).importFromTranslations(e, translations);
-      Manager.compose(validator.getContext(), e, ManagedFileAccess.outStream(Utilities.path(output, ManagedFileAccess.file(ref.getRef()).getName())), cnt.getCntType(),
-          OutputStyle.PRETTY, null);
+      try (OutputStream stream = ManagedFileAccess.outStream(Utilities.path(output, ManagedFileAccess.file(ref.getRef()).getName()))) {
+        Manager.compose(validator.getContext(), e, stream, cnt.getCntType(), OutputStyle.PRETTY, null);
+      }
     }
     log.info("Done - imported "+t+" translations into "+refs.size()+ " in "+ output);
   }

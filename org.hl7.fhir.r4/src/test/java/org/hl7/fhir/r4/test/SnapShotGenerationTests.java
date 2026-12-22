@@ -1,13 +1,5 @@
 package org.hl7.fhir.r4.test;
 
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-
-import javax.xml.parsers.ParserConfigurationException;
-
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -15,18 +7,18 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.PathEngineException;
 import org.hl7.fhir.r4.conformance.ProfileUtilities;
 import org.hl7.fhir.r4.conformance.ProfileUtilities.ProfileKnowledgeProvider;
-import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4.fhirpath.TypeDetails;
 import org.hl7.fhir.r4.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.r4.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r4.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r4.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4.fhirpath.TypeDetails;
 import org.hl7.fhir.r4.formats.IParser.OutputStyle;
 import org.hl7.fhir.r4.formats.JsonParser;
 import org.hl7.fhir.r4.formats.XmlParser;
-import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.r4.model.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4.model.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.r4.model.*;
 import org.hl7.fhir.r4.test.utils.TestingUtilities;
 import org.hl7.fhir.r4.utils.NarrativeGenerator;
 import org.hl7.fhir.r4.utils.validation.IResourceValidator;
@@ -45,6 +37,13 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import javax.xml.parsers.ParserConfigurationException;
 
 @Disabled
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -163,19 +162,18 @@ public class SnapShotGenerationTests {
     public void load() throws FHIRFormatError, FileNotFoundException, IOException {
       if (ManagedFileAccess.file(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-input.json")).exists())
         source = (StructureDefinition) new JsonParser()
-            .parse(ManagedFileAccess.inStream(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-input.json")));
+            .parseFile(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-input.json"));
       else
         source = (StructureDefinition) new XmlParser()
-            .parse(ManagedFileAccess.inStream(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-input.xml")));
+            .parseFile(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-input.xml"));
       if (!fail)
-        expected = (StructureDefinition) new XmlParser().parse(
-            ManagedFileAccess.inStream(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-expected.xml")));
+        expected = (StructureDefinition) new XmlParser().parseFile(TestingUtilities.resourceNameToFile("snapshot-generation", id + "-expected.xml"));
       if (!Utilities.noString(include))
         included = (StructureDefinition) new XmlParser()
-            .parse(ManagedFileAccess.inStream(TestingUtilities.resourceNameToFile("snapshot-generation", include + ".xml")));
+            .parseFile(TestingUtilities.resourceNameToFile("snapshot-generation", include + ".xml"));
       if (!Utilities.noString(register)) {
         included = (StructureDefinition) new XmlParser()
-            .parse(ManagedFileAccess.inStream(TestingUtilities.resourceNameToFile("snapshot-generation", register + ".xml")));
+            .parseFile(TestingUtilities.resourceNameToFile("snapshot-generation", register + ".xml"));
       }
     }
   }
@@ -456,8 +454,7 @@ public class SnapShotGenerationTests {
     pu.sortDifferential(base, test.getOutput(), test.getOutput().getUrl(), errors);
     if (!errors.isEmpty())
       throw new FHIRException(errors.get(0));
-    new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(
-        ManagedFileAccess.outStream(TestingUtilities.resourceNameToFile("snapshot-generation", test.getId() + "-actual.xml")),
+    new XmlParser().setOutputStyle(OutputStyle.PRETTY).composeFile(TestingUtilities.resourceNameToFile("snapshot-generation", test.getId() + "-actual.xml"),
         test.getOutput());
     Assertions.assertTrue(test.expected.equalsDeep(test.output), "Output does not match expected");
   }
@@ -504,8 +501,7 @@ public class SnapShotGenerationTests {
           .generate(output, null);
     test.output = output;
     TestingUtilities.context().cacheResource(output);
-    new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(
-        ManagedFileAccess.outStream(TestingUtilities.resourceNameToFile("snapshot-generation", test.getId() + "-actual.xml")),
+    new XmlParser().setOutputStyle(OutputStyle.PRETTY).composeFile(TestingUtilities.resourceNameToFile("snapshot-generation", test.getId() + "-actual.xml"),
         output);
     StructureDefinition t1 = test.expected.copy();
     t1.setText(null);

@@ -40,6 +40,16 @@ public abstract class BaseHostServices implements IHostApplicationServices {
     return fd == null ? null : fd.execute(engine, appContext, focus, parameters);
   }
 
+  /**
+   * The engine calls this version, so a subclass that has functions of its own should override this one, not (only)
+   * the version without the frame
+   */
+  @Override
+  public List<Base> executeFunction(FHIRPathEngine engine, Object appContext, FHIRPathEngine.FHIRPathEvaluationFrame frame, List<Base> focus, String functionName, List<List<Base>> parameters) {
+    FHIRPathFunctionDefinition fd = functions.get(functionName);
+    return fd == null ? null : fd.execute(engine, appContext, frame, focus, parameters);
+  }
+
   public BaseHostServices registerFunction(FHIRPathFunctionDefinition function) {
     functions.put(function.name(), function);
     return this;

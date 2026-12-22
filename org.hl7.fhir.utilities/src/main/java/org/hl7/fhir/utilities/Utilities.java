@@ -1,6 +1,12 @@
 package org.hl7.fhir.utilities;
 
-import static org.apache.commons.lang3.StringUtils.isBlank;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import org.apache.http.client.utils.URLEncodedUtils;
+import org.apache.http.message.BasicNameValuePair;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.regex.RegexConstants;
+import org.hl7.fhir.utilities.settings.FhirSettings;
 
 import java.io.BufferedInputStream;
 import java.io.File;
@@ -25,17 +31,9 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 import javax.annotation.Nullable;
 
-import org.apache.http.client.utils.URLEncodedUtils;
-import org.apache.http.message.BasicNameValuePair;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.regex.RegexConstants;
-import org.hl7.fhir.utilities.settings.FhirSettings;
+import static org.apache.commons.lang3.StringUtils.isBlank;
 
 public class Utilities {
 
@@ -97,11 +95,12 @@ public class Utilities {
     // check bounds -2,147,483,648..2,147,483,647
     if (value.length() > 10)
       return false;
+    // (value, not string: the sign isn't part of the comparison)
     if (string.startsWith("-")) {
-      if (value.length() == 10 && string.compareTo("2147483648") > 0)
+      if (value.length() == 10 && value.compareTo("2147483648") > 0)
         return false;
     } else {
-      if (value.length() == 10 && string.compareTo("2147483647") > 0)
+      if (value.length() == 10 && value.compareTo("2147483647") > 0)
         return false;
     }
     return true;
@@ -139,8 +138,7 @@ public class Utilities {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //bounded character class, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   public static boolean isValidId(String id) {
     return id.matches(RegexConstants.ID_REGEX);
   }
@@ -170,6 +168,19 @@ public class Utilities {
   // work around bad practices in past binary handling
   public static boolean isProhibitedBinaryFile(String k) {
     return EXCLUDED_FILES.contains(k);
+  }
+
+  /**
+   * Whether a binary from the spec pack (pubpack) is one that rendered pages use: style sheets, the publisher's
+   * scripts, and the table and conformance images. Only these get copied into a rendered output folder; the rest of
+   * the pack (spec diagrams, fonts, the redirect.*.template files...) is never needed there
+   */
+  public static boolean isRenderingSupportFile(String k) {
+    if (k == null || isProhibitedBinaryFile(k)) {
+      return false;
+    }
+    return k.endsWith(".css") || k.endsWith(".js") || k.startsWith("tbl") || k.startsWith("icon") || k.startsWith("conf-") ||
+      existsInList(k, "modifier.png", "alert.jpg", "tree-filter.png", "mustsupport.png", "information.png", "summary.png", "help.png", "new.png", "lock.png", "external.png", "cc0.png", "target.png", "link.svg");
   }
 
   public static String insertBreakingSpaces(String text, Set<Character> breakingChars) {
@@ -488,10 +499,13 @@ public class Utilities {
     while (i < json.length()) {
       if (json.charAt(i) == '\\') {
         i++;
+        if (i == json.length()) {
+          throw new FHIRException("Unterminated JSON escape at the end of the string");
+        }
         char ch = json.charAt(i);
         switch (ch) {
         case '"':
-          b.append('b');
+          b.append('"');
           break;
         case '\\':
           b.append('\\');
@@ -515,8 +529,17 @@ public class Utilities {
           b.append('\t');
           break;
         case 'u':
+          if (i + 5 > json.length()) {
+            throw new FHIRException("Incomplete JSON escape \\" + json.substring(i));
+          }
           String hex = json.substring(i + 1, i + 5);
+          for (char h : hex.toCharArray()) {
+            if (Character.digit(h, 16) < 0) {
+              throw new FHIRException("Invalid JSON escape \\u" + hex);
+            }
+          }
           b.append(Character.toString(Integer.parseInt(hex, 16)));
+          i += 4;
           break;
         default:
           throw new FHIRException("Unknown JSON escape \\" + ch);
@@ -589,13 +612,6 @@ public class Utilities {
     return PathBuilder.getPathBuilder().buildPath(a);
   }
 
-  public static String forcePath(String... args) throws IOException {
-    String path = path(args);
-    String folder = FileUtilities.getDirectoryForFile(path);
-    FileUtilities.createDirectory(folder);
-    return path;
-  }
-
   /**
      * Composes a path string using by concatenating the passed arguments.
      *
@@ -628,7 +644,7 @@ public class Utilities {
       if (arg != null) {
         if (!d)
           d = !noString(arg);
-        else if (s.toString() != null && !s.toString().endsWith("/") && !arg.startsWith("/") && !arg.startsWith("?") && !arg.startsWith("&"))
+        else if (!s.toString().endsWith("/") && !arg.startsWith("/") && !arg.startsWith("?") && !arg.startsWith("&"))
           s.append("/");
         s.append(arg);
       }
@@ -1001,9 +1017,9 @@ public class Utilities {
   }
 
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, safe")
   public static boolean isURL(String s) {
     //TODO Check if this can be replaced with RegexConstants.URL_REGEX
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //anchored, safe
     boolean ok = s.matches("^http(s{0,1})://[a-zA-Z0-9_/\\-\\.]+\\.([A-Za-z/]{2,5})[a-zA-Z0-9_/\\&\\?\\=\\-\\.\\~\\%]*");
     return ok;
@@ -1236,6 +1252,84 @@ public class Utilities {
     return false; 
   }
 
+  /**
+   * Percent-encode any character that can't appear unescaped in a URL, leaving everything else 
+   * alone. The set of characters left alone is the same set the validator accepts in xhtml 
+   * links (UrlUtil.checkValidUrl), so it's safe to apply to an href that's already escaped. 
+   * e.g. http://snomed.info/id/{attribute} -> http://snomed.info/id/%7Battribute%7D. A backslash
+   * before the query or fragment becomes '/', as a browser reads it there (..\images\x.png -> ../images/x.png), not %5C.
+   * In the query or fragment it's %5C
+   */
+  public static String escapeUrlChars(String url) {
+    if (url == null) {
+      return null;
+    }
+    int i = 0;
+    while (i < url.length() && isValidUrlChar(url.charAt(i))) {
+      i++;
+    }
+    if (i == url.length()) {
+      return url;
+    }
+    StringBuilder b = new StringBuilder(url.length() + 16);
+    b.append(url, 0, i);
+    boolean inPath = url.lastIndexOf('?', i) < 0 && url.lastIndexOf('#', i) < 0; // not yet in the query or fragment
+    while (i < url.length()) {
+      int cp = url.codePointAt(i);
+      int len = Character.charCount(cp);
+      if (cp == '?' || cp == '#') {
+        inPath = false;
+      }
+      if (len == 1 && isValidUrlChar((char) cp)) {
+        b.append((char) cp);
+      } else if (cp == '\\' && inPath) {
+        b.append('/'); // a file path made on Windows: a browser reads \ as / in a URL, but not %5C
+      } else if (len == 1 && Character.isSurrogate((char) cp)) {
+        b.append("%EF%BF%BD"); // a lone surrogate: U+FFFD, as a browser encodes it (getBytes would make it '?')
+      } else {
+        for (byte by : url.substring(i, i + len).getBytes(StandardCharsets.UTF_8)) {
+          b.append('%');
+          b.append(Character.toUpperCase(Character.forDigit((by >> 4) & 0xF, 16)));
+          b.append(Character.toUpperCase(Character.forDigit(by & 0xF, 16)));
+        }
+      }
+      i += len;
+    }
+    return b.toString();
+  }
+
+  /**
+   * Percent-decode as the URL standard does: %XX (two hex digits) is a byte, and anything else is kept as it is (+ is
+   * not a space, and a % that isn't followed by two hex digits stays), then the bytes are read as UTF-8 (U+FFFD for any
+   * that aren't). A browser does this to a #fragment when no element has it as written
+   */
+  public static String percentDecode(String s) {
+    if (s == null || s.indexOf('%') < 0) {
+      return s;
+    }
+    byte[] in = s.getBytes(StandardCharsets.UTF_8);
+    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(in.length);
+    for (int i = 0; i < in.length; i++) {
+      int h = i + 2 < in.length && in[i] == '%' ? Character.digit(in[i + 1], 16) : -1;
+      int l = h >= 0 ? Character.digit(in[i + 2], 16) : -1;
+      if (l >= 0) {
+        b.write(h * 16 + l);
+        i += 2;
+      } else {
+        b.write(in[i]);
+      }
+    }
+    return new String(b.toByteArray(), StandardCharsets.UTF_8);
+  }
+
+  /**
+   * Whether the character can be in a URL as it is (not percent-encoded). This is the list the validator checks URLs in
+   * xhtml against (UrlUtil.checkValidUrl), and the list escapeUrlChars leaves alone, so an escaped URL is always valid
+   */
+  public static boolean isValidUrlChar(char ch) {
+    return Character.isDigit(ch) || Character.isAlphabetic(ch) || existsInList(ch, ';', '?', ':', '@', '&', '=', '+', '$', '.', ',', '/', '%', '-', '_', '~', '#', '[', ']', '!', '\'', '(', ')', '*', '|');
+  }
+
   public static boolean isAbsoluteUrlLinkable(String ref) {
     if (ref != null && ref.contains(":")) {
       String scheme = ref.substring(0, ref.indexOf(":"));
@@ -1265,11 +1359,24 @@ public class Utilities {
     BigDecimal dl = new BigDecimal(l);
     BigDecimal dr = new BigDecimal(r);
     if (dl.scale() < dr.scale()) {
-      dr = dr.setScale(dl.scale(), RoundingMode.HALF_UP);
+      dr = roundToScale(dr, dl.scale());
     } else if (dl.scale() > dr.scale()) {
-      dl = dl.setScale(dr.scale(), RoundingMode.HALF_UP);
+      dl = roundToScale(dl, dr.scale());
     }
     return dl.equals(dr);
+  }
+
+  /**
+   * rounds value (HALF_UP) to a smaller scale. A value whose leading digit is more than one place below the
+   * rounding position rounds to zero. That is worked out here, because setScale would compute 10^(value.scale() - scale)
+   * to find it out, and that is a billion digits when the value is 1e-999999999 or the scale comes from 1e999999999
+   */
+  private static BigDecimal roundToScale(BigDecimal value, int scale) {
+    long leadingDigit = (long) value.precision() - value.scale() - 1; // the power of 10 of the leading digit
+    if (leadingDigit < -(long) scale - 1) {
+      return BigDecimal.valueOf(0, scale);
+    }
+    return value.setScale(scale, RoundingMode.HALF_UP);
   }
 
   public static String getFileExtension(String fn) {
@@ -1497,8 +1604,6 @@ public class Utilities {
    * @return
    */
   public static String fhirPathToXPath(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(".");
     int i = 0;
@@ -1689,21 +1794,7 @@ public class Utilities {
     if (Utilities.noString(value)) {
       throw new FHIRException("Unable to calculate lowBoundary for a null decimal string");
     }
-    String e = value.contains("e") ? value.substring(value.indexOf("e")+1) : null;
-    if (value.contains("e")) {
-      value = value.substring(0, value.indexOf("e"));
-    }    
-    if (isZero(value)) {
-      return applyPrecision("-0.5000000000000000000000000", precision, true);
-    } else if (value.startsWith("-")) {
-      return "-"+highBoundaryForDecimal(value.substring(1), precision)+(e == null ? "" : e);
-    } else {
-      if (value.contains(".")) {
-        return applyPrecision(minusOne(value)+"50000000000000000000000000000", precision, true)+(e == null ? "" : e);
-      } else {
-        return applyPrecision(minusOne(value)+".50000000000000000000000000000", precision, true)+(e == null ? "" : e);
-      }
-    }
+    return boundaryForDecimal(value, precision, false);
   }
 
   private static String applyPrecision(String v, int p, boolean down) {
@@ -1726,7 +1817,11 @@ public class Utilities {
         ld--;
       }
       if (nv.charAt(ld) >= '5' && !down) {
-        s = nv.substring(0, ld-1)+((char) (nv.charAt(ld-1)+1));
+        s = plusOne(nv.substring(0, ld));
+        if (s.length() > ld && dp > -1) {
+          // the carry added a leading digit (9.96 to 10.0), so the decimal point moves one place right
+          dp++;
+        }
       } else {
         s = nv.substring(0, ld);
       }
@@ -1735,6 +1830,19 @@ public class Utilities {
       s = s.substring(0, s.length()-1);
     }
     return dp == -1 || dp >= s.length() ? s : s.substring(0, dp)+"."+s.substring(dp);
+  }
+
+  private static String plusOne(String digits) {
+    StringBuilder s = new StringBuilder(digits);
+    for (int i = s.length()-1; i >= 0; i--) {
+      if (s.charAt(i) == '9') {
+        s.setCharAt(i, '0');
+      } else {
+        s.setCharAt(i, (char) (s.charAt(i)+1));
+        return s.toString();
+      }
+    }
+    return "1"+s;
   }
 
   private static String minusOne(String value) {
@@ -1755,21 +1863,67 @@ public class Utilities {
     if (Utilities.noString(value)) {
       throw new FHIRException("Unable to calculate highBoundary for a null decimal string");
     }
-    String e = value.contains("e") ? value.substring(value.indexOf("e")+1) : null;
-    if (value.contains("e")) {
-      value = value.substring(0, value.indexOf("e"));
+    return boundaryForDecimal(value, precision, true);
+  }
+
+  /**
+   * The boundary is worked out from the digits as presented, since they carry the precision. If the value has an
+   * exponent (9.5e2), that's done on the mantissa, and then the decimal point is moved, so 9.5e2 has the boundaries
+   * 945 and 955 (to the requested precision). The result never has an exponent.
+   */
+  private static String boundaryForDecimal(String value, int precision, boolean high) {
+    int exponent = 0;
+    int e = Math.max(value.indexOf('e'), value.indexOf('E'));
+    if (e > -1) {
+      exponent = Integer.parseInt(value.substring(e+1));
+      value = value.substring(0, e);
     }
     if (isZero(value)) {
-      return applyPrecision("0.50000000000000000000000000000", precision, false);
+      return high ? applyPrecision("0.50000000000000000000000000000", precision, false) : applyPrecision("-0.5000000000000000000000000", precision, true);
     } else if (value.startsWith("-")) {
-      return "-"+lowBoundaryForDecimal(value.substring(1), precision)+(e == null ? "" : e);
+      // the high boundary of a negative number is the negative of the low boundary of its magnitude, and vice versa
+      return "-"+boundaryForPositiveDecimal(value.substring(1), exponent, precision, !high);
     } else {
-      if (value.contains(".")) {
-        return applyPrecision(value+"50000000000000000000000000000", precision, false)+(e == null ? "" : e);
-      } else {
-        return applyPrecision(value+".50000000000000000000000000000", precision, false)+(e == null ? "" : e);
-      }
+      return boundaryForPositiveDecimal(value, exponent, precision, high);
     }
+  }
+
+  private static String boundaryForPositiveDecimal(String value, int exponent, int precision, boolean high) {
+    String v = value.contains(".") ? value : value+".";
+    String boundary = (high ? v : minusOne(v))+"50000000000000000000000000000";
+    return applyPrecision(stripLeadingZeros(moveDecimalPoint(boundary, exponent)), precision, !high);
+  }
+
+  /**
+   * moves the decimal point (which must be present) by places (right if positive, left if negative). The result always
+   * has at least one digit on each side of the point
+   */
+  private static String moveDecimalPoint(String value, int places) {
+    if (places == 0) {
+      return value;
+    }
+    int dp = value.indexOf('.');
+    String digits = value.substring(0, dp)+value.substring(dp+1);
+    int ndp = dp+places;
+    if (ndp < 1) {
+      digits = padLeft("", '0', 1-ndp)+digits;
+      ndp = 1;
+    }
+    if (ndp >= digits.length()) {
+      digits = digits+padLeft("", '0', ndp+1-digits.length());
+    }
+    return digits.substring(0, ndp)+"."+digits.substring(ndp);
+  }
+
+  /**
+   * minusOne leaves a leading zero behind when it borrows from the first digit (10 to 09)
+   */
+  private static String stripLeadingZeros(String value) {
+    int i = 0;
+    while (i < value.length()-1 && value.charAt(i) == '0' && value.charAt(i+1) != '.') {
+      i++;
+    }
+    return value.substring(i);
   }
 
   private static boolean isZero(String value) {
@@ -1781,8 +1935,6 @@ public class Utilities {
       value = value.substring(0, value.indexOf("e"));
     }
     if (value.contains(".")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] decimalParts = value.split("\\.");
       return decimalParts[1].length();
     } else {
@@ -1839,8 +1991,7 @@ public class Utilities {
     return res;
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //anchored, bounded, safe
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "anchored, bounded, safe")
   public static boolean isValidCRName(String name) {
     return name != null && name.matches("[A-Z]([A-Za-z0-9_]){1,254}");
   }
@@ -1870,6 +2021,28 @@ public class Utilities {
     }
     int end = s.length() - 1;
     while (end >= 0 && isWhitespace(s.charAt(end))) {
+      end--;      
+    }
+    if (start > end) {
+      return "";
+    }
+    return s.substring(start, end+1);    
+  }
+
+  public static String trimProhibitedWS(String s) {
+    final String prohibitedWhitespace = " \t\n\r";
+    if (Utilities.noString(s)) {
+      return s;
+    }
+    int start = 0;
+    while (start < s.length() && prohibitedWhitespace.indexOf(s.charAt(start)) != -1) {
+      start++;      
+    }
+    if (start == s.length()) {
+      return "";
+    }
+    int end = s.length() - 1;
+    while (end >= 0 && prohibitedWhitespace.indexOf(s.charAt(end)) != -1) {
       end--;      
     }
     if (start > end) {
@@ -2011,9 +2184,9 @@ public class Utilities {
     return ret;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regexes sourced from known callers; reviewed in MappingAssistant")
   public static List<String> splitStrings(String src, String regex) {
     List<String> ret = new ArrayList<>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //Regexes sourced from known callers; reviewed in MappingAssistant
     String[] parts = src.split(regex);
     for (String m : parts) {
@@ -2075,8 +2248,8 @@ public class Utilities {
     return Utilities.startsWithInList(s.replace("http://", "https://"), FhirSettings.getTxFhirProduction(), FhirSettings.getTxFhirDevelopment(), FhirSettings.getTxFhirLocal());
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   public static String[] splitLines(String txt) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = txt.split("\\r?\\n|\\r");
     return lines;
@@ -2108,6 +2281,14 @@ public class Utilities {
   public static String[] simpleSplit(String cnt, String div) {
     if (cnt == null) {
       return new String[] {};
+    }
+    if (div != null && div.isEmpty() && !cnt.isEmpty()) {
+      // each character on its own (as Java's and JavaScript's split do): an empty divider matches everywhere, and never moves on
+      String[] res = new String[cnt.length()];
+      for (int i = 0; i < cnt.length(); i++) {
+        res[i] = cnt.substring(i, i + 1);
+      }
+      return res;
     }
     List<String> parts = new ArrayList<>();
     int cursor = 0;

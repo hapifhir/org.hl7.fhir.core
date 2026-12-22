@@ -1,17 +1,12 @@
 package org.hl7.fhir.validation.cli.picocli;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.cli.picocli.commands.*;
 import org.hl7.fhir.validation.service.ValidationService;
 import org.hl7.fhir.validation.special.PackageReGenerator;
-import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.*;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -22,6 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 /**
  * Integration tests for the CLI class that verify:
@@ -689,6 +689,22 @@ class CLITests {
         assertThat(construction.constructed()).hasSizeGreaterThanOrEqualTo(1);
         verify(construction.constructed().get(0), atLeastOnce()).call();
       }
+    }
+
+    @Test
+    @DisplayName("-txTests after the server command is the server's option, not the txTests command")
+    void serverTxTestsOptionIsNotReplaced() {
+      assertThat(CLI.replaceDeprecatedArgs(new String[]{"server", "9096", "-tx", "http://localhost:9095/r5", "-txTests"}))
+        .containsExactly("server", "9096", "-tx", "http://localhost:9095/r5", "-txTests");
+      assertThat(CLI.replaceDeprecatedArgs(new String[]{"-server", "9096", "-txTests"}))
+        .containsExactly("server", "9096", "-txTests");
+    }
+
+    @Test
+    @DisplayName("Deprecated -txTests argument on its own is still the txTests command")
+    void deprecatedTxTestsArgumentTest() {
+      assertThat(CLI.replaceDeprecatedArgs(new String[]{"-txTests", "-tx", "http://localhost:9095/r5"}))
+        .containsExactly("txTests", "-tx", "http://localhost:9095/r5");
     }
 
     @Test

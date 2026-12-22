@@ -1,12 +1,12 @@
 package org.hl7.fhir.r4b.fhirpath;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.SourceLocation;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 // shared lexer for concrete syntaxes 
 // - FluentPath
@@ -123,10 +123,13 @@ public class FHIRLexer {
       return true;
 
     if ((current.charAt(0) >= 'A' && current.charAt(0) <= 'Z') || (current.charAt(0) >= 'a' && current.charAt(0) <= 'z')) {
-      for (int i = 1; i < current.length(); i++) 
-        if (!( (current.charAt(1) >= 'A' && current.charAt(1) <= 'Z') || (current.charAt(1) >= 'a' && current.charAt(1) <= 'z') ||
-            (current.charAt(1) >= '0' && current.charAt(1) <= '9')))
+      // the same characters next() reads into a name
+      for (int i = 1; i < current.length(); i++) {
+        char ch = current.charAt(i);
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_')) {
           return false;
+        }
+      }
       return true;
     }
     return false;
@@ -149,7 +152,7 @@ public class FHIRLexer {
       char ch = source.charAt(cursor);
       if (ch == '!' || ch == '>' || ch == '<' || ch == ':' || ch == '-' || ch == '=')  {
         cursor++;
-        if (cursor < source.length() && (source.charAt(cursor) == '=' || source.charAt(cursor) == '~' || source.charAt(cursor) == '-') || (ch == '-' && source.charAt(cursor) == '>')) 
+        if (cursor < source.length() && (source.charAt(cursor) == '=' || source.charAt(cursor) == '~' || source.charAt(cursor) == '-') || (ch == '-' && cursor < source.length() && source.charAt(cursor) == '>')) 
           cursor++;
         current = source.substring(currentStart, cursor);
       } else if (ch == '.' ) {
@@ -179,6 +182,8 @@ public class FHIRLexer {
           cursor++;
           while (cursor < source.length() && (source.charAt(cursor) != '`'))
             cursor++;
+          if (cursor == source.length())
+            throw error("Unterminated string");
           cursor++;
         } else
         while (cursor < source.length() && ((source.charAt(cursor) >= 'A' && source.charAt(cursor) <= 'Z') || (source.charAt(cursor) >= 'a' && source.charAt(cursor) <= 'z') || 
@@ -202,8 +207,7 @@ public class FHIRLexer {
         current = source.substring(currentStart, cursor);
       } else if (ch == '{') {
         cursor++;
-        ch = source.charAt(cursor);
-        if (ch == '}')
+        if (cursor < source.length() && source.charAt(cursor) == '}')
           cursor++;
         current = source.substring(currentStart, cursor);
       } else if (ch == '"' && allowDoubleQuotes) {
@@ -267,8 +271,7 @@ public class FHIRLexer {
         current = "`"+source.substring(currentStart+1, cursor-1)+"`";
       } else if (ch == '|' && liquidMode) {
         cursor++;
-        ch = source.charAt(cursor);
-        if (ch == '|')
+        if (cursor < source.length() && source.charAt(cursor) == '|')
           cursor++;
         current = source.substring(currentStart, cursor);
       } else if (ch == '@'){
@@ -306,13 +309,13 @@ public class FHIRLexer {
           commentLocation = currentLocation.copy();
         }
         int start = cursor+2;
-        while (cursor < source.length() - 1 && !"*/".equals(source.substring(cursor, cursor+2))) { 
+        while (cursor < source.length() - 1 && (cursor < start || !"*/".equals(source.substring(cursor, cursor+2)))) { 
+          // checkChar moves the location on (a column, or to the next line)
           last13 = currentLocation.checkChar(source.charAt(cursor), last13);
           cursor++;        
-          currentLocation.incColumn();
         }
         if (cursor >= source.length() -1) {
-          error("Unfinished comment");
+          throw error("Unfinished comment");
         } else {
           comments.add(source.substring(start, cursor).trim());
           cursor = cursor + 2;
@@ -321,7 +324,7 @@ public class FHIRLexer {
       } else if (Utilities.isWhitespace(source.charAt(cursor))) {
         last13 = currentLocation.checkChar(source.charAt(cursor), last13);
         cursor++;
-        currentLocation.incColumn();
+        // checkChar moves the location on
       } else {
         done = true;
       }
@@ -459,13 +462,18 @@ public class FHIRLexer {
           break;
         case 'u':
           i++;
-          int uc = Integer.parseInt(s.substring(i, i+4), 16);
+          String hex = s.substring(i, Math.min(i+4, s.length()-1));
+          if (hex.length() != 4 || !hex.chars().allMatch(c -> c < 128 && Character.digit(c, 16) >= 0)) {
+            throw error("Invalid FHIRPath unicode escape \\u"+hex);
+          }
+          int uc = Integer.parseInt(hex, 16);
           b.append(Character.toString(uc));
-          i = i + 4;
+          i = i + 3;
           break;
         default:
           throw new FHIRLexerException("Unknown FHIRPath character escape \\"+s.charAt(i), currentLocation);
         }
+        i++;
       } else {
         b.append(ch);
         i++;
@@ -475,52 +483,7 @@ public class FHIRLexer {
   }
   
   public String processFixedName(String s) throws FHIRLexerException {
-    StringBuilder b = new StringBuilder();
-    int i = 1;
-    while (i < s.length()-1) {
-      char ch = s.charAt(i);
-      if (ch == '\\') {
-        i++;
-        switch (s.charAt(i)) {
-        case 't': 
-          b.append('\t');
-          break;
-        case 'r':
-          b.append('\r');
-          break;
-        case 'n': 
-          b.append('\n');
-          break;
-        case 'f': 
-          b.append('\f');
-          break;
-        case '\'':
-          b.append('\'');
-          break;
-        case '"':
-          b.append('"');
-          break;
-        case '\\': 
-          b.append('\\');
-          break;
-        case '/': 
-          b.append('/');
-          break;
-        case 'u':
-          i++;
-          int uc = Integer.parseInt(s.substring(i, i+4), 32);
-          b.append(Character.toString(uc));
-          i = i + 4;
-          break;
-        default:
-          throw new FHIRLexerException("Unknown FHIRPath character escape \\"+s.charAt(i), currentLocation);
-        }
-      } else {
-        b.append(ch);
-        i++;
-      }
-    }
-    return b.toString();
+    return processConstant(s);
   }
 
   public void skipToken(String token) throws FHIRLexerException {

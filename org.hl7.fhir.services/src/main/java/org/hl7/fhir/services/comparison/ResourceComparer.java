@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.comparison;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -20,6 +21,15 @@ import java.util.List;
 public class ResourceComparer {
 
   static int counter = 0;
+
+  /**
+   * Numbers the comparisons from 1 again, as in a new JVM. Their ids (and so the names of their pages) include this
+   * number, so a tool that compares again in the same JVM (e.g. the IG Publisher in watch mode) calls this first to
+   * get the same ids as a fresh run
+   */
+  public static void resetCounter() {
+    counter = 0;
+  }
 
   public static class MessageCounts {
     private int errors;
@@ -158,6 +168,14 @@ public class ResourceComparer {
       this.right = right;
     }
 
+    // FIXME: known bug, left in place because fixing it changes the generated comparison file names.
+    // The ResourceComparison constructor builds the id by calling abbreviation(), before this class's
+    // constructor has assigned left and right. Both are still null at that point, so the id always gets
+    // the prefix "xx" instead of "cs", "vs" or "sd". The ids are still unique and are used consistently.
+    // Fixing it means building the id lazily in ResourceComparison.getId().
+    @SuppressFBWarnings(
+        value = "UR_UNINIT_READ_CALLED_FROM_SUPER_CONSTRUCTOR",
+        justification = "Known bug, documented above; fixing it changes the generated comparison file names")
     @Override
     protected String abbreviation() {
       CanonicalResource cr = left == null ? right : left;

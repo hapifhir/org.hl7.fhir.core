@@ -1,7 +1,5 @@
 package org.hl7.fhir.r5.context;
 
-import java.util.*;
-
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -11,9 +9,9 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.BindingResolution;
 import org.hl7.fhir.r5.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.r5.conformance.profile.ProfileUtilities.TargetPageSet;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
@@ -22,15 +20,17 @@ import org.hl7.fhir.r5.model.NamingSystem.NamingSystemUniqueIdComponent;
 import org.hl7.fhir.r5.model.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
-
-import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+import org.hl7.fhir.utilities.*;
+
+import java.util.*;
 
 
 @Slf4j
@@ -41,6 +41,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   private Map<String, String> oidCache = new HashMap<>();
   private List<StructureDefinition> allStructuresList = new ArrayList<StructureDefinition>();
   private List<String> canonicalResourceNames;
+  private Map<String, Boolean> canonicalResourceTypes = new java.util.concurrent.ConcurrentHashMap<>();
   private List<String> concreteResourceNames;
   private Set<String> concreteResourceNameSet;
   @Setter
@@ -48,9 +49,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   @Getter
   @Setter
   private Set<String> localFileNames;
-  @Getter
-  @Setter
-  private Set<String> masterSourceNames;
+  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
 
   public ContextUtilities(IWorkerContext context) {
     super();
@@ -148,7 +147,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
    */
   public List<String> getTypeNames() {
     Set<String> result = new HashSet<String>();
-    for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+    for (StructureDefinition sd : context.fetchSpecializations()) {
       if (sd.getKind() != StructureDefinitionKind.LOGICAL && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION)
         result.add(sd.getName());
     }
@@ -161,7 +160,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
    */
   public Set<String> getTypeNameSet() {
     Set<String> result = new HashSet<String>();
-    for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+    for (StructureDefinition sd : context.fetchSpecializations()) {
       if (sd.getKind() != StructureDefinitionKind.LOGICAL && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION &&
         VersionUtilities.versionMatches(context.getVersion(), sd.getFhirVersion().toCode())) {
         result.add(sd.getName());
@@ -193,27 +192,18 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     return url;
   }
 
-  private boolean hasUrlProperty(StructureDefinition sd) {
-    for (ElementDefinition ed : sd.getSnapshot().getElement()) {
-      if (ed.getPath().equals(sd.getType() + ".url")) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   // -- profile services ---------------------------------------------------------
 
 
   /**
-   * @return a list of the resource names that are canonical resources defined for this version
+   * @return a list of the concrete resource names that are canonical resources (see {@link #isCanonicalResource(String)})
    */
   public List<String> getCanonicalResourceNames() {
     if (canonicalResourceNames == null) {
       canonicalResourceNames = new ArrayList<>();
       Set<String> names = new HashSet<>();
       for (StructureDefinition sd : allStructures()) {
-        if (sd.getKind() == StructureDefinitionKind.RESOURCE && !sd.getAbstract() && hasUrlProperty(sd)) {
+        if (sd.getKind() == StructureDefinitionKind.RESOURCE && !sd.getAbstract() && isCanonicalResource(sd.getType())) {
           names.add(sd.getType());
         }
       }
@@ -278,7 +268,7 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
       pu.setForPublication(context.isForPublication());
       pu.setSuppressedMappings(suppressedMappings);
       pu.setLocalFileNames(localFileNames);
-      pu.setMasterSourceFileNames(masterSourceNames);
+      pu.getTargetPageSets().addAll(targetPageSets);
       if (xverManager == null) {
         xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
       }
@@ -427,7 +417,9 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   public List<String> fetchCodeSystemVersions(String system) {
     List<String> res = new ArrayList<>();
     for (CodeSystem cs : context.fetchResourceVersions(CodeSystem.class, system)) {
-      if (cs.hasVersion()) {
+      // a supplement can have the url of the code system it supplements, but its version is not a
+      // version of that code system
+      if (cs.hasVersion() && !cs.hasSupplements()) {
         res.add(cs.getVersion());
       }
     }
@@ -475,6 +467,56 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
     while (sd != null) {
       if ("DomainResource".equals(sd.getType())) {
         return true;
+      }
+      sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+    }
+    return false;
+  }
+
+  /**
+   * Whether the named type is a canonical resource.
+   *
+   * From R5 on, this is decided by the type hierarchy: the type is CanonicalResource, or it, its base types, or any
+   * interface they implement (structuredefinition-implements, followed through the interfaces' own base types and
+   * interfaces) is CanonicalResource. This covers additional resources and resources defined in IGs. Note that having
+   * a url element is not the test - some resources (e.g. Composition, ResearchStudy) have a url and are not canonical.
+   *
+   * Before R5 there is no CanonicalResource definition to find, so the core list for the version is used as well.
+   */
+  public boolean isCanonicalResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    Boolean res = canonicalResourceTypes.get(type);
+    if (res == null) {
+      StructureDefinition sd = context.fetchTypeDefinition(type);
+      if (sd == null || !VersionUtilities.isR5Plus(context.getVersion())) {
+        res = VersionUtilities.getCanonicalResourceNames(context.getVersion()).contains(type) || isCanonicalResource(sd, new HashSet<>());
+      } else {
+        res = isCanonicalResource(sd, new HashSet<>());
+      }
+      if (sd != null) {
+        // not cached when the type isn't known (yet): its definition might be loaded later
+        canonicalResourceTypes.put(type, res);
+      }
+    }
+    return res;
+  }
+
+  private boolean isCanonicalResource(StructureDefinition sd, Set<String> visited) {
+    while (sd != null && visited.add(sd.getVersionedUrl())) {
+      if ("CanonicalResource".equals(sd.getType())) {
+        return true;
+      }
+      for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
+        String implemented = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+        if ("http://hl7.org/fhir/StructureDefinition/CanonicalResource".equals(implemented)) {
+          return true;
+        }
+        // an implemented interface such as MetadataResource can itself implement CanonicalResource
+        if (implemented != null && isCanonicalResource(context.fetchResource(StructureDefinition.class, implemented, IWorkerContext.VersionResolutionRules.defaultRule()), visited)) {
+          return true;
+        }
       }
       sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
     }
@@ -556,4 +598,3 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   }
 
 }
-

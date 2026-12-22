@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.testfactory.dataprovider;
 
-import java.io.FileInputStream;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.CSVReader;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.utilities.CSVReader;
 
 
 
@@ -62,7 +62,7 @@ public class CSVDataProvider extends TableDataProvider {
   @Override
   public void reset() throws FHIRException {
     try {
-      this.csv = new CSVReader(new FileInputStream(filename));
+      this.csv = new CSVReader(ManagedFileAccess.inStream(filename));
 
       cols.add("counter");
       for (String s : csv.readHeaders()) {

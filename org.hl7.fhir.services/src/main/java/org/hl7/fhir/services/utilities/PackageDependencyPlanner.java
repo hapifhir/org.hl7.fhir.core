@@ -1,12 +1,5 @@
 package org.hl7.fhir.services.utilities;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.ImplementationGuide;
@@ -16,6 +9,13 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
 final class PackageDependencyPlanner {
 
@@ -86,7 +86,7 @@ final class PackageDependencyPlanner {
       hasVersion = d.hasVersion();
       hasUri = d.hasUri();
       Base[] storedPackageId = d.getNamedValue("packageId", false);
-      aliased = storedPackageId.length != 0 && storedPackageId[0].hasUserData(UserDataNames.IG_DEP_ALIASED);
+      aliased = storedPackageId.length != 0 && storedPackageId[0].getUserData(UserDataNames.IG_DEP_ALIASED) != null; // the value: a marker set to null is not an alias
       suppressed = d.hasExtension(ExtensionDefinitions.EXT_IGDEP_NO_SAVE);
       key = aliased ? id + "@npm:" + packageId : packageId;
     }
@@ -176,8 +176,6 @@ final class PackageDependencyPlanner {
     int cut = labelStart(v);
     String numeric = cut < 0 ? v : v.substring(0, cut);
     // Preserve trailing empty segments: "5.0.0." must not pass as a legacy build code.
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    // Fixed literal-dot pattern, no user-supplied regex.
     String[] parts = numeric.split("\\.", -1);
     if (parts.length < 3) {
       return false;

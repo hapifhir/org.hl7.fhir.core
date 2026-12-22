@@ -1,13 +1,13 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.terminologies.ValueSetUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -60,7 +60,7 @@ public class ValueSetExpansionOutcome {
     if (!allErrors.contains(error)) {
       allErrors.add(error);
     }
-    if (errList == null || !errList.contains(error)) {
+    if (errList != null && !errList.contains(error)) {
       errList.add(error);
     }
   }
@@ -76,7 +76,7 @@ public class ValueSetExpansionOutcome {
     if (!allErrors.contains(error)) {
       allErrors.add(error);
     }
-    if (errList == null || !errList.contains(error)) {
+    if (errList != null && !errList.contains(error)) {
       errList.add(error);
     }
     this.msgId = msgId;
@@ -87,11 +87,13 @@ public class ValueSetExpansionOutcome {
     this.valueset = null;
     this.error = error;
     this.errorClass = errorClass;
-    this.allErrors.addAll(errList);
+    if (errList != null) {
+      this.allErrors.addAll(errList);
+    }
     if (!allErrors.contains(error)) {
       allErrors.add(error);
     }
-    if (!errList.contains(error)) {     
+    if (errList != null && !errList.contains(error)) {
       errList.add(error);
     }
     this.issues = issueList;

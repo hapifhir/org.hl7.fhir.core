@@ -29,14 +29,6 @@ package org.hl7.fhir.r4b.terminologies;
   
  */
 
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -52,13 +44,21 @@ import org.hl7.fhir.r4b.model.CodeType;
 import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.DateTimeType;
 import org.hl7.fhir.r4b.model.Enumerations.PublicationStatus;
-import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities.ConceptDefinitionComponentSorter;
 import org.hl7.fhir.r4b.model.Identifier;
 import org.hl7.fhir.r4b.model.Meta;
 import org.hl7.fhir.r4b.model.UriType;
+import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities.ConceptDefinitionComponentSorter;
 import org.hl7.fhir.r4b.utils.ToolingExtensions;
 import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 @Slf4j
 public class CodeSystemUtilities {
@@ -73,6 +73,7 @@ public class CodeSystemUtilities {
   }
 
   public static final String USER_DATA_CROSS_LINK = "cs.utils.cross.link";
+  public static final String USER_DATA_CROSS_LINKED = "cs.utils.cross.linked"; // on a CodeSystem: its concepts have been cross-linked (see crossLinkCodeSystem)
 
   public static class CodeSystemNavigator {
 
@@ -495,10 +496,22 @@ public class CodeSystemUtilities {
     return null;
   }
 
+  /**
+   * Build the child lists (USER_DATA_CROSS_LINK) from the #parent property. This is done once per code system:
+   * later calls do nothing. Thread safe: done under a lock on the code system, so that two threads can't build
+   * the lists at the same time (but readers of the lists don't lock - a code system must be cross-linked before
+   * it is published to other threads, see CanonicalResourceManager.CanonicalResourceProxy.getResource())
+   */
   public static void crossLinkCodeSystem(CodeSystem cs) {
-    String parent = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#parent");
-    if ((parent != null)) {
-      crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
+    synchronized (cs) {
+      if (cs.hasUserData(USER_DATA_CROSS_LINKED)) {
+        return;
+      }
+      String parent = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#parent");
+      if ((parent != null)) {
+        crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
+      }
+      cs.setUserData(USER_DATA_CROSS_LINKED, true);
     }
   }
 

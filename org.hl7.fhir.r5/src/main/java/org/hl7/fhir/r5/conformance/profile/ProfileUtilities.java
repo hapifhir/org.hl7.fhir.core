@@ -30,21 +30,7 @@ package org.hl7.fhir.r5.conformance.profile;
  */
 
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.IdentityHashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -63,7 +49,6 @@ import org.hl7.fhir.r5.fhirpath.ExpressionNode;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode.Operation;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ElementDefinition.DiscriminatorType;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBaseComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
@@ -86,15 +71,14 @@ import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionSnapshotComp
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
-
-import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.r5.utils.formats.CSVWriter;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManager.XVerExtensionStatus;
-import org.hl7.fhir.r5.utils.formats.CSVWriter;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManagerFactory;
-import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
@@ -106,6 +90,22 @@ import org.hl7.fhir.utilities.xml.SchematronWriter;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Rule;
 import org.hl7.fhir.utilities.xml.SchematronWriter.SchematronType;
 import org.hl7.fhir.utilities.xml.SchematronWriter.Section;
+import org.hl7.fhir.utilities.*;
+
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 /** 
@@ -151,9 +151,42 @@ public class ProfileUtilities {
     "sid-icd-9", "sid-us-ssn", "signatures", "snomedct", "snomedct-usage", "storage", "subscriptions", "summary", "terminologies", "terminologies-binding-examples", "terminologies-conceptmaps",
     "terminologies-systems", "terminologies-valuesets", "terminology-module", "terminology-service", "toc", "types", "types-definitions", "types-mappings", "types-profiles", "uml",
     "updates", "usecases", "validation", "versioning", "versions", "w5", "wglist", "workflow", "workflow-ad-hoc", "workflow-communications", "workflow-examples", "workflow-management",
-    "workflow-module", "workflow-extensions", "xml"
+    "workflow-module", "workflow-extensions", "xml",
+    "bundle-definitions"
   );
   private static boolean suppressIgnorableExceptions;
+
+  /**
+   * the urls and pages associated with an IG. This set of information
+   * is used when generating snapshots to process relative page references
+   * correctly
+   *
+   * What's going on here is tricky - editors use relative file links in their markdown to refer to documentation - they *have* to.
+   * When the markdown is processed in the IG they're writing, that's fine. When the markdown is inherited into a new IG, and
+   * processed there, those markdown links are broken because relative no longer works.
+   *
+   * this applies to (a) markdown in the base specification and (b) markdown in other guides that are the base for other guides
+   *
+   * So when we generate snapshots, we have to figure out which relative links in markdown need to be made into absolute links in
+   * other dependency IGs.
+   *
+   * You would think it would be simple: look where the markdown came from, and adjusta accordingly. But
+   *   1. we don't always keep track of where it comes from, and different parts of the same markdown come from different places
+   *   2. editors copy/paste between IGs and it mostly works so they expect it work
+   *   3. some older packages were not processed correctly anyway
+   *
+   * So the consequence is that we are provided with a list of IGs, and for each IG, URLs that they define, and pages that they define
+   * We look through this when guessing which IG to point to.
+   *
+   * That sounds like a lot of information - and it is - but the IG publisher already loads all that and bies it to us.
+   * in the absense of it, relative URLs in the snapshots won't be processed and turned into the correct absolute links.
+   * 
+   */
+  public static class TargetPageSet {
+    @Getter @Setter private String webBase;
+    @Getter @Setter private Set<String> urls;
+    @Getter @Setter private Set<String> targets;
+  }
 
 
   public class ElementDefinitionCounter {
@@ -444,9 +477,13 @@ public class ProfileUtilities {
   private boolean autoFixSliceNames;
   private XVerExtensionManager xver;
   private boolean wantFixDifferentialFirstElementType;
-  private Set<String> masterSourceFileNames;
+  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
   private Set<String> localFileNames;
-  private Map<String, SourcedChildDefinitions> childMapCache = new HashMap<>();
+  // concurrent: the FHIRPath engine reads and fills this while checking types, and an engine (and the ProfileUtilities
+  // it was given) can be used on several threads at once. Not computeIfAbsent: getChildMap calls itself while
+  // working out an entry, which a ConcurrentHashMap doesn't allow. Two threads may both work out the same entry;
+  // that's harmless
+  private Map<String, SourcedChildDefinitions> childMapCache = new java.util.concurrent.ConcurrentHashMap<>();
   private AllowUnknownProfile allowUnknownProfile = AllowUnknownProfile.ALL_TYPES;
   private MappingMergeModeOption mappingMergeMode = MappingMergeModeOption.APPEND;
   private boolean forPublication;
@@ -514,8 +551,9 @@ public class ProfileUtilities {
   }
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
     String cacheKey = "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes;
-    if (childMapCache.containsKey(cacheKey)) {
-      return childMapCache.get(cacheKey);
+    SourcedChildDefinitions cached = childMapCache.get(cacheKey);
+    if (cached != null) {
+      return cached;
     }
     StructureDefinition src = profile;
     List<ElementDefinition> res = new ArrayList<ElementDefinition>();
@@ -597,8 +635,8 @@ public class ProfileUtilities {
         res = scd.list;
       }
       SourcedChildDefinitions result  = new SourcedChildDefinitions(src, res);
-      childMapCache.put(cacheKey, result);
-      return result;
+      SourcedChildDefinitions existing = childMapCache.putIfAbsent(cacheKey, result);
+      return existing != null ? existing : result;
     }
   }
 
@@ -768,7 +806,6 @@ public class ProfileUtilities {
       checkNotGenerating(sdb, "an extension base");
       generateSnapshot(sdb, base, base.getUrl(), (sdb.hasWebPath()) ? Utilities.extractBaseUrl(sdb.getWebPath()) : webUrl, base.getName());
     }
-    fixTypeOfResourceId(base);
     if (base.hasExtension(ExtensionDefinitions.EXT_TYPE_PARAMETER)) {
       checkTypeParameters(base, derived);
     }
@@ -820,8 +857,11 @@ public class ProfileUtilities {
         // we need a diff cursor because we can only look ahead, in the bound scoped by longer paths
 
 
-        for (ElementDefinition e : derived.getDifferential().getElement()) 
+        // left from an earlier generation of this snapshot, these would stand in for errors that have to be found again
+        for (ElementDefinition e : derived.getDifferential().getElement()) {
           e.clearUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT);
+          e.clearUserData(UserDataNames.SNAPSHOT_DIFF_ERROR_REPORTED);
+        }
 
         // we actually delegate the work to a subroutine so we can re-enter it with a different cursors
         StructureDefinitionDifferentialComponent diff = cloneDiff(derived.getDifferential()); // we make a copy here because we're sometimes going to hack the differential while processing it. Have to migrate user data back afterwards
@@ -852,7 +892,7 @@ public class ProfileUtilities {
                 updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false);
               } else {
                 int insertionPoint = findLastChildForParent(e.getPath(), derived.getSnapshot().getElement());
-                ElementDefinition outcome = updateURLs(url, webUrl, e.copy(), true);
+                ElementDefinition outcome = updateURLs(url, webUrl, e.copy(), derived, true);
                 e.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, outcome);
                 markExtensions(outcome, true, derived);
                 derived.getSnapshot().getElement().add(insertionPoint, outcome);
@@ -925,11 +965,14 @@ public class ProfileUtilities {
               ((Base) e.getUserData(UserDataNames.SNAPSHOT_diff_source)).setUserData(UserDataNames.SNAPSHOT_DERIVATION_EQUALS, e.getUserData(UserDataNames.SNAPSHOT_DERIVATION_EQUALS));
             if (e.hasUserData(UserDataNames.SNAPSHOT_DERIVATION_POINTER))
               ((Base) e.getUserData(UserDataNames.SNAPSHOT_diff_source)).setUserData(UserDataNames.SNAPSHOT_DERIVATION_POINTER, e.getUserData(UserDataNames.SNAPSHOT_DERIVATION_POINTER));
+            // so renderers can tell whether the documentation in the differential differs from the base (#616). Just the
+            // answer - keeping the processed copy itself would keep a second copy of every differential alive
+            ((Base) e.getUserData(UserDataNames.SNAPSHOT_diff_source)).setUserData(UserDataNames.SNAPSHOT_diff_doc_changed, hasDocumentationChanges(e));
           }
           if (!e.hasUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT)) {
             b.append(e.hasId() ? "id: "+e.getId() : "path: "+e.getPath());
             ce++;
-            if (e.hasId()) {
+            if (e.hasId() && !e.hasUserData(UserDataNames.SNAPSHOT_DIFF_ERROR_REPORTED)) {
               String msg = "No match found for "+e.getId()+" in the generated snapshot: check that the path and definitions are legal in the differential (including order)";
               addMessage(new ValidationMessage(Source.ProfileValidator, ValidationMessage.IssueType.VALUE, "StructureDefinition.differential.element["+i+"]", msg, ValidationMessage.IssueSeverity.ERROR));
             }
@@ -981,6 +1024,7 @@ public class ProfileUtilities {
             }
           }
         }
+        prohibitExcludedTypeSlices(derived);
         // check slicing is ok while we're at it. and while we're doing this. update the minimum count if we need to
         checkSliceCardinalitySums(derived);
         
@@ -1105,17 +1149,51 @@ public class ProfileUtilities {
     return ed.getType().size() == 1 && typeCode.equals(ed.getTypeFirstRep().getWorkingCode());
   }
 
+  /**
+   * When a profile restricts the types of an element that is type sliced (here or in the base), an inherited type slice
+   * for a type that is no longer allowed can't be used any more. It stays in the snapshot, but is prohibited (max = 0) -
+   * which is what profiles had to do by hand. A required slice (min &gt; 0) is left alone: a required type slice means
+   * the base already fixed the type, so excluding it has already been reported as an invalid type constraint (#1191)
+   */
+  private void prohibitExcludedTypeSlices(StructureDefinition derived) {
+    Map<String, ElementDefinition> typeSlicers = new HashMap<>();
+    for (ElementDefinition ed : derived.getSnapshot().getElement()) {
+      if (!ed.hasSliceName()) {
+        if (isTypeSlicing(ed)) {
+          typeSlicers.put(ed.getPath(), ed);
+        } else {
+          typeSlicers.remove(ed.getPath());
+        }
+      } else if (typeSlicers.containsKey(ed.getPath()) && ed.getType().size() == 1 && !"0".equals(ed.getMax())) {
+        ElementDefinition slicer = typeSlicers.get(ed.getPath());
+        String tc = ed.getType().get(0).getWorkingCode();
+        boolean allowed = !slicer.hasType();
+        for (TypeRefComponent t : slicer.getType()) {
+          if (t.getWorkingCode() != null && t.getWorkingCode().equals(tc)) {
+            allowed = true;
+          }
+        }
+        if (!allowed && ed.getMin() == 0) {
+          ed.setMax("0");
+        }
+      }
+    }
+  }
+
   protected void checkSliceCardinalitySums(StructureDefinition derived) {
     String tn = derived.getType();
     if (tn.contains("/")) {
       tn = tn.substring(tn.lastIndexOf("/")+1);
     }
     Map<String, ElementDefinitionCounter> slices = new HashMap<>();
+    // reslices are counted against the slice they reslice, not the slicer: key is path:sliceName of the resliced slice (#846)
+    Map<String, ElementDefinitionCounter> reslices = new HashMap<>();
+    Map<String, ElementDefinitionCounter> slicesByName = new HashMap<>();
     int i = 0;
     for (ElementDefinition ed : derived.getSnapshot().getElement()) {
-      if (ed.hasSlicing()) {
+      if (ed.hasSlicing() && !ed.hasSliceName()) {
         slices.put(ed.getPath(), new ElementDefinitionCounter(ed, i));            
-      } else {
+      } else if (!ed.hasSlicing()) {
         Set<String> toRemove = new HashSet<>();
         for (String s : slices.keySet()) {
           if (Utilities.charCount(s, '.') >= Utilities.charCount(ed.getPath(), '.') && !s.equals(ed.getPath())) {
@@ -1124,6 +1202,7 @@ public class ProfileUtilities {
         }
         for (String s : toRemove) {
           ElementDefinitionCounter slice = slices.get(s);
+          checkResliceCounts(s, slice, reslices);
           checkSliceCounts(slice);
           slices.remove(s);
         }            
@@ -1136,7 +1215,20 @@ public class ProfileUtilities {
         addMessage(new ValidationMessage(Source.ProfileValidator, ValidationMessage.IssueType.VALUE, 
             "StructureDefinition.snapshot.element["+i+"]", msg, ValidationMessage.IssueSeverity.ERROR).setIgnorableError(true));            
       }
-      if (ed.hasSliceName() && slices.containsKey(ed.getPath())) {
+      if (ed.hasSliceName() && slices.containsKey(ed.getPath()) && ed.getSliceName().contains("/") && slicesByName.containsKey(ed.getPath()+":"+ed.getSliceName().substring(0, ed.getSliceName().lastIndexOf("/")))) {
+        String key = ed.getPath()+":"+ed.getSliceName().substring(0, ed.getSliceName().lastIndexOf("/"));
+        ElementDefinitionCounter resliced = slicesByName.get(key);
+        if (!reslices.containsKey(key)) {
+          reslices.put(key, new ElementDefinitionCounter(resliced.getFocus(), resliced.getIndex()));
+        }
+        slicesByName.put(ed.getPath()+":"+ed.getSliceName(), new ElementDefinitionCounter(ed, i));
+        if (!reslices.get(key).count(ed, ed.getSliceName())) {
+          String msg = context.formatMessage(I18nConstants.SNAPSHOT_DUPLICATE_SLICE_NAME, ed.getSliceName(), ed.getId(), Integer.toString(i));
+          addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.VALUE,
+              "StructureDefinition.snapshot.element["+i+"]", msg, IssueSeverity.ERROR).setIgnorableError(true));
+        }
+      } else if (ed.hasSliceName() && slices.containsKey(ed.getPath())) {
+        slicesByName.put(ed.getPath()+":"+ed.getSliceName(), new ElementDefinitionCounter(ed, i));
         if (!slices.get(ed.getPath()).count(ed, ed.getSliceName())) {
           String msg = context.formatMessage(I18nConstants.SNAPSHOT_DUPLICATE_SLICE_NAME, ed.getSliceName(), ed.getId(), Integer.toString(i));
           addMessage(new ValidationMessage(Source.ProfileValidator, ValidationMessage.IssueType.VALUE, 
@@ -1148,8 +1240,39 @@ public class ProfileUtilities {
 
     // counters still open when the elements run out belong to slice groups that reach the
     // end of the snapshot; without this they were never checked or adjusted at all
-    for (ElementDefinitionCounter slice : slices.values()) {
+    for (String s : slices.keySet()) {
+      ElementDefinitionCounter slice = slices.get(s);
+      checkResliceCounts(s, slice, reslices);
       checkSliceCounts(slice);
+    }
+  }
+
+  /**
+   * The reslices of a slice are checked against that slice, the same way the slices are checked against the slicer.
+   * A resliced slice is never one the snapshot generator added, so a minimum that its reslices add up to more than is
+   * reported (SD_SLICE_MIN_EXCEEDS_SLICER), not fixed. For what it is a slice of, a resliced slice counts for whichever
+   * is more: its own minimum, or what its reslices add up to (#846). What it is a slice of is the slicer, or, for a reslice
+   * that is resliced again (a/b, with a/b/c), the slice it reslices (a): so the deepest are checked first
+   */
+  private void checkResliceCounts(String path, ElementDefinitionCounter slicer, Map<String, ElementDefinitionCounter> reslices) {
+    List<String> keys = new ArrayList<>();
+    for (String key : reslices.keySet()) {
+      if (key.startsWith(path+":")) {
+        keys.add(key);
+      }
+    }
+    keys.sort((k1, k2) -> Integer.compare(Utilities.charCount(k2, '/'), Utilities.charCount(k1, '/')));
+    for (String key : keys) {
+      ElementDefinitionCounter resliced = reslices.remove(key);
+      checkSliceCounts(resliced);
+      if (resliced.countMin > resliced.getFocus().getMin()) {
+        String sliceName = key.substring(path.length()+1);
+        ElementDefinitionCounter parent = sliceName.contains("/") ? reslices.get(path+":"+sliceName.substring(0, sliceName.lastIndexOf('/'))) : null;
+        if (parent == null) {
+          parent = slicer;
+        }
+        parent.countMin = parent.countMin + resliced.countMin - resliced.getFocus().getMin();
+      }
     }
   }
 
@@ -1266,7 +1389,7 @@ public class ProfileUtilities {
             Extension next = ext.copy();
             if (next.hasValueMarkdownType()) {
               MarkdownType md = next.getValueMarkdownType();
-              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, false));
+              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, false));
             }
             derived.getExtension().add(next);            
           } else if ("overwrite".equals(action)) {
@@ -1274,7 +1397,7 @@ public class ProfileUtilities {
             Extension next = ext.copy();
             if (next.hasValueMarkdownType()) {
               MarkdownType md = next.getValueMarkdownType();
-              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, false));
+              md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, false));
             }
             oext.setValue(next.getValue());  
           }
@@ -1297,7 +1420,7 @@ public class ProfileUtilities {
        // don't do this. should already be in snapshot ... addInheritedElementsForSpecialization(snapshot, focus, sd.getBaseDefinition(), path, url, weburl);
        for (ElementDefinition ed : sd.getSnapshot().getElement()) {
          if (ed.getPath().contains(".")) {
-           ElementDefinition outcome = updateURLs(url, weburl, ed.copy(), true);
+           ElementDefinition outcome = updateURLs(url, weburl, ed.copy(), sd, true);
            outcome.setPath(outcome.getPath().replace(sd.getTypeName(), path));
            markExtensions(outcome, false, sd);
            snapshot.getElement().add(outcome);
@@ -1316,25 +1439,6 @@ public class ProfileUtilities {
   private boolean walksInto(List<ElementDefinition> list, ElementDefinition ed) {
     int i = list.indexOf(ed);
     return (i < list.size() - 1) && list.get(i + 1).getPath().startsWith(ed.getPath()+".");
-  }
-
-  private void fixTypeOfResourceId(StructureDefinition base) {
-    if (base.getKind() == StructureDefinitionKind.RESOURCE && (base.getFhirVersion() == null || VersionUtilities.isR4Plus(base.getFhirVersion().toCode()))) {
-      fixTypeOfResourceId(base.getSnapshot().getElement());
-      fixTypeOfResourceId(base.getDifferential().getElement());      
-    }
-  }
-
-  private void fixTypeOfResourceId(List<ElementDefinition> list) {
-    for (ElementDefinition ed : list) {
-      if (ed.hasBase() && ed.getBase().getPath().equals("Resource.id")) {
-        for (TypeRefComponent tr : ed.getType()) {
-          tr.setCode("http://hl7.org/fhirpath/System.String");
-          tr.removeExtension(ExtensionDefinitions.EXT_FHIR_TYPE);
-          ExtensionUtilities.addUrlExtension(tr, ExtensionDefinitions.EXT_FHIR_TYPE, "id");
-        }
-      }
-    }    
   }
 
   /**
@@ -1481,8 +1585,6 @@ public class ProfileUtilities {
         // Element names SHALL NOT contain the characters ,:;'"/|?!@#$%^&*()[]{}
         // Element names SHOULD not contain non-ASCII characters
         // Element names SHALL NOT exceed 64 characters in length
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] pl = p.split("\\.");
         for (String pp : pl) {
           if (pp.length() < 1) {
@@ -1514,11 +1616,11 @@ public class ProfileUtilities {
 
 
   private boolean isCompatibleType(String base, StructureDefinition sdt) {
-    StructureDefinition sdb = context.fetchTypeDefinition(base);
+    StructureDefinition sdb = context.fetchTypeDefinitionRaw(base);
     if (sdb.getType().equals(sdt.getType())) {
       return true;
     }
-    StructureDefinition sd = context.fetchTypeDefinition(sdt.getType());
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(sdt.getType());
     while (sd != null) {
       if (sd.getType().equals(sdb.getType())) {
         return true;
@@ -1542,15 +1644,14 @@ public class ProfileUtilities {
     return diff;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "FHIR type names are plain alphanumeric identifiers; safe")
   private StructureDefinitionSnapshotComponent cloneSnapshot(StructureDefinitionSnapshotComponent source, String baseType, String derivedType) {
   	StructureDefinitionSnapshotComponent diff = new StructureDefinitionSnapshotComponent();
     for (ElementDefinition sed : source.getElement()) {
       ElementDefinition ted = sed.copy();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //FHIR type names are plain alphanumeric identifiers; safe
       String newId = ted.getId().replaceFirst(baseType, derivedType);
       ted.setId(newId);
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
       //FHIR type names are plain alphanumeric identifiers; safe
       String newPath = ted.getPath().replaceFirst(baseType, derivedType);
       ted.setPath(newPath);
@@ -1927,7 +2028,13 @@ public class ProfileUtilities {
   protected void replaceFromContentReference(ElementDefinition outcome, ElementDefinition tgt) {
     outcome.setContentReference(null);
     outcome.getType().clear(); // though it should be clear anyway
-    outcome.getType().addAll(tgt.getType());    
+    outcome.getType().addAll(tgt.getType());
+    // the invariants of the referenced element apply here too (e.g. cmp-1 on Composition.section.section)
+    for (ElementDefinitionConstraintComponent inv : tgt.getConstraint()) {
+      if (!outcome.hasConstraint(inv.getKey())) {
+        outcome.getConstraint().add(inv.copy());
+      }
+    }
   }
 
 
@@ -1951,7 +2058,9 @@ public class ProfileUtilities {
       return null;
     }
     Set<String> res = new HashSet<>();
-    StructureDefinition sd = context == null ? null : context.fetchTypeDefinition(type);
+    // only the type definition's own extensions are read, so it doesn't need a snapshot: the type may be the one
+    // whose snapshot is being generated (core #2895)
+    StructureDefinition sd = context == null ? null : context.fetchTypeDefinitionRaw(type);
     if (sd != null && sd.hasExtension(ExtensionDefinitions.EXT_TYPE_CHARACTERISTICS)) {
       for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_CHARACTERISTICS)) {
         if (ext.hasValue()) {
@@ -2334,12 +2443,62 @@ public class ProfileUtilities {
 
 
   /**
+   * when relative links in the markdown of a base element are made absolute, keep the original text, so that a 
+   * differential that restates the original text is still recognised as the same (see sameMarkdown)
+   */
+  private void keepOriginalMarkdown(MarkdownType md, String original) {
+    if (md != null && original != null && !original.equals(md.getValue()) && !md.hasUserData(UserDataNames.SNAPSHOT_ORIGINAL_MARKDOWN)) {
+      md.setUserData(UserDataNames.SNAPSHOT_ORIGINAL_MARKDOWN, original);
+    }
+  }
+
+  /**
+   * whether the markdown in a differential element is the same as the base: either as it is in the base snapshot,
+   * or as it was before relative links in it were made absolute (#616)
+   */
+  private boolean sameMarkdown(MarkdownType derived, MarkdownType base) {
+    if (Base.compareDeep(derived, base, false)) {
+      return true;
+    }
+    return derived != null && base != null && derived.hasValue() && base.hasUserData(UserDataNames.SNAPSHOT_ORIGINAL_MARKDOWN) 
+        && derived.getValue().equals(base.getUserString(UserDataNames.SNAPSHOT_ORIGINAL_MARKDOWN));
+  }
+
+  /**
+   * whether the documentation of a differential element (definition, comment, requirements, label, meaningWhenMissing,
+   * orderMeaning, isModifierReason, alias) says anything that the base doesn't. When the snapshot is generated, values in
+   * the (processed copy of the) differential that are the same as the base are marked SNAPSHOT_DERIVATION_EQUALS, and
+   * don't count; otherwise, anything stated counts (#616)
+   */
+  public static boolean hasDocumentationChanges(ElementDefinition ed) {
+    return (ed.hasDefinitionElement() && valueChanged(ed.getDefinitionElement())) || (ed.hasCommentElement() && valueChanged(ed.getCommentElement())) ||
+        (ed.hasRequirementsElement() && valueChanged(ed.getRequirementsElement())) || (ed.hasLabelElement() && valueChanged(ed.getLabelElement())) ||
+        (ed.hasMeaningWhenMissingElement() && valueChanged(ed.getMeaningWhenMissingElement())) || (ed.hasOrderMeaningElement() && valueChanged(ed.getOrderMeaningElement())) ||
+        (ed.hasIsModifierReasonElement() && valueChanged(ed.getIsModifierReasonElement())) || (ed.hasAlias() && listChanged(ed.getAlias()));
+  }
+
+  /** true if the value is present, and not marked as the same as the base (SNAPSHOT_DERIVATION_EQUALS) */
+  public static boolean valueChanged(PrimitiveType<?> value) {
+    return value != null && value.hasValue() && !value.hasUserData(UserDataNames.SNAPSHOT_DERIVATION_EQUALS);
+  }
+
+  /** true if any of the values is not marked as the same as the base (SNAPSHOT_DERIVATION_EQUALS) */
+  public static boolean listChanged(List<? extends Base> values) {
+    for (Base v : values) {
+      if (!v.hasUserData(UserDataNames.SNAPSHOT_DERIVATION_EQUALS)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
    * Finds internal references in an Element's Binding and StructureDefinition references (in TypeRef) and bases them on the given url
    * @param url - the base url to use to turn internal references into absolute references
    * @param element - the Element to update
    * @return - the updated Element
    */
-  public ElementDefinition updateURLs(String url, String webUrl, ElementDefinition element, boolean processRelatives) {
+  public ElementDefinition updateURLs(String url, String webUrl, ElementDefinition element, StructureDefinition sd, boolean processRelatives) {
     if (element != null) {
       ElementDefinition defn = element;
       if (defn.hasBinding() && defn.getBinding().hasValueSet() && defn.getBinding().getValueSet().startsWith("#"))
@@ -2355,26 +2514,33 @@ public class ProfileUtilities {
         }
       }
       if (webUrl != null) {
+        String sourceDefinitionUrl = sd == null ? null : sd.getUrl();
         // also, must touch up the markdown
         if (element.hasDefinition()) {
-          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          String original = element.getDefinition();
+          element.setDefinition(processRelativeUrls(element.getDefinition(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
+          keepOriginalMarkdown(element.getDefinitionElement(), original);
         }
         if (element.hasComment()) {
-          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          String original = element.getComment();
+          element.setComment(processRelativeUrls(element.getComment(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
+          keepOriginalMarkdown(element.getCommentElement(), original);
         }
         if (element.hasRequirements()) {
-          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          String original = element.getRequirements();
+          element.setRequirements(processRelativeUrls(element.getRequirements(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
+          keepOriginalMarkdown(element.getRequirementsElement(), original);
         }
         if (element.hasMeaningWhenMissing()) {
-          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.setMeaningWhenMissing(processRelativeUrls(element.getMeaningWhenMissing(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
         }
         if (element.hasBinding() && element.getBinding().hasDescription()) {
-          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+          element.getBinding().setDescription(processRelativeUrls(element.getBinding().getDescription(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
         }
         for (Extension ext : element.getExtension()) {
           if (ext.hasValueMarkdownType()) {
             MarkdownType md = ext.getValueMarkdownType();
-            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, processRelatives));
+            md.setValue(processRelativeUrls(md.getValue(), webUrl, context.getSpecUrl(), context.getResourceNames(), localFileNames, sourceDefinitionUrl, processRelatives));
           }
         }
       }
@@ -2383,7 +2549,15 @@ public class ProfileUtilities {
   }
 
   
-  public static String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> baseFilenames, Set<String> localFilenames, boolean processRelatives) {
+  public String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> localFilenames, boolean processRelatives) {
+    return processRelativeUrls(markdown, webUrl, basePath, resourceNames, localFilenames, null, processRelatives);
+  }
+
+  /**
+   * @param sourceDefinitionUrl the url of the StructureDefinition the markdown comes from, if known: relative links are
+   *   resolved against the pages of the package it comes from first (see TargetPageSet)
+   */
+  public String processRelativeUrls(String markdown, String webUrl, String basePath, List<String> resourceNames, Set<String> localFilenames, String sourceDefinitionUrl, boolean processRelatives) {
     if (markdown == null) {
       return "";
     }
@@ -2426,9 +2600,10 @@ public class ProfileUtilities {
           if (Character.isWhitespace(ch)) {
             // found the end of the processible link:
             String url = markdown.substring(linkLeft, i);
-            if (isLikelySourceURLReference(url, resourceNames, baseFilenames, localFilenames, webUrl)) {
-              b.append(basePath);
-              if (!Utilities.noString(basePath) && !basePath.endsWith("/")) {
+            String baseUrl = likelyPathForSourceURLReference(url, resourceNames, localFilenames, sourceDefinitionUrl);
+            if (baseUrl != null) {
+              b.append(baseUrl);
+              if (!Utilities.noString(baseUrl) && !baseUrl.endsWith("/")) {
                 b.append("/");
               }
             }
@@ -2456,10 +2631,11 @@ public class ProfileUtilities {
               // This code is trying to guess which relative references are actually to the
               // base specification.
               // 
-              if (isLikelySourceURLReference(url, resourceNames, baseFilenames, localFilenames, webUrl)) {
+              String baseUrl = likelyPathForSourceURLReference(url, resourceNames, localFilenames, sourceDefinitionUrl);
+              if (baseUrl != null) {
                 b.append("](");
-                b.append(basePath);
-                if (!Utilities.noString(basePath) && !basePath.endsWith("/")) {
+                b.append(baseUrl);
+                if (!Utilities.noString(baseUrl) && !baseUrl.endsWith("/")) {
                   b.append("/");
                 }
                 i = i + 1;
@@ -2505,41 +2681,60 @@ public class ProfileUtilities {
   }
 
 
-  private static boolean isLikelySourceURLReference(String url, List<String> resourceNames, Set<String> baseFilenames, Set<String> localFilenames, String baseUrl) {
+  private String likelyPathForSourceURLReference(String url, List<String> resourceNames, Set<String> localFilenames, String baseUrl) {
     if (url == null) {
-      return false;
+      return null;
     }
-    if (baseUrl != null && !baseUrl.startsWith("http://hl7.org/fhir/R")) {
-      if (resourceNames != null) {
-        for (String n : resourceNames) {
-          if (n != null && url.startsWith(n.toLowerCase()+".html")) {
-            return true;
-          }
-          if (n != null && url.startsWith(n.toLowerCase()+"-definitions.html")) {
-            return true;
-          }
-        }
-      }
-      if (localFilenames != null) {
-        for (String n : localFilenames) {
-          if (n != null && url.startsWith(n.toLowerCase())) {
-            return false;
-          }
-        }
-      }
-      if (baseFilenames != null) {
-        for (String n : baseFilenames) {
-          if (n != null && url.startsWith(n.toLowerCase())) {
-            return true;
-          }
+    if (url.contains("#")) {
+      url = url.substring(0, url.indexOf("#"));
+    }
+    // what's going on here is complicated. We have a plain relative url. but relative to what?
+    // we're guessing here. If we know the source - we don't always, and sometimes it's because editors copy and paste and expect magic to happen
+    // then we try to go by the source URL
+    for (TargetPageSet pageSet : targetPageSets) {
+      // see if it's the page set for the context where this URL comes from
+      if (baseUrl != null && pageSet.getUrls().contains(baseUrl)) {
+        if (pageSet.getTargets().contains(url)) {
+          return pageSet.getWebBase();
         }
       }
     }
+    // still here? then, if we can point to a local page, we do.
+    if (localFilenames != null) {
+      for (String n : localFilenames) {
+        if (n != null && url.startsWith(n.toLowerCase())) {
+          return "";
+        }
+      }
+    }
+    // no? Well, we'll try to find any page in the packages in order of loading. Fingers crossed!
+    for (TargetPageSet pageSet : targetPageSets) {
+      if (pageSet.getTargets().contains(url)) {
+        return pageSet.getWebBase();
+      }
+    }
+    // still here? it's probably a mistake, but we'll have one last go
+    if (resourceNames != null) {
+      for (String n : resourceNames) {
+        if (n != null && url.startsWith(n.toLowerCase()+".html")) {
+          return context.getSpecUrl();
+        }
+        if (n != null && url.startsWith(n.toLowerCase()+"-definitions.html")) {
+          return context.getSpecUrl();
+        }
+      }
+    }
+    // still? well, we can still try something
     if (url.contains(".html")) {
       String base = url.substring(0, url.indexOf(".html"));
-      return BASE_FILENAMES.contains(base) || (url.startsWith("extension-"));
+
+      if (BASE_FILENAMES.contains(base) || (url.startsWith("extension-"))) {
+        return context.getSpecUrl();
+      } else {
+        return null;
+      }
     } else {
-      return false;
+      return null;
     }
   }
 
@@ -2650,13 +2845,9 @@ public class ProfileUtilities {
 
   protected List<ElementDefinition> getDiffMatches(StructureDefinitionDifferentialComponent context, String path, int start, int end, String profileName) throws DefinitionException {
     List<ElementDefinition> result = new ArrayList<ElementDefinition>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("\\.");
     for (int i = start; i <= end; i++) {
       String statedPath = context.getElement().get(i).getPath();
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] sp = statedPath.split("\\.");
       boolean ok = sp.length == p.length;
       for (int j = 0; j < p.length; j++) {
@@ -2909,6 +3100,7 @@ public class ProfileUtilities {
     if (elist.size() == 2) {
       dest.getExtension().remove(elist.get(1));
     }
+    mergeTypeSpecifiers(dest, source, path, derivedSrc, srcSD);
     updateExtensionsFromDefinition(dest, source, derivedSrc, srcSD);
 
     for (ElementDefinition ed : obligationProfileElements) {
@@ -2963,10 +3155,10 @@ public class ProfileUtilities {
       String webroot = profile.getUserString(UserDataNames.render_webroot);
 
       if (e.hasDefinition()) {
-        base.setDefinition(processRelativeUrls(e.getDefinition(), webroot, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, true));
+        base.setDefinition(processRelativeUrls(e.getDefinition(), webroot, context.getSpecUrl(), context.getResourceNames(), localFileNames, true));
       }
       if (e.getBinding().hasDescription()) {
-        base.getBinding().setDescription(processRelativeUrls(e.getBinding().getDescription(), webroot, context.getSpecUrl(), context.getResourceNames(), masterSourceFileNames, localFileNames, true));
+        base.getBinding().setDescription(processRelativeUrls(e.getBinding().getDescription(), webroot, context.getSpecUrl(), context.getResourceNames(), localFileNames, true));
       }
       base.setShort(e.getShort());
       if (e.hasCommentElement())
@@ -3009,7 +3201,7 @@ public class ProfileUtilities {
       }
 
       if (derived.hasDefinitionElement()) {
-        if (!Base.compareDeep(derived.getDefinitionElement(), base.getDefinitionElement(), false)) {
+        if (!sameMarkdown(derived.getDefinitionElement(), base.getDefinitionElement())) {
           base.setDefinitionElement(mergeMarkdown(derived.getDefinitionElement(), base.getDefinitionElement()));
         } else if (trimDifferential)
           derived.setDefinitionElement(null);
@@ -3018,7 +3210,7 @@ public class ProfileUtilities {
       }
 
       if (derived.hasCommentElement()) {
-        if (!Base.compareDeep(derived.getCommentElement(), base.getCommentElement(), false))
+        if (!sameMarkdown(derived.getCommentElement(), base.getCommentElement()))
           base.setCommentElement(mergeMarkdown(derived.getCommentElement(), base.getCommentElement()));
         else if (trimDifferential)
           base.setCommentElement(derived.getCommentElement().copy());
@@ -3036,7 +3228,7 @@ public class ProfileUtilities {
       }
 
       if (derived.hasRequirementsElement()) {
-        if (!base.hasRequirementsElement() || !Base.compareDeep(derived.getRequirementsElement(), base.getRequirementsElement(), false))
+        if (!base.hasRequirementsElement() || !sameMarkdown(derived.getRequirementsElement(), base.getRequirementsElement()))
           base.setRequirementsElement(mergeMarkdown(derived.getRequirementsElement(), base.getRequirementsElement()));
         else if (trimDifferential)
           base.setRequirementsElement(derived.getRequirementsElement().copy());
@@ -3380,10 +3572,14 @@ public class ProfileUtilities {
               checkTypeDerivation(purl, srcSD, base, derived, ts, path, derivedSrc.getDerivation() == TypeDerivationRule.SPECIALIZATION);
             }
           }
+          List<TypeRefComponent> inheritedTypes = new ArrayList<>(base.getType());
           base.getType().clear();
           for (TypeRefComponent t : derived.getType()) {
             TypeRefComponent tt = t.copy();
             //            tt.setUserData(DERIVATION_EQUALS, true);
+            if (derivedSrc.getDerivation() != TypeDerivationRule.SPECIALIZATION) {
+              inheritTypeRules(tt, inheritedTypes);
+            }
             base.getType().add(tt);
             for (Extension ex : tt.getExtension()) {
               markExtensionSource(ex, false, srcSD);
@@ -3515,7 +3711,7 @@ public class ProfileUtilities {
   }
 
   private static Extension markExtensionSource(Extension extension, boolean overrideSource, StructureDefinition srcSD) {
-    if (overrideSource || !extension.hasUserData(UserDataNames.SNAPSHOT_EXTENSION_SOURCE)) {
+    if (overrideSource || extension.getUserData(UserDataNames.SNAPSHOT_EXTENSION_SOURCE) == null) { // the value, not hasUserData: srcSD may be null
       extension.setUserData(UserDataNames.SNAPSHOT_EXTENSION_SOURCE, srcSD);
     }
     if (Utilities.existsInList(extension.getUrl(), ExtensionDefinitions.EXT_OBLIGATION_CORE, ExtensionDefinitions.EXT_OBLIGATION_TOOLS)) {
@@ -3527,12 +3723,96 @@ public class ProfileUtilities {
     return extension;
   }
 
+  /**
+   * A type-specifier decides how an instance is read, and a profile can't change that, so a type-specifier in a
+   * differential doesn't override the base's (NON_OVERRIDING_ED_URLS). But a profile can narrow the type the base
+   * reads: for a condition the base has, the differential's type-specifier can name a type derived from the base's
+   * type - a profile of it, or a specialization of it (anything whose baseDefinition chain reaches it) - which is then
+   * the type for that condition. Da Vinci CRD's CRDHooksRequest does this for CDSHooksRequest.context: for the
+   * order-sign hook, CRDOrderSignContext, a profile of CDSHookOrderSignContext that profiles draftOrders.
+   * <p>
+   * Where the base has type-specifiers, anything else in the differential - a condition the base doesn't have, a type
+   * that can't be found or isn't derived from the base's, or no type at all - is ignored, with a warning.
+   * <p>
+   * Where the base has none, a profile can't have any either: that's how type-specifiers work (they belong to the
+   * definition of the type, since they decide how an instance is read). Nothing is merged here in that case; the
+   * validator reports it as an error (SD_TYPE_SPEC_NOT_IN_BASE)
+   */
+  private void mergeTypeSpecifiers(ElementDefinition dest, ElementDefinition source, String path, StructureDefinition destSD, StructureDefinition srcSD) {
+    if (!source.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC) || !dest.hasExtension(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      return; // where the base has none, the differential can't have any: the validator reports that
+    }
+    Set<Extension> replaced = new HashSet<>();
+    for (Extension sext : source.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      String condition = ExtensionUtilities.readStringExtension(sext, "condition");
+      String type = ExtensionUtilities.readStringExtension(sext, "type");
+      Extension dext = null;
+      for (Extension t : dest.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+        String c = ExtensionUtilities.readStringExtension(t, "condition");
+        if (condition != null && c != null && condition.trim().equals(c.trim())) {
+          dext = t;
+        }
+      }
+      if (dext == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NO_BASE_CONDITION, condition, dest.getPath()), IssueSeverity.WARNING));
+        continue;
+      }
+      String baseType = ExtensionUtilities.readStringExtension(dext, "type");
+      if (type == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NO_TYPE, condition, dest.getPath(), baseType), IssueSeverity.WARNING));
+        continue;
+      }
+      if (type.equals(baseType)) {
+        continue;
+      }
+      StructureDefinition sd = context.fetchResource(StructureDefinition.class, type, IWorkerContext.VersionResolutionRules.defaultRule());
+      if (sd == null) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_UNKNOWN_TYPE, condition, dest.getPath(), type, baseType), IssueSeverity.WARNING));
+      } else if (!derivesFromType(sd, baseType)) {
+        addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, path,
+          context.formatMessage(I18nConstants.SD_TYPE_SPEC_NOT_DERIVED, condition, dest.getPath(), type, baseType), IssueSeverity.WARNING));
+      } else {
+        dext.getExtensionByUrl("type").setValue(sext.getExtensionByUrl("type").getValue());
+        markExtensionSource(dext, true, srcSD);
+        replaced.add(dext);
+      }
+    }
+    // the base's type-specifiers that stand are marked as any other extension the differential can't override is
+    // (updateExtensionsFromDefinition, NON_OVERRIDING_ED_URLS)
+    for (Extension t : dest.getExtensionsByUrl(ExtensionDefinitions.EXT_TYPE_SPEC)) {
+      if (!replaced.contains(t)) {
+        markExtensionSource(t, true, destSD);
+      }
+    }
+  }
+
+  /** whether sd is the type url, or derives from it (by its baseDefinition chain: as a profile or as a specialization) */
+  private boolean derivesFromType(StructureDefinition sd, String url) {
+    if (url == null) {
+      return false;
+    }
+    String u = url.contains("|") ? url.substring(0, url.indexOf("|")) : url;
+    Set<String> seen = new HashSet<>();
+    while (sd != null && seen.add(sd.getVersionedUrl())) {
+      if (u.equals(sd.getUrl()) || url.equals(sd.getVersionedUrl())) {
+        return true;
+      }
+      sd = sd.hasBaseDefinition() ? context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), IWorkerContext.VersionResolutionRules.defaultRule()) : null;
+    }
+    return false;
+  }
+
   private void updateExtensionsFromDefinition(Element dest, Element source, StructureDefinition destSD, StructureDefinition srcSD) {
     dest.getExtension().removeIf(ext -> Utilities.existsInList(ext.getUrl(), NON_INHERITED_ED_URLS) || (Utilities.existsInList(ext.getUrl(), DEFAULT_INHERITED_ED_URLS) && source.hasExtension(ext.getUrl())));
 
     for (Extension ext : source.getExtension()) {
       if (!dest.hasExtension(ext.getUrl())) {
         dest.getExtension().add(markExtensionSource(ext.copy(), false, srcSD));
+      } else if (ExtensionDefinitions.EXT_TYPE_SPEC.equals(ext.getUrl())) {
+        // merged by mergeTypeSpecifiers
       } else if (Utilities.existsInList(ext.getUrl(), NON_OVERRIDING_ED_URLS)) {
         // do nothing
         for (Extension ex2 : dest.getExtensionsByUrl(ext.getUrl())) {
@@ -3567,8 +3847,6 @@ public class ProfileUtilities {
 
   private boolean hasUsage(ElementDefinitionBindingAdditionalComponent dest, UsageContext tgt) {
     for (UsageContext t : dest.getUsage()) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: not using String.matches
       boolean codeMatches = t.getCode() != null && t.getCode().matches(tgt.getCode());
       if (codeMatches && t.getValue() != null && t.getValue().equals(tgt.getValue())) {
         return true;
@@ -3590,6 +3868,27 @@ public class ProfileUtilities {
      tgt.getExtension().addAll(src.getExtension());
   }
 
+  /**
+   * Aggregation and versioning on a type in the base still apply when the differential restates the type without them -
+   * e.g. to narrow its target profiles, which is what a slice on a Reference usually does. Leaving them out doesn't
+   * remove them (#733)
+   */
+  private void inheritTypeRules(TypeRefComponent tt, List<TypeRefComponent> inheritedTypes) {
+    for (TypeRefComponent bt : inheritedTypes) {
+      if (bt.hasCode() && tt.hasCode() && bt.getWorkingCode().equals(tt.getWorkingCode())) {
+        if (!tt.hasAggregation() && bt.hasAggregation()) {
+          for (var a : bt.getAggregation()) {
+            tt.getAggregation().add(a.copy());
+          }
+        }
+        if (!tt.hasVersioning() && bt.hasVersioning()) {
+          tt.setVersioningElement(bt.getVersioningElement().copy());
+        }
+        return;
+      }
+    }
+  }
+
   private void checkTypeDerivation(String purl, StructureDefinition srcSD, ElementDefinition base, ElementDefinition derived, TypeRefComponent ts, String path, boolean specialising) {
     boolean ok = false;
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
@@ -3603,9 +3902,9 @@ public class ProfileUtilities {
         matchType = true;
       }
       if (!matchType) {
-        StructureDefinition sdt = context.fetchTypeDefinition(tt);
+        StructureDefinition sdt = context.fetchTypeDefinitionRaw(tt);
         if (sdt != null && (sdt.getAbstract() || sdt.getKind() == StructureDefinitionKind.LOGICAL)) {
-          StructureDefinition sdb = context.fetchTypeDefinition(t);
+          StructureDefinition sdb = context.fetchTypeDefinitionRaw(t);
           while (sdb != null && !matchType) {
             matchType = sdb.getType().equals(sdt.getType());
             sdb = findProfile(sdb.getBaseDefinitionElement(), sdb);
@@ -3703,7 +4002,8 @@ public class ProfileUtilities {
       if (Utilities.existsInList(code, "Coding", "CodeableConcept", "Quantity", "uri", "string", "code", "CodeableReference")) {
         return true;
       }
-      StructureDefinition sd = context.fetchTypeDefinition(code);
+      // as getTypeCharacteristics, only the type definition's own extensions are read: no snapshot (core #2895)
+      StructureDefinition sd = context.fetchTypeDefinitionRaw(code);
       if (sd != null && sd.hasExtension(ExtensionDefinitions.EXT_BINDING_STYLE)) {
         return true;
       }
@@ -3939,7 +4239,7 @@ public class ProfileUtilities {
   }
 
   private boolean isDataType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "Address", "Age", "Annotation", "Attachment", "CodeableConcept", "Coding", "ContactPoint", "Count", "Distance", "Duration", "HumanName", "Identifier", "Money", "Period", "Quantity", "Range", "Ratio", "Reference", "SampledData", "Signature", "Timing", 
             "ContactDetail", "Contributor", "DataRequirement", "Expression", "ParameterDefinition", "RelatedArtifact", "TriggerDefinition", "UsageContext");
@@ -3948,7 +4248,7 @@ public class ProfileUtilities {
   }
 
   private boolean isConstrainedDataType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "SimpleQuantity", "MoneyQuantity");
     else 
@@ -3956,7 +4256,7 @@ public class ProfileUtilities {
   }
 
   private String baseType(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd != null) // might be running before all SDs are available
       return sd.getTypeName();
     if (Utilities.existsInList(value, "SimpleQuantity", "MoneyQuantity"))
@@ -3966,7 +4266,7 @@ public class ProfileUtilities {
 
 
   protected boolean isPrimitive(String value) {
-    StructureDefinition sd = context.fetchTypeDefinition(value);
+    StructureDefinition sd = context.fetchTypeDefinitionRaw(value);
     if (sd == null) // might be running before all SDs are available
       return Utilities.existsInList(value, "base64Binary", "boolean", "canonical", "code", "date", "dateTime", "decimal", "id", "instant", "integer", "integer64", "markdown", "oid", "positiveInt", "string", "time", "unsignedInt", "uri", "url", "uuid");
     else 
@@ -4001,8 +4301,6 @@ public class ProfileUtilities {
   		profile = source;
   		code = url.substring(1);
   	} else if (context != null) {
-  		@SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  		//single literal character split
   		String[] parts = url.split("\\#");
   		profile = findProfile(ref, source);
       code = parts.length == 1 ? null : parts[1];
@@ -4180,8 +4478,6 @@ public class ProfileUtilities {
     ElementDefinitionHolder edh = null;
     int i = 0;
     if (diffList.get(0).getPath().contains(".")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String newPath = diffList.get(0).getPath().split("\\.")[0];
       ElementDefinition e = new ElementDefinition(newPath);
       edh = new ElementDefinitionHolder(e, true);
@@ -4241,8 +4537,6 @@ public class ProfileUtilities {
     final String prefix = path + ".";
     while (i < list.size() && list.get(i).getPath().startsWith(prefix)) {
       if (list.get(i).getPath().substring(prefix.length()+1).contains(".")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String newPath = prefix + list.get(i).getPath().substring(prefix.length()).split("\\.")[0];
         ElementDefinition e = new ElementDefinition(newPath);
         ElementDefinitionHolder child = new ElementDefinitionHolder(e, true);
@@ -4691,8 +4985,6 @@ public class ProfileUtilities {
     if (!ed.hasPath())
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_PATH_ON_ELEMENT_DEFINITION__IN_, Integer.toString(list.indexOf(ed)), name));
     sliceInfo.seeElement(ed);
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] pl = ed.getPath().split("\\.");
     for (int i = paths.size(); i < pl.length; i++) // -1 because the last path is in focus
       paths.add(pl[i]);
@@ -4862,7 +5154,7 @@ public class ProfileUtilities {
   private org.hl7.fhir.r5.elementmodel.Element createExampleElement(StructureDefinition profile, ElementDefinition ed, ExampleValueAccessor accessor) throws FHIRException {
     DataType v = accessor.getExampleValue(ed);
     if (v != null) {
-      return new ObjectConverter(context).convert(new Property(context, ed, profile), v);
+      return new ObjectConverter(context, this).convert(new Property(context, ed, profile), v);
     } else {
       org.hl7.fhir.r5.elementmodel.Element res = new org.hl7.fhir.r5.elementmodel.Element(tail(ed.getPath()), new Property(context, ed, profile));
       boolean hasValue = false;
@@ -5240,14 +5532,6 @@ public class ProfileUtilities {
       return null;
     }
     return grp;
-  }
-
-  public Set<String> getMasterSourceFileNames() {
-    return masterSourceFileNames;
-  }
-
-  public void setMasterSourceFileNames(Set<String> masterSourceFileNames) {
-    this.masterSourceFileNames = masterSourceFileNames;
   }
 
   

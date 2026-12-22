@@ -1,9 +1,5 @@
 package org.hl7.fhir.convertors.txClient;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.util.*;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_50;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Resource;
@@ -21,6 +17,21 @@ import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 
+import java.io.IOException;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A client for an R4 terminology server, for the R5 worker context.
+ * <p>
+ * Set it up, then share it: once it is frozen (freeze(), which a terminology client manager does to every client
+ * it owns) its client headers, format, languages and request id provider can't be changed - the setters throw an
+ * IllegalStateException. The cache id, user agent, logger, retry count and timeout factor still can.
+ * See ITerminologyClient5
+ */
 public class TerminologyClient5R4 implements ITerminologyClient5 {
 
 
@@ -47,7 +58,8 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
   }
   
   private final FHIRToolingClient client; 
-  private ClientHeaders clientHeaders;
+  // replaced, never changed: see addClientHeader
+  private volatile ClientHeaders clientHeaders;
   private String id;
   private ITerminologyConversionLogger logger;
 
@@ -109,7 +121,7 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
       if (e.getServerErrors().size() > 0) {
         throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), (org.hl7.fhir.r5.model.OperationOutcome) convertResource("expandValueset", "error", e.getServerErrors().get(0)));
       } else {
-        throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage());        
+        throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), e); // the cause tells a timeout or network error
       }
     }
   }
@@ -331,22 +343,43 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
 
   @Override
   public ITerminologyClient5 setClientHeaders(ClientHeaders clientHeaders) {
-    this.clientHeaders = clientHeaders;
-    if (this.clientHeaders != null) {
-      this.client.setClientHeaders(this.clientHeaders.headers());
-    }
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(clientHeaders == null ? null : clientHeaders.headers());
+    this.clientHeaders = clientHeaders == null ? new ClientHeaders() : new ClientHeaders(clientHeaders.headers());
     this.client.setVersionInMimeTypes(true);
     return this;
   }
 
   @Override
   public ITerminologyClient5 addClientHeader(HTTPHeader header) {
-    if (this.clientHeaders == null) {
-      this.clientHeaders = new ClientHeaders();
-    }
-    this.clientHeaders.addHeader(header);
-    this.client.setClientHeaders(this.clientHeaders.headers());
+    ClientHeaders current = this.clientHeaders;
+    ClientHeaders next = current == null ? new ClientHeaders() : new ClientHeaders(current.headers());
+    next.addHeader(header);
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(next.headers());
+    this.clientHeaders = next;
     return this;
+  }
+
+  @Override
+  public ITerminologyClient5 setCacheId(String cacheId) {
+    client.setCacheId(cacheId);
+    return this;
+  }
+
+  @Override
+  public String getCacheId() {
+    return client.getCacheId();
+  }
+
+  @Override
+  public void freeze() {
+    client.freeze();
+  }
+
+  @Override
+  public boolean isFrozen() {
+    return client.isFrozen();
   }
 
   @Override

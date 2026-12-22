@@ -31,15 +31,6 @@ package org.hl7.fhir.r5.fhirpath;
 
 
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
@@ -50,6 +41,17 @@ import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r5.model.UriType;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 public class TypeDetails {
@@ -138,7 +140,7 @@ public class TypeDetails {
 
     public String describeMin() {
       if (uri.startsWith(FP_NS)) {
-        return "System."+uri.substring(FP_NS.length());
+        return uri.substring(FP_NS.length());
       }
       if (uri.startsWith("http://hl7.org/fhir/StructureDefinition/")) {
         return "FHIR."+uri.substring("http://hl7.org/fhir/StructureDefinition/".length());
@@ -149,6 +151,12 @@ public class TypeDetails {
   }
   
   private List<ProfiledType> types = new ArrayList<ProfiledType>();
+  /**
+   * the first of the types with each uri (there's only one, unless a constructor was given the same name twice), so that
+   * looking a type up doesn't mean going through the list: the type of descendants() can have thousands of them.
+   * Kept in step with types by append() and appendAll()
+   */
+  private final Map<String, ProfiledType> typesByUri = new HashMap<>();
   private CollectionStatus collectionStatus;
   private Set<String> targets; // or, not and, canonical urls
   private boolean choice;
@@ -157,7 +165,7 @@ public class TypeDetails {
     super();
     this.collectionStatus = collectionStatus;
     for (String n : names) {
-      this.types.add(new ProfiledType(n));
+      append(new ProfiledType(n));
     }
   }
   public TypeDetails(CollectionStatus collectionStatus, Set<String> names) {
@@ -170,7 +178,7 @@ public class TypeDetails {
   public TypeDetails(CollectionStatus collectionStatus, ProfiledType pt) {
     super();
     this.collectionStatus = collectionStatus;
-    this.types.add(pt);
+    append(pt);
   }
   
   private TypeDetails() {
@@ -191,28 +199,27 @@ public class TypeDetails {
   }
   
   public void addType(ProfiledType pt) {
-    for (ProfiledType et : types) {
-      if (et.uri.equals(pt.uri)) {
-        if (pt.profiles != null) {
-          for (String p : pt.profiles) {
-            if (et.profiles == null)
-              et.profiles = new ArrayList<String>();
-            if (!et.profiles.contains(p))
-              et.profiles.add(p);
-          }
+    ProfiledType et = typesByUri.get(pt.uri);
+    if (et != null) {
+      if (pt.profiles != null) {
+        for (String p : pt.profiles) {
+          if (et.profiles == null)
+            et.profiles = new ArrayList<String>();
+          if (!et.profiles.contains(p))
+            et.profiles.add(p);
         }
-        if (pt.bindings != null) {
-          for (ElementDefinitionBindingComponent b : pt.bindings) {
-            if (et.bindings == null)
-              et.bindings = new ArrayList<ElementDefinitionBindingComponent>();
-            if (!et.hasBinding(b))
-              et.bindings.add(b);
-          }
-        }
-        return;
       }
+      if (pt.bindings != null) {
+        for (ElementDefinitionBindingComponent b : pt.bindings) {
+          if (et.bindings == null)
+            et.bindings = new ArrayList<ElementDefinitionBindingComponent>();
+          if (!et.hasBinding(b))
+            et.bindings.add(b);
+        }
+      }
+      return;
     }
-    types.add(pt); 
+    append(pt);
   }
 
   public void addType(CollectionStatus status, ProfiledType pt) {
@@ -309,16 +316,25 @@ public class TypeDetails {
     if (url.startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       String code = url.substring(40);
       if (Utilities.existsInList(code, "string",  "boolean", "integer", "decimal", "dateTime", "time", "Quantity"))
-        return FP_NS+"System.."+Utilities.capitalize(code);
+        return FP_NS+"System."+Utilities.capitalize(code);
     }
     return null;
   }
   
   private boolean typesContains(String t) {
-    for (ProfiledType pt : types)
-      if (pt.uri.equals(t))
-        return true;
-    return false;
+    return typesByUri.containsKey(t);
+  }
+
+  /** the only way a type goes into the list (see typesByUri) */
+  private void append(ProfiledType pt) {
+    types.add(pt);
+    typesByUri.putIfAbsent(pt.uri, pt);
+  }
+
+  private void appendAll(List<ProfiledType> list) {
+    for (ProfiledType pt : list) {
+      append(pt);
+    }
   }
   
   public void update(TypeDetails source) {
@@ -402,17 +418,17 @@ public class TypeDetails {
   }
   public TypeDetails toSingleton() {
     TypeDetails result = new TypeDetails(CollectionStatus.SINGLETON);
-    result.types.addAll(types);
+    result.appendAll(types);
     return result;
   }
   public TypeDetails toOrdered() {
     TypeDetails result = new TypeDetails(CollectionStatus.ORDERED);
-    result.types.addAll(types);
+    result.appendAll(types);
     return result;
   }
   public TypeDetails toUnordered() {
     TypeDetails result = new TypeDetails(CollectionStatus.UNORDERED);
-    result.types.addAll(types);
+    result.appendAll(types);
     return result;
   }
   public CollectionStatus getCollectionStatus() {
@@ -461,7 +477,7 @@ public class TypeDetails {
   }
   
   private List<ProfiledType> sortedTypes(List<ProfiledType> types2) {
-    List<ProfiledType> list = new ArrayList<>();
+    List<ProfiledType> list = new ArrayList<>(types2);
     Collections.sort(list, new ProfiledTypeSorter());
     return list;
   }
@@ -532,7 +548,7 @@ public class TypeDetails {
   }
   public TypeDetails copy() {
     TypeDetails td = new TypeDetails();
-    td.types.addAll(types);
+    td.appendAll(types);
     td.collectionStatus = collectionStatus;
     if (targets != null ) {
       td.targets = new HashSet<>();

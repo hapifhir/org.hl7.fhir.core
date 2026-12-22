@@ -1,21 +1,19 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.TimeoutException;
-
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r5.model.CodeSystem.PropertyComponent;
-import org.hl7.fhir.r5.model.CodeSystem.PropertyType;
 import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Enumerations.FilterOperator;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.r5.utils.CodingUtilities;
-
-import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.regex.RegexTimeout;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.TimeoutException;
 
 
 public class PropertyFilter extends ConceptFilter {
@@ -32,6 +30,11 @@ public class PropertyFilter extends ConceptFilter {
   @Override
   public boolean includeConcept(CodeSystem cs, ConceptDefinitionComponent def) {
     List<ConceptPropertyComponent> propertyComponents = getPropertiesForConcept(def);
+    if (filter.getOp() == FilterOperator.EXISTS) {
+      // "The specified property of the code has a value (if the filter value is true) or does
+      // not have a value (if false)" - a concept with no property element has no value
+      return existsFilterMatches(filter.getValue(), !propertyComponents.isEmpty());
+    }
     if (propertyComponents.isEmpty()) {
       return filter.getOp() == FilterOperator.NOTIN;
     }
@@ -66,8 +69,6 @@ public class PropertyFilter extends ConceptFilter {
         case GENERALIZES:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case IN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] primitiveInParts = filter.getValue().split("\\,");
           return Utilities.existsInListTrimmed(value, primitiveInParts);
         case ISA:
@@ -75,16 +76,12 @@ public class PropertyFilter extends ConceptFilter {
         case ISNOTA:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case NOTIN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] primitiveNotInParts = filter.getValue().split("\\,");
           return !Utilities.existsInListTrimmed(value, primitiveNotInParts);
         case NULL:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case REGEX:
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper. The regex comes from the ValueSet filter value - user-supplied at runtime
             boolean matches = RegexTimeout.matches(value, filter.getValue());
             return value != null && matches;
           } catch (TimeoutException e) {
@@ -105,8 +102,6 @@ public class PropertyFilter extends ConceptFilter {
         case GENERALIZES:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case IN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] codingInParts = filter.getValue().split("\\,");
           return CodingUtilities.filterInList(c, codingInParts);
         case ISA:
@@ -114,8 +109,6 @@ public class PropertyFilter extends ConceptFilter {
         case ISNOTA:
           throw fail("not supported yet: " + filter.getOp().toCode());
         case NOTIN:
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] codingNotInParts = filter.getValue().split("\\,");
           return !CodingUtilities.filterInList(c, codingNotInParts);
         case NULL:
@@ -127,6 +120,20 @@ public class PropertyFilter extends ConceptFilter {
       }
     } else {
       throw fail("not supported yet: " + propertyComponent.getValue().fhirType());
+    }
+  }
+
+  /**
+   * Whether a concept passes an exists filter: true selects the concepts that have a value for
+   * the property, false those that don't. Any other filter value selects nothing.
+   */
+  public static boolean existsFilterMatches(String filterValue, boolean hasValue) {
+    if ("true".equals(filterValue)) {
+      return hasValue;
+    } else if ("false".equals(filterValue)) {
+      return !hasValue;
+    } else {
+      return false;
     }
   }
 

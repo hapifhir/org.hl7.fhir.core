@@ -1,9 +1,21 @@
 package org.hl7.fhir.validation;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hl7.fhir.model.core.ImplementationGuide;
+import org.hl7.fhir.model.core.OperationOutcome;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.testing.TestingUtilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
+import org.hl7.fhir.validation.service.model.ScanOutputItem;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,20 +25,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.model.core.ImplementationGuide;
-import org.hl7.fhir.model.core.OperationOutcome;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
-import org.hl7.fhir.validation.service.model.ScanOutputItem;
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
+import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class ScannerTest implements ResourceLoaderTests {
@@ -65,7 +64,7 @@ public class ScannerTest implements ResourceLoaderTests {
   
   @Test
   void testNormalZip() throws IOException {
-    Scanner scanner = new Scanner(null,null,null,null);
+    Scanner scanner = new Scanner(null,null,null,null,null);
     scanner.unzip(ManagedFileAccess.fromPath(zipNormalPath).getAbsolutePath(), ManagedFileAccess.fromPath(tempDir).getAbsolutePath());
 
     Path expectedFilePath = tempDir.resolve("zip-normal").resolve("depth1").resolve("test.txt");
@@ -87,7 +86,7 @@ public class ScannerTest implements ResourceLoaderTests {
   @MethodSource("zipSlipData")
   void testUnzipZipSlip(Path path, String expectedMessage) {
     RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> {
-      Scanner scanner = new Scanner(null,null,null,null);
+      Scanner scanner = new Scanner(null,null,null,null,null);
       scanner.unzip(ManagedFileAccess.fromPath(path).getAbsolutePath(), ManagedFileAccess.fromPath(tempDir).getAbsolutePath());
     });
     assertNotNull(thrown);
@@ -111,7 +110,7 @@ public class ScannerTest implements ResourceLoaderTests {
     igLoader.loadIg(new ArrayList<>(), new HashMap<>(),
         ManagedFileAccess.fromPath(igPath).getAbsolutePath(), false);
 
-    Scanner scanner = new Scanner(context, null, null, null);
+    Scanner scanner = new Scanner(context, null, null, null, null);
 
     // Collect the IG URLs exactly as Scanner.validateScan(outputDirectory, sources) does,
     // so we can call genScanOutput with includeStyleResources=false (no network access)

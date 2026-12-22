@@ -1,12 +1,5 @@
 package org.hl7.fhir.r4.model;
 
-import java.util.Calendar;
-import java.util.Date;
-import java.util.TimeZone;
-import java.util.zip.DataFormatException;
-
-import org.apache.commons.lang3.time.DateUtils;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -38,6 +31,12 @@ import org.apache.commons.lang3.time.DateUtils;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import org.apache.commons.lang3.time.DateUtils;
+
+import java.util.Calendar;
+import java.util.Date;
+import java.util.TimeZone;
+import java.util.zip.DataFormatException;
 
 /**
  * Represents a FHIR dateTime datatype. Valid precisions values for this type
@@ -162,9 +161,25 @@ public class DateTimeType extends BaseDateTimeType {
 
   @Override
   public DateTimeType copy() {
-    DateTimeType ret = new DateTimeType(getValueAsString());
+    DateTimeType ret = new DateTimeType(getValueAsStringToParse());
+    if (getPrecision() == TemporalPrecisionEnum.MINUTE) {
+      ret.setPrecision(TemporalPrecisionEnum.MINUTE);
+    }
     copyValues(ret);
     return ret;
+  }
+
+  /**
+   * A FHIRPath literal such as @2015-02-04T10:00 has minute precision, which a FHIR dateTime can't
+   * have, so the parser rejects its string. Add the seconds before it is parsed again.
+   */
+  private String getValueAsStringToParse() {
+    String value = getValueAsString();
+    if (value != null && getPrecision() == TemporalPrecisionEnum.MINUTE) {
+      int seconds = value.indexOf('T') + 6;
+      value = value.substring(0, seconds) + ":00" + value.substring(seconds);
+    }
+    return value;
   }
 
   /**

@@ -14,8 +14,10 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.hl7.fhir.validation.cli.JavaSystemProxyParamSetter.verifyProxySystemProperties;
 
@@ -68,7 +70,8 @@ public class CLI {
     return commandLine.getExecutionStrategy().execute(parseResult);
   }
 
-  private static String[] replaceDeprecatedArgs(String[] args) {
+  // package-private for CLITests
+  static String[] replaceDeprecatedArgs(String[] args) {
     Map<String, String> argMap = new HashMap<>();
     argMap.put("-install", "install");
     argMap.put("-compare", "compare");
@@ -99,31 +102,45 @@ public class CLI {
     argMap.put("-?", "-help");
     argMap.put("/?", "-help");
 
+    // the commands the old mode options became. Once the command line names a command, a
+    // later old mode option is an option of that command instead - e.g. 'server 9096 -txTests',
+    // where -txTests turns on the server's /txTest endpoints, and is not the txTests command
+    Set<String> commands = new HashSet<>();
+    for (String v : argMap.values()) {
+      if (!v.startsWith("-")) {
+        commands.add(v);
+      }
+    }
+    boolean commandSeen = false;
     String[] newArgs = new String[args.length];
     for (int i = 0; i < args.length; i++) {
+      String newArg = args[i];
       if (argMap.containsKey(args[i])) {
-        final String newArg = argMap.get(args[i]);
-        log.warn("The option '{}' is no longer in use. Using '{}' ", args[i], newArg);
-        newArgs[i] = newArg;
-      } else {
-        newArgs[i] = args[i];
+        final String mapped = argMap.get(args[i]);
+        if (!(commandSeen && commands.contains(mapped))) {
+          log.warn("The option '{}' is no longer in use. Using '{}' ", args[i], mapped);
+          newArg = mapped;
+        }
       }
+      if (commands.contains(newArg)) {
+        commandSeen = true;
+      }
+      newArgs[i] = newArg;
     }
 
     newArgs = insertCodeGenIfNecessary(newArgs);
-    newArgs = addAdditionalParamsForIpsParam(newArgs);
+    newArgs = addAdditionalParamsForPreset(newArgs);
     return newArgs;
   }
 
-  private static String[] addAdditionalParamsForIpsParam(String[] args) {
+  private static String[] addAdditionalParamsForPreset(String[] args) {
     List<String> res = new ArrayList<>();
     for (String a : args) {
       if (a.equals("-ips")) {
         res.add("-version");
         res.add("4.0");
-        res.add("-check-ips-codes");
         res.add("-ig");
-        res.add("hl7.fhir.uv.ips#2.0.0-ballot");
+        res.add("hl7.fhir.uv.ips#2.0.1");
         res.add("-profile");
         res.add("http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips");
         res.add("-extension");
@@ -134,7 +151,6 @@ public class CLI {
       } else if (a.equals("-ips:au")) {
         res.add("-version");
         res.add("4.0");
-        res.add("-check-ips-codes");
         res.add("-ig");
         res.add("hl7.fhir.au.ps#current");
         res.add("-profile");
@@ -147,7 +163,6 @@ public class CLI {
       } else if (a.startsWith("-ips#")) {
         res.add("-version");
         res.add("4.0");
-        res.add("-check-ips-codes");
         res.add("-ig");
         res.add("hl7.fhir.uv.ips#"+a.substring(5));
         res.add("-profile");
@@ -160,7 +175,6 @@ public class CLI {
       } else if (a.startsWith("-ips$")) {
         res.add("-version");
         res.add("4.0");
-        res.add("-check-ips-codes");
         res.add("-ig");
         res.add("hl7.fhir.uv.ips#current$"+a.substring(5));
         res.add("-profile");
@@ -174,12 +188,12 @@ public class CLI {
         res.add("-version");
         res.add("5.0");
         res.add("-ig");
-        res.add("hl7.cda.uv.core#2.0.1-sd");
+        res.add("hl7.cda.uv.core#2.0.3-sd");
       } else if (a.equals("-ccda")) {
         res.add("-version");
         res.add("5.0");
         res.add("-ig");
-        res.add("hl7.cda.us.ccda#4.0.0");
+        res.add("hl7.cda.us.ccda#5.0.0");
       } else if (a.equals("-view-definition")) {
         res.add("-version");
         res.add("5.0");

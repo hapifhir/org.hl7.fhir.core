@@ -3,9 +3,9 @@ package org.hl7.fhir.services.renderers;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
-import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
@@ -228,6 +228,32 @@ public class ProvenanceRenderer extends ResourceRenderer {
       }
       if (entities.size() > MAX_ENTITIES) {
         x.para().i().tx(context.formatPhrase(RenderingI18nContext.PROV_ENT_MORE, MAX_ENTITIES, entities.size()));
+      }
+    }
+
+    if (prv.has("contained")) {
+      if (context.isTechnicalMode()) {
+        x.hr();
+        x.para().b().tx(context.formatMessagePlural(prv.children("contained").size(), RenderingContext.PAT_CONTAINED));
+        addContained(status, x, prv.children("contained"));
+      } else {
+        addContainedAnchors(x, prv.children("contained"));
+      }
+    }
+  }
+
+  // references to contained resources resolve to these anchors even when the resources themselves are not rendered
+  private void addContainedAnchors(XhtmlNode x, List<ResourceWrapper> list) {
+    for (ResourceWrapper c : list) {
+      String sid = c.getScopedId();
+      if (sid == null) {
+        continue;
+      }
+      for (String anchor : new String[] {sid, "hc" + sid}) {
+        if (!context.hasAnchor(anchor)) {
+          context.addAnchor(anchor);
+          x.an(context.prefixAnchor(anchor));
+        }
       }
     }
   }

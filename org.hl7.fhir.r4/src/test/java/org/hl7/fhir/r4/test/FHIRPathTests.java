@@ -1,8 +1,37 @@
 package org.hl7.fhir.r4.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import org.apache.commons.lang3.NotImplementedException;
+import org.fhir.ucum.UcumException;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.exceptions.PathEngineException;
+import org.hl7.fhir.r4.elementmodel.Manager;
+import org.hl7.fhir.r4.elementmodel.Manager.FhirFormat;
+import org.hl7.fhir.r4.fhirpath.ExpressionNode;
 import org.hl7.fhir.r4.fhirpath.ExpressionNode.CollectionStatus;
+import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.r4.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r4.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r4.fhirpath.TypeDetails;
+import org.hl7.fhir.r4.formats.JsonParser;
+import org.hl7.fhir.r4.formats.XmlParser;
+import org.hl7.fhir.r4.model.*;
+import org.hl7.fhir.r4.test.utils.TestingUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
+import org.hl7.fhir.utilities.tests.FHIRPathTypeWarnings;
+import org.hl7.fhir.utilities.xml.XMLUtil;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.xml.sax.SAXException;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -13,36 +42,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 import java.util.stream.Stream;
-
 import javax.xml.parsers.ParserConfigurationException;
 
-import org.apache.commons.lang3.NotImplementedException;
-import org.fhir.ucum.UcumException;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.exceptions.PathEngineException;
-import org.hl7.fhir.r4.fhirpath.ExpressionNode;
-import org.hl7.fhir.r4.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r4.fhirpath.TypeDetails;
-import org.hl7.fhir.r4.fhirpath.IHostApplicationServices;
-import org.hl7.fhir.r4.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
-import org.hl7.fhir.r4.formats.JsonParser;
-import org.hl7.fhir.r4.formats.XmlParser;
-import org.hl7.fhir.r4.model.*;
-import org.hl7.fhir.r4.test.utils.TestingUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
-import org.hl7.fhir.utilities.xml.XMLUtil;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.xml.sax.SAXException;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 public class FHIRPathTests {
 
@@ -119,11 +122,83 @@ public class FHIRPathTests {
   }
 
   private static FHIRPathEngine fp;
+  // the static type warnings each test should produce (#2644): tests-fhir-r4-warnings.xml
+  private static FHIRPathTypeWarnings typeWarnings;
+  // the hacker group is running (see hacker()): its tests have no recorded type warnings
+  private static boolean hackerRun;
   private final Map<String, Resource> resources = new HashMap<String, Resource>();
 
   @BeforeAll
-  public static void setUp() {
+  public static void setUp() throws Exception {
+    typeWarnings = FHIRPathTypeWarnings.load("r4");
     fp = new FHIRPathEngine(TestingUtilities.context());
+  }
+
+  private static List<String> messages(List<FHIRPathEngine.IssueMessage> list) {
+    List<String> res = new ArrayList<>();
+    for (FHIRPathEngine.IssueMessage m : list) {
+      res.add(m.getMessage());
+    }
+    return res;
+  }
+
+  /**
+   * The hacker group in tests-fhir-r4.xml - expressions written to break engines - is wrapped in a hacker element, so
+   * that data() (and other runners) don't see it
+   */
+  /**
+   * The input file's content: the file is read and closed (a stream left open for each test, and there are thousands,
+   * runs out of file handles)
+   */
+  private static java.io.InputStream inputStream(String version, String input) throws IOException {
+    try (java.io.InputStream in = TestingUtilities.loadTestResourceStream(version, input)) {
+      return new java.io.ByteArrayInputStream(in.readAllBytes());
+    }
+  }
+
+  public static Stream<Arguments> hackerData() throws ParserConfigurationException, SAXException, IOException {
+    Document dom = XMLUtil.parseToDom(TestingUtilities.loadTestResource("r4", "fhirpath", "tests-fhir-r4.xml"));
+    List<Element> list = new ArrayList<Element>();
+    List<Element> hackers = new ArrayList<Element>();
+    XMLUtil.getNamedChildren(dom.getDocumentElement(), "hacker", hackers);
+    for (Element h : hackers) {
+      List<Element> groups = new ArrayList<Element>();
+      XMLUtil.getNamedChildren(h, "group", groups);
+      for (Element g : groups) {
+        XMLUtil.getNamedChildren(g, "test", list);
+      }
+    }
+    List<Arguments> objects = new ArrayList<>();
+    for (Element e : list) {
+      objects.add(Arguments.of(e.getAttribute("name"), e, "object"));
+    }
+    return objects.stream();
+  }
+
+  /**
+   * Each hacker test must stop quickly, with a one second time limit, and a hard timeout in case it doesn't. A test with
+   * an answer that stops at the time limit instead passes too (on a slow machine). Run on the generated classes only
+   */
+  @ParameterizedTest(name = "{index}: hacker {0}")
+  @MethodSource("hackerData")
+  void hacker(String name, Element test, String model) {
+    long was = fp.getMaxExecutionMillis();
+    fp.setMaxExecutionMillis(1000);
+    hackerRun = true;
+    try {
+      Assertions.assertTimeoutPreemptively(java.time.Duration.ofSeconds(30), () -> {
+        try {
+          test(name, test, model);
+        } catch (org.opentest4j.AssertionFailedError e) {
+          if (e.getMessage() == null || !e.getMessage().contains("didn't finish within")) {
+            throw e;
+          }
+        }
+      }, "the hacker test "+name+" didn't finish");
+    } finally {
+      hackerRun = false;
+      fp.setMaxExecutionMillis(was);
+    }
   }
 
   public static Stream<Arguments> data() throws ParserConfigurationException, SAXException, IOException {
@@ -139,7 +214,9 @@ public class FHIRPathTests {
 
     List<Arguments> objects = new ArrayList<>();
     for (Element e : list) {
-      objects.add(Arguments.of(getName(e), e));
+      for (String model : modelsFor(e)) {
+        objects.add(Arguments.of(getName(e) + " [" + model + "]", e, model));
+      }
     }
 
     return objects.stream();
@@ -165,10 +242,56 @@ public class FHIRPathTests {
     return s;
   }
 
+  /**
+   * the test's mode, or else its group's. A group with mode="custom" holds tests of functions that aren't
+   * part of FHIRPath (see the group's description) - this engine implements them, so it runs them
+   */
+  private static String testMode(Element test) {
+    if (test.hasAttribute("mode")) {
+      return test.getAttribute("mode");
+    }
+    Node p = test.getParentNode();
+    return p instanceof Element && ((Element) p).hasAttribute("mode") ? ((Element) p).getAttribute("mode") : null;
+  }
+
+  /**
+   * Every test with an input runs against both models: the generated classes ("object") and the element model
+   * ("element", what the validator uses). mode="element" runs against the element model only, and a CDA test, or a
+   * test with no input, runs once
+   */
+  private static List<String> modelsFor(Element test) {
+    String mode = testMode(test);
+    if (Utilities.noString(test.getAttribute("inputfile")) || "cda".equals(mode)) {
+      return Arrays.asList("-");
+    } else if ("element".equals(mode)) {
+      return Arrays.asList("element");
+    } else {
+      return Arrays.asList("object", "element");
+    }
+  }
+
+  /** an outcome value as the tests write it: fp gives the FHIRPath form (with the @ on dates and times) */
+  private static String fpv(Base b, boolean fp) {
+    if (b instanceof PrimitiveType) {
+      return fp ? ((PrimitiveType) b).fpValue() : ((PrimitiveType) b).asStringValue();
+    }
+    String v = b.primitiveValue();
+    if (fp && b.hasType("date", "dateTime", "instant")) {
+      return "@" + v;
+    } else if (fp && b.hasType("time")) {
+      return "@T" + v;
+    }
+    return v;
+  }
+
+  private static boolean isQuantity(Base b) {
+    return b instanceof Quantity || b.hasType("Quantity", "Age", "Duration", "Distance", "Count", "SimpleQuantity", "MoneyQuantity");
+  }
+
   @SuppressWarnings("deprecation")
   @ParameterizedTest(name = "{index}: file {0}")
   @MethodSource("data")
-  public void test(String name, Element test)
+  public void test(String name, Element test, String model)
       throws FileNotFoundException, IOException, FHIRException, org.hl7.fhir.exceptions.FHIRException, UcumException {
     // Setting timezone for this test. Grahame is in UTC+11, Travis is in GMT, and
     // I'm here in Toronto, Canada with
@@ -197,6 +320,10 @@ public class FHIRPathTests {
 
     System.out.println(name);
 
+    // the check's type warnings, and the evaluation's trace log, are kept on the frame they use. The frame copies the
+    // engine's settings, so they're set first (the tests evaluate with the singleton rule enforced)
+    fp.setDoNotEnforceAsSingletonRule(false);
+    FHIRPathEngine.FHIRPathEvaluationFrame frame = new FHIRPathEngine.FHIRPathEvaluationFrame(fp.getSettings());
     ExpressionNode node = null;
     try {
       node = fp.parse(expression);
@@ -224,13 +351,16 @@ public class FHIRPathTests {
       try {
         String rt = res == null ? null : res.getResourceType().toString();
         if (!Utilities.noString(testContextType)) {
-          fp.checkOnTypes(res, "Resource", rt, Arrays.asList(testContextType.split("\\|")), node, new ArrayList<>());
+          fp.checkOnTypes(res, frame, "Resource", rt, Arrays.asList(testContextType.split("\\|")), node, new ArrayList<>());
         } else if (!Utilities.noString(testContext)) {
-          fp.check(res, "Resource", rt, testContext, node);
+          fp.check(res, frame, "Resource", rt, testContext, node);
         } else if (res == null) {
-          fp.check(null, null, null, node);
+          fp.check(null, frame, null, null, node);
         } else {
-          fp.check(res, "Resource", rt, rt, node);
+          fp.check(res, frame, "Resource", rt, rt, node);
+        }
+        if (!hackerRun) {
+          Assertions.assertEquals(typeWarnings.expected(test.getAttribute("name")), messages(frame.getTypeWarnings()), "The type warnings checking '"+expression+"' (tests-fhir-r4-warnings.xml)");
         }
         Assertions.assertTrue(fail != TestResultType.SEMANTICS,
             String.format("Expected exception didn't occur checking %s", expression));
@@ -242,12 +372,14 @@ public class FHIRPathTests {
       }
     }
 
-    fp.setDoNotEnforceAsCaseSensitive(false);
-    fp.setDoNotEnforceAsSingletonRule(false);
-
     if (node != null) {
       try {
-        outcome = evaluateInContext(res, testContext, node);
+        if ("element".equals(model)) {
+          org.hl7.fhir.r4.elementmodel.Element e = Manager.parse(TestingUtilities.context(), inputStream("r4", input), input.endsWith(".json") ? FhirFormat.JSON : FhirFormat.XML);
+          outcome = evaluateInContext(frame, e, testContext, node);
+        } else {
+          outcome = evaluateInContext(frame, res, testContext, node);
+        }
         Assertions.assertTrue(fail == TestResultType.OK,
             String.format("Expected exception didn't occur executing %s", expression));
       } catch (Exception e) {
@@ -258,9 +390,9 @@ public class FHIRPathTests {
       }
     }
 
-    if (fp.hasLog()) {
+    if (!frame.getTraceLog().isEmpty()) {
       System.out.println(name);
-      System.out.println(fp.takeLog());
+      System.out.println(frame.getTraceLog());
     }
 
     if (node != null) {
@@ -278,10 +410,10 @@ public class FHIRPathTests {
         for (int i = 0; i < Math.min(outcome.size(), expected.size()); i++) {
           String tn = outcome.get(i).fhirType();
           String s;
-          if (outcome.get(i) instanceof Quantity) {
+          if (isQuantity(outcome.get(i))) {
             s = fp.convertToString(outcome.get(i));
           } else {
-            s = ((PrimitiveType) outcome.get(i)).asStringValue();
+            s = fpv(outcome.get(i), false);
           }
           boolean found = false;
           for (Element e : expected) {
@@ -302,21 +434,21 @@ public class FHIRPathTests {
           }
           String v = expected.get(i).getTextContent();
           if (!Utilities.noString(v)) {
-            if (outcome.get(i) instanceof Quantity) {
+            if (isQuantity(outcome.get(i))) {
               Quantity q = fp.parseQuantityString(v);
               Assertions.assertTrue(outcome.get(i).equalsDeep(q),
                   String.format("Outcome %d: Value should be %s but was %s", i, v, outcome.get(i).toString()));
             } else {
-              Assertions.assertTrue(outcome.get(i) instanceof PrimitiveType, String
+              Assertions.assertTrue((outcome.get(i) instanceof PrimitiveType || outcome.get(i).isPrimitive()), String
                   .format("Outcome %d: Value should be a primitive type but was %s", i, outcome.get(i).fhirType()));
-              if (!(v.equals(((PrimitiveType) outcome.get(i)).fpValue()))) {
+              if (!(v.equals(fpv(outcome.get(i), true)))) {
                 System.out.println(name);
                 System.out.println(String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v,
-                    ((PrimitiveType) outcome.get(i)).fpValue(), expression));
+                    fpv(outcome.get(i), true), expression));
               }
-              assertEquals(v, ((PrimitiveType) outcome.get(i)).fpValue(),
+              assertEquals(v, fpv(outcome.get(i), true),
                   String.format("Outcome %d: Value should be %s but was %s for expression %s", i, v,
-                      ((PrimitiveType) outcome.get(i)).fpValue(), expression));
+                      fpv(outcome.get(i), true), expression));
             }
           }
         }
@@ -328,15 +460,15 @@ public class FHIRPathTests {
    * if the test specifies a context, evaluate that first as a preparatory filter, and then evaluate the
    * expression against the single item it selects (it's an error in the test if it selects zero, or more than one)
    */
-  private List<Base> evaluateInContext(Resource root, String testContext, ExpressionNode node) {
+  private List<Base> evaluateInContext(FHIRPathEngine.FHIRPathEvaluationFrame frame, Base root, String testContext, ExpressionNode node) {
     if (Utilities.noString(testContext)) {
-      return fp.evaluate(root, node);
+      return fp.evaluate(null, frame, root, node);
     }
-    List<Base> focus = fp.evaluate(root, fp.parse(testContext));
+    List<Base> focus = fp.evaluate(null, frame, root, fp.parse(testContext));
     if (focus.size() != 1) {
       Assertions.fail(String.format("Context '%s' selected %d items, but must select exactly one", testContext, focus.size()));
     }
-    return fp.evaluate(null, root, root, focus.get(0), node);
+    return fp.evaluate(null, frame, root, root, focus.get(0), node);
   }
 
   @Test
@@ -422,5 +554,19 @@ public class FHIRPathTests {
     List<Base> results = fp.evaluate(new Patient(), "'fr-BE'.split('-').first().lower()");
     assertEquals(1, results.size());
     assertEquals("fr", results.get(0).primitiveValue());
+  }
+
+  @ParameterizedTest(name = "{0}")
+  @CsvSource(delimiter = '|', quoteCharacter = '"', value = {
+    "'100'.toDecimal() = 1 | false",
+    "'10'.toDecimal() = 1 | false",
+    "'100'.toDecimal() = 100 | true",
+    "'1.50'.toDecimal() = 1.5 | true",
+    "'1.0'.toDecimal() = 1 | true",
+  })
+  public void testEvaluate_DecimalEquality(String expression, String expected) throws Exception {
+    List<Base> results = fp.evaluate(new Patient(), expression);
+    assertEquals(1, results.size());
+    assertEquals(expected, results.get(0).primitiveValue());
   }
 }

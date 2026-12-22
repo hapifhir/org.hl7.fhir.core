@@ -1,14 +1,14 @@
 package org.hl7.fhir.r5.utils.client.network;
 
-import java.util.Arrays;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Arrays;
+import java.util.List;
 
 class ClientHeadersTest {
 

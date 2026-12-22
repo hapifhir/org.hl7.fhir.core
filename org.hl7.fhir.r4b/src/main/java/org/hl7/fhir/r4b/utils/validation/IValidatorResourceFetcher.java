@@ -4,7 +4,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.elementmodel.Element;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 
-
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.Locale;

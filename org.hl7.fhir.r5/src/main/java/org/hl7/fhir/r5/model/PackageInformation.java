@@ -1,12 +1,11 @@
 package org.hl7.fhir.r5.model;
 
+import lombok.Getter;
+import org.hl7.fhir.utilities.npm.NpmPackage;
+
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import lombok.Getter;
-import lombok.Setter;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 
 public class PackageInformation {
   private String id;
@@ -26,6 +25,14 @@ public class PackageInformation {
    * for any of these, the master ones override any other version.
    */
   @Getter private boolean isMaster;
+
+  /**
+   * true if the package is an npm package that was loaded (a dependency, say), not something made up
+   * for content that isn't in one - the IG being built, or files being validated. A code system from a
+   * loaded package is the same as any other copy of that version, so a terminology server that lists that
+   * version already has it, and needn't be sent it (see BaseWorkerContext.addDependentCodeSystem)
+   */
+  @Getter private boolean fromNpmPackage;
 
   public PackageInformation(String id, String version, String fhirVersion, Date date, String name, String canonical, String web) {
     super();
@@ -54,6 +61,7 @@ public class PackageInformation {
     this.canonical = pi.canonical();
     this.web = pi.getWebLocation();
     this.fhirVersion = pi.fhirVersion();
+    this.fromNpmPackage = true;
     dependencies.addAll(pi.dependencies());
   }
 
@@ -67,6 +75,7 @@ public class PackageInformation {
     this.web = pi.getWebLocation();
     this.fhirVersion = pi.fhirVersion();
     this.isMaster = isMaster;
+    this.fromNpmPackage = true;
     dependencies.addAll(pi.dependencies());
   }
 
@@ -111,9 +120,12 @@ public class PackageInformation {
     return b;
   }
 
+  /**
+   * whether this is a package of HL7 Terminology (THO): hl7.terminology itself, or one of its version specific
+   * packages (hl7.terminology.r4 etc.). THO content overrides the same content in the core packages
+   */
   public boolean isTHO() {
-    boolean b = id.startsWith("hl7.terminology.r");
-    return b;
+    return id != null && id.startsWith("hl7.terminology");
   }
 
   public String getVID() {

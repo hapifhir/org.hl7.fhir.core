@@ -1,14 +1,6 @@
 package org.hl7.fhir.validation.service.model;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.google.gson.annotations.SerializedName;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.SnomedUtilities;
@@ -17,13 +9,19 @@ import org.hl7.fhir.services.validation.BundleValidationRule;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.settings.FhirSettings;
-import org.hl7.fhir.utilities.validation.ValidationOptions.R5BundleRelativeReferencePolicy;
 import org.hl7.fhir.validation.service.ValidatorWatchMode;
 import org.hl7.fhir.validation.service.utils.EngineMode;
 import org.hl7.fhir.validation.service.utils.QuestionnaireMode;
 import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 /**
  * A POJO for storing the flags/values for the CLI validator.
@@ -111,6 +109,11 @@ public class ValidationContext {
   @SerializedName("doImplicitFHIRPathStringConversion")
   private
   boolean doImplicitFHIRPathStringConversion = false;
+
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  private
+  boolean fhirPathTypesCaseInsensitive = false;
   @JsonProperty("htmlInMarkdownCheck")
   @SerializedName("htmlInMarkdownCheck")
   private
@@ -383,10 +386,6 @@ public class ValidationContext {
   private
   FhirFormat format;
 
-  @JsonProperty("r5BundleRelativeReferencePolicy")
-  @SerializedName("r5BundleRelativeReferencePolicy")
-  private R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy;
-  
   private List<String> langRegenParam = new ArrayList<>();
 
   /**
@@ -419,6 +418,7 @@ public class ValidationContext {
     this.displayWarnings = other.displayWarnings;
     this.wantInvariantsInMessages = other.wantInvariantsInMessages;
     this.doImplicitFHIRPathStringConversion = other.doImplicitFHIRPathStringConversion;
+    this.fhirPathTypesCaseInsensitive = other.fhirPathTypesCaseInsensitive;
     this.htmlInMarkdownCheck = other.htmlInMarkdownCheck;
     this.allowDoubleQuotesInFHIRPath = other.allowDoubleQuotesInFHIRPath;
     this.disableDefaultResourceFetcher = other.disableDefaultResourceFetcher;
@@ -480,7 +480,6 @@ public class ValidationContext {
     this.advisorFile = other.advisorFile;
     this.expansionParameters = other.expansionParameters;
     this.format = other.format;
-    this.r5BundleRelativeReferencePolicy = other.r5BundleRelativeReferencePolicy;
     this.langRegenParam = new ArrayList<>(other.langRegenParam);
     this.inferFhirVersion = other.inferFhirVersion;
   }
@@ -789,10 +788,23 @@ public class ValidationContext {
     return doImplicitFHIRPathStringConversion;
   }
 
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public boolean isFhirPathTypesCaseInsensitive() {
+    return fhirPathTypesCaseInsensitive;
+  }
+
   @SerializedName("doImplicitFHIRPathStringConversion")
   @JsonProperty("doImplicitFHIRPathStringConversion")
   public ValidationContext setDoImplicitFHIRPathStringConversion(boolean doImplicitFHIRPathStringConversion) {
     this.doImplicitFHIRPathStringConversion = doImplicitFHIRPathStringConversion;
+    return this;
+  }
+
+  @SerializedName("fhirPathTypesCaseInsensitive")
+  @JsonProperty("fhirPathTypesCaseInsensitive")
+  public ValidationContext setFhirPathTypesCaseInsensitive(boolean fhirPathTypesCaseInsensitive) {
+    this.fhirPathTypesCaseInsensitive = fhirPathTypesCaseInsensitive;
     return this;
   }
 
@@ -1324,15 +1336,6 @@ public class ValidationContext {
     return this;
   }
   
-  public R5BundleRelativeReferencePolicy getR5BundleRelativeReferencePolicy() {
-    return r5BundleRelativeReferencePolicy;
-  }
-
-  public ValidationContext setR5BundleRelativeReferencePolicy(R5BundleRelativeReferencePolicy r5BundleRelativeReferencePolicy) {
-    this.r5BundleRelativeReferencePolicy = r5BundleRelativeReferencePolicy;
-    return this;
-  }
-
   public boolean isAllowExampleUrls() {
     return allowExampleUrls;
   }
@@ -1436,6 +1439,7 @@ public class ValidationContext {
       displayWarnings == that.displayWarnings &&
       wantInvariantsInMessages == that.wantInvariantsInMessages &&
       doImplicitFHIRPathStringConversion == that.doImplicitFHIRPathStringConversion &&
+      fhirPathTypesCaseInsensitive == that.fhirPathTypesCaseInsensitive &&
       allowDoubleQuotesInFHIRPath == that.allowDoubleQuotesInFHIRPath &&
       disableDefaultResourceFetcher == that.disableDefaultResourceFetcher &&
       checkIPSCodes == that.checkIPSCodes &&
@@ -1497,7 +1501,6 @@ public class ValidationContext {
       Objects.equals(advisorFile, that.advisorFile) &&
       Objects.equals(expansionParameters, that.expansionParameters) &&
       Objects.equals(format, that.format) &&
-      Objects.equals(r5BundleRelativeReferencePolicy, that.r5BundleRelativeReferencePolicy) &&
       Objects.equals(watchSettleTime, that.watchSettleTime) &&
       Objects.equals(langRegenParam, that.langRegenParam) &&
       Objects.equals(inferFhirVersion, that.inferFhirVersion);

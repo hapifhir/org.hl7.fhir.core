@@ -31,6 +31,9 @@ package org.hl7.fhir.utilities;
 
 
 
+import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
@@ -48,10 +51,6 @@ import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
-
-import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.utilities.filesystem.CSFile;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 @Slf4j
 public class ZipGenerator {

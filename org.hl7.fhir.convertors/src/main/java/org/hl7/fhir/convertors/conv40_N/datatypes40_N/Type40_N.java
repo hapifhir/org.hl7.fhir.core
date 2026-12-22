@@ -67,110 +67,128 @@ public class Type40_N {
     this.advisor = advisor;
   }
 
+  // (a switch on fhirType(): a SimpleQuantity or MoneyQuantity is a Quantity to fhirType(), and an Enumeration is
+  // a code, so those cases check the class as well)
   public org.hl7.fhir.model.core.DataType convertType(org.hl7.fhir.r4.model.Type src) throws FHIRException {
     if (src == null || src.isEmpty()) return null;
-    if (src instanceof org.hl7.fhir.r4.model.Base64BinaryType)
+    switch (src.fhirType()) {
+    case "base64Binary":
       return Base64Binary40_N.convertBase64Binary((org.hl7.fhir.r4.model.Base64BinaryType) src);
-    if (src instanceof org.hl7.fhir.r4.model.BooleanType)
+    case "boolean":
       return Boolean40_N.convertBoolean((org.hl7.fhir.r4.model.BooleanType) src);
-    if (src instanceof org.hl7.fhir.r4.model.CanonicalType)
+    case "canonical":
       return Canonical40_N.convertCanonical((org.hl7.fhir.r4.model.CanonicalType) src);
-    if (src instanceof org.hl7.fhir.r4.model.CodeType)
-      return Code40_N.convertCode((org.hl7.fhir.r4.model.CodeType) src);
-    if (src instanceof org.hl7.fhir.r4.model.DateType)
+    case "code":
+      if (src instanceof org.hl7.fhir.r4.model.CodeType)
+        return Code40_N.convertCode((org.hl7.fhir.r4.model.CodeType) src);
+      break;
+    case "date":
       return Date40_N.convertDate((org.hl7.fhir.r4.model.DateType) src);
-    if (src instanceof org.hl7.fhir.r4.model.DateTimeType)
+    case "dateTime":
       return DateTime40_N.convertDateTime((org.hl7.fhir.r4.model.DateTimeType) src);
-    if (src instanceof org.hl7.fhir.r4.model.DecimalType)
+    case "decimal":
       return Decimal40_N.convertDecimal((org.hl7.fhir.r4.model.DecimalType) src);
-    if (src instanceof org.hl7.fhir.r4.model.IdType) return Id40_N.convertId((org.hl7.fhir.r4.model.IdType) src);
-    if (src instanceof org.hl7.fhir.r4.model.InstantType)
+    case "id":
+      return Id40_N.convertId((org.hl7.fhir.r4.model.IdType) src);
+    case "instant":
       return Instant40_N.convertInstant((org.hl7.fhir.r4.model.InstantType) src);
-    if (src instanceof org.hl7.fhir.r4.model.UnsignedIntType)
+    case "unsignedInt":
       return UnsignedInt40_N.convertUnsignedInt((org.hl7.fhir.r4.model.UnsignedIntType) src);
-    if (src instanceof org.hl7.fhir.r4.model.PositiveIntType)
+    case "positiveInt":
       return PositiveInt40_N.convertPositiveInt((org.hl7.fhir.r4.model.PositiveIntType) src);
-    if (src instanceof org.hl7.fhir.r4.model.IntegerType)
+    case "integer":
       return Integer40_N.convertInteger((org.hl7.fhir.r4.model.IntegerType) src);
-    if (src instanceof org.hl7.fhir.r4.model.MarkdownType)
+    case "markdown":
       return MarkDown40_N.convertMarkdown((org.hl7.fhir.r4.model.MarkdownType) src);
-    if (src instanceof org.hl7.fhir.r4.model.OidType) return Oid40_N.convertOid((org.hl7.fhir.r4.model.OidType) src);
-    if (src instanceof org.hl7.fhir.r4.model.TimeType)
+    case "oid":
+      return Oid40_N.convertOid((org.hl7.fhir.r4.model.OidType) src);
+    case "time":
       return Time40_N.convertTime((org.hl7.fhir.r4.model.TimeType) src);
-    if (src instanceof org.hl7.fhir.r4.model.UrlType) return Url40_N.convertUrl((org.hl7.fhir.r4.model.UrlType) src);
-    if (src instanceof org.hl7.fhir.r4.model.UuidType)
+    case "url":
+      return Url40_N.convertUrl((org.hl7.fhir.r4.model.UrlType) src);
+    case "uuid":
       return Uuid40_N.convertUuid((org.hl7.fhir.r4.model.UuidType) src);
-    if (src instanceof org.hl7.fhir.r4.model.UriType) return Uri40_N.convertUri((org.hl7.fhir.r4.model.UriType) src);
-    if (src instanceof org.hl7.fhir.r4.model.StringType)
+    case "uri":
+      return Uri40_N.convertUri((org.hl7.fhir.r4.model.UriType) src);
+    case "string":
       return String40_N.convertString((org.hl7.fhir.r4.model.StringType) src);
-    if (src instanceof org.hl7.fhir.r4.model.Extension)
+    case "Extension":
       return Extension40_N.convertExtension((org.hl7.fhir.r4.model.Extension) src);
-    if (src instanceof org.hl7.fhir.r4.model.Narrative)
+    case "Narrative":
       return Narrative40_N.convertNarrative((org.hl7.fhir.r4.model.Narrative) src);
-    if (src instanceof org.hl7.fhir.r4.model.Address)
+    case "Address":
       return Address40_N.convertAddress((org.hl7.fhir.r4.model.Address) src);
-    if (src instanceof org.hl7.fhir.r4.model.Age) return Age40_N.convertAge((org.hl7.fhir.r4.model.Age) src);
-    if (src instanceof org.hl7.fhir.r4.model.Annotation)
+    case "Age":
+      return Age40_N.convertAge((org.hl7.fhir.r4.model.Age) src);
+    case "Annotation":
       return Annotation40_N.convertAnnotation((org.hl7.fhir.r4.model.Annotation) src);
-    if (src instanceof org.hl7.fhir.r4.model.Attachment)
+    case "Attachment":
       return Attachment40_N.convertAttachment((org.hl7.fhir.r4.model.Attachment) src);
-    if (src instanceof org.hl7.fhir.r4.model.CodeableConcept)
+    case "CodeableConcept":
       return CodeableConcept40_N.convertCodeableConcept((org.hl7.fhir.r4.model.CodeableConcept) src);
-    if (src instanceof org.hl7.fhir.r4.model.Coding)
+    case "Coding":
       return Coding40_N.convertCoding((org.hl7.fhir.r4.model.Coding) src);
-    if (src instanceof org.hl7.fhir.r4.model.ContactDetail)
+    case "ContactDetail":
       return ContactDetail40_N.convertContactDetail((org.hl7.fhir.r4.model.ContactDetail) src);
-    if (src instanceof org.hl7.fhir.r4.model.ContactPoint)
+    case "ContactPoint":
       return ContactPoint40_N.convertContactPoint((org.hl7.fhir.r4.model.ContactPoint) src);
-    if (src instanceof org.hl7.fhir.r4.model.Count) return Count40_N.convertCount((org.hl7.fhir.r4.model.Count) src);
-    if (src instanceof org.hl7.fhir.r4.model.DataRequirement)
+    case "Count":
+      return Count40_N.convertCount((org.hl7.fhir.r4.model.Count) src);
+    case "DataRequirement":
       return DataRequirement40_N.convertDataRequirement((org.hl7.fhir.r4.model.DataRequirement) src);
-    if (src instanceof org.hl7.fhir.r4.model.Distance)
+    case "Distance":
       return Distance40_N.convertDistance((org.hl7.fhir.r4.model.Distance) src);
-    if (src instanceof org.hl7.fhir.r4.model.Dosage)
+    case "Dosage":
       return Dosage40_N.convertDosage((org.hl7.fhir.r4.model.Dosage) src);
-    if (src instanceof org.hl7.fhir.r4.model.Duration)
+    case "Duration":
       return Duration40_N.convertDuration((org.hl7.fhir.r4.model.Duration) src);
-    if (src instanceof org.hl7.fhir.r4.model.Expression)
+    case "Expression":
       return Expression40_N.convertExpression((org.hl7.fhir.r4.model.Expression) src);
-    if (src instanceof org.hl7.fhir.r4.model.HumanName)
+    case "HumanName":
       return HumanName40_N.convertHumanName((org.hl7.fhir.r4.model.HumanName) src);
-    if (src instanceof org.hl7.fhir.r4.model.Identifier)
+    case "Identifier":
       return Identifier40_N.convertIdentifier((org.hl7.fhir.r4.model.Identifier) src);
-    if (src instanceof org.hl7.fhir.r4.model.MarketingStatus)
+    case "MarketingStatus":
       return MarketingStatus40_N.convertMarketingStatus((org.hl7.fhir.r4.model.MarketingStatus) src);
-    if (src instanceof org.hl7.fhir.r4.model.Meta) return Meta40_N.convertMeta((org.hl7.fhir.r4.model.Meta) src);
-    if (src instanceof org.hl7.fhir.r4.model.Money) return Money40_N.convertMoney((org.hl7.fhir.r4.model.Money) src);
-    if (src instanceof org.hl7.fhir.r4.model.ParameterDefinition)
+    case "Meta":
+      return Meta40_N.convertMeta((org.hl7.fhir.r4.model.Meta) src);
+    case "Money":
+      return Money40_N.convertMoney((org.hl7.fhir.r4.model.Money) src);
+    case "ParameterDefinition":
       return ParameterDefinition40_N.convertParameterDefinition((org.hl7.fhir.r4.model.ParameterDefinition) src);
-    if (src instanceof org.hl7.fhir.r4.model.Period)
+    case "Period":
       return Period40_N.convertPeriod((org.hl7.fhir.r4.model.Period) src);
-    if (src instanceof org.hl7.fhir.r4.model.ProductShelfLife)
+    case "ProductShelfLife":
       return ProductShelfLife40_N.convertProductShelfLife((org.hl7.fhir.r4.model.ProductShelfLife) src);
-    if (src instanceof org.hl7.fhir.r4.model.MoneyQuantity)
-      return MoneyQuantity40_N.convertMoneyQuantity((org.hl7.fhir.r4.model.MoneyQuantity) src);
-    if (src instanceof org.hl7.fhir.r4.model.SimpleQuantity)
-      return SimpleQuantity40_N.convertSimpleQuantity((org.hl7.fhir.r4.model.SimpleQuantity) src);
-    if (src instanceof org.hl7.fhir.r4.model.Quantity)
+    case "Quantity":
+      if (src instanceof org.hl7.fhir.r4.model.MoneyQuantity)
+        return MoneyQuantity40_N.convertMoneyQuantity((org.hl7.fhir.r4.model.MoneyQuantity) src);
+      if (src instanceof org.hl7.fhir.r4.model.SimpleQuantity)
+        return SimpleQuantity40_N.convertSimpleQuantity((org.hl7.fhir.r4.model.SimpleQuantity) src);
       return Quantity40_N.convertQuantity((org.hl7.fhir.r4.model.Quantity) src);
-    if (src instanceof org.hl7.fhir.r4.model.Range) return Range40_N.convertRange((org.hl7.fhir.r4.model.Range) src);
-    if (src instanceof org.hl7.fhir.r4.model.Ratio) return Ratio40_N.convertRatio((org.hl7.fhir.r4.model.Ratio) src);
-    if (src instanceof org.hl7.fhir.r4.model.Reference)
+    case "Range":
+      return Range40_N.convertRange((org.hl7.fhir.r4.model.Range) src);
+    case "Ratio":
+      return Ratio40_N.convertRatio((org.hl7.fhir.r4.model.Ratio) src);
+    case "Reference":
       return Reference40_N.convertReference((org.hl7.fhir.r4.model.Reference) src);
-    if (src instanceof org.hl7.fhir.r4.model.RelatedArtifact)
+    case "RelatedArtifact":
       return RelatedArtifact40_N.convertRelatedArtifact((org.hl7.fhir.r4.model.RelatedArtifact) src);
-    if (src instanceof org.hl7.fhir.r4.model.SampledData)
+    case "SampledData":
       return SampledData40_N.convertSampledData((org.hl7.fhir.r4.model.SampledData) src);
-    if (src instanceof org.hl7.fhir.r4.model.Signature)
+    case "Signature":
       return Signature40_N.convertSignature((org.hl7.fhir.r4.model.Signature) src);
-    if (src instanceof org.hl7.fhir.r4.model.Timing)
+    case "Timing":
       return Timing40_N.convertTiming((org.hl7.fhir.r4.model.Timing) src);
-    if (src instanceof org.hl7.fhir.r4.model.TriggerDefinition)
+    case "TriggerDefinition":
       return TriggerDefinition40_N.convertTriggerDefinition((org.hl7.fhir.r4.model.TriggerDefinition) src);
-    if (src instanceof org.hl7.fhir.r4.model.UsageContext)
+    case "UsageContext":
       return UsageContext40_N.convertUsageContext((org.hl7.fhir.r4.model.UsageContext) src);
-    if (src instanceof org.hl7.fhir.r4.model.ElementDefinition)
+    case "ElementDefinition":
       return ElementDefinition40_N.convertElementDefinition((org.hl7.fhir.r4.model.ElementDefinition) src);
+    default:
+      break;
+    }
     if (advisor.failFastOnNullOrUnknownEntry()) {
       throw new FHIRException("The type " + src.fhirType()+" cannot be converted from R4 to RN");
     } else {
@@ -180,108 +198,124 @@ public class Type40_N {
 
   public org.hl7.fhir.r4.model.Type convertType(org.hl7.fhir.model.core.DataType src) throws FHIRException {
     if (src == null || src.isEmpty()) return null;
-    if (src instanceof org.hl7.fhir.model.core.Base64BinaryType)
+    switch (src.fhirType()) {
+    case "base64Binary":
       return Base64Binary40_N.convertBase64Binary((org.hl7.fhir.model.core.Base64BinaryType) src);
-    if (src instanceof org.hl7.fhir.model.core.BooleanType)
+    case "boolean":
       return Boolean40_N.convertBoolean((org.hl7.fhir.model.core.BooleanType) src);
-    if (src instanceof org.hl7.fhir.model.core.CanonicalType)
+    case "canonical":
       return Canonical40_N.convertCanonical((org.hl7.fhir.model.core.CanonicalType) src);
-    if (src instanceof org.hl7.fhir.model.core.CodeType)
-      return Code40_N.convertCode((org.hl7.fhir.model.core.CodeType) src);
-    if (src instanceof org.hl7.fhir.model.core.DateType)
+    case "code":
+      if (src instanceof org.hl7.fhir.model.core.CodeType)
+        return Code40_N.convertCode((org.hl7.fhir.model.core.CodeType) src);
+      break;
+    case "date":
       return Date40_N.convertDate((org.hl7.fhir.model.core.DateType) src);
-    if (src instanceof org.hl7.fhir.model.core.DateTimeType)
+    case "dateTime":
       return DateTime40_N.convertDateTime((org.hl7.fhir.model.core.DateTimeType) src);
-    if (src instanceof org.hl7.fhir.model.core.DecimalType)
+    case "decimal":
       return Decimal40_N.convertDecimal((org.hl7.fhir.model.core.DecimalType) src);
-    if (src instanceof org.hl7.fhir.model.core.IdType) return Id40_N.convertId((org.hl7.fhir.model.core.IdType) src);
-    if (src instanceof org.hl7.fhir.model.core.InstantType)
+    case "id":
+      return Id40_N.convertId((org.hl7.fhir.model.core.IdType) src);
+    case "instant":
       return Instant40_N.convertInstant((org.hl7.fhir.model.core.InstantType) src);
-    if (src instanceof org.hl7.fhir.model.core.MarkdownType)
+    case "markdown":
       return MarkDown40_N.convertMarkdown((org.hl7.fhir.model.core.MarkdownType) src);
-    if (src instanceof org.hl7.fhir.model.core.OidType) return Oid40_N.convertOid((org.hl7.fhir.model.core.OidType) src);
-    if (src instanceof org.hl7.fhir.model.core.PositiveIntType)
+    case "oid":
+      return Oid40_N.convertOid((org.hl7.fhir.model.core.OidType) src);
+    case "positiveInt":
       return PositiveInt40_N.convertPositiveInt((org.hl7.fhir.model.core.PositiveIntType) src);
-    if (src instanceof org.hl7.fhir.model.core.StringType)
+    case "string":
       return String40_N.convertString((org.hl7.fhir.model.core.StringType) src);
-    if (src instanceof org.hl7.fhir.model.core.TimeType)
+    case "time":
       return Time40_N.convertTime((org.hl7.fhir.model.core.TimeType) src);
-    if (src instanceof org.hl7.fhir.model.core.UnsignedIntType)
+    case "unsignedInt":
       return UnsignedInt40_N.convertUnsignedInt((org.hl7.fhir.model.core.UnsignedIntType) src);
-    if (src instanceof org.hl7.fhir.model.core.IntegerType)
+    case "integer":
       return Integer40_N.convertInteger((org.hl7.fhir.model.core.IntegerType) src);
-    if (src instanceof org.hl7.fhir.model.core.Integer64Type)
+    case "integer64":
       return Integer40_N.convertInteger64((org.hl7.fhir.model.core.Integer64Type) src);
-    if (src instanceof org.hl7.fhir.model.core.UrlType) return Url40_N.convertUrl((org.hl7.fhir.model.core.UrlType) src);
-    if (src instanceof org.hl7.fhir.model.core.UuidType)
+    case "url":
+      return Url40_N.convertUrl((org.hl7.fhir.model.core.UrlType) src);
+    case "uuid":
       return Uuid40_N.convertUuid((org.hl7.fhir.model.core.UuidType) src);
-    if (src instanceof org.hl7.fhir.model.core.UriType) return Uri40_N.convertUri((org.hl7.fhir.model.core.UriType) src);
-    if (src instanceof org.hl7.fhir.model.core.Extension)
+    case "uri":
+      return Uri40_N.convertUri((org.hl7.fhir.model.core.UriType) src);
+    case "Extension":
       return Extension40_N.convertExtension((org.hl7.fhir.model.core.Extension) src);
-    if (src instanceof org.hl7.fhir.model.core.Narrative)
+    case "Narrative":
       return Narrative40_N.convertNarrative((org.hl7.fhir.model.core.Narrative) src);
-    if (src instanceof org.hl7.fhir.model.core.Address)
+    case "Address":
       return Address40_N.convertAddress((org.hl7.fhir.model.core.Address) src);
-    if (src instanceof org.hl7.fhir.model.core.Age) return Age40_N.convertAge((org.hl7.fhir.model.core.Age) src);
-    if (src instanceof org.hl7.fhir.model.core.Annotation)
+    case "Age":
+      return Age40_N.convertAge((org.hl7.fhir.model.core.Age) src);
+    case "Annotation":
       return Annotation40_N.convertAnnotation((org.hl7.fhir.model.core.Annotation) src);
-    if (src instanceof org.hl7.fhir.model.core.Attachment)
+    case "Attachment":
       return Attachment40_N.convertAttachment((org.hl7.fhir.model.core.Attachment) src);
-    if (src instanceof org.hl7.fhir.model.core.CodeableConcept)
+    case "CodeableConcept":
       return CodeableConcept40_N.convertCodeableConcept((org.hl7.fhir.model.core.CodeableConcept) src);
-    if (src instanceof org.hl7.fhir.model.core.Coding)
+    case "Coding":
       return Coding40_N.convertCoding((org.hl7.fhir.model.core.Coding) src);
-    if (src instanceof org.hl7.fhir.model.core.ContactDetail)
+    case "ContactDetail":
       return ContactDetail40_N.convertContactDetail((org.hl7.fhir.model.core.ContactDetail) src);
-    if (src instanceof org.hl7.fhir.model.core.ContactPoint)
+    case "ContactPoint":
       return ContactPoint40_N.convertContactPoint((org.hl7.fhir.model.core.ContactPoint) src);
-    if (src instanceof org.hl7.fhir.model.core.Count) return Count40_N.convertCount((org.hl7.fhir.model.core.Count) src);
-    if (src instanceof org.hl7.fhir.model.core.DataRequirement)
+    case "Count":
+      return Count40_N.convertCount((org.hl7.fhir.model.core.Count) src);
+    case "DataRequirement":
       return DataRequirement40_N.convertDataRequirement((org.hl7.fhir.model.core.DataRequirement) src);
-    if (src instanceof org.hl7.fhir.model.core.Distance)
+    case "Distance":
       return Distance40_N.convertDistance((org.hl7.fhir.model.core.Distance) src);
-    if (src instanceof org.hl7.fhir.model.core.Dosage)
+    case "Dosage":
       return Dosage40_N.convertDosage((org.hl7.fhir.model.core.Dosage) src);
-    if (src instanceof org.hl7.fhir.model.core.Duration)
+    case "Duration":
       return Duration40_N.convertDuration((org.hl7.fhir.model.core.Duration) src);
-    if (src instanceof org.hl7.fhir.model.core.Expression)
+    case "Expression":
       return Expression40_N.convertExpression((org.hl7.fhir.model.core.Expression) src);
-    if (src instanceof org.hl7.fhir.model.core.HumanName)
+    case "HumanName":
       return HumanName40_N.convertHumanName((org.hl7.fhir.model.core.HumanName) src);
-    if (src instanceof org.hl7.fhir.model.core.Identifier)
+    case "Identifier":
       return Identifier40_N.convertIdentifier((org.hl7.fhir.model.core.Identifier) src);
-    if (src instanceof org.hl7.fhir.model.core.MarketingStatus)
+    case "MarketingStatus":
       return MarketingStatus40_N.convertMarketingStatus((org.hl7.fhir.model.core.MarketingStatus) src);
-    if (src instanceof org.hl7.fhir.model.core.Meta) return Meta40_N.convertMeta((org.hl7.fhir.model.core.Meta) src);
-    if (src instanceof org.hl7.fhir.model.core.Money) return Money40_N.convertMoney((org.hl7.fhir.model.core.Money) src);
-    if (src instanceof org.hl7.fhir.model.core.ParameterDefinition)
+    case "Meta":
+      return Meta40_N.convertMeta((org.hl7.fhir.model.core.Meta) src);
+    case "Money":
+      return Money40_N.convertMoney((org.hl7.fhir.model.core.Money) src);
+    case "ParameterDefinition":
       return ParameterDefinition40_N.convertParameterDefinition((org.hl7.fhir.model.core.ParameterDefinition) src);
-    if (src instanceof org.hl7.fhir.model.core.Period)
+    case "Period":
       return Period40_N.convertPeriod((org.hl7.fhir.model.core.Period) src);
-    if (src instanceof org.hl7.fhir.model.core.ProductShelfLife)
+    case "ProductShelfLife":
       return ProductShelfLife40_N.convertProductShelfLife((org.hl7.fhir.model.core.ProductShelfLife) src);
-    if (src instanceof org.hl7.fhir.model.core.SimpleQuantity)
-      return SimpleQuantity40_N.convertSimpleQuantity((org.hl7.fhir.model.core.SimpleQuantity) src);
-    if (src instanceof org.hl7.fhir.model.core.Quantity)
+    case "Quantity":
+      if (src instanceof org.hl7.fhir.model.core.SimpleQuantity)
+        return SimpleQuantity40_N.convertSimpleQuantity((org.hl7.fhir.model.core.SimpleQuantity) src);
       return Quantity40_N.convertQuantity((org.hl7.fhir.model.core.Quantity) src);
-    if (src instanceof org.hl7.fhir.model.core.Range) return Range40_N.convertRange((org.hl7.fhir.model.core.Range) src);
-    if (src instanceof org.hl7.fhir.model.core.Ratio) return Ratio40_N.convertRatio((org.hl7.fhir.model.core.Ratio) src);
-    if (src instanceof org.hl7.fhir.model.core.Reference)
+    case "Range":
+      return Range40_N.convertRange((org.hl7.fhir.model.core.Range) src);
+    case "Ratio":
+      return Ratio40_N.convertRatio((org.hl7.fhir.model.core.Ratio) src);
+    case "Reference":
       return Reference40_N.convertReference((org.hl7.fhir.model.core.Reference) src);
-    if (src instanceof org.hl7.fhir.model.core.RelatedArtifact)
+    case "RelatedArtifact":
       return RelatedArtifact40_N.convertRelatedArtifact((org.hl7.fhir.model.core.RelatedArtifact) src);
-    if (src instanceof org.hl7.fhir.model.core.SampledData)
+    case "SampledData":
       return SampledData40_N.convertSampledData((org.hl7.fhir.model.core.SampledData) src);
-    if (src instanceof org.hl7.fhir.model.core.Signature)
+    case "Signature":
       return Signature40_N.convertSignature((org.hl7.fhir.model.core.Signature) src);
-    if (src instanceof org.hl7.fhir.model.core.Timing)
+    case "Timing":
       return Timing40_N.convertTiming((org.hl7.fhir.model.core.Timing) src);
-    if (src instanceof org.hl7.fhir.model.core.TriggerDefinition)
+    case "TriggerDefinition":
       return TriggerDefinition40_N.convertTriggerDefinition((org.hl7.fhir.model.core.TriggerDefinition) src);
-    if (src instanceof org.hl7.fhir.model.core.UsageContext)
+    case "UsageContext":
       return UsageContext40_N.convertUsageContext((org.hl7.fhir.model.core.UsageContext) src);
-    if (src instanceof org.hl7.fhir.model.core.ElementDefinition)
+    case "ElementDefinition":
       return ElementDefinition40_N.convertElementDefinition((org.hl7.fhir.model.core.ElementDefinition) src);
+    default:
+      break;
+    }
     if (advisor.failFastOnNullOrUnknownEntry()) {
       throw new FHIRException("The type " + src.fhirType()+" cannot be converted from RN to R4");
     } else {

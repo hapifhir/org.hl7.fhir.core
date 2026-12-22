@@ -1,0 +1,971 @@
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000279109",
+      "concept" : [{
+        "code" : "290002008"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : tx.hl7.cz,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:59f9fe3b-b899-4522-be10-4d63109bd716",
+    "timestamp" : "2026-12-06T05:03:59.593Z",
+    "total" : 1,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "includeDefinition",
+      "valueBoolean" : false
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618"
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "290002008",
+      "display" : "Brittle type 1 diabetes mellitus"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000279109",
+      "filter" : [{
+        "property" : "concept",
+        "op" : "is-a",
+        "value" : "70694009"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : tx.hl7.cz,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
+      "valueBoolean" : true
+    }],
+    "identifier" : "urn:uuid:dac836f6-be40-4744-998b-05c866498408",
+    "timestamp" : "2026-12-06T05:03:59.860Z",
+    "total" : 3,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "includeDefinition",
+      "valueBoolean" : false
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618"
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "70694009",
+      "display" : "Wolfram syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1285518004",
+      "display" : "Wolfram syndrome type 1"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1285519007",
+      "display" : "Wolfram syndrome type 2"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000181102",
+      "concept" : [{
+        "code" : "314208002"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : term.tehik.ee,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:d235491c-cdc2-4de1-99e1-b9d5c266d18c",
+    "timestamp" : "2026-12-06T07:04:02+02:00",
+    "total" : 1,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "version",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "314208002",
+      "display" : "Rapid atrial fibrillation"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000181102",
+      "filter" : [{
+        "property" : "concept",
+        "op" : "is-a",
+        "value" : "282825002"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : term.tehik.ee,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:b1b50c46-da80-47c9-8c20-c077324ddafa",
+    "timestamp" : "2026-12-06T07:04:03+02:00",
+    "total" : 3,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "version",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "282825002",
+      "display" : "Paroxysmal atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "467643831000119105",
+      "display" : "Paroxysmal atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1010405004",
+      "display" : "Paroxysmal atrial fibrillation with rapid ventricular response"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000279109",
+      "filter" : [{
+        "property" : "concept",
+        "op" : "is-a",
+        "value" : "46635009"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : tx.hl7.cz,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
+      "valueBoolean" : true
+    }],
+    "identifier" : "urn:uuid:cb69f5b2-2536-4fcb-9650-672744fd4bd6",
+    "timestamp" : "2026-12-06T05:04:03.533Z",
+    "total" : 21,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "includeDefinition",
+      "valueBoolean" : false
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618"
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "46635009",
+      "display" : "Type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "23045005",
+      "display" : "Insulin dependent diabetes mellitus type 1A"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "28032008",
+      "display" : "Insulin dependent diabetes mellitus type 1B"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "70694009",
+      "display" : "Wolfram syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "190368000",
+      "display" : "Type 1 diabetes mellitus with ulcer"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "190372001",
+      "display" : "Type 1 diabetes mellitus maturity onset"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "199229001",
+      "display" : "Pre-existing type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "290002008",
+      "display" : "Brittle type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "426875007",
+      "display" : "Latent autoimmune diabetes mellitus in adult"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "444073006",
+      "display" : "Uncontrolled type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "444074000",
+      "display" : "Well controlled type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "609564002",
+      "display" : "Pre-existing type 1 diabetes mellitus in pregnancy"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "609566000",
+      "display" : "Pregnancy and type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "703137001",
+      "display" : "Type 1 diabetes mellitus in remission"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "722454003",
+      "display" : "Intellectual disability, craniofacial dysmorphism, hypogonadism, diabetes mellitus syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "870528001",
+      "display" : "Newly diagnosed type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1217068008",
+      "display" : "Fulminant type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1255271005",
+      "display" : "Type 1 diabetes mellitus, central and peripheral neurodegeneration syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1285518004",
+      "display" : "Wolfram syndrome type 1"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1285519007",
+      "display" : "Wolfram syndrome type 2"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "31321000119102",
+      "display" : "Diabetes mellitus type 1 without retinopathy"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : true,
+    "include" : [{
+      "system" : "http://snomed.info/sct",
+      "version" : "http://snomed.info/sct/11000181102",
+      "filter" : [{
+        "property" : "concept",
+        "op" : "is-a",
+        "value" : "49436004"
+      }]
+    }]
+  }
+}}####
+e: {
+  "class" : "UNKNOWN",
+  "source" : term.tehik.ee,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:4bdf851e-218e-4ffa-899a-35c31b4f6707",
+    "timestamp" : "2026-12-06T07:04:03+02:00",
+    "total" : 19,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "version",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "49436004",
+      "display" : "Atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "313377641000119105",
+      "display" : "Atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "120041000119109",
+      "display" : "Atrial fibrillation with rapid ventricular response"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1389267007",
+      "display" : "Atrial fibrillation with slow ventricular response"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "426749004",
+      "display" : "Chronic atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "300996004",
+      "display" : "Controlled atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "715395008",
+      "display" : "Familial atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "233910005",
+      "display" : "Lone atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "706923002",
+      "display" : "Longstanding persistent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "233911009",
+      "display" : "Non-rheumatic atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "282825002",
+      "display" : "Paroxysmal atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "467643831000119105",
+      "display" : "Paroxysmal atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1010405004",
+      "display" : "Paroxysmal atrial fibrillation with rapid ventricular response"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "440028005",
+      "display" : "Permanent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "280797561000119107",
+      "display" : "Permanent atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "440059007",
+      "display" : "Persistent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "489609371000119104",
+      "display" : "Persistent atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "762247006",
+      "display" : "Preexcited atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "314208002",
+      "display" : "Rapid atrial fibrillation"
+    }]
+  }
+},
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "38341003",
+  "display" : "Hypertensive disorder"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Hypertensive disorder",
+  "code" : "38341003",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#38341003 (\"Hypertensive disorder\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#38341003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"38341003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "764146007",
+  "display" : "Penicillin"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Penicillin",
+  "code" : "764146007",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#764146007 (\"Penicillin\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#764146007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"764146007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "44054006",
+  "display" : "Diabetes mellitus type 2"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Type 2 diabetes mellitus",
+  "code" : "44054006",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#44054006 (\"Diabetes mellitus type 2\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#44054006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"44054006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "195967001",
+  "display" : "Asthma"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Asthma",
+  "code" : "195967001",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#195967001 (\"Asthma\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#195967001\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"195967001\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "108774000",
+  "display" : "Anastrozole"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Anastrozole-containing product",
+  "code" : "108774000",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "severity" : "error",
+  "error" : "'Anastrozole' is no longer considered a correct display for code '108774000' (status = inactive). The correct display is one of Anastrozole-containing product,Product containing anastrozole (medicinal product)",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#108774000 (\"Anastrozole\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#108774000\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"108774000\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "INACTIVE_DISPLAY_FOUND"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "display-comment"
+      }],
+      "text" : "'Anastrozole' is no longer considered a correct display for code '108774000' (status = inactive). The correct display is one of Anastrozole-containing product,Product containing anastrozole (medicinal product)"
+    },
+    "expression" : ["Coding.display"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "871875004",
+  "display" : "Tetanus, diphtheria and pertussis vaccine"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product",
+  "code" : "871875004",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "severity" : "error",
+  "error" : "Wrong Display Name 'Tetanus, diphtheria and pertussis vaccine' for http://snomed.info/sct#871875004. Valid display is one of 3 choices: 'Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product' (en), 'Vaccine product containing only Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens (medicinal product)' (en) or 'Diphtheria and pertussis and tetanus vaccine' (en) (for the language(s) '--')",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#871875004 (\"Tetanus, diphtheria and pertussis vaccine\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#871875004\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"871875004\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-display"
+      }],
+      "text" : "Wrong Display Name 'Tetanus, diphtheria and pertussis vaccine' for http://snomed.info/sct#871875004. Valid display is one of 3 choices: 'Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product' (en), 'Vaccine product containing only Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens (medicinal product)' (en) or 'Diphtheria and pertussis and tetanus vaccine' (en) (for the language(s) '--')"
+    },
+    "expression" : ["Coding.display"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "230690007",
+  "display" : "Cerebrovascular accident"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Cerebrovascular accident",
+  "code" : "230690007",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#230690007 (\"Cerebrovascular accident\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#230690007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"230690007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi", "version": "1.0.0", "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : false
+  },
+  {
+    "name" : "incomplete-ok",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : term.tehik.ee,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi",
+  "version" : "1.0.0",
+  "name" : "VSExcludeSctMulti",
+  "title" : "Exclude from SNOMED CT across servers",
+  "status" : "active",
+  "experimental" : false,
+  "expansion" : {
+    "identifier" : "urn:uuid:09737b56-9f73-4db4-b1dd-519c60fe4cb9",
+    "timestamp" : "2026-12-20T20:56:59+02:00",
+    "total" : 32,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "used-codesystem",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "version",
+      "valueUri" : "http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : false
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    }],
+    "contains" : [{
+      "system" : "http://snomed.info/sct",
+      "code" : "49436004",
+      "display" : "Atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "313377641000119105",
+      "display" : "Atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "120041000119109",
+      "display" : "Atrial fibrillation with rapid ventricular response"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1389267007",
+      "display" : "Atrial fibrillation with slow ventricular response"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "426749004",
+      "display" : "Chronic atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "300996004",
+      "display" : "Controlled atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "31321000119102",
+      "display" : "Diabetes mellitus type 1 without retinopathy"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "715395008",
+      "display" : "Familial atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1217068008",
+      "display" : "Fulminant type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "23045005",
+      "display" : "Insulin dependent diabetes mellitus type 1A"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "28032008",
+      "display" : "Insulin dependent diabetes mellitus type 1B"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "722454003",
+      "display" : "Intellectual disability, craniofacial dysmorphism, hypogonadism, diabetes mellitus syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "426875007",
+      "display" : "Latent autoimmune diabetes mellitus in adult"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "233910005",
+      "display" : "Lone atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "706923002",
+      "display" : "Longstanding persistent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "870528001",
+      "display" : "Newly diagnosed type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "233911009",
+      "display" : "Non-rheumatic atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "440028005",
+      "display" : "Permanent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "280797561000119107",
+      "display" : "Permanent atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "440059007",
+      "display" : "Persistent atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "489609371000119104",
+      "display" : "Persistent atrial fibrillation due to heart valve disorder"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "199229001",
+      "display" : "Pre-existing type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "609564002",
+      "display" : "Pre-existing type 1 diabetes mellitus in pregnancy"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "762247006",
+      "display" : "Preexcited atrial fibrillation"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "609566000",
+      "display" : "Pregnancy and type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "46635009",
+      "display" : "Type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "703137001",
+      "display" : "Type 1 diabetes mellitus in remission"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "190372001",
+      "display" : "Type 1 diabetes mellitus maturity onset"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "190368000",
+      "display" : "Type 1 diabetes mellitus with ulcer"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "1255271005",
+      "display" : "Type 1 diabetes mellitus, central and peripheral neurodegeneration syndrome"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "444073006",
+      "display" : "Uncontrolled type 1 diabetes mellitus"
+    },
+    {
+      "system" : "http://snomed.info/sct",
+      "code" : "444074000",
+      "display" : "Well controlled type 1 diabetes mellitus"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-",
+    "CodeSystem http://snomed.info/sct" : "-",
+    "supplements http://snomed.info/sct" : "-",
+    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
+    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------

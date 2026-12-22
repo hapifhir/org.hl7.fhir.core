@@ -1,26 +1,22 @@
 package org.hl7.fhir.validation.instance;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.codec.binary.Base64;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.Property;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.regex.RegexConstants;
 import org.hl7.fhir.utilities.json.model.JsonObject;
+import org.hl7.fhir.utilities.regex.RegexConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
+
+import java.util.*;
 
 public class MatchetypeValidator {
 
@@ -180,8 +176,6 @@ public class MatchetypeValidator {
     if (expectedElement.hasExtension(EXT_OPT_PROP)) {
       //      res.add("$optional-properties$");
       //      res.add("$count-arrays$");
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] optProps = expectedElement.getExtensionString(EXT_OPT_PROP).split("\\,");
       for (String s : optProps) {
         res.add(s);
@@ -193,8 +187,6 @@ public class MatchetypeValidator {
   private List<String> listCountOnlys(Element expectedElement) {
     List<String> res = new ArrayList<>();
     if (expectedElement.hasExtension(EXT_OPT_COUNT)) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] countProps = expectedElement.getExtensionString(EXT_OPT_COUNT).split("\\,");
       for (String s : countProps) {
         res.add(s);
@@ -361,6 +353,7 @@ public class MatchetypeValidator {
     return count;
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "Regex sourced from known RegexConstants; reviewed in RegexConstants")
   private boolean matches(String actualJsonString, String expectedJsonString) {
     if (expectedJsonString.startsWith("$") && expectedJsonString.endsWith("$")) {
       if (expectedJsonString.startsWith("$choice:")) {
@@ -375,9 +368,7 @@ public class MatchetypeValidator {
         }
         return true;
       } else if (expectedJsonString.startsWith("$external:")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
-        String[] cmd = expectedJsonString.substring(1, expectedJsonString.length() - 1).split("\\:");
+        String[] cmd = expectedJsonString.substring(1, expectedJsonString.length() - 1).split(":", 3);
         if (externals != null) {
           String s = externals.asString(cmd[1]);
           return actualJsonString.equals(s);
@@ -395,18 +386,18 @@ public class MatchetypeValidator {
       } else {
         switch (expectedJsonString) {
         case "$$" : return true;
-        case "$instant$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$instant$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.INSTANT_REGEX); return r; }
-        case "$date$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$date$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.DATE_REGEX); return r; }
-        case "$uuid$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$uuid$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.URN_UUID_REGEX); return r; }
         case "$string$": return actualJsonString.equals(actualJsonString.trim());
-        case "$id$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$id$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.ID_REGEX); return r; }
-        case "$url$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$url$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.URL_REGEX); return r; }
-        case "$token$": { @SuppressWarnings("checkstyle:stringImplicitPatternUsage") //Regex sourced from known RegexConstants; reviewed in RegexConstants
+        case "$token$": { //Regex sourced from known RegexConstants; reviewed in RegexConstants
           boolean r = actualJsonString.matches(RegexConstants.TOKEN_REGEX); return r; }
         case "$semver$": return VersionUtilities.isSemVer(actualJsonString, false);
         case "$version$": return matchesVariable(actualJsonString, "version");
@@ -429,8 +420,6 @@ public class MatchetypeValidator {
 
   private List<String> readChoices(String s) {
     List<String> list = new ArrayList<>();
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] choices = s.split("\\|");
     for (String p : choices) {
       list.add(p);
@@ -501,12 +490,12 @@ public class MatchetypeValidator {
         List<String> fragments = readChoices(expected.substring(11, expected.length()-1));
         return "Contains all of "+fragments.toString();
       } else if (expected.startsWith("$external:")) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
-        String[] cmd = expected.substring(1, expected.length() - 1).split(":");
+        String[] cmd = expected.substring(1, expected.length() - 1).split(":", 3);
         if (externals != null) {
           String s = externals.asString(cmd[1]);
           return "'"+s+"' (Ext)";
+        } else if (cmd.length <= 2) {
+          return "Any string (because no external string provided for "+cmd[1]+")";
         } else {
           List<String> fragments = readChoices(cmd[2]);
           return "Contains all of "+fragments.toString()+" (because no external string provided for "+cmd[1]+")";

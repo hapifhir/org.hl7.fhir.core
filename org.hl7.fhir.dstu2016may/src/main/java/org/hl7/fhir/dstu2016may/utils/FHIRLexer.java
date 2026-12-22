@@ -110,11 +110,13 @@ public class FHIRLexer {
 
     if ((current.charAt(0) >= 'A' && current.charAt(0) <= 'Z')
         || (current.charAt(0) >= 'a' && current.charAt(0) <= 'z')) {
-      for (int i = 1; i < current.length(); i++)
-        if (!((current.charAt(1) >= 'A' && current.charAt(1) <= 'Z')
-            || (current.charAt(1) >= 'a' && current.charAt(1) <= 'z')
-            || (current.charAt(1) >= '0' && current.charAt(1) <= '9')))
+      // the same characters next() reads into a name
+      for (int i = 1; i < current.length(); i++) {
+        char ch = current.charAt(i);
+        if (!((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_')) {
           return false;
+        }
+      }
       return true;
     }
     return false;
@@ -180,6 +182,8 @@ public class FHIRLexer {
           cursor++;
           while (cursor < path.length() && (path.charAt(cursor) != '"'))
             cursor++;
+          if (cursor == path.length())
+            throw error("Unterminated string");
           cursor++;
         } else
           while (cursor < path.length() && ((path.charAt(cursor) >= 'A' && path.charAt(cursor) <= 'Z')
@@ -203,8 +207,7 @@ public class FHIRLexer {
         current = path.substring(currentStart, cursor);
       } else if (ch == '{') {
         cursor++;
-        ch = path.charAt(cursor);
-        if (ch == '}')
+        if (cursor < path.length() && path.charAt(cursor) == '}')
           cursor++;
         current = path.substring(currentStart, cursor);
       } else if (ch == '"') {

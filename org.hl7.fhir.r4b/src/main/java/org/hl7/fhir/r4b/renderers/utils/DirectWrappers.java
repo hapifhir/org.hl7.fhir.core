@@ -1,10 +1,5 @@
 package org.hl7.fhir.r4b.renderers.utils;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.DomainResource;
@@ -24,6 +19,11 @@ import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.RendererWrapperImpl;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.WrapperBaseImpl;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Deprecated(forRemoval = true)
 public class DirectWrappers {

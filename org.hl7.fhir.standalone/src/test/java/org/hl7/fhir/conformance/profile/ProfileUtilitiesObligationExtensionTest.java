@@ -1,13 +1,5 @@
 package org.hl7.fhir.conformance.profile;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.model.core.CodeType;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.Extension;
@@ -17,6 +9,14 @@ import org.hl7.fhir.services.conformance.profile.MappingAssistant;
 import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.junit.jupiter.api.Test;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * R6 counterpart of the org.hl7.fhir.r5 test of the same name.

@@ -3,10 +3,8 @@ package org.hl7.fhir.validation.service;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.VersionUtil;
-
 import org.hl7.fhir.validation.instance.utils.CanonicalResourceClient;
 import org.junit.jupiter.api.Test;
-
 
 import java.net.URISyntaxException;
 
@@ -19,6 +17,7 @@ class CanonicalResourceClientTests
   void testGetTerminologyClient() throws URISyntaxException {
     ITerminologyClientN client = new CanonicalResourceClient(mock(IWorkerContext.class)).getTerminologyClient("http://dummyserver/fhir");
 
-    assertEquals("fhir/validator/" + VersionUtil.getVersion(), client.getUserAgent());
+    // the tool's user agent, then this library's version (see VersionUtil.toolingUserAgent)
+    assertEquals("fhir/validator/" + VersionUtil.getVersion() + " fhir-core/" + VersionUtil.getVersion(), client.getUserAgent());
   }
 }

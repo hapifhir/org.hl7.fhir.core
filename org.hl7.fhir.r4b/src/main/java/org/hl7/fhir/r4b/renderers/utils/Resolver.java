@@ -8,7 +8,6 @@ import org.hl7.fhir.r4b.model.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.renderers.utils.BaseWrappers.ResourceWrapper;
 import org.hl7.fhir.r4b.renderers.utils.Resolver.ResourceContextType;
-import org.w3c.dom.Element;
 
 @Deprecated(forRemoval = true)
 public class Resolver {

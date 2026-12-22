@@ -15,11 +15,10 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.*;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
+import java.util.*;
 
 
 @Slf4j
@@ -137,7 +136,7 @@ public class TerminologyCacheManager {
 
   private void zipDirectory(OutputStream outputStream) throws IOException {
     try (ZipOutputStream zs = new ZipOutputStream(outputStream)) {
-      Path pp = Paths.get(cacheFolder);
+      Path pp = ManagedFileAccess.file(cacheFolder).toPath();
       Files.walk(pp)
       .forEach(path -> {
         try {

@@ -1,13 +1,11 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import lombok.Getter;
 import lombok.Setter;
-
-
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class ValidatedFragment {

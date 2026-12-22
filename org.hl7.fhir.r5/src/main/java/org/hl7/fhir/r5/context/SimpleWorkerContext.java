@@ -29,27 +29,16 @@ package org.hl7.fhir.r5.context;
   
  */
 
-import java.io.ByteArrayInputStream;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
-
-import lombok.*;
+import ca.uhn.fhir.parser.DataFormatException;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
+import lombok.*;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.exceptions.TerminologyServiceException;
-import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
 import org.hl7.fhir.r5.formats.IParser;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.formats.XmlParser;
@@ -70,29 +59,43 @@ import org.hl7.fhir.r5.terminologies.JurisdictionUtilities;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClientFactory5;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
+import org.hl7.fhir.r5.utils.PackageHackerR5;
 import org.hl7.fhir.r5.utils.validation.IResourceValidator;
 import org.hl7.fhir.r5.utils.validation.ValidatorSession;
+import org.hl7.fhir.r5.utils.xver.XVerExtensionManager;
 import org.hl7.fhir.r5.utils.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.ByteProvider;
 import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.HTMLClientLogger;
 import org.hl7.fhir.utilities.MagicResources;
-
+import org.hl7.fhir.utilities.TextClientLogger;
 import org.hl7.fhir.utilities.TimeTracker;
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.CSFileInputStream;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.logging.ILoggingService.LogCategory;
 import org.hl7.fhir.utilities.npm.BasePackageCacheManager;
 import org.hl7.fhir.utilities.npm.IPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.PackageResourceInformation;
-
-import ca.uhn.fhir.parser.DataFormatException;
 import org.hl7.fhir.utilities.npm.PackageLoadController;
+import org.hl7.fhir.utilities.settings.FhirSettings;
+
+import java.io.ByteArrayInputStream;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /*
  * This is a stand alone implementation of worker context for use inside a tool.
@@ -350,14 +353,13 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   /**
-   * Known limitation (a bug, not yet fixed): resources loaded here don't go through the package hacks
-   * (PackageHackerR5.fixRegisteredResource and fixLoadedResource), which are only applied on the
-   * registerResourceFromPackage / PackageResourceLoader path. So the work arounds for problems in
-   * published packages - including the SimpleQuantity sqty-1 fix - are not applied to anything loaded here
+   * When there is package information (pi), the resources loaded here go through the package hacks
+   * (PackageHackerR5.fixPackageResource), just like the ones that are lazy loaded. Loose files and zips
+   * (no package information) don't
    */
   private Resource loadDefinitionItem(String name, InputStream stream, IContextResourceLoader loader, ILoadFilter filter, PackageInformation pi) throws IOException, FHIRException {
     if (name.endsWith(".xml"))
-      return loadFromFile(stream, name, loader, filter);
+      return loadFromFile(stream, name, loader, filter, pi);
     else if (name.endsWith(".json"))
       return loadFromFileJson(stream, name, loader, filter, pi);
     else if (name.equals("version.info"))
@@ -367,13 +369,28 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return null;
   }
 
+  /**
+   * @deprecated use {@link #connectToTSServer(ITerminologyClientFactory5, ITerminologyClient5, String)} -
+   * true means the default ecosystem if the server is the default one, and none otherwise
+   * (FhirSettings.getDefaultTxEcosystemFor()); false means none
+   */
+  @Deprecated
   public void connectToTSServer(ITerminologyClientFactory5 factory, ITerminologyClient5 client, boolean useEcosystem) {
+    connectToTSServer(factory, client, useEcosystem ? FhirSettings.getDefaultTxEcosystemFor(client.getAddress()) : null);
+  }
+
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactory5 factory, ITerminologyClient5 client, String ecosystemUrl) {
     terminologyClientManager.setFactory(factory);
     if (txLog == null) {
       txLog = client.getLogger();
     }
     try {
-      terminologyClientManager.setMasterClient(client, useEcosystem);
+      terminologyClientManager.setMasterClient(client, ecosystemUrl);
       txLog("Connect to "+client.getAddress());
     } catch (Exception e) {
       if (canRunWithoutTerminology) {
@@ -391,7 +408,22 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     }      
   }
   
+  /**
+   * @deprecated use {@link #connectToTSServer(ITerminologyClientFactory5, String, String, String, String)} -
+   * true means the default ecosystem if the server is the default one, and none otherwise
+   * (FhirSettings.getDefaultTxEcosystemFor()); false means none
+   */
+  @Deprecated
   public void connectToTSServer(ITerminologyClientFactory5 factory, String address, String software, String log, boolean useEcosystem) {
+    connectToTSServer(factory, address, software, log, useEcosystem ? FhirSettings.getDefaultTxEcosystemFor(address) : null);
+  }
+
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactory5 factory, String address, String software, String log, String ecosystemUrl) {
     try {
       terminologyClientManager.setFactory(factory);
       if (log != null) {
@@ -407,7 +439,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
       // txFactory.makeClient("Tx-Server", txServer, "fhir/publisher", null)
 //      terminologyClientManager.setLogger(txLog);
 //      terminologyClientManager.setUserAgent(userAgent);
-      connectToTSServer(factory, client, useEcosystem);
+      connectToTSServer(factory, client, ecosystemUrl);
       
     } catch (Exception e) {
       e.printStackTrace();
@@ -420,6 +452,10 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
   
 	public Resource loadFromFile(InputStream stream, String name, IContextResourceLoader loader, ILoadFilter filter) throws FHIRException {
+	  return loadFromFile(stream, name, loader, filter, null);
+	}
+
+  private Resource loadFromFile(InputStream stream, String name, IContextResourceLoader loader, ILoadFilter filter, PackageInformation pi) throws FHIRException {
 		Resource f;
 		try {
 		  if (loader != null)
@@ -444,6 +480,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 	        if (path != null) {
 	          e.getResource().setWebPath(path);
 	        }
+	        fixPackageResource(e.getResource(), pi);
 		      cacheResource(e.getResource());
 	      }
 		  }
@@ -453,6 +490,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         if (path != null) {
           f.setWebPath(path);
         }
+        fixPackageResource(f, pi);
 		    cacheResource(f);
 		  }
 		}
@@ -470,6 +508,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         if (r instanceof Bundle)
           f = (Bundle) r;
         else if (filter == null || filter.isOkToLoad(f)) {
+          fixPackageResource(r, pi);
           cacheResourceFromPackage(r, pi);
         }
       }
@@ -483,10 +522,20 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
           if (path != null) {
             e.getResource().setWebPath(path);
           }
+          fixPackageResource(e.getResource(), pi);
           cacheResourceFromPackage(e.getResource(), pi);
         }
     }
     return f;
+  }
+
+  /**
+   * a resource loaded directly from a package (not lazy loaded) gets the same package hacks as one that is lazy loaded
+   */
+  private void fixPackageResource(Resource r, PackageInformation pi) {
+    if (pi != null && r instanceof CanonicalResource) {
+      PackageHackerR5.fixPackageResource((CanonicalResource) r, pi);
+    }
   }
 
 	private void loadFromPack(String path, IContextResourceLoader loader) throws IOException, FHIRException {
@@ -681,11 +730,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 		zip.close();
 	}
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void readVersionInfo(InputStream stream) throws IOException, DefinitionException {
     byte[] bytes = IOUtils.toByteArray(stream);
     binaries.put("version.info", new BytesProvider(bytes));
 
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] vi = new String(bytes).split("\\r?\\n");
     for (String s : vi) {
@@ -745,7 +794,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private void loadFromFile(String filename, IParser p) {
   	Resource r; 
   	try {
-  		r = p.parse(ManagedFileAccess.inStream(filename));
+  		r = p.parseFile(filename);
       if (r.getResourceType() == ResourceType.Bundle) {
         for (BundleEntryComponent e : ((Bundle) r).getEntry()) {
           cacheResource(e.getResource());
@@ -939,4 +988,3 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return packageCacheManager != null;
   }
 }
-

@@ -1,24 +1,25 @@
 package org.hl7.fhir.services.elementmodel;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.hl7.fhir.services.context.ContextUtilities;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.model.Base;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.Property;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionDesignationComponent;
 import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionConstraintComponent;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionMappingComponent;
-import org.hl7.fhir.model.Property;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.AcceptLanguageHeader;
@@ -35,9 +36,9 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.io.IOException;
-import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.*;
 
 /**
  * in here:
@@ -399,7 +400,9 @@ public class LanguageUtils {
   }
 
   private Set<TranslationUnit> findTranslations(String path, String src, List<TranslationUnit> translations) {
-    Set<TranslationUnit> res = new HashSet<>();
+    // in the order they're listed: a translation unit has no hash of its own, so a HashSet would put them in a
+    // different order in every run, and with them the extensions they become
+    Set<TranslationUnit> res = new LinkedHashSet<>();
     for (TranslationUnit translation : translations) {
       if (path.equals(translation.getId()) && src.equals(translation.getSrcText())) {
         res.add(translation);
@@ -707,16 +710,14 @@ public class LanguageUtils {
     return list.list;
   }
 
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "anchored segments, safe")
   private void generateTranslations(Element e, String lang, TranslationUnitCollection list, String path) {
     String npath = pathForElement(path, e);
     String elementPath = e.getProperty().getDefinition().getBase().getPath();
     if (e.getName().equals("extension")) {
       String url = e.getChildValue("url");
-      @SuppressWarnings("checkstyle:patternUsage")
       //anchored segments, safe
       Matcher m = Pattern.compile(INTERVERSION_PATTERN).matcher(url);
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //False positive: Matcher.matches() on m which has been independently reviewed
       boolean matched = m.matches();
       if (matched) {
         elementPath = m.group(1);
@@ -728,14 +729,21 @@ public class LanguageUtils {
       String context = null;
       if (e.getName().equals("extension")) {
         context = id;
-        e = e.getNamedChild("value");
+        // the text is the extension's value; a complex extension (e.g. a cross-version extension for a data type)
+        // has none - it has sub-extensions instead, which are looked at below
+        Element value = e.getNamedChild("value", false);
+        if (value != null) {
+          e = value;
+        }
       } else {
         context = elementPath;        
       }
-      String src = e.primitiveValue();
-      String tgt = getTranslation(e, lang);
-      // no need to check for an existing unit: add() ignores one with the same id and source text
-      list.add(new TranslationUnit(lang, id, context, src, tgt));
+      if (!e.getName().equals("extension")) {
+        String src = e.primitiveValue();
+        String tgt = getTranslation(e, lang);
+        // no need to check for an existing unit: add() ignores one with the same id and source text
+        list.add(new TranslationUnit(lang, id, context, src, tgt));
+      }
     }
     if (e.hasChildren()) {
       for (Element c : e.getChildList()) {
@@ -847,7 +855,19 @@ public class LanguageUtils {
   }
 
   public boolean switchLanguage(Base r, String lang, boolean markLanguage, boolean contained, String resourceLang, String defaultLang, List<ValidationMessage> errors) {
+    return switchLanguage(r, lang, markLanguage, contained, true, resourceLang, defaultLang, errors);
+  }
+
+  /**
+   * @param resourceText true if r is the narrative of a resource (Resource.text), which can be regenerated if
+   *   there's no narrative for the language. Other narratives (e.g. Composition.section.text) cannot be
+   */
+  private boolean switchLanguage(Base r, String lang, boolean markLanguage, boolean contained, boolean resourceText, String resourceLang, String defaultLang, List<ValidationMessage> errors) {
     boolean changed = false;
+    if (r.isResource() && ((Resource) r).hasLanguage()) {
+      // a resource inside another (bundle entry, contained, parameter) may declare its own language
+      resourceLang = ((Resource) r).getLanguage();
+    }
     if (r.isPrimitive()) {
       PrimitiveType<?> dt = (PrimitiveType<?>) r;
       if (keepTranslationsWhenTranslating) {
@@ -879,7 +899,7 @@ public class LanguageUtils {
       if (div != null) {
         Base status = r.getSingleChildValue("status", false);
         XhtmlNode xhtml = div.getXhtml();
-        xhtml = adjustToLang(xhtml, lang, status == null ? null : status.primitiveValue(), resourceLang, defaultLang, errors);
+        xhtml = adjustToLang(xhtml, lang, status == null ? null : status.primitiveValue(), resourceLang, defaultLang, resourceText, errors);
         if (xhtml == null) {
           r.removeChild("div", div);
         } else {
@@ -889,7 +909,7 @@ public class LanguageUtils {
     }
     for (Property p : r.getChildren()) {
       for (Base c : p.getValues()) {
-        changed = switchLanguage(c, lang, markLanguage, p.getName().equals("contained"), resourceLang, defaultLang, errors) || changed;
+        changed = switchLanguage(c, lang, markLanguage, p.getName().equals("contained"), r instanceof DomainResource && p.getName().equals("text"), resourceLang, defaultLang, errors) || changed;
       }
     }
     if (markLanguage && r.isResource() && !contained) {
@@ -910,29 +930,15 @@ public class LanguageUtils {
   public XhtmlNode divForLang(XhtmlNode xhtml, String lang, String resourceLang, String defaultLang, List<ValidationMessage> errors) {
     if (xhtml==null)
       return null;
-   
-    boolean foundLangDivs = false;
-    for (XhtmlNode div : xhtml.getChildNodes()) {
-      if ("div".equals(div.getName())) {
-        String l = div.hasAttribute("lang") ? div.getAttribute("lang") : div.getAttribute("xml:lang");
-        if (l!=null)
-          foundLangDivs = true;
-        if (lang.equals(l)) {
-          return div;
-        }       
-      }
-    }
 
-    // If the base div declares a language that matches, then the whole div is the content 
-    String l = xhtml.hasAttribute("lang") ? xhtml.getAttribute("lang") : xhtml.getAttribute("xml:lang");
-    if (lang.equals(l)) {
-      return xhtml;
+    // look for an exact match on the language first, and then for narrative in the same base language
+    // (e.g. narrative in en-US is fine for en, and vice versa) before deciding there's no narrative for the language
+    XhtmlNode res = findDivForLang(xhtml, lang, resourceLang, defaultLang, true);
+    if (res == null) {
+      res = findDivForLang(xhtml, lang, resourceLang, defaultLang, false);
     }
-    
-    // If there's no language declared at all, then the narrative is presumed to be the language the resource declares
-    // (if there is one), or the default language for the IG if the resource doesn't have a language.
-    if (!foundLangDivs && (resourceLang!=null ? lang.equals(resourceLang) : lang.equals(defaultLang))) {
-      return xhtml;
+    if (res != null) {
+      return res;
     }
     
     // If we didn't find a div for the requested language, then we'll either use narrative div for the default language
@@ -953,6 +959,52 @@ public class LanguageUtils {
     return null;
   }
   
+  private XhtmlNode findDivForLang(XhtmlNode xhtml, String lang, String resourceLang, String defaultLang, boolean exact) {
+    boolean foundLangDivs = false;
+    for (XhtmlNode div : xhtml.getChildNodes()) {
+      if ("div".equals(div.getName())) {
+        String l = div.hasAttribute("lang") ? div.getAttribute("lang") : div.getAttribute("xml:lang");
+        if (l!=null)
+          foundLangDivs = true;
+        if (sameLang(lang, l, exact)) {
+          return div;
+        }       
+      }
+    }
+
+    // If the base div declares a language that matches, then the whole div is the content 
+    String l = xhtml.hasAttribute("lang") ? xhtml.getAttribute("lang") : xhtml.getAttribute("xml:lang");
+    if (sameLang(lang, l, exact)) {
+      return xhtml;
+    }
+    
+    // If there's no language declared at all, then the narrative is presumed to be the language the resource declares
+    // (if there is one), or the default language for the IG if the resource doesn't have a language.
+    if (!foundLangDivs && sameLang(lang, resourceLang != null ? resourceLang : defaultLang, exact)) {
+      return xhtml;
+    }
+    return null;
+  }
+
+  private static boolean sameLang(String lang, String other, boolean exact) {
+    return exact ? lang.equals(other) : langsMatchPrimary(lang, other);
+  }
+
+  /**
+   * true if the two languages have the same primary language subtag - e.g. en, en-US and en-AU all match each other
+   */
+  public static boolean langsMatchPrimary(String lang1, String lang2) {
+    if (lang1 == null || lang2 == null) {
+      return false;
+    }
+    return primaryLang(lang1).equalsIgnoreCase(primaryLang(lang2));
+  }
+
+  private static String primaryLang(String lang) {
+    int i = lang.indexOf('-');
+    return i < 0 ? lang : lang.substring(0, i);
+  }
+
   public static boolean scanForGeneratedNarrative(XhtmlNode x, String lang) {
     RenderingI18nContext rc = new RenderingI18nContext();
     rc.setLocale(Locale.forLanguageTag(lang));
@@ -972,26 +1024,49 @@ public class LanguageUtils {
     return false;
   }
 
-  private XhtmlNode adjustToLang(XhtmlNode xhtml, String lang, String status, String resourceLang, String defaultLang, List<ValidationMessage> errors) {
+  private XhtmlNode adjustToLang(XhtmlNode xhtml, String lang, String status, String resourceLang, String defaultLang, boolean canRegenerate, List<ValidationMessage> errors) {
     if (xhtml == null) {
       return null;
     }
-    xhtml = divForLang(xhtml, lang, resourceLang, defaultLang, errors);
+    XhtmlNode langXhtml = divForLang(xhtml, lang, resourceLang, defaultLang, errors);
     
-    if (xhtml!=null)
+    if (langXhtml!=null)
+      return langXhtml;
+    
+    // only a resource's own narrative gets regenerated. Anything else (e.g. Composition.section.text)
+    // would just be lost, so keep the narrative we have, even though it's not in the right language
+    if (!canRegenerate) {
+      if (errors != null) {
+        errors.add(new ValidationMessage(Source.Publisher, IssueType.BUSINESSRULE, "IG", context.formatMessage(I18nConstants.NARRATIVE_NOT_TRANSLATED_KEPT_SECTION, lang), IssueSeverity.WARNING));
+      }
       return xhtml;
-    
-    // if the root language is null and the status is not additional
-    // it can be regenerated
+    }
+
+    // a resource narrative that was generated is dropped, and gets regenerated in the language. One that was
+    // written (additional, empty, or no status) would lose what was written, so it's kept, in its own language
     if (Utilities.existsInList(status, "generated", "extensions")) {
       return null;
-    }    
-    // well, really, not much we can do...
+    }
+    if (errors != null) {
+      errors.add(new ValidationMessage(Source.Publisher, IssueType.BUSINESSRULE, "IG", context.formatMessage(I18nConstants.NARRATIVE_NOT_TRANSLATED_KEPT_AUTHORED, lang, status == null ? "" : status), IssueSeverity.WARNING));
+    }
     return xhtml;
   }
 
   public boolean switchLanguage(Element e, String lang, boolean markLanguage, String resourceLang, String defaultLang, List<ValidationMessage> errors) throws IOException {
+    return switchLanguage(e, lang, markLanguage, true, resourceLang, defaultLang, errors);
+  }
+
+  /**
+   * @param resourceText true if e is the narrative of a resource (Resource.text), which can be regenerated if
+   *   there's no narrative for the language. Other narratives (e.g. Composition.section.text) cannot be
+   */
+  private boolean switchLanguage(Element e, String lang, boolean markLanguage, boolean resourceText, String resourceLang, String defaultLang, List<ValidationMessage> errors) throws IOException {
     boolean changed = false;
+    if (e.isResource() && e.hasChild("language")) {
+      // a resource inside another (bundle entry, contained, parameter) may declare its own language
+      resourceLang = e.getNamedChildValue("language");
+    }
     if (e.getProperty().isTranslatable()) {
       if (keepTranslationsWhenTranslating) {
         Element ext = getTranslationExtension(e, lang);
@@ -1014,7 +1089,7 @@ public class LanguageUtils {
     }
     if (e.fhirType().equals("Narrative") && e.hasChild("div")) {
       XhtmlNode xhtml = e.getNamedChild("div").getXhtml();
-      xhtml = adjustToLang(xhtml, lang, e.getNamedChildValue("status"), resourceLang, defaultLang, errors);
+      xhtml = adjustToLang(xhtml, lang, e.getNamedChildValue("status"), resourceLang, defaultLang, resourceText, errors);
       if (xhtml == null) {
         e.removeChild("div");
       } else {
@@ -1023,7 +1098,7 @@ public class LanguageUtils {
     }
     if (e.hasChildren()) {
       for (Element c : e.getChildList()) {
-        changed = switchLanguage(c, lang, markLanguage, resourceLang, defaultLang, errors) || changed;
+        changed = switchLanguage(c, lang, markLanguage, e.isResource() && "text".equals(c.getName()), resourceLang, defaultLang, errors) || changed;
       }
     }
     if (markLanguage && e.isResource() && e.getSpecial() != SpecialElement.CONTAINED) {

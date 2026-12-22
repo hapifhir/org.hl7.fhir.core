@@ -1,21 +1,20 @@
 package org.hl7.fhir.services.renderers.spreadsheets;
 
-import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellAddress;
 import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.hl7.fhir.exceptions.DefinitionException;
-import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionContextComponent;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
-import org.hl7.fhir.services.renderers.RendererFactory;
-import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.renderers.RendererFactory;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.openxmlformats.schemas.spreadsheetml.x2006.main.*;
@@ -27,7 +26,6 @@ import java.util.Enumeration;
 import java.util.List;
 
 
-@Slf4j
 public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadsheetGenerator {
   private XmlParser xml = new XmlParser(context.getModelContext());
   private JsonParser json = new JsonParser(context.getModelContext());
@@ -50,7 +48,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   public StructureDefinitionSpreadsheetGenerator renderStructureDefinition(StructureDefinition sd, boolean forMultiple) throws Exception {
     if (sd == null) {
-      log.warn("no structure!");
+      throw new IllegalArgumentException("no structure!");
     }
     if (!sd.hasSnapshot()) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NEEDS_A_SNAPSHOT));
@@ -180,7 +178,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
       for (StructureDefinitionMappingComponent mapKey : sd.getMappingList()) {
         String mapString = "";
         for (ElementDefinitionMappingComponent map : ed.getMappingList()) {
-          if (map.getIdentity().equals(mapKey.getIdentity()))
+          if (java.util.Objects.equals(map.getIdentity(), mapKey.getIdentity()))
             mapString = map.getMap();        
         }
         addCell(row, i++, mapString);
@@ -190,6 +188,7 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
 
   private String itemList(List l) {
     StringBuilder s = new StringBuilder();
+    boolean first = true;
     for (int i =0; i< l.size(); i++) {
       Object o = l.get(i);
       String val = "";
@@ -229,9 +228,12 @@ public class StructureDefinitionSpreadsheetGenerator extends CanonicalSpreadshee
         val = val.substring(val.indexOf("[")+1);
         val = val.substring(0, val.indexOf("]"));
       }
-      s = s.append(val);
-      if (i == 0)
+      // one item a line (a newline went after the first item only, so the rest ran together)
+      if (!first) {
         s.append("\n");
+      }
+      first = false;
+      s.append(val);
     }
     return s.toString();
   }

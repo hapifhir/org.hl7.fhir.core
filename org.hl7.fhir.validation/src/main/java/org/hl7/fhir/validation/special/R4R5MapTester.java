@@ -1,32 +1,9 @@
 package org.hl7.fhir.validation.special;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URISyntaxException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.services.context.IContextResourceLoaderN;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.services.validation.IResourceValidator;
-import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
-import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
-import org.hl7.fhir.services.validation.constants.IdStatus;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext.SimpleWorkerContextBuilder;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
@@ -37,8 +14,20 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.model.fml.StructureMap;
-import org.hl7.fhir.model.fml.StructureMap.StructureMapInputMode;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS;
+import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.context.IContextResourceLoaderN;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.fml.ResolvedGroup;
+import org.hl7.fhir.services.fml.StructureMapTools;
+import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
+import org.hl7.fhir.services.validation.constants.IdStatus;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.context.SimpleWorkerContext.SimpleWorkerContextBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -50,9 +39,23 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.ValidatingFHIRPathHostServices;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.instance.InstanceValidator;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 @Slf4j
 public class R4R5MapTester implements IValidatorResourceFetcher {
@@ -158,14 +161,10 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
   private List<StructureMap> allMaps;
 
   private InstanceValidator validator;
+  private ValidatorSettings validatorSettings;
+  private final ValidatorSession validatorSession = new ValidatorSession();
 
   private StringBuilder validationLog;
-
-  public static void main(String[] args) throws JsonException, IOException {
-    
-    // arg[0] is the location of the fhir-extensions repo
-    new R4R5MapTester().testMaps(args[0], args[1], args[2]);
-  }
 
   public void testMaps(String src, String maps, String filter) throws JsonException, IOException {
     validationLog = new StringBuilder();
@@ -178,7 +177,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 //     context.loadFromPackage(pcm.loadPackage(), null);
     
     loadPackage("hl7.terminology.r5#5.0.0", false);
-    utils = new StructureMapTools(context);
+    utils = ValidatingFHIRPathHostServices.attachTo(new StructureMapTools(context));
     utils.setDebug(false);
         
     loadPackage("hl7.fhir.uv.extensions#dev", maps == null);
@@ -191,16 +190,17 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
     loadPackage("hl7.fhir.r4.core#4.0.1", false);
     loadPackage("hl7.fhir.r4b.core#4.3.0", false);
     
-    validator = new InstanceValidator(context, null, null, null, new ValidatorSettings());
-    validator.setSuppressLoincSnomedMessages(true);
-    validator.setResourceIdRule(IdStatus.REQUIRED);
-    validator.setBestPracticeWarningLevel(BestPracticeWarningLevel.Warning);
-    validator.getExtensionDomains().add("http://hl7.org/fhir/us");
+    validator = new InstanceValidator(context, null, null);
     validator.setFetcher(this);
-    validator.setAllowExamples(true);
-    validator.getSettings().setDebug(false);
-    validator.setForPublication(true);
-    validator.setNoTerminologyChecks(true);
+    validatorSettings = new ValidatorSettings();
+    validatorSettings.setSuppressLoincSnomedMessages(true);
+    validatorSettings.setResourceIdRule(IdStatus.REQUIRED);
+    validatorSettings.setBpWarnings(BestPracticeWarningLevel.Warning);
+    validatorSettings.getExtensionDomains().add("http://hl7.org/fhir/us");
+    validatorSettings.setAllowExamplesInReferences(true);
+    validatorSettings.setDebug(false);
+    validatorSettings.setForPublication(true);
+    validatorSettings.setNoTerminologyChecks(true);
     context.setExpansionParameters(new Parameters());
     
     log("Load R4 Examples");
@@ -220,11 +220,11 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
         JsonObject o = json.getJsonObject(rn);
         StructureDefinition sd = context.fetchTypeDefinition(rn);
         if (sd != null) {
-          List<StructureMap> mapSrc = utils.getMapsForUrl(allMaps, sd.getUrl(), StructureMapInputMode.SOURCE);
-          List<StructureMap> mapTgt = utils.getMapsForUrl(allMaps, sd.getUrl(), StructureMapInputMode.TARGET);
+          List<StructureMap> mapSrc = utils.getMapsForUrl(allMaps, sd.getUrl(), StructureMapInputModeVS.SOURCE);
+          List<StructureMap> mapTgt = utils.getMapsForUrl(allMaps, sd.getUrl(), StructureMapInputModeVS.TARGET);
           changed = checkMaps(sd, o.getJsonObject("r4"), "r4", "http://hl7.org/fhir/4.0", mapSrc, mapTgt, r4Examples) || changed;
           changed = checkMaps(sd, o.getJsonObject("r4b"), "r4b", "http://hl7.org/fhir/4.3", mapSrc, mapTgt, r4bExamples) || changed;
-          JsonParser.compose(json, ManagedFileAccess.outStream(Utilities.path(src, "input", "_data", "conversions.json")), true);
+          JsonParser.compose(json, ManagedFileAccess.file(Utilities.path(src, "input", "_data", "conversions.json")), true);
         }
         log("   .. done");
       }
@@ -252,7 +252,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
     log("Load "+path);
     for (File f : ManagedFileAccess.file(path).listFiles()) {
       if (f.getName().endsWith(".json")) {
-        context.cacheResource(new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).parse(ManagedFileAccess.inStream(f)));
+        context.cacheResource(new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).parseFile(f));
       }
       if (f.getName().endsWith(".fml")) {
         context.cacheResource(utils.parse(FileUtilities.fileToString(f), f.getName()));
@@ -273,8 +273,8 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
   }
 
   private boolean checkMaps(StructureDefinition sd, JsonObject json, String code, String ns, List<StructureMap> mapSrc, List<StructureMap> mapTgt, NpmPackage examples) throws IOException {
-    List<StructureMap> src = utils.getMapsForUrlPrefix(mapSrc, ns, StructureMapInputMode.TARGET);
-    List<StructureMap> tgt = utils.getMapsForUrlPrefix(mapTgt, ns, StructureMapInputMode.SOURCE);
+    List<StructureMap> src = utils.getMapsForUrlPrefix(mapSrc, ns, StructureMapInputModeVS.TARGET);
+    List<StructureMap> tgt = utils.getMapsForUrlPrefix(mapTgt, ns, StructureMapInputModeVS.SOURCE);
     if (src.size() + tgt.size() == 0) {
       json.set("status", "No Maps Defined");
       json.set("testColor", "#dddddd");
@@ -292,12 +292,12 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
       if (sd.getKind() == StructureDefinitionKind.RESOURCE) {
         if (tgt.size() == 1 && src.size() == 1) {
           StructureMap tgtM = tgt.get(0);
-          ResolvedGroup tgtG = utils.getGroupForUrl(tgtM, sd.getUrl(), StructureMapInputMode.TARGET);
-          String tgtU = utils.getInputType(tgtG, StructureMapInputMode.SOURCE);
+          ResolvedGroup tgtG = utils.getGroupForUrl(tgtM, sd.getUrl(), StructureMapInputModeVS.TARGET);
+          String tgtU = utils.getInputType(tgtG, StructureMapInputModeVS.SOURCE);
           assert tgtU.startsWith(ns);
           StructureMap srcM = src.get(0);
-          ResolvedGroup srcG = utils.getGroupForUrl(srcM, sd.getUrl(), StructureMapInputMode.SOURCE);
-          String srcU = utils.getInputType(srcG, StructureMapInputMode.TARGET);
+          ResolvedGroup srcG = utils.getGroupForUrl(srcM, sd.getUrl(), StructureMapInputModeVS.SOURCE);
+          String srcU = utils.getInputType(srcG, StructureMapInputModeVS.TARGET);
           assert srcU.startsWith(ns);
           if (!srcU.equals(tgtU)) {
             json.set("testMessage", "Maps do not round trip to same resource ("+Utilities.tail(srcU)+" -> "+Utilities.tail(tgtU)+") - can't test");            
@@ -374,7 +374,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 
     try {
       List<ValidationMessage> r5validationErrors = new ArrayList<ValidationMessage>();
-      validator.validate(null, r5validationErrors, r5);
+      validator.validate(new ValidationFrame(validatorSettings, validatorSession, r5validationErrors), r5);
       boolean valid = true;
       for (ValidationMessage vm : r5validationErrors) {
         if (vm.isError()) {
@@ -411,13 +411,15 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 
   private void checkSave(String id, String state, Element e) throws FHIRException, FileNotFoundException, IOException {
     if (saveProcess) {
-      new org.hl7.fhir.services.elementmodel.JsonParser(context).compose(e, ManagedFileAccess.outStream(Utilities.path("[tmp]", "r4r5", e.fhirType()+"-"+id+"-"+state+".json")), OutputStyle.PRETTY, id);
+      try (OutputStream stream = ManagedFileAccess.outStream(Utilities.path("[tmp]", "r4r5", e.fhirType()+"-"+id+"-"+state+".json"))) {
+        new org.hl7.fhir.services.elementmodel.JsonParser(context).compose(e, stream, OutputStyle.PRETTY, id);
+      }
     }
   }
 
   private void checkSave(String id, String state, Resource r) throws FHIRException, FileNotFoundException, IOException {
     if (saveProcess) {
-      new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "r4r5", r.fhirType()+"-"+id+"-"+state+".json")), r);
+      new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path("[tmp]", "r4r5", r.fhirType()+"-"+id+"-"+state+".json"), r);
     }
   }
   

@@ -1,9 +1,5 @@
 package org.hl7.fhir.core.generator.codegen.extensions;
 
-import java.io.FileOutputStream;
-import java.util.*;
-
-import com.google.gson.JsonArray;
 import org.hl7.fhir.core.generator.analysis.AnalysisElementInfo;
 import org.hl7.fhir.core.generator.codegen.Configuration;
 import org.hl7.fhir.core.generator.codegen.JavaBaseGenerator;
@@ -12,6 +8,8 @@ import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
+import java.util.*;
 
 public class JavaExtensionsGenerator {
 
@@ -42,7 +40,9 @@ public class JavaExtensionsGenerator {
     List<String> urls = Utilities.sorted(extensions.keySet());
     Set<String> names = new HashSet<>();
     Set<String> dups = new HashSet<>();
-    for (StructureDefinition sd : extensions.values()) {
+    // in url order (not the map's): duplicate names are numbered in the order they're met
+    for (String url : urls) {
+      StructureDefinition sd = extensions.get(url);
       if (names.contains(sd.getName())) {
         dups.add(sd.getName());
         System.out.println("Duplicate name: " + sd.getName() + " " + sd.getVersionedUrl());
@@ -50,7 +50,8 @@ public class JavaExtensionsGenerator {
         names.add(sd.getName());
       }
     }
-    for (StructureDefinition sd : extensions.values()) {
+    for (String url : urls) {
+      StructureDefinition sd = extensions.get(url);
       if (config.getIni().hasProperty("ExtensionNames", sd.getUrl())) {
         sd.setUserData("name", config.getIni().getStringProperty("ExtensionNames", sd.getUrl()));        
       } else if (dups.contains(sd.getName())) {
@@ -66,9 +67,9 @@ public class JavaExtensionsGenerator {
       }
     }    
 
-    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionUtilities.java")), master, config, version, date, jid, elementInfo, genClassList);
+    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionUtilities.java")), master, config, date, version, jid, elementInfo, genClassList);
     gen.start();
-    JavaConstantsGenerator cgen = new JavaConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionDefinitions.java")), master, config, version, date, jid);
+    JavaConstantsGenerator cgen = new JavaConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionDefinitions.java")), master, config, date, version, jid);
     cgen.start();
     for (String url : urls) {
       StructureDefinition sd = extensions.get(url);

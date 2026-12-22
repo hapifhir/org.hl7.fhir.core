@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors;
 
-import static org.hl7.fhir.convertors.VersionConvertorConstants.EXT_TESTSCRIPT_SCOPE;
-
 import org.hl7.fhir.convertors.advisors.impl.BaseAdvisor_40_50;
 import org.hl7.fhir.convertors.context.ConversionContext40_50;
 import org.hl7.fhir.convertors.conv40_50.VersionConvertor_40_50;
@@ -15,6 +13,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import static org.hl7.fhir.convertors.VersionConvertorConstants.EXT_TESTSCRIPT_SCOPE;
 
 /**
  * The TestScript scope extension (EXT_TESTSCRIPT_SCOPE) is turned into TestScript.scope, or comes from it, so the

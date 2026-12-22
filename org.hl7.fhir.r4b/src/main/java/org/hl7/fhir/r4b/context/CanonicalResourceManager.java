@@ -1,5 +1,13 @@
 package org.hl7.fhir.r4b.context;
 
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4b.context.CanonicalResourceManager.CanonicalResourceProxy;
+import org.hl7.fhir.r4b.context.IWorkerContext.PackageVersion;
+import org.hl7.fhir.r4b.model.CanonicalResource;
+import org.hl7.fhir.r4b.model.CodeSystem;
+import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities;
+import org.hl7.fhir.utilities.VersionUtilities;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -8,16 +16,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4b.context.CanonicalResourceManager.CanonicalResourceProxy;
-import org.hl7.fhir.r4b.context.IWorkerContext.PackageVersion;
-import org.hl7.fhir.r4b.model.CanonicalResource;
-import org.hl7.fhir.r4b.model.CodeSystem;
-import org.hl7.fhir.r4b.model.DomainResource;
-import org.hl7.fhir.r4b.terminologies.CodeSystemUtilities;
-
-import org.hl7.fhir.utilities.VersionUtilities;
 
 /**
  * This manages a cached list of resources, and provides high speed access by
@@ -37,7 +35,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     private String id;
     private String url;
     private String version;
-    private CanonicalResource resource;
+    private volatile CanonicalResource resource; // only set once it's fully prepared (see getResource())
 
     public CanonicalResourceProxy(String type, String id, String url, String version) {
       super();
@@ -75,14 +73,25 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       return version != null;
     }
 
+    /**
+     * Thread safe: the resource is loaded once, under a lock, and only published (assigned to the field) once it is
+     * fully prepared, so another thread never sees it half done (e.g. a CodeSystem that isn't cross-linked yet)
+     */
     public CanonicalResource getResource() throws FHIRException {
-      if (resource == null) {
-        resource = loadResource();
-        if (resource instanceof CodeSystem) {
-          CodeSystemUtilities.crossLinkCodeSystem((CodeSystem) resource);
+      CanonicalResource res = resource;
+      if (res == null) {
+        synchronized (this) {
+          res = resource;
+          if (res == null) {
+            res = loadResource();
+            if (res instanceof CodeSystem) {
+              CodeSystemUtilities.crossLinkCodeSystem((CodeSystem) res);
+            }
+            resource = res;
+          }
         }
       }
-      return resource;
+      return res;
     }
 
     public void setResource(CanonicalResource resource) {

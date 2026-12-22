@@ -1,24 +1,13 @@
 package org.hl7.fhir.elementmodel;
 
-import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.util.Base64URL;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.services.elementmodel.Manager;
-import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.standalone.testing.TestingUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.junit.jupiter.api.Test;
+import com.nimbusds.jose.*;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileOutputStream;
 import java.text.ParseException;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 
 public class SignatureTest {

@@ -30,19 +30,19 @@ package org.hl7.fhir.dstu2.model;
 */
 
 // Generated on Wed, Jul 13, 2016 05:32+1000 for FHIR v1.0.2
-import java.util.ArrayList;
-import java.util.List;
-
-import org.hl7.fhir.dstu2.model.Enumerations.BindingStrength;
-import org.hl7.fhir.dstu2.model.Enumerations.BindingStrengthEnumFactory;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
+import org.hl7.fhir.dstu2.model.Enumerations.BindingStrength;
+import org.hl7.fhir.dstu2.model.Enumerations.BindingStrengthEnumFactory;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
 import org.hl7.fhir.instance.model.api.ICompositeType;
-import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Captures constraints on each element within the resource, profile, or

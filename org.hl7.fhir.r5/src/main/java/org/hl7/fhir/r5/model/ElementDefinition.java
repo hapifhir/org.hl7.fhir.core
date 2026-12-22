@@ -31,22 +31,21 @@ package org.hl7.fhir.r5.model;
 
 // Generated on Thu, Mar 23, 2023 19:59+1100 for FHIR v5.0.0
 
-import java.util.ArrayList;
-import java.util.List;
-
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
-import org.hl7.fhir.instance.model.api.ICompositeType;
-import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import  org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 import  org.hl7.fhir.r5.model.Enumerations.BindingStrengthEnumFactory;
 import  org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
-import org.hl7.fhir.utilities.Utilities;
-
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseDatatypeElement;
+import org.hl7.fhir.instance.model.api.ICompositeType;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
+import org.hl7.fhir.utilities.Utilities;
+
+import java.util.ArrayList;
+import java.util.List;
 /**
  * ElementDefinition Type: Captures constraints on each element within the resource, profile, or extension.
  */
@@ -4674,7 +4673,7 @@ public boolean hasTarget() {
 
   @Override
   public String toString() {
-    return key + ":" + expression + (severity == null ? "("+severity.asStringValue()+")" : "");
+    return key + ":" + expression + (severity != null ? "("+severity.asStringValue()+")" : "");
   }
 
   }
@@ -13225,4 +13224,3 @@ If a pattern[x] is declared on a repeating element, the pattern applies to all r
 // end addition
 
 }
-

@@ -4,25 +4,25 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
-import org.hl7.fhir.model.core.VersionResolutionRules;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.model.core.ElementDefinition;
-import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.utilities.*;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.json.model.*;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
+import org.hl7.fhir.utilities.*;
+import org.hl7.fhir.utilities.json.model.*;
 
 import java.io.*;
 import java.math.BigDecimal;
@@ -72,6 +72,8 @@ public class JsonParser extends ParserBase {
   private boolean elideElements;
 
   @Getter @Setter private boolean canonicalizeXhtml;
+  // canonical output writes decimals as they are in the resource (the JAdES proposal's json-lexical, for discussion)
+  @Getter @Setter private boolean lexicalNumbers;
 //  private boolean suppressResourceType;
 
   private Element baseElement;
@@ -330,15 +332,6 @@ public class JsonParser extends ParserBase {
     return null;
   }
   
-  private JsonProperty getJsonPropertyByBaseName(String name, List<JsonProperty> children) {
-    for (JsonProperty p : children) {
-      if (p.getTag() == 0 && p.getName().startsWith(name)) {
-        return p;
-      }
-    }
-    return null;
-  }
-  
   private void processChildren(List<ValidationMessage> errors, String path, JsonObject object) {
     for (JsonProperty p : object.getProperties()) {
       if (p.isUnquotedName()) {
@@ -369,20 +362,17 @@ public class JsonParser extends ParserBase {
         }
       } else { 
         String baseName = property.getJsonName().substring(0, property.getName().length()-3);
-        jp = getJsonPropertyByBaseName(baseName, children);
-        JsonProperty jp1 = getJsonPropertyByBaseName("_"+baseName, children);
-        if (jp != null || jp1 != null) {
-          for (TypeRefComponent type : property.getDefinition().getTypeList()) {
-            String eName = baseName + Utilities.capitalize(type.getWorkingCode());
-            if ((jp != null && jp.getName().equals(eName) || (jp1 != null && jp1.getName().equals("_"+eName)))) {
-              if (!isPrimitive(type.getWorkingCode()) && jp != null) {
-                parseChildComplex(errors, path, jp, context, property, eName, false);
-                break;
-              } else if (isPrimitive(type.getWorkingCode()) && (jp != null || jp1 != null)) {
-                parseChildPrimitive(errors, jp, jp1, context, property, path, eName, false);
-                break;
-              }
-            }
+        // look for the type names, not just the base name: valueSet is not value[x] (#2771)
+        for (TypeRefComponent type : property.getDefinition().getTypeList()) {
+          String eName = baseName + Utilities.capitalize(type.getWorkingCode());
+          jp = getJsonPropertyByName(eName, children);
+          JsonProperty jp1 = getJsonPropertyByName("_"+eName, children);
+          if (!isPrimitive(type.getWorkingCode()) && jp != null) {
+            parseChildComplex(errors, path, jp, context, property, eName, false);
+            break;
+          } else if (isPrimitive(type.getWorkingCode()) && (jp != null || jp1 != null)) {
+            parseChildPrimitive(errors, jp, jp1, context, property, path, eName, false);
+            break;
           }
         }
       }
@@ -645,6 +635,10 @@ public class JsonParser extends ParserBase {
           if (arr2 != null && arr2.isExtraComma()) {
             logError(errors, "2022-11-26", arr2.getEnd().getLine(), arr2.getEnd().getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.JSON_COMMA_EXTRA, "Array"), IssueSeverity.ERROR);
           }
+          JsonArray empty = arr1 != null && arr1.size() == 0 ? arr1 : arr2 != null && arr2.size() == 0 ? arr2 : null;
+          if (empty != null && !property.canBeEmpty()) {
+            logError(errors, ValidationMessage.NO_RULE_DATE, line(empty), col(empty), npath, IssueType.INVALID, context.formatMessage(I18nConstants.ARRAY_CANNOT_BE_EMPTY), IssueSeverity.ERROR);
+          }
 
           for (int i = 0; i < Math.max(arrC(arr1), arrC(arr2)); i++) {
             JsonElement m = arrI(arr1, i);
@@ -652,7 +646,7 @@ public class JsonParser extends ParserBase {
             if (m != null && m.isJsonString() && arr1.isUnquoted(i)) {
               logError(errors, "2022-11-26", line(m), col(m), path+"."+name+"["+i+"]", IssueType.INVALID, context.formatMessage(I18nConstants.JSON_PROPERTY_VALUE_NO_QUOTES, "item", m.asString()), IssueSeverity.ERROR);
             } else if (m == null && f == null) {
-              if (arr1.size() < arr2.size()) {
+              if (arrC(arr1) < arrC(arr2)) { // either can be absent (#2806)
                 logError(errors, "2026-05-18", line(arr2), col(arr2), path+"."+name, IssueType.INVALID,
                   context.formatMessage(I18nConstants.JSON_PROPERTY_INVALID_ARRAY, i), IssueSeverity.ERROR);
               } else {
@@ -812,7 +806,9 @@ public class JsonParser extends ParserBase {
     markedXhtml = false;
     OutputStreamWriter osw = new OutputStreamWriter(stream, "UTF-8");
     if (style == OutputStyle.CANONICAL) {
-      json = new JsonCreatorCanonical(osw);
+      JsonCreatorCanonical jc = new JsonCreatorCanonical(osw);
+      jc.setLexical(lexicalNumbers);
+      json = jc;
     } else if (style == OutputStyle.PRETTY) {
       json = new JsonCreatorDirect(osw, true, allowComments);
     } else {
@@ -1043,7 +1039,12 @@ public class JsonParser extends ParserBase {
       json.value(Integer.valueOf(item.getValue()));
     } else if (Utilities.existsInList(type, "decimal")) {
       try {
-        json.value(new BigDecimal(item.getValue()));
+        BigDecimal bd = new BigDecimal(item.getValue());
+        if (lexicalNumbers) {
+          json.valueNum(item.getValue()); // (which refuses anything that isn't a JSON number)
+        } else {
+          json.value(bd);
+        }
       } catch (Exception e) {
         throw new NumberFormatException(context.formatMessage(I18nConstants.ERROR_WRITING_NUMBER__TO_JSON, item.getValue()));
       }
@@ -1074,7 +1075,7 @@ public class JsonParser extends ParserBase {
         }
       }
 
-      if ("named-elements".equals(element.getProperty().getDefinition().getExtensionString(ExtensionDefinitions.EXT_EXTENSION_STYLE_NEW, ExtensionDefinitions.EXT_EXTENSION_STYLE_DEPRECATED))) {
+      if ("named-elements".equals(element.getProperty().getExtensionStyle())) {
         composeNamedChildren(path + "." + element.getJsonName(), element);        
       } else {
         Set<String> done = new HashSet<String>();

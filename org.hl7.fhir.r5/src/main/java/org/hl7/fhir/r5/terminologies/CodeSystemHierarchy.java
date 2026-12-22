@@ -1,5 +1,11 @@
 package org.hl7.fhir.r5.terminologies;
 
+import org.hl7.fhir.r5.model.CodeSystem;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
+import org.hl7.fhir.r5.model.CodeSystem.PropertyComponent;
+import org.hl7.fhir.utilities.Utilities;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -8,14 +14,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import javax.annotation.Nonnull;
-
-import org.hl7.fhir.r5.model.CodeSystem;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
-import org.hl7.fhir.r5.model.CodeSystem.PropertyComponent;
-import org.hl7.fhir.utilities.Utilities;
 
 /**
  * The hierarchy of a code system: which concepts are the parents of which.
@@ -154,10 +153,7 @@ public class CodeSystemHierarchy {
     if (!cache) {
       return new CodeSystemHierarchy(cs);
     }
-    // the lock is so that two threads don't build it at the same time, and so that the user data map is
-    // only changed by one thread at a time - as far as this key is concerned. Base.userData isn't
-    // thread safe, so anything else that writes user data on the same code system from another thread
-    // at the same time can still collide with this
+    // the lock is so that two threads don't build it at the same time (Base.userData itself is thread safe)
     synchronized (cs) {
       Object o = cs.getUserData(USER_DATA_NAME);
       if (o instanceof CodeSystemHierarchy && ((CodeSystemHierarchy) o).codeSystem == cs) {

@@ -1,15 +1,14 @@
 package org.hl7.fhir.validation.codegen;
 
-import java.io.FileOutputStream;
+import org.hl7.fhir.model.core.StructureDefinition;
+import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.model.core.StructureDefinition;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 public class JavaExtensionsGenerator {
 
@@ -56,9 +55,9 @@ public class JavaExtensionsGenerator {
       }
     }    
 
-    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "Extensions.java")), master, config, version, date, packageName, elementInfo, genClassList);
+    JavaExtensionsFactoryGenerator gen = new JavaExtensionsFactoryGenerator(ManagedFileAccess.outStream(Utilities.path(path, "Extensions.java")), master, config, date, version, packageName, elementInfo, genClassList);
     gen.start();
-    JavaExtensionsConstantsGenerator cgen = new JavaExtensionsConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionConstants.java")), master, config, version, date, packageName);
+    JavaExtensionsConstantsGenerator cgen = new JavaExtensionsConstantsGenerator(ManagedFileAccess.outStream(Utilities.path(path, "ExtensionConstants.java")), master, config, date, version, packageName);
     cgen.start();
     for (String url : urls) {
       StructureDefinition sd = extensions.get(url);

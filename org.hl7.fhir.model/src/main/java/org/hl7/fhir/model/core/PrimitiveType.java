@@ -77,6 +77,11 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 		dst.myStringValue = myStringValue;
 	}
 
+	/** for copyValues() in a type whose value can be changed: gives this object its own, equal, value. Nothing else changes */
+	void replaceCoercedValue(T value) {
+		myCoercedValue = value;
+	}
+
 	/**
 	 * Subclasses must override to convert a "coerced" value into an encoded one.
 	 * 
@@ -121,6 +126,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public void fromStringValue(String theValue) {
+		checkNotFrozen();
 		myStringValue = theValue;
 		if (theValue == null) {
 			myCoercedValue = null;
@@ -144,12 +150,12 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public boolean hasValue() {
-  	  return !StringUtils.isBlank(getValueAsString());
+  	  return !StringUtils.isEmpty(getValueAsString());
 	}
 
   @Override
   public boolean isEmpty() {
-    return super.isEmpty() && StringUtils.isBlank(getValueAsString());
+    return super.isEmpty() && StringUtils.isEmpty(getValueAsString());
   }
 
 	public boolean isPrimitive() {
@@ -176,6 +182,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	public PrimitiveType<T> setValue(T theValue) {
+		checkNotFrozen();
 		myCoercedValue = theValue;
 		updateStringValue();
 		return this;
@@ -191,6 +198,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
 	}
 
 	protected void updateStringValue() {
+		checkNotFrozen();
 		if (myCoercedValue == null) {
 			myStringValue = null;
 		} else {
@@ -227,6 +235,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
   @Override
   public Base makeProperty(String name) throws FHIRException {
     if ("value".equals(name)) {
+      checkNotFrozen(); // see Base.makeProperty: the caller is about to change it
       return this; 
     } else
       return super.makeProperty(name);
@@ -248,6 +257,7 @@ public abstract class PrimitiveType<T> extends DataType implements IPrimitiveTyp
    * Yes, you can cut yourself with this method... 
    */
   protected void forceStringValue(String value) {
+    checkNotFrozen();
     myStringValue = value;
   }
   

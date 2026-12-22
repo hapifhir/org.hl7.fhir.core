@@ -1,7 +1,5 @@
 package org.hl7.fhir.convertors.conv10_40.resources10_40;
 
-import java.util.List;
-
 import org.hl7.fhir.convertors.context.ConversionContext10_40;
 import org.hl7.fhir.convertors.conv10_40.VersionConvertor_10_40;
 import org.hl7.fhir.convertors.conv10_40.datatypes10_40.Reference10_40;
@@ -18,6 +16,8 @@ import org.hl7.fhir.dstu2.model.ImplementationGuide.GuidePageKind;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.model.ImplementationGuide.GuidePageGeneration;
+
+import java.util.List;
 
 public class ImplementationGuide10_40 {
 

@@ -1,14 +1,15 @@
 package org.hl7.fhir.validation.instance.scoring;
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.fhir.ucum.UcumException;
 import org.fhir.ucum.UcumService;
 import org.hl7.fhir.model.ValidationInformation;
-import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.ValidationResult;
@@ -20,8 +21,15 @@ import org.hl7.fhir.utilities.validation.ValidationOptions;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 
 public class ScoringEngine {
+
+  // compiled once: String.matches compiles the expression on every call
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe")
+  private static final Pattern URI_FORMAT = Pattern.compile(Constants.URI_REGEX);
+  @SuppressFBWarnings(value = "REGEX_EXPLICIT_PATTERN_USAGE", justification = "Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe")
+  private static final Pattern LOCAL_REF_FORMAT = Pattern.compile(Constants.LOCAL_REF_REGEX);
 
   private IWorkerContext context;
   private FHIRPathEngine fpe;
@@ -184,8 +192,6 @@ public class ScoringEngine {
         } else if (rule.startsWith("regex:")) {
           String regex = rule.substring(6);
           try {
-            @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-            //False positive: RegexTimeout.matches is the approved timeout wrapper
             boolean result = RegexTimeout.matches(element.primitiveValue(),regex);
             return result;
           } catch (TimeoutException e) {
@@ -417,19 +423,17 @@ public class ScoringEngine {
     }
   }
 
-  @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-  //Regexes sourced from Constants.URI_REGEX/LOCAL_REF_REGEX; non-overlapping resource name alternation, safe
   private boolean checkReferenceRule(String path, Element element, String rule, List<String> reasons) {
     String ref = element.getNamedChildValue("reference");
     switch (rule) {
       case "reference":
         return ref != null;
       case "rest":
-        return ref != null && ref.matches(Constants.URI_REGEX);
+        return ref != null && URI_FORMAT.matcher(ref).matches();
       case "local-rest":
-        return ref != null && ref.matches(Constants.LOCAL_REF_REGEX);
+        return ref != null && LOCAL_REF_FORMAT.matcher(ref).matches();
       case "absolute":
-        return ref != null && ref.matches(Constants.URI_REGEX) && Utilities.isAbsoluteUrl(ref);
+        return ref != null && URI_FORMAT.matcher(ref).matches() && Utilities.isAbsoluteUrl(ref);
       case "identifier":
         return element.hasChild("identifier");
       case "display":

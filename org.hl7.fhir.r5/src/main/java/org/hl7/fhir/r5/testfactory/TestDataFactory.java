@@ -1,20 +1,5 @@
 package org.hl7.fhir.r5.testfactory;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.PrintStream;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.UUID;
-
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -40,7 +25,6 @@ import org.hl7.fhir.r5.testfactory.dataprovider.ValueSetDataProvider;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.http.HTTPResult;
@@ -49,9 +33,26 @@ import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.PrintStream;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
 
 @Slf4j
-public class TestDataFactory {
+public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionContext {
+
+  /** how long a factory may run, by default: 10 minutes */
+  public static final long DEFAULT_MAX_EXECUTION_MILLIS = 10 * 60 * 1000;
 
   public static class DataTable extends Base {
     List<String> columns = new ArrayList<String>();
@@ -209,9 +210,11 @@ public class TestDataFactory {
   private boolean testing;
   private Map<String, String> profileMap;
   private Locale locale;
+  private long maxExecutionMillis = DEFAULT_MAX_EXECUTION_MILLIS;
+  private org.hl7.fhir.utilities.ExecutionLimits limits;
   
   public TestDataFactory(IWorkerContext context, JsonObject details, LiquidEngine liquid, FHIRPathEngine fpe, String canonical, String rootFolder, String logFolder, Map<String, String> profileMap, Locale locale) throws IOException {
-    super();
+    super(null);
     this.context = context;
     this.rootFolder = rootFolder;
     this.canonical = canonical;
@@ -225,7 +228,7 @@ public class TestDataFactory {
     if (Utilities.noString(name)) {
       throw new FHIRException("Factory has no name");
     }
-    testLog = new PrintStream(new FileOutputStream(Utilities.path(logFolder, name+".log")));
+    testLog = new PrintStream(ManagedFileAccess.outStream(Utilities.path(logFolder, name+".log")));
     format = "json".equals(details.asString("format")) ? FhirFormat.JSON : FhirFormat.XML;
   }
   
@@ -233,7 +236,35 @@ public class TestDataFactory {
     return name;
   }
   
+  /**
+   * The budget for this factory's run. The factory is the app context of everything it runs (Liquid templates, and
+   * the FHIRPath they and the profile mappings use), so the whole run spends this one budget. It starts when
+   * execute() does
+   */
+  @Override
+  public org.hl7.fhir.utilities.ExecutionLimits getExecutionLimits() {
+    if (limits == null) {
+      limits = makeExecutionLimits();
+    }
+    return limits;
+  }
+
+  private org.hl7.fhir.utilities.ExecutionLimits makeExecutionLimits() {
+    return new org.hl7.fhir.utilities.ExecutionLimits(maxExecutionMillis, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_DEPTH,
+        org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_ITEMS, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH);
+  }
+
+  /** how long the factory may run (ms; 0 or less: no limit) */
+  public long getMaxExecutionMillis() {
+    return maxExecutionMillis;
+  }
+
+  public void setMaxExecutionMillis(long maxExecutionMillis) {
+    this.maxExecutionMillis = maxExecutionMillis;
+  }
+
   public void execute() throws FHIRException, IOException {
+    limits = makeExecutionLimits();
     String mode = details.asString( "mode");
     if ("liquid".equals(mode)) {
       executeLiquid();
@@ -281,6 +312,7 @@ public class TestDataFactory {
       logDataScheme(tbl, tables);
       ProfileBasedFactory factory = new ProfileBasedFactory(fpe, localData.getAbsolutePath(), tbl, tables, details.forceArray("mappings"));
       factory.setLog(testLog);
+      factory.setRun(this);
       factory.setTesting(testing);
       factory.setMarkProfile(details.asBoolean("mark-profile"));
       String purl = details.asString( "profile");

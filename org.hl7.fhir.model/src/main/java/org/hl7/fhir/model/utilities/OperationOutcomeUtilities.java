@@ -1,11 +1,11 @@
 package org.hl7.fhir.model.utilities;
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.Narrative.NarrativeStatus;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -286,9 +286,17 @@ public class OperationOutcomeUtilities {
       return TerminologyServiceErrorClass.UNKNOWN;
     }
 
+  /**
+   * The class of an issue a terminology server reported. The transient issue types (transient, lock-error, timeout,
+   * throttled) are about the server at the time it was asked, not the request: SERVER_ERROR, so the request is asked
+   * again next run rather than the failure being cached
+   */
   public static TerminologyServiceErrorClass getTerminologyErrorClass(OperationOutcomeIssueComponent issue) {
     if (issue.getCode() == IssueType.TOOCOSTLY) {
       return TerminologyServiceErrorClass.TOO_COSTLY;
+    } else if (issue.getCode() == IssueType.TRANSIENT || issue.getCode() == IssueType.LOCKERROR
+        || issue.getCode() == IssueType.TIMEOUT || issue.getCode() == IssueType.THROTTLED) {
+      return TerminologyServiceErrorClass.SERVER_ERROR;
     } else {
       return TerminologyServiceErrorClass.UNKNOWN;
     }

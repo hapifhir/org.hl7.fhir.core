@@ -33,6 +33,7 @@ package org.hl7.fhir.r5.utils.structuremap;
 // remember group resolution
 // trace - account for which wasn't transformed in the source
 
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -47,19 +48,17 @@ import org.hl7.fhir.r5.elementmodel.Property;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode;
+import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
 import org.hl7.fhir.r5.fhirpath.FHIRLexer;
+import org.hl7.fhir.r5.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.fhirpath.TypeDetails;
-import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.r5.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.r5.fhirpath.TypeDetails.ProfiledType;
-import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.r5.model.ConceptMap.ConceptMapGroupUnmappedMode;
 import org.hl7.fhir.r5.model.ConceptMap.SourceElementComponent;
 import org.hl7.fhir.r5.model.ConceptMap.TargetElementComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionMappingComponent;
-import org.hl7.fhir.r5.model.Enumeration;
 import org.hl7.fhir.r5.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r5.model.Enumerations.ConceptMapRelationship;
 import org.hl7.fhir.r5.model.Enumerations.FHIRVersion;
@@ -69,13 +68,12 @@ import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionMappingCompo
 import org.hl7.fhir.r5.model.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.r5.model.StructureMap.*;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
-
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FhirPublication;
-
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.xhtml.NodeType;
@@ -777,9 +775,9 @@ public class StructureMapUtilities {
   }
 
   /** if the element name is NOT a valid token then it needs backticks */
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "one anchored character class [A-Za-z_] followed by \\w*, anchored at both ends with ^ and $")
   public static String renderElementName(String name) {
     // if the name isn't a simple identifier, then escaping is required (\w is `A-Za-z0-9_`)
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     // one anchored character class [A-Za-z_] followed by \w*, anchored at both ends with ^ and $
     boolean matches = name.matches("^[A-Za-z_]\\w*$");
     if (matches)
@@ -875,10 +873,10 @@ public class StructureMapUtilities {
     b.append(doco.replace("\r\n", " ").replace("\r", " ").replace("\n", " "));
   }
 
+  @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private static void renderMultilineDoco(StringBuilder b, String doco, int indent) {
     if (Utilities.noString(doco))
       return;
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
     //simple character class split; safe
     String[] lines = doco.split("\\r?\\n");
     for (String line : lines) {
@@ -1861,6 +1859,68 @@ public class StructureMapUtilities {
    * @param target the target resource or element to be populated by the transformation
    * @throws FHIRException
    */
+  /** the most deeply groups can call each other in a transform (each call of a group from a rule is one level) */
+  public static final int MAX_GROUP_DEPTH = 500;
+  /** the longest a transform can take (ms), including the FHIRPath it runs; 0 or less is no limit */
+  private long maxExecutionMillis = org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_MILLIS;
+  /**
+   * the most rules a transform can run: a map can call groups recursively, and one that calls two of them each time
+   * goes exponential, and runs out of memory long before it runs out of time. 0 or less is no limit
+   */
+  private long maxRules = 1000000;
+
+  public long getMaxExecutionMillis() {
+    return maxExecutionMillis;
+  }
+
+  public void setMaxExecutionMillis(long maxExecutionMillis) {
+    this.maxExecutionMillis = maxExecutionMillis;
+  }
+
+  public long getMaxRules() {
+    return maxRules;
+  }
+
+  public void setMaxRules(long maxRules) {
+    this.maxRules = maxRules;
+  }
+
+  /** the budget for a transform */
+  private org.hl7.fhir.utilities.ExecutionLimits makeExecutionLimits() {
+    return new org.hl7.fhir.utilities.ExecutionLimits(maxExecutionMillis, MAX_GROUP_DEPTH, org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_ITEMS,
+        org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH, maxRules);
+  }
+
+  /** before each rule: the transform mustn't be out of time, or have run too many rules */
+  /** the transform mustn't be out of time (as each item a rule's source finds is processed) */
+  private void checkTime(Variables vars) throws FHIRException {
+    org.hl7.fhir.utilities.ExecutionLimits limits = vars.getExecutionLimits();
+    if (limits != null && limits.isOutOfTime()) {
+      throw new FHIRException("The transform didn't finish within " + limits.maxSeconds() + " seconds");
+    }
+  }
+
+  /** a string a transform made (append) mustn't be too long: append(v, v) doubles it, rule after rule */
+  private void checkLength(Variables vars, int length) throws FHIRException {
+    org.hl7.fhir.utilities.ExecutionLimits limits = vars.getExecutionLimits();
+    if (limits != null && limits.isTooLong(length)) {
+      throw new FHIRException("The transform made a string of more than " + limits.getMaxStringLength() + " characters");
+    }
+  }
+
+  private void checkRule(Variables vars) throws FHIRException {
+    org.hl7.fhir.utilities.ExecutionLimits limits = vars.getExecutionLimits();
+    if (limits == null) {
+      return;
+    }
+    if (limits.isOutOfTime()) {
+      throw new FHIRException("The transform didn't finish within " + limits.maxSeconds() + " seconds");
+    }
+    if (!limits.step()) {
+      throw new FHIRException("The transform ran more than " + limits.getMaxSteps() + " rules (groups calling groups too many times?)");
+    }
+  }
+
   public void transform(Object appInfo, Base source, StructureMap map, Base target) throws FHIRException {
     if (fpe == null) {
       throw new Error("This method is not supported because no context was provided");
@@ -1869,7 +1929,7 @@ public class StructureMapUtilities {
     log("Start Transform " + map.getUrl());
     StructureMapGroupComponent g = map.getGroup().get(0);
 
-    Variables vars = new Variables();
+    Variables vars = new Variables(makeExecutionLimits());
     vars.add(VariableMode.INPUT, getInputName(g, StructureMapInputMode.SOURCE, "source"), source);
     if (target != null)
       vars.add(VariableMode.OUTPUT, getInputName(g, StructureMapInputMode.TARGET, "target"), target);
@@ -1908,6 +1968,20 @@ public class StructureMapUtilities {
   }
 
   private void executeGroup(String indent, TransformContext context, StructureMap map, Variables vars, StructureMapGroupComponent group, boolean atRoot) throws FHIRException {
+    org.hl7.fhir.utilities.ExecutionLimits limits = vars.getExecutionLimits();
+    if (limits != null && !limits.enter()) {
+      throw new FHIRException("The transform's groups call each other too deeply (more than " + limits.getMaxDepth() + " levels)");
+    }
+    try {
+      executeGroupInner(indent, context, map, vars, group, atRoot);
+    } finally {
+      if (limits != null) {
+        limits.exit();
+      }
+    }
+  }
+
+  private void executeGroupInner(String indent, TransformContext context, StructureMap map, Variables vars, StructureMapGroupComponent group, boolean atRoot) throws FHIRException {
     // constants belong to the map that declares them: a group runs with its own map's constants,
     // whichever map it was called from, and the caller's are restored when it returns
     StructureMapConstantResolver callerConstants = vars.getConstants();
@@ -1929,6 +2003,7 @@ public class StructureMapUtilities {
   }
 
   private void executeRule(String indent, TransformContext context, StructureMap map, Variables vars, StructureMapGroupComponent group, StructureMapGroupRuleComponent rule, boolean atRoot) throws FHIRException {
+    checkRule(vars);
     log(indent + "rule : " + rule.getName() + "; vars = " + vars.summary());
     Variables srcVars = vars.copy();
     if (rule.getSource().size() != 1)
@@ -1936,6 +2011,7 @@ public class StructureMapUtilities {
     List<Variables> source = processSource(rule.getName(), context, srcVars, rule.getSource().get(0), map.getUrl(), indent);
     if (source != null) {
       for (Variables v : source) {
+        checkTime(vars);
         for (StructureMapGroupRuleTargetComponent t : rule.getTarget()) {
           processTarget(map.getName()+"|"+group.getName()+"|"+rule.getName(), context, v, map, group, t, rule.getSource().size() == 1 ? rule.getSourceFirstRep().getVariable() : null, atRoot, vars);
         }
@@ -1958,7 +2034,7 @@ public class StructureMapUtilities {
           String tgtType = tgt.fhirType();
           ResolvedGroup defGroup = resolveGroupByTypes(map, rule.getName(), group, srcType, tgtType);
           if (defGroup != null){
-            Variables vdef = new Variables();
+            Variables vdef = new Variables(vars.getExecutionLimits());
             vdef.add(VariableMode.INPUT, defGroup.getTargetGroup().getInput().get(0).getName(), src);
             vdef.add(VariableMode.OUTPUT, defGroup.getTargetGroup().getInput().get(1).getName(), tgt);
             executeGroup(indent + "  ", context, defGroup.getTargetMap(), vdef, defGroup.getTargetGroup(), false);
@@ -1979,7 +2055,7 @@ public class StructureMapUtilities {
     if (rg.getTargetGroup().getInput().size() != dependent.getParameter().size()) {
       throw new FHIRException("Rule '" + dependent.getName() + "' has " + rg.getTargetGroup().getInput().size() + " but the invocation has " + dependent.getParameter().size() + " variables");
     }
-    Variables v = new Variables();
+    Variables v = new Variables(vin.getExecutionLimits());
     for (int i = 0; i < rg.getTargetGroup().getInput().size(); i++) {
       StructureMapGroupInputComponent input = rg.getTargetGroup().getInput().get(i);
       StructureMapGroupRuleTargetParameterComponent rdp = dependent.getParameter().get(i);
@@ -2324,6 +2400,9 @@ public class StructureMapUtilities {
             varsForSource.add(VariableMode.INPUT, src.getVariable(), item);
         }
         b.appendIfNotNull(fpe.evaluateToString(varsForSource, null, null, item, expr));
+        if (b.length() > org.hl7.fhir.utilities.ExecutionLimits.DEFAULT_MAX_STRING_LENGTH) {
+          break; // the log is long enough
+        }
       }
       if (b.length() > 0) {
         // the map's log(...) output is for the user: it goes to the transformer services, not just the debug log
@@ -2570,6 +2649,7 @@ public class StructureMapUtilities {
             var appValue = getParamString(vars, tgt.getParameter().get(i));
             sb.append(appValue == null ? "" : appValue);
           }
+          checkLength(vars, sb.length());
           return new StringType(sb.toString());
         case TRANSLATE:
           return translate(context, map, vars, tgt.getParameter());
@@ -2855,8 +2935,6 @@ public class StructureMapUtilities {
           throw new FHIRException("Unable to translate - cannot find map " + conceptMapUrl);
       } else {
         if (conceptMapUrl.contains("#")) {
-          @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-          //single literal character split
           String[] p = conceptMapUrl.split("\\#");
           StructureMap mapU = worker.fetchResource(StructureMap.class, p[0], IWorkerContext.VersionResolutionRules.defaultRule());
           for (Resource r : mapU.getContained()) {

@@ -1,8 +1,5 @@
 package org.hl7.fhir.r4b.formats;
 
-import java.io.FileInputStream;
-import java.io.IOException;
-
 /*
   Copyright (c) 2011+, HL7, Inc.
   All rights reserved.
@@ -32,15 +29,17 @@ import java.io.IOException;
   
 */
 
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
-
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.Resource;
-import org.hl7.fhir.r4b.model.SearchParameter;
+import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.xmlpull.v1.XmlPullParserException;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UnsupportedEncodingException;
 
 /**
  * General interface - either an XML or JSON parser: read or write instances
@@ -117,7 +116,25 @@ public interface IParser {
    */
   public Resource parse(InputStream input) throws IOException, FHIRFormatError;
 
-  public Resource parseAndClose(InputStream input) throws IOException, FHIRFormatError;
+  /**
+   * parse a resource from a file. The file is opened through ManagedFileAccess, and is always closed
+   * when parsing completes (or fails)
+   */
+  default Resource parseFile(String filename) throws IOException, FHIRFormatError {
+    try (InputStream stream = ManagedFileAccess.inStream(filename)) {
+      return parse(stream);
+    }
+  }
+
+  /**
+   * parse a resource from a file. The file is opened through ManagedFileAccess, and is always closed
+   * when parsing completes (or fails)
+   */
+  default Resource parseFile(File file) throws IOException, FHIRFormatError {
+    try (InputStream stream = ManagedFileAccess.inStream(file)) {
+      return parse(stream);
+    }
+  }
 
   /**
    * parse content that is known to be a resource
@@ -195,6 +212,26 @@ public interface IParser {
    * @throws IOException
    */
   public void compose(OutputStream stream, Resource resource) throws IOException;
+
+  /**
+   * Compose a resource to a file. The file is opened through ManagedFileAccess, and is always closed
+   * when composing completes (or fails)
+   */
+  default void composeFile(String filename, Resource resource) throws IOException {
+    try (OutputStream stream = ManagedFileAccess.outStream(filename)) {
+      compose(stream, resource);
+    }
+  }
+
+  /**
+   * Compose a resource to a file. The file is opened through ManagedFileAccess, and is always closed
+   * when composing completes (or fails)
+   */
+  default void composeFile(File file, Resource resource) throws IOException {
+    try (OutputStream stream = ManagedFileAccess.outStream(file)) {
+      compose(stream, resource);
+    }
+  }
 
   /**
    * Compose a resource to a stream, possibly using pretty presentation for a

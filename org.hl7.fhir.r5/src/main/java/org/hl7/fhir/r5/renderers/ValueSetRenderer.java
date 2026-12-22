@@ -1,18 +1,7 @@
 package org.hl7.fhir.r5.renderers;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
+import com.google.common.collect.HashMultimap;
+import com.google.common.collect.Multimap;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
@@ -34,7 +23,9 @@ import org.hl7.fhir.r5.model.Enumerations.PublicationStatus;
 import org.hl7.fhir.r5.model.Expression;
 import org.hl7.fhir.r5.model.Extension;
 import org.hl7.fhir.r5.model.ExtensionHelper;
+import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.PrimitiveType;
+import org.hl7.fhir.r5.model.Reference;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
@@ -60,11 +51,9 @@ import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.SnomedUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
-
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.LoincLinker;
 import org.hl7.fhir.utilities.StandardsStatus;
-
+import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
@@ -72,8 +61,19 @@ import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
-import com.google.common.collect.HashMultimap;
-import com.google.common.collect.Multimap;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 public class ValueSetRenderer extends TerminologyRenderer {
@@ -257,6 +257,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
     boolean hasFragment = generateContentModeNotices(x, vs.getExpansion(), vs);
     generateVersionNotice(x, vs.getExpansion(), vs);
+    generateExpansionIssues(x, vs);
     
     if (ExtensionUtilities.hasExtension(vs.getExpansion(), ExtensionDefinitions.EXT_EXP_TOOCOSTLY)) {
       String msg = null;
@@ -311,7 +312,17 @@ public class ValueSetRenderer extends TerminologyRenderer {
     if (displang == null) {
       displang = findParamValue(vs.getExpansion().getParameter(), "displayLanguage");
     }
-    if (displang == null) {
+    // where the value set gives its own displays, the expansion says what the code system's displays are
+    // (designations with use 'acceptable'): then the display is the value set's, and the code system's has its own column
+    boolean doCSDisplay = hasCodeSystemDisplays(vs.getExpansion().getContains());
+    if (doCSDisplay) {
+      if (displang == null) {
+        tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_VS_DISPLAY));
+      } else {
+        tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_VS_DISPLAY_LANG, displang));
+      }
+      tr.td().b().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_CS_DISPLAY));
+    } else if (displang == null) {
       tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.TX_DISPLAY));
     } else {
       tdDisp.b().tx(context.formatPhrase(RenderingI18nContext.TX_DISPLAY_LANG, displang));
@@ -356,7 +367,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
 
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContains()) {
-      addExpansionRowToTable(t, vs, c, 1, doLevel, doDefinition, doInactive, doVersion, maps, langs, designations, doDesignations, properties, res);
+      addExpansionRowToTable(t, vs, c, 1, doLevel, doDefinition, doInactive, doVersion, doCSDisplay, maps, langs, designations, doDesignations, properties, res);
     }
 
     // now, build observed languages
@@ -471,6 +482,103 @@ public class ValueSetRenderer extends TerminologyRenderer {
     return false;
   }
 
+  private static class ExpansionIssue {
+    private final String severity;
+    private final String text;
+
+    private ExpansionIssue(String severity, String text) {
+      this.severity = severity;
+      this.text = text;
+    }
+
+    private int rank() {
+      switch (severity) {
+      case "fatal": return 0;
+      case "error": return 1;
+      case "warning": return 2;
+      default: return 3;
+      }
+    }
+  }
+
+  /**
+   * Renders the issues associated with the expansion - those in OperationOutcomes referenced by
+   * the expansion-issue extension, along with the unclosed/unclosed-reason extensions, which are
+   * presented as if they were an information issue in the same list
+   */
+  private void generateExpansionIssues(XhtmlNode x, ValueSet vs) {
+    List<ExpansionIssue> issues = new ArrayList<>();
+    for (Extension ext : vs.getExpansion().getExtension()) {
+      if (ExtensionDefinitions.EXT_EXPANSION_ISSUE.equals(ext.getUrl()) && ext.getValue() instanceof Reference) {
+        OperationOutcome oo = findContainedOperationOutcome(vs, ((Reference) ext.getValue()).getReference());
+        if (oo != null) {
+          for (OperationOutcome.OperationOutcomeIssueComponent iss : oo.getIssue()) {
+            String text = iss.hasDetails() && iss.getDetails().hasText() ? iss.getDetails().getText() : iss.getDiagnostics();
+            if (!Utilities.noString(text)) {
+              issues.add(new ExpansionIssue(iss.hasSeverity() ? iss.getSeverity().toCode() : "information", text));
+            }
+          }
+        }
+      }
+    }
+    Extension unclosed = vs.getExpansion().getExtensionByUrl(ExtensionDefinitions.EXT_UNCLOSED);
+    if (unclosed != null && unclosed.hasValue() && "true".equals(unclosed.getValue().primitiveValue())) {
+      Extension reason = vs.getExpansion().getExtensionByUrl(ExtensionDefinitions.EXT_UNCLOSED_REASON);
+      String text = reason != null && reason.hasValue() ? reason.getValue().primitiveValue() : null;
+      issues.add(new ExpansionIssue("information", Utilities.noString(text) ? context.formatPhrase(RenderingI18nContext.VALUE_SET_UNCLOSED) : text));
+    }
+    if (issues.isEmpty()) {
+      return;
+    }
+    issues.sort(Comparator.comparingInt(ExpansionIssue::rank)); // stable, so source order is kept within a level
+    // styled using the bootstrap panel-* and text-* classes in bootstrap-fhir.css. The panel takes
+    // the level of the most serious issue (the list is sorted, so that's the first one)
+    XhtmlNode body = x.div().clss("panel panel-"+issueClassSuffix(issues.get(0))).div().clss("panel-body");
+    if (issues.size() == 1) {
+      body.addText(issues.get(0).text);
+    } else {
+      body.para().tx(context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP_ISSUES));
+      XhtmlNode ul = body.ul();
+      for (ExpansionIssue issue : issues) {
+        XhtmlNode li = ul.li();
+        li.span().clss("text-"+issueClassSuffix(issue)).b().tx(issueLabel(issue)+":");
+        li.tx(" ");
+        li.addText(issue.text);
+      }
+    }
+  }
+
+  private OperationOutcome findContainedOperationOutcome(ValueSet vs, String ref) {
+    if (ref == null || !ref.startsWith("#")) {
+      return null;
+    }
+    String id = ref.substring(1);
+    for (Resource r : vs.getContained()) {
+      if (r instanceof OperationOutcome && id.equals(r.getIdPart())) {
+        return (OperationOutcome) r;
+      }
+    }
+    return null;
+  }
+
+  private String issueLabel(ExpansionIssue issue) {
+    switch (issue.rank()) {
+    case 0:
+    case 1: return context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP_ISSUE_ERROR);
+    case 2: return context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP_ISSUE_WARNING);
+    default: return context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP_ISSUE_INFO);
+    }
+  }
+
+  private String issueClassSuffix(ExpansionIssue issue) {
+    switch (issue.rank()) {
+    case 0:
+    case 1: return "danger";
+    case 2: return "warning";
+    default: return "info";
+    }
+  }
+
   private boolean generateContentModeNotices(XhtmlNode x, ValueSetExpansionComponent expansion, Resource vs) {
     generateContentModeNotice(x, expansion, "example", context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP), vs); 
     return generateContentModeNotice(x, expansion, "fragment", context.formatPhrase(RenderingI18nContext.VALUE_SET_EXP_FRAG), vs); 
@@ -480,9 +588,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     boolean res = false;
     Multimap<String, String> versions = HashMultimap.create();
     for (ValueSetExpansionParameterComponent p : expansion.getParameter()) {
-      if (p.getName().equals(mode)) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
+      if (p.getName().equals(mode) && p.hasValue()) {
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2 && !Utilities.noString(parts[0]))
           versions.put(parts[0], parts[1]);
@@ -590,11 +696,10 @@ public class ValueSetRenderer extends TerminologyRenderer {
     Multimap<String, String> versions = HashMultimap.create();
     Set<String> vlist = new HashSet<>();
     for (ValueSetExpansionParameterComponent p : expansion.getParameter()) {
-      if ((p.getName().startsWith("used-") || p.getName().equals("version")) && !vlist.contains(p.getValue().primitiveValue())) {
+      // ValueSet.expansion.parameter.value[x] is 0..1: a server may report a parameter without a value
+      if ((p.getName().startsWith("used-") || p.getName().equals("version")) && p.hasValue() && !vlist.contains(p.getValue().primitiveValue())) {
         String name = p.getName().equals("version") ? "system" : p.getName().substring(5);
         vlist.add(p.getValue().primitiveValue());
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] parts = ((PrimitiveType) p.getValue()).asStringValue().split("\\|");
         if (parts.length == 2 && !Utilities.noString(parts[0]))
           versions.put(name+"|"+parts[0], parts[1]);
@@ -641,7 +746,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
   private String findParamValue(List<ValueSetExpansionParameterComponent> list, String name) {
     for (ValueSetExpansionParameterComponent p : list) {
       if (name.equals(p.getName())) {
-        return p.getValue().primitiveValue();
+        return p.hasValue() ? p.getValue().primitiveValue() : null;
       }
     }
     return null;
@@ -652,8 +757,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
     u = u.substring(u.indexOf("|")+1);
     // TODO Auto-generated method stub
     if (u.equals("http://snomed.info/sct")) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] parts = v.split("\\/");
       if (parts.length >= 5) {
         String m = describeModule(parts[4]);
@@ -846,7 +949,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
       if (d == null) {
         for (ConceptReferenceDesignationComponent dd : c.getDesignation()) {
           String l = dd.getLanguage();
-          if (lang.equals(l)) {
+          if (lang.equals(l) && dd != getCodeSystemDisplayDesignation(c)) {
             d = dd.getValue();
           }
         }
@@ -942,6 +1045,9 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
     if (context.getDesignationMode() != DesignationMode.NONE) {
       for (ConceptReferenceDesignationComponent d : c.getDesignation()) {
+        if (d == getCodeSystemDisplayDesignation(c)) {
+          continue; // it has its own column
+        }
         String lang = d.getLanguage();
         if (!Utilities.noString(lang)) {
           if (!langs.contains(lang)) {
@@ -963,6 +1069,33 @@ public class ValueSetRenderer extends TerminologyRenderer {
     for (ValueSetExpansionContainsComponent cc : c.getContains()) {
       scanForDesignations(vs, cc, langs, designations);
     }
+  }
+
+  /**
+   * The designation that gives the code system's display for the code, which has its own column: the first, if
+   * there's more than one (any others are shown with the other designations)
+   */
+  private ConceptReferenceDesignationComponent getCodeSystemDisplayDesignation(ValueSetExpansionContainsComponent c) {
+    for (ConceptReferenceDesignationComponent d : c.getDesignation()) {
+      if (ValueSetUtilities.isCodeSystemDisplay(d) && d.hasValue()) {
+        return d;
+      }
+    }
+    return null;
+  }
+
+  private String getCodeSystemDisplay(ValueSetExpansionContainsComponent c) {
+    ConceptReferenceDesignationComponent d = getCodeSystemDisplayDesignation(c);
+    return d == null ? null : d.getValue();
+  }
+
+  private boolean hasCodeSystemDisplays(List<ValueSetExpansionContainsComponent> list) {
+    for (ValueSetExpansionContainsComponent c : list) {
+      if (getCodeSystemDisplay(c) != null || hasCodeSystemDisplays(c.getContains())) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private boolean isBaseLang(ValueSet vs, String lang) {
@@ -993,7 +1126,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }    
   }
 
-  private void addExpansionRowToTable(XhtmlNode t, ValueSet vs, ValueSetExpansionContainsComponent c, int i, boolean doLevel, boolean doDefinition, boolean doInactive, boolean doVersion, List<UsedConceptMap> maps, List<String> langs, Map<String, String> designations, boolean doDesignations, Map<String, String> properties, ResourceWrapper res) throws FHIRFormatError, DefinitionException, IOException {
+  private void addExpansionRowToTable(XhtmlNode t, ValueSet vs, ValueSetExpansionContainsComponent c, int i, boolean doLevel, boolean doDefinition, boolean doInactive, boolean doVersion, boolean doCSDisplay, List<UsedConceptMap> maps, List<String> langs, Map<String, String> designations, boolean doDesignations, Map<String, String> properties, ResourceWrapper res) throws FHIRFormatError, DefinitionException, IOException {
     XhtmlNode tr = t.tr();
     if (ValueSetUtilities.isDeprecated(vs, c)) {
       tr.setAttribute("style", "background-color: #ffeeee");
@@ -1025,6 +1158,13 @@ public class ValueSetRenderer extends TerminologyRenderer {
     td = tr.td();
     if (c.hasDisplayElement())
       td.addText(c.getDisplay());
+    if (doCSDisplay) {
+      td = tr.td();
+      String csd = getCodeSystemDisplay(c);
+      if (csd != null) {
+        td.addText(csd);
+      }
+    }
 
     if (doInactive) {
       td = tr.td();
@@ -1051,6 +1191,11 @@ public class ValueSetRenderer extends TerminologyRenderer {
         td.addText(ps);        
       }
     }
+    if (doDesignations) {
+      addDesignationsToRow(c, designations, tr);
+      addLangaugesToRow(c, langs, tr);
+    }
+    // (the maps come after the designations and languages, as their headings do)
     for (UsedConceptMap m : maps) {
       td = tr.td();
       List<TargetElementComponentWrapper> mappings = findMappingsForCode(c.getCode(), m.getMap());
@@ -1066,10 +1211,6 @@ public class ValueSetRenderer extends TerminologyRenderer {
           td.i().tx("("+mapping.comp.getComment()+")");
       }
     }
-    if (doDesignations) {
-      addDesignationsToRow(c, designations, tr);
-      addLangaugesToRow(c, langs, tr);
-    }
 
     if (context.forPublisher()) {
       XhtmlNode ispan = tr.td().spanClss("copy-text-inline");
@@ -1080,7 +1221,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
       ispan.button("btn-copy", "copy", context.formatPhrase(RenderingI18nContext.STRUC_DEF_COPY_CODING)).attribute("data-clipboard-text", xml).tx(" ");
     }
     for (ValueSetExpansionContainsComponent cc : c.getContains()) {
-      addExpansionRowToTable(t, vs, cc, i+1, doLevel, doDefinition, doInactive, doVersion, maps, langs, designations, doDesignations, properties, res);
+      addExpansionRowToTable(t, vs, cc, i+1, doLevel, doDefinition, doInactive, doVersion, doCSDisplay, maps, langs, designations, doDesignations, properties, res);
     }
   }
 
@@ -1304,9 +1445,9 @@ public class ValueSetRenderer extends TerminologyRenderer {
       String rule = inc.getExtensionString(ExtensionDefinitions.EXT_EXPAND_RULES);
       if (rule != null) {
         switch (rule) {
-        case "all-codes": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_ALL_CODE); 
-        case "ungrouped": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_NOT_FOUND);
-        case "groups-only": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_CONT_STRUC);
+        case "all-codes": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_ALL_CODE); break;
+        case "ungrouped": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_NOT_FOUND); break;
+        case "groups-only": s = context.formatPhrase(RenderingI18nContext.VALUE_SET_CONT_STRUC); break;
         }
       }
     }
@@ -1727,7 +1868,9 @@ public class ValueSetRenderer extends TerminologyRenderer {
         vse = valueset.getExpansion();        
 
       } catch (Exception e1) {
-        return null;
+        // the include can't be expanded (e.g. it lists a code the code system doesn't have): still look
+        // the codes up one by one below, rather than losing the displays and definitions of all of them
+        vse = null;
       }
     }
     

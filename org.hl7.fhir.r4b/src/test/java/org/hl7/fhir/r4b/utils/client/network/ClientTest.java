@@ -147,6 +147,6 @@ class ClientTest {
     server.takeRequest();
     Mockito.verify(mockLogger, Mockito.times(1)).logRequest(Mockito.anyString(), Mockito.anyString(), Mockito.anyList(),
         Mockito.any());
-    Mockito.verify(mockLogger, Mockito.times(1)).logResponse(Mockito.anyString(), Mockito.anyList(), Mockito.any(), Mockito.anyLong());
+    Mockito.verify(mockLogger, Mockito.times(1)).logResponse(Mockito.any(), Mockito.anyString(), Mockito.anyList(), Mockito.any(), Mockito.anyLong());
   }
 }

@@ -31,13 +31,12 @@ package org.hl7.fhir.r5.model;
 
 
 
-import java.io.IOException;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
+
+import java.util.List;
 
 
 public class XhtmlType extends PrimitiveType<String> {
@@ -72,8 +71,11 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   @Override
-  public PrimitiveType<String> copy() {
-    return null;
+  public XhtmlType copy() {
+    // this is a view of a narrative, so the copy is a view of a copy of the narrative: nothing done to it reaches this one's
+    XhtmlType dst = new XhtmlType(place == null ? null : place.copy());
+    copyValues(dst);
+    return dst;
   }
 
   public String getValue() {

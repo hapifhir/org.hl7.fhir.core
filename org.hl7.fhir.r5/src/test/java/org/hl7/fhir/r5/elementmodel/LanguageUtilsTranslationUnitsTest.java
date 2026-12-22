@@ -1,6 +1,15 @@
 package org.hl7.fhir.r5.elementmodel;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.hl7.fhir.r5.context.IWorkerContext;
+import org.hl7.fhir.r5.model.CodeSystem;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r5.model.ElementDefinition;
+import org.hl7.fhir.r5.model.StringType;
+import org.hl7.fhir.r5.model.StructureDefinition;
+import org.hl7.fhir.r5.test.utils.TestingUtilities;
+import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.utilities.i18n.LanguageFileProducer.TranslationUnit;
+import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -10,16 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.hl7.fhir.r5.model.CodeSystem;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-import org.hl7.fhir.r5.model.ElementDefinition;
-import org.hl7.fhir.r5.model.StringType;
-import org.hl7.fhir.r5.model.StructureDefinition;
-import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.r5.test.utils.TestingUtilities;
-import org.hl7.fhir.utilities.UserDataNames;
-import org.hl7.fhir.utilities.i18n.LanguageFileProducer.TranslationUnit;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Pins down what LanguageUtils.generateTranslations produces - which units, in what order, and how
@@ -142,5 +142,26 @@ class LanguageUtilsTranslationUnitsTest {
     assertEquals(unique.size(), units.size(), units.toString());
     assertEquals(List.of("CodeSystem.concept.display|Same", "CodeSystem.concept.definition|Same", "CodeSystem.concept.display|Other", "CodeSystem.concept.definition|Different"),
         units.stream().filter(s -> s.startsWith("CodeSystem.concept.")).collect(Collectors.toList()));
+  }
+
+  /**
+   * A cross-version extension for a translatable element: its value is the text. One that is complex (it has
+   * sub-extensions instead of a value, as when a data type is carried across versions) has no text of its own - it
+   * used to stop the IG publisher with a NullPointerException
+   */
+  @Test
+  void crossVersionExtensions() throws Exception {
+    IWorkerContext context = TestingUtilities.getSharedWorkerContext();
+    String xv = "http://hl7.org/fhir/5.0/StructureDefinition/extension-ActorDefinition.title";
+    String json = "{\"resourceType\":\"CodeSystem\",\"extension\":["
+        + "{\"url\":\"" + xv + "\",\"valueString\":\"Simple\"},"
+        + "{\"url\":\"" + xv + "\",\"extension\":[{\"url\":\"part\",\"valueString\":\"Part\"}]}],"
+        + "\"status\":\"draft\",\"content\":\"complete\"}";
+    Element e = new JsonParser(context).parseSingle(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)), null);
+
+    List<TranslationUnit> list = new LanguageUtils(context).generateTranslations(e, "fr");
+
+    assertEquals(List.of("ActorDefinition.title|Simple"),
+        list.stream().map(tu -> tu.getId() + "|" + tu.getSrcText()).filter(s -> s.startsWith("ActorDefinition.")).collect(Collectors.toList()));
   }
 }

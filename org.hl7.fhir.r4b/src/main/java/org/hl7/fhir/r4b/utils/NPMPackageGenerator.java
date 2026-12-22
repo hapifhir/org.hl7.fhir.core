@@ -29,24 +29,12 @@ package org.hl7.fhir.r4b.utils;
   
  */
 
-import java.io.BufferedOutputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TimeZone;
-import java.util.UUID;
-
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
@@ -61,20 +49,29 @@ import org.hl7.fhir.r4b.model.ImplementationGuide;
 import org.hl7.fhir.r4b.model.ImplementationGuide.ImplementationGuideDependsOnComponent;
 import org.hl7.fhir.r4b.utils.NPMPackageGenerator.Category;
 import org.hl7.fhir.utilities.FileUtilities;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.npm.NpmPackageIndexBuilder;
-import org.hl7.fhir.utilities.npm.ToolsVersion;
+import org.hl7.fhir.utilities.npm.PackageEntryNames;
 import org.hl7.fhir.utilities.npm.PackageGenerator.PackageType;
+import org.hl7.fhir.utilities.npm.ToolsVersion;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonNull;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.GregorianCalendar;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TimeZone;
+import java.util.UUID;
 
 
 @Slf4j
@@ -110,7 +107,8 @@ public class NPMPackageGenerator {
   }
 
   private String destFile;
-  private Set<String> created = new HashSet<String>();
+  // what the duplicate check goes by: the same file to some systems is an error (see PackageEntryNames)
+  private PackageEntryNames entryNames = new PackageEntryNames();
   private TarArchiveOutputStream tar;
   private ByteArrayOutputStream OutputStream;
   private BufferedOutputStream bufferedOutputStream;
@@ -380,8 +378,6 @@ public class NPMPackageGenerator {
     String numeric = cut < 0 ? v : v.substring(0, cut);
     // The -1 limit is load-bearing: the default split drops trailing empty strings, so "5.0.0."
     // would pass both checks below and be emitted raw as an unresolvable dependency value.
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //fixed literal-dot pattern, no user-supplied regex
     String[] parts = numeric.split("\\.", -1);
     if (parts.length < 3) {
       return false;
@@ -538,10 +534,9 @@ public class NPMPackageGenerator {
       path = cat.getDirectory() + name;
     }
 
-    if (created.contains(path)) {
+    if (!entryNames.add(path)) {
       log.warn("Duplicate package file " + path);
     } else {
-      created.add(path);
       TarArchiveEntry entry = new TarArchiveEntry(path);
       entry.setSize(content.length);
       tar.putArchiveEntry(entry);
@@ -583,18 +578,25 @@ public class NPMPackageGenerator {
     loadFiles(rootDir, ManagedFileAccess.file(Utilities.path(rootDir, name)));
   }
 
+  /**
+   * The name of a package entry for a file, from its path relative to the folder being packaged. A tar entry's
+   * separator is /, on every platform, so the platform's separator (\ on Windows) is replaced
+   */
+  static String entryName(String relativePath, char separator) {
+    return relativePath.replace(separator, '/');
+  }
+
   public void loadFiles(String root, File dir, String... noload) throws IOException {
     for (File f : dir.listFiles()) {
       if (!Utilities.existsInList(f.getName(), noload)) {
         if (f.isDirectory()) {
           loadFiles(root, f);
         } else {
-          String path = f.getAbsolutePath().substring(root.length() + 1);
+          String path = entryName(f.getAbsolutePath().substring(root.length() + 1), File.separatorChar);
           byte[] content = FileUtilities.fileToBytes(f);
-          if (created.contains(path))
+          if (!entryNames.add(path))
             log.warn("Duplicate package file " + path);
           else {
-            created.add(path);
             TarArchiveEntry entry = new TarArchiveEntry(path);
             entry.setSize(content.length);
             tar.putArchiveEntry(entry);

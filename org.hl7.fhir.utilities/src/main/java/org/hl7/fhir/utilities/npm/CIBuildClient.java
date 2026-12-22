@@ -41,6 +41,12 @@ public class CIBuildClient {
    **/
   private final Map<String, String> ciPackageUrls = new HashMap<>();
 
+  /**
+   * Why the list of builds (qas.json) couldn't be read, the last time it was asked for; null when it
+   * was read. Without it, there are no builds to load, and the error says why
+   */
+  private String ciQueryError;
+
   public CIBuildClient() {
    this(DEFAULT_ROOT_URL, DEFAULT_CI_QUERY_INTERVAL, false);
   }
@@ -83,15 +89,35 @@ public class CIBuildClient {
   }
 
   public boolean isCurrent(String id, NpmPackage npmPackage) throws IOException {
+    return isCurrent(id, npmPackage, null);
+  }
+
+  /**
+   * Whether a cached ci-build of a package is still the latest build: of the main branch, or, when
+   * branch is not null, of that branch (a current$branch package), which has its own manifest
+   */
+  public boolean isCurrent(String id, NpmPackage npmPackage, String branch) throws IOException {
     checkCIServerQueried();
     String packageManifestUrl = ciPackageUrls.get(id);
+    if (branch != null) {
+      checkBranch(branch);
+      packageManifestUrl = Utilities.pathURL(packageManifestUrl, "branches", branch);
+    }
     JsonObject packageManifestJson = JsonParser.parseObjectFromUrl(Utilities.pathURL(packageManifestUrl, "package.manifest.json"));
     String currentDate = packageManifestJson.asString("date");
     String packageDate = npmPackage.date();
     return currentDate.equals(packageDate); // nup, we need a new copy
   }
 
+  /** a branch name goes in a url: it has to be one FilesystemPackageCacheManager.isCurrentBranch allows (null is the main branch) */
+  private static void checkBranch(String branch) {
+    if (branch != null && !FilesystemPackageCacheManager.isCurrentBranch("current$" + branch)) {
+      throw new FHIRException("The branch name '" + branch + "' is illegal: it must be letters, digits, '.', '_' and '-' (not starting with one of those three)");
+    }
+  }
+
   BasePackageCacheManager.InputStreamWithSrc loadFromCIBuild(String id, String branch) {
+    checkBranch(branch);
     checkCIServerQueried();
 
     if (ciPackageUrls.containsKey(id)) {
@@ -115,14 +141,14 @@ public class CIBuildClient {
       String npid = id.substring(0, id.lastIndexOf("."));
       String url = ciPackageUrls.get(npid);
       if (url == null) {
-        throw new FHIRException("The package '" + id + "' has no entry on the current build server (" + ciPackageUrls + ")");        
+        throw new FHIRException(noEntryMessage(id));
       } else {
         url = Utilities.pathURL(url, id+".tgz");
         InputStream stream = fetchFromUrlSpecific(url);
         return new BasePackageCacheManager.InputStreamWithSrc(stream, url, "current");
       }
     } else {
-      throw new FHIRException("The package '" + id + "' has no entry on the current build server (" + ciPackageUrls + ")");
+      throw new FHIRException(noEntryMessage(id));
     }
   }
 
@@ -136,17 +162,32 @@ public class CIBuildClient {
     }
   }
 
+  /**
+   * The error for a package the build server has no build of: or, when the list of builds couldn't
+   * be read, that it couldn't, and why - the server not being reachable isn't the package's fault
+   */
+  private String noEntryMessage(String id) {
+    if (ciQueryError != null) {
+      return "Unable to load the package '" + id + "' from the current build server: the list of builds at " + rootUrl + "/ig/qas.json could not be read (" + ciQueryError + ")";
+    } else {
+      return "The package '" + id + "' has no entry on the current build server (" + rootUrl + ")";
+    }
+  }
+
   private void checkCIServerQueried() {
     if (System.currentTimeMillis() - ciLastQueriedTimeStamp > ciQueryInterval) {
       try {
         updateFromCIServer();
+        ciQueryError = null;
       } catch (Exception e) {
         try {
           // we always pause a second and try again - the most common reason to be here is that the file was being changed on the server
           Thread.sleep(1000);
           updateFromCIServer();
+          ciQueryError = null;
         } catch (Exception e2) {
-          log.debug("Error connecting to build server - running without build (" + e2.getMessage() + ")");
+          ciQueryError = e2.getMessage() == null ? e2.getClass().getSimpleName() : e2.getMessage();
+          log.debug("Error connecting to build server - running without build (" + ciQueryError + ")");
         }
       }
     }
@@ -185,8 +226,6 @@ public class CIBuildClient {
   }
 
   private String getRepo(String path) {
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] p = path.split("/");
     return p[0] + "/" + p[1];
   }

@@ -29,18 +29,17 @@ package org.hl7.fhir.r4b.utils;
   
  */
 
-import java.io.OutputStreamWriter;
-import java.util.ArrayList;
-import java.util.List;
-
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4b.context.IWorkerContext;
 import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.r4b.model.StructureDefinition.TypeDerivationRule;
-
 import org.hl7.fhir.utilities.Utilities;
+
+import java.io.OutputStreamWriter;
+import java.util.ArrayList;
+import java.util.List;
 
 
 @Deprecated(forRemoval = true)

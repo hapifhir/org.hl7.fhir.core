@@ -7,7 +7,6 @@ import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
-import org.hl7.fhir.services.validation.constants.CheckDisplayOption;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 
 import java.io.ByteArrayOutputStream;
@@ -30,8 +29,6 @@ public class BaseHTTPHandler {
     if (param == null || param.trim().isEmpty()) {
       return new ArrayList<>();
     }
-    @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-    //single literal character split
     String[] splitParam = param.split(",");
     return Arrays.asList(splitParam);
   }
@@ -39,12 +36,8 @@ public class BaseHTTPHandler {
   protected Map<String, String> parseQueryParams(String query) {
     Map<String, String> params = new HashMap<>();
     if (query != null) {
-      @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-      //single literal character split
       String[] pairs = query.split("&");
       for (String pair : pairs) {
-        @SuppressWarnings("checkstyle:stringImplicitPatternUsage")
-        //single literal character split
         String[] keyValue = pair.split("=", 2);
         if (keyValue.length == 2) {
           try {
@@ -107,11 +100,6 @@ public class BaseHTTPHandler {
   protected BestPracticeWarningLevel parseBestPracticeWarningLevel(String param) {
     if (param == null) return BestPracticeWarningLevel.Ignore;
     return BestPracticeWarningLevel.valueOf(param);
-  }
-
-  protected CheckDisplayOption parseCheckDisplayOption(String param) {
-    if (param == null) return CheckDisplayOption.Ignore;
-    return CheckDisplayOption.valueOf(param);
   }
 
   protected void sendOperationOutcome(HttpExchange exchange, int statusCode, OperationOutcome outcome, String format) throws IOException {

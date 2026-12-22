@@ -29,10 +29,10 @@ package org.hl7.fhir.services.profilemodel;
   */
 
 import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.context.IWorkerContext;
 
 import java.util.ArrayList;
 import java.util.Date;

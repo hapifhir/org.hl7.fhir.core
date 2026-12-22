@@ -1,16 +1,5 @@
 package org.hl7.fhir.r5.comparison;
 
-import java.io.File;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -24,11 +13,11 @@ import org.hl7.fhir.r5.comparison.StructureDefinitionComparer.ProfileComparison;
 import org.hl7.fhir.r5.comparison.ValueSetComparer.ValueSetComparison;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.r5.context.IWorkerContext;
-import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
-import org.hl7.fhir.r5.fhirpath.TypeDetails;
 import org.hl7.fhir.r5.fhirpath.ExpressionNode.CollectionStatus;
-import org.hl7.fhir.r5.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
+import org.hl7.fhir.r5.fhirpath.IHostApplicationServices;
+import org.hl7.fhir.r5.fhirpath.TypeDetails;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.liquid.LiquidEngine;
 import org.hl7.fhir.r5.liquid.LiquidEngine.LiquidDocument;
@@ -36,11 +25,21 @@ import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.utils.EOperationOutcome;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
-
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 
 @Slf4j
@@ -135,14 +134,14 @@ public class ComparisonRenderer implements IHostApplicationServices {
   private void dumpBinaries() throws IOException {
     if (contextLeft != null && contextLeft.getBinaryKeysAsSet() != null) {
       for (String k : contextLeft.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextLeft.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }
     }
     if (contextRight != null && contextRight.getBinaryKeysAsSet() != null) {
       for (String k : contextRight.getBinaryKeysAsSet()) {
-        if (!Utilities.isProhibitedBinaryFile(k)) {
+        if (Utilities.isRenderingSupportFile(k)) {
           FileUtilities.bytesToFile(contextRight.getBinaryForKey(k), Utilities.path(folder, k));
         }
       }
@@ -192,8 +191,8 @@ public class ComparisonRenderer implements IHostApplicationServices {
 
     String cnt = processTemplate(template, "CodeSystem", vars);
     FileUtilities.stringToFile(cnt, file(comp.getId()+".html"));
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-union.json")), comp.getUnion());
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-intersection.json")), comp.getIntersection());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-union.json"), comp.getUnion());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-intersection.json"), comp.getIntersection());
 
     String union = new XhtmlComposer(true).compose(cs.renderUnion(comp, "", folder, "http://hl7.org/fhir"));
     String intersection = new XhtmlComposer(true).compose(cs.renderIntersection(comp, "", folder, "http://hl7.org/fhir"));
@@ -232,8 +231,8 @@ public class ComparisonRenderer implements IHostApplicationServices {
     String cnt = processTemplate(template, "ValueSet", vars);
     try {
       FileUtilities.stringToFile(cnt, file(comp.getId() + ".html"));
-      new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-union.json")), comp.getUnion());
-      new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-intersection.json")), comp.getIntersection());
+      new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-union.json"), comp.getUnion());
+      new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-intersection.json"), comp.getIntersection());
     } catch (Exception e) {
       log.error("Error saving ValueSet: "+e.getMessage());
     }
@@ -281,8 +280,8 @@ public class ComparisonRenderer implements IHostApplicationServices {
     cnt = processTemplate(template, "Profile-Intersection", vars);
     FileUtilities.stringToFile(cnt, file(comp.getId()+"-intersection.html"));
     
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-union.json")), comp.getUnion());
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-intersection.json")), comp.getIntersection());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-union.json"), comp.getUnion());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-intersection.json"), comp.getIntersection());
   }
   
   private void renderCapabilityStatement(String id, CapabilityStatementComparison comp) throws IOException {  
@@ -300,12 +299,15 @@ public class ComparisonRenderer implements IHostApplicationServices {
     vars.put("statement", new StringType(new XhtmlComposer(true).compose(cs.renderStatements(comp, "", ""))));
     String cnt = processTemplate(template, "CapabilityStatement", vars);
     FileUtilities.stringToFile(cnt, file(comp.getId()+".html"));
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-union.json")), comp.getUnion());
-    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path(folder, comp.getId() + "-intersection.json")), comp.getIntersection());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-union.json"), comp.getUnion());
+    new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(Utilities.path(folder, comp.getId() + "-intersection.json"), comp.getIntersection());
   }
 
   private String processTemplate(String template, String name, Map<String, Base> vars) {
     LiquidEngine engine = new LiquidEngine(contextRight, this);
+    // the templates are the publication package's, and the big values (the comparison tables) are built here, not by
+    // the template: comparing two large value sets (e.g. all of LOINC) makes tables far bigger than content should
+    engine.setMaxStringLength(0);
     LiquidDocument doc = engine.parse(template, name+".template");
     return engine.evaluate(doc, Tuple.fromMap(FhirPublication.R5, vars), vars);
   }

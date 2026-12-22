@@ -3,13 +3,13 @@ package org.hl7.fhir.convertors.txClient;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
-import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.services.client.ResourceFormat;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.r5.formats.IParser;
 import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.r5.utils.client.FHIRToolingClient;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
+import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.services.client.ResourceFormat;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.ITerminologyRequestIdProvider;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -23,6 +23,14 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * A client for an R5 terminology server, for the R6 worker context.
+ * <p>
+ * Set it up, then share it: once it is frozen (freeze(), which a terminology client manager does to every client
+ * it owns) its client headers, format, languages and request id provider can't be changed - the setters throw an
+ * IllegalStateException. The cache id, user agent, logger, retry count and timeout factor still can.
+ * See ITerminologyClientN
+ */
 public class TerminologyClientNR5 implements ITerminologyClientN {
 
   public static class TerminologyClientNR5Factory implements ITerminologyClientFactoryN {
@@ -48,7 +56,8 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
   }
 
   private final FHIRToolingClient client;
-  private org.hl7.fhir.services.client.ClientHeaders clientHeaders;
+  // replaced, never changed: see addClientHeader
+  private volatile org.hl7.fhir.services.client.ClientHeaders clientHeaders;
   private String id;
   private ITerminologyConversionLogger logger;
   private IModelContext context;
@@ -325,22 +334,43 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
 
   @Override
   public ITerminologyClientN setClientHeaders(org.hl7.fhir.services.client.ClientHeaders clientHeaders) {
-    this.clientHeaders = clientHeaders;
-    if (this.clientHeaders != null) {
-      this.client.setClientHeaders(this.clientHeaders.headers());
-    }
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(clientHeaders == null ? null : clientHeaders.headers());
+    this.clientHeaders = clientHeaders == null ? new org.hl7.fhir.services.client.ClientHeaders() : new org.hl7.fhir.services.client.ClientHeaders(clientHeaders.headers());
     this.client.setVersionInMimeTypes(true);
     return this;
   }
 
   @Override
   public ITerminologyClientN addClientHeader(HTTPHeader header) {
-    if (this.clientHeaders == null) {
-      this.clientHeaders = new org.hl7.fhir.services.client.ClientHeaders();
-    }
-    this.clientHeaders.addHeader(header);
-    this.client.setClientHeaders(this.clientHeaders.headers());
+    org.hl7.fhir.services.client.ClientHeaders current = this.clientHeaders;
+    org.hl7.fhir.services.client.ClientHeaders next = current == null ? new org.hl7.fhir.services.client.ClientHeaders() : new org.hl7.fhir.services.client.ClientHeaders(current.headers());
+    next.addHeader(header);
+    // the client refuses if it is frozen, so ask it first
+    this.client.setClientHeaders(next.headers());
+    this.clientHeaders = next;
     return this;
+  }
+
+  @Override
+  public ITerminologyClientN setCacheId(String cacheId) {
+    client.setCacheId(cacheId);
+    return this;
+  }
+
+  @Override
+  public String getCacheId() {
+    return client.getCacheId();
+  }
+
+  @Override
+  public void freeze() {
+    client.freeze();
+  }
+
+  @Override
+  public boolean isFrozen() {
+    return client.isFrozen();
   }
 
   @Override

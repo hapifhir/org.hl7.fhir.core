@@ -1,18 +1,40 @@
 package org.hl7.fhir.utilities.json.model;
 
+import org.hl7.fhir.utilities.json.JsonException;
+
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import org.hl7.fhir.utilities.json.JsonException;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceFieldUpdater;
 
 public abstract class JsonElement {
 
   private List<JsonComment> comments;
   private JsonLocationData start;
   private JsonLocationData end;
-  private Map<String, Object> userData;
+
+  /**
+   * user data. Thread safe: the map is a ConcurrentHashMap, created lazily with a compare-and-set so that two threads
+   * creating it at the same time can't each build their own map and lose the other's entries (as in
+   * org.hl7.fhir.model.Base). A ConcurrentHashMap can't hold null values: setting a null value removes the entry,
+   * which keeps the old behaviour (hasUserData was already false for a null value)
+   */
+  private volatile Map<String, Object> userData;
+
+  @SuppressWarnings("rawtypes")
+  private static final AtomicReferenceFieldUpdater<JsonElement, Map> USER_DATA =
+      AtomicReferenceFieldUpdater.newUpdater(JsonElement.class, Map.class, "userData");
+
+  @SuppressWarnings("unchecked")
+  private Map<String, Object> userDataForWrite() {
+    Map<String, Object> ud = userData;
+    if (ud == null) {
+      USER_DATA.compareAndSet(this, null, new ConcurrentHashMap<String, Object>());
+      ud = userData; // either ours, or the one another thread got in first with
+    }
+    return ud;
+  }
   
   public abstract JsonElementType type();
 
@@ -49,11 +71,38 @@ public abstract class JsonElement {
     return comments != null && !comments.isEmpty();
   }
   
+  /** a deep copy of this element, without the user data */
   public JsonElement deepCopy() {
-    return make().copy(this);
+    return deepCopy(false);
+  }
+
+  /**
+   * a deep copy of this element: the value, the source locations, the comments and the parser's json5 flags,
+   * and, if copyUserData, the user data of this element and of every element in it (each copy gets its own map,
+   * the values in it are shared)
+   */
+  public JsonElement deepCopy(boolean copyUserData) {
+    return make().copy(this, copyUserData);
   }
   
-  protected abstract JsonElement copy(JsonElement jsonElement);
+  /**
+   * Copy other's content onto this (a new element made by make()). This implementation copies what every element
+   * has - the source locations, the comments and, if copyUserData, the user data; the subclasses copy their own
+   * content (passing copyUserData to the deep copies of their children) and call super
+   */
+  protected JsonElement copy(JsonElement other, boolean copyUserData) {
+    start = other.start == null ? null : other.start.copy();
+    end = other.end == null ? null : other.end.copy();
+    // the list is copied, the JsonComments in it are shared: nothing changes them once the parser has made them
+    // (their source locations, though, are mutable JsonLocationData objects)
+    comments = other.comments == null ? null : new ArrayList<>(other.comments);
+    if (copyUserData) {
+      Map<String, Object> ud = other.userData;
+      userData = ud == null ? null : new ConcurrentHashMap<>(ud);
+    }
+    return this;
+  }
+
   protected abstract JsonElement make();
   
   public boolean isJsonObject() {
@@ -119,37 +168,35 @@ public abstract class JsonElement {
 
 
   public Object getUserData(String name) {
-    if (userData == null)
-      return null;
-    return userData.get(name);
+    Map<String, Object> ud = userData;
+    return ud == null ? null : ud.get(name);
   }
   
+  /** set the named user data item; a null value removes it */
   public void setUserData(String name, Object value) {
-    if (userData == null)
-      userData = new HashMap<String, Object>();
-    userData.put(name, value);
+    if (value == null) {
+      clearUserData(name);
+    } else {
+      userDataForWrite().put(name, value);
+    }
   }
 
   public void clearUserData(String name) {
-    if (userData != null)
-      userData.remove(name);
+    Map<String, Object> ud = userData;
+    if (ud != null)
+      ud.remove(name);
   }
  
-  
+  /** set the named user data item If Not Null: a null value leaves any existing entry untouched */
   public void setUserDataINN(String name, Object value) {
-    if (value == null)
-      return;
-    
-    if (userData == null)
-      userData = new HashMap<String, Object>();
-    userData.put(name, value);
+    if (value != null) {
+      userDataForWrite().put(name, value);
+    }
   }
 
   public boolean hasUserData(String name) {
-    if (userData == null)
-      return false;
-    else
-      return userData.containsKey(name) && (userData.get(name) != null);
+    Map<String, Object> ud = userData;
+    return ud != null && ud.containsKey(name);
   }
 
   public String getUserString(String name) {
@@ -162,19 +209,18 @@ public abstract class JsonElement {
   }
 
   public int getUserInt(String name) {
-    if (!hasUserData(name))
-      return 0;
-    return (Integer) getUserData(name);
+    // one read: another thread can clear the entry between a hasUserData and a getUserData
+    Object ud = getUserData(name);
+    return ud == null ? 0 : (Integer) ud;
   }
 
+  /** merge the other element's user data into this one - shared names are overwritten, others are kept */
   public void copyUserData(JsonElement other) {
-    if (other.userData != null) {
-      if (userData == null) {
-        userData = new HashMap<>();
-      }
-      userData.putAll(other.userData);
+    Map<String, Object> oud = other.userData;
+    if (oud != null && !oud.isEmpty()) {
+      userDataForWrite().putAll(oud);
     }
-  }      
+  }
 
 
   

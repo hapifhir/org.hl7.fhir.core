@@ -1,18 +1,18 @@
 package org.hl7.fhir.services.renderers.utils;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hl7.fhir.services.terminology.ExpansionOptions;
-import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.renderers.DataRenderer;
 import org.hl7.fhir.services.renderers.Renderer.RenderingStatus;
+import org.hl7.fhir.services.terminology.ExpansionOptions;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonObject;
@@ -769,7 +769,7 @@ public class ElementTable {
     } else {
       String s = dr.lookupCode(c.getSystem(), c.getVersion(), c.getCode());
       if (s != null) {
-        div.span().style("opacity: "+HierarchicalTableGenerator.STANDARD_OPACITY).tx("(\""+s+"\")");
+        div.span().clss("xhtPieceDeEmphasized").tx("(\""+s+"\")");
       }
     }
   }

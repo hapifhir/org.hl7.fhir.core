@@ -1,13 +1,6 @@
 package org.hl7.fhir.r5.test;
 
-import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-
+import junit.framework.Assert;
 import org.apache.commons.io.FileUtils;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.r5.formats.IParser.OutputStyle;
@@ -20,7 +13,11 @@ import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
-import junit.framework.Assert;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
@@ -35,11 +32,11 @@ public class JsonDirectTests {
       File json = ManagedFileAccess.file(Utilities.path("[tmp]", "json.json"));
       File json2 = ManagedFileAccess.file(Utilities.path("[tmp]", "json2.json"));
       FileUtils.copyFile(ManagedFileAccess.file("C:\\work\\org.hl7.fhir\\build\\publish\\observation-decimal.xml"), src);
-      Observation obs = (Observation) new XmlParser().parse(ManagedFileAccess.inStream(src));
-      new JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(json), obs);
-      obs = (Observation) new JsonParser().parse(ManagedFileAccess.inStream(json));
-      new JsonParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(json2), obs);
-      new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(xml), obs);
+      Observation obs = (Observation) new XmlParser().parseFile(src);
+      new JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(json, obs);
+      obs = (Observation) new JsonParser().parseFile(json);
+      new JsonParser().setOutputStyle(OutputStyle.PRETTY).composeFile(json2, obs);
+      new XmlParser().setOutputStyle(OutputStyle.PRETTY).composeFile(xml, obs);
     });
   }
 

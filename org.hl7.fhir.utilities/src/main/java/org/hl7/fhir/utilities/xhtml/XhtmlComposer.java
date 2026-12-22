@@ -31,18 +31,17 @@ package org.hl7.fhir.utilities.xhtml;
 
 
 
+import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.xml.IXMLWriter;
+import org.w3c.dom.Element;
+
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.StringWriter;
 import java.io.Writer;
 import java.util.List;
 import java.util.Set;
-
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.xml.IXMLWriter;
-import org.w3c.dom.Element;
 
 public class XhtmlComposer {
 
@@ -134,9 +133,6 @@ public class XhtmlComposer {
   private Writer dst;
 
   public String compose(XhtmlDocument doc) {
-    if (!xml && !pretty) {
-      breakBlocksWithLines(doc);
-    }
     StringBuilderWriter sdst = new StringBuilderWriter();
     dst = sdst;
     try {
@@ -146,47 +142,47 @@ public class XhtmlComposer {
     return sdst.toString();
   }
 
-  private void breakBlocksWithLines(XhtmlNode node) {
-    if (node.hasChildren()) {
-      breakBlocksWithLines(node.getChildNodes());
+  /**
+   * For HTML, a block element is put on a new line, unless it's the first in its parent or the text before it
+   * already ends a line. The line break is only written: the node being composed is never changed (it may be
+   * frozen, or in use in another thread)
+   */
+  private boolean needsLineBreak(List<XhtmlNode> list, int index) {
+    XhtmlNode node = list.get(index);
+    if (index == 0 || node.getNodeType() != NodeType.Element || !BLOCK_NAMES.contains(node.getName())) {
+      return false;
     }
+    XhtmlNode prev = list.get(index-1);
+    return prev.getNodeType() != NodeType.Text || prev.getContent() == null || !(prev.getContent().endsWith("\r") || prev.getContent().endsWith("\n"));
   }
 
-  private void breakBlocksWithLines(List<XhtmlNode> list) {
-    for (int i = list.size() -1; i > 0; i--) {
-      XhtmlNode node = list.get(i);
-      if (node.getNodeType() == NodeType.Element && BLOCK_NAMES.contains(node.getName())) {
-        XhtmlNode prev = list.get(i-1);
-        if (prev.getNodeType() != NodeType.Text || prev.getContent() == null || !(prev.getContent().endsWith("\r") || prev.getContent().endsWith("\n"))) {
-          list.add(i, new XhtmlNode(NodeType.Text).setContent("\r\n"));
-        }        
+  /**
+   * @param breakLines whether to put the block elements in the list on new lines (see needsLineBreak). This
+   *   doesn't carry on into the first node of a list, so the blocks inside that aren't put on new lines
+   */
+  private void writeNodes(String indent, List<XhtmlNode> list, boolean noPrettyOverride, boolean breakLines) throws IOException {
+    for (int i = 0; i < list.size(); i++) {
+      if (breakLines && needsLineBreak(list, i)) {
+        writeText("\r\n");
       }
-      breakBlocksWithLines(node);
-    }    
+      writeNode(indent, list.get(i), noPrettyOverride, breakLines && i > 0);
+    }
   }
 
   public String compose(XhtmlNode node) {
-    if (!xml && !pretty) {
-      breakBlocksWithLines(node);
-    }
     StringBuilderWriter sdst = new StringBuilderWriter();
     dst = sdst;
     try {
-      writeNode("", node, false);
+      writeNode("", node, false, !xml && !pretty);
     } catch (IOException e) {
     }
     return sdst.toString();
   }
 
   public String compose(List<XhtmlNode> nodes) throws IOException  {
-    if (!xml && !pretty) {
-      breakBlocksWithLines(nodes);
-    }
     StringBuilderWriter sdst = new StringBuilderWriter();
     dst = sdst;
-    for (XhtmlNode node : nodes) {      
-      writeNode("", node, false);
-    }
+    writeNodes("", nodes, false, !xml && !pretty);
     return sdst.toString();
   }
 
@@ -199,18 +195,13 @@ public class XhtmlComposer {
   }
 
   private void composeDoc(XhtmlDocument doc) throws IOException  {
-    if (!xml) {
-      breakBlocksWithLines(doc);
-    }
     // headers....
     //    dst.append("<html>" + (pretty ? "\r\n" : ""));
-    for (XhtmlNode c : doc.getChildNodes()) {
-      writeNode("  ", c, false);
-    }
+    writeNodes("  ", doc.getChildNodes(), false, !xml);
     //    dst.append("</html>" + (pretty ? "\r\n" : ""));
   }
 
-  private void writeNode(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException  {
+  private void writeNode(String indent, XhtmlNode node, boolean noPrettyOverride, boolean breakLines) throws IOException  {
     if (node.getNodeType() == NodeType.Comment) {
       writeComment(indent, node, noPrettyOverride);
     } else if (node.getNodeType() == NodeType.DocType) {
@@ -218,11 +209,11 @@ public class XhtmlComposer {
     } else if (node.getNodeType() == NodeType.Instruction) {
       writeInstruction(node);
     } else if (node.getNodeType() == NodeType.Element) {
-      writeElement(indent, node, noPrettyOverride);
+      writeElement(indent, node, noPrettyOverride, breakLines);
     } else if (node.getNodeType() == NodeType.Document) {
-      writeDocument(indent, node);
+      writeDocument(indent, node, breakLines);
     } else if (node.getNodeType() == NodeType.Text) {
-      writeText(node);
+      writeText(node.getContent());
     } else if (node.getNodeType() == NodeType.CData) {
       writeCData(indent, node, noPrettyOverride);
     } else if (node.getNodeType() == null) {
@@ -236,8 +227,7 @@ public class XhtmlComposer {
     return Character.isAlphabetic(c) || Character.isDigit(c) || Utilities.existsInList(c, ';', ',', '/', '?', ':', '@', '&', '=', '+', '$', '-', '_', '.', '!', '~', '*', '\'', '(', ')');
   }
 
-  private void writeText(XhtmlNode node) throws IOException  {
-    String src = node.getContent();
+  private void writeText(String src) throws IOException  {
     int i = 0;
     while (i < src.length()) {
       int ci = src.codePointAt(i);
@@ -250,7 +240,7 @@ public class XhtmlComposer {
         } else if (c == '>') {
           dst.append("&gt;");
         } else if (c == '\r') {
-          dst.append("#xD;");
+          dst.append("&#xD;");
         } else {
           dst.append(c);
         }
@@ -322,11 +312,11 @@ public class XhtmlComposer {
         else if (c == '&')
           b.append("&amp;");
         else if (c == '\t')
-          b.append("#x9;");
+          b.append("&#x9;");
         else if (c == '\n')
-          b.append("#xA;");
+          b.append("&#xA;");
         else if (c == '\r')
-          b.append("#xD;");
+          b.append("&#xD;");
         else
           b.append(c);
       } else {
@@ -350,10 +340,15 @@ public class XhtmlComposer {
   }
 
   private void writeComment(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException {
+    // as for elements: no indent unless pretty, or every parse + compose adds whitespace before a comment
+    if (!pretty || noPrettyOverride)
+      indent = "";
     dst.append(indent + "<!-- " + node.getContent().trim() + " -->" + (pretty && !noPrettyOverride ? "\r\n" : ""));
   }
 
   private void writeCData(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException {
+    if (!pretty || noPrettyOverride)
+      indent = "";
     dst.append(indent + "<![CDATA[" + node.getContent() + "]]>" + (pretty && !noPrettyOverride ? "\r\n" : ""));
   }
 
@@ -378,7 +373,7 @@ public class XhtmlComposer {
     return s.toString();
   }
 
-  private void writeElement(String indent, XhtmlNode node, boolean noPrettyOverride) throws IOException  {
+  private void writeElement(String indent, XhtmlNode node, boolean noPrettyOverride, boolean breakLines) throws IOException  {
     if (!pretty || noPrettyOverride)
       indent = "";
 
@@ -415,8 +410,7 @@ public class XhtmlComposer {
           inLink++;
         }
         try {
-          for (XhtmlNode c : node.getChildNodes())
-            writeNode(indent + "  ", c, noPrettyOverride || node.isNoPretty());
+          writeNodes(indent + "  ", node.getChildNodes(), noPrettyOverride || node.isNoPretty(), breakLines);
         } finally {
           if (isLink) {
             inLink--;
@@ -432,10 +426,8 @@ public class XhtmlComposer {
     }
   }
 
-  private void writeDocument(String indent, XhtmlNode node) throws IOException  {
-    indent = "";
-    for (XhtmlNode c : node.getChildNodes())
-      writeNode(indent, c, false);
+  private void writeDocument(String indent, XhtmlNode node, boolean breakLines) throws IOException  {
+    writeNodes("", node.getChildNodes(), false, breakLines);
   }
 
 
@@ -549,7 +541,7 @@ public class XhtmlComposer {
     stream.write(bom);
     dst = new OutputStreamWriter(stream, "UTF-8");
     dst.append("<html><head><link rel=\"stylesheet\" href=\"fhir.css\"/></head><body>\r\n");
-    writeNode("", x, false);
+    writeNode("", x, false, false);
     dst.append("</body></html>\r\n");
     dst.flush();
   }
@@ -558,7 +550,7 @@ public class XhtmlComposer {
     byte[] bom = new byte[] { (byte)0xEF, (byte)0xBB, (byte)0xBF };
     f.write(bom);
     dst = new OutputStreamWriter(f, "UTF-8");
-    writeNode("", xhtml, false);
+    writeNode("", xhtml, false, false);
     dst.flush();
     dst.close();
   }
@@ -571,7 +563,7 @@ public class XhtmlComposer {
     StringBuilderWriter sdst = new StringBuilderWriter();
     dst = sdst;
     for (XhtmlNode node : nodes) {
-      writeNode("", node, false);
+      writeNode("", node, false, false);
     }
     return sdst.toString();
   }

@@ -1,17 +1,17 @@
 package org.hl7.fhir.utils;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import org.hl7.fhir.standalone.utilities.NpmPackageVersionConverter;
+import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
-import org.hl7.fhir.standalone.utilities.NpmPackageVersionConverter;
-import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 public class NpmPackageVersionConverterTests implements ResourceLoaderTests {
   @org.junit.jupiter.api.Test
@@ -26,7 +26,7 @@ public class NpmPackageVersionConverterTests implements ResourceLoaderTests {
 
   @Test
   public void testEvilTgz() throws IOException {
-    RuntimeException thrown = Assertions.assertThrows(RuntimeException.class, () -> {
+    IOException thrown = Assertions.assertThrows(IOException.class, () -> {
       InputStream tgzStream = getResourceAsInputStream("misc", "npmPackageVersionConverter", "tgz-evil.tgz");
       NpmPackageVersionConverter converter = new NpmPackageVersionConverter(null, null, "r5", null, null);
       converter.loadContentMap(tgzStream);
