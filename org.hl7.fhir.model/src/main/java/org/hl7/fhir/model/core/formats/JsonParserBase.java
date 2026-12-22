@@ -72,6 +72,7 @@ import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonTrackingParser;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
+import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
@@ -410,8 +411,25 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
       prop(name, "<div xmlns=\"http://www.w3.org/1999/xhtml\"><!-- "+xhtmlMessage+" --></div>");
 		} else {
 		XhtmlComposer comp = new XhtmlComposer(XhtmlComposer.XML, htmlPretty);
-		prop(name, comp.compose(html));
+		prop(name, withXhtmlNamespace(html, comp.compose(html)));
 		}
+	}
+
+	/**
+	 * The div must declare the XHTML namespace. If the node doesn't, add the declaration to the composed text
+	 * rather than to the node: composing doesn't change what it composes (and a frozen node can't be changed)
+	 */
+	private String withXhtmlNamespace(XhtmlNode html, String composed) {
+		if (html.getNodeType() == NodeType.Element && html.getNsDecl() == null) {
+			String start = "<"+html.getName();
+			if (composed.startsWith(start) && composed.length() > start.length()) {
+				char next = composed.charAt(start.length());
+				if (next == ' ' || next == '>' || next == '/') {
+					return start+" xmlns=\""+XhtmlComposer.XHTML_NS+"\""+composed.substring(start.length());
+				}
+			}
+		}
+		return composed;
 	}
 
 	protected void open(String name) throws IOException {
@@ -472,7 +490,7 @@ public abstract class JsonParserBase extends ParserBase implements IParser {
   }
 
 	protected boolean makeComments(Element element) {
-		return handleComments && (style != OutputStyle.CANONICAL) && !(element.getFormatCommentsPre().isEmpty() && element.getFormatCommentsPost().isEmpty());
+		return handleComments && (style != OutputStyle.CANONICAL) && (element.hasFormatCommentPre() || element.hasFormatCommentPost()); // has..(): reading mustn't create the lists
 	}
 	
   protected void composeDomainResource(String name, DomainResource e) throws IOException {

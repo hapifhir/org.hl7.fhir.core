@@ -160,6 +160,7 @@ public class TimeType extends PrimitiveType<String> {
   }
 
   public void setPrecision(TemporalPrecisionEnum temp) {
+    checkNotFrozen();
     if (temp == TemporalPrecisionEnum.MINUTE) {
       setValue(getValue().substring(0, 5));
     }
@@ -177,6 +178,7 @@ public class TimeType extends PrimitiveType<String> {
 	 *           The number to add (or subtract for a negative number)
 	 */
 	public void add(int theField, int theValue) {
+		checkNotFrozen();
     int hours = getHour();
     int minutes = getMinute();
     float seconds = getSecond();

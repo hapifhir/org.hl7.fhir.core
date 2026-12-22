@@ -171,6 +171,8 @@ public class Base64BinaryType extends PrimitiveType<byte[]> implements IPrimitiv
 
   @Override
   public Base64BinaryType setValue(byte[] theValue) throws IllegalArgumentException {
+    checkNotFrozen();
+
     myValue = theValue;
     return (Base64BinaryType) super.setValue(theValue);
   }

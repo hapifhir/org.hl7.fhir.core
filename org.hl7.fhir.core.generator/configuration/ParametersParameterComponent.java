@@ -21,3 +21,22 @@ public String toString() {
 public boolean hasValuePrimitive() {
   return hasValue() && getValue() instanceof PrimitiveType<?>;
 }
+
+  public ParametersParameterComponent getPart(String name) {
+    for (ParametersParameterComponent t : getPartList()) {
+      if (name.equals(t.getName())) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+
+  public boolean hasPart(String name) {
+    for (ParametersParameterComponent t : getPartList()) {
+      if (name.equals(t.getName())) {
+        return true;
+      }
+    }
+    return false;
+  }
