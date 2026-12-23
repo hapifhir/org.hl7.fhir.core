@@ -65,7 +65,6 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -239,7 +238,7 @@ public class TerminologyCache {
   private static final String TEMP_FILE_EXTENSION = ".tmp";
   private static final String CAPABILITY_STATEMENT_TITLE = ".capabilityStatement";
   private static final String TERMINOLOGY_CAPABILITIES_TITLE = ".terminologyCapabilities";
-  private static final String FIXED_CACHE_VERSION = "5"; // last change: expansions are cached by their expansion parameters (count etc.)
+  private static final String FIXED_CACHE_VERSION = "6"; // last change: the definitions that decide an answer are in its key (see TxDefinitionsHasher), instead of in depends-on
 
   /**
    * Minimum interval between persistent saves of a single NamedCache. Writes within this
@@ -332,15 +331,9 @@ public class TerminologyCache {
     private String key;
     @Getter
     private String request;
-    private Supplier<Map<String, String>> dependencies;
-
-    /**
-     * What the answer depends on (see {@link DependencyResolver}), worked out on a miss, before the answer is (see
-     * {@link TerminologyCache#captureDependencies}), so that a hit costs no more than it did
-     */
-    public void setDependencies(Supplier<Map<String, String>> dependencies) {
-      this.dependencies = dependencies;
-    }
+    /** see addDefinitions */
+    private Supplier<String> definitions;
+    private String definitionsHash;
 
     public void setName(String n) {
       String systemName = getSystemNameKeyGenerator().getNameForSystem(n);
@@ -445,69 +438,7 @@ public class TerminologyCache {
     private ValidationResult v;
     private ValueSetExpansionOutcome e;
     private SubsumesResult s;
-    /** what the answer depended on when it was stored; null for an entry written before these were kept, which is used as before */
-    private Dependency[] dependencies;
-    /** where it is held, so that a change to what it depends on can take it out */
-    private NamedCache owner;
     private String key;
-    /** read from another process's cache file: what it depends on is as that process saw it, so it is kept but not used */
-    private boolean foreign;
-  }
-
-  /**
-   * Something an answer depended on: a request as the {@link DependencyResolver} reads it, the url it is about, and
-   * the state it had when the answer was stored
-   */
-  private static final class Dependency {
-    private final String request;
-    private final String url;
-    private final String state;
-
-    private Dependency(String request, String url, String state) {
-      this.request = request;
-      this.url = url;
-      this.state = state;
-    }
-  }
-
-  private static final Dependency[] NO_DEPENDENCIES = new Dependency[0];
-
-  /** the state of a request that names nothing that is loaded */
-  public static final String ABSENT = "-";
-  /** the state of a request that names something loaded that says nothing about the answer, such as a not-present code system */
-  public static final String NO_CONTENT = "~";
-  /**
-   * the state of a request whose resource could not be loaded. An answer stored with it is kept while it still can't
-   * be, and dropped once it can; one stored with content is dropped when it can't be loaded
-   */
-  public static final String FAILED = "!";
-  /**
-   * the start of the state of a resource the context fetched from a terminology server when an answer needed it. An
-   * answer stored when it wasn't there still holds once it has been fetched, since the server had it all along
-   */
-  public static final String FETCHED = "@";
-
-  /**
-   * Gives the current state of something a cached answer depended on (a ValueSet it imports, a CodeSystem or
-   * supplement it draws on), so that the cache can tell whether the answer still holds. A request is
-   * "{kind} {url}" or "{kind} {url}|{version}", and the state is a digest of what it names, or {@link #ABSENT},
-   * {@link #NO_CONTENT} or {@link #FAILED}.
-   *
-   * The cache asks only when the context loads, changes or drops a resource with a url that some answer depends on
-   * (see {@link TerminologyCache#invalidate}) or drops it, and drops the answers
-   * that were stored with a different state. A dependency that is absent isn't taken as changed, since the context may
-   * not have loaded it yet: an answer that depended on something deleted between runs is kept, as before. So is one
-   * that depends on something loaded before the context was given the cache (see setDependencyResolver)
-   */
-  public interface DependencyResolver {
-    String stateOf(String request);
-  }
-
-  private static String dependencyUrl(String request) {
-    int i = request.indexOf(' ');
-    String ref = i < 0 ? request : request.substring(i + 1);
-    int v = ref.indexOf('|');
-    return v < 0 ? ref : ref.substring(0, v);
   }
 
   private class NamedCache {
@@ -530,8 +461,7 @@ public class TerminologyCache {
     private String nonce = null;
     /**
      * True from when the entries are removed (see {@link TerminologyCache#removeCS}) until that has been saved. The
-     * removed entries may still be in the file, and a merge must not bring them back: one that says what it depends on
-     * comes back as foreign, and so isn't used, but nothing would ever stop the use of one that doesn't
+     * removed entries may still be in the file, and a merge must not bring them back
      */
     private boolean cleared = false;
     /**
@@ -561,18 +491,6 @@ public class TerminologyCache {
   private final TerminologyCapabilitiesCache<CapabilityStatement> capabilityStatementCache;
   private final TerminologyCapabilitiesCache<TerminologyCapabilities> terminologyCapabilitiesCache;
   private Map<String, NamedCache> caches = new HashMap<String, NamedCache>();
-  private DependencyResolver dependencyResolver;
-  /** the url (without a version) of each dependency, to the entries held that depend on it */
-  private final Map<String, Set<CacheEntry>> dependents = new HashMap<>();
-  /** how many reasons for dropping entries are named in the log */
-  private static final int MAX_DROP_REASONS = 5;
-  /** counts the loads, changes and drops of dependencies, with the count at the last one for each url */
-  private long dependencyChanges;
-  private final Map<String, Long> dependencyChangedAt = new HashMap<>();
-  /** how many entries were dropped because of what they depend on, by reason (e.g. [url] changed): see droppedMessage */
-  private final Map<String, Integer> droppedEntries = new LinkedHashMap<>();
-  /** the request and state strings of the entries' dependencies, each kept once */
-  private final Map<String, String> dependencyStrings = new ConcurrentHashMap<>();
   /** see contentDigest; weak, so a resource that is dropped from the context isn't kept */
   private final Map<Resource, String> contentDigests = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -833,11 +751,6 @@ public class TerminologyCache {
    * use the cache - or a context that shares it - afterwards (see Threads, above)
    */
   public void unload() {
-    synchronized (lock) {
-      if (!droppedEntries.isEmpty()) {
-        log.info(droppedMessage());
-      }
-    }
     // not useable after this is called. All of it happens under the lock, once any save that is under way has finished:
     // a deferred flush that has already started can't be cancelled, only kept waiting for the lock, and it must not
     // get in between the save below and unloaded being set - by the time it gets the lock, it
@@ -858,7 +771,6 @@ public class TerminologyCache {
       csCache.clear();
       vsTransient.clear();
       csTransient.clear();
-      dependents.clear();
       unloaded = true;
     }
   }
@@ -877,7 +789,6 @@ public class TerminologyCache {
       csCache.clear();
       vsTransient.clear();
       csTransient.clear();
-      dependents.clear();
     }
   }
   
@@ -1033,6 +944,26 @@ public class TerminologyCache {
       return ct;
     } catch (IOException e) {
       throw new Error(e);
+    }
+  }
+
+  /**
+   * Make the hash of the definitions that decide the answer (see {@link TxDefinitionsHasher}) part of the request, and so
+   * of its key. It is in the request, not only the key, because the key of an entry read from a file is worked out from
+   * the request. Nothing changes if there are none.
+   *
+   * @param definitions gives the hash. It is asked again before the answer is stored, and the answer isn't stored if it
+   *   has changed, since then it isn't known which definitions it used
+   */
+  public void addDefinitions(CacheToken ct, Supplier<String> definitions) {
+    String hash = definitions.get();
+    ct.definitions = definitions;
+    ct.definitionsHash = hash;
+    if (!hash.isEmpty()) {
+      String request = ct.getRequest();
+      int end = request.lastIndexOf('}');
+      ct.request = request.substring(0, end) + ", \"definitions\": \"" + hash + "\"" + request.substring(end);
+      ct.key = String.valueOf(hashJson(ct.request));
     }
   }
 
@@ -1220,8 +1151,7 @@ public class TerminologyCache {
       NamedCache nc = getNamedCache(cacheToken);
       e = find(nc, cacheToken.key);
     }
-    if (e == null || e.foreign) {
-      captureDependencies(cacheToken);
+    if (e == null) {
       return null;
     }
     return e.e;
@@ -1235,9 +1165,7 @@ public class TerminologyCache {
     e.e = res;
     NamedCache toSave = null;
     synchronized (lock) {
-      if (stillHolds(cacheToken, e)) {
-        toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
-      }
+      toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
     }
     write(toSave);
   }
@@ -1272,7 +1200,7 @@ public class TerminologyCache {
 
     if (isTransientFailure(e)) {
       CacheEntry held = nc.map.get(cacheToken.key);
-      if (held != null && !held.foreign && !isTransientFailure(held)) {
+      if (held != null && !isTransientFailure(held)) {
         return null; // another thread asked at the same time, and got an answer: that stands
       }
     }
@@ -1281,9 +1209,8 @@ public class TerminologyCache {
     // whatever replaces it, or it would still be written, and couldn't be found to be removed. Removing
     // that exact object is O(1), replacing the old O(n) backward scan that compared full request strings
     // on every persistent write. (It isn't there if it was transient.)
+    e.key = cacheToken.key;
     CacheEntry previous = nc.map.put(cacheToken.key, e);
-    unindex(previous);
-    index(nc, cacheToken.key, e);
     if (previous != null && nc.list.remove(previous)) {
       nc.dirty = true;
     }
@@ -1350,12 +1277,31 @@ public class TerminologyCache {
     while (nc.list.size() > maxEntriesPerCache && it.hasNext()) {
       CacheEntry evicted = it.next();
       it.remove();
-      unindex(evicted);
       String key = String.valueOf(hashJson(evicted.request));
       if (nc.map.get(key) == evicted) {
         nc.map.remove(key);
       }
     }
+  }
+
+  /** under the lock: takes the entry out of the cache */
+  private void take(NamedCache nc, CacheEntry e) {
+    if (nc.map.remove(e.key, e) && nc.list.remove(e)) {
+      nc.dirty = true;
+    }
+  }
+
+  /** null if a definition that decides the answer has changed since the token was made: it isn't known which one was used */
+  private CacheEntry newEntry(CacheToken cacheToken, boolean persistent) {
+    Supplier<String> definitions = cacheToken.definitions;
+    if (definitions != null && !cacheToken.definitionsHash.equals(definitions.get())) {
+      return null;
+    }
+    CacheEntry e = new CacheEntry();
+    e.request = cacheToken.request;
+    e.persistent = persistent;
+    e.storedAt = System.nanoTime();
+    return e;
   }
 
   public ValidationResult getValidation(CacheToken cacheToken) {
@@ -1367,7 +1313,7 @@ public class TerminologyCache {
       requestCount++;
       NamedCache nc = getNamedCache(cacheToken);
       e = find(nc, cacheToken.key);
-      if (e != null && !e.foreign) {
+      if (e != null) {
         hitCount++;
       } else {
         networkCount++;
@@ -1378,7 +1324,6 @@ public class TerminologyCache {
       // the caller gets its own, to change as it likes. What is held isn't changed, so it can be copied without the lock
       return new ValidationResult(e.v);
     }
-    captureDependencies(cacheToken);
     return null;
   }
 
@@ -1391,362 +1336,16 @@ public class TerminologyCache {
       e.v = new ValidationResult(res);
       NamedCache toSave = null;
       synchronized (lock) {
-        if (stillHolds(cacheToken, e)) {
-          toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
-        }
+        toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
       }
       write(toSave);
     }
   }
 
   /**
-   * see {@link DependencyResolver}. The entries read from disk are checked as the context loads what they depend on, so
-   * what it loaded before it was given the cache isn't compared: a url can be loaded again from a later package (THO's
-   * after core's), and the entries recorded against that one would be dropped every run
-   */
-  public void setDependencyResolver(DependencyResolver resolver) {
-    synchronized (lock) {
-      dependencyResolver = resolver;
-    }
-  }
-
-  /**
-   * A ValueSet or CodeSystem with this url (or url|version) was loaded or changed: the answers that depend on it are
-   * dropped if they were stored with something else. For a supplement, the context also gives the url of the code
-   * system it supplements
-   */
-  public void invalidate(String url) {
-    invalidate(url, null);
-  }
-
-  /**
-   * as {@link #invalidate(String)}, checked against the context that loaded it, which can be a copy of the one the
-   * cache was given to (they share it)
-   */
-  public void invalidate(String url, DependencyResolver resolver) {
-    if (url == null) {
-      return;
-    }
-    String u = dependencyUrl(url);
-    synchronized (lock) {
-      changed(u);
-      if (!dependents.containsKey(u)) {
-        return;
-      }
-      if (resolver == null) {
-        resolver = dependencyResolver;
-      }
-    }
-    check(u, resolver, new HashMap<>());
-  }
-
-  /** as {@link #invalidate(String)}, for a resource that was dropped: the answers that depend on it are dropped */
-  public void invalidateRemoved(String url) {
-    if (url != null) {
-      String u = dependencyUrl(url);
-      synchronized (lock) {
-        changed(u);
-        Set<CacheEntry> s = dependents.get(u);
-        if (s != null) {
-          drop(new ArrayList<>(s), u + " was removed");
-        }
-      }
-    }
-  }
-
-  private void changed(String url) {
-    dependencyChangedAt.put(url, ++dependencyChanges);
-  }
-
-  /**
-   * drops the entries whose dependencies with this url aren't in the state they were stored with. Each request is
-   * resolved once, and a resource's digest is kept (see contentDigest)
-   */
-  private void check(String url, DependencyResolver resolver, Map<String, String> now) {
-    List<CacheEntry> entries;
-    synchronized (lock) {
-      Set<CacheEntry> s = dependents.get(url);
-      if (s == null) {
-        return;
-      }
-      entries = new ArrayList<>(s);
-    }
-    Map<String, List<CacheEntry>> drop = new LinkedHashMap<>(); // by reason
-    for (CacheEntry e : entries) {
-      for (Dependency d : e.dependencies) {
-        if (url.equals(d.url)) {
-          String state = now.computeIfAbsent(d.request, r -> stateOf(resolver, r));
-          if (hasChanged(d.state, state)) {
-            drop.computeIfAbsent(d.request + (FAILED.equals(state) ? " can't be loaded" : " changed"), r -> new ArrayList<>()).add(e);
-            break;
-          }
-        }
-      }
-    }
-    if (!drop.isEmpty()) {
-      synchronized (lock) {
-        drop.forEach((reason, dropped) -> drop(dropped, reason));
-      }
-    }
-  }
-
-  private static String stateOf(DependencyResolver resolver, String request) {
-    if (resolver == null) {
-      return FAILED;
-    }
-    try {
-      return resolver.stateOf(request);
-    } catch (RuntimeException e) {
-      log.warn("Unable to check " + request + " for the tx cache: " + e.getMessage());
-      return FAILED;
-    }
-  }
-
-  /**
-   * Whether a dependency stored with this state has changed. One that can't be loaded now has, unless it couldn't be
-   * then either. One that is absent now hasn't, since the context may not have loaded it yet. Absent and no content
-   * are the same (in neither case was there local content), and so is one fetched from a server since: the server had
-   * it then too. One fetched from a server is the same as one loaded with that content
-   */
-  private static boolean hasChanged(String stored, String now) {
-    if (now == null || now.equals(stored) || ABSENT.equals(now)) {
-      return false;
-    }
-    if (FAILED.equals(now)) {
-      return true;
-    }
-    if (hadNoContent(stored)) {
-      return !NO_CONTENT.equals(now) && !now.startsWith(FETCHED);
-    }
-    return NO_CONTENT.equals(now) || !unfetched(now).equals(unfetched(stored));
-  }
-
-  private static String unfetched(String state) {
-    return state != null && state.startsWith(FETCHED) ? state.substring(FETCHED.length()) : state;
-  }
-
-  private static boolean hadNoContent(String state) {
-    return ABSENT.equals(state) || NO_CONTENT.equals(state);
-  }
-
-  /**
-   * What was dropped because of what it depends on, and why: the reasons that account for the most entries first, and
-   * only the first few
-   */
-  public String droppedMessage() {
-    synchronized (lock) {
-      int total = 0;
-      List<Map.Entry<String, Integer>> reasons = new ArrayList<>(droppedEntries.entrySet());
-      for (Map.Entry<String, Integer> r : reasons) {
-        total += r.getValue();
-      }
-      reasons.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
-      StringBuilder b = new StringBuilder("Terminology cache: " + total + (total == 1 ? " cached answer was" : " cached answers were")
-        + " dropped, to be worked out again when needed, because of what changed since: ");
-      int shown = Math.min(reasons.size(), MAX_DROP_REASONS);
-      for (int i = 0; i < shown; i++) {
-        b.append(i == 0 ? "" : ", ").append(reasons.get(i).getKey()).append(" (").append(reasons.get(i).getValue()).append(")");
-      }
-      if (reasons.size() > shown) {
-        b.append(", and ").append(reasons.size() - shown).append(" more");
-      }
-      return b.toString();
-    }
-  }
-
-  /** under the lock: takes the entries out of the cache */
-  private void drop(List<CacheEntry> entries, String reason) {
-    int n = 0;
-    for (CacheEntry e : entries) {
-      if (take(e)) {
-        n++;
-      }
-    }
-    if (n > 0) {
-      droppedEntries.merge(reason, n, Integer::sum);
-      log.debug("Terminology cache: " + n + " cached answer" + (n == 1 ? "" : "s") + " dropped because " + reason);
-    }
-  }
-
-  /** under the lock: takes the entry out of the cache, returning whether it was in it */
-  private boolean take(CacheEntry e) {
-    unindex(e);
-    NamedCache nc = e.owner;
-    if (nc == null || !nc.map.remove(e.key, e)) {
-      return false;
-    }
-    if (nc.list.remove(e)) {
-      nc.dirty = true;
-    }
-    return true;
-  }
-
-  /** under the lock: the entry is held in nc with this key, and is dropped when something it depends on changes */
-  private void index(NamedCache nc, String key, CacheEntry e) {
-    e.owner = nc;
-    e.key = key;
-    if (e.dependencies != null && !e.foreign) {
-      for (Dependency d : e.dependencies) {
-        dependents.computeIfAbsent(d.url, k -> new HashSet<>()).add(e);
-      }
-    }
-  }
-
-  /** under the lock, for an entry that is held */
-  private void unindex(CacheEntry e) {
-    // one that isn't held yet (it is being read from a file, which may be without the lock) isn't in there
-    if (e != null && e.owner != null && e.dependencies != null) {
-      for (Dependency d : e.dependencies) {
-        Set<CacheEntry> s = dependents.get(d.url);
-        if (s != null && s.remove(e) && s.isEmpty()) {
-          dependents.remove(d.url);
-        }
-      }
-    }
-  }
-
-  /** what an answer depends on, taken before it is worked out, so that a change made meanwhile isn't recorded as what it used */
-  private static final class CapturedDependencies implements Supplier<Map<String, String>> {
-    private final Supplier<Map<String, String>> dependencies;
-    /** null if they couldn't be worked out, and then the answer isn't stored */
-    private final Map<String, String> states;
-    /** dependencyChanges when they were worked out */
-    private final long at;
-    /** dependencyChanges when what the answer is stored with was worked out */
-    private long storedAt;
-
-    private CapturedDependencies(Supplier<Map<String, String>> dependencies, Map<String, String> states, long at) {
-      this.dependencies = dependencies;
-      this.states = states;
-      this.at = at;
-    }
-
-    @Override
-    public Map<String, String> get() {
-      return states;
-    }
-  }
-
-  /**
-   * Takes what the answer will depend on before it is worked out, so that a change made meanwhile isn't recorded as
-   * what it used. A miss does this; a caller that works an answer out without looking it up first calls it itself
-   */
-  public void captureDependencies(CacheToken cacheToken) {
-    Supplier<Map<String, String>> dependencies = cacheToken.dependencies;
-    if (dependencies == null || dependencies instanceof CapturedDependencies) {
-      return;
-    }
-    long at;
-    synchronized (lock) {
-      at = dependencyChanges;
-    }
-    cacheToken.dependencies = new CapturedDependencies(dependencies, statesOf(dependencies), at);
-  }
-
-  private static Map<String, String> statesOf(Supplier<Map<String, String>> dependencies) {
-    try {
-      return dependencies.get();
-    } catch (RuntimeException e) {
-      log.warn("Unable to work out what a terminology answer depends on, so it is not cached: " + e.getMessage());
-      return null;
-    }
-  }
-
-  /** null if what the answer depended on can't be told (see statesUsed) */
-  private CacheEntry newEntry(CacheToken cacheToken, boolean persistent) {
-    captureDependencies(cacheToken);
-    CacheEntry e = new CacheEntry();
-    e.request = cacheToken.request;
-    e.persistent = persistent;
-    e.storedAt = System.nanoTime();
-    e.dependencies = NO_DEPENDENCIES;
-    if (cacheToken.dependencies instanceof CapturedDependencies) {
-      Map<String, String> states = statesUsed((CapturedDependencies) cacheToken.dependencies);
-      if (states == null) {
-        return null;
-      }
-      e.dependencies = new Dependency[states.size()];
-      int i = 0;
-      for (Map.Entry<String, String> d : states.entrySet()) {
-        e.dependencies[i++] = dependency(d.getKey(), d.getValue());
-      }
-    }
-    return e;
-  }
-
-  /**
-   * What the answer depended on. If something it depends on was loaded, changed or dropped while it was worked out,
-   * they are worked out again: one that wasn't there before and is now was loaded for the answer (an import fetched
-   * from a server, say), so it is stored as it is now; one that was there and is different now leaves it unknown which
-   * one the answer used, so then it isn't stored (null)
-   */
-  private Map<String, String> statesUsed(CapturedDependencies captured) {
-    if (captured.states == null) {
-      return null;
-    }
-    long now;
-    synchronized (lock) {
-      now = dependencyChanges;
-      if (!changedSince(captured.states.keySet(), captured.at)) {
-        captured.storedAt = captured.at;
-        return captured.states;
-      }
-    }
-    Map<String, String> after = statesOf(captured.dependencies);
-    if (after == null) {
-      return null;
-    }
-    Map<String, String> res = new LinkedHashMap<>(captured.states);
-    for (Map.Entry<String, String> a : after.entrySet()) {
-      String before = captured.states.get(a.getKey());
-      if (before == null || hadNoContent(before)) {
-        res.put(a.getKey(), a.getValue());
-      } else if (!before.equals(a.getValue())) {
-        return null;
-      }
-    }
-    captured.storedAt = now;
-    return res;
-  }
-
-  /** under the lock: whether something with the url of one of these requests was loaded, changed or dropped after at */
-  private boolean changedSince(Collection<String> requests, long at) {
-    for (String request : requests) {
-      Long c = dependencyChangedAt.get(dependencyUrl(request));
-      if (c != null && c > at) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  private boolean changedSince(CacheEntry e, long at) {
-    for (Dependency d : e.dependencies) {
-      Long c = dependencyChangedAt.get(d.url);
-      if (c != null && c > at) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /** under the lock: nothing the entry depends on has changed since what it is stored with was worked out */
-  private boolean stillHolds(CacheToken cacheToken, CacheEntry e) {
-    return !(cacheToken.dependencies instanceof CapturedDependencies) || !changedSince(e, ((CapturedDependencies) cacheToken.dependencies).storedAt);
-  }
-
-  private Dependency dependency(String request, String state) {
-    return new Dependency(keep(request), keep(dependencyUrl(request)), keep(state));
-  }
-
-  private String keep(String s) {
-    return s == null ? null : dependencyStrings.computeIfAbsent(s, k -> k);
-  }
-
-  /**
-   * The state of a dependency that is a resource (see {@link DependencyResolver}): a digest of what decides an
-   * expansion or validation, so narrative and metadata are left out. Kept by identity: a resource is not edited once
-   * it is in a context, and one loaded afresh is a new object
+   * For {@link TxDefinitionsHasher}: a digest of what in a ValueSet or CodeSystem decides an expansion or validation, so
+   * narrative and metadata are left out. Kept by identity: a resource is not edited once it is in a context, and one
+   * loaded afresh is a new object
    */
   public String contentDigest(CanonicalResource cr) {
     String res = contentDigests.get(cr);
@@ -1783,8 +1382,8 @@ public class TerminologyCache {
 
   /**
    * the standards status, unless the publisher propagated it from the IG (it is then marked as derived from where it came
-   * from). That one is added after the resource is loaded, so the state checked as the resource loads would never be the one
-   * an answer was stored with, and every answer that depends on it would be dropped on the next run
+   * from). That one is added after the resource is loaded, so an answer worked out before then and one worked out after would have
+   * different keys, though it is the same definition
    */
   private String ownStandardsStatus(CanonicalResource cr) {
     Extension ext = cr.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
@@ -2106,14 +1705,11 @@ public class TerminologyCache {
       if (memoryEntry != null && memoryEntry.persistent) {
         continue; // ours is newer; it goes in below, after everything from disk
       }
-      if (memoryCache.cleared && (diskEntry.dependencies == null || diskEntry.dependencies.length == 0)) {
+      if (memoryCache.cleared) {
         continue; // removed since the file was read
       }
       mergedCacheList.add(diskEntry);
-      // what it depends on was checked against another process's context, not this one
-      diskEntry.foreign = diskEntry.dependencies != null && diskEntry.dependencies.length > 0;
-      unindex(memoryCache.map.put(key, diskEntry));
-      index(memoryCache, key, diskEntry);
+      memoryCache.map.put(key, diskEntry);
     }
     mergedCacheList.addAll(memoryCache.list);
     memoryCache.list = mergedCacheList;
@@ -2280,15 +1876,9 @@ public class TerminologyCache {
         }
         writer.write("  \"valueSet\" : "+ json.composeString(cacheEntry.e.getValueset()).trim()+",\r\n");
       }
-      if (cacheEntry.dependencies != null) {
-        writer.write("  \"depends-on\" : "+dependenciesJson(cacheEntry.dependencies)+",\r\n");
-      }
       writer.write("  \"error\" : \""+Utilities.escapeJson(cacheEntry.e.getError()).trim()+"\"\r\n}\r\n");
     } else if (cacheEntry.s != null) {
       writer.write("s: {\r\n");
-      if (cacheEntry.dependencies != null) {
-        writer.write("  \"depends-on\" : "+dependenciesJson(cacheEntry.dependencies)+",\r\n");
-      }
       writer.write("  \"result\" : "+ cacheEntry.s.result+"\r\n}\r\n");
     } else {
       writer.write("v: {\r\n");
@@ -2357,10 +1947,6 @@ public class TerminologyCache {
         oo.setIssue(cacheEntry.v.getIssues());
         writer.write("  \"issues\" : "+ json.composeString(oo).trim()+"\r\n");
       }
-      if (cacheEntry.dependencies != null) {
-        if (first) first = false; else writer.write(",\r\n");
-        writer.write("  \"depends-on\" : "+dependenciesJson(cacheEntry.dependencies));
-      }
       writer.write("\r\n}\r\n");
     }
     writer.write(ENTRY_MARKER+"\r\n");
@@ -2408,27 +1994,6 @@ public class TerminologyCache {
     return null;
   }
 
-  private static String dependenciesJson(Dependency[] dependencies) {
-    StringBuilder b = new StringBuilder("{");
-    for (int i = 0; i < dependencies.length; i++) {
-      b.append(i == 0 ? "" : ",").append("\r\n    \"").append(Utilities.escapeJson(dependencies[i].request)).append("\" : \"").append(Utilities.escapeJson(dependencies[i].state)).append("\"");
-    }
-    return b.append(dependencies.length == 0 ? "}" : "\r\n  }").toString();
-  }
-
-  private Dependency[] readDependencies(JsonObject o) {
-    if (!o.has("depends-on")) {
-      return null;
-    }
-    JsonObject d = o.getAsJsonObject("depends-on");
-    Dependency[] res = new Dependency[d.size()];
-    int i = 0;
-    for (Map.Entry<String, JsonElement> e : d.entrySet()) {
-      res[i++] = dependency(e.getKey(), e.getValue().getAsString());
-    }
-    return res;
-  }
-
   private CacheEntry getCacheEntry(String request, String resultString) throws IOException {
     CacheEntry ce = new CacheEntry();
     ce.persistent = true;
@@ -2437,7 +2002,6 @@ public class TerminologyCache {
     resultString = resultString.substring(3);
     JsonObject o = (JsonObject) new com.google.gson.JsonParser().parse(resultString);
     String error = loadJS(o.get("error"));
-    ce.dependencies = readDependencies(o);
     if (e == 'e') {
       // an expansion that worked has no error class: giving it one here would add it to the file at the next save
       TerminologyServiceErrorClass noClass = error == null ? null : TerminologyServiceErrorClass.UNKNOWN;
@@ -2488,9 +2052,6 @@ public class TerminologyCache {
     NamedCache nc = readNamedCache(fn, fn.substring(0, fn.lastIndexOf(".")));
     if (nc != null) {
       caches.put(nc.name, nc);
-      for (Map.Entry<String, CacheEntry> e : nc.map.entrySet()) {
-        index(nc, e.getKey(), e.getValue());
-      }
     }
   }
 
@@ -2743,7 +2304,7 @@ public class TerminologyCache {
       for (NamedCache nc : caches.values()) {
         for (CacheEntry e : new ArrayList<>(nc.map.values())) {
           if (isForgettable(e)) {
-            take(e);
+            take(nc, e);
           }
         }
       }
@@ -2789,7 +2350,7 @@ public class TerminologyCache {
   private CacheEntry find(NamedCache nc, String key) {
     CacheEntry e = nc.map.get(key);
     if (e != null && isForgettable(e) && isExpired(e.storedAt)) {
-      take(e);
+      take(nc, e);
       return null;
     }
     return e;
@@ -2797,17 +2358,14 @@ public class TerminologyCache {
 
   /**
    * Removes the answers about this code system, and from the file at the next save: it is saved over what is there, or
-   * if another process has written the file since, or it has no nonce, it is merged without the answers that don't say
-   * what they depend on (see {@link NamedCache#cleared})
+   * if another process has written the file since, or it has no nonce, the ones there are left out of
+   * the merge (see {@link NamedCache#cleared})
    */
   public void removeCS(String url) {
     synchronized (lock) {
       String name = getSystemNameKeyGenerator().getNameForSystem(url);
       NamedCache nc = caches.get(name);
       if (nc != null) {
-        for (CacheEntry e : nc.map.values()) {
-          unindex(e);
-        }
         if (!nc.list.isEmpty()) {
           nc.cleared = true;
           nc.dirty = true;
@@ -3071,13 +2629,12 @@ public class TerminologyCache {
      requestCount++;
      NamedCache nc = getNamedCache(cacheToken);
      CacheEntry e = find(nc, cacheToken.key);
-     if (e != null && !e.foreign) {
+     if (e != null) {
        hitCount++;
        return e.s.result;
      }
      networkCount++;
    }
-   captureDependencies(cacheToken);
    return null;
   }
 
@@ -3090,9 +2647,7 @@ public class TerminologyCache {
       e.s = new SubsumesResult(b);
       NamedCache toSave = null;
       synchronized (lock) {
-        if (stillHolds(cacheToken, e)) {
-          toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
-        }
+        toSave = store(cacheToken, persistent, getNamedCache(cacheToken), e);
       }
       write(toSave);
     }

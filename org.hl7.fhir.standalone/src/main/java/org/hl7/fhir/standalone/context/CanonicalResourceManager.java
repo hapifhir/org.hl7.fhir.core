@@ -1050,6 +1050,17 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     return null;
   }
 
+  /** every supplement, whatever it supplements */
+  public List<T> getAllSupplements() {
+    List<T> res = new ArrayList<>();
+    for (List<CachedCanonicalResource<T>> list : supplements.values()) {
+      for (CachedCanonicalResource<T> t : list) {
+        res.add(t.getResource());
+      }
+    }
+    return res;
+  }
+
   public List<T> getSupplements(T cr) {
     if (cr == null) {
       return new ArrayList<T>();
