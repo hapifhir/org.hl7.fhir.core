@@ -37,7 +37,6 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
@@ -56,8 +55,6 @@ import javax.annotation.Nonnull;
 public class ProfileValidator extends BaseValidator {
 
   private boolean checkAggregation = false;
-  private boolean allowDoubleQuotesInFHIRPath = false;
-  private FHIRPathEngine fpe;
 
   @Override
   protected Source messageSource() {
@@ -66,8 +63,6 @@ public class ProfileValidator extends BaseValidator {
 
   public ProfileValidator(IWorkerContext context, XVerExtensionManager xverManager) {
     super(context, xverManager);
-    fpe = new FHIRPathEngine(context);
-    fpe.setAllowDoubleQuotes(allowDoubleQuotesInFHIRPath);
   }
 
   @Deprecated(forRemoval = true)
@@ -103,14 +98,6 @@ public class ProfileValidator extends BaseValidator {
 
   public void setCheckAggregation(boolean checkAggregation) {
     this.checkAggregation = checkAggregation;
-  }
-
-  public boolean isAllowDoubleQuotesInFHIRPath() {
-    return allowDoubleQuotesInFHIRPath;
-  }
-
-  public void setAllowDoubleQuotesInFHIRPath(boolean allowDoubleQuotesInFHIRPath) {
-    this.allowDoubleQuotesInFHIRPath = allowDoubleQuotesInFHIRPath;
   }
 
   protected boolean rule(ValidationFrame frame, List<ValidationMessage> errors, IssueType type, String path, boolean b, String msg) {
