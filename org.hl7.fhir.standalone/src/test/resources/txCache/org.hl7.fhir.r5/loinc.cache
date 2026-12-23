@@ -2094,7 +2094,7 @@ e: {
 },
   "depends-on" : {
     "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc|1.0.0" : "-",
-    "CodeSystem http://loinc.org" : "~",
+    "CodeSystem http://loinc.org" : "-",
     "supplements http://loinc.org" : "-"
   },
   "error" : ""
