@@ -159,7 +159,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     TestFilter testFilter = new TestFilter("includedValidationTags", "excludedValidationTags");
 
     List<Object[]> objects = new ArrayList<Object[]>(examples.size());
-    System.out.println(System.getenv());
 
     for (String id : names) {
       JsonObject example = examples.get(id);
