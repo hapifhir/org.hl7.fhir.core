@@ -92,6 +92,14 @@ class ElementSourceObjectTests {
     assertTrue(messages.stream().anyMatch(m -> m.getMessage().contains("NotAResource")), () -> "not checked: " + messages);
   }
 
+  @Test
+  void logicalViewDefinitionInABundleKeepsItsSource() throws Exception {
+    Element bundle = parse("{\"resourceType\":\"Bundle\",\"type\":\"collection\",\"entry\":[{\"resource\":{\"resourceType\":\""
+      + JsonParser.VIEW_DEFINITION_URL + "\",\"resource\":\"Patient\"}}]}", FhirFormat.JSON);
+    assertNull(bundle.getNativeObject());
+    assertInstanceOf(JsonObject.class, bundle.getNamedChild("entry").getNamedChild("resource").getNativeObject());
+  }
+
   private static Element parse(String source, FhirFormat format) throws Exception {
     return Manager.parseSingle(engine.getContext(), stream(source), format);
   }
