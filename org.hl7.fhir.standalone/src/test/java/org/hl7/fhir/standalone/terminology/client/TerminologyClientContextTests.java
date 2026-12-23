@@ -2,7 +2,6 @@ package org.hl7.fhir.standalone.terminology.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.IModelContext;
-import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.IdType;
@@ -10,6 +9,7 @@ import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
+import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.ITerminologyClientN;
@@ -28,9 +28,9 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;

@@ -1,6 +1,5 @@
 package org.hl7.fhir.standalone.terminology.utilities;
 
-import org.hl7.fhir.standalone.context.CacheTestUtils;
 import org.hl7.fhir.model.core.Coding;
 import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.Parameters;
@@ -9,6 +8,7 @@ import org.hl7.fhir.services.terminology.CacheToken;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
+import org.hl7.fhir.standalone.context.CacheTestUtils;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.Utilities;

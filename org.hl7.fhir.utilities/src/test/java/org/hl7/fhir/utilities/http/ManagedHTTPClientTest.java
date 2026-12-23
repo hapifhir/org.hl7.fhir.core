@@ -1,10 +1,10 @@
 package org.hl7.fhir.utilities.http;
 
 import okhttp3.HttpUrl;
-import okhttp3.mockwebserver.SocketPolicy;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
