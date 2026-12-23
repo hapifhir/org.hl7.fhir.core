@@ -294,8 +294,8 @@ Modifier extensions SHALL NOT change the meaning of any elements on Resource or 
    @Override
    public void removeExtension(String theUrl) {
      for (int i = getModifierExtension().size()-1; i >= 0; i--) {
-       if (theUrl.equals(getExtension().get(i).getUrl()))
-         getExtension().remove(i);
+       if (theUrl.equals(getModifierExtension().get(i).getUrl()))
+         getModifierExtension().remove(i);
      }
      super.removeExtension(theUrl);
    }

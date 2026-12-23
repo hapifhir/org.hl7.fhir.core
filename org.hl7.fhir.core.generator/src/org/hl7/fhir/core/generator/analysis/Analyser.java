@@ -329,7 +329,11 @@ public class Analyser {
   private List<SearchParameter> getSearchParams(String name) {
     List<SearchParameter> res = new ArrayList<>();
     if (!Utilities.existsInList(name, "Resource")) {
-      for (SearchParameter sp : definitions.getSearchParams().getList()) {
+      // sorted, so the generated code doesn't depend on the manager's (hash) order
+      for (SearchParameter sp : definitions.getSearchParams().getSortedList()) {
+        if (sp.getExperimental()) {
+          continue; // the core package's example search parameters (e.g. example-reference, a second Condition 'subject')
+        }
         boolean relevant = false;
         for (Enumeration<VersionIndependentResourceTypesAll> c : sp.getBase()) {
           if (c.getCode().equals(name)) {

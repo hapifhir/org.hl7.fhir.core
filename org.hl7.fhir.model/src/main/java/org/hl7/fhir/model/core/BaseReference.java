@@ -114,6 +114,7 @@ public abstract class BaseReference extends DataType implements IBaseReference, 
      * may be changed/accessed by parsers.
      */
     public IBaseReference setResource(IBaseResource theResource) {
+        checkNotFrozen();
         resource = theResource;
         return this;
     }

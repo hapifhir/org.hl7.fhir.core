@@ -1650,6 +1650,11 @@ public class FHIRPathEngine {
         // a quantity literal is a System.Quantity, as the engine's other quantities are
         result.setConstant(new Quantity().setValue(new BigDecimal(result.getConstant().primitiveValue())).setUnit(unit == null ? ucum : unit).setSystem(ucum == null ? null : "http://unitsofmeasure.org").setCode(ucum).noExtensions());
       }
+      if (result.getConstant() != null) { // null: {}
+        // a parsed expression is shared: it's cached, and evaluated by many callers, maybe on more than one thread, and
+        // evaluating a literal returns this object, not a copy of it
+        result.getConstant().freeze();
+      }
     } else if ("(".equals(lexer.getCurrent())) {
       lexer.next();
       result.setKind(Kind.Group);

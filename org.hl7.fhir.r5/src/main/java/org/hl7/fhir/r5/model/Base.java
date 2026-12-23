@@ -277,13 +277,10 @@ public abstract class Base implements Serializable, IBase, IElement {
   }  
   
 
+  /** replace this object's format comments (before and after it) with the other object's */
   public void copyFormatComments(Base other) {
-    if (other.hasFormatComment()) {
-      formatCommentsPre = new ArrayList<>();
-      formatCommentsPre.addAll(other.formatCommentsPre);      
-    } else {
-      formatCommentsPre = null;
-    }
+    formatCommentsPre = other.formatCommentsPre == null ? null : new ArrayList<>(other.formatCommentsPre);
+    formatCommentsPost = other.formatCommentsPost == null ? null : new ArrayList<>(other.formatCommentsPost);
   }
   
 
@@ -652,9 +649,11 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   public List<ValidationInfo>  getValidationInfoForProfile(StructureDefinition profile) {
     List<ValidationInfo> ret = new ArrayList<ValidationInfo>();
-    for (ValidationInfo v : getValidationInfo()) {
-      if (v.getStructure() == profile) {
-        ret.add(v);
+    if (validationInfo != null) {
+      for (ValidationInfo v : validationInfo) {
+        if (v.getStructure() == profile) {
+          ret.add(v);
+        }
       }
     }
     return ret;
@@ -675,7 +674,7 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   public boolean isValid() {
-    if (hasValidationInfo()) {
+    if (!hasValidationInfo()) {
       return false;
     } else {
       boolean valid = true;

@@ -263,6 +263,9 @@ public final class IdType extends UriType implements IPrimitiveType<String>, IId
     myHaveComponentParts = true;
     if (isBlank(myBaseUrl) && isBlank(myResourceType) && isBlank(myUnqualifiedId) && isBlank(myUnqualifiedVersionId)) {
       myHaveComponentParts = false;
+    } else {
+      // the value is built now, not on first read: getValue() must not write, as the id may be frozen by then
+      super.setValue(valueFromParts());
     }
   }
 
@@ -413,43 +416,46 @@ public final class IdType extends UriType implements IPrimitiveType<String>, IId
   public String getValue() {
     String retVal = super.getValue();
     if (retVal == null && myHaveComponentParts) {
-
-      if (isLocal() || isUrn()) {
-        return myUnqualifiedId;
-      }
-
-      StringBuilder b = new StringBuilder();
-      if (isNotBlank(myBaseUrl)) {
-        b.append(myBaseUrl);
-        if (myBaseUrl.charAt(myBaseUrl.length() - 1) != '/') {
-          b.append('/');
-        }
-      }
-
-      if (isNotBlank(myResourceType)) {
-        b.append(myResourceType);
-      }
-
-      if (b.length() > 0 && isNotBlank(myUnqualifiedId)) {
-        b.append('/');
-      }
-
-      if (isNotBlank(myUnqualifiedId)) {
-        b.append(myUnqualifiedId);
-      } else if (isNotBlank(myUnqualifiedVersionId)) {
-        b.append('/');
-      }
-
-      if (isNotBlank(myUnqualifiedVersionId)) {
-        b.append('/');
-        b.append("_history");
-        b.append('/');
-        b.append(myUnqualifiedVersionId);
-      }
-      retVal = b.toString();
-      super.setValue(retVal);
+      // not stored: a read never writes (the id may be frozen). The parts constructor and setParts store it
+      retVal = valueFromParts();
     }
     return retVal;
+  }
+
+  /** the value made from the parts (base url, resource type, id, version id) */
+  private String valueFromParts() {
+    if (isLocal() || isUrn()) {
+      return myUnqualifiedId;
+    }
+    StringBuilder b = new StringBuilder();
+    if (isNotBlank(myBaseUrl)) {
+      b.append(myBaseUrl);
+      if (myBaseUrl.charAt(myBaseUrl.length() - 1) != '/') {
+        b.append('/');
+      }
+    }
+
+    if (isNotBlank(myResourceType)) {
+      b.append(myResourceType);
+    }
+
+    if (b.length() > 0 && isNotBlank(myUnqualifiedId)) {
+      b.append('/');
+    }
+
+    if (isNotBlank(myUnqualifiedId)) {
+      b.append(myUnqualifiedId);
+    } else if (isNotBlank(myUnqualifiedVersionId)) {
+      b.append('/');
+    }
+
+    if (isNotBlank(myUnqualifiedVersionId)) {
+      b.append('/');
+      b.append("_history");
+      b.append('/');
+      b.append(myUnqualifiedVersionId);
+    }
+    return b.toString();
   }
 
   /**
@@ -516,11 +522,9 @@ public final class IdType extends UriType implements IPrimitiveType<String>, IId
           if (typeIndex >= idIndex) {
             // e.g. http://example.org/foo
             // 'foo' was the id but we're making that the resource type. Nullify the id part because we don't have an id.
-            // Also set null value to the super.setValue() and enable myHaveComponentParts so it forces getValue() to properly
-            // recreate the url
+            // The value stays as it was set: it used to be set to null here, so that every getValue() built it again from the parts
             myResourceType = myUnqualifiedId;
             myUnqualifiedId = null;
-            super.setValue(null);
             myHaveComponentParts = true;
           } else {
             myResourceType = theValue.substring(typeIndex + 1, idIndex);
@@ -696,6 +700,8 @@ public final class IdType extends UriType implements IPrimitiveType<String>, IId
     myUnqualifiedId = theIdPart;
     myUnqualifiedVersionId = StringUtils.defaultIfBlank(theVersionIdPart, null);
     myHaveComponentParts = true;
+    // the value is built now, not on first read: getValue() must not write, as the id may be frozen by then
+    super.setValue(valueFromParts());
 
     return this;
   }
