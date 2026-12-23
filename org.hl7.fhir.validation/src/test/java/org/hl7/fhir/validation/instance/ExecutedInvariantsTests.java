@@ -59,6 +59,21 @@ class ExecutedInvariantsTests {
   }
 
   @Test
+  void aFailureThatWasFoundInTheCallIsReportedAgain() throws Exception {
+    Element patient = parse();
+    Element contact = patient.getChildrenByName("contact").get(0);
+    Map<ExecutedInvariant, List<ValidationMessage>> executed = validate(patient).getExecutedInvariants(contact);
+
+    ValidationFrame frame = frame();
+    executed.forEach((invariant, messages) -> frame.getExecutedInvariants(contact).put(invariant, messages));
+    engine.getValidator(FhirFormat.JSON).validate(frame, "Patient", patient);
+
+    assertEquals(1, pat1(frame).size());
+    ValidationMessage found = executed.values().stream().flatMap(List::stream).filter(m -> m.getMessage().contains("pat-1")).findFirst().orElseThrow();
+    assertTrue(frame.getErrors().stream().anyMatch(m -> m == found), "the message is the one that was on the frame");
+  }
+
+  @Test
   void validatingTheSameElementsAgainGivesTheSameMessages() throws Exception {
     Element patient = parse();
     List<String> first = pat1(validate(patient));

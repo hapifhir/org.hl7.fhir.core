@@ -124,11 +124,10 @@ public class BaseValidator {
    * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
    *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
    *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
-   *   (validator_contained_Id), and the attachment content
-   *   (AttachmentContent, by session). An Element can be in more than one call at once - one from a shared session's
-   *   fetch cache, say - and then two calls overwrite each other's marks: each can redo work, and repeat messages
-   *   the mark was there to give once. Only a problem with concurrent calls. The marks belong in the
-   *   frame (by Element identity), not on the Element.
+   *   (validator_contained_Id), and the attachment content (AttachmentContent, by session). An Element can be in more
+   *   than one call at once - one from a shared session's fetch cache, say - and then two calls overwrite each other's
+   *   marks: each can redo work, and repeat messages the mark was there to give once. Only a problem with concurrent
+   *   calls. The marks belong in the frame (by Element identity), not on the Element.
    *
    * To check (raised in the review of the refactor):
    * - Bundle entries validated first as a reference target: if entry B is validated as the target of a reference from
