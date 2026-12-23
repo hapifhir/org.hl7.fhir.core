@@ -1905,8 +1905,11 @@ public class StructureMapTools {
             return null;
           else if (v.size() != 1)
             throw new FHIRException("Rule \"" + rulePath+ "\": Evaluation of " + expr.toString() + " returned " + v.size() + " objects");
-          else
-            return v.get(0);
+          else {
+            Base value = v.get(0);
+            // a literal belongs to the expression, and is frozen: the target needs an object of its own
+            return value.isFrozen() ? value.copy(Base.COPY_NOTHING) : value;
+          }
 
         case TRUNCATE:
           String src = getParamString(vars, tgt.getParameterList().get(0));

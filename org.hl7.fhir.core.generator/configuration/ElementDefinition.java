@@ -168,7 +168,7 @@
 
   public List<String> typeNameList() {
     List<String> res = new ArrayList<>();
-    for (TypeRefComponent tr : getType()) {
+    for (TypeRefComponent tr : getTypeList()) {
       if (tr.hasCode())
         res.add(tr.getWorkingCode());
     }

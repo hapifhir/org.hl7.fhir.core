@@ -19,7 +19,7 @@
           base = base+"|"+getVersion();
         base = base + "#"+getCode();
         if (hasDisplay())
-          base = base+": '"+getDisplay()+"'";
+          base = base+" ('"+getDisplay()+"')";
         return base;
         
       } 

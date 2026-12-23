@@ -99,7 +99,7 @@ public class Definitions {
 //        fixAATypes(ed);
 //      }
 //    }
-    for (StructureDefinition sd : structures.getList()) {
+    for (StructureDefinition sd : structures.getSortedList()) {
       if (sd.hasExtension(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS) &&
           !Utilities.existsInList(sd.getType(), "MedicationKnowledge", "ObservationDefinition", "SpecimenDefinition")) {
         sd.setBaseDefinition(ExtensionUtilities.readStringExtension(sd, ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS));

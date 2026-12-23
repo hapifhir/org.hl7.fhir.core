@@ -158,16 +158,30 @@ public class BaseValidator {
    *   from Property.getChildProperties and the XML parser), and the validator shares its ProfileUtilities, so two
    *   threads parsing at once can corrupt them. They should be concurrent maps, filled with get then putIfAbsent, as
    *   childMapCache now is. (ContextUtilities.oidCache, a HashMap, has the same problem)
-   * - The generated model getters write when they're read: with Configuration's default (status 0, auto-create),
-   *   getX() stores a new empty component when X isn't set (e.g. StructureDefinition.getSnapshot()), getXList()
-   *   stores a new empty list, and getXFirstRep() adds an element to an empty list. So reading a shared resource -
-   *   a StructureDefinition from the context, or the resource being validated - through the typed getters changes
-   *   it, and that's a data race when two threads read it at once. Mostly harmless (both threads store an empty
-   *   object, and hasX() sees the same either way), but getXFirstRep() on an empty list can have two threads adding
-   *   to the same list (e.g. ProfileUtilities.getChildMap calls sd.getSnapshot().getElementFirstRep(), which adds an
-   *   element to a StructureDefinition that has no snapshot). Not FHIRPath's alone: the validator, the renderers and
-   *   everything else that reads shared definitions does this. Either code that reads shared resources uses hasX()
-   *   first, or the getters stop auto-creating (which would break callers that rely on it)
+   * - The generated model getters create what they return when it isn't there: getX() an empty element (with
+   *   Configuration's default, status 0, auto-create), getXList() an empty list, and getXFirstRep() adds an element
+   *   to an empty list (e.g. ProfileUtilities.getChildMap calls sd.getSnapshot().getElementFirstRep(), which adds an
+   *   element to a StructureDefinition that has no snapshot). There's no lock on any of that, and the fields aren't
+   *   volatile, so two threads reading a resource that isn't frozen can each store their own object, and one can lose
+   *   what was added to the other. Once an object is frozen the getters don't write at all: getX() and getXFirstRep()
+   *   return a detached, frozen, empty element, and getXList() an empty list it doesn't store, which refuses changes
+   *   like the object does. The rule is that anything shared between threads is frozen first (see the class
+   *   documentation of Base). The validator doesn't freeze the resources it shares yet, so it has to before it runs
+   *   on more than one thread; using hasX() first avoids the writes, but doesn't replace freezing.
+   * - The element model (org.hl7.fhir.services.elementmodel.Element) needs a review for whether a tree can be read by
+   *   more than one thread at once. It is not and never will be thread safe for writes, and it can't be frozen
+   *   (freeze() throws), so nothing enforces that a shared tree is only read. Known so far:
+   *   - Reads that write: getChildList() and getComments() create the list when there isn't one. NamedItemList's
+   *     by-name index is also built when it's first needed, but is published safely.
+   *   - The validator writes to the Elements it validates: addMessage, markValidation, addSliceDefinition, setIndex,
+   *     setInstanceId, setParentForValidator, countDescendents (which stores the counts), and the user data (see
+   *     "Marks for one call kept on the Elements" above). So two threads validating parts of one tree, or validating
+   *     a tree that another call is reading, are not just reading it.
+   * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
+   *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
+   *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
+   *   is also never rebuilt if the definition is changed later. Its users (SnapshotGenerationPreProcessor) are on the
+   *   future list anyway
    *
    * To be decided:
    * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
