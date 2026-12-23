@@ -1,6 +1,7 @@
 package org.hl7.fhir.validation.instance;
 
 import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.ConstraintSeverity;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
@@ -52,6 +53,10 @@ class ElementSourceObjectTests {
     sd.setDerivation(TypeDerivationRule.SPECIALIZATION);
     addElement(sd, "ViewDefinition", "*");
     addElement(sd, "ViewDefinition.resource", "1").addType().setCode("code");
+    ElementDefinition identifier = addElement(sd, "ViewDefinition.identifier", "1");
+    identifier.addType().setCode("Identifier");
+    identifier.addConstraint().setKey("id-1").setSeverity(ConstraintSeverity.ERROR).setHuman("is an Identifier")
+      .setExpression("conformsTo('http://hl7.org/fhir/StructureDefinition/Identifier')");
     sd.setGeneratedSnapshot(true);
     engine.getContext().cacheResource(sd);
   }
@@ -87,9 +92,18 @@ class ElementSourceObjectTests {
     String json = "{\"resourceType\":\"ViewDefinition\",\"resource\":\"NotAResource\"}";
     assertInstanceOf(JsonObject.class, parse(json, FhirFormat.JSON).getNativeObject());
 
-    List<ValidationMessage> messages = new ArrayList<>();
-    engine.getValidator(FhirFormat.JSON).validate(new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), messages), stream(json), FhirFormat.JSON);
+    List<ValidationMessage> messages = validate(json);
     assertTrue(messages.stream().anyMatch(m -> m.getMessage().contains("NotAResource")), () -> "not checked: " + messages);
+  }
+
+  @Test
+  void elementInALogicalViewDefinitionIsNotCheckedAsAViewDefinition() throws Exception {
+    // conformsTo() in id-1 validates the identifier by itself
+    String json = "{\"resourceType\":\"ViewDefinition\",\"resource\":\"Patient\",\"identifier\":{\"system\":\"urn:ietf:rfc:3986\",\"value\":\"urn:oid:2.16.840.1.113883.4.642\"}}";
+    assertNoSource(parse(json, FhirFormat.JSON).getNamedChild("identifier"));
+
+    List<ValidationMessage> messages = validate(json);
+    assertTrue(messages.stream().noneMatch(m -> m.getMessage().contains("id-1")), () -> "identifier doesn't conform: " + messages);
   }
 
   @Test
@@ -102,6 +116,12 @@ class ElementSourceObjectTests {
 
   private static Element parse(String source, FhirFormat format) throws Exception {
     return Manager.parseSingle(engine.getContext(), stream(source), format);
+  }
+
+  private static List<ValidationMessage> validate(String json) throws Exception {
+    List<ValidationMessage> messages = new ArrayList<>();
+    engine.getValidator(FhirFormat.JSON).validate(new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), messages), stream(json), FhirFormat.JSON);
+    return messages;
   }
 
   private static InputStream stream(String source) {
