@@ -578,7 +578,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       if (!getContext().getLoadedPackages().contains(s)) {
         if (!VersionUtilities.isCorePackage(s)) {
           log.info("+  .. load IG from " + s);
-          res.putAll(fetchByPackage(s, loadInContext));
+          fetchByPackage(s, true);
         }
       }
     }

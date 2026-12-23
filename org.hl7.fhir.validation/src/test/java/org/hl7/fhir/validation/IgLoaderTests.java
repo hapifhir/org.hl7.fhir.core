@@ -7,19 +7,28 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.ByteProvider;
+import org.hl7.fhir.utilities.json.model.JsonArray;
+import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.stream.Stream;
 import java.util.*;
@@ -165,5 +174,46 @@ public class IgLoaderTests {
     assertNotNull(es4);
     assertNotNull(es5);
 
+  }
+
+  @Test
+  public void testDependenciesOfAFolderPackageAreLoadedAsPackages(@TempDir Path folder) throws IOException {
+    Files.write(folder.resolve("package.tgz"), buildPackage("test.top", "3.0.0", "test.ext#2.0.0", "test.mid#1.0.0"));
+    for (byte[] dependency : Arrays.asList(
+      buildPackage("test.ext", "1.0.0"),
+      buildPackage("test.ext", "2.0.0"),
+      buildPackage("test.mid", "1.0.0", "test.ext#1.0.0"))) {
+      NpmPackage npm = NpmPackage.fromPackage(new ByteArrayInputStream(dependency));
+      doReturn(npm).when(filesystemPackageCacheManager).loadPackage(npm.name(), npm.version());
+      doReturn(npm.version()).when(filesystemPackageCacheManager).getLatestVersion(npm.name(), npm.version());
+    }
+    doReturn(timeTracker).when(simpleWorkerContext).clock();
+
+    IgLoader igLoader = new IgLoader(filesystemPackageCacheManager, simpleWorkerContext, "4.0.1");
+    igLoader.loadIg(null, new HashMap<>(), folder.toString(), false);
+
+    ArgumentCaptor<NpmPackage> packages = ArgumentCaptor.forClass(NpmPackage.class);
+    Mockito.verify(simpleWorkerContext, times(3)).loadFromPackage(packages.capture(), Mockito.any());
+    assertEquals(Arrays.asList("test.ext#2.0.0", "test.ext#1.0.0", "test.mid#1.0.0").stream().sorted().toList(),
+      packages.getAllValues().stream().map(npm -> npm.name() + "#" + npm.version()).sorted().toList());
+  }
+
+  private static byte[] buildPackage(String name, String version, String... dependencies) throws IOException {
+    JsonObject dependencyList = new JsonObject();
+    for (String dependency : dependencies) {
+      dependencyList.add(dependency.substring(0, dependency.indexOf('#')), dependency.substring(dependency.indexOf('#') + 1));
+    }
+    JsonObject manifest = new JsonObject();
+    manifest.add("name", name);
+    manifest.add("version", version);
+    manifest.add("fhirVersions", new JsonArray().add("4.0.1"));
+    manifest.add("dependencies", dependencyList);
+    NpmPackage npm = NpmPackage.empty();
+    npm.setNpm(manifest);
+    String structureDefinition = "{\"resourceType\":\"StructureDefinition\",\"id\":\"x\",\"url\":\"http://example.org/" + name + "\",\"version\":\"" + version + "\"}";
+    npm.addFile("package", "StructureDefinition-x.json", structureDefinition.getBytes(StandardCharsets.UTF_8), "StructureDefinition");
+    ByteArrayOutputStream out = new ByteArrayOutputStream();
+    npm.save(out);
+    return out.toByteArray();
   }
 }
