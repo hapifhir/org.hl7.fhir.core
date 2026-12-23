@@ -1,1536 +1,4 @@
 -------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "A."
-        }],
-        "code" : "LA20752-4",
-        "display" : "Within 24 hours"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "B."
-        }],
-        "code" : "LA20753-2",
-        "display" : "After 24 hours but before 3 days"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "C."
-        }],
-        "code" : "LA20754-0",
-        "display" : "Three days or later"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "D."
-        }],
-        "code" : "LA4489-6",
-        "display" : "Unknown"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-render--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]",
-  "title" : "Timing of harm assessment [AHRQ]",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:290538f2-7f79-4e35-95a2-11a48cb5d9e3",
-    "timestamp" : "2026-12-06T05:04:17.754Z",
-    "total" : 4,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "property" : [{
-      "code" : "label",
-      "uri" : "http://hl7.org/fhir/concept-properties#label"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA20752-4",
-      "display" : "Within 24 hours",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "A."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA20753-2",
-      "display" : "After 24 hours but before 3 days",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "B."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA20754-0",
-      "display" : "Three days or later",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "C."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA4489-6",
-      "display" : "Unknown",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "D."
-      }]
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "include" : [{
-      "system" : "http://loinc.org",
-      "filter" : [{
-        "property" : "LIST",
-        "op" : "=",
-        "value" : "LL715-4"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://loinc.org/vs/LL715-4",
-  "version" : "2.83",
-  "name" : "LOINCAnswerListLL715_4",
-  "status" : "active",
-  "experimental" : false,
-  "date" : "2026-12-06T05:04:18.168Z",
-  "expansion" : {
-    "identifier" : "urn:uuid:cd32f150-92a0-46e0-b952-631f86ac2148",
-    "timestamp" : "2026-12-06T05:04:18.180Z",
-    "total" : 8,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA11165-0",
-      "display" : "Platelet anisocytosis"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11168-4",
-      "display" : "Platelet clump"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11167-6",
-      "display" : "Platelet large fragments"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11166-8",
-      "display" : "Platelet satellitism"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11169-2",
-      "display" : "Platelets.agranular"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11170-0",
-      "display" : "Platelets.giant"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11172-6",
-      "display" : "Platelets.large"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA11171-8",
-      "display" : "Platelets.small"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "inactive" : false,
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "A."
-        }],
-        "code" : "LA20752-4",
-        "display" : "Within 24 hours"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "B."
-        }],
-        "code" : "LA20753-2",
-        "display" : "After 24 hours but before 3 days"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "C."
-        }],
-        "code" : "LA20754-0",
-        "display" : "Three days or later"
-      },
-      {
-        "extension" : [{
-          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
-          "valueString" : "D."
-        }],
-        "code" : "LA4489-6",
-        "display" : "Unknown"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "null-inc-0",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:3155f78f-4729-49f5-a6e7-9d8a351bf97e",
-    "timestamp" : "2026-12-06T05:04:19.385Z",
-    "total" : 4,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "property" : [{
-      "code" : "label",
-      "uri" : "http://hl7.org/fhir/concept-properties#label"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA20752-4",
-      "display" : "Within 24 hours",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "A."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA20753-2",
-      "display" : "After 24 hours but before 3 days",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "B."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA20754-0",
-      "display" : "Three days or later",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "C."
-      }]
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA4489-6",
-      "display" : "Unknown",
-      "property" : [{
-        "code" : "label",
-        "valueString" : "D."
-      }]
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "LP43571-6"
-}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "code" : "LP43571-6",
-  "system" : "http://loinc.org",
-  "severity" : "error",
-  "error" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n7ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n10ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n11ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n12ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n12ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "Unknown_Code_in_Version"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r5"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "invalid-code"
-      }],
-      "text" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "inactive" : false,
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "5932-9",
-        "display" : "Cholesterol [Presence] in Blood by Test strip"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:3d21c5e7-79f7-4edf-b910-4310568cad16",
-    "timestamp" : "2026-12-06T05:04:21.415Z",
-    "total" : 1,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "5932-9",
-      "display" : "Cholesterol [Presence] in Blood by Test strip"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6557-8",
-        "display" : "No verbal response (>2yrs); no vocal response (<=2yrs)"
-      },
-      {
-        "code" : "LA6558-6",
-        "display" : "Incomprehensible sounds"
-      },
-      {
-        "code" : "LA6559-4",
-        "display" : "Inappropriate words"
-      },
-      {
-        "code" : "LA6560-2",
-        "display" : "Confused"
-      },
-      {
-        "code" : "LA6561-0",
-        "display" : "Oriented"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[1]: ValueSet (ContainedResource/Questionnaire.contained[1]): native = ValueSet -> ValueSet[null]",
-  "identifier" : [{
-    "system" : "http://loinc.org",
-    "value" : "http://loinc.org/ValueSet/LL356-7"
-  }],
-  "name" : "GCS Verbal Value Set",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:dc75ecaa-0b6a-4513-8cb2-c5388d13b1c2",
-    "timestamp" : "2026-12-06T05:04:23.942Z",
-    "total" : 5,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6557-8",
-      "display" : "No verbal response (>2 yrs); no vocal response (<=2 yrs)"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6558-6",
-      "display" : "Incomprehensible sounds"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6559-4",
-      "display" : "Inappropriate words"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6560-2",
-      "display" : "Confused"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6561-0",
-      "display" : "Oriented"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6562-8",
-        "display" : "No motor response"
-      },
-      {
-        "code" : "LA6563-6",
-        "display" : "Extension to pain"
-      },
-      {
-        "code" : "LA6564-4",
-        "display" : "Flexion to pain"
-      },
-      {
-        "code" : "LA6565-1",
-        "display" : "Withdrawl from pain"
-      },
-      {
-        "code" : "LA6566-9",
-        "display" : "Localizing pain"
-      },
-      {
-        "code" : "LA6567-7",
-        "display" : "Obeys commands"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]",
-  "identifier" : [{
-    "system" : "http://loinc.org",
-    "value" : "http://loinc.org/ValueSet/LL357-5"
-  }],
-  "name" : "GCS Motor Value Set",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:8d13dd1b-5cbf-4a52-92f6-729a28e7e987",
-    "timestamp" : "2026-12-06T05:04:24.155Z",
-    "total" : 6,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6562-8",
-      "display" : "No motor response"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6563-6",
-      "display" : "Extension to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6564-4",
-      "display" : "Flexion to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6565-1",
-      "display" : "Withdrawal from pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6566-9",
-      "display" : "Localizing pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6567-7",
-      "display" : "Obeys commands"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6553-7",
-        "display" : "No eye opening"
-      },
-      {
-        "code" : "LA6554-5",
-        "display" : "Eye opening to pain"
-      },
-      {
-        "code" : "LA6555-2",
-        "display" : "Eye opening to verbal command"
-      },
-      {
-        "code" : "LA6556-0",
-        "display" : "Eyes open spontaneously"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[2]: ValueSet (ContainedResource/Questionnaire.contained[2]): native = ValueSet -> ValueSet[null]",
-  "identifier" : [{
-    "system" : "http://loinc.org",
-    "value" : "http://loinc.org/ValueSet/LL355-9"
-  }],
-  "name" : "GCS Eye Value Set",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:b323de93-8722-47fb-8c42-4906955681b8",
-    "timestamp" : "2026-12-06T05:04:24.368Z",
-    "total" : 4,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6553-7",
-      "display" : "No eye opening"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6554-5",
-      "display" : "Eye opening to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6555-2",
-      "display" : "Eye opening to verbal command"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6556-0",
-      "display" : "Eyes open spontaneously"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "inactive" : false,
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6562-8",
-        "display" : "No motor response"
-      },
-      {
-        "code" : "LA6563-6",
-        "display" : "Extension to pain"
-      },
-      {
-        "code" : "LA6564-4",
-        "display" : "Flexion to pain"
-      },
-      {
-        "code" : "LA6565-1",
-        "display" : "Withdrawl from pain"
-      },
-      {
-        "code" : "LA6566-9",
-        "display" : "Localizing pain"
-      },
-      {
-        "code" : "LA6567-7",
-        "display" : "Obeys commands"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "null-inc-0",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:d87ee7a8-c748-4041-932d-9b8665661066",
-    "timestamp" : "2026-12-06T05:04:24.582Z",
-    "total" : 6,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6562-8",
-      "display" : "No motor response"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6563-6",
-      "display" : "Extension to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6564-4",
-      "display" : "Flexion to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6565-1",
-      "display" : "Withdrawal from pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6566-9",
-      "display" : "Localizing pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6567-7",
-      "display" : "Obeys commands"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "inactive" : false,
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6557-8",
-        "display" : "No verbal response (>2yrs); no vocal response (<=2yrs)"
-      },
-      {
-        "code" : "LA6558-6",
-        "display" : "Incomprehensible sounds"
-      },
-      {
-        "code" : "LA6559-4",
-        "display" : "Inappropriate words"
-      },
-      {
-        "code" : "LA6560-2",
-        "display" : "Confused"
-      },
-      {
-        "code" : "LA6561-0",
-        "display" : "Oriented"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "null-inc-0",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:ac603582-4b9c-4a2d-8852-e34021d5ccb4",
-    "timestamp" : "2026-12-06T05:04:24.795Z",
-    "total" : 5,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6557-8",
-      "display" : "No verbal response (>2 yrs); no vocal response (<=2 yrs)"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6558-6",
-      "display" : "Incomprehensible sounds"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6559-4",
-      "display" : "Inappropriate words"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6560-2",
-      "display" : "Confused"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6561-0",
-      "display" : "Oriented"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"hierarchical" : false, "language": "en", "valueSet" :{
-  "resourceType" : "ValueSet",
-  "compose" : {
-    "inactive" : false,
-    "include" : [{
-      "system" : "http://loinc.org",
-      "concept" : [{
-        "code" : "LA6553-7",
-        "display" : "No eye opening"
-      },
-      {
-        "code" : "LA6554-5",
-        "display" : "Eye opening to pain"
-      },
-      {
-        "code" : "LA6555-2",
-        "display" : "Eye opening to verbal command"
-      },
-      {
-        "code" : "LA6556-0",
-        "display" : "Eyes open spontaneously"
-      }]
-    }]
-  }
-}, "parameters" : {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "_limit",
-    "valueInteger" : 10000
-  },
-  {
-    "name" : "_incomplete",
-    "valueBoolean" : true
-  },
-  {
-    "name" : "displayLanguage",
-    "valueCode" : "en"
-  },
-  {
-    "name" : "count",
-    "valueInteger" : 1000
-  },
-  {
-    "name" : "offset",
-    "valueInteger" : 0
-  },
-  {
-    "name" : "excludeNested",
-    "valueBoolean" : true
-  }]
-}}####
-e: {
-  "class" : "UNKNOWN",
-  "source" : tx-dev.fhir.org,
-  "valueSet" : {
-  "resourceType" : "ValueSet",
-  "url" : "null-inc-0",
-  "status" : "active",
-  "expansion" : {
-    "identifier" : "urn:uuid:8c0e01bc-547c-4835-af7d-a9f7d05a952b",
-    "timestamp" : "2026-12-06T05:04:25.007Z",
-    "total" : 4,
-    "offset" : 0,
-    "parameter" : [{
-      "name" : "displayLanguage",
-      "valueCode" : "en"
-    },
-    {
-      "name" : "excludeNested",
-      "valueBoolean" : true
-    },
-    {
-      "name" : "offset",
-      "valueInteger" : 0
-    },
-    {
-      "name" : "count",
-      "valueInteger" : 1000
-    },
-    {
-      "name" : "used-codesystem",
-      "valueUri" : "http://loinc.org|2.83"
-    }],
-    "contains" : [{
-      "system" : "http://loinc.org",
-      "code" : "LA6553-7",
-      "display" : "No eye opening"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6554-5",
-      "display" : "Eye opening to pain"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6555-2",
-      "display" : "Eye opening to verbal command"
-    },
-    {
-      "system" : "http://loinc.org",
-      "code" : "LA6556-0",
-      "display" : "Eyes open spontaneously"
-    }]
-  }
-},
-  "error" : ""
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "64297-5"
-}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Death Certificate",
-  "code" : "64297-5",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n2ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n2ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8716-3"
-}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Vital signs note",
-  "code" : "8716-3",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "48018-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Gene studied [ID]",
-  "code" : "48018-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n6ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#48018-6 (\"undefined\")]\"\n7ms http://loinc.org/vs|2.83: Check \"http://loinc.org#48018-6\"\n8ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n8ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n9ms http://loinc.org/vs|2.83: Code \"48018-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "81258-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Sample variant allelic frequency [NFr]",
-  "code" : "81258-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n2ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#81258-6 (\"undefined\")]\"\n3ms http://loinc.org/vs|2.83: Check \"http://loinc.org#81258-6\"\n3ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n4ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n4ms http://loinc.org/vs|2.83: Code \"81258-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "72135-7"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Cancer diagnosis Narrative",
-  "code" : "72135-7",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#72135-7 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#72135-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"72135-7\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "11486-8"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Chemotherapy records",
-  "code" : "11486-8",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11486-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11486-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"11486-8\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8690-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "History of Surgical procedures",
-  "code" : "8690-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8690-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8690-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8690-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "18776-5"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Plan of Care Note",
-  "code" : "18776-5",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18776-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18776-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18776-5\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "18726-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Radiology studies (set)",
-  "code" : "18726-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18726-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18726-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18726-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8480-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Systolic blood pressure",
-  "code" : "8480-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8478-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Mean blood pressure",
-  "code" : "8478-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8478-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8478-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8478-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8480-6",
-  "display" : "Systolic blood pressure"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Systolic blood pressure",
-  "code" : "8480-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "29463-7",
-  "display" : "Body weight"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Body weight",
-  "code" : "29463-7",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8302-2",
-  "display" : "Body height"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Body height",
-  "code" : "8302-2",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8302-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8302-2\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8867-4",
-  "display" : "Heart rate"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Heart rate",
-  "code" : "8867-4",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8867-4\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8867-4\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
 {"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc", "version": "1.0.0", "parameters" : {
   "resourceType" : "Parameters",
   "parameter" : [{
@@ -1570,8 +38,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:c151cc15-9f44-488c-922a-ea49a00c7ca8",
-    "timestamp" : "2026-12-23T12:36:48.625Z",
+    "identifier" : "urn:uuid:ff826789-d7fb-40a8-aa01-5473dba1f5b8",
+    "timestamp" : "2026-12-23T18:42:59.714Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -2098,5 +566,1338 @@ e: {
     "supplements http://loinc.org" : "-"
   },
   "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "A."
+        }],
+        "code" : "LA20752-4",
+        "display" : "Within 24 hours"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "B."
+        }],
+        "code" : "LA20753-2",
+        "display" : "After 24 hours but before 3 days"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "C."
+        }],
+        "code" : "LA20754-0",
+        "display" : "Three days or later"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "D."
+        }],
+        "code" : "LA4489-6",
+        "display" : "Unknown"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-render--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]",
+  "title" : "Timing of harm assessment [AHRQ]",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:a5874f6e-86e3-45fa-b9cf-20d5345b1b20",
+    "timestamp" : "2026-12-23T18:59:24.655Z",
+    "total" : 4,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "property" : [{
+      "code" : "label",
+      "uri" : "http://hl7.org/fhir/concept-properties#label"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA20752-4",
+      "display" : "Within 24 hours",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "A."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA20753-2",
+      "display" : "After 24 hours but before 3 days",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "B."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA20754-0",
+      "display" : "Three days or later",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "C."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA4489-6",
+      "display" : "Unknown",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "D."
+      }]
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-render--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]" : "-",
+    "CodeSystem http://loinc.org" : "-",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "filter" : [{
+        "property" : "LIST",
+        "op" : "=",
+        "value" : "LL715-4"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://loinc.org/vs/LL715-4",
+  "version" : "2.83",
+  "name" : "LOINCAnswerListLL715_4",
+  "status" : "active",
+  "experimental" : false,
+  "date" : "2026-12-23T18:59:24.862Z",
+  "expansion" : {
+    "identifier" : "urn:uuid:fc1752ca-3367-48b5-b6eb-b8bd51fcbd24",
+    "timestamp" : "2026-12-23T18:59:24.863Z",
+    "total" : 8,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA11165-0",
+      "display" : "Platelet anisocytosis"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11168-4",
+      "display" : "Platelet clump"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11167-6",
+      "display" : "Platelet large fragments"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11166-8",
+      "display" : "Platelet satellitism"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11169-2",
+      "display" : "Platelets.agranular"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11170-0",
+      "display" : "Platelets.giant"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11172-6",
+      "display" : "Platelets.large"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA11171-8",
+      "display" : "Platelets.small"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://loinc.org/vs/LL715-4" : "-",
+    "CodeSystem http://loinc.org" : "-",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : false,
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "A."
+        }],
+        "code" : "LA20752-4",
+        "display" : "Within 24 hours"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "B."
+        }],
+        "code" : "LA20753-2",
+        "display" : "After 24 hours but before 3 days"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "C."
+        }],
+        "code" : "LA20754-0",
+        "display" : "Three days or later"
+      },
+      {
+        "extension" : [{
+          "url" : "http://hl7.org/fhir/StructureDefinition/valueset-label",
+          "valueString" : "D."
+        }],
+        "code" : "LA4489-6",
+        "display" : "Unknown"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "null-inc-0",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:33b53f30-5db6-4622-ae81-a100f31a56f2",
+    "timestamp" : "2026-12-23T18:59:25.690Z",
+    "total" : 4,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "property" : [{
+      "code" : "label",
+      "uri" : "http://hl7.org/fhir/concept-properties#label"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA20752-4",
+      "display" : "Within 24 hours",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "A."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA20753-2",
+      "display" : "After 24 hours but before 3 days",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "B."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA20754-0",
+      "display" : "Three days or later",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "C."
+      }]
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA4489-6",
+      "display" : "Unknown",
+      "property" : [{
+        "code" : "label",
+        "valueString" : "D."
+      }]
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet null-inc-0" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LP43571-6"
+}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "code" : "LP43571-6",
+  "system" : "http://loinc.org",
+  "severity" : "error",
+  "error" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r5"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+,
+  "depends-on" : {
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  }
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : false,
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "5932-9",
+        "display" : "Cholesterol [Presence] in Blood by Test strip"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:bc4c54f2-4d94-4c12-b9ff-02345a8f2f3b",
+    "timestamp" : "2026-12-23T18:59:27.324Z",
+    "total" : 1,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "5932-9",
+      "display" : "Cholesterol [Presence] in Blood by Test strip"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/ValueSet/example-intensional-inc-1" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6557-8",
+        "display" : "No verbal response (>2yrs); no vocal response (<=2yrs)"
+      },
+      {
+        "code" : "LA6558-6",
+        "display" : "Incomprehensible sounds"
+      },
+      {
+        "code" : "LA6559-4",
+        "display" : "Inappropriate words"
+      },
+      {
+        "code" : "LA6560-2",
+        "display" : "Confused"
+      },
+      {
+        "code" : "LA6561-0",
+        "display" : "Oriented"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[1]: ValueSet (ContainedResource/Questionnaire.contained[1]): native = ValueSet -> ValueSet[null]",
+  "identifier" : [{
+    "system" : "http://loinc.org",
+    "value" : "http://loinc.org/ValueSet/LL356-7"
+  }],
+  "name" : "GCS Verbal Value Set",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:68cdec61-2ad5-4925-b1ae-b4df95bcfb6a",
+    "timestamp" : "2026-12-23T18:59:29.691Z",
+    "total" : 5,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6557-8",
+      "display" : "No verbal response (>2 yrs); no vocal response (<=2 yrs)"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6558-6",
+      "display" : "Incomprehensible sounds"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6559-4",
+      "display" : "Inappropriate words"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6560-2",
+      "display" : "Confused"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6561-0",
+      "display" : "Oriented"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[1]: ValueSet (ContainedResource/Questionnaire.contained[1]): native = ValueSet -> ValueSet[null]" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6562-8",
+        "display" : "No motor response"
+      },
+      {
+        "code" : "LA6563-6",
+        "display" : "Extension to pain"
+      },
+      {
+        "code" : "LA6564-4",
+        "display" : "Flexion to pain"
+      },
+      {
+        "code" : "LA6565-1",
+        "display" : "Withdrawl from pain"
+      },
+      {
+        "code" : "LA6566-9",
+        "display" : "Localizing pain"
+      },
+      {
+        "code" : "LA6567-7",
+        "display" : "Obeys commands"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]",
+  "identifier" : [{
+    "system" : "http://loinc.org",
+    "value" : "http://loinc.org/ValueSet/LL357-5"
+  }],
+  "name" : "GCS Motor Value Set",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:f718212d-0fa9-4207-8a27-566dfa486c6c",
+    "timestamp" : "2026-12-23T18:59:29.895Z",
+    "total" : 6,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6562-8",
+      "display" : "No motor response"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6563-6",
+      "display" : "Extension to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6564-4",
+      "display" : "Flexion to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6565-1",
+      "display" : "Withdrawal from pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6566-9",
+      "display" : "Localizing pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6567-7",
+      "display" : "Obeys commands"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6553-7",
+        "display" : "No eye opening"
+      },
+      {
+        "code" : "LA6554-5",
+        "display" : "Eye opening to pain"
+      },
+      {
+        "code" : "LA6555-2",
+        "display" : "Eye opening to verbal command"
+      },
+      {
+        "code" : "LA6556-0",
+        "display" : "Eyes open spontaneously"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "http://hl7.org/fhir/Questionnaire/gcs--contained[2]: ValueSet (ContainedResource/Questionnaire.contained[2]): native = ValueSet -> ValueSet[null]",
+  "identifier" : [{
+    "system" : "http://loinc.org",
+    "value" : "http://loinc.org/ValueSet/LL355-9"
+  }],
+  "name" : "GCS Eye Value Set",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:08d4692e-a3f7-45ff-9715-4a077b1d9008",
+    "timestamp" : "2026-12-23T18:59:30.098Z",
+    "total" : 4,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6553-7",
+      "display" : "No eye opening"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6554-5",
+      "display" : "Eye opening to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6555-2",
+      "display" : "Eye opening to verbal command"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6556-0",
+      "display" : "Eyes open spontaneously"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[2]: ValueSet (ContainedResource/Questionnaire.contained[2]): native = ValueSet -> ValueSet[null]" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : false,
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6562-8",
+        "display" : "No motor response"
+      },
+      {
+        "code" : "LA6563-6",
+        "display" : "Extension to pain"
+      },
+      {
+        "code" : "LA6564-4",
+        "display" : "Flexion to pain"
+      },
+      {
+        "code" : "LA6565-1",
+        "display" : "Withdrawl from pain"
+      },
+      {
+        "code" : "LA6566-9",
+        "display" : "Localizing pain"
+      },
+      {
+        "code" : "LA6567-7",
+        "display" : "Obeys commands"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "null-inc-0",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:d6a0c49b-62a8-4613-b487-41ac577753f7",
+    "timestamp" : "2026-12-23T18:59:30.303Z",
+    "total" : 6,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6562-8",
+      "display" : "No motor response"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6563-6",
+      "display" : "Extension to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6564-4",
+      "display" : "Flexion to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6565-1",
+      "display" : "Withdrawal from pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6566-9",
+      "display" : "Localizing pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6567-7",
+      "display" : "Obeys commands"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet null-inc-0" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : false,
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6557-8",
+        "display" : "No verbal response (>2yrs); no vocal response (<=2yrs)"
+      },
+      {
+        "code" : "LA6558-6",
+        "display" : "Incomprehensible sounds"
+      },
+      {
+        "code" : "LA6559-4",
+        "display" : "Inappropriate words"
+      },
+      {
+        "code" : "LA6560-2",
+        "display" : "Confused"
+      },
+      {
+        "code" : "LA6561-0",
+        "display" : "Oriented"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "null-inc-0",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:aee4ba84-8151-47f2-8289-95991f7d773b",
+    "timestamp" : "2026-12-23T18:59:30.506Z",
+    "total" : 5,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6557-8",
+      "display" : "No verbal response (>2 yrs); no vocal response (<=2 yrs)"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6558-6",
+      "display" : "Incomprehensible sounds"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6559-4",
+      "display" : "Inappropriate words"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6560-2",
+      "display" : "Confused"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6561-0",
+      "display" : "Oriented"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet null-inc-0" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"hierarchical" : false, "language": "en", "valueSet" :{
+  "resourceType" : "ValueSet",
+  "compose" : {
+    "inactive" : false,
+    "include" : [{
+      "system" : "http://loinc.org",
+      "concept" : [{
+        "code" : "LA6553-7",
+        "display" : "No eye opening"
+      },
+      {
+        "code" : "LA6554-5",
+        "display" : "Eye opening to pain"
+      },
+      {
+        "code" : "LA6555-2",
+        "display" : "Eye opening to verbal command"
+      },
+      {
+        "code" : "LA6556-0",
+        "display" : "Eyes open spontaneously"
+      }]
+    }]
+  }
+}, "parameters" : {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "_limit",
+    "valueInteger" : 10000
+  },
+  {
+    "name" : "_incomplete",
+    "valueBoolean" : true
+  },
+  {
+    "name" : "displayLanguage",
+    "valueCode" : "en"
+  },
+  {
+    "name" : "count",
+    "valueInteger" : 1000
+  },
+  {
+    "name" : "offset",
+    "valueInteger" : 0
+  },
+  {
+    "name" : "excludeNested",
+    "valueBoolean" : true
+  }]
+}}####
+e: {
+  "source" : tx-dev.fhir.org,
+  "valueSet" : {
+  "resourceType" : "ValueSet",
+  "url" : "null-inc-0",
+  "status" : "active",
+  "expansion" : {
+    "identifier" : "urn:uuid:ea2cc650-3d0f-42ed-8ae6-cad57b61dea9",
+    "timestamp" : "2026-12-23T18:59:30.709Z",
+    "total" : 4,
+    "offset" : 0,
+    "parameter" : [{
+      "name" : "displayLanguage",
+      "valueCode" : "en"
+    },
+    {
+      "name" : "excludeNested",
+      "valueBoolean" : true
+    },
+    {
+      "name" : "offset",
+      "valueInteger" : 0
+    },
+    {
+      "name" : "count",
+      "valueInteger" : 1000
+    },
+    {
+      "name" : "used-codesystem",
+      "valueUri" : "http://loinc.org|2.83"
+    }],
+    "contains" : [{
+      "system" : "http://loinc.org",
+      "code" : "LA6553-7",
+      "display" : "No eye opening"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6554-5",
+      "display" : "Eye opening to pain"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6555-2",
+      "display" : "Eye opening to verbal command"
+    },
+    {
+      "system" : "http://loinc.org",
+      "code" : "LA6556-0",
+      "display" : "Eyes open spontaneously"
+    }]
+  }
+},
+  "depends-on" : {
+    "ValueSet null-inc-0" : "-",
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  },
+  "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "64297-5"
+}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Death Certificate",
+  "code" : "64297-5",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+,
+  "depends-on" : {
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  }
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "8716-3"
+}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Vital signs note",
+  "code" : "8716-3",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+,
+  "depends-on" : {
+    "CodeSystem http://loinc.org" : "~",
+    "supplements http://loinc.org" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
