@@ -7,6 +7,7 @@ import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidationFrame.ExecutedInvariant;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -45,6 +46,19 @@ class ExecutedInvariantsTests {
   }
 
   @Test
+  void anInvariantThatWasExecutedInTheCallIsNotExecutedAgain() throws Exception {
+    Element patient = parse();
+    Element contact = patient.getChildrenByName("contact").get(0);
+    Map<ExecutedInvariant, List<ValidationMessage>> executed = validate(patient).getExecutedInvariants(contact);
+
+    ValidationFrame frame = frame();
+    executed.keySet().forEach(invariant -> frame.getExecutedInvariants(contact).put(invariant, new ArrayList<>()));
+    engine.getValidator(FhirFormat.JSON).validate(frame, "Patient", patient);
+
+    assertTrue(pat1(frame).isEmpty(), "the results on the frame say that pat-1 is met");
+  }
+
+  @Test
   void validatingTheSameElementsAgainGivesTheSameMessages() throws Exception {
     Element patient = parse();
     List<String> first = pat1(validate(patient));
@@ -61,8 +75,12 @@ class ExecutedInvariantsTests {
     return Manager.parseSingle(engine.getContext(), new ByteArrayInputStream(PATIENT.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON);
   }
 
+  private static ValidationFrame frame() throws Exception {
+    return new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+  }
+
   private static ValidationFrame validate(Element element) throws Exception {
-    ValidationFrame frame = new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+    ValidationFrame frame = frame();
     engine.getValidator(FhirFormat.JSON).validate(frame, "Patient", element);
     return frame;
   }
