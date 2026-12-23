@@ -25,7 +25,7 @@
     "name" : "incomplete-ok",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-8816600126586189448"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -38,8 +38,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:ff826789-d7fb-40a8-aa01-5473dba1f5b8",
-    "timestamp" : "2026-12-23T18:42:59.714Z",
+    "identifier" : "urn:uuid:96386e19-b82e-40a6-ba64-a1f0f560ae06",
+    "timestamp" : "2026-12-23T21:32:11.125Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -560,11 +560,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-loinc|1.0.0" : "-",
-    "CodeSystem http://loinc.org" : "-",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -633,7 +628,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "8075590080484758805"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -642,8 +637,8 @@ e: {
   "title" : "Timing of harm assessment [AHRQ]",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:a89aa7fe-1e42-487e-977a-2b7fe4497df7",
-    "timestamp" : "2026-12-23T19:19:30.366Z",
+    "identifier" : "urn:uuid:b169d65b-6ffb-420d-804e-10464eb81111",
+    "timestamp" : "2026-12-23T21:32:13.733Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -708,11 +703,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-render--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]" : "-",
-    "CodeSystem http://loinc.org" : "-",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -754,7 +744,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-5336408375474425447"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -764,10 +754,10 @@ e: {
   "name" : "LOINCAnswerListLL715_4",
   "status" : "active",
   "experimental" : false,
-  "date" : "2026-12-23T19:19:30.575Z",
+  "date" : "2026-12-23T21:32:13.937Z",
   "expansion" : {
-    "identifier" : "urn:uuid:e0003f3e-1e02-4790-959d-e99058db4c7a",
-    "timestamp" : "2026-12-23T19:19:30.578Z",
+    "identifier" : "urn:uuid:b464428c-e202-4412-bda6-d5fb70e7ba84",
+    "timestamp" : "2026-12-23T21:32:13.938Z",
     "total" : 8,
     "offset" : 0,
     "parameter" : [{
@@ -832,11 +822,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://loinc.org/vs/LL715-4" : "-",
-    "CodeSystem http://loinc.org" : "-",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -906,7 +891,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-5122192160099779207"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -914,8 +899,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:3435da0c-3b7d-4d10-aefc-49a0223606d9",
-    "timestamp" : "2026-12-23T19:19:31.404Z",
+    "identifier" : "urn:uuid:13c7e56c-a440-47c2-bbd7-76c1a13ede67",
+    "timestamp" : "2026-12-23T21:32:14.762Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -980,11 +965,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet null-inc-0" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1025,11 +1005,7 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"hierarchical" : false, "language": "en", "valueSet" :{
@@ -1070,7 +1046,7 @@ v: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "3600122303833323872"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1078,8 +1054,8 @@ e: {
   "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:4a9dcde2-62ae-4c1a-8d7d-e517d0eeb676",
-    "timestamp" : "2026-12-23T19:19:33.038Z",
+    "identifier" : "urn:uuid:86e49858-acf1-414d-b1e5-8057116dac25",
+    "timestamp" : "2026-12-23T21:32:15.962Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -1109,11 +1085,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/example-intensional-inc-1" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1170,7 +1141,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-3137715466866268899"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1183,8 +1154,8 @@ e: {
   "name" : "GCS Verbal Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:303358d1-82ef-4804-9365-caec74327166",
-    "timestamp" : "2026-12-23T19:19:35.386Z",
+    "identifier" : "urn:uuid:c5640793-4e77-483c-8cc1-c6288c123bd9",
+    "timestamp" : "2026-12-23T21:32:18.302Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1234,11 +1205,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[1]: ValueSet (ContainedResource/Questionnaire.contained[1]): native = ValueSet -> ValueSet[null]" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1299,7 +1265,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "3329306149230981071"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1312,8 +1278,8 @@ e: {
   "name" : "GCS Motor Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:860f344b-ae51-44ad-9488-6bde3a68789e",
-    "timestamp" : "2026-12-23T19:19:35.590Z",
+    "identifier" : "urn:uuid:872f38bf-95ab-406a-af3c-c2cff2fb07b1",
+    "timestamp" : "2026-12-23T21:32:18.508Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1368,11 +1334,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[0]: ValueSet (ContainedResource/Questionnaire.contained[0]): native = ValueSet -> ValueSet[null]" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1425,7 +1386,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-3624206262466599216"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1438,8 +1399,8 @@ e: {
   "name" : "GCS Eye Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:ab1cd7ae-b54d-49bf-ab9b-ff5e7450b8f9",
-    "timestamp" : "2026-12-23T19:19:35.794Z",
+    "identifier" : "urn:uuid:e60ee65b-7be1-4ab1-9675-00557c00856e",
+    "timestamp" : "2026-12-23T21:32:18.709Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1484,11 +1445,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/Questionnaire/gcs--contained[2]: ValueSet (ContainedResource/Questionnaire.contained[2]): native = ValueSet -> ValueSet[null]" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1550,7 +1506,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-4822052423820018465"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1558,8 +1514,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:fd2c7df5-3563-4d16-a972-887b37c1cb55",
-    "timestamp" : "2026-12-23T19:19:35.999Z",
+    "identifier" : "urn:uuid:58085e5f-6fbd-4880-812e-0a3b3f5f06fd",
+    "timestamp" : "2026-12-23T21:32:18.911Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1614,11 +1570,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet null-inc-0" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1676,7 +1627,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-1597582092708672946"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1684,8 +1635,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:0ae7137f-c933-4197-be1a-7081feede147",
-    "timestamp" : "2026-12-23T19:19:36.203Z",
+    "identifier" : "urn:uuid:7dc8c262-c92f-4586-994b-15cbc846de01",
+    "timestamp" : "2026-12-23T21:32:19.114Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1735,11 +1686,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet null-inc-0" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1793,7 +1739,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-5732509678188969032"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -1801,8 +1747,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:a4f772bf-b129-4e46-99a9-280c840bad4b",
-    "timestamp" : "2026-12-23T19:19:36.407Z",
+    "identifier" : "urn:uuid:4df2a300-64df-4e34-87b3-2e2879d00cd2",
+    "timestamp" : "2026-12-23T21:32:19.317Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1847,11 +1793,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet null-inc-0" : "-",
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -1871,11 +1812,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1894,10 +1831,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://loinc.org" : "~",
-    "supplements http://loinc.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

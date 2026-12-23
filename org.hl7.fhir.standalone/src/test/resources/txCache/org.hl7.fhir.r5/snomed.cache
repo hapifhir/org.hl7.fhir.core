@@ -18,8 +18,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:89ff4617-617d-4e8b-bee7-6847de315df4",
-    "timestamp" : "2026-12-23T19:19:22.366Z",
+    "identifier" : "urn:uuid:68a82e2c-c7f7-4d9f-8026-97176335608b",
+    "timestamp" : "2026-12-23T21:32:06.223Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -49,12 +49,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -83,8 +77,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:ec0f5614-7c35-4d4e-90b4-78cf8dd231eb",
-    "timestamp" : "2026-12-23T19:19:22.626Z",
+    "identifier" : "urn:uuid:a3edc4ae-86db-4628-a12f-1c97ac28872f",
+    "timestamp" : "2026-12-23T21:32:06.491Z",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -124,12 +118,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -152,8 +140,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:0ea2a3dc-ed99-4896-ad63-d64c8fd64b9b",
-    "timestamp" : "2026-12-23T21:19:24+02:00",
+    "identifier" : "urn:uuid:4814b511-eac1-4de9-9572-9a13b9e2a078",
+    "timestamp" : "2026-12-23T23:32:08+02:00",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -183,12 +171,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -213,8 +195,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:c9fd3b44-096f-40da-ae19-ab57f9abd3ab",
-    "timestamp" : "2026-12-23T21:19:24+02:00",
+    "identifier" : "urn:uuid:73a9be8f-b4eb-4786-b25b-e8622a5725fd",
+    "timestamp" : "2026-12-23T23:32:08+02:00",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -254,12 +236,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -288,8 +264,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:6e3bd46a-9272-437e-ab4e-3e422d9c617c",
-    "timestamp" : "2026-12-23T19:19:24.994Z",
+    "identifier" : "urn:uuid:810d6d3f-4f77-44e8-b64f-06f7e8b0720d",
+    "timestamp" : "2026-12-23T21:32:08.934Z",
     "total" : 21,
     "offset" : 0,
     "parameter" : [{
@@ -419,12 +395,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -449,8 +419,8 @@ e: {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:85919150-ea30-4218-94c7-26322adf4687",
-    "timestamp" : "2026-12-23T21:19:25+02:00",
+    "identifier" : "urn:uuid:590f2ebd-59be-4a47-860e-caee4a5aac88",
+    "timestamp" : "2026-12-23T23:32:09+02:00",
     "total" : 19,
     "offset" : 0,
     "parameter" : [{
@@ -570,12 +540,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -605,7 +569,7 @@ e: {
     "name" : "incomplete-ok",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 e: {
   "source" : term.tehik.ee,
   "valueSet" : {
@@ -617,8 +581,8 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:150c9d1f-f50b-4d36-a252-f5928014f71f",
-    "timestamp" : "2026-12-23T21:19:26+02:00",
+    "identifier" : "urn:uuid:675aae3d-bb69-4dc6-8e67-8ba28b1132b7",
+    "timestamp" : "2026-12-23T23:32:10+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
@@ -803,13 +767,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

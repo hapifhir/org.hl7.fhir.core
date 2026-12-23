@@ -4,7 +4,7 @@
     "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
   },
   "text" : {
-    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>TEHIK</td></tr><tr><td>Version</td><td>7.2.2.1798040927006</td></tr><tr><td>Date</td><td>2026-12-23</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/7.2.2/api-fhir.html\">Ontoserver documentation</a></p></div>"
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>TEHIK</td></tr><tr><td>Version</td><td>7.2.2.1798060547233</td></tr><tr><td>Date</td><td>2026-12-23</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/7.2.2/api-fhir.html\">Ontoserver documentation</a></p></div>"
   },
   "url" : "https://term.tehik.ee/fhir/metadata?mode=terminology",
   "name" : "FHIR_Conformance_statement_for_Ontoserver",

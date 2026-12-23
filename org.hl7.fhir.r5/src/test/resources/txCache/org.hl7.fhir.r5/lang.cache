@@ -14,10 +14,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem urn:ietf:bcp:47" : "-",
-    "supplements urn:ietf:bcp:47" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
