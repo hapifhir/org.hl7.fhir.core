@@ -1,9 +1,9 @@
-package org.hl7.fhir.terminologies.utilities;
+package org.hl7.fhir.standalone.terminology.utilities;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import org.apache.commons.io.IOUtils;
-import org.hl7.fhir.context.CacheTestUtils;
+import org.hl7.fhir.standalone.context.CacheTestUtils;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
@@ -13,7 +13,6 @@ import org.hl7.fhir.services.terminology.CacheToken;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
-import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.tests.ResourceLoaderTests;
@@ -894,6 +893,49 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       cache.invalidate("http://example.org/fhir/CodeSystem/local|2.0");
       assertNull(cache.getExpansion(expandToken(cache, null)));
       assertNull(cache.getValidation(validationToken(cache, null)));
+    }
+
+    /** two threads ask at once, and one gets an answer, and the other a failure */
+    @Test
+    void testAFailureDoesNotReplaceAnAnswer() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      ValidationResult failed = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null);
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), failed, true);
+      assertNull(cache.getValidation(validationToken(cache, null)).getErrorClass(), "the answer");
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      assertNotNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /** an answer that isn't to be saved replaces one that was: the old one isn't left behind in the file */
+    @Test
+    void testAnAnswerThatIsReplacedIsNotSaved() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), valid(), false);
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      assertNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    @Test
+    void testAValueSetThatIsNotSavedIsNotWritten() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString(), TestingUtilities.getSharedWorkerContext());
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), false);
+      assertEquals(valueSet().getUrl(), cache.getValueSet(valueSet().getUrl()).getVs().getUrl());
+      assertEquals(0, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), true);
+      assertEquals(1, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      deleteTempCacheDirectory(dir);
     }
 
     @Test

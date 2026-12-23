@@ -131,6 +131,18 @@ class ClientTest {
   }
 
   @Test
+  @DisplayName("POST request: a failure is not retried.")
+  void test_post_failure_is_not_retried() throws IOException, URISyntaxException {
+    byte[] payload = ByteUtils.resourceToByteArray(patient, true, false, false, TestingUtilities.getSharedWorkerContext().getModelContext());
+    server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
+    server.enqueue(new MockResponse().setResponseCode(200).setBody(new String(payload)));
+
+    URI uri = new URI(serverUrl.toString());
+    Assertions.assertThrows(EFhirClientException.class, () -> client.issuePostRequest(uri, payload, "xml", null, TIMEOUT));
+    Assertions.assertEquals(1, server.getRequestCount(), "sent once");
+  }
+
+  @Test
   @DisplayName("Testing the logger works.")
   void test_logger() throws IOException, URISyntaxException, InterruptedException {
     byte[] payload = ByteUtils.resourceToByteArray(patient, true, false, false, TestingUtilities.getSharedWorkerContext().getModelContext());

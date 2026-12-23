@@ -1917,8 +1917,8 @@ public class BaseWorkerContextTests {
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
 
       assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
-      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
-      TxRequestBuilder.resolveHeld(pin, held ? Set.of(a.getVUrl(), b.getVUrl()) : Set.of());
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
+      TxRequestBuilder.resolveHeld(pin, held ? Set.of(TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)) : Set.of());
       assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
       TerminologyClientContext.setCanUseCacheId(false);
@@ -1945,7 +1945,7 @@ public class BaseWorkerContextTests {
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
       assertEquals("valueSet", pin.getParameter().get(0).getName());
 
-      TxRequestBuilder.resolveHeld(pin, Set.of(op.getVUrl()));
+      TxRequestBuilder.resolveHeld(pin, Set.of(TerminologyClientContext.cacheKey(op)));
 
       assertNull(pin.getParameter("valueSet"));
       assertEquals("url", pin.getParameter().get(0).getName());
@@ -2002,7 +2002,7 @@ public class BaseWorkerContextTests {
       Parameters pin = new Parameters();
       ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
-      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
 
       gate.countDown();
       assertEquals("answered", lost.get(10, java.util.concurrent.TimeUnit.SECONDS));

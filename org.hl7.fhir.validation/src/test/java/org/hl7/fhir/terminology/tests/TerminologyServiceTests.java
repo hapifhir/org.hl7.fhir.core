@@ -442,7 +442,9 @@ private static TxTestData testData;
   private static @Nonnull OperationOutcome makeOperationOutcome(ValueSetExpansionOutcome vse) {
     OperationOutcome oo = new OperationOutcome();
     if (vse.getIssues() != null) {
-      oo.getIssueList().addAll(vse.getIssues());
+      for (OperationOutcomeIssueComponent iss : vse.getIssues()) {
+        oo.addIssue(iss.copy(org.hl7.fhir.model.Base.COPY_DATA)); // they are frozen, and get scrubbed
+      }
     } else if (vse.getErrorClass() == null) {
       Assertions.fail("Expected an error, but none received");
     } else {

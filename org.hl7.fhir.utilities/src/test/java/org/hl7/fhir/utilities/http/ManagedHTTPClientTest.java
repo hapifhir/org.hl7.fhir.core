@@ -1,6 +1,7 @@
 package org.hl7.fhir.utilities.http;
 
 import okhttp3.HttpUrl;
+import okhttp3.mockwebserver.SocketPolicy;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -291,6 +292,37 @@ public class ManagedHTTPClientTest {
 
       assertThrows(SocketTimeoutException.class, () -> httpClient.get(server.url("resource").url().toString(), "application/json"));
       assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    @Test
+    void aPostThatFailsIsSentOnce() throws IOException {
+      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
+
+      HTTPResult res = httpClient.post(server.url("resource").url().toString(), "text/plain", "body".getBytes(), "application/json");
+
+      assertThat(res.getCode()).isEqualTo(500);
+      assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    /** the one retry there is (OkHttp's): a pooled connection that the server closes without answering. The request can arrive twice */
+    @Test
+    void aPostOnAPooledConnectionThatIsClosedIsSentAgain() throws IOException, InterruptedException {
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Pumas"));
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
+      String url = server.url("resource").url().toString();
+      httpClient.get(url, "application/json");
+      HTTPResult res = httpClient.post(url, "text/plain", "body".getBytes(), "application/json");
+
+      assertThat(res.getContentAsString()).isEqualTo("Monkeys");
+      server.takeRequest();
+      assertThat(server.takeRequest().getBody().readUtf8()).isEqualTo("body");
+      assertThat(server.takeRequest().getBody().readUtf8()).isEqualTo("body");
     }
 
     @Test

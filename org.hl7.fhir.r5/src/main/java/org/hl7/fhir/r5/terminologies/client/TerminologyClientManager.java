@@ -77,14 +77,16 @@ import java.util.*;
  */
 public class TerminologyClientManager implements ITerminologyClientManager, ServerCacheCoordinator.LostCacheListener {
 
-  private ImplicitValueSets implicitValueSets;
+  // this and expParameters are replaced, never changed, while requests are being made
+  private volatile ImplicitValueSets implicitValueSets;
 
   public class ServerOptionList {
     private String url;
     private List<String> authoritative = new ArrayList<String>();
     private List<String> candidates = new ArrayList<String>();
     private String language; // the language this resolution was made for (null = no language; see Language Specific Claims in the tx ecosystem IG)
-    private boolean fallback; // the registry couldn't be asked, so this is just the master server - use it for this run, but don't persist it
+    private boolean fallback; // the registry couldn't be asked, so this is just the master server - don't persist it, and ask the registry again after failureMemoryMs
+    private final long madeAt = System.nanoTime();
     
     public ServerOptionList(String url, String address) {
       this.url = url;
@@ -195,6 +197,15 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     }
   }
 
+  /** Another thread tried to make the context for a server, and failed, while this one waited for it (see contextFor) */
+  private static class SharedFailureException extends TerminologyServiceException {
+    private static final long serialVersionUID = 1L;
+
+    private SharedFailureException(String message, Throwable cause) {
+      super(message, cause);
+    }
+  }
+
   /** how many times in a row asking a candidate server has failed, and how it failed last */
   private static class ServerFailures {
     private final int count;
@@ -231,7 +242,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
   private final Map<String, ServerOptionList> resMap = new ConcurrentHashMap<>(); // client resolution list
   private final Object saveLock = new Object(); // serialises writing system-map.json
   private volatile List<InternalLogEvent> internalLog = Collections.synchronizedList(new ArrayList<>());
-  protected Parameters expParameters;
+  protected volatile Parameters expParameters;
 
   private TerminologyCache cache;
 
@@ -766,10 +777,8 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
         throw (Error) cause;
       }
       String what = forWhat == null ? null : forWhat.get();
-      if (what == null) {
-        throw new TerminologyServiceException(cause);
-      }
-      throw new TerminologyServiceException("Error accessing "+server+" for "+what+": "+cause.getMessage(), cause);
+      String msg = what == null ? cause.toString() : "Error accessing "+server+" for "+what+": "+cause.getMessage();
+      throw mine ? new TerminologyServiceException(msg, cause) : new SharedFailureException(msg, cause);
     } catch (InterruptedException e) {
       Thread.currentThread().interrupt();
       throw new TerminologyServiceException("Interrupted waiting for the terminology server "+server, e);
@@ -794,6 +803,10 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     String url = applyFixedVersion(s);
     String key = routeKey(url, language);
     ServerOptionList serverList = resMap.get(key);
+    if (serverList != null && serverList.fallback && isExpired(serverList.madeAt)) {
+      resMap.remove(key, serverList);
+      serverList = null;
+    }
     if (serverList == null) {
       // the registry is asked outside any lock: two threads can ask at once. The first answer stored is kept
       serverList = decideWhichServer(url, language);
@@ -948,7 +961,10 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
    */
   private ServerOptionList decideWhichServer(String url, String language) {
     if (IGNORE_TX_REGISTRY || !usesEcosystem()) {
-      return new ServerOptionList(url, getMasterClient().getAddress());
+      ServerOptionList ret = new ServerOptionList(url, getMasterClient().getAddress());
+      // there is a registry, but it's switched off, because it stopped responding
+      ret.fallback = !IGNORE_TX_REGISTRY && monitorServiceURL != null;
+      return ret;
     }
     if (isUnknownHost(url)) {
       // the registry has said it knows of no code system on this host
@@ -1009,9 +1025,15 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       if (!useEcosystem && isExpired(ecosystemOffSince)) {
         ecosystemfailCount = MAX_SERVER_FAILURES;
         useEcosystem = true;
+        forgetFallbackRoutes();
       }
       return useEcosystem;
     }
+  }
+
+  /** the routes to the master server that were only used because the registry couldn't be asked: it is asked again */
+  private void forgetFallbackRoutes() {
+    resMap.values().removeIf(route -> route.fallback);
   }
 
   /**
@@ -1030,6 +1052,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       ecosystemfailCount = 0;
       useEcosystem = monitorServiceURL != null;
     }
+    forgetFallbackRoutes();
     TerminologyCache c = cache;
     if (c != null) {
       c.forgetServerFailures();
@@ -1077,6 +1100,11 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       ok = askIfCSAvailable(server, canonical);
     } catch (Exception e) {
       if (!isRefusal(e)) {
+        if (e instanceof SharedFailureException) {
+          // the thread that tried counts it: it only failed once, however many threads were waiting
+          ServerFailures counted = serverFailures.get(server);
+          throw unavailable(server, canonical, counted == null ? new ServerFailures(1, e) : counted);
+        }
         throw unavailable(server, canonical, serverFailures.merge(server, new ServerFailures(1, e), (was, now) -> new ServerFailures(was.count + 1, e)));
       }
       ok = false;

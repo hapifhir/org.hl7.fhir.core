@@ -12,7 +12,7 @@ import java.util.concurrent.TimeUnit;
  */
 public class CommonsTerminologyCapabilitiesCache<V> implements TerminologyCapabilitiesCache<V>{
 
-  PassiveExpiringMap<String, V> cache;
+  private final PassiveExpiringMap<String, V> cache;
 
   public CommonsTerminologyCapabilitiesCache(long timeToLive, TimeUnit timeUnit) {
     cache = new PassiveExpiringMap<>(timeToLive, timeUnit);

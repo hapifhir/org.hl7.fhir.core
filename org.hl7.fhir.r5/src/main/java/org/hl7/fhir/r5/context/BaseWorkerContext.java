@@ -75,6 +75,7 @@ import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.CacheToken;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedCodeSystem;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache.SourcedValueSet;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
+import org.hl7.fhir.r5.terminologies.utilities.ValueSetProcessBase.OpIssueCode;
 import org.hl7.fhir.r5.terminologies.utilities.*;
 import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
 import org.hl7.fhir.r5.terminologies.validation.ValueSetValidator;
@@ -109,6 +110,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -429,8 +431,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       expansionParameters = other.expansionParameters != null ? new AtomicReference<>(other.copyExpansionParametersWithUserData()) : null;
       version = other.version;
       supportedCodeSystems.putAll(other.supportedCodeSystems);
-      unsupportedCodeSystems.addAll(other.unsupportedCodeSystems);
-      codeSystemsUsed.addAll(other.codeSystemsUsed);
+      // addAll reads the other's one at a time, without its lock
+      synchronized (other.unsupportedCodeSystems) {
+        unsupportedCodeSystems.addAll(other.unsupportedCodeSystems);
+      }
+      codeSystemsUsed.addAll(other.getCodeSystemsUsed());
       ucumService = other.ucumService;
       binaries.putAll(other.binaries);
       oidSources.addAll(other.oidSources);
@@ -841,45 +846,74 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * A supplement can have the url of the code system it supplements. If that's what resolving the url found (it's
-   * the latest version, or it shares the version asked for), it isn't the code system: the code system is the one
-   * with that url that isn't a supplement - the version asked for, or the latest. If there's no such code system,
-   * the supplement is returned, and the caller reports that the code system (version) isn't known
+   * A supplement needs a canonical url of its own. When one has the url of the code system it supplements, every
+   * operation that uses the code system - for vs, the value sets it imports, or the codings - fails, whether it would
+   * be done here or on a server, and says which supplement is wrong. Otherwise the supplement is taken for the code
+   * system, here or on the server, and the errors that come out of that don't say what the problem is. This is checked
+   * before anything is done, and isn't cached
+   *
+   * @return the error, or null if there is no such supplement
    */
-  private CodeSystem notASupplement(CodeSystem cs, String system, String version) {
-    if (cs == null || !cs.hasSupplements() || system == null || !system.equals(cs.getUrl())) {
-      return cs;
-    }
-    List<CodeSystem> candidates = new ArrayList<>();
-    for (CodeSystem c : fetchResourceVersions(CodeSystem.class, system)) {
-      if (!c.hasSupplements() && system.equals(c.getUrl()) && (version == null || versionIsFor(version, c.getVersion()))) {
-        candidates.add(c);
+  private String supplementWithCodeSystemUrl(ValueSet vs, List<Coding> codings) {
+    synchronized (lock) {
+      if (!codeSystems.mayHaveSupplementsWithCodeSystemUrl()) {
+        return null;
       }
     }
-    if (candidates.isEmpty()) {
-      return cs;
+    Set<String> systems = new LinkedHashSet<>();
+    for (Coding c : codings) {
+      systems.add(c.getSystem());
     }
-    if (candidates.size() > 1) {
-      Collections.sort(candidates, new MetadataResourceVersionComparator<CodeSystem>(candidates));
+    if (vs != null) {
+      findLocalSystems(vs, systems, new HashSet<>());
     }
-    return candidates.get(candidates.size() - 1);
+    synchronized (lock) {
+      for (String system : systems) {
+        if (system != null) {
+          int i = system.indexOf('|');
+          String vurl = codeSystems.getSupplementWithCodeSystemUrl(i > -1 ? system.substring(0, i) : system);
+          if (vurl != null) {
+            return formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, vurl);
+          }
+        }
+      }
+    }
+    return null;
   }
 
-  private boolean versionIsFor(String version, String candidate) {
-    if (candidate == null) {
-      return false;
+  /** the code systems vs uses, and those of the value sets it imports, as far as we have them: no server is asked */
+  private void findLocalSystems(ValueSet vs, Set<String> systems, Set<ValueSet> visited) {
+    if (!visited.add(vs)) {
+      return;
     }
-    if (version.equals(candidate)) {
-      return true;
-    }
-    if (VersionUtilities.isSemVerWithWildcards(version) && VersionUtilities.isSemVer(candidate, true)) {
-      try {
-        return VersionUtilities.versionMatches(version, candidate);
-      } catch (Exception e) {
-        return false;
+    List<ConceptSetComponent> list = new ArrayList<>(vs.getCompose().getInclude());
+    list.addAll(vs.getCompose().getExclude());
+    for (ConceptSetComponent inc : list) {
+      systems.add(inc.getSystem());
+      for (CanonicalType c : inc.getValueSet()) {
+        ValueSet imp = fetchResource(ValueSet.class, c.getValue(), ExtensionUtilities.getVersionResolutionRules(c), null, vs);
+        if (imp != null) {
+          findLocalSystems(imp, systems, visited);
+        }
       }
     }
-    return false;
+  }
+
+  /** The issue for a supplement that supplementWithCodeSystemUrl found: a new one each time */
+  private List<OperationOutcomeIssueComponent> supplementWithCodeSystemUrlIssues(String msg) {
+    OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.ERROR, org.hl7.fhir.r5.model.OperationOutcome.IssueType.INVALID);
+    iss.getDetails().setText(msg);
+    iss.getDetails().addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", OpIssueCode.VersionError.toCode(), null);
+    iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL));
+    return new ArrayList<>(Collections.singletonList(iss));
+  }
+
+  /**
+   * The answer to a validation that supplementWithCodeSystemUrl stops. It's fatal, as for a required supplement that
+   * is missing: the request couldn't be done, which is not the same as the code not being valid
+   */
+  private ValidationResult supplementWithCodeSystemUrlResult(String msg) {
+    return new ValidationResult(IssueSeverity.FATAL, msg, TerminologyServiceErrorClass.BUSINESS_RULE, supplementWithCodeSystemUrlIssues(msg));
   }
 
   /**
@@ -911,7 +945,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules) {
-    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules), system, null);
+    CodeSystem cs = fetchCodeSystem(system, rules);
     if (cs != null) {
       List<CodeSystem> supplements = supplementsOf(cs);
       if (supplements.size() > 0) {
@@ -923,7 +957,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
-    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules, version, sourceOfReference), system, version);
+    CodeSystem cs = fetchCodeSystem(system, rules, version, sourceOfReference);
     if (cs != null) {
       List<CodeSystem> supplements = new ArrayList<>(supplementsOf(cs));
       // getSupplements prefers supplements from the code system's own package, and only looks in other packages
@@ -1177,6 +1211,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (pIn == null) {
       throw new Error(formatMessage(I18nConstants.NO_PARAMETERS_PROVIDED_TO_EXPANDVS));
     }
+    String supplementError = supplementWithCodeSystemUrl(vs, List.of());
+    if (supplementError != null) {
+      return new ValueSetExpansionOutcome(supplementError, TerminologyServiceErrorClass.BUSINESS_RULE, null, supplementWithCodeSystemUrlIssues(supplementError));
+    }
 
     Parameters p = getExpansionParameters(); // it's already a copy
     if (p == null) {
@@ -1196,7 +1234,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
       }
       if (existing != null) {
-        existing.setValue(pp.getValue());
+        existing.setValue(pp.hasValue() ? pp.getValue().copy() : null);
       } else {
         p.getParameter().add(pp.copy());
       }
@@ -1681,6 +1719,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // 2nd pass: What can we do internally 
     // 3rd pass: hit the server
     for (CodingValidationRequest t : codes) {
+      String supplementError = supplementWithCodeSystemUrl(vs, List.of(t.getCoding()));
+      if (supplementError != null) {
+        t.setResult(supplementWithCodeSystemUrlResult(supplementError));
+        continue;
+      }
       t.setCacheToken(txCache != null ? txCache.generateValidationToken(options, t.getCoding(), vs, getExpansionParametersForCacheToken()) : null);
       if (t.getCacheToken() != null) {
         Coding coding = t.getCoding();
@@ -1916,6 +1959,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       codeSystemsUsed.add(code.getSystem());
     }
 
+    String supplementError = supplementWithCodeSystemUrl(vs, List.of(code));
+    if (supplementError != null) {
+      return supplementWithCodeSystemUrlResult(supplementError);
+    }
     final CacheToken cacheToken = cachingAllowed && txCache != null ? txCache.generateValidationToken(options, code, vs, getExpansionParametersForCacheToken(), path) : null;
     if (cacheToken != null) {
       cacheToken.setDependencies(() -> findValidationDependencies(vs, List.of(code)));
@@ -2106,6 +2153,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return null;
     }
 
+    if (supplementWithCodeSystemUrl(null, List.of(parent, child)) != null) {
+      return null; // there's nowhere to say why: validating either of the codes does
+    }
+
     final CacheToken cacheToken = cachingAllowed && txCache != null ? txCache.generateSubsumesToken(options, parent, child, getExpansionParametersForCacheToken()) : null;
     if (cachingAllowed && txCache != null) {
       cacheToken.setDependencies(() -> findValidationDependencies(null, List.of(parent, child)));
@@ -2210,6 +2261,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public ValidationResult validateCode(ValidationOptions options, CodeableConcept code, ValueSet vs) {
+    String supplementError = supplementWithCodeSystemUrl(vs, code.getCoding());
+    if (supplementError != null) {
+      return supplementWithCodeSystemUrlResult(supplementError);
+    }
     CacheToken cacheToken = txCache.generateValidationToken(options, code, vs, getExpansionParametersForCacheToken());
     cacheToken.setDependencies(() -> findValidationDependencies(vs, code.getCoding()));
     ValidationResult res = null;
@@ -3746,8 +3801,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       systems.size() + actors.size() + requirements.size();
   }
 
+  /** the code systems used so far: a copy, so that it can be read while other threads validate */
   public Set<String> getCodeSystemsUsed() {
-    return codeSystemsUsed;
+    synchronized (codeSystemsUsed) {
+      return new HashSet<>(codeSystemsUsed);
+    }
   }
 
   public IWorkerContextManager.ICanonicalResourceLocator getLocator() {

@@ -201,7 +201,8 @@ public class TxRequestBuilder {
   }
 
   /**
-   * The parameters of a $batch-validate-code against a value set: the value set and what it depends on, once, at the
+   * The parameters of a $batch-validate-code, against a value set (or, if vs is null, against the codes' own code
+   * systems): the value set and what it depends on, and the code systems in systems, once, at the
    * top level, where the server applies them to every validation, and then the validations. As for one code
    * (addServerValidationParameters), everything goes in full, with the resources the server might hold marked, and
    * resolveHeldInBatch takes out the ones it does hold, once the coordinator has decided.
@@ -428,7 +429,7 @@ public class TxRequestBuilder {
       return;
     }
     ParametersParameterComponent pp = pin.addParameter().setName("tx-resource").setResource(withoutUnusedExpansion(tc, cr));
-    if (tc.mayUseCache()) {
+    if (tc.mayUseCache() && cr.hasUrl()) { // nothing to refer to it by without one
       mayBeHeld(pp, cr);
     }
   }

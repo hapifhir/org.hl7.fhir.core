@@ -18,6 +18,7 @@ import org.hl7.fhir.r5.model.Coding;
 import org.hl7.fhir.r5.model.Enumerations;
 import org.hl7.fhir.r5.model.IntegerType;
 import org.hl7.fhir.r5.model.Narrative;
+import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.TerminologyCapabilities;
 import org.hl7.fhir.r5.model.ValueSet;
@@ -97,6 +98,22 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
   // also empty now, but memory only - it no longer resolves to a shared [tmp]/default-tx-cache.)
   private TerminologyCache createEmptyTerminologyCache() throws IOException {
     return new TerminologyCache(new Object(), createTempCacheDirectory().toString());
+  }
+
+  @Test
+  void testCachedValidationCanBeChangedByTheCaller() throws IOException {
+    TerminologyCache cache = createTerminologyCache();
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    TerminologyCache.CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    List<OperationOutcome.OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.add(new OperationOutcome.OperationOutcomeIssueComponent().addExpression("Coding.code"));
+    issues.get(0).getDetails().setText("issue");
+    ValidationResult original = new ValidationResult(ValidationMessage.IssueSeverity.WARNING, "message", issues);
+    cache.cacheValidation(token, original, false);
+
+    original.trimPath("Coding");
+    cache.getValidation(token).trimPath("Coding");
+    assertEquals("Coding.code", cache.getValidation(token).getIssues().get(0).getExpression().get(0).primitiveValue());
   }
 
   @Test
@@ -810,6 +827,49 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       cache.invalidate("http://example.org/fhir/CodeSystem/local|2.0");
       assertNull(cache.getExpansion(expandToken(cache, null)));
       assertNull(cache.getValidation(validationToken(cache, null)));
+    }
+
+    /** two threads ask at once, and one gets an answer, and the other a failure */
+    @Test
+    void testAFailureDoesNotReplaceAnAnswer() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      ValidationResult failed = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null);
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), failed, true);
+      assertNull(cache.getValidation(validationToken(cache, null)).getErrorClass(), "the answer");
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNotNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /** an answer that isn't to be saved replaces one that was: the old one isn't left behind in the file */
+    @Test
+    void testAnAnswerThatIsReplacedIsNotSaved() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), valid(), false);
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    @Test
+    void testAValueSetThatIsNotSavedIsNotWritten() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), false);
+      assertEquals(valueSet().getUrl(), cache.getValueSet(valueSet().getUrl()).getVs().getUrl());
+      assertEquals(0, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), true);
+      assertEquals(1, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      deleteTempCacheDirectory(dir);
     }
 
     @Test

@@ -453,6 +453,7 @@ class TerminologyServerCacheLiveTests {
   @Test
   void resourcesAreSentAgainWhenTheAnswerIsLost() throws Exception {
     loseTheFirstAnswerThenValidate(50);
+    assertEquals(2, count(e -> e.sends(CS_URL)), () -> "sent again, once\r\n" + log());
     assertEquals(BOTH, held(cacheId()));
   }
 
@@ -460,6 +461,11 @@ class TerminologyServerCacheLiveTests {
   @Test
   void aBigCodeSystemStillWorksWhenTheAnswerIsLost() throws Exception {
     loseTheFirstAnswerThenValidate(RESEND_LIMIT + 1);
+    assertEquals(1, count(e -> e.status == 422), () -> "the server refused it, once\r\n" + log());
+    synchronized (exchanges) {
+      assertEquals(1, exchanges.stream().filter(e -> e.path.contains("mode=list")).count(), () -> "and was asked what it has\r\n" + log());
+    }
+    assertEquals(2, count(e -> e.sends(CS_URL)), () -> "it isn't sent after that\r\n" + log());
   }
 
   private void loseTheFirstAnswerThenValidate(int concepts) throws Exception {

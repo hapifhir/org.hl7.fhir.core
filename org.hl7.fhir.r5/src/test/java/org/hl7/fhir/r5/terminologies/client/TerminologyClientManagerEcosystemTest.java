@@ -9,6 +9,7 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,11 @@ public class TerminologyClientManagerEcosystemTest {
   @BeforeAll
   public static void setup() {
     TerminologyClientContext.setAllowNonConformantServers(true);
+  }
+
+  @AfterAll
+  static void resetNonConformantServers() {
+    TerminologyClientContext.setAllowNonConformantServers(false);
   }
 
   private static String monitorUrl() {

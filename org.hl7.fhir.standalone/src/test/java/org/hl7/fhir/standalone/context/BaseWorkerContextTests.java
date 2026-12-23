@@ -1,4 +1,4 @@
-package org.hl7.fhir.context;
+package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
@@ -12,8 +12,6 @@ import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.validation.IResourceValidator;
-import org.hl7.fhir.standalone.context.BaseWorkerContext;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.terminology.client.*;
 import org.hl7.fhir.standalone.terminology.expansion.ValueSetExpander;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
@@ -1918,8 +1916,8 @@ public class BaseWorkerContextTests {
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
 
       assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
-      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
-      TxRequestBuilder.resolveHeld(pin, held ? Set.of(a.getVUrl(), b.getVUrl()) : Set.of());
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
+      TxRequestBuilder.resolveHeld(pin, held ? Set.of(TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)) : Set.of());
       assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
       TerminologyClientContext.setCanUseCacheId(false);
@@ -1946,7 +1944,7 @@ public class BaseWorkerContextTests {
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
       assertEquals("valueSet", pin.getParameterList().get(0).getName());
 
-      TxRequestBuilder.resolveHeld(pin, Set.of(op.getVUrl()));
+      TxRequestBuilder.resolveHeld(pin, Set.of(TerminologyClientContext.cacheKey(op)));
 
       assertNull(pin.getParameter("valueSet"));
       assertEquals("url", pin.getParameterList().get(0).getName());
@@ -2003,7 +2001,7 @@ public class BaseWorkerContextTests {
       Parameters pin = new Parameters();
       ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
       context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getFHIRVersion())));
-      assertEquals(Set.of(op.getVUrl(), a.getVUrl(), b.getVUrl()), TxRequestBuilder.heldCandidates(pin));
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
 
       gate.countDown();
       assertEquals("answered", lost.get(10, java.util.concurrent.TimeUnit.SECONDS));

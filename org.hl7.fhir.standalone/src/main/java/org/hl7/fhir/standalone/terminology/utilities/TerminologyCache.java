@@ -155,7 +155,7 @@ public class TerminologyCache {
   public static class SourcedCodeSystemEntry {
     private String server;
     private String filename;
-    /** the code system itself, in a cache that has no folder to keep it in */
+    /** the code system itself, if it isn't in a file: the cache has no folder, or this isn't to be saved */
     private CodeSystem resource;
     
     public SourcedCodeSystemEntry(String server, String filename) {
@@ -192,7 +192,7 @@ public class TerminologyCache {
   public static class SourcedValueSetEntry {
     private String server;
     private String filename;
-    /** the value set itself, in a cache that has no folder to keep it in */
+    /** the value set itself, if it isn't in a file: the cache has no folder, or this isn't to be saved */
     private ValueSet resource;
     
     public SourcedValueSetEntry(String server, String filename) {
@@ -1309,17 +1309,24 @@ public class TerminologyCache {
       e.persistent = false;
     }
 
-    // map.put returns the entry this key previously held (or null). Removing that exact
-    // object from the ordered set is O(1), replacing the old O(n) backward scan that
-    // compared full request strings on every persistent write. (remove() is a harmless
-    // no-op when the previous entry was transient and so was never in the list.)
+    if (isTransientFailure(e)) {
+      CacheEntry held = nc.map.get(cacheToken.getKey());
+      if (held != null && !held.foreign && !isTransientFailure(held)) {
+        return null; // another thread asked at the same time, and got an answer: that stands
+      }
+    }
+
+    // map.put returns the entry this key previously held (or null). It goes from the ordered set too,
+    // whatever replaces it, or it would still be written, and couldn't be found to be removed. Removing
+    // that exact object is O(1), replacing the old O(n) backward scan that compared full request strings
+    // on every persistent write. (It isn't there if it was transient.)
     CacheEntry previous = nc.map.put(cacheToken.getKey(), e);
     unindex(previous);
     index(nc, cacheToken.getKey(), e);
+    if (previous != null && nc.list.remove(previous)) {
+      nc.dirty = true;
+    }
     if (persistent) {
-      if (previous != null) {
-        nc.list.remove(previous);
-      }
       nc.list.add(e);
       enforceEntryLimit(nc);
       nc.dirty = true;
@@ -2983,12 +2990,13 @@ public class TerminologyCache {
       // as it is there. Each has its own name, so this needs no lock
       SourcedValueSetEntry entry = null;
       if (svs != null) {
-        String fn = "vs-"+UUIDUtilities.makeUuidLC()+".json";
-        if (folder != null) {
+        // one that isn't saved isn't written: nothing would ever read the file again
+        String fn = folder != null && persistent ? "vs-"+UUIDUtilities.makeUuidLC()+".json" : null;
+        if (fn != null) {
           new JsonParser(context.getModelContext()).composeFile(Utilities.path(folder, fn), svs.getVs());
         }
         entry = new SourcedValueSetEntry(svs.getServer(), fn);
-        if (folder == null) {
+        if (fn == null) {
           // hasValueSet() says it is known, so it has to be here to be given out
           entry.resource = svs.getVs();
         }
@@ -3042,12 +3050,13 @@ public class TerminologyCache {
       // as it is there. Each has its own name, so this needs no lock
       SourcedCodeSystemEntry entry = null;
       if (scs != null) {
-        String fn = "cs-"+UUIDUtilities.makeUuidLC()+".json";
-        if (folder != null) {
+        // one that isn't saved isn't written: nothing would ever read the file again
+        String fn = folder != null && persistent ? "cs-"+UUIDUtilities.makeUuidLC()+".json" : null;
+        if (fn != null) {
           new JsonParser(context.getModelContext()).composeFile(Utilities.path(folder, fn), scs.getCs());
         }
         entry = new SourcedCodeSystemEntry(scs.getServer(), fn);
-        if (folder == null) {
+        if (fn == null) {
           // hasCodeSystem() says it is known, so it has to be here to be given out
           entry.resource = scs.getCs();
         }

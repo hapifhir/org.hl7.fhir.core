@@ -1,4 +1,4 @@
-package org.hl7.fhir.terminologies;
+package org.hl7.fhir.standalone.terminology;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ModelContext;

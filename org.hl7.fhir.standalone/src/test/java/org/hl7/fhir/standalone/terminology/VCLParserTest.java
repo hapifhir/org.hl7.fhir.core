@@ -1,4 +1,4 @@
-package org.hl7.fhir.terminologies;
+package org.hl7.fhir.standalone.terminology;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

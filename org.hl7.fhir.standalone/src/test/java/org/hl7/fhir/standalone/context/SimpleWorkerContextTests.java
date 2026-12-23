@@ -1,10 +1,9 @@
-package org.hl7.fhir.context;
+package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
 import org.hl7.fhir.services.client.TerminologyClientR6;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -84,7 +83,7 @@ public class SimpleWorkerContextTests {
     // nothing cached: the cache answers null
     Mockito.doReturn(null).when(terminologyCache).getTerminologyCapabilities(address);
 
-    Mockito.doReturn(terminologyCapabilities).when(terminologyClient).getTerminologyCapabilities();
+    Mockito.doReturn(terminologyCapabilities.copy(org.hl7.fhir.model.Base.COPY_DATA)).when(terminologyClient).getTerminologyCapabilities();
     Mockito.doReturn(capabilitiesStatement).when(terminologyClient).getCapabilitiesStatement();
 
     TerminologyClientContext.setAllowNonConformantServers(true);

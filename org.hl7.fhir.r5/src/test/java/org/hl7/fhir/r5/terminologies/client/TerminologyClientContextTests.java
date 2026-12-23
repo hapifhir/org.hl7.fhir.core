@@ -1,6 +1,7 @@
 package org.hl7.fhir.r5.terminologies.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.IdType;
@@ -24,6 +25,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiFunction;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -91,7 +93,7 @@ public class TerminologyClientContextTests {
     ITerminologyClient5 client = mock(ITerminologyClient5.class);
     when(client.getAddress()).thenReturn("http://tx.example.org/r5");
     when(client.getCapabilitiesStatement()).thenReturn(cs);
-    when(client.getTerminologyCapabilities()).thenReturn(new TerminologyCapabilities());
+    when(client.getTerminologyCapabilities()).thenAnswer(inv -> new TerminologyCapabilities());
     when(client.setCacheId(any())).thenReturn(client);
     return client;
   }
@@ -154,6 +156,31 @@ public class TerminologyClientContextTests {
     assertNull(ctx.getCacheId());
     assertFalse(ctx.usingCache());
     verify(client, never()).cacheControl(any(), any());
+  }
+
+  /** one whose cache couldn't be started still marks what it sends, or what it adds to a cache started later isn't recorded */
+  @Test
+  void aContextWithoutACacheUsesTheOneAnotherContextStartsLater() throws IOException {
+    ITerminologyClient5 client = baseMock(capabilityStatement(true));
+    when(client.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), argThat(sealedFalseBody())))
+      .thenThrow(new FHIRException("server unavailable")).thenReturn(cacheIdResponse(CACHE_ID));
+    TerminologyClientContext first = new TerminologyClientContext(client, null, true, mock(ILoggingService.class));
+    assertFalse(first.usingCache());
+    assertTrue(first.mayUseCache());
+
+    new TerminologyClientContext(client, null, true, mock(ILoggingService.class));
+    assertTrue(first.usingCache());
+    assertEquals(CACHE_ID, first.getCacheId());
+  }
+
+  /** the server keeps them apart */
+  @Test
+  void aValueSetAndACodeSystemWithTheSameUrlHaveDifferentKeys() {
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/same").setVersion("1");
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl("http://example.org/same").setVersion("1");
+    assertNotEquals(TerminologyClientContext.cacheKey(vs), TerminologyClientContext.cacheKey(cs));
   }
 
   @Test
@@ -560,7 +587,7 @@ public class TerminologyClientContextTests {
     TerminologyClientContext second = new TerminologyClientContext(client, null, false, mock(ILoggingService.class));
     assertEquals("one", second.getCacheId(), "the second context adopts the first's cache");
     assertSame(first.getCoordinator(), second.getCoordinator(), "and the record of what it holds");
-    String y = "http://example.org/CodeSystem/y|2";
+    String y = "CodeSystem http://example.org/CodeSystem/y|2";
     second.send(needing(Set.of(y), (attempt, byReference) -> null));
     assertTrue(first.isHeld(codeSystem("http://example.org/CodeSystem/y", "2")), "what one context sent, the other refers to");
 

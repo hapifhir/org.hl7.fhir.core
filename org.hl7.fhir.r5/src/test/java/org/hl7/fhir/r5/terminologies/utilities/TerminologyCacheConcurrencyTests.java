@@ -400,7 +400,7 @@ class TerminologyCacheConcurrencyTests {
     SlowExpansion slow = new SlowExpansion(valueSetFor(SYSTEM));
     Future<?> saving = startSaving(cache, slow);
     store(cache, SYSTEM, 1);
-    Thread.sleep(200); // its flush comes due, and leaves it to the save
+    awaitLaterFlush(); // so its own has come due, and left it to the save
     slow.goOn.countDown();
     get(saving);
     long end = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(WAIT);
@@ -408,6 +408,24 @@ class TerminologyCacheConcurrencyTests {
       Thread.sleep(20);
     }
     assertTrue(onDisk(SYSTEM, 1));
+  }
+
+  /** one thread does all the flushes, in the order they come due: once this one is done, those scheduled before it have been */
+  private void awaitLaterFlush() throws Exception {
+    Path other = folder.resolve("other");
+    Files.createDirectory(other);
+    TerminologyCache cache = new TerminologyCache(new Object(), other.toString(), true);
+    cache.setSaveDelayMs(50);
+    store(cache, SYSTEM, 1); // written at once
+    store(cache, SYSTEM, 2); // when it's flushed
+    long end = System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(WAIT);
+    boolean flushed = false;
+    while (!flushed && System.currentTimeMillis() < end) {
+      Thread.sleep(20);
+      TerminologyCache next = new TerminologyCache(new Object(), other.toString());
+      flushed = next.getValidation(validationToken(next, SYSTEM, 2)) != null;
+    }
+    assertTrue(flushed);
   }
 
   /** many threads storing, each saving when it can, and sometimes merging with what is on disk: nothing is lost */

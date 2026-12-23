@@ -40,6 +40,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -322,18 +323,21 @@ class WorkerContextConcurrencyTests {
   void supplementsCanBeReadWhileOthersAreRegistered() throws Exception {
     int count = 500;
     CountDownLatch start = new CountDownLatch(1);
-    AtomicInteger registered = new AtomicInteger();
+    AtomicBoolean done = new AtomicBoolean();
     Future<?> writer = threads.submit(() -> {
       start.await();
-      for (int i = 0; i < count; i++) {
-        CodeSystem supp = new CodeSystem();
-        supp.setUrl("http://example.org/fhir/CodeSystem/supplement" + i);
-        supp.setVersion("1");
-        supp.setStatus(Enumerations.PublicationStatus.ACTIVE);
-        supp.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT);
-        supp.setSupplements(SYSTEM);
-        context.cacheResource(supp);
-        registered.incrementAndGet();
+      try {
+        for (int i = 0; i < count; i++) {
+          CodeSystem supp = new CodeSystem();
+          supp.setUrl("http://example.org/fhir/CodeSystem/supplement" + i);
+          supp.setVersion("1");
+          supp.setStatus(Enumerations.PublicationStatus.ACTIVE);
+          supp.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT);
+          supp.setSupplements(SYSTEM);
+          context.cacheResource(supp);
+        }
+      } finally {
+        done.set(true); // or the readers would never stop
       }
       return null;
     });
@@ -342,7 +346,7 @@ class WorkerContextConcurrencyTests {
       readers.add(threads.submit(() -> {
         start.await();
         int seen = 0;
-        while (registered.get() < count) {
+        while (!done.get()) {
           seen = Math.max(seen, context.fetchSupplementsFor(SYSTEM, null).size());
         }
         return seen;
@@ -354,5 +358,14 @@ class WorkerContextConcurrencyTests {
       get(f);
     }
     assertEquals(count, context.fetchSupplementsFor(SYSTEM, null).size());
+  }
+
+  /** as one that is cached is: what a caller can do with it doesn't depend on where it came from */
+  @Test
+  void anExpansionThatIsNotCachedIsFrozenToo() {
+    ValueSet vs = new ValueSet(); // with no url, its own expansion is used
+    vs.getExpansion().addContains().setSystem(SYSTEM).setCode("a");
+    assertTrue(context.expandVS(vs, true, false).getValueset().isFrozen());
+    assertFalse(vs.isFrozen());
   }
 }

@@ -33,6 +33,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -272,6 +273,30 @@ class CandidateServerUnavailableTests {
     context.getTxClientManager().setFailureMemoryMs(0);
     ValidationResult result = context.validateCode(ValidationOptions.defaults(), coding(), null);
     assertTrue(result.isOk(), result.getMessage());
+  }
+
+  /** the registry couldn't be asked, so the request goes to the primary server, but only for as long as failures are remembered */
+  @Test
+  void aCodeSystemIsNotLeftWithThePrimaryServerBecauseTheRegistryFailedOnce() throws Exception {
+    candidateAnswers();
+    registryDown = true;
+    assertEquals(MAIN, context.getTxClientManager().chooseServer(null, Set.of(SYSTEM), false).getAddress());
+    registryDown = false;
+    assertEquals(MAIN, context.getTxClientManager().chooseServer(null, Set.of(SYSTEM), false).getAddress(), "remembered");
+
+    context.getTxClientManager().setFailureMemoryMs(0);
+    assertEquals(CANDIDATE, context.getTxClientManager().chooseServer(null, Set.of(SYSTEM), false).getAddress());
+  }
+
+  @Test
+  void aCodeSystemIsNotLeftWithThePrimaryServerAfterACacheIsLost() throws Exception {
+    candidateAnswers();
+    registryDown = true;
+    assertEquals(MAIN, context.getTxClientManager().chooseServer(null, Set.of(SYSTEM), false).getAddress());
+    registryDown = false;
+
+    context.getTxClientManager().serverCacheLost();
+    assertEquals(CANDIDATE, context.getTxClientManager().chooseServer(null, Set.of(SYSTEM), false).getAddress());
   }
 
   /** once: if it still fails, it is left alone for as long again */

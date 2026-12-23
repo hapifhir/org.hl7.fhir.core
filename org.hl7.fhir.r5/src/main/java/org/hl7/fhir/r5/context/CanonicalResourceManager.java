@@ -148,6 +148,9 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   private Map<String, CachedCanonicalResource<T>> masterDefinitions;
   private Map<String, CachedCanonicalResource<T>> indexedResources;
   private Map<String, List<CachedCanonicalResource<T>>> supplements; // general index based on CodeSystem.supplements
+  // whether any supplement with the url of the code system it supplements has been added: nearly always false, and
+  // then there is nothing to look for (see getSupplementWithCodeSystemUrl)
+  private boolean hasSupplementsWithCodeSystemUrl;
   private String version; // for debugging purposes
 
   // Core package resources that an hl7.terminology package also provides (see see()). hl7.terminology's
@@ -203,6 +206,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
     pinnedOnly.clear();
     pinnedOnly.putAll(source.pinnedOnly);
+    hasSupplementsWithCodeSystemUrl = source.hasSupplementsWithCodeSystemUrl;
   }
 
   public boolean register(CanonicalResourceProxy canonicalResourceProxy, PackageInformation packageInfo) {
@@ -215,6 +219,9 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
   public void see(T r, PackageInformation packgeInfo) {
     if (r != null) {
+      if (r instanceof CodeSystem) {
+        noteSupplementWithCodeSystemUrl(r.getUrl(), ((CodeSystem) r).getSupplements());
+      }
       if (!r.hasId()) {
         r.setId(UUID.randomUUID().toString());
       }
@@ -514,6 +521,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   private void addToSupplements(CanonicalResourceManager<T>.CachedCanonicalResource<T> cr) {
     String surl = cr.supplements();
     if (surl != null) {
+      noteSupplementWithCodeSystemUrl(cr.getUrl(), surl);
       List<CanonicalResourceManager<T>.CachedCanonicalResource<T>> list = supplements.get(surl);
       if (list == null) {
         list = new ArrayList<>();
@@ -889,6 +897,48 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
   }
 
+  /**
+   * Whether a supplement has the url of the code system it supplements. That's not allowed: with url|version, it claims
+   * to be a version of that code system, which it isn't. supplements can have a version, and it makes no difference
+   */
+  public static boolean isSupplementWithCodeSystemUrl(String url, String supplements) {
+    if (url == null || supplements == null) {
+      return false;
+    }
+    int i = supplements.indexOf('|');
+    return url.equals(i > -1 ? supplements.substring(0, i) : supplements);
+  }
+
+  private void noteSupplementWithCodeSystemUrl(String url, String supplements) {
+    if (isSupplementWithCodeSystemUrl(url, supplements)) {
+      hasSupplementsWithCodeSystemUrl = true;
+    }
+  }
+
+  /**
+   * whether there might be a supplement with the url of the code system it supplements: if not, there's no need to ask
+   * about each code system
+   */
+  public boolean mayHaveSupplementsWithCodeSystemUrl() {
+    return hasSupplementsWithCodeSystemUrl;
+  }
+
+  /**
+   * @return url|version of a supplement that has the url of the code system it supplements, for the code system with
+   *   this url (without a version), or null if there isn't one
+   */
+  public String getSupplementWithCodeSystemUrl(String url) {
+    List<CachedCanonicalResource<T>> list = hasSupplementsWithCodeSystemUrl ? listForUrl.get(url) : null;
+    if (list != null) {
+      for (CachedCanonicalResource<T> t : list) {
+        if (isSupplementWithCodeSystemUrl(url, t.supplements())) {
+          return t.hasVersion() ? url + "|" + t.getVersion() : url;
+        }
+      }
+    }
+    return null;
+  }
+
   public List<T> getSupplements(T cr) {
     if (cr == null) {
       return new ArrayList<T>();
@@ -944,6 +994,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     allResources.clear();
     indexedResources.clear();
     pinnedOnly.clear();
+    hasSupplementsWithCodeSystemUrl = false;
 
   }
 

@@ -1,4 +1,4 @@
-package org.hl7.fhir.context;
+package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Coding;
@@ -6,7 +6,6 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationContextCarrier;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.standalone.testing.TestingUtilities;

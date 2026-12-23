@@ -372,7 +372,7 @@ public class TerminologyClientNR3 implements ITerminologyClientN {
    * new one)
    */
   private static org.hl7.fhir.services.client.EFhirClientException callerError(EFhirClientException e) {
-    if (e.getServerErrors().size() == 1) {
+    if (!e.getServerErrors().isEmpty()) {
       return new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), (OperationOutcome) VersionConvertorFactory_30_N.convertResource(e.getServerErrors().get(0)), e);
     } else {
       return new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);

@@ -1,4 +1,4 @@
-package org.hl7.fhir.context;
+package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.ModelContext;
@@ -9,7 +9,6 @@ import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

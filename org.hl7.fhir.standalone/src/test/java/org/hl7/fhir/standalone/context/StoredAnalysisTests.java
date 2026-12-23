@@ -1,8 +1,7 @@
-package org.hl7.fhir.context;
+package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.NamingSystem;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNull;

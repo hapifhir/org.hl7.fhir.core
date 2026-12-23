@@ -1,7 +1,5 @@
-package org.hl7.fhir.terminologies.utilities;
+package org.hl7.fhir.standalone.terminology.utilities;
 
-import org.hl7.fhir.standalone.terminology.utilities.CommonsTerminologyCapabilitiesCache;
-import org.hl7.fhir.standalone.terminology.utilities.TerminologyCapabilitiesCache;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Assertions;

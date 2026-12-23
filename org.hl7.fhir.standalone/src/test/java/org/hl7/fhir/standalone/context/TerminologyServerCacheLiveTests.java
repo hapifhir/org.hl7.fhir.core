@@ -471,6 +471,7 @@ class TerminologyServerCacheLiveTests {
   @Test
   void resourcesAreSentAgainWhenTheAnswerIsLost() throws Exception {
     loseTheFirstAnswerThenValidate(Version.R4, 50);
+    assertEquals(2, count(e -> e.sends(CS_URL)), () -> "sent again, once\r\n" + log());
     assertEquals(BOTH, held(Version.R4, cacheId()));
   }
 
@@ -479,6 +480,11 @@ class TerminologyServerCacheLiveTests {
   @EnumSource(Version.class)
   void aBigCodeSystemStillWorksWhenTheAnswerIsLost(Version version) throws Exception {
     loseTheFirstAnswerThenValidate(version, RESEND_LIMIT + 1);
+    assertEquals(1, count(e -> e.status == 422), () -> "the server refused it, once\r\n" + log());
+    synchronized (exchanges) {
+      assertEquals(1, exchanges.stream().filter(e -> e.path.contains("mode=list")).count(), () -> "and was asked what it has\r\n" + log());
+    }
+    assertEquals(2, count(e -> e.sends(CS_URL)), () -> "it isn't sent after that\r\n" + log());
   }
 
   private void loseTheFirstAnswerThenValidate(Version version, int concepts) throws Exception {

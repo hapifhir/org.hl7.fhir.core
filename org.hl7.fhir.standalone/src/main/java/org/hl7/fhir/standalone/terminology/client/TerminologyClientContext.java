@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Predicate;
 
 
 /**
@@ -110,7 +111,7 @@ public class TerminologyClientContext {
   // The server's cache - its id, what it holds, and the rules for using it - is the client's: kept by the client's
   // coordinator, shared with every other context on the same client (see ServerCacheCoordinator)
   private final ServerCacheCoordinator coordinator;
-  // Whether this context started the cache (and so ends it at shutdown), as opposed to using one another context on
+  // Whether this context started the cache, or tried to (and so ends it at shutdown), as opposed to using one another context on
   // the client started, or one the client was given
   private final boolean startedCache;
   // Lifecycle: set once by shutdown(), never cleared. After shutdown the context
@@ -148,8 +149,10 @@ public class TerminologyClientContext {
     // $cache-control and caching is on
     boolean useCache = TerminologyClientContext.canUseCacheId && serverSupportsCacheControl();
     this.coordinator = ServerCacheCoordinator.forClient(client);
-    this.startedCache = coordinator.attach(client, useCache, useCache ? existingCacheIdHeader() : null, logger);
-    setTxCaching(useCache && coordinator.isActive());
+    this.startedCache = coordinator.attach(client, useCache, useCache ? givenCacheIdHeader() : null, logger);
+    // whether or not there is a cache now: another context on the client can start one later, and then what this one
+    // sends has to be recorded too. With no cache, everything is sent in full
+    setTxCaching(useCache);
   }
 
   public Map<String, TerminologyClientContextUseCount> getUseCounts() {
@@ -206,12 +209,17 @@ public class TerminologyClientContext {
   }
 
   /**
-   * The key a resource is known by in the record of what the server holds (see ServerCacheCoordinator): its versioned url (url|version, or just
-   * the url when it has no version). The same whichever way it was sent - as a tx-resource, or as an operation's
-   * value set - since the server keeps both
+   * The key a resource is known by in the record of what the server holds (see ServerCacheCoordinator): its
+   * type, and its versioned url (url|version, or just the url when it has no version), since the server keeps a value
+   * set and a code system with the same url apart. Only for a resource that has a url. The same whichever way it was
+   * sent - as a tx-resource, or as an operation's value set - since the server keeps both
    */
   public static String cacheKey(CanonicalResource cr) {
-    return cr.getVUrl();
+    return cacheKey(cr.fhirType(), cr.getVUrl());
+  }
+
+  static String cacheKey(String type, String versionedUrl) {
+    return type + " " + versionedUrl;
   }
 
   /**
@@ -303,6 +311,9 @@ public class TerminologyClientContext {
           }
         }
       }
+      if (txcaps != null && !txcaps.isFrozen()) {
+        txcaps.freeze(); // every thread reads it (the cache, if there is one, has done this)
+      }
   }
 
   /**
@@ -379,14 +390,10 @@ public class TerminologyClientContext {
   }
 
   /**
-   * @return the cache-id this context's client is already using (set by another context sharing
-   * the same client), or null. A client that was given the id as a client header is recognised too.
+   * @return the cache-id that this context's client was given as a client header by whoever made it, or null. (One set
+   * with setCacheId is found by the coordinator, under its lock: another context may be ending that cache now)
    */
-  private String existingCacheIdHeader() {
-    String id = client.getCacheId();
-    if (id != null) {
-      return id;
-    }
+  private String givenCacheIdHeader() {
     if (client.getClientHeaders() == null) {
       return null;
     }
@@ -548,6 +555,7 @@ public class TerminologyClientContext {
   private static final String TX_ISSUE_TYPE = "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type";
   /** the message id of the error for a resource sent again that the server refuses to take again */
   private static final String RESEND_REFUSED = "CACHE_RESOURCE_RESENT";
+  private static final String CACHE_TOO_BIG = "CACHE_ID_DISCARDED_TOO_BIG";
 
 
   /**
@@ -605,22 +613,24 @@ public class TerminologyClientContext {
    * FHIRsmith answers all of these the same way); the message id only says which.
    */
   public static boolean isCacheGone(Throwable t) {
-    for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
-      if (c instanceof EFhirClientException && ((EFhirClientException) c).hasServerErrors()) {
-        for (OperationOutcome oo : ((EFhirClientException) c).getServerErrors()) {
-          for (OperationOutcome.OperationOutcomeIssueComponent iss : oo.getIssueList()) {
-            if (iss.hasDetails()) {
-              for (Coding cd : iss.getDetails().getCodingList()) {
-                if (TX_ISSUE_TYPE.equals(cd.getSystem()) && "cache-id-unknown".equals(cd.getCode())) {
-                  return true;
-                }
-              }
-            }
+    return hasServerIssue(t, iss -> {
+      if (iss.hasDetails()) {
+        for (Coding cd : iss.getDetails().getCodingList()) {
+          if (TX_ISSUE_TYPE.equals(cd.getSystem()) && "cache-id-unknown".equals(cd.getCode())) {
+            return true;
           }
         }
       }
-    }
-    return false;
+      return false;
+    });
+  }
+
+  /**
+   * Whether the cache is gone (see isCacheGone) because the client put more in it than the server allows, rather than
+   * because of something that happened to the server or a timeout. FHIRsmith says so in the message id
+   */
+  static boolean isCacheTooBig(Throwable t) {
+    return hasServerIssue(t, iss -> hasMessageId(iss, CACHE_TOO_BIG));
   }
 
   /**
@@ -629,14 +639,26 @@ public class TerminologyClientContext {
    * was added to the cache, or done. The issue is identified by its message id
    */
   public static boolean isResendRefused(Throwable t) {
+    return hasServerIssue(t, iss -> hasMessageId(iss, RESEND_REFUSED));
+  }
+
+  private static boolean hasMessageId(OperationOutcome.OperationOutcomeIssueComponent iss, String id) {
+    for (Extension ext : iss.getExtensionsByUrl(ExtensionDefinitions.EXT_ISSUE_MSG_ID)) {
+      if (ext.hasValue() && id.equals(ext.getValue().primitiveValue())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** whether the server's error, in the exception or one of its causes, has an issue that passes the test */
+  private static boolean hasServerIssue(Throwable t, Predicate<OperationOutcome.OperationOutcomeIssueComponent> test) {
     for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
       if (c instanceof EFhirClientException && ((EFhirClientException) c).hasServerErrors()) {
         for (OperationOutcome oo : ((EFhirClientException) c).getServerErrors()) {
           for (OperationOutcome.OperationOutcomeIssueComponent iss : oo.getIssueList()) {
-            for (Extension ext : iss.getExtensionsByUrl(ExtensionDefinitions.EXT_ISSUE_MSG_ID)) {
-              if (ext.hasValue() && RESEND_REFUSED.equals(ext.getValue().primitiveValue())) {
-                return true;
-              }
+            if (test.test(iss)) {
+              return true;
             }
           }
         }

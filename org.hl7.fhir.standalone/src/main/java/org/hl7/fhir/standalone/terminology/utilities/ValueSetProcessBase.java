@@ -20,7 +20,9 @@ import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
+import org.hl7.fhir.standalone.context.CanonicalResourceManager;
 import org.hl7.fhir.standalone.terminology.expansion.OperationIsTooCostly;
+import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext.TerminologyServiceProtectionException;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
@@ -79,8 +81,7 @@ public class ValueSetProcessBase {
   protected List<String> requiredSupplements = new ArrayList<>();
   protected List<String> usedSupplements = new ArrayList<>();
   protected List<String> allErrors = new ArrayList<>();
-  // the supplements found with the url of a code system the operation looked up (see noteSupplementsWithCodeSystemUrl)
-  protected Set<String> sameUrlSupplements = new LinkedHashSet<>();
+  // the code systems already checked by checkNoSupplementWithCodeSystemUrl
   private Set<String> sameUrlSupplementsChecked = new LinkedHashSet<>();
   @Getter @Setter private CanonicalResource externalSource;
 
@@ -624,29 +625,13 @@ public class ValueSetProcessBase {
 
 
   /**
-   * A supplement needs a canonical url of its own. One with the url of the code system it
-   * supplements claims, with url|version, to be a version of that code system - which it isn't.
-   * Such supplements are found in published packages, so they aren't rejected, but whenever an
-   * operation looks up the code system they have the url of, it says so (see sameUrlSupplementIssues),
-   * and their version is not treated as a version of the code system
+   * A supplement needs a canonical url of its own. One with the url of the code system it supplements claims, with
+   * url|version, to be a version of that code system - which it isn't. So that this doesn't confuse anything, an
+   * operation that looks up the code system fails, and says which supplement is wrong. The worker context checks what
+   * it can before it does anything (see BaseWorkerContext.supplementWithCodeSystemUrl); this is for the code systems
+   * only found on the way
    */
-  public static boolean isSupplementWithCodeSystemUrl(CodeSystem cs) {
-    if (cs == null || !cs.hasUrl() || !cs.hasSupplements()) {
-      return false;
-    }
-    String supplements = cs.getSupplements();
-    int i = supplements.indexOf('|');
-    if (i > -1) {
-      supplements = supplements.substring(0, i);
-    }
-    return supplements.equals(cs.getUrl());
-  }
-
-  /**
-   * Note any supplements that have the url of the code system the operation is looking up
-   * (see isSupplementWithCodeSystemUrl)
-   */
-  protected void noteSupplementsWithCodeSystemUrl(String url) {
+  protected void checkNoSupplementWithCodeSystemUrl(String url) {
     if (url == null) {
       return;
     }
@@ -658,37 +643,10 @@ public class ValueSetProcessBase {
       return;
     }
     for (CodeSystem cs : context.fetchResourceVersions(CodeSystem.class, url)) {
-      if (isSupplementWithCodeSystemUrl(cs)) {
-        sameUrlSupplements.add(cs.getVersionedUrl());
-      }
-    }
-  }
-
-  /**
-   * The warnings for the supplements noted by noteSupplementsWithCodeSystemUrl
-   */
-  protected List<OperationOutcomeIssueComponent> sameUrlSupplementIssues() {
-    List<OperationOutcomeIssueComponent> res = new ArrayList<>();
-    for (String vurl : sameUrlSupplements) {
-      res.addAll(makeIssue(IssueSeverity.WARNING, IssueType.INVALID, null, context.formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, vurl), OpIssueCode.VersionError, null, I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL));
-    }
-    return res;
-  }
-
-  /**
-   * Add the warnings for the supplements noted by noteSupplementsWithCodeSystemUrl to the issues
-   * (once - they may already be there)
-   */
-  protected void addSameUrlSupplementIssues(List<OperationOutcomeIssueComponent> issues) {
-    for (OperationOutcomeIssueComponent iss : sameUrlSupplementIssues()) {
-      boolean found = false;
-      for (OperationOutcomeIssueComponent t : issues) {
-        if (iss.getDetails().getText().equals(t.getDetails().getText())) {
-          found = true;
-        }
-      }
-      if (!found) {
-        issues.add(iss);
+      if (CanonicalResourceManager.isSupplementWithCodeSystemUrl(cs.getUrl(), cs.getSupplements())) {
+        sameUrlSupplementsChecked.remove(url); // it fails each time, not just the first
+        throw new TerminologyServiceProtectionException(context.formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, cs.getVersionedUrl()),
+          TerminologyServiceErrorClass.BUSINESS_RULE, IssueType.INVALID, I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, OpIssueCode.VersionError);
       }
     }
   }

@@ -21,7 +21,7 @@ class ResponseHeaderWatchTests {
 
   @Test
   void keepsTheValueFromTheLastAnswerToARequestWithTheRequestHeader() {
-    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "X-Cache-Added")) {
+    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
       assertFalse(watch.isAnswered());
       ResponseHeaderWatch.answered(WITH_ID, added("false"));
       ResponseHeaderWatch.answered(WITH_ID, added("true"));
@@ -34,7 +34,7 @@ class ResponseHeaderWatchTests {
 
   @Test
   void anAnswerWithoutTheResponseHeaderHasNoValue() {
-    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "X-Cache-Added")) {
+    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
       ResponseHeaderWatch.answered(WITH_ID, added("true"));
       ResponseHeaderWatch.answered(WITH_ID, List.of());
       assertTrue(watch.isAnswered());
@@ -45,8 +45,8 @@ class ResponseHeaderWatchTests {
   @Test
   void watchesNest_andAnswersWithNoWatchOpenAreIgnored() {
     ResponseHeaderWatch.answered(WITH_ID, added("true"));
-    try (ResponseHeaderWatch outer = ResponseHeaderWatch.open("X-Cache-Id", "X-Cache-Added")) {
-      try (ResponseHeaderWatch inner = ResponseHeaderWatch.open("X-Cache-Id", "X-Cache-Added")) {
+    try (ResponseHeaderWatch outer = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
+      try (ResponseHeaderWatch inner = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
         ResponseHeaderWatch.answered(WITH_ID, added("true"));
         assertEquals("true", inner.getValue());
       }
@@ -58,9 +58,37 @@ class ResponseHeaderWatchTests {
 
   @Test
   void anotherThreadsAnswersDontCount() throws Exception {
-    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "X-Cache-Added")) {
+    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
       CompletableFuture.runAsync(() -> ResponseHeaderWatch.answered(WITH_ID, added("true"))).get();
       assertFalse(watch.isAnswered());
+    }
+  }
+
+  @Test
+  void anAnswerToARequestWithAnotherValueDoesntCount() {
+    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", "c2", "X-Cache-Added")) {
+      ResponseHeaderWatch.answered(WITH_ID, added("true"));
+      assertFalse(watch.isAnswered());
+    }
+    try (ResponseHeaderWatch watch = ResponseHeaderWatch.open("X-Cache-Id", null, "X-Cache-Added")) {
+      ResponseHeaderWatch.answered(WITH_ID, added("true"));
+      ResponseHeaderWatch.answered(WITHOUT_ID, added("true"));
+      assertFalse(watch.isAnswered(), "no value, so no request has it");
+    }
+  }
+
+  @Test
+  void aWatchClosedOutOfOrderDoesntComeBack() {
+    try (ResponseHeaderWatch first = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added")) {
+      ResponseHeaderWatch second = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added");
+      ResponseHeaderWatch third = ResponseHeaderWatch.open("X-Cache-Id", "c1", "X-Cache-Added");
+      second.close();
+      ResponseHeaderWatch.answered(WITH_ID, added("true"));
+      assertTrue(third.isAnswered(), "it is still the open one");
+      third.close();
+      ResponseHeaderWatch.answered(WITH_ID, added("true"));
+      assertFalse(second.isAnswered());
+      assertTrue(first.isAnswered());
     }
   }
 }

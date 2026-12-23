@@ -1,5 +1,6 @@
 package org.hl7.fhir.standalone.context;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import org.hl7.fhir.model.core.CapabilityStatement;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.Coding;
@@ -70,6 +71,9 @@ class ValidateCodeBatchOnServerTests {
   /** the batches the server was sent */
   private final List<Parameters> batches = Collections.synchronizedList(new ArrayList<>());
 
+  /** how many caches the server has started: each has its own id */
+  private final AtomicInteger caches = new AtomicInteger();
+
   @BeforeEach
   void setup() throws Exception {
     TerminologyClientContext.setAllowNonConformantServers(true);
@@ -86,9 +90,11 @@ class ValidateCodeBatchOnServerTests {
     TerminologyCapabilities tcaps = new TerminologyCapabilities();
     tcaps.addCodeSystem().setUri(SYSTEM);
     when(server.getTerminologyCapabilities()).thenReturn(tcaps);
-    Parameters cacheId = new Parameters();
-    cacheId.addParameter("cache-id", "c1");
-    when(server.cacheControl(any(), any())).thenReturn(cacheId);
+    when(server.cacheControl(any(), any())).thenAnswer(inv -> {
+      Parameters cacheId = new Parameters();
+      cacheId.addParameter("cache-id", "c" + caches.incrementAndGet());
+      return cacheId;
+    });
     when(server.batchValidateVS(any())).thenAnswer(inv -> answerBatch(inv.getArgument(0)));
     when(server.validateVS(any())).thenAnswer(inv -> answer(hasValueSet(inv.getArgument(0))));
     context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), server, null);
@@ -252,6 +258,7 @@ class ValidateCodeBatchOnServerTests {
 
     assertEquals(3, batches.size());
     assertSentByUrl(batches.get(1), vs, 2);
+    assertEquals("c2", context.getTxClientManager().getMaster().getCacheId());
     // made again from the start: nothing is left of the version the first attempt added
     assertSentInFull(batches.get(2), vs);
   }
@@ -310,5 +317,37 @@ class ValidateCodeBatchOnServerTests {
         assertEquals(SYSTEM + "|2", v.getParameterValue("system-version").primitiveValue());
       }
     }
+  }
+
+  /** with no value set, the codes are checked against their code system, and its supplements are needed for that too */
+  @Test
+  void withNoValueSetTheSupplementsAreSentOnce() {
+    when(server.batchValidateCS(any())).thenAnswer(inv -> answerBatchCS(inv.getArgument(0)));
+    CodeSystem supp = new CodeSystem();
+    supp.setUrl("http://example.org/fhir/CodeSystem/supplement");
+    supp.setVersion("1");
+    supp.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    supp.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT);
+    supp.setSupplements(SYSTEM);
+    context.cacheResource(supp);
+    validate(options, null, "a", "b");
+    validate(options, null, "c", "d");
+
+    assertEquals(2, batches.size());
+    List<ParametersParameterComponent> sent = batches.get(0).getParameters("tx-resource");
+    assertEquals(1, sent.size());
+    assertEquals(supp.getUrl(), ((CodeSystem) sent.get(0).getResource()).getUrl());
+    assertEquals(2, validations(batches.get(0)).size());
+    assertTrue(batches.get(1).getParameters("tx-resource").isEmpty(), "the server has it now");
+    assertEquals(2, validations(batches.get(1)).size());
+  }
+
+  private Parameters answerBatchCS(Parameters pin) {
+    batches.add(pin);
+    Parameters res = new Parameters();
+    for (int i = 0; i < pin.getParameters("validation").size(); i++) {
+      res.addParameter().setName("validation").setResource(answer(true));
+    }
+    return res;
   }
 }

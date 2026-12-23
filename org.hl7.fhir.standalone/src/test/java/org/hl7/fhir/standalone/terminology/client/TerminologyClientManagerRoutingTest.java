@@ -1,4 +1,4 @@
-package org.hl7.fhir.terminologies.client;
+package org.hl7.fhir.standalone.terminology.client;
 
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.Bundle;
@@ -12,14 +12,13 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.ITerminologyClientN;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
-import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -74,6 +73,11 @@ class TerminologyClientManagerRoutingTest {
   @BeforeAll
   static void setup() {
     TerminologyClientContext.setAllowNonConformantServers(true);
+  }
+
+  @AfterAll
+  static void resetNonConformantServers() {
+    TerminologyClientContext.setAllowNonConformantServers(false);
   }
 
   /** server address -> code systems it has CodeSystem resources for (complete content) */

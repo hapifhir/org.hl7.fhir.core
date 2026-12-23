@@ -1,6 +1,7 @@
 package org.hl7.fhir.r5.terminologies.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.IdType;
 import org.hl7.fhir.r5.model.OperationOutcome;
@@ -10,6 +11,7 @@ import org.hl7.fhir.r5.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.ResponseHeaderWatch;
 import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,6 +34,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.Mockito.doThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -52,15 +56,16 @@ import static org.mockito.Mockito.when;
  * flight are answered, and their answers are discarded; claims never deadlock; contexts attaching at once share one
  * cache. No HTTP: the client is a mock that issues cache ids, and each request's answer is released by the test.
  */
+@Timeout(value = 120, threadMode = Timeout.ThreadMode.SEPARATE_THREAD) // the coordinator has waits that nothing interrupts
 class ServerCacheCoordinatorTests {
 
   private static final long WAIT = 10;
   /** long enough to be sure something isn't going to happen without being told to */
   private static final long NOT_YET = 300;
 
-  private static final String X = "http://example.org/ValueSet/x|1";
-  private static final String Y = "http://example.org/ValueSet/y|1";
-  private static final String Z = "http://example.org/CodeSystem/z|1";
+  private static final String X = "ValueSet http://example.org/ValueSet/x|1";
+  private static final String Y = "ValueSet http://example.org/ValueSet/y|1";
+  private static final String Z = "CodeSystem http://example.org/CodeSystem/z|1";
 
   private ExecutorService threads;
   private ITerminologyClient5 client;
@@ -119,11 +124,13 @@ class ServerCacheCoordinatorTests {
   }
 
   /** what the server says its cache holds, when asked */
-  private static Parameters holding(String... urls) {
+  private static Parameters holding(String... keys) {
     Parameters p = new Parameters();
     p.addParameter("valid", true);
-    for (String url : urls) {
-      p.addParameter().setName("resource").addPart().setName("url").setValue(new CanonicalType(url));
+    for (String key : keys) {
+      Parameters.ParametersParameterComponent r = p.addParameter().setName("resource");
+      r.addPart().setName("type").setValue(new CodeType(key.substring(0, key.indexOf(" "))));
+      r.addPart().setName("url").setValue(new CanonicalType(key.substring(key.indexOf(" ") + 1)));
     }
     return p;
   }
@@ -257,6 +264,52 @@ class ServerCacheCoordinatorTests {
     assertEquals(1, told.get());
     co.end(client);
     assertEquals(1, told.get());
+  }
+
+  /** the server dropped the cache because this client put too much in it, which says nothing about how the server is */
+  @Test
+  void listenersAreNotToldWhenTheCacheWasTooBig() throws Exception {
+    ServerCacheCoordinator co = active();
+    AtomicInteger told = new AtomicInteger();
+    ServerCacheCoordinator.LostCacheListener listener = told::incrementAndGet;
+    co.addListener(listener);
+    EFhirClientException tooBig = cacheGone();
+    tooBig.getServerErrors().get(0).getIssue().get(0)
+      .addExtension("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id", new StringType("CACHE_ID_DISCARDED_TOO_BIG"));
+
+    assertEquals("a1", get(run(co, new Step("a", false, X).answer(0, tooBig))));
+    assertEquals("c2", co.getCacheId(), "it is replaced all the same");
+    assertEquals(0, told.get());
+  }
+
+  // ---- a client that throws, or has an id already -------------------------------------------------------------------
+
+  /** nobody is left waiting for a cache that isn't going to start */
+  @Test
+  void aClientThatWillNotTakeTheNewIdLeavesTheSessionWithoutACache() throws Exception {
+    ServerCacheCoordinator co = active();
+    doThrow(new IllegalStateException("no")).when(client).setCacheId(any());
+    Step loser = new Step("loser", false, X).answer(0, cacheGone());
+    assertThrows(ExecutionException.class, () -> get(run(co, loser)));
+
+    assertEquals(ServerCacheCoordinator.SessionState.NONE, co.getState());
+    assertEquals("next0", get(run(co, new Step("next", false, X))));
+  }
+
+  @Test
+  void anIdTheClientHasAlreadyIsAdopted() {
+    clientCacheId.set("given");
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    assertFalse(co.attach(client, true, null, null), "nothing was started");
+    assertEquals("given", co.getCacheId());
+  }
+
+  @Test
+  void anIdThatHasBeenEndedIsNotAdopted() {
+    ServerCacheCoordinator co = active();
+    co.end(client);
+    assertTrue(co.attach(client, true, null, null), "a new one is started");
+    assertEquals("c2", co.getCacheId());
   }
 
   // ---- a re-send the server refuses ---------------------------------------------------------------------------------
@@ -527,10 +580,25 @@ class ServerCacheCoordinatorTests {
     String[][] orders = {{X, Y}, {Y, X}, {Y, Z}, {Z, X}, {X, Y, Z}, {Z, Y, X}};
     List<Step> steps = new ArrayList<>();
     List<Future<String>> results = new ArrayList<>();
+    CountDownLatch start = new CountDownLatch(1);
     for (int i = 0; i < 60; i++) {
-      Step s = new Step("s" + i, false, orders[i % orders.length]);
+      Step s = new Step("s" + i, true, orders[i % orders.length]);
       steps.add(s);
-      results.add(run(co, s));
+      results.add(threads.submit(() -> {
+        start.await();
+        return co.execute(client, s, null);
+      }));
+    }
+    start.countDown();
+    // those that got in first are held, with the resources they claimed, while the others arrive
+    long end = System.currentTimeMillis() + WAIT * 1000;
+    while (steps.stream().allMatch(s -> s.sent.isEmpty()) && System.currentTimeMillis() < end) {
+      Thread.sleep(5);
+    }
+    Thread.sleep(NOT_YET);
+    assertTrue(steps.stream().anyMatch(s -> s.sent.isEmpty()), "some are waiting for a resource that is being uploaded");
+    for (Step s : steps) {
+      s.release.countDown();
     }
     for (Future<String> f : results) {
       get(f);
@@ -621,6 +689,88 @@ class ServerCacheCoordinatorTests {
     assertEquals(List.of("0:null:[]", "0:null:[]"), s.sent);
     assertFalse(co.isHeld(X));
     assertEquals(0, started.get());
+  }
+
+  // ---- a cache that can't be started is tried again ------------------------------------------------------------------
+
+  /** the first tries to start a cache fail, this many */
+  private void startsFail(int count) throws IOException {
+    AtomicInteger tries = new AtomicInteger();
+    when(client.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> {
+      if (tries.incrementAndGet() <= count) {
+        throw new EFhirClientException(503, "busy");
+      }
+      Parameters p = new Parameters();
+      p.addParameter().setName("cache-id").setValue(new IdType("c" + started.incrementAndGet()));
+      return p;
+    });
+  }
+
+  private void verifyStarts(int count) throws IOException {
+    verify(client, times(count)).cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any());
+  }
+
+  @Test
+  void aCacheThatCouldNotBeStartedIsTriedAgainUntilItStarts() throws Exception {
+    startsFail(3);
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    ILoggingService logger = mock(ILoggingService.class);
+    assertTrue(co.attach(client, true, null, logger), "it isn't there yet, but the caller ends it");
+    Step s = new Step("s", false, X);
+    co.execute(client, s, logger);
+    verifyStarts(1); // not again so soon
+
+    co.setStartRetryMs(0);
+    co.execute(client, s, logger);
+    co.execute(client, s, logger);
+    co.execute(client, s, logger);
+    co.execute(client, s, logger);
+    assertEquals(List.of("0:null:[]", "0:null:[]", "0:null:[]", "0:c1:[]", "0:c1:[" + X + "]"), s.sent);
+    verifyStarts(4); // and no more once there is one
+    verify(logger, times(1)).logMessage(contains("Unable to start"));
+    verify(logger, times(1)).logMessage(contains("Started a terminology cache"));
+
+    co.end(client);
+    verify(client).cacheControl(eq(ITerminologyClient5.CacheControlMode.END_CACHE), any());
+  }
+
+  @Test
+  void aCacheThatCouldNotBeReplacedIsTriedAgain() throws Exception {
+    ServerCacheCoordinator co = active();
+    startsFail(1);
+    Step lost = new Step("lost", false, X).answer(0, cacheGone());
+    assertEquals("lost1", get(run(co, lost)));
+    assertEquals(List.of("0:c1:[]", "1:null:[]"), lost.sent);
+
+    co.setStartRetryMs(0);
+    Step next = new Step("next", false, X);
+    assertEquals("next0", get(run(co, next)));
+    assertEquals(List.of("0:c2:[]"), next.sent, "the new cache has nothing in it");
+  }
+
+  /** the one that failed to start a cache doesn't end the one that another context started since */
+  @Test
+  void theCacheIsEndedByTheLastContextThatTriedToStartIt() throws Exception {
+    startsFail(1);
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    assertTrue(co.attach(client, true, null, null));
+    assertTrue(co.attach(client, true, null, null));
+    assertEquals("c1", co.getCacheId());
+    co.end(client);
+    assertEquals("c1", co.getCacheId());
+    co.end(client);
+    assertNull(co.getCacheId());
+  }
+
+  @Test
+  void aCacheThatNoOneWantsAnyMoreIsNotTriedAgain() throws Exception {
+    startsFail(1);
+    ServerCacheCoordinator co = ServerCacheCoordinator.forClient(client);
+    co.setStartRetryMs(0);
+    assertTrue(co.attach(client, true, null, null));
+    co.end(client);
+    get(run(co, new Step("s", false, X)));
+    verifyStarts(1);
   }
 
   // ---- attaching ------------------------------------------------------------------------------------------------

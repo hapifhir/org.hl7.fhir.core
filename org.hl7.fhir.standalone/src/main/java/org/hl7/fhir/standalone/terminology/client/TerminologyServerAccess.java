@@ -233,8 +233,8 @@ public class TerminologyServerAccess {
   /**
    * With a value set, the batch goes to ValueSet/$batch-validate-code, with the value set and what it depends on at
    * the top level, in full or by reference as the coordinator decides - as for one code (see validate). Without
-   * one, each code is validated against its own code system, so the batch goes to CodeSystem/$batch-validate-code -
-   * just as the single code path uses CodeSystem/$validate-code when there is no value set. A ValueSet
+   * one, each code is validated against its own code system, so the batch goes to CodeSystem/$batch-validate-code,
+   * with the code systems and their supplements at the top level - just as the single code path uses CodeSystem/$validate-code when there is no value set. A ValueSet
    * batch with no value set is not a valid request, and servers reject it.
    *
    * @param batch the validations, one for each code: only those. The value set is added here
@@ -246,17 +246,8 @@ public class TerminologyServerAccess {
     if (host.getTerminologyClientManager() == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
     }
-    Parameters resp;
-    if (vs == null) {
-      // no tx-resources: nothing the server might hold is decided on
-      resp = tc.send(again -> {
-        clearLastId();
-        return tc.getClient().batchValidateCS(batch);
-      });
-    } else {
-      resp = planned(tc, attempt -> host.constructBatchParameters(tc, vs, batch, options, systems),
-        TxRequestBuilder::resolveHeldInBatch, p -> tc.getClient().batchValidateVS(p));
-    }
+    Parameters resp = planned(tc, attempt -> host.constructBatchParameters(tc, vs, batch, options, systems),
+      TxRequestBuilder::resolveHeldInBatch, p -> vs == null ? tc.getClient().batchValidateCS(p) : tc.getClient().batchValidateVS(p));
     if (resp == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.TX_SERVER_NO_BATCH_RESPONSE));
     }

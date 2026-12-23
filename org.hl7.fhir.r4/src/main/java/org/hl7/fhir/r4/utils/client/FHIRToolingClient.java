@@ -377,7 +377,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     try {
       transactionResult = client.postBatchRequest(resourceAddress.getBaseServiceUri(),
           ByteUtils.resourceToByteArray(batch, false, isJson(getPreferredResourceFormat()), false),
-          withVer(getPreferredResourceFormat(), "4.0"), "transaction", timeoutOperation + (timeoutEntry * batch.getEntry().size()));
+          withVer(getPreferredResourceFormat(), "4.0"), generateHeaders(true), "transaction", timeoutOperation + (timeoutEntry * batch.getEntry().size()));
     } catch (Exception e) {
       handleException(0, "An error occurred trying to process this transaction request", e);
     }

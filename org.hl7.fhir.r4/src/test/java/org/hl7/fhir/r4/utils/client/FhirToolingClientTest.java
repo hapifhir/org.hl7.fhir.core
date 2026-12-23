@@ -221,4 +221,15 @@ public class FhirToolingClientTest {
     Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
     checkHeaders(argumentCaptorValue);
   }
+
+  @Test
+  void transaction() throws IOException {
+    toolingClient.setClientHeaders(getHeaders());
+    toolingClient.transaction(generateBundle());
+    Mockito.verify(mockClient).postBatchRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.any(byte[].class),
+      ArgumentMatchers.anyString(), headersArgumentCaptor.capture(), ArgumentMatchers.anyString(),
+      ArgumentMatchers.anyInt());
+
+    checkHeaders(headersArgumentCaptor.getValue());
+  }
 }

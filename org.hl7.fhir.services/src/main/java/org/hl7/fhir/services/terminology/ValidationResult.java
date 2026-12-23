@@ -3,6 +3,7 @@ package org.hl7.fhir.services.terminology;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
@@ -390,7 +391,9 @@ public class ValidationResult {
     for (String s : messages) {
       boolean found = false;
       for (OperationOutcomeIssueComponent iss : issues) {
-        if (iss.getSeverity().ordinal() <= getSeverity().ordinal() && s.equals(iss.getDetails().getText())) {
+        // a request that couldn't be done is a fatal result with an error issue
+        boolean level = iss.getSeverity().ordinal() <= getSeverity().ordinal() || (getSeverity() == IssueSeverity.FATAL && iss.getSeverity() == OperationOutcome.IssueSeverity.ERROR);
+        if (level && s.equals(iss.getDetails().getText())) {
           found = true;
         }
       }

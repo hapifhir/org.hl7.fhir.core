@@ -1,6 +1,7 @@
 package org.hl7.fhir.r5.terminologies.utilities;
 
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -394,7 +395,9 @@ public class ValidationResult {
     for (String s : messages) {
       boolean found = false;
       for (OperationOutcomeIssueComponent iss : issues) {
-        if (iss.getSeverity().ordinal() <= getSeverity().ordinal() && s.equals(iss.getDetails().getText())) {
+        // a request that couldn't be done is a fatal result with an error issue
+        boolean level = iss.getSeverity().ordinal() <= getSeverity().ordinal() || (getSeverity() == IssueSeverity.FATAL && iss.getSeverity() == OperationOutcome.IssueSeverity.ERROR);
+        if (level && s.equals(iss.getDetails().getText())) {
           found = true;
         }
       }

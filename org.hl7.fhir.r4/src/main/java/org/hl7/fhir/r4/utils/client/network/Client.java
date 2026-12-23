@@ -111,8 +111,8 @@ public class Client {
     return executeBundleRequest(request, resourceFormat, Collections.emptyList(), null, timeout);
   }
 
-  public Bundle postBatchRequest(URI resourceUri, byte[] payload, String resourceFormat, String message, int timeout)
-      throws IOException {
+  public Bundle postBatchRequest(URI resourceUri, byte[] payload, String resourceFormat, Iterable<HTTPHeader> headers,
+      String message, int timeout) throws IOException {
     if (payload == null)
       throw new EFhirClientException("POST requests require a non-null payload");
 
@@ -122,7 +122,7 @@ public class Client {
       .withBody(payload)
       .withContentType(getContentTypeWithDefaultCharset(resourceFormat));
 
-    return executeBundleRequest(request, resourceFormat, Collections.emptyList(), message, timeout);
+    return executeBundleRequest(request, resourceFormat, headers, message, timeout);
   }
 
   private static String getContentTypeWithDefaultCharset(String resourceFormat) {

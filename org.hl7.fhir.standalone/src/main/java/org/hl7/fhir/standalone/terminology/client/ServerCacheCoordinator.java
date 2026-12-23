@@ -142,6 +142,10 @@ import java.util.concurrent.locks.ReentrantLock;
  * everything in full. Then the client managers that use the client are told ({@link LostCacheListener}): a server that
  * has lost its cache has restarted, or some time has passed, so they forget the failures they remember, and ask again.
  * <p>
+ * <b>If a cache can't be started</b>, when a context attaches or after one was lost, it is tried again before the first
+ * request made {@link #START_RETRY_MS} or more after the last try, for as long as it takes. Meanwhile requests go
+ * without one.
+ * <p>
  * <b>Starting and ending</b> work the same way. {@link #attach} starting (or adopting) a cache when there is none, and
  * {@link #end} ending one, set the session STARTING, so no new request is admitted, and wait until every request in
  * flight has been answered before the client's id changes. Those answers stand: they were made with the cache (or the
@@ -190,9 +194,12 @@ public final class ServerCacheCoordinator {
    */
   public static final int MAX_SESSION_RETRIES = 1;
 
+  /** How long after a cache couldn't be started it is tried again (when the next request is made) */
+  public static final long START_RETRY_MS = 60 * 1000L;
+
   /** Whether there is a server cache, and whether requests may use it */
   public enum SessionState {
-    /** no server cache: it isn't supported, isn't wanted, couldn't be started, or was ended. Requests send everything */
+    /** no server cache: it isn't supported, isn't wanted, couldn't be started (yet), or was ended. Requests send everything */
     NONE,
     /** a cache is being started: no request is admitted until it is ACTIVE (or NONE) */
     STARTING,
@@ -229,7 +236,10 @@ public final class ServerCacheCoordinator {
     T send(Set<String> byReference);
   }
 
-  /** Told when the server has lost the cache, and it has been replaced (see {@link #addListener}) */
+  /**
+   * Told when the server has lost the cache, and it has been replaced (see {@link #addListener}). Not told when the server
+   * dropped it because this client put too much in it
+   */
   public interface LostCacheListener {
     /** called on the thread whose request found the cache gone, before the request is made again, and outside any lock */
     void serverCacheLost();
@@ -238,13 +248,16 @@ public final class ServerCacheCoordinator {
   /** A request admitted, and not yet answered */
   private static final class Ticket {
     private final long generation;
+    /** the cache the request goes with, or null */
+    private final String cacheId;
     /** what this request uploads: IN_FLIGHT for it until it is answered */
     private final Set<String> claims;
     /** what this request refers to by reference */
     private final Set<String> byReference;
 
-    private Ticket(long generation, Set<String> claims, Set<String> byReference) {
+    private Ticket(long generation, String cacheId, Set<String> claims, Set<String> byReference) {
       this.generation = generation;
+      this.cacheId = cacheId;
       this.claims = claims;
       this.byReference = byReference;
     }
@@ -261,7 +274,7 @@ public final class ServerCacheCoordinator {
   }
 
   /** the holdings value for a resource the server has: any other value is the ticket uploading it */
-  private static final Ticket PRESENT = new Ticket(-1, Collections.emptySet(), Collections.emptySet());
+  private static final Ticket PRESENT = new Ticket(-1, null, Collections.emptySet(), Collections.emptySet());
 
   /**
    * the coordinators, by client instance. Weak keys: a coordinator lives as long as its client. Clients don't
@@ -279,6 +292,13 @@ public final class ServerCacheCoordinator {
   private volatile String cacheId;
   /** whether the current cache was started here, rather than adopted from a cache id the client was given */
   private boolean started;
+  /** the contexts that end the cache when they are done: it is ended when the last of them is (see {@link #attach}) */
+  private int owners;
+  /** whether the last try to start a cache failed, so that it is tried again */
+  private boolean startFailed;
+  /** when it did (System.nanoTime) */
+  private long startFailedAt;
+  private long startRetryMs = START_RETRY_MS;
   private long generation;
   private final Map<String, Ticket> holdings = new HashMap<>();
   private final Map<Long, Integer> inFlight = new HashMap<>();
@@ -311,16 +331,18 @@ public final class ServerCacheCoordinator {
 
   /**
    * A context starts using this coordinator's client. If there is a cache already (another context on the client
-   * started it), the context uses it. If not, and the client was given a cache id (as a header, by whoever made it),
+   * started it), the context uses it. If not, and the client was given a cache id (by whoever made it),
    * that cache is adopted: it isn't this coordinator's to end. Otherwise, if the context may use a cache, one is started.
    * Another context attaching at the same time waits for that, and then uses the same cache.
    *
    * @param client     the client (the coordinator's own)
    * @param useCache   whether the context may use a server cache: the server supports $cache-control, and caching is
    *                   on. If not, nothing is started
-   * @param givenId    a cache id the client was given by whoever made it, or null
+   * @param givenId    a cache id the client was given as a client header by whoever made it, or null. (One it was given
+   *                   with setCacheId is found here)
    * @param logger     where a failure to start a cache is reported (outside the lock), or null
-   * @return true if this call started the cache: the caller ends it (see {@link #end})
+   * @return true if this call started the cache, or tried to (it is tried again later): the caller ends it (see
+   *         {@link #end})
    */
   public boolean attach(ITerminologyClientN client, boolean useCache, String givenId, ILoggingService logger) {
     lock.lock();
@@ -328,6 +350,11 @@ public final class ServerCacheCoordinator {
       awaitNotStarting();
       if (state == SessionState.ACTIVE || !useCache) {
         return false;
+      }
+      if (givenId == null) {
+        // read here, under the lock: when a cache is ended or lost, the id is taken off the client under it too, so this
+        // is only ever one that whoever made the client gave it
+        givenId = client.getCacheId();
       }
       // There's no cache (none started yet, or it was ended, or it couldn't be started): requests may be on their way
       // without one. Keep new ones out, and let those finish before the client gets an id, so that none of them puts
@@ -337,6 +364,7 @@ public final class ServerCacheCoordinator {
       if (givenId != null) {
         cacheId = givenId;
         started = false;
+        startFailed = false;
         if (client.getCacheId() == null) {
           // it was given as a client header, which isn't sent (see FHIRBaseToolingClient.generateHeaders)
           client.setCacheId(givenId);
@@ -344,17 +372,48 @@ public final class ServerCacheCoordinator {
         setState(SessionState.ACTIVE);
         return false;
       }
+      owners++;
     } catch (RuntimeException | Error e) {
       setState(SessionState.NONE);
       throw e;
     } finally {
       lock.unlock();
     }
-    return startNewCache(client, logger) != null;
+    startNewCache(client, logger, false);
+    return true;
   }
 
   /**
-   * End the cache, when the context that started it is done with it ({@code $cache-control?mode=end}, best effort:
+   * If a cache couldn't be started, and it is time to try again, try. Called before a request is admitted, by a thread
+   * that has none in flight. Other requests wait, as they do for any start: one try, once a minute, and only while there
+   * are requests to make
+   */
+  private void retryFailedStart(ITerminologyClientN client, ILoggingService logger) {
+    lock.lock();
+    try {
+      if (!startFailed || state != SessionState.NONE || System.nanoTime() - startFailedAt < startRetryMs * 1000000) {
+        return;
+      }
+      setState(SessionState.STARTING);
+      awaitNoneInFlight();
+    } finally {
+      lock.unlock();
+    }
+    startNewCache(client, logger, true);
+  }
+
+  /** for tests: how long after a cache couldn't be started it is tried again */
+  void setStartRetryMs(long ms) {
+    lock.lock();
+    try {
+      startRetryMs = ms;
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  /**
+   * End the cache, when the context that started it (or every one that tried to) is done with it ({@code $cache-control?mode=end}, best effort:
    * the server times caches out anyway). A cache adopted from a given id is left alone. Requests already admitted
    * are answered first, with the cache; new ones wait, and then go without one.
    */
@@ -362,6 +421,10 @@ public final class ServerCacheCoordinator {
     lock.lock();
     try {
       awaitNotStarting();
+      if (owners > 0 && --owners > 0) {
+        return;
+      }
+      startFailed = false; // no one wants it now
       if (state != SessionState.ACTIVE || !started) {
         return;
       }
@@ -379,10 +442,9 @@ public final class ServerCacheCoordinator {
     } finally {
       lock.lock();
       try {
+        // the client last: whatever it does, the session doesn't stay STARTING
+        noCache();
         client.setCacheId(null);
-        cacheId = null;
-        started = false;
-        setState(SessionState.NONE);
       } finally {
         lock.unlock();
       }
@@ -429,6 +491,7 @@ public final class ServerCacheCoordinator {
    * @throws RuntimeException the server's error (or the client's), once the coordinator has done with it
    */
   public <T> T execute(ITerminologyClientN client, Request<T> request, ILoggingService logger) {
+    retryFailedStart(client, logger);
     int again = 0;
     boolean asked = false;
     for (int attempt = 0; ; attempt++) {
@@ -439,7 +502,7 @@ public final class ServerCacheCoordinator {
       Boolean added;
       boolean mayRetry = again < MAX_SESSION_RETRIES;
       // what the server says about the cache in its answer (X-Cache-Added), reported by the HTTP layer on this thread
-      try (ResponseHeaderWatch watch = ResponseHeaderWatch.open(TerminologyClientContext.CACHE_ID_HEADER, TerminologyClientContext.CACHE_ADDED_HEADER)) {
+      try (ResponseHeaderWatch watch = ResponseHeaderWatch.open(TerminologyClientContext.CACHE_ID_HEADER, ticket.cacheId, TerminologyClientContext.CACHE_ADDED_HEADER)) {
         try {
           // from here on, complete() must be reached, or the ticket's claims and its in-flight count are never given
           // back, and everyone waiting for them waits for ever
@@ -476,12 +539,7 @@ public final class ServerCacheCoordinator {
       if (held != null) {
         continue; // the cache isn't lost: this doesn't count towards MAX_SESSION_RETRIES
       }
-      if (again++ >= MAX_SESSION_RETRIES) {
-        if (error != null) {
-          throw error;
-        }
-        throw new FHIRException("The terminology server " + client.getAddress() + " lost its cache again while the request was being made");
-      }
+      again++; // (once it may not retry, complete() doesn't answer AGAIN: "cache gone" is the caller's error)
     }
   }
 
@@ -551,7 +609,7 @@ public final class ServerCacheCoordinator {
 
   /** a ticket in the current generation, counted in flight. Lock held */
   private Ticket issue(Set<String> claims, Set<String> byReference) {
-    Ticket ticket = new Ticket(generation, claims, byReference);
+    Ticket ticket = new Ticket(generation, cacheId, claims, byReference);
     inFlight.merge(generation, 1, Integer::sum);
     return ticket;
   }
@@ -623,7 +681,12 @@ public final class ServerCacheCoordinator {
       while (inFlight.containsKey(ticket.generation)) {
         changed.awaitUninterruptibly();
       }
-      client.setCacheId(null);
+      try {
+        client.setCacheId(null);
+      } catch (RuntimeException | Error e) {
+        noCache(); // or everyone would wait for ever for the new one
+        throw e;
+      }
     } finally {
       lock.unlock();
     }
@@ -633,7 +696,11 @@ public final class ServerCacheCoordinator {
       }
     } finally {
       // the session is STARTING: whatever happened, a cache is started (or not), so the session leaves it
-      startNewCache(client, logger);
+      startNewCache(client, logger, false);
+    }
+    if (TerminologyClientContext.isCacheTooBig(error)) {
+      // this client's doing: it says nothing about the server, or how it has been
+      return Outcome.AGAIN;
     }
     // not under the lock, and with the session started again: they take locks of their own
     List<LostCacheListener> tell;
@@ -679,10 +746,17 @@ public final class ServerCacheCoordinator {
       Set<String> held = new HashSet<>();
       for (Parameters.ParametersParameterComponent p : res.getParameterList()) {
         if ("resource".equals(p.getName())) {
+          String type = null;
+          String url = null;
           for (Parameters.ParametersParameterComponent part : p.getPartList()) {
-            if ("url".equals(part.getName()) && part.hasValue()) {
-              held.add(part.getValue().primitiveValue());
+            if ("type".equals(part.getName()) && part.hasValue()) {
+              type = part.getValue().primitiveValue();
+            } else if ("url".equals(part.getName()) && part.hasValue()) {
+              url = part.getValue().primitiveValue();
             }
+          }
+          if (type != null && url != null) {
+            held.add(TerminologyClientContext.cacheKey(type, url));
           }
         }
       }
@@ -706,6 +780,13 @@ public final class ServerCacheCoordinator {
     generation++;
     holdings.clear();
     changed.signalAll();
+  }
+
+  /** there is no cache, and none is being started. Lock held */
+  private void noCache() {
+    cacheId = null;
+    started = false;
+    setState(SessionState.NONE);
   }
 
   /** Lock held */
@@ -739,32 +820,35 @@ public final class ServerCacheCoordinator {
    * to grow after it is made. The protocol default is sealed, so sealed=false is asked for explicitly. The body is R5
    * Parameters; the R3/R4 clients convert it down before sending.
    *
-   * @return the server's cache id, or null
+   * @param retry whether this follows a try that failed: if it fails too, that isn't news
    */
-  private String startNewCache(ITerminologyClientN client, ILoggingService logger) {
+  private void startNewCache(ITerminologyClientN client, ILoggingService logger, boolean retry) {
     String id = null;
     try {
-      id = requestNewCache(client, logger);
+      id = requestNewCache(client, logger, retry);
     } finally {
       // always: the session must not stay STARTING, whatever went wrong (an Error, a logger that throws)
       lock.lock();
       try {
+        // first, so that this is how it stays if the client throws
+        noCache();
+        startFailed = id == null;
+        startFailedAt = System.nanoTime();
         if (id != null) {
           // (with none, the client has none: it never had one, or a restart took the old one off)
           client.setCacheId(id);
+          cacheId = id;
+          started = true;
+          setState(SessionState.ACTIVE);
         }
-        cacheId = id;
-        started = id != null;
-        setState(id != null ? SessionState.ACTIVE : SessionState.NONE);
       } finally {
         lock.unlock();
       }
     }
-    return id;
   }
 
   /** {@code $cache-control?mode=start}: the new cache's id, or null. Not under the lock */
-  private String requestNewCache(ITerminologyClientN client, ILoggingService logger) {
+  private String requestNewCache(ITerminologyClientN client, ILoggingService logger, boolean retry) {
     String id = null;
     try {
       Parameters body = new Parameters();
@@ -774,15 +858,28 @@ public final class ServerCacheCoordinator {
       if (id != null && id.isEmpty()) {
         id = null;
       }
-      if (id == null && logger != null) {
-        logger.logMessage("Terminology server " + client.getAddress() + " advertised $cache-control but $cache-control?mode=start returned no cache-id; caching disabled for this server");
+      if (id == null) {
+        logStartFailed(logger, retry, "Terminology server " + client.getAddress() + " advertised $cache-control but $cache-control?mode=start returned no cache-id; " + UNTIL_IT_STARTS);
+      } else if (retry && logger != null) {
+        logger.logMessage("Started a terminology cache on " + client.getAddress());
       }
     } catch (Exception e) {
-      if (logger != null) {
-        logger.logMessage("Unable to start a terminology cache on " + client.getAddress() + " via $cache-control (" + e.getMessage() + "); caching disabled for this server");
-      }
+      logStartFailed(logger, retry, "Unable to start a terminology cache on " + client.getAddress() + " via $cache-control (" + e.getMessage() + "); " + UNTIL_IT_STARTS);
     }
     return id;
+  }
+
+  private static final String UNTIL_IT_STARTS = "requests go without one, and it will be tried again each minute";
+
+  /** once: when it's tried again and fails again, only the debug log says so */
+  private static void logStartFailed(ILoggingService logger, boolean retry, String message) {
+    if (logger != null) {
+      if (retry) {
+        logger.logDebugMessage(ILoggingService.LogCategory.CONTEXT, message);
+      } else {
+        logger.logMessage(message);
+      }
+    }
   }
 
   private static void logDecision(Ticket ticket, ILoggingService logger) {

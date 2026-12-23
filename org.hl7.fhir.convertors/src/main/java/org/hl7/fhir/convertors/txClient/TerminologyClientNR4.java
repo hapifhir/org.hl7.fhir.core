@@ -20,9 +20,7 @@ import org.hl7.fhir.utilities.http.HTTPHeader;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -125,11 +123,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       vs2 = client.expandValueset(vs2, p2); // todo: second parameter
       return (ValueSet) convertResource("expandValueset", "response", vs2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() > 0) {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), (OperationOutcome) convertResource("expandValueset", "error", e.getServerErrors().get(0)));
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e); // the cause tells a timeout or network error
-      }
+      throw callerError("expandValueset", e);
     }
   }
 
@@ -141,12 +135,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       p2 = client.operateType(org.hl7.fhir.r4.model.CodeSystem.class, "validate-code", p2);
       return (Parameters) convertResource("validateCS", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateCS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("validateCS", e);
     } catch (IOException e) {
       throw new FHIRException(e);
     }
@@ -159,12 +148,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       p2 = client.operateType(org.hl7.fhir.r4.model.CodeSystem.class, "batch-validate-code", p2);
       return (Parameters) convertResource("validateCS", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateCS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("validateCS", e);
     } catch (IOException e) {
       throw new FHIRException(e);
     }
@@ -179,12 +163,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       p2 = client.operateType(org.hl7.fhir.r4.model.CodeSystem.class, "subsumes", p2);
       return (Parameters) convertResource("subsumes", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("subsumes", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("subsumes", e);
     } catch (IOException e) {
       throw new FHIRException(e);
     }
@@ -206,12 +185,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       p2 = client.operateType(org.hl7.fhir.r4.model.ValueSet.class, "validate-code", p2);
       return (Parameters) convertResource("validateVS", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateVS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("validateVS", e);
     } catch (IOException e) {
       throw new FHIRException(e);
     }
@@ -231,12 +205,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       p2 = client.operateType(org.hl7.fhir.r4.model.ValueSet.class, "batch-validate-code", p2);
       return (Parameters) convertResource("validateVS", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateVS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("validateVS", e);
     } catch (IOException e) {
       throw new FHIRException(e);
     }
@@ -291,7 +260,11 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
 
   @Override
   public Parameters lookupCode(Map<String, String> params) throws FHIRException {
-    return (Parameters) convertResource("lookupCode", "response", client.lookupCode(params));
+    try {
+      return (Parameters) convertResource("lookupCode", "response", client.lookupCode(params));
+    } catch (EFhirClientException e) {
+      throw callerError("lookupCode", e);
+    }
   }
 
   @Override
@@ -299,12 +272,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
     try {
       return (Parameters) convertResource("lookupCode", "response", client.lookupCode((org.hl7.fhir.r4.model.Parameters) convertResource("lookupCode", "request", params)));
     } catch (EFhirClientException e) {
-      List<org.hl7.fhir.r4.model.OperationOutcome> r4 = e.getServerErrors();
-      List<OperationOutcome> r5 = new ArrayList<OperationOutcome>();
-      for (org.hl7.fhir.r4.model.OperationOutcome op : r4) {
-        r5.add((OperationOutcome) convertResource("lookupCode", "error", op));
-      }
-      throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), r5.isEmpty() ? null : r5.get(0));
+      throw callerError("lookupCode", e);
     }
   }
 
@@ -328,11 +296,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
     } catch (FHIRException e) {
       // what the server said is in the cause
       if (e.getCause() instanceof EFhirClientException) {
-        EFhirClientException ce = (EFhirClientException) e.getCause();
-        if (ce.getServerErrors().size() == 1) {
-          throw new org.hl7.fhir.services.client.EFhirClientException(ce.getCode(), ce.getMessage(), (OperationOutcome) convertResource("read", "error", ce.getServerErrors().get(0)), ce);
-        }
-        throw new org.hl7.fhir.services.client.EFhirClientException(ce.getCode(), ce.getMessage(), ce);
+        throw callerError("read", (EFhirClientException) e.getCause());
       }
       throw e;
     }
@@ -436,12 +400,20 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       return result == null ? null : (Bundle) convertResource("search", "response",  result);
     } catch (EFhirClientException e) {
       // as for the other operations: callers see the status code and the server's error, whatever the version
-      if (e.getServerErrors().size() == 1) {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), (OperationOutcome) convertResource("search", "error", e.getServerErrors().get(0)), e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("search", e);
     }
+  }
+
+  /**
+   * The error in the exception the callers know, whatever the server's version: they need the HTTP status (e.g. a 404 is
+   * an unknown code), what the server said (e.g. that it no longer has the client's cache, so the client starts a new
+   * one), and the cause (which tells a timeout or a network error)
+   *
+   * @param operation for the conversion log
+   */
+  private org.hl7.fhir.services.client.EFhirClientException callerError(String operation, EFhirClientException e) {
+    OperationOutcome op = e.getServerErrors().isEmpty() ? null : (OperationOutcome) convertResource(operation, "error", e.getServerErrors().get(0));
+    return new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
   }
 
   /**
@@ -463,12 +435,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       org.hl7.fhir.r4.model.Parameters p4 = (org.hl7.fhir.r4.model.Parameters) convertResource("translate", "request", params);
       return (Parameters) convertResource("translate", "response", client.translate(p4));
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateVS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("translate", e);
     }
   }
 
@@ -532,12 +499,7 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
       Resource p2 = client.validate(r2, null);
       return (OperationOutcome) convertResource("validateVS", "response", p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome) convertResource("validateVS", "error", e.getServerErrors().get(0));
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
-      }
+      throw callerError("validateVS", e);
     }
   }
   

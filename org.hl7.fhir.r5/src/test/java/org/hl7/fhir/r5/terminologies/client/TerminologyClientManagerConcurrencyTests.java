@@ -9,6 +9,7 @@ import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.logging.ILoggingService;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,6 +32,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -55,17 +57,27 @@ class TerminologyClientManagerConcurrencyTests {
   private static final String CS_SLOW = "https://example.org/cs/on-slow";
   private static final String CS_FAST = "https://example.org/cs/on-fast";
   private static final String CS_BROKEN = "https://example.org/cs/registry-fails";
+  /** SLOW is a candidate for these, so it is asked whether it has them */
+  private static final String CS_MAYBE = "https://example.org/cs/maybe";
   private static final int WAIT = 10;
+  private static final int THREADS = 20;
 
   private ExecutorService pool;
   private final Map<String, AtomicInteger> made = new ConcurrentHashMap<>();
   private final Map<String, CountDownLatch> gates = new ConcurrentHashMap<>();
   private final Map<String, CountDownLatch> arrived = new ConcurrentHashMap<>();
   private final AtomicInteger failuresLeft = new AtomicInteger();
+  /** the broken registry fails once this many are asking it, so that they all see it fail */
+  private final CountDownLatch askedBrokenRegistry = new CountDownLatch(THREADS);
 
   @BeforeAll
   static void setupClass() {
     TerminologyClientContext.setAllowNonConformantServers(true);
+  }
+
+  @AfterAll
+  static void tearDownClass() {
+    TerminologyClientContext.setAllowNonConformantServers(false);
   }
 
   @BeforeEach
@@ -89,7 +101,16 @@ class TerminologyClientManagerConcurrencyTests {
     @Override
     protected JsonObject fetchRegistryJson(String request) throws IOException, JsonException {
       if (request.contains("registry-fails")) {
+        askedBrokenRegistry.countDown();
+        try {
+          assertTrue(askedBrokenRegistry.await(WAIT, TimeUnit.SECONDS), "they don't all ask at once");
+        } catch (InterruptedException e) {
+          throw new IOException(e);
+        }
         throw new IOException("the registry is down");
+      }
+      if (request.contains("maybe")) {
+        return JsonParser.parseObject("{\"formatVersion\":\"1\",\"candidates\":[{\"url\":\"" + SLOW + "\"}]}");
       }
       String server = request.contains("on-slow") ? SLOW : request.contains("on-fast") ? FAST : MAIN;
       return JsonParser.parseObject("{\"formatVersion\":\"1\",\"authoritative\":[{\"url\":\"" + server + "\"}]}");
@@ -301,12 +322,40 @@ class TerminologyClientManagerConcurrencyTests {
     assertEquals(2, mgr.getServerList().size());
   }
 
+  /**
+   * However many threads were waiting for a candidate server, a failure to reach it is one failure: it isn't taken for
+   * a server that keeps failing, which isn't asked again for a while
+   */
+  @Test
+  void aFailureThatManyThreadsWaitedForIsCountedOnce() throws Exception {
+    TestManager mgr = manager();
+    gates.put(SLOW, new CountDownLatch(1));
+    arrived.put(SLOW, new CountDownLatch(1));
+    failuresLeft.set(1);
+    List<Future<TerminologyClientContext>> routed = new ArrayList<>();
+    List<Thread> running = Collections.synchronizedList(new ArrayList<>());
+    for (int i = 0; i < 6; i++) {
+      routed.add(route(mgr, CS_MAYBE, running));
+    }
+    assertTrue(arrived.get(SLOW).await(WAIT, TimeUnit.SECONDS));
+    awaitWaitingForPlaceholder(running, 5);
+    gates.get(SLOW).countDown();
+    for (Future<TerminologyClientContext> f : routed) {
+      ExecutionException e = assertThrows(ExecutionException.class, () -> get(f));
+      assertTrue(e.getCause() instanceof TerminologyClientManager.CandidateServerUnavailableException, e.getCause().toString());
+      assertFalse(e.getCause().getMessage().contains("not being asked again"), e.getCause().getMessage());
+    }
+
+    assertThrows(ExecutionException.class, () -> get(route(mgr, CS_MAYBE))); // it has no such code system, or can't say
+    assertEquals(2, made.get(SLOW).get(), "it was asked again");
+  }
+
   /** a routing error seen by many threads at once is logged once */
   @Test
   void aRoutingErrorSeenByManyThreadsIsLoggedOnce() throws Exception {
     TestManager mgr = manager();
     List<Future<TerminologyClientContext>> routed = new ArrayList<>();
-    for (int i = 0; i < 50; i++) {
+    for (int i = 0; i < THREADS; i++) {
       routed.add(route(mgr, CS_BROKEN));
     }
     for (Future<TerminologyClientContext> f : routed) {

@@ -212,7 +212,8 @@ class TerminologyClientExpandErrorTest {
 
   private static boolean isCacheGone(Exception e) {
     return e instanceof org.hl7.fhir.services.client.EFhirClientException && ((org.hl7.fhir.services.client.EFhirClientException) e).getServerErrors().stream()
-      .anyMatch(oo -> "cache-id-unknown".equals(oo.getIssueList().get(0).getDetails().getCodingList().get(0).getCode()));
+      .map(oo -> oo.getIssueList().get(0).getDetails().getCodingList().get(0))
+      .anyMatch(cd -> "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type".equals(cd.getSystem()) && "cache-id-unknown".equals(cd.getCode()));
   }
 
   @Test
@@ -222,7 +223,7 @@ class TerminologyClientExpandErrorTest {
       org.hl7.fhir.model.core.Parameters p = new org.hl7.fhir.model.core.Parameters();
       p.addParameter("code", "x");
       for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
-          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.search("CodeSystem", "?url=x")),
+          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.lookupCode(java.util.Map.of("code", "x"))), fails(() -> tc.search("CodeSystem", "?url=x")),
           fails(() -> tc.read("CodeSystem", "x")))) {
         assertTrue(isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
       }
@@ -231,7 +232,7 @@ class TerminologyClientExpandErrorTest {
       org.hl7.fhir.r5.model.Parameters p = new org.hl7.fhir.r5.model.Parameters();
       p.addParameter("code", "x");
       for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
-          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.search("CodeSystem", "?url=x")),
+          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.lookupCode(java.util.Map.of("code", "x"))), fails(() -> tc.search("CodeSystem", "?url=x")),
           fails(() -> tc.read("CodeSystem", "x")))) {
         assertTrue(TerminologyClientContext.isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
       }
