@@ -38,8 +38,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:084abd7e-b2d4-41b4-b294-c3f085265e0b",
-    "timestamp" : "2026-12-23T18:54:26.089Z",
+    "identifier" : "urn:uuid:116d6448-079c-487c-83e2-de28bac2eb5d",
+    "timestamp" : "2026-12-23T19:17:57.984Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -642,8 +642,8 @@ e: {
   "title" : "Timing of harm assessment [AHRQ]",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:8747f8c9-d763-404a-a60f-e5aad8d3bfae",
-    "timestamp" : "2026-12-23T18:56:03.489Z",
+    "identifier" : "urn:uuid:0aded452-4efe-4711-a953-e3918bec519b",
+    "timestamp" : "2026-12-23T19:19:35.163Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -764,10 +764,10 @@ e: {
   "name" : "LOINCAnswerListLL715_4",
   "status" : "active",
   "experimental" : false,
-  "date" : "2026-12-23T18:56:03.716Z",
+  "date" : "2026-12-23T19:19:35.369Z",
   "expansion" : {
-    "identifier" : "urn:uuid:374876df-2627-430f-85e4-c5a9c073fd44",
-    "timestamp" : "2026-12-23T18:56:03.720Z",
+    "identifier" : "urn:uuid:c1c3d133-ab08-4ab5-8a4d-da610c7429fa",
+    "timestamp" : "2026-12-23T19:19:35.370Z",
     "total" : 8,
     "offset" : 0,
     "parameter" : [{
@@ -914,8 +914,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:7238d4cd-28c6-4890-9a2b-7f23ae6285cc",
-    "timestamp" : "2026-12-23T18:56:04.607Z",
+    "identifier" : "urn:uuid:5632dfcb-f0eb-44b7-a1f7-39c3acfe5071",
+    "timestamp" : "2026-12-23T19:19:36.203Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1001,7 +1001,7 @@ v: {
   "error" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1078,8 +1078,8 @@ e: {
   "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:31d8a3b7-c177-4503-a48e-257f5350bff8",
-    "timestamp" : "2026-12-23T18:56:06.289Z",
+    "identifier" : "urn:uuid:5fe9949f-d88f-4f6d-b0bb-6f19a458d430",
+    "timestamp" : "2026-12-23T19:19:37.754Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -1183,8 +1183,8 @@ e: {
   "name" : "GCS Verbal Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:5c491c99-9dd6-498a-a508-612444e9a04d",
-    "timestamp" : "2026-12-23T18:56:08.714Z",
+    "identifier" : "urn:uuid:9c68abf2-d6ff-4460-ad51-6328c61af573",
+    "timestamp" : "2026-12-23T19:19:40.086Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1312,8 +1312,8 @@ e: {
   "name" : "GCS Motor Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:1374a767-77e3-48f6-a6ad-fd00a9cdcc39",
-    "timestamp" : "2026-12-23T18:56:08.932Z",
+    "identifier" : "urn:uuid:fe00c0aa-7e2d-4f62-8f38-ca1fc3882d83",
+    "timestamp" : "2026-12-23T19:19:40.290Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1438,8 +1438,8 @@ e: {
   "name" : "GCS Eye Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:18e0648a-7dbd-4ed8-89b8-b8097ecf0ce2",
-    "timestamp" : "2026-12-23T18:56:09.151Z",
+    "identifier" : "urn:uuid:b70a6bb0-27aa-430c-b819-4b1b83f7b72c",
+    "timestamp" : "2026-12-23T19:19:40.494Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1558,8 +1558,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:fa0a7a1f-5000-4830-a382-ec49e71d75b0",
-    "timestamp" : "2026-12-23T18:56:09.371Z",
+    "identifier" : "urn:uuid:cf47e9bb-c0cf-4bb4-8ca7-d7ebc237ac94",
+    "timestamp" : "2026-12-23T19:19:40.699Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1684,8 +1684,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:6f27c60d-f546-4e78-997c-1caa2b99695f",
-    "timestamp" : "2026-12-23T18:56:09.589Z",
+    "identifier" : "urn:uuid:f7409eac-bdfa-46c3-90ac-deb006cedf89",
+    "timestamp" : "2026-12-23T19:19:40.903Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1801,8 +1801,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:01685647-1d24-4a70-83cf-0c76cb7d912f",
-    "timestamp" : "2026-12-23T18:56:09.807Z",
+    "identifier" : "urn:uuid:729f7eb6-fab2-4df4-adc6-9461bef25225",
+    "timestamp" : "2026-12-23T19:19:41.107Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1867,7 +1867,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n2ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#64297-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#64297-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"64297-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1890,7 +1890,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }

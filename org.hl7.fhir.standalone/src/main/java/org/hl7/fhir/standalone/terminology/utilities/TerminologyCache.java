@@ -2486,7 +2486,9 @@ public class TerminologyCache {
     String error = loadJS(o.get("error"));
     ce.dependencies = readDependencies(o);
     if (e == 'e') {
-      TerminologyServiceErrorClass errorClass = o.has("class") ? TerminologyServiceErrorClass.fromName(o.get("class").getAsString()) : TerminologyServiceErrorClass.UNKNOWN;
+      // an expansion that worked has no error class: giving it one here would add it to the file at the next save
+      TerminologyServiceErrorClass noClass = error == null ? null : TerminologyServiceErrorClass.UNKNOWN;
+      TerminologyServiceErrorClass errorClass = o.has("class") ? TerminologyServiceErrorClass.fromName(o.get("class").getAsString()) : noClass;
       if (o.has("valueSet")) {
         ce.e = new ValueSetExpansionOutcome((ValueSet) new JsonParser(context.getModelContext()).parse(o.getAsJsonObject("valueSet")), error, errorClass, o.has("from-server"));
         if (o.has("source")) {

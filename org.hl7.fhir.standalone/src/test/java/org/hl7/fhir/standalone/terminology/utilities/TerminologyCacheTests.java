@@ -373,6 +373,24 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
         deleteTempCacheDirectory(tempCacheDirectory);
     }
 
+    /** an expansion that worked has no error class when it is read back, or the class is added to the file at the next save */
+    @Test
+    void testExpansionErrorClassPersistence() throws IOException {
+      ExpansionOptions flat = new ExpansionOptions().withHierarchical(false);
+      terminologyCacheA.cacheExpansion(terminologyCacheA.generateExpandToken(valueSet, flat), new ValueSetExpansionOutcome("failed", null, false), true);
+      terminologyCacheA.save();
+
+      TerminologyCache terminologyCacheB = new TerminologyCache(lock, tempCacheDirectory.toString(), TestingUtilities.getSharedWorkerContext());
+      ValueSetExpansionOutcome worked = terminologyCacheB.getExpansion(expansionTokenA);
+      assertNull(worked.getError());
+      assertNull(worked.getErrorClass());
+      ValueSetExpansionOutcome failed = terminologyCacheB.getExpansion(terminologyCacheB.generateExpandToken(valueSet, flat));
+      assertEquals("failed", failed.getError());
+      assertEquals(TerminologyServiceErrorClass.UNKNOWN, failed.getErrorClass());
+
+      deleteTempCacheDirectory(tempCacheDirectory);
+    }
+
     @Test
     public void testCacheExpiresCapabilitiesFiles() throws IOException, InterruptedException {
       assertInMemoryCacheContents();
