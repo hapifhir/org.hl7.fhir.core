@@ -1,0 +1,78 @@
+package org.hl7.fhir.validation.instance;
+
+import org.hl7.fhir.model.utilities.formats.FhirFormat;
+import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.Manager;
+import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
+import org.hl7.fhir.validation.ValidationEngine;
+import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.tests.utilities.TestUtilities;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** The results of the invariants are kept for the validation call that executed them, and not on the elements after it */
+class ExecutedInvariantsTests {
+
+  // pat-1: a contact has details or a reference to an organization
+  private static final String PATIENT = "{\"resourceType\":\"Patient\",\"contact\":[{\"gender\":\"male\"}]}";
+
+  private static ValidationEngine engine;
+
+  @BeforeAll
+  static void setUp() throws Exception {
+    engine = TestUtilities.getValidationEngineNoTxServer("hl7.fhir.r5.core#5.0.0", "5.0.0");
+  }
+
+  @Test
+  void resultsAreOnTheFrameAndNotOnTheElements() throws Exception {
+    Element patient = parse();
+    ValidationFrame frame = validate(patient);
+
+    Element contact = patient.getChildrenByName("contact").get(0);
+    assertTrue(frame.getExecutedInvariants(contact).values().stream().flatMap(List::stream).anyMatch(m -> m.getMessage().contains("pat-1")));
+    assertNoMaps(patient);
+  }
+
+  @Test
+  void validatingTheSameElementsAgainGivesTheSameMessages() throws Exception {
+    Element patient = parse();
+    List<String> first = pat1(validate(patient));
+    List<String> second = pat1(validate(patient));
+    assertEquals(1, first.size());
+    assertEquals(first, second);
+  }
+
+  private static List<String> pat1(ValidationFrame frame) {
+    return frame.getErrors().stream().map(ValidationMessage::getMessage).filter(m -> m.contains("pat-1")).toList();
+  }
+
+  private static Element parse() throws Exception {
+    return Manager.parseSingle(engine.getContext(), new ByteArrayInputStream(PATIENT.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON);
+  }
+
+  private static ValidationFrame validate(Element element) throws Exception {
+    ValidationFrame frame = new ValidationFrame(engine.getValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+    engine.getValidator(FhirFormat.JSON).validate(frame, "Patient", element);
+    return frame;
+  }
+
+  private static void assertNoMaps(Element element) {
+    for (Object value : element.getUserDataSnapshot().values()) {
+      assertFalse(value instanceof Map, () -> element.getPath() + ": " + value);
+    }
+    for (Element child : element.getChildList()) {
+      assertNoMaps(child);
+    }
+  }
+}
