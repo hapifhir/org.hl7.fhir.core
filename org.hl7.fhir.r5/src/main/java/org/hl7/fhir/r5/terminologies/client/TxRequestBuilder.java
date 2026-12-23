@@ -136,30 +136,7 @@ public class TxRequestBuilder {
    * coordinator has decided (see TerminologyServerAccess.validate). Public for testing
    */
   public void addServerValidationParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
-    if (vs != null) {
-      if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
-        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
-        if (vs.hasVersion() && terminologyClientContext != null && terminologyClientContext.isHeld(vs)) {
-          // named by url either way: the version too, when the server holds it (as it was before the coordinator)
-          pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
-        }
-      } else {
-        if (vs.hasCompose() && vs.hasExpansion()) {
-          vs = copyWithoutExpansion(vs);
-        }
-        ParametersParameterComponent pp = pin.addParameter().setName("valueSet").setResource(vs);
-        if (terminologyClientContext != null && terminologyClientContext.mayUseCache() && vs.hasUrl()) {
-          // the server may hold it: then it is named by url (see resolveHeld)
-          mayBeHeld(pp, vs);
-        }
-      }
-      addDependentResources(opCtxt, terminologyClientContext, pin, vs);
-    }
-    if (systems != null) {
-      for (String s : systems) {
-        addDependentCodeSystem(opCtxt, terminologyClientContext, pin, s, null, null);
-      }
-    }
+    addValueSetAndDependencies(opCtxt, terminologyClientContext, vs, pin, options, systems);
     // cache-id is no longer sent as a parameter; it travels as an HTTP header
     // (X-Cache-Id) set on the per-server client when its cache was started.
     for (ParametersParameterComponent pp : pin.getParameter()) {
@@ -189,6 +166,75 @@ public class TxRequestBuilder {
       pin.addParameter("mode", "lenient-display-validation");
     }
     pin.addParameter("diagnostics", true);
+  }
+
+  /**
+   * What a validation is made against, for one code (addServerValidationParameters) or a batch of them
+   * (constructBatchParameters): the value set (or its url), every resource it depends on as a tx-resource, and the
+   * code systems in systems. Everything goes in full, with the resources the server might hold marked (see mayBeHeld)
+   */
+  private void addValueSetAndDependencies(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
+    if (vs != null) {
+      if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
+        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
+        if (vs.hasVersion() && terminologyClientContext != null && terminologyClientContext.isHeld(vs)) {
+          // named by url either way: the version too, when the server holds it (as it was before the coordinator)
+          pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
+        }
+      } else {
+        if (vs.hasCompose() && vs.hasExpansion()) {
+          vs = copyWithoutExpansion(vs);
+        }
+        ParametersParameterComponent pp = pin.addParameter().setName("valueSet").setResource(vs);
+        if (terminologyClientContext != null && terminologyClientContext.mayUseCache() && vs.hasUrl()) {
+          // the server may hold it: then it is named by url (see resolveHeld)
+          mayBeHeld(pp, vs);
+        }
+      }
+      addDependentResources(opCtxt, terminologyClientContext, pin, vs);
+    }
+    if (systems != null) {
+      for (String s : systems) {
+        addDependentCodeSystem(opCtxt, terminologyClientContext, pin, s, null, null);
+      }
+    }
+  }
+
+  /**
+   * The parameters of a $batch-validate-code against a value set: the value set and what it depends on, once, at the
+   * top level, where the server applies them to every validation, and then the validations. As for one code
+   * (addServerValidationParameters), everything goes in full, with the resources the server might hold marked, and
+   * resolveHeldInBatch takes out the ones it does hold, once the coordinator has decided.
+   * <p>
+   * The rest of what a validation says (the expansion parameters, and those from the options) is on each validation
+   * already, and stays there: the server doesn't apply those from the top level.
+   *
+   * @param validations the batch's validation parameters, one for each code. Not changed: this is called again for
+   *                    each attempt
+   */
+  public Parameters constructBatchParameters(TerminologyClientContext tc, ValueSet vs, Parameters validations, ValidationOptions options, Set<String> systems) {
+    // the code system versions the expansion parameters fix decide which supplements are sent (getFixedVersion), so
+    // they're there while the resources are added
+    Parameters pin = new Parameters();
+    Parameters contextParams = host.getExpansionParametersForCacheToken(); // read once: another thread can replace it
+    if (contextParams != null) {
+      for (ParametersParameterComponent pp : contextParams.getParameter()) {
+        if (isFixedVersion(pp)) {
+          pin.addParameter(pp);
+        }
+      }
+    }
+    addValueSetAndDependencies(null, tc, vs, pin, options, systems);
+    Parameters res = new Parameters();
+    for (ParametersParameterComponent pp : pin.getParameter()) {
+      if (!isFixedVersion(pp)) {
+        res.addParameter(pp);
+      }
+    }
+    for (ParametersParameterComponent pp : validations.getParameter()) {
+      res.addParameter(pp);
+    }
+    return res;
   }
 
   /**
@@ -353,9 +399,13 @@ public class TxRequestBuilder {
     }
   }
 
+  private static boolean isFixedVersion(ParametersParameterComponent p) {
+    return Utilities.existsInList(p.getName(), "system-version", "force-system-version", "default-system-version");
+  }
+
   public static String getFixedVersion(String sys, Parameters pin) {
     for (ParametersParameterComponent p : pin.getParameter()) {
-      if (Utilities.existsInList(p.getName(), "system-version", "force-system-version", "default-system-version")) {
+      if (isFixedVersion(p)) {
         if (p.hasValuePrimitive() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(sys)) {
           return p.getValue().primitiveValue();
         }
@@ -437,6 +487,40 @@ public class TxRequestBuilder {
         if (vs.hasVersion()) {
           res.add(new ParametersParameterComponent().setName("valueSetVersion").setValue(new StringType(vs.getVersion())));
         }
+      }
+    }
+    pin.getParameter().clear();
+    pin.getParameter().addAll(res);
+  }
+
+  /**
+   * resolveHeld, for a batch (constructBatchParameters). A value set named by url can come with a valueSetVersion,
+   * and servers apply the url at the top level of a batch to every validation, but not the version: without it, a
+   * server that has two versions of the value set could use the wrong one. So the version goes on each validation.
+   * The validations are the caller's, and are used again if the request is, so the ones sent are new ones.
+   */
+  public static void resolveHeldInBatch(Parameters pin, Set<String> byReference) {
+    resolveHeld(pin, byReference);
+    ParametersParameterComponent version = null;
+    for (ParametersParameterComponent pp : pin.getParameter()) {
+      if ("valueSetVersion".equals(pp.getName())) {
+        version = pp;
+      }
+    }
+    if (version == null) {
+      return;
+    }
+    List<ParametersParameterComponent> res = new ArrayList<>();
+    for (ParametersParameterComponent pp : pin.getParameter()) {
+      if ("validation".equals(pp.getName())) {
+        Parameters validation = new Parameters();
+        validation.addParameter(version);
+        for (ParametersParameterComponent t : ((Parameters) pp.getResource()).getParameter()) {
+          validation.addParameter(t);
+        }
+        res.add(new ParametersParameterComponent().setName("validation").setResource(validation));
+      } else if (pp != version) {
+        res.add(pp);
       }
     }
     pin.getParameter().clear();

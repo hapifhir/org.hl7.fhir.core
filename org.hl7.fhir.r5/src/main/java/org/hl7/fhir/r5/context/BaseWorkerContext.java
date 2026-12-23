@@ -1724,10 +1724,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // for those that that failed, we try to validate on the server
     Parameters batch = new Parameters();
     Set<String> systems = findRelevantSystems(vs);
-    ValueSet lastvs = null;
-    if (vs != null) {
-      batch.addParameter("url", vs.getUrl());
-    }
     List<CodingValidationRequest> items = new ArrayList<>();
     for (CodingValidationRequest codingValidationRequest : codes) {
       if (!codingValidationRequest.hasResult()) {
@@ -1742,7 +1738,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     if (items.size() > 0) {
       TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
-      Parameters resp = serverAccess().validateBatch(tc, batch, systems, items.size(), vs == null);
+      Parameters resp = serverAccess().validateBatch(tc, batch, vs, options, systems, items.size());
       List<ParametersParameterComponent> validations = resp.getParameters("validation");
       for (int i = 0; i < items.size(); i++) {
         CodingValidationRequest requestAtIndex = items.get(i);
@@ -2428,6 +2424,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     @Override
     public String formatMessage(String theMessage, Object... theMessageArguments) {
       return BaseWorkerContext.this.formatMessage(theMessage, theMessageArguments);
+    }
+
+    @Override
+    public Parameters constructBatchParameters(TerminologyClientContext tc, ValueSet vs, Parameters validations, ValidationOptions options, Set<String> systems) {
+      return txRequests().constructBatchParameters(tc, vs, validations, options, systems);
     }
 
     @Override

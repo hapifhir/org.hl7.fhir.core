@@ -13,6 +13,7 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.*;
@@ -51,6 +52,9 @@ public class TerminologyServerAccess {
 
     String formatMessage(String theMessage, Object... theMessageArguments);
 
+    /** see TxRequestBuilder.constructBatchParameters */
+    Parameters constructBatchParameters(TerminologyClientContext tc, ValueSet vs, Parameters validations, ValidationOptions options, Set<String> systems);
+
     Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, ValueSet vs, boolean hierarchical);
 
     void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs);
@@ -77,6 +81,11 @@ public class TerminologyServerAccess {
    * @param call  sends them
    */
   private <T> T planned(TerminologyClientContext tc, IntFunction<Parameters> build, Function<Parameters, T> call) {
+    return planned(tc, build, TxRequestBuilder::resolveHeld, call);
+  }
+
+  /** @param resolve takes out of the parameters the resources that go by reference */
+  private <T> T planned(TerminologyClientContext tc, IntFunction<Parameters> build, BiConsumer<Parameters, Set<String>> resolve, Function<Parameters, T> call) {
     return tc.send(new ServerCacheCoordinator.Request<T>() {
       private Parameters p;
 
@@ -88,7 +97,7 @@ public class TerminologyServerAccess {
 
       @Override
       public T send(Set<String> byReference) {
-        TxRequestBuilder.resolveHeld(p, byReference);
+        resolve.accept(p, byReference);
         clearLastId();
         return call.apply(p);
       }
@@ -222,22 +231,32 @@ public class TerminologyServerAccess {
   }
 
   /**
-   * With a value set, the batch goes to ValueSet/$batch-validate-code (with the value set's url at the top
-   * level). Without one, each code is validated against its own code system, so the batch goes to
-   * CodeSystem/$batch-validate-code - just as the single code path uses CodeSystem/$validate-code when
-   * there is no value set. A ValueSet batch with no url is not a valid request, and servers reject it.
+   * With a value set, the batch goes to ValueSet/$batch-validate-code, with the value set and what it depends on at
+   * the top level, in full or by reference as the coordinator decides - as for one code (see validate). Without
+   * one, each code is validated against its own code system, so the batch goes to CodeSystem/$batch-validate-code -
+   * just as the single code path uses CodeSystem/$validate-code when there is no value set. A ValueSet
+   * batch with no value set is not a valid request, and servers reject it.
+   *
+   * @param batch the validations, one for each code: only those. The value set is added here
+   * @param vs    the value set to validate against, or null
+   * @param size  how many validations there are
    */
-  public Parameters validateBatch(TerminologyClientContext tc, Parameters batch, Set<String> systems, int size, boolean againstCodeSystems) {
+  public Parameters validateBatch(TerminologyClientContext tc, Parameters batch, ValueSet vs, ValidationOptions options, Set<String> systems, int size) {
     host.txLog("$batch validate for " + size + " codes on systems " + systems.toString());
     if (host.getTerminologyClientManager() == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
     }
-    // the value set goes by url, and no tx-resources: nothing the server might hold is decided on. The batch works
-    // only if the server has the value set, natively or held from an earlier request
-    Parameters resp = tc.send(again -> {
-      clearLastId();
-      return againstCodeSystems ? tc.getClient().batchValidateCS(batch) : tc.getClient().batchValidateVS(batch);
-    });
+    Parameters resp;
+    if (vs == null) {
+      // no tx-resources: nothing the server might hold is decided on
+      resp = tc.send(again -> {
+        clearLastId();
+        return tc.getClient().batchValidateCS(batch);
+      });
+    } else {
+      resp = planned(tc, attempt -> host.constructBatchParameters(tc, vs, batch, options, systems),
+        TxRequestBuilder::resolveHeldInBatch, p -> tc.getClient().batchValidateVS(p));
+    }
     if (resp == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.TX_SERVER_NO_BATCH_RESPONSE));
     }

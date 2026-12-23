@@ -102,6 +102,12 @@ public class BaseValidator {
    *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
    *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
    *   nothing changes the engine's settings once validation has started, but they should move to frames too.
+   * - Todo: freeze everything in the worker context. The resources it loads (value sets, code systems, structure
+   *   definitions and the rest, from packages or registered by the application) aren't frozen, and every thread that
+   *   uses the context reads them, for terminology operations too. Anything shared between threads has to be frozen
+   *   first (see the class documentation of Base), so the context isn't safe to share until it freezes what it holds,
+   *   once it's loaded. So far only what goes through the terminology cache, what is fetched from a terminology
+   *   server, and the expansion parameters are frozen.
    * - ViewDefinitionValidator (VersionEvaluationContext) and ProfileValidator make engines of their own, and use them
    *   without frames, with the engine's settings. They should make frames as the InstanceValidator does, with the
    *   call's settings (ProfileValidator has a field of its own for allowDoubleQuotes - see the defects below).
