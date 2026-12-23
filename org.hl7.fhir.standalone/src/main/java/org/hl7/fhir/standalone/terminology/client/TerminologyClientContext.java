@@ -416,6 +416,15 @@ public class TerminologyClientContext {
     return false;
   }
 
+  /** The server answered, but it isn't one this software may use: it doesn't pass the tests, or not a late enough version of them */
+  public static class ServerNotApprovedException extends TerminologyServiceException {
+    private static final long serialVersionUID = 1L;
+
+    public ServerNotApprovedException(String message) {
+      super(message);
+    }
+  }
+
   private void checkFeature() {
     if (!allowNonConformantServers && capabilitiesStatement != null) {
       boolean csParams = false;
@@ -433,21 +442,21 @@ public class TerminologyClientContext {
 
       if (testVersion == null) {
         if (canAllowNonConformantServers) {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests).\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests).\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
         } else {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests)");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests)");
         }
       } else if (!VersionUtilities.isThisOrLater(MIN_TEST_VERSION, testVersion, VersionUtilities.VersionPrecision.MINOR)) {
         if (canAllowNonConformantServers) {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+").\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+").\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
         } else {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+")");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+")");
         }
       } else if (!csParams) {
         if (canAllowNonConformantServers) {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use as it does not accept code systems in the tx-resource parameter.\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use as it does not accept code systems in the tx-resource parameter.\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
         } else {
-          throw new TerminologyServiceException("The terminology server "+client.getAddress()+" is not approved for use as it does not accept code systems in the tx-resource parameter");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use as it does not accept code systems in the tx-resource parameter");
         }
       } else {
         // all good
@@ -537,6 +546,8 @@ public class TerminologyClientContext {
   // ---- when the server no longer has the cache ----
 
   private static final String TX_ISSUE_TYPE = "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type";
+  /** the message id of the error for a resource sent again that the server refuses to take again */
+  private static final String RESEND_REFUSED = "CACHE_RESOURCE_RESENT";
 
 
   /**
@@ -603,6 +614,28 @@ public class TerminologyClientContext {
                 if (TX_ISSUE_TYPE.equals(cd.getSystem()) && "cache-id-unknown".equals(cd.getCode())) {
                   return true;
                 }
+              }
+            }
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether an error from a server says that it refused the request because it sent a resource the cache holds
+   * already (FHIRsmith does this for big ones: they are to be referred to, not sent again). Nothing in the request
+   * was added to the cache, or done. The issue is identified by its message id
+   */
+  public static boolean isResendRefused(Throwable t) {
+    for (Throwable c = t; c != null; c = c.getCause() == c ? null : c.getCause()) {
+      if (c instanceof EFhirClientException && ((EFhirClientException) c).hasServerErrors()) {
+        for (OperationOutcome oo : ((EFhirClientException) c).getServerErrors()) {
+          for (OperationOutcome.OperationOutcomeIssueComponent iss : oo.getIssueList()) {
+            for (Extension ext : iss.getExtensionsByUrl(ExtensionDefinitions.EXT_ISSUE_MSG_ID)) {
+              if (ext.hasValue() && RESEND_REFUSED.equals(ext.getValue().primitiveValue())) {
+                return true;
               }
             }
           }

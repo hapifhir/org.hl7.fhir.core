@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.terminologies.client;
 
+import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.TerminologyCapabilities;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -87,6 +88,7 @@ public class TerminologyClientManagerEcosystemTest {
       case "getCapabilitiesStatement":
       case "getCapabilitiesStatementQuick": return new CapabilityStatement();
       case "getTerminologyCapabilities": return new TerminologyCapabilities();
+      case "search": return new Bundle(); // it has nothing
       case "toString": return "fake client: " + address;
       case "equals": return proxy == args[0];
       case "hashCode": return System.identityHashCode(proxy);

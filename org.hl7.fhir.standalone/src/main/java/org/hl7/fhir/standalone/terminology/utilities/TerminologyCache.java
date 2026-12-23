@@ -284,6 +284,10 @@ public class TerminologyCache {
    */
   private long saveDelayMs = SAVE_DELAY_MS;
 
+  /** How long a failure to get an answer from a server is remembered, before it is asked again: see isExpired */
+  public static final long FAILURE_MEMORY_MS = 10 * 60 * 1000;
+  private volatile long failureMemoryMs = FAILURE_MEMORY_MS;
+
   /**
    * Runs deferred flushes for every cache that asked for them. One daemon thread, created on
    * first use, so that caches which don't use deferred flush never start a thread.
@@ -445,6 +449,8 @@ public class TerminologyCache {
   private class CacheEntry {
     private String request;
     private boolean persistent;
+    /** System.nanoTime() when it was stored, for one stored in this run: a failure is only remembered for so long */
+    private long storedAt;
     private ValidationResult v;
     private ValueSetExpansionOutcome e;
     private SubsumesResult s;
@@ -569,10 +575,13 @@ public class TerminologyCache {
   private DependencyResolver dependencyResolver;
   /** the url (without a version) of each dependency, to the entries held that depend on it */
   private final Map<String, Set<CacheEntry>> dependents = new HashMap<>();
+  /** how many reasons for dropping entries are named in the log */
+  private static final int MAX_DROP_REASONS = 5;
   /** counts the loads, changes and drops of dependencies, with the count at the last one for each url */
   private long dependencyChanges;
   private final Map<String, Long> dependencyChangedAt = new HashMap<>();
-  private int droppedEntries;
+  /** how many entries were dropped because of what they depend on, by reason (e.g. [url] changed): see droppedMessage */
+  private final Map<String, Integer> droppedEntries = new LinkedHashMap<>();
   /** the request and state strings of the entries' dependencies, each kept once */
   private final Map<String, String> dependencyStrings = new ConcurrentHashMap<>();
   /** see contentDigest; weak, so a resource that is dropped from the context isn't kept */
@@ -604,8 +613,8 @@ public class TerminologyCache {
   private Map<String, SourcedCodeSystemEntry> csCache = new HashMap<>();
   // entries in vsCache / csCache that came from a failed lookup: used for this run, but not
   // written to vs-externals.json / cs-externals.json, so the next run asks again
-  private Set<String> vsTransient = new HashSet<>();
-  private Set<String> csTransient = new HashSet<>();
+  private Map<String, Long> vsTransient = new HashMap<>(); // with System.nanoTime() then
+  private Map<String, Long> csTransient = new HashMap<>();
   private Map<String, String> serverMap = new HashMap<>();
   /** the externals files are written one at a time, each from a copy numbered when it was taken (see writeExternals) */
   private final Object externalsWriteLock = new Object();
@@ -838,8 +847,8 @@ public class TerminologyCache {
    */
   public void unload() {
     synchronized (lock) {
-      if (droppedEntries > 0) {
-        log.warn("Terminology cache: " + droppedEntries + " cached answers were dropped because what they depend on changed");
+      if (!droppedEntries.isEmpty()) {
+        log.info(droppedMessage());
       }
     }
     // not useable after this is called. All of it happens under the lock, once any save that is under way has finished:
@@ -1244,7 +1253,7 @@ public class TerminologyCache {
     CacheEntry e;
     synchronized (lock) {
       NamedCache nc = getNamedCache(cacheToken);
-      e = nc.map.get(cacheToken.getKey());
+      e = find(nc, cacheToken.getKey());
     }
     if (e == null || e.foreign) {
       captureDependencies(cacheToken);
@@ -1292,7 +1301,9 @@ public class TerminologyCache {
     //  - CODESYSTEM_UNSUPPORTED: the server does not have that code system. Load it and the
     //    answer changes, so it is no more durable than the one above (see #2262).
     // Both are still held in memory, so repeat validation of the same code stays cheap within
-    // the run; they are simply asked again next time.
+    // the run; they are simply asked again next time. The first kind is also forgotten after
+    // FAILURE_MEMORY_MS, and when a server loses the cache it keeps for us (see
+    // forgetServerFailures), so that something that runs for a long time recovers with the server.
     if (persistent && (isTransientFailure(e) || (!cacheErrors && isCodeSystemUnsupported(e)))) {
       persistent = false;
       e.persistent = false;
@@ -1387,7 +1398,7 @@ public class TerminologyCache {
     synchronized (lock) {
       requestCount++;
       NamedCache nc = getNamedCache(cacheToken);
-      e = nc.map.get(cacheToken.getKey());
+      e = find(nc, cacheToken.getKey());
       if (e != null && !e.foreign) {
         hitCount++;
       } else {
@@ -1469,7 +1480,7 @@ public class TerminologyCache {
         changed(u);
         Set<CacheEntry> s = dependents.get(u);
         if (s != null) {
-          drop(new ArrayList<>(s), u + " was dropped");
+          drop(new ArrayList<>(s), u + " was removed");
         }
       }
     }
@@ -1492,15 +1503,13 @@ public class TerminologyCache {
       }
       entries = new ArrayList<>(s);
     }
-    List<CacheEntry> drop = new ArrayList<>();
-    String reason = null;
+    Map<String, List<CacheEntry>> drop = new LinkedHashMap<>(); // by reason
     for (CacheEntry e : entries) {
       for (Dependency d : e.dependencies) {
         if (url.equals(d.url)) {
           String state = now.computeIfAbsent(d.request, r -> stateOf(resolver, r));
           if (hasChanged(d.state, state)) {
-            drop.add(e);
-            reason = reason == null ? d.request + (FAILED.equals(state) ? " can't be loaded" : " changed") : reason;
+            drop.computeIfAbsent(d.request + (FAILED.equals(state) ? " can't be loaded" : " changed"), r -> new ArrayList<>()).add(e);
             break;
           }
         }
@@ -1508,7 +1517,7 @@ public class TerminologyCache {
     }
     if (!drop.isEmpty()) {
       synchronized (lock) {
-        drop(drop, reason);
+        drop.forEach((reason, dropped) -> drop(dropped, reason));
       }
     }
   }
@@ -1552,6 +1561,31 @@ public class TerminologyCache {
     return ABSENT.equals(state) || NO_CONTENT.equals(state);
   }
 
+  /**
+   * What was dropped because of what it depends on, and why: the reasons that account for the most entries first, and
+   * only the first few
+   */
+  public String droppedMessage() {
+    synchronized (lock) {
+      int total = 0;
+      List<Map.Entry<String, Integer>> reasons = new ArrayList<>(droppedEntries.entrySet());
+      for (Map.Entry<String, Integer> r : reasons) {
+        total += r.getValue();
+      }
+      reasons.sort(Map.Entry.<String, Integer>comparingByValue().reversed());
+      StringBuilder b = new StringBuilder("Terminology cache: " + total + (total == 1 ? " cached answer was" : " cached answers were")
+        + " dropped, to be worked out again when needed, because of what changed since: ");
+      int shown = Math.min(reasons.size(), MAX_DROP_REASONS);
+      for (int i = 0; i < shown; i++) {
+        b.append(i == 0 ? "" : ", ").append(reasons.get(i).getKey()).append(" (").append(reasons.get(i).getValue()).append(")");
+      }
+      if (reasons.size() > shown) {
+        b.append(", and ").append(reasons.size() - shown).append(" more");
+      }
+      return b.toString();
+    }
+  }
+
   /** under the lock: takes the entries out of the cache */
   private void drop(List<CacheEntry> entries, String reason) {
     int n = 0;
@@ -1560,8 +1594,8 @@ public class TerminologyCache {
         n++;
       }
     }
-    droppedEntries += n;
     if (n > 0) {
+      droppedEntries.merge(reason, n, Integer::sum);
       log.debug("Terminology cache: " + n + " cached answer" + (n == 1 ? "" : "s") + " dropped because " + reason);
     }
   }
@@ -1656,6 +1690,7 @@ public class TerminologyCache {
     CacheEntry e = new CacheEntry();
     e.request = cacheToken.getRequest();
     e.persistent = persistent;
+    e.storedAt = System.nanoTime();
     e.dependencies = NO_DEPENDENCIES;
     if (cacheToken.getDependencies() instanceof CapturedDependencies) {
       Map<String, String> states = statesUsed((CapturedDependencies) cacheToken.getDependencies());
@@ -2752,6 +2787,59 @@ public class TerminologyCache {
   }
 
   /**
+   * Forget the results that say only that a server failed, or couldn't be reached, so that it is asked again: the
+   * validations and expansions, and the value sets and code systems that couldn't be looked up. They are only ever in
+   * memory (see store), so there is nothing to save. Answers are kept, including that something was not found
+   */
+  public void forgetServerFailures() {
+    synchronized (lock) {
+      for (NamedCache nc : caches.values()) {
+        for (CacheEntry e : new ArrayList<>(nc.map.values())) {
+          if (isTransientFailure(e)) {
+            take(e);
+          }
+        }
+      }
+      forgetFailedLookups(vsCache, vsTransient);
+      forgetFailedLookups(csCache, csTransient);
+    }
+  }
+
+  private static void forgetFailedLookups(Map<String, ?> found, Map<String, Long> failed) {
+    for (String canonical : new ArrayList<>(failed.keySet())) {
+      forgetFailedLookup(found, failed, canonical);
+    }
+  }
+
+  /** under the lock. One that found something is still transient if the registry couldn't be asked, but isn't a failure */
+  private static void forgetFailedLookup(Map<String, ?> found, Map<String, Long> failed, String canonical) {
+    if (found.get(canonical) == null) {
+      found.remove(canonical);
+      failed.remove(canonical);
+    }
+  }
+
+  /** see {@link #FAILURE_MEMORY_MS}. Applies to the failures already remembered too */
+  public void setFailureMemoryMs(long failureMemoryMs) {
+    this.failureMemoryMs = failureMemoryMs;
+  }
+
+  /** Whether a failure that happened then (System.nanoTime()) is too old to be relied on, so the server is to be asked again */
+  private boolean isExpired(long failedAt) {
+    return System.nanoTime() - failedAt >= TimeUnit.MILLISECONDS.toNanos(failureMemoryMs);
+  }
+
+  /** under the lock: the entry with this key, or null. A failure that is too old is taken out, and not returned */
+  private CacheEntry find(NamedCache nc, String key) {
+    CacheEntry e = nc.map.get(key);
+    if (e != null && isTransientFailure(e) && isExpired(e.storedAt)) {
+      take(e);
+      return null;
+    }
+    return e;
+  }
+
+  /**
    * Removes the answers about this code system, and from the file at the next save: it is saved over what is there, or
    * if another process has written the file since, or it has no nonce, it is merged without the answers that don't say
    * what they depend on (see {@link NamedCache#cleared})
@@ -2800,12 +2888,20 @@ public class TerminologyCache {
 
   public boolean hasValueSet(String canonical) {
     synchronized (lock) {
+      Long failedAt = vsTransient.get(canonical);
+      if (failedAt != null && isExpired(failedAt)) {
+        forgetFailedLookup(vsCache, vsTransient, canonical);
+      }
       return vsCache.containsKey(canonical);
     }
   }
 
   public boolean hasCodeSystem(String canonical) {
     synchronized (lock) {
+      Long failedAt = csTransient.get(canonical);
+      if (failedAt != null && isExpired(failedAt)) {
+        forgetFailedLookup(csCache, csTransient, canonical);
+      }
       return csCache.containsKey(canonical);
     }
   }
@@ -2903,11 +2999,11 @@ public class TerminologyCache {
         if (persistent) {
           vsTransient.remove(canonical);
         } else {
-          vsTransient.add(canonical);
+          vsTransient.put(canonical, System.nanoTime());
         }
         vsCache.put(canonical, entry);
         for (String k : vsCache.keySet()) {
-          if (vsTransient.contains(k)) {
+          if (vsTransient.containsKey(k)) {
             continue;
           }
           SourcedValueSetEntry sve = vsCache.get(k);
@@ -2962,11 +3058,11 @@ public class TerminologyCache {
         if (persistent) {
           csTransient.remove(canonical);
         } else {
-          csTransient.add(canonical);
+          csTransient.put(canonical, System.nanoTime());
         }
         csCache.put(canonical, entry);
         for (String k : csCache.keySet()) {
-          if (csTransient.contains(k)) {
+          if (csTransient.containsKey(k)) {
             continue;
           }
           SourcedCodeSystemEntry sve = csCache.get(k);
@@ -3016,7 +3112,7 @@ public class TerminologyCache {
    synchronized (lock) {
      requestCount++;
      NamedCache nc = getNamedCache(cacheToken);
-     CacheEntry e = nc.map.get(cacheToken.getKey());
+     CacheEntry e = find(nc, cacheToken.getKey());
      if (e != null && !e.foreign) {
        hitCount++;
        return e.s.result;
@@ -3069,7 +3165,7 @@ public class TerminologyCache {
     synchronized (lock) {
       requestCount++;
       NamedCache nc = getNamedCache(cacheToken);
-      CacheEntry e = nc.map.get(cacheToken.getKey());
+      CacheEntry e = find(nc, cacheToken.getKey());
       if (e == null || e.p == null) {
         networkCount++;
         return null;

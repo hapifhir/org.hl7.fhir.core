@@ -56,12 +56,13 @@ import java.util.Map;
  * kind it is.
  */
 public interface ITerminologyClient5 {
-  public enum CacheControlMode {START_CACHE, END_CACHE;
+  public enum CacheControlMode {START_CACHE, END_CACHE, LIST_CACHE;
 
     public String toCode() {
       switch (this) {
         case START_CACHE: return "start";
         case END_CACHE: return "end";
+        case LIST_CACHE: return "list";
         default: throw new IllegalArgumentException("Unknown cache mode: " + this);
       }
     }
@@ -85,7 +86,8 @@ public interface ITerminologyClient5 {
   /**
    * Invoke the system-level $cache-control operation. mode is "start" (create a
    * cache and return its server-issued id in the response Parameters), "end"
-   * (release the cache named by the x-cache-id header), or "check". body may carry
+   * (release the cache named by the x-cache-id header), or "list" (say what that
+   * cache holds: a "resource" parameter for each, with parts "type" and "url"). body may carry
    * resources to front-load on start, or be null.
    */
   Parameters cacheControl(CacheControlMode mode, Parameters body) throws FHIRException, IOException;

@@ -105,7 +105,11 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
   
   @Override
   public TerminologyCapabilities getTerminologyCapabilities() throws FHIRException {
-    return (TerminologyCapabilities) convertResource("getTerminologyCapabilities", "response", client.getTerminologyCapabilities());
+    try {
+      return (TerminologyCapabilities) convertResource("getTerminologyCapabilities", "response", client.getTerminologyCapabilities());
+    } catch (FHIRException e) {
+      throw withStatus(e);
+    }
   }
 
   @Override
@@ -278,7 +282,11 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
 
   @Override
   public CapabilityStatement getCapabilitiesStatement() throws FHIRException {
-    return (CapabilityStatement) convertResource("getCapabilitiesStatement", "response", client.getCapabilitiesStatement());
+    try {
+      return (CapabilityStatement) convertResource("getCapabilitiesStatement", "response", client.getCapabilitiesStatement());
+    } catch (FHIRException e) {
+      throw withStatus(e);
+    }
   }
 
   @Override
@@ -314,7 +322,20 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
     } catch (ClassNotFoundException e) {
       throw new FHIRException("Unable to fetch resources of type " + type + " in R2");
     }
-    Resource r4 = client.read(t, id);
+    Resource r4;
+    try {
+      r4 = client.read(t, id);
+    } catch (FHIRException e) {
+      // what the server said is in the cause
+      if (e.getCause() instanceof EFhirClientException) {
+        EFhirClientException ce = (EFhirClientException) e.getCause();
+        if (ce.getServerErrors().size() == 1) {
+          throw new org.hl7.fhir.services.client.EFhirClientException(ce.getCode(), ce.getMessage(), (OperationOutcome) convertResource("read", "error", ce.getServerErrors().get(0)), ce);
+        }
+        throw new org.hl7.fhir.services.client.EFhirClientException(ce.getCode(), ce.getMessage(), ce);
+      }
+      throw e;
+    }
     if (r4 == null) {
       throw new FHIRException("Unable to fetch resource " + Utilities.pathURL(getAddress(), type, id));
     }
@@ -409,9 +430,31 @@ public class TerminologyClientNR4 implements ITerminologyClientN {
   }
 
   @Override
-  public Bundle search(String type, String criteria) {    
-    org.hl7.fhir.r4.model.Bundle result = client.search(type, criteria);
-    return result == null ? null : (Bundle) convertResource("search", "response",  result);
+  public Bundle search(String type, String criteria) {
+    try {
+      org.hl7.fhir.r4.model.Bundle result = client.search(type, criteria);
+      return result == null ? null : (Bundle) convertResource("search", "response",  result);
+    } catch (EFhirClientException e) {
+      // as for the other operations: callers see the status code and the server's error, whatever the version
+      if (e.getServerErrors().size() == 1) {
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), (OperationOutcome) convertResource("search", "error", e.getServerErrors().get(0)), e);
+      } else {
+        throw new org.hl7.fhir.services.client.EFhirClientException(e.getCode(), e.getMessage(), e);
+      }
+    }
+  }
+
+  /**
+   * A failure to read what the server says about itself, with the HTTP status among its causes, in the exception the
+   * caller knows (if there was a response), to tell a server that is unavailable from one that answered
+   */
+  private static FHIRException withStatus(FHIRException e) {
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof EFhirClientException && ((EFhirClientException) t).getCode() > 0) {
+        return new FHIRException(e.getMessage(), new org.hl7.fhir.services.client.EFhirClientException(((EFhirClientException) t).getCode(), e.getMessage(), e));
+      }
+    }
+    return e;
   }
 
   @Override

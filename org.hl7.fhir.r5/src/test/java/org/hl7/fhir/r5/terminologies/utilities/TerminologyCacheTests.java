@@ -813,6 +813,80 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     }
 
     @Test
+    void testServerFailuresAreForgotten() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      cache.cacheValidation(validationToken(cache, null), new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null), true);
+      cache.cacheExpansion(expandToken(cache, null), new ValueSetExpansionOutcome(valueSet()), true);
+      cache.cacheValueSet("http://example.org/vs/failed", null, false);
+      cache.cacheValueSet("http://example.org/vs/none", null, true);
+      cache.cacheCodeSystem("http://example.org/cs/failed", null, false);
+      cache.cacheCodeSystem("http://example.org/cs/none", null, true);
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+      cache.forgetServerFailures();
+
+      assertNull(cache.getValidation(validationToken(cache, null)));
+      assertNotNull(cache.getExpansion(expandToken(cache, null)), "an answer");
+      assertFalse(cache.hasValueSet("http://example.org/vs/failed"));
+      assertTrue(cache.hasValueSet("http://example.org/vs/none"), "not found is an answer");
+      assertFalse(cache.hasCodeSystem("http://example.org/cs/failed"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/none"), "not found is an answer");
+    }
+
+    @Test
+    void testServerFailuresAreOnlyRememberedForAWhile() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      ValueSetExpansionOutcome failed = new ValueSetExpansionOutcome("timed out", TerminologyServiceErrorClass.SERVER_ERROR, false);
+      cache.cacheExpansion(expandToken(cache, null), failed, true);
+      cache.cacheValidation(validationToken(cache, null), new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null), true);
+      cache.cacheSubsumes(subsumesToken(cache, null), true, true);
+      cache.cacheValueSet("http://example.org/vs/failed", null, false);
+      cache.cacheValueSet("http://example.org/vs/none", null, true);
+      cache.cacheCodeSystem("http://example.org/cs/failed", null, false);
+      cache.cacheCodeSystem("http://example.org/cs/none", null, true);
+      assertNotNull(cache.getExpansion(expandToken(cache, null)));
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+      assertTrue(cache.hasValueSet("http://example.org/vs/failed"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/failed"));
+
+      cache.setFailureMemoryMs(0); // they are all too old now
+
+      assertNull(cache.getExpansion(expandToken(cache, null)));
+      assertNull(cache.getValidation(validationToken(cache, null)));
+      assertFalse(cache.hasValueSet("http://example.org/vs/failed"));
+      assertFalse(cache.hasCodeSystem("http://example.org/cs/failed"));
+      assertEquals(Boolean.TRUE, cache.getSubsumes(subsumesToken(cache, null)), "answers don't expire");
+      assertTrue(cache.hasValueSet("http://example.org/vs/none"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/none"));
+    }
+
+    @Test
+    void testDroppedMessageSaysWhatChanged() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      cache.setDependencyResolver(resolver());
+      states.put(CS, "a");
+      cache.cacheExpansion(expandToken(cache, states), new ValueSetExpansionOutcome(valueSet()), true);
+      cache.cacheValidation(validationToken(cache, states), valid(), true);
+      states.put(CS, "b");
+      cache.invalidate("http://example.org/fhir/CodeSystem/local");
+      cache.cacheSubsumes(subsumesToken(cache, states), true, true);
+      cache.invalidateRemoved("http://example.org/fhir/CodeSystem/local");
+      assertEquals("Terminology cache: 3 cached answers were dropped, to be worked out again when needed, because of what changed since: "
+        + CS + " changed (2), http://example.org/fhir/CodeSystem/local was removed (1)", cache.droppedMessage());
+    }
+
+    @Test
+    void testDroppedMessageNamesOnlyTheFirstFew() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      for (int i = 1; i <= 7; i++) {
+        String url = "http://example.org/fhir/CodeSystem/cs" + i;
+        cache.cacheSubsumes(subsumesToken(cache, Map.of(url, "a")), true, true);
+        cache.invalidateRemoved(url);
+      }
+      assertTrue(cache.droppedMessage().endsWith("/cs5 was removed (1), and 2 more"), cache.droppedMessage());
+    }
+
+    @Test
     void testHitsDoNoDependencyWork() throws IOException {
       // what an answer depends on is worked out on a miss, before the answer is, and checked only after the context
       // loads something it depends on

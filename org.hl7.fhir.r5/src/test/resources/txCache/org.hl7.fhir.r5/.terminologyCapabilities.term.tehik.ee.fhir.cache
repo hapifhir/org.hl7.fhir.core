@@ -1,0 +1,5355 @@
+{
+  "resourceType" : "TerminologyCapabilities",
+  "meta" : {
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
+  },
+  "text" : {
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>TEHIK</td></tr><tr><td>Version</td><td>7.2.2.1797999599935</td></tr><tr><td>Date</td><td>2026-12-23</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/7.2.2/api-fhir.html\">Ontoserver documentation</a></p></div>"
+  },
+  "url" : "https://term.tehik.ee/fhir/metadata?mode=terminology",
+  "name" : "FHIR_Conformance_statement_for_Ontoserver",
+  "title" : "FHIR Conformance statement for OntoserverÂ®",
+  "status" : "active",
+  "experimental" : false,
+  "publisher" : "TEHIK",
+  "contact" : [{
+    "name" : "TEHIK Prod Server readonly"
+  }],
+  "kind" : "capability",
+  "software" : {
+    "name" : "Ontoserver®",
+    "version" : "7.2.2"
+  },
+  "lockedDate" : false,
+  "codeSystem" : [{
+    "uri" : "https://fhir.ee/CodeSystem/poju-toimumiskoht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisetoendi-otsuse-kasutusala",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/psyhhosotsiaalne-taust-ja-areng",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/radioloogilise-uuringu-tulemus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/liiklusvahendid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastuse-konfidentsiaalsus-patsiendile",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hamba-kulumisaste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/statsionaarsed-ja-paevaravi-teenused",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/cpi-maaramise-segment",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pildiviida-alamtyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/naba-seisund-lahkumisel",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/eemaldamise-pohjus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/teovoime",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-esmaselt-diagnoositud-vereringeseiskuse-vorm",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/labivaatuse-valikvastused",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-endotrahheaalse-intubatsiooni-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/medre-tegevusloa-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/noustamise-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravil-viibimine-encounter",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-myrgistust-pohjustav-aine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-ravimi-kontsentratsiooni-yhik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-veenikanyyli-suurus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/osaluse-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabieelselt-abc-votetega-alustaja",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsept-mahu-ja-massiyhik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/erialad",
+    "version" : [{
+      "code" : "9.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "10.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "12.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "11.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/anesteesia-liigid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/labivaatuse-vanusegrupp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/syndimiskoht",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mikroobi-kogus",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/polyybi-koe-hinnang",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/loge",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambaravis-kasutatav-materjal",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/proovimaterjali-tyyp-meditsiinilaborites",
+    "version" : [{
+      "code" : "15.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "16.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "16.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "15.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-veeni-kanyleerimise-koht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rtk",
+    "version" : [{
+      "code" : "2026",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2022v1",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/relvaloa-meditsiinilised-piirangud",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/igemetasku-mootepunktid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-invasiivne-arteriaalse-rohu-monitooring",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/dokumendi-tyybi-ryhm",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabieelselt-rakendatud-abc-votted",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/potireziim",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/menarche",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/anesteesia-riskid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-ninaverejooksu-tamponaadi-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kesknarvisysteem-glasgow-pittsburgh",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/elupaastvad-protseduurid-elustamisel",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-motoorne-vastus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/oendusabiteenuse-tegevused",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/paringu-vastuse-kood",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/medre-tegevusalaga-seotud-teenus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hamba-staatus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-patsiendi-asukoht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/proovivotu-aeg",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/synnituse-valutustamine",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/broneeringu-tagasilykkamise-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hinnang-kiirabieelsete-abc-votete-rakendamisele",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-riskiaste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-patsiendi-vanuse-tapsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/er-veateated",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kliinilise-surma-tekke-tunnistamine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-trauma-toimumise-koht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/parenteraalse-nakatumise-viis",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/leibkonna-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pensioni-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/organisatsiooni-tyyp-muu",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/personaalse-seose-liik",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/usaldusisiku-volituse-ulatus",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/yldmotoorika",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-muu-kraniaalnarvi-kahjustus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kesksysteemi-adressaadid",
+    "version" : [{
+      "code" : "10.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "9.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-nakkusohu-saastumisohu-olemus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hingamisteede-tagamise-meetmed",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/allergia-allergeenid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kaitsevahendid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tehnilised-snomed-ct-koodid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-teadvusseisund-enne-elustamist",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/saatekirja-staatus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/organisatsiooni-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/labivaatuse-liik",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/polyybi-kuju",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/polyybi-eemaldamise-taielikkus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/covid19-sertifikaadi-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/myygiloata-ravimi-pohjendus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/surma-pohjuse-maaraja",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-ajalisus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/valu-esinemise-sagedus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-teadvusekaotuse-esinemine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryResponse",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pahaloomulise-kasvaja-staadium",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-asutuse-omadused-kiirabiportaalis",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-defibrillaatori-faasilisus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pupilli-suurus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/omandatud-korgeim-haridus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-ravimi-manustamisviis",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poordumise-erakorralisus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/arengu-hindamine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/stigmad",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/uldised-ravimvormid",
+    "version" : [{
+      "code" : "22.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryStatusCode",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/elukoha-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tellitavad-protseduurid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabikaardi-grupeeringu-alus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-staatus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kestev-krambihoog",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsept-ajayhik",
+    "version" : [{
+      "code" : "2.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-poiekateetri-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/anamneesi-vanusegrupp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/autoriseerimismooduli-kasutajarollid",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinna-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hingamisteede-refleksid-enne-elustamist",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisetoendi-sektsioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/e-konsultatsiooni-teenused",
+    "version" : [{
+      "code" : "7.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "6.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/syndmuse-liik-act",
+    "version" : [{
+      "code" : "9.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "10.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabibrigaadi-tyyp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/materjal",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinnang-kuulmisele",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/aids-indikaatorhaigused",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/voimalikud-teadvust-mojutavad-valisfaktorid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/teovoime-staatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tootamiseks-vajalikud-lisatingimused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rahvused",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambakatu-aste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/er-meditsiiniseadme-kaardi-muutmise-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/liiklusvahendi-numbri-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/lamatise-aste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/visiidi-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/administrative-gender",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-trauma-mehhanism",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-afaasia",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-silmade-avamine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hairekeskuse-jargimine-omaste-poolt",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/perinataalsurma-saabumise-aeg",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/lihastoonus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-intrakardiaalne-manustamismeetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-soodustuse-maar",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rinnapiima-sootmise-viisid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-koritoru-suurus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-liik-koondarves",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-lahase-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/composition-status",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinnang-enesevaljendusele",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/suremispaik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/laboriuuringu-eesmark",
+    "version" : [{
+      "code" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "9.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-trauma-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-naha-ja-limaskestade-varvus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/olemi-seos",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/abivahendid-funktsioonide-toetamiseks",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/immuniseerimise-alalised-vastunaidustused",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/haiglast-lahkumine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-elulopu-tahteavalduse-kysimustik",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/surma-tinginud-asjaolu",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-voorkeha-eemaldamine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-olemus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kone-taju",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervishoiuteenuse-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/puude-raskusaste",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kliinilise-surma-eeldatav-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/uuringu-vanusegrupp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/event-status",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hinnangu-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-seisund-haiglast-valjakirjutamisel",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-sydamemassaazi-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinnang-voimele-aru-saada",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/menopausaalne-staatus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-maosondi-paigaldamise-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-peristaltika",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/menstruatsiooni-regulaarsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/suguhaiguste-levikutee",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-teadvuse-seisund",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-vigastuse-kirjeldus",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabi-tootaja-tase",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/immuniseerimise-korvalnahud",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-omahingamine-enne-elustamist",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vaimne-taust-ja-areng",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kesksysteemi-veateated",
+    "version" : [{
+      "code" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-vigastatud-isiku-roll",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kindlustatu-roll",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/myygiloata-ravimi-taotluse-otsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/diagnoosi-kinnituse-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/haigekassa-piirkond",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisetoendi-piirangud",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/toovoimetuslehe-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-keskmise-arteriaalse-rohu-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rinnad",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastuskoodistik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/er-veatyybid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ametite-klassifikaator",
+    "version" : [{
+      "code" : "2025-03-27",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/valuleevendusvotted",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rfk-maaraja",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-sydamerytmi-regulaarsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisedeklaratsiooni-kysimustik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ortodontilise-voi-hambaravi-lopetamise-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/menstruatsioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/protseduuri-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-palpeeritav-pulss",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/arsti-otsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tegelik-perekonnaseis",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-myrgistuse-toimumise-koht",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tubakatoodete-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/nakkusallika-riskiryhma-kuulumine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravimiskeemi-rea-muutuse-tyyp-grupeerimisel",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/labivaatuse-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-maoloputuse-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-kategooria",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mootorsoidukijuhi-medits-piirang",
+    "version" : [{
+      "code" : "2.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-suure-poletuspinna-katmisvahend",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rhk10",
+    "version" : [{
+      "code" : "9.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "9.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "10.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "11.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/dokumendi-tyyp",
+    "version" : [{
+      "code" : "12.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/artikulatsiooniharjumused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/proovinou-tyyp",
+    "version" : [{
+      "code" : "21.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "22.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "19.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "18.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "24.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "23.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "20.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-juhtumi-voimalik-kordumine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/rfk",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/e-kiirabikaart-kesksysteemi-oigused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/administratiivne-sugu",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-kontaktisikute-liigid",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kopsude-meh-ventilatsiooni-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/toolaadi-ja-tookeskkonnaga-seotud-ohutegurid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/composition-staatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-konsultatsiooni-allikas",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-motoorne-defitsiit",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-transpordi-viis-autost-haiglasse",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/diagnoosi-statistiline-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-myrgistuse-laad",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pleuraoone-dreneerimise-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/observation-liik",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kardiomonitooringu-protokoll",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-aspireerimise-koht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/teostamata-koloskoopia-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/keeled",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hypotermia-meetod-taaselustamisel",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabibrigaadi-liikme-roll",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/myygiloata-ravimi-taotluse-staatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/koolusperiostaalrefleksid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hairekeskuse-kutsetootlusmanuaal",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-kahju-raskusaste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/haava-voi-haavandi-pohi",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/otsuse-tyyp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/gingiviidi-staadium",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabikutse-prioriteet",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/helid-alaloualuu-liigeses",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "urn:oid:1.2.36.1.2001.1001.101.104.16592",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-naha-temperatuur",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/soomisoskused-ja-toitumisharjumused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/krambid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "urn:ietf:bcp:47",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pubitaalkarvastik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/proovimaterjali-adekvaatsus",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/konsultatsiooni-vastuse-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/elusailitavad-sekkumised",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kvalitatiivse-uuringu-vastus",
+    "version" : [{
+      "code" : "9.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kehapaikme-suunatapsustused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/radioloogilise-protseduuri-liik",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/oendusabi-teenused",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabibrigaadi-liikme-tooaja-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/sektsiooni-kodeering",
+    "version" : [{
+      "code" : "12.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "12.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleClass",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/identifikaatorite-domeen",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/paringu-staatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-ja-imiku-toit",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patomorfoloogiline-loppdiagnoos",
+    "version" : [{
+      "code" : "19.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "18.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "17.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "15.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "20.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "23.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "22.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/koloskoopia-uuringu-tysistused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravimiameti-apteegiteenuse-tegevusloa-liigi-tapsustus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kraniaalnarvid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kongenitaalsed-refleksid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/katu-retensioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-poordumise-viis",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/syndmuse-pohjustaja-kood",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/viidaregistri-kande-tyybi-grupp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambavalem",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/juure-taitmise-ulatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/organization-type",
+    "version" : [{
+      "code" : "0.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/riiklik-immuniseerimiskava",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hepatiitide-levikutee",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-elustamise-tulemus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-valu-visuaalne-analoogskaala-vas",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pupillidiferents",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-tundlikkushaire-piir",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/teenuste-valdkonnad",
+    "version" : [{
+      "code" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "7.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-volituse-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/nao-asymmeetria",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-perearsti-olemasolu",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-liiklusonnetuses-osalenud-liiklusvahend",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tnm-maaramise-prefiksid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kehapiirkond",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsept-annustamise-yhik",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/terviseharjumused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisetoendi-staatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hiv-oletatav-levikutee",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ortodontia-komplikatsioonid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabibrigaadi-kaitse-saaste-vastu",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/e-konsultatsiooni-otsused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/urotrakti-leid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-voi-imiku-yldseisund",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-ravimlahuse-kontsentratsiooni-yhik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kohu-katsumisleid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/cpi-indeks",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambajuure-kahjustus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-patsiendi-vastuvotnud-osakonna-tase",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-ennetustegevused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-ninaverejooksu-tamponaadi-vahend",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-sonaline-kontakt",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinnang-malule",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mitteerakorralise-transpordi-logistika",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/toovoime-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mask-codesystem",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ohutusmeetme-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/visiidi-liigid",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/sooletrakti-leid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ehak",
+    "version" : [{
+      "code" : "2025v4",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2025v2",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2024v2",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2025v1",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2025v3",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2024v1",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2025v5",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2026v1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/histokeemilised-varvingud",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-elustamise-kaigus-tekkinud-tysistused",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-poie-kateteriseerimistee",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "version" : [{
+      "code" : "9.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-staatus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/immuniseerimise-vanusegrupp",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/radioloogiline-uuring",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/immuunhistokeemilised-varvingud",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ambulatoorsed-vastuvotud",
+    "version" : [{
+      "code" : "38.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "32.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "31.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "36.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "34.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "37.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "33.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "35.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "35.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "30.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "40.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "29.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "28.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "41.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "39.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "42.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "44.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "43.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/synnituse-tulem",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-luunoela-paigaldamise-koht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/allergia-kategooria",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/e-kiirabikaart-kasutaja-rollid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ema-oletatav-nakatumisviis",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hamba-liikuvusaste",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/furkatsiooni-kahjustuse-aste",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/lisainfo-sars-cov-2-analyysidele",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambakivi",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-elektrokardiostimulatsiooni-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/e-kiirabikaart-stat-aruanne",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-naha-varvus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervishoiutootaja-roll",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastuvoetamatud-seisundid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-elektrokardiostimulatsiooni-rezhiim",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/arengu-hindamise-vanusegrupp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravikuuri-tyyp",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pupilli-valgusreaktsioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/isiku-suhte-tyyp-rr",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/apgari-komponendid",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hooldusoiguse-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-operatsioonijargsed",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/er-kindlustust-toendava-dokumendi-liik",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-neuroloogiline-koldeleid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabibrigaadi-hinnang-prioriteedile",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravimi-asendamatuse-pohjus",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/keelte-klassifikaator",
+    "version" : [{
+      "code" : "2020",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poliisi-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/gingiviidi-ulatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/medre-tervishoiutootaja-kutse",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-vigastuse-piirkond",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-meningeaalarritusnahud",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-sydametegevuse-kaivitaja",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravikindlustuse-omadus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/soole-ettevalmistus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/organsiirdamise-ooteleht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/voodiprofiilid",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kopsu-auskultatoorne-leid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-verejooksu-peatamine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-annulleerimise-pohjus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-asfyksia-markerid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-transpordiviis-syndmuskohalt-autosse",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabi-takistav-ajategur",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kommunikatiivsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/bron-tyhistamise-tagasilykkamise-pohjus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisekassa-teenuste-loetelu",
+    "version" : [{
+      "code" : "54.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "57.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "56.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "57.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "55.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "56.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "52.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "53.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "57.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "58.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "60.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "59.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-ja-imiku-valjaheide",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/surma-pohjuse-maaramise-alus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabi-valjasoidu-lopptulemus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/dokumendi-tyyp-dl-valine",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravimvormid",
+    "version" : [{
+      "code" : "24.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "23.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "23.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "22.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/loomaliik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/katefunktsioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-kiirabikaardi-protseduuri-sektsioon",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/noustamise-vanusegrupp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/konfidentsiaalsus-eestkostjale",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/antibiootikumtundlikkus",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-isikut-toendav-dokument",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tellitavad-radioloogilised-protseduurid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervisetoendi-saaja",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/laboriuuringute-yhikud",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/viidaregistri-kande-tyyp",
+    "version" : [{
+      "code" : "18.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "19.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "17.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/menstruaaltsykli-faas",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/allergy-intolerance-category",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hinnang-nagemisele",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ravimi-andmete-tyyp",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/seadusliku-esindaja-volituse-ulatus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/korvalise-abi-vajadus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/ncsp",
+    "version" : [{
+      "code" : "11.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "10.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-operatsiooniaegsed",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-patsiendi-identifitseeritus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hingamissageduse-tase",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/haigusjuhu-tyyp",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/eelistatud-matmisviis",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "2.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/toost-olenevad-ohutegurid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-babinski-refleks",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kasvamise-vanusegrupp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/koloskoopia-uuringu-leid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-taiendava-kiirabi-transpordivahend",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-lisajou-appikutsumine",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-loputuseks-kasutatud-vedelik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/sotsiaalmajanduslik-seisund",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-naha-niiskus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-koharefleks-elustamisjargselt",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vastsyndinu-naha-seisund",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pleuradreneeni-suurus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-pulsi-regulaarsus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/retsepti-kordsus",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mikrobioloogilise-uuringu-vastus",
+    "version" : [{
+      "code" : "18.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "19.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "21.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "20.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/kolposkoopia-uuringu-vastus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/organisatsiooni-liik",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/vaktsiinvalditavad-haigused",
+    "version" : [{
+      "code" : "7.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.1",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-haava-korrastus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/konfidentsiaalsus-arstile",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/patsiendi-yldandmete-allikas",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-hapnikravi-meetod",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/abivahendid-ja-meditsiiniseadmed",
+    "version" : [{
+      "code" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/myygiloata-ravimi-neg-otsuse-pohjendus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/volitatud-tootaja-volituse-liik",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "extension" : [{
+      "url" : "http://ontoserver.csiro.au/fhir/StructureDefinition/defaultsnomededition",
+      "valueUri" : "http://snomed.info/sct/11000181102"
+    }],
+    "uri" : "http://snomed.info/sct",
+    "version" : [{
+      "code" : "http://snomed.info/sct/11000181102/version/20260530",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20230530",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20251130",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20240530",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20250530",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20241130",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20231130",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "code" : "http://snomed.info/sct/11000181102/version/20261130",
+      "isDefault" : true,
+      "compositional" : true
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pahaloomulise-kasvaja-levik-tnm-jargi",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/valu-esile-kutsuv-tegur",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/mtk-temperatuuri-mootmise-koht",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/sugu",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "code" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/pere-olukord",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/er-koondarve-tyyp",
+    "version" : [{
+      "code" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/residuaaltuumor",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/haigusega-seotud-geenipaneel",
+    "version" : [{
+      "code" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "8.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "9.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "code" : "10.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/diagnoosi-liik",
+    "version" : [{
+      "code" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/hambapind",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/genitaalid",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/poju-valditavus",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.ee/CodeSystem/tervishoiutootaja-tyyp",
+    "version" : [{
+      "code" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  }],
+  "expansion" : {
+    "hierarchical" : false,
+    "paging" : true,
+    "parameter" : [{
+      "name" : "url"
+    },
+    {
+      "name" : "valueSet"
+    },
+    {
+      "name" : "valueSetVersion"
+    },
+    {
+      "name" : "filter",
+      "documentation" : "Matching is word-prefix, any-order across all designations and the code itself."
+    },
+    {
+      "name" : "profile"
+    },
+    {
+      "name" : "date"
+    },
+    {
+      "name" : "context"
+    },
+    {
+      "name" : "offset"
+    },
+    {
+      "name" : "count"
+    },
+    {
+      "name" : "activeOnly"
+    },
+    {
+      "name" : "includeDesignations"
+    },
+    {
+      "name" : "includeDefinition"
+    },
+    {
+      "name" : "system-version"
+    },
+    {
+      "name" : "force-system-version"
+    },
+    {
+      "name" : "property",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "useSupplement",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "displayLanguage"
+    },
+    {
+      "name" : "excludeNested",
+      "documentation" : "Soft-defaults to true. Only returns nested results when a stored expansion is being use and there is no `filter` parameter."
+    },
+    {
+      "name" : "tx-resource"
+    }],
+    "textFilter" : "Matching is word-prefix, any-order across all designations and the code itself.\nCodes are returned in best-match-first order."
+  },
+  "translation" : {
+    "needsMap" : false
+  },
+  "closure" : {
+    "translation" : false
+  }
+}

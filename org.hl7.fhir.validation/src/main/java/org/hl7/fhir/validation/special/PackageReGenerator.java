@@ -304,11 +304,14 @@ public class PackageReGenerator {
           try {
             if (verbose) log.info("Generating Expansion for "+n+" ... ");
             ValueSetExpansionOutcome exp = context.expandVS(e.valueSet, true, hierarchical);
+            ValueSet vs = e.valueSet.copy(Base.COPY_DATA); // it's frozen
             if (exp.isOk()) {
-              e.valueSet.setExpansion(exp.getValueset().getExpansion().copy(Base.COPY_DATA)); // the one in the cache is frozen
+              vs.setExpansion(exp.getValueset().getExpansion().copy(Base.COPY_DATA));
+              e.valueSet = vs;
               if (verbose) log.info("Generated Expansion for "+n);
             } else {
-              e.valueSet.setExpansion(null);
+              vs.setExpansion(null);
+              e.valueSet = vs;
               e.error = exp.getError();
               log.warn("Expanding "+e.valueSet.getVersionedUrl()+": "+exp.getError());
             }

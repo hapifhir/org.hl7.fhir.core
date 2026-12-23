@@ -440,6 +440,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       locator = other.locator;
       userAgent = other.userAgent;
       terminologyClientManager.copy(other.terminologyClientManager);
+      if (expansionParameters != null) {
+        // servers are chosen by the same parameters that the requests are made with (as in setExpansionParameters())
+        terminologyClientManager.setExpansionParameters(expansionParameters.get());
+      }
       cachingAllowed = other.cachingAllowed;
       suppressedMappings = other.suppressedMappings;
       cutils.setSuppressedMappings(other.suppressedMappings);
@@ -1000,6 +1004,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
             return stored == null ? info : stored;
           }
+        } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+          // one server that might support it couldn't be asked. That's not a reason to stop using the others, and it
+          // isn't known that the code system isn't supported, so the caller should go ahead: its request then fails with
+          // the reason. Not remembered, because the server might answer next time
+          return new SystemSupportInformation(true, e.getServer(), TerminologyClientContext.LATEST_VERSION, e.getMessage());
         } catch (Exception e) {
           if (canRunWithoutTerminology) {
             noTerminologyServer = true;
@@ -1060,7 +1069,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return res;
     }
     Set<String> systems = findRelevantSystems(vs);
-    TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, true);
+    TerminologyClientContext tc;
+    try {
+      tc = terminologyClientManager.chooseServer(vs, systems, true);
+    } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+      // not cached: the server might answer next time
+      return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.SERVER_ERROR, true);
+    }
     if (tc == null) {
       return new ValueSetExpansionOutcome("No server available", TerminologyServiceErrorClass.INTERNAL_ERROR, true);
     }
@@ -1279,7 +1294,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
 
     Set<String> systems = findRelevantSystems(vs);
-    TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, true);
+    TerminologyClientContext tc;
+    try {
+      tc = terminologyClientManager.chooseServer(vs, systems, true);
+    } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+      // not cached: the server might answer next time
+      String msg = res.getError() == null ? e.getMessage() : res.getError() + " (and " + e.getMessage() + ")";
+      return new ValueSetExpansionOutcome(msg, TerminologyServiceErrorClass.SERVER_ERROR, allErrors, false);
+    }
     return expandOnServer(vs, p, cacheToken, tc, res);
   }
 
@@ -1737,7 +1759,16 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
 
     if (items.size() > 0) {
-      TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+      TerminologyClientContext tc;
+      try {
+        tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+      } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+        // not cached: the server might answer next time
+        for (CodingValidationRequest t : items) {
+          t.setResult(new ValidationResult(IssueSeverity.ERROR, e.getMessage(), TerminologyServiceErrorClass.SERVER_ERROR, null));
+        }
+        return;
+      }
       Parameters resp = serverAccess().validateBatch(tc, batch, vs, options, systems, items.size());
       List<ParametersParameterComponent> validations = resp.getParameters("validation");
       for (int i = 0; i < items.size(); i++) {
@@ -2006,7 +2037,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
 
     Set<String> systems = findRelevantSystems(code, vs);
-    TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+    TerminologyClientContext tc;
+    try {
+      tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+    } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+      // not cached: the server might answer next time
+      ValidationResult failed = new ValidationResult(IssueSeverity.ERROR, e.getMessage(), null).setErrorClass(TerminologyServiceErrorClass.SERVER_ERROR);
+      if (localError != null) {
+        failed.setDiagnostics("Local Error: " + localError.trim() + ". Server Error: " + e.getMessage());
+      }
+      return failed;
+    }
 
     String csumm = cachingAllowed && txCache != null ? txCache.summary(code) : null;
     if (cachingAllowed && txCache != null) {
@@ -2095,7 +2136,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     Set<String> systems = new HashSet<>();
     systems.add(parent.getSystem());
     systems.add(child.getSystem());
-    TerminologyClientContext tc = terminologyClientManager.chooseServer(null, systems, false);
+    TerminologyClientContext tc;
+    try {
+      tc = terminologyClientManager.chooseServer(null, systems, false);
+    } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+      return null; // as when the server can't answer
+    }
 
     txLog("$subsumes " + parent.toString() + " > " + child.toString() + " on " + tc.getAddress());
 
@@ -2193,7 +2239,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         vsc.setUnknownSystems(unknownSystems);
         vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
         res = vsc.validateCode("CodeableConcept", code);
-        if (cachingAllowed) {
+        if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
         }
         return res;
@@ -2244,7 +2290,17 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return new ValidationResult(IssueSeverity.ERROR, "Error validating code: running without terminology services", TerminologyServiceErrorClass.NOSERVICE, null);
     }
     Set<String> systems = findRelevantSystems(code, vs);
-    TerminologyClientContext tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+    TerminologyClientContext tc;
+    try {
+      tc = terminologyClientManager.chooseServer(vs, systems, false, findValidationLanguage(options));
+    } catch (TerminologyClientManager.CandidateServerUnavailableException e) {
+      // not cached: the server might answer next time
+      issues.clear();
+      OperationOutcomeIssueComponent iss = new OperationOutcomeIssueComponent(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.ERROR, org.hl7.fhir.r5.model.OperationOutcome.IssueType.EXCEPTION);
+      iss.getDetails().setText(e.getMessage());
+      issues.add(iss);
+      return new ValidationResult(IssueSeverity.ERROR, e.getMessage(), issues).setErrorClass(TerminologyServiceErrorClass.SERVER_ERROR);
+    }
 
     txLog("$validate " + txCache.summary(code) + " for " + txCache.summary(vs) + " on " + tc.getAddress());
     try {
@@ -4096,7 +4152,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       throw new FHIRException("Multiple displayLanguage parameters found");
     }
     if (displayLanguageCount == 1) {
-      this.expansionParameters.set(newExpansionParameters);
+      setExpansionParameters(newExpansionParameters);
       return;
     }
 
@@ -4119,7 +4175,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       p.setValue(new CodeType(languageTag));
       p.setUserData(UserDataNames.auto_added_parameter, true);
     }
-    this.expansionParameters.set(newExpansionParameters);
+    setExpansionParameters(newExpansionParameters);
   }
 
   private Parameters copyExpansionParametersWithUserData() {

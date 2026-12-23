@@ -5,10 +5,13 @@ import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.utilities.http.ResponseHeaderWatch;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -104,12 +107,29 @@ import java.util.concurrent.locks.ReentrantLock;
  * for an answer, and are dropped for an error - whether the server took the request in isn't known, and a reference
  * to something it doesn't have is a wrong answer, where sending it again is at worst refused;</li>
  * <li>an answer goes to the caller;</li>
+ * <li>"sent again" (FHIRsmith's 422 {@code CACHE_RESOURCE_RESENT}, see {@link TerminologyClientContext#isResendRefused}):
+ * the server has something the request sent, though it isn't recorded here. See "A refused re-send" below;</li>
  * <li>"cache gone" (tx-issue-type cache-id-unknown, see {@link TerminologyClientContext#isCacheGone}): the cache is
  * restarted (below) and the request made again;</li>
  * <li>any other error goes to the caller.</li>
  * </ul>
  * Every thread waiting on the lock is woken.</li>
  * </ol>
+ *
+ * <h2>A refused re-send</h2>
+ *
+ * When a request that uploads something gets no answer (a timeout, a lost connection, a proxy's 502), it isn't known
+ * whether the server took it in, and its claims are dropped. If the server did, the next request that needs the
+ * resource sends it again. A server that takes it again (FHIRsmith does, up to {@code cacheResendMaxConcepts} concepts)
+ * answers, and nothing is wrong. One that refuses it would refuse every later request that needs it, for as long as the
+ * cache lasts. So on a refusal, before the request's claims are settled, the server is asked what the cache holds
+ * ({@code $cache-control?mode=list}), outside the lock: the claims it has become PRESENT, the others are dropped, and
+ * the request is made again, with what the server has by reference. This is done once for a request. If the server can't
+ * say, or refuses it again, the refusal goes to the caller.
+ * <p>
+ * The server is asked when it refuses, and not as soon as an answer is lost, because only then is the answer certain:
+ * after a timeout, it may still be working on the request, and list what it adds a moment later as not there. And a
+ * server that has just failed to answer isn't asked something else while other requests wait for the claims.
  *
  * <h2>A restart</h2>
  *
@@ -118,7 +138,8 @@ import java.util.concurrent.locks.ReentrantLock;
  * generation has been answered (those that found the cache gone too wait to be admitted again: rule 3), takes the
  * cache id off the client, starts a new cache ({@code $cache-control}, outside the lock: STARTING keeps everyone out)
  * and gives the client the new id. If no new cache can be started, the session is NONE and requests go without one,
- * everything in full.
+ * everything in full. Then the client managers that use the client are told ({@link LostCacheListener}): a server that
+ * has lost its cache has restarted, or some time has passed, so they forget the failures they remember, and ask again.
  * <p>
  * <b>Starting and ending</b> work the same way. {@link #attach} starting (or adopting) a cache when there is none, and
  * {@link #end} ending one, set the session STARTING, so no new request is admitted, and wait until every request in
@@ -147,10 +168,6 @@ import java.util.concurrent.locks.ReentrantLock;
  * <ul>
  * <li>Two threads asking the same question that neither has asked before both go to the server: duplicate work, not
  * a wrong answer. Collapsing them (one asks, the other waits for the answer in the local cache) is a later step.</li>
- * <li>A re-send the server refuses (FHIRsmith's 422 {@code CACHE_RESOURCE_RESENT}) is an ordinary 4xx error: the
- * message doesn't say reliably which resource it was. With rule 2, and claims kept after a 4xx, a re-send only happens
- * when a resource was dropped after an error the server answered with a 5xx, or didn't answer, although it had taken
- * the request in.</li>
  * <li>Creating contexts for a server, and the manager's own tables, are the manager's business.</li>
  * <li>A value set sent by url (because the options say so) gets a {@code valueSetVersion} if the server holds it,
  * and that is read when the request is built, not decided here: after a restart in between, the server may not have
@@ -211,6 +228,12 @@ public final class ServerCacheCoordinator {
     T send(Set<String> byReference);
   }
 
+  /** Told when the server has lost the cache, and it has been replaced (see {@link #addListener}) */
+  public interface LostCacheListener {
+    /** called on the thread whose request found the cache gone, before the request is made again, and outside any lock */
+    void serverCacheLost();
+  }
+
   /** A request admitted, and not yet answered */
   private static final class Ticket {
     private final long generation;
@@ -259,6 +282,9 @@ public final class ServerCacheCoordinator {
   private final Map<String, Ticket> holdings = new HashMap<>();
   private final Map<Long, Integer> inFlight = new HashMap<>();
 
+  /** guarded by itself. Weak, since a client can outlive the managers that use it */
+  private final Set<LostCacheListener> listeners = Collections.newSetFromMap(new WeakHashMap<>());
+
   private ServerCacheCoordinator() {
   }
 
@@ -268,6 +294,16 @@ public final class ServerCacheCoordinator {
    */
   public static ServerCacheCoordinator forClient(ITerminologyClient5 client) {
     return COORDINATORS.computeIfAbsent(client, c -> new ServerCacheCoordinator());
+  }
+
+  /**
+   * Have the listener told whenever the server loses the cache. Adding it again does nothing. It is held weakly: it is
+   * told for as long as something else keeps it
+   */
+  public void addListener(LostCacheListener listener) {
+    synchronized (listeners) {
+      listeners.add(listener);
+    }
   }
 
   // ---- the session ----------------------------------------------------------------------------------------------
@@ -393,6 +429,7 @@ public final class ServerCacheCoordinator {
    */
   public <T> T execute(ITerminologyClient5 client, Request<T> request, ILoggingService logger) {
     int again = 0;
+    boolean asked = false;
     for (int attempt = 0; ; attempt++) {
       Collection<String> needs = request.prepare(attempt);
       Ticket ticket = admit(needs);
@@ -411,17 +448,32 @@ public final class ServerCacheCoordinator {
           error = e;
         } catch (Error e) {
           // not an answer: give the claims back, so no one waits for them for ever
-          complete(client, ticket, e, Boolean.FALSE, false, logger);
+          complete(client, ticket, e, Boolean.FALSE, null, false, logger);
           throw e;
         }
         added = cacheAdded(watch);
       }
-      Outcome outcome = complete(client, ticket, error, added, mayRetry, logger);
+      Set<String> held = null;
+      if (error != null && !asked && !ticket.claims.isEmpty() && TerminologyClientContext.isResendRefused(error)) {
+        asked = true; // once: if it is refused again, that's the caller's error
+        try {
+          // the ticket is still in flight, so this is the cache the request was sent with, and no one else sends what
+          // it claims meanwhile
+          held = askWhatIsHeld(client);
+        } catch (Error e) {
+          complete(client, ticket, e, Boolean.FALSE, null, false, logger);
+          throw e;
+        }
+      }
+      Outcome outcome = complete(client, ticket, error, added, held, mayRetry, logger);
       if (outcome == Outcome.ACCEPTED) {
         return answer;
       }
       if (outcome == Outcome.FAILED) {
         throw error;
+      }
+      if (held != null) {
+        continue; // the cache isn't lost: this doesn't count towards MAX_SESSION_RETRIES
       }
       if (again++ >= MAX_SESSION_RETRIES) {
         if (error != null) {
@@ -509,10 +561,12 @@ public final class ServerCacheCoordinator {
    *
    * @param added    what the server said in X-Cache-Added: whether the request added what it sent to the cache. null
    *                 if it didn't say
+   * @param held     what the server says the cache holds, if it refused the request because it sent something the cache
+   *                 has already, and was asked. Otherwise null
    * @param mayRetry whether the request may be made again. If not, "cache gone" is the caller's error, and the cache
    *                 isn't replaced now: the next request finds it gone, and replaces it then
    */
-  private Outcome complete(ITerminologyClient5 client, Ticket ticket, Throwable error, Boolean added, boolean mayRetry, ILoggingService logger) {
+  private Outcome complete(ITerminologyClient5 client, Ticket ticket, Throwable error, Boolean added, Set<String> held, boolean mayRetry, ILoggingService logger) {
     String lost = null;
     lock.lock();
     try {
@@ -521,6 +575,17 @@ public final class ServerCacheCoordinator {
         inFlight.remove(ticket.generation);
       }
       changed.signalAll();
+      if (held != null) {
+        // refused, for sending something the cache has: nothing was done. Record what it has, and go again, with that
+        // by reference (or, if the cache was replaced or lost meanwhile, as the session then is)
+        for (String key : ticket.claims) {
+          if (holdings.get(key) == ticket && held.contains(key)) {
+            holdings.put(key, PRESENT);
+          }
+        }
+        dropClaims(ticket);
+        return Outcome.AGAIN;
+      }
       if (ticket.generation != generation) {
         // the cache this request was sent with has been replaced since: its claims went with the holdings when the
         // generation changed. Rule 3: if it found the cache gone too, it goes again, with the new one. Otherwise the
@@ -569,6 +634,14 @@ public final class ServerCacheCoordinator {
       // the session is STARTING: whatever happened, a cache is started (or not), so the session leaves it
       startNewCache(client, logger);
     }
+    // not under the lock, and with the session started again: they take locks of their own
+    List<LostCacheListener> tell;
+    synchronized (listeners) {
+      tell = new ArrayList<>(listeners);
+    }
+    for (LostCacheListener listener : tell) {
+      listener.serverCacheLost();
+    }
     return Outcome.AGAIN;
   }
 
@@ -590,6 +663,32 @@ public final class ServerCacheCoordinator {
       return Boolean.FALSE;
     }
     return null;
+  }
+
+  /**
+   * {@code $cache-control?mode=list}: the keys of what the client's cache holds (none, if the server no longer has the
+   * cache), or null if the server didn't say. Not under the lock: it's a request to the server
+   */
+  private static Set<String> askWhatIsHeld(ITerminologyClient5 client) {
+    try {
+      Parameters res = client.cacheControl(ITerminologyClient5.CacheControlMode.LIST_CACHE, null);
+      if (res == null || !res.hasParameter("valid")) {
+        return null; // it doesn't support this
+      }
+      Set<String> held = new HashSet<>();
+      for (Parameters.ParametersParameterComponent p : res.getParameter()) {
+        if ("resource".equals(p.getName())) {
+          for (Parameters.ParametersParameterComponent part : p.getPart()) {
+            if ("url".equals(part.getName()) && part.hasValue()) {
+              held.add(part.getValue().primitiveValue());
+            }
+          }
+        }
+      }
+      return held;
+    } catch (Exception e) {
+      return null; // the refusal is what the caller needs to know about
+    }
   }
 
   /** the ticket's claims are not on the server (as far as is known). Lock held */

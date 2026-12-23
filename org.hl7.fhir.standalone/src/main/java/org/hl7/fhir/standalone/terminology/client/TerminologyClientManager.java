@@ -10,6 +10,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
+import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.terminology.ITerminologyClientManager;
@@ -36,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.*;
 
@@ -64,16 +66,19 @@ import java.util.*;
  * without the lock. getServerMap() returns a copy, so a report can list the servers while requests are running.</li>
  * <li><b>The routing tables</b> ({@code resMap}: what the registry said about a code system; {@code serverSupportMap}:
  * whether a candidate server has a code system): concurrent maps. The registry and the servers are asked outside any
- * lock, so two threads can ask the same question at once; both get the same answer, and the first one stored is
- * kept. Saving {@code system-map.json} is serialised.</li>
+ * lock, so two threads can ask the same question at once. Only answers are remembered: a check that failed is
+ * counted against the server ({@code serverFailures}), and never replaces another thread's answer. Saving
+ * {@code system-map.json} is serialised.</li>
  * <li><b>The internal log</b>: a synchronized list, and checking for a message and adding it is one step, so a
  * message is logged once. getInternalLog() returns a copy, and clearInternalLog() empties it.</li>
- * <li><b>Switching the ecosystem off</b> after it fails repeatedly happens once, under the table's lock.</li>
+ * <li><b>Switching the ecosystem off</b> after it fails repeatedly happens once, under the table's lock. It is
+ * switched on again after a while (see {@code usesEcosystem}), or when a server loses its cache (see
+ * {@link #serverCacheLost}).</li>
  * </ul>
  * Setting up a manager - the factory, the master client, the cache, the expansion parameters, copy() - is not for
  * concurrent use: it happens before the worker context is shared.
  */
-public class TerminologyClientManager implements ITerminologyClientManager {
+public class TerminologyClientManager implements ITerminologyClientManager, ServerCacheCoordinator.LostCacheListener {
 
   private ImplicitValueSets implicitValueSets;
 
@@ -173,7 +178,43 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
   }
 
+  /**
+   * A server that might have a code system couldn't be asked whether it does, and no other server is known to have it.
+   * The request that needed a server fails with this, rather than going to the primary server: that would say the code
+   * system is unknown, which isn't known to be true, and would be remembered for the rest of the run
+   */
+  public static class CandidateServerUnavailableException extends TerminologyServiceException {
+    private static final long serialVersionUID = 1L;
+    private final String server;
+
+    public CandidateServerUnavailableException(String server, String message, Throwable cause) {
+      super(message, cause);
+      this.server = server;
+    }
+
+    /** the address of the server that couldn't be asked */
+    public String getServer() {
+      return server;
+    }
+  }
+
+  /** how many times in a row asking a candidate server has failed, and how it failed last */
+  private static class ServerFailures {
+    private final int count;
+    private final Exception last;
+    private final long at = System.nanoTime();
+
+    private ServerFailures(int count, Exception last) {
+      this.count = count;
+      this.last = last;
+    }
+  }
+
   public static final String UNRESOLVED_VALUESET = "--unknown--";
+
+  // a candidate server that fails more often than this in a row isn't asked again for failureMemoryMs. Then it is asked
+  // once, and if that fails too, not for that long again (as for the registry)
+  private static final int MAX_SERVER_FAILURES = 3;
 
   private static final boolean IGNORE_TX_REGISTRY = false;
   
@@ -188,7 +229,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   private final AtomicInteger lastClientId = new AtomicInteger(1);
   // held to look up, reserve and publish a context; never while a server is being asked anything
   private final Object tableLock = new Object();
-  private final Map<String, Boolean> serverSupportMap = new ConcurrentHashMap<>(); // whether server^codesystem is usable there
+  private final Map<String, Boolean> serverSupportMap = new ConcurrentHashMap<>(); // whether server^codesystem is usable there. Only answers, never failures
+  private final Map<String, ServerFailures> serverFailures = new ConcurrentHashMap<>(); // by candidate server address; removed when it answers
   private final Map<String, ServerOptionList> resMap = new ConcurrentHashMap<>(); // client resolution list
   private final Object saveLock = new Object(); // serialises writing system-map.json
   private volatile List<InternalLogEvent> internalLog = Collections.synchronizedList(new ArrayList<>());
@@ -205,7 +247,10 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   // the registry the persisted resolutions in system-map.json were made against (see setCache)
   private String cacheRegistryURL;
 
+  // whether the registry is asked: read it through usesEcosystem(), which switches it on again when it is time to
   private volatile boolean useEcosystem;
+  private long ecosystemOffSince; // System.nanoTime() when it was switched off, because it failed. Guarded by tableLock
+  private volatile long failureMemoryMs = TerminologyCache.FAILURE_MEMORY_MS;
 
   private ILoggingService logger;
 
@@ -244,6 +289,15 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * the same connections and the same server-side terminology caches. Each context
    * is retained here so it knows it now has two holders, and only releases its
    * cache when the last of them shuts down (see TerminologyClientContext.shutdown).
+   * <p>
+   * The terminology cache is shared too, so what a server that this manager adds says about itself is cached. Two
+   * things aren't copied:
+   * <ul>
+   * <li>the expansion parameters: the worker context sets its own copy of them here, so that the requests it makes
+   * and the servers chosen for them always go by the same parameters</li>
+   * <li>the file the routes are saved in (system-map.json): each manager saves all the routes it has, so two saving
+   * to one file would drop each other's. The routes found so far are copied; ones this manager finds aren't saved</li>
+   * </ul>
    */
   public void copy(TerminologyClientManager other) {
     // one snapshot of the other manager's table, for both the holds and the copy: a context it made in between would
@@ -256,6 +310,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     for (TerminologyClientContext server : servers) {
       server.retain();
+      server.getCoordinator().addListener(this);
     }
     synchronized (tableLock) {
       serverList.addAll(servers);
@@ -263,14 +318,20 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     resMap.putAll(other.resMap);
     unknownHosts.addAll(other.unknownHosts);
+    serverFailures.putAll(other.serverFailures);
     useEcosystem = other.useEcosystem;
     ecosystemfailCount = other.ecosystemfailCount;
+    synchronized (other.tableLock) {
+      ecosystemOffSince = other.ecosystemOffSince;
+    }
+    failureMemoryMs = other.failureMemoryMs;
     lastClientId.set(other.lastClientId.get());
     monitorServiceURL = other.monitorServiceURL;
     cacheRegistryURL = other.cacheRegistryURL;
     factory = other.factory;
     usage = other.usage;
     internalLog = other.internalLog;
+    cache = other.cache;
   }
 
 
@@ -287,6 +348,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * sensitive (an expansion where the display language matters, a validation that checks a display,
    * a lookup that returns designations). The routing language and the language on the subsequent
    * operation must agree, or the routing is meaningless.
+   *
+   * @throws CandidateServerUnavailableException if a server that might have the code systems couldn't be asked, and no
+   * other server is known to have them
    */
   public TerminologyClientContext chooseServer(ValueSet vs, Set<String> systems, boolean expand, String language) throws TerminologyServiceException {
     return chooseServerInt(vs, withRequiredSupplements(vs, systems), expand, language);
@@ -296,7 +360,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     if (serverList.isEmpty()) {
       return null;
     }
-    if (systems.contains(UNRESOLVED_VALUESET) || systems.isEmpty() || !useEcosystem) {
+    if (systems.contains(UNRESOLVED_VALUESET) || systems.isEmpty() || !usesEcosystem()) {
       return getMaster();
     }
     language = effectiveLanguage(language, expand);
@@ -402,7 +466,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
       return null;
     }
     systems = withRequiredSupplements(vs, systems);
-    if (systems.size() == 1 || !useEcosystem) {
+    if (systems.size() == 1 || !usesEcosystem()) {
       return chooseServer(vs, systems, expand);
     }
     String language = effectiveLanguage(null, expand);
@@ -493,17 +557,32 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     // for a server that would otherwise be chosen, stopping at the first that passes. Note that
     // the outcome of the check is not written back to the ServerOptionList objects: they are
     // cached in resMap (and persisted to system-map.json), and must keep recording what the
-    // registry actually said, not the outcome of a possibly-transient support check
+    // registry actually said, not the outcome of a possibly-transient support check.
+    // A server that couldn't be asked is passed over if another candidate has the code systems. If none does, the
+    // request fails: whether the code systems are supported isn't known
+    CandidateServerUnavailableException unavailable = null;
+    Set<String> notAsked = new HashSet<>();
     for (ServerOptionList ol : choices) {
       for (String s : ol.candidates) {
-        boolean ok = true;
+        boolean ok = !notAsked.contains(s);
         for (ServerOptionList t : choices) {
           if (!isUnresolved(t) && !t.candidates.contains(s)) {
             ok = false;
           }
         }
         if (ok) {
-          ok = actuallySupportsAll(vs, s, systems, choices);
+          try {
+            ok = actuallySupportsAll(vs, s, systems, choices);
+          } catch (CandidateServerUnavailableException e) {
+            log(vs, null, systems, choices, e.getMessage());
+            notAsked.add(s);
+            // (the primary server is where the request goes when no candidate has them, so it goes there anyway. It's
+            // a candidate when the registry can't be asked)
+            if (unavailable == null && !isPrimary(s)) {
+              unavailable = e;
+            }
+            ok = false;
+          }
         }
         if (ok) {
           log(vs, s, systems, choices, "Found candidate server " + s);
@@ -511,7 +590,14 @@ public class TerminologyClientManager implements ITerminologyClientManager {
         }
       }
     }
+    if (unavailable != null) {
+      throw unavailable;
+    }
     return null;
+  }
+
+  private boolean isPrimary(String server) {
+    return ManagedWebAccess.makeSecureRef(server).equals(ManagedWebAccess.makeSecureRef(getMaster().getAddress()));
   }
 
   private boolean isUnresolved(ServerOptionList choice) {
@@ -574,7 +660,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     if (serverList.isEmpty()) {
       return null;
     }
-    if (IGNORE_TX_REGISTRY || !useEcosystem) {
+    if (IGNORE_TX_REGISTRY || !usesEcosystem()) {
       return findClientContext(getMasterClient().getAddress(), null, expand);
     }
     language = effectiveLanguage(language, expand);
@@ -611,7 +697,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   }
 
   private TerminologyClientContext findClientContext(String server, Set<String> systems, boolean expand) {
-    TerminologyClientContext client = contextFor(server, () -> CommaSeparatedStringBuilder.join(",", systems));
+    TerminologyClientContext client = contextFor(server, systems == null ? null : () -> CommaSeparatedStringBuilder.join(",", systems));
     client.seeUse(systems, expand ? TerminologyClientContext.TerminologyClientContextUseType.expand : TerminologyClientContext.TerminologyClientContextUseType.validate);
     return client;
   }
@@ -663,6 +749,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           making.remove(server);
           late = isShutdown;
           if (!late) {
+            made.getCoordinator().addListener(this);
             serverList.add(made);
             serverMap.put(server, made);
           }
@@ -706,12 +793,15 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   private ServerOptionList findServerForSystem(String s, String language) throws TerminologyServiceException {
     // resolutions are language specific - the server chosen for German requests is not the
     // right resolution for the same code system in English - so resolutions are remembered
-    // (and persisted) against both the code system and the language they were made for
-    String key = language == null ? s : s+" in "+language;
+    // (and persisted) against both the code system and the language they were made for.
+    // The code system has the version that is asked about: the expansion parameters can fix it, and
+    // servers have different versions, so a route found for one version isn't the route for another
+    String url = applyFixedVersion(s);
+    String key = routeKey(url, language);
     ServerOptionList serverList = resMap.get(key);
     if (serverList == null) {
       // the registry is asked outside any lock: two threads can ask at once. The first answer stored is kept
-      serverList = decideWhichServer(s, language);
+      serverList = decideWhichServer(url, language);
       // testing support
       try {
         serverList.replace("tx.fhir.org", host());
@@ -726,6 +816,13 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return serverList;
   }
 
+  /**
+   * What a route is remembered against, in resMap and system-map.json
+   */
+  private static String routeKey(String url, String language) {
+    return language == null ? url : url+" in "+language;
+  }
+
   private String host() throws MalformedURLException {
     URL url = URI.create(getMasterClient().getAddress()).toURL();
     if (url.getPort() > 0) {
@@ -738,7 +835,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
   /**
    * The language to use for routing: whatever the caller passed, if anything, else (for
    * expansions) whatever displayLanguage is fixed in the expansion parameters - the same
-   * approach as the version handling in decideWhichServer()
+   * approach as the version handling in applyFixedVersion()
    */
   private String effectiveLanguage(String language, boolean expand) {
     if (language != null) {
@@ -824,26 +921,39 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
   }
 
-  private ServerOptionList decideWhichServer(String url, String language) {
-    if (IGNORE_TX_REGISTRY || !useEcosystem) {
-      return new ServerOptionList(url, getMasterClient().getAddress());
+  /**
+   * The code system to ask the registry about: with the version that the expansion parameters fix for it, if they do.
+   * As in an expansion or validation, force-system-version applies whatever version is asked for, and system-version
+   * only if none is
+   */
+  private String applyFixedVersion(String url) {
+    int sep = url.indexOf("|");
+    String forced = fixedVersion("force-system-version", sep < 0 ? url : url.substring(0, sep));
+    if (forced != null) {
+      return forced;
     }
+    String dflt = sep < 0 ? fixedVersion("system-version", url) : null;
+    return dflt == null ? url : dflt;
+  }
+
+  /** The value (url|version) of the first expansion parameter with the name that is about the code system, or null */
+  private String fixedVersion(String name, String system) {
     if (expParameters != null) {
-      if (!url.contains("|")) {
-        // the client hasn't specified an explicit version, but the expansion parameters might
-        for (ParametersParameterComponent p : expParameters.getParameterList()) {
-          if (Utilities.existsInList(p.getName(), "system-version", "force-system-version") && p.hasValuePrimitive() && p.getValue().primitiveValue().startsWith(url+"|")) {
-            url = p.getValue().primitiveValue();
-          }
-        }
-      } else {
-        // the expansion parameters might override the version
-        for (ParametersParameterComponent p : expParameters.getParameterList()) {
-          if (Utilities.existsInList(p.getName(), "force-system-version") && p.hasValueCanonicalType() && p.getValue().primitiveValue().startsWith(url+"|")) {
-            url = p.getValue().primitiveValue();
-          }
+      for (ParametersParameterComponent p : expParameters.getParameterList()) {
+        if (name.equals(p.getName()) && p.hasValuePrimitive() && p.getValue().primitiveValue() != null && p.getValue().primitiveValue().startsWith(system+"|")) {
+          return p.getValue().primitiveValue();
         }
       }
+    }
+    return null;
+  }
+
+  /**
+   * Ask the registry which servers to use. url has the version to ask about, if there is one (see applyFixedVersion)
+   */
+  private ServerOptionList decideWhichServer(String url, String language) {
+    if (IGNORE_TX_REGISTRY || !usesEcosystem()) {
+      return new ServerOptionList(url, getMasterClient().getAddress());
     }
     if (isUnknownHost(url)) {
       // the registry has said it knows of no code system on this host
@@ -882,11 +992,53 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     return ret;
   }
 
+  /** Whether a failure that happened then (System.nanoTime()) is too old to be relied on, so what failed is to be asked again */
+  private boolean isExpired(long failedAt) {
+    return System.nanoTime() - failedAt >= TimeUnit.MILLISECONDS.toNanos(failureMemoryMs);
+  }
+
+  /** How long failures are remembered: see TerminologyCache.FAILURE_MEMORY_MS. Applies to those already remembered too */
+  public void setFailureMemoryMs(long failureMemoryMs) {
+    this.failureMemoryMs = failureMemoryMs;
+  }
+
   /**
-   * true if the ecosystem server was switched off for this run because it stopped responding
+   * Whether to ask the registry. If it was switched off because it stopped responding, it is switched on again after
+   * failureMemoryMs, and off again if the next request to it that counts fails
    */
-  private boolean ecosystemFailed() {
-    return !useEcosystem && ecosystemfailCount > 3;
+  private boolean usesEcosystem() {
+    if (useEcosystem || monitorServiceURL == null) {
+      return useEcosystem;
+    }
+    synchronized (tableLock) {
+      if (!useEcosystem && isExpired(ecosystemOffSince)) {
+        ecosystemfailCount = MAX_SERVER_FAILURES;
+        useEcosystem = true;
+      }
+      return useEcosystem;
+    }
+  }
+
+  /**
+   * A server has lost the cache it kept for a client: it restarted, or the cache was not used for a while. What is
+   * remembered about servers failing is from before that, so it is forgotten - about every server, and the registry -
+   * and they are asked again. (They are also forgotten after a while: see setFailureMemoryMs. A server doesn't time out
+   * the cache of a client that keeps using it.)
+   * <p>
+   * failedLookups stays: it says that a lookup's result can't be saved, and one that is under way relies on it. It
+   * doesn't stop anything being asked again
+   */
+  @Override
+  public void serverCacheLost() {
+    serverFailures.clear();
+    synchronized (tableLock) {
+      ecosystemfailCount = 0;
+      useEcosystem = monitorServiceURL != null;
+    }
+    TerminologyCache c = cache;
+    if (c != null) {
+      c.forgetServerFailures();
+    }
   }
 
   /**
@@ -907,44 +1059,87 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * Only candidates are checked (see actuallySupportsAll): a server that provides services for a
    * code system it says it has no content for (because it holds the concepts in its own tables)
    * has to be registered as authoritative for it
+   *
+   * The server's answer is remembered. If it couldn't be asked, that isn't an answer, so it isn't: this throws, and the
+   * server is asked again next time, unless it has failed more than MAX_SERVER_FAILURES times in a row, the last of them
+   * within failureMemoryMs
    */
-  private boolean checkCSAvailable(String server, String canonical) {
+  private boolean checkCSAvailable(String server, String canonical) throws CandidateServerUnavailableException {
     if (isTxFhirOrg(server)) {
       return true;
     }
     String key = server+"^"+canonical;
-    if (serverSupportMap.containsKey(key)) {
-      return serverSupportMap.get(key);
+    Boolean known = serverSupportMap.get(key);
+    if (known != null) {
+      return known;
     }
+    ServerFailures failures = serverFailures.get(server);
+    if (failures != null && failures.count > MAX_SERVER_FAILURES && !isExpired(failures.at)) {
+      throw unavailable(server, canonical, failures);
+    }
+    boolean ok;
     try {
-      var client = findClientContext(server, null, false);
-      if (client.supportsSystem(canonical)) {
-        serverSupportMap.put(key, true);
+      ok = askIfCSAvailable(server, canonical);
+    } catch (Exception e) {
+      if (!isRefusal(e)) {
+        throw unavailable(server, canonical, serverFailures.merge(server, new ServerFailures(1, e), (was, now) -> new ServerFailures(was.count + 1, e)));
+      }
+      ok = false;
+    }
+    serverFailures.remove(server);
+    serverSupportMap.put(key, ok);
+    return ok;
+  }
+
+  private CandidateServerUnavailableException unavailable(String server, String canonical, ServerFailures failures) {
+    String msg = failures.last.getMessage() == null ? failures.last.getClass().getName() : failures.last.getMessage();
+    return new CandidateServerUnavailableException(server, "The terminology server "+server+" might support the code system "+canonical+
+      ", but it could not be asked: "+msg+(failures.count > MAX_SERVER_FAILURES ? " (it has failed "+failures.count+" times in a row, so it is not being asked again)" : ""), failures.last);
+  }
+
+  private boolean askIfCSAvailable(String server, String canonical) throws IOException {
+    var client = findClientContext(server, null, false);
+    if (client.supportsSystem(canonical)) {
+      return true;
+    }
+    String url = canonical.contains("|") ? canonical.substring(0, canonical.indexOf("|")) : canonical;
+    if (canonical.contains("|")) {
+      Bundle bnd = searchForCodeSystem(client, "?url=" + Utilities.escapeUrl(url)+"&version="+Utilities.escapeUrl(canonical.substring(canonical.indexOf("|")+1)));
+      if (bnd.getEntryList().size() > 0) {
+        return anyUsableCodeSystem(bnd);
+      }
+    }
+    return anyUsableCodeSystem(searchForCodeSystem(client, "?url=" + Utilities.escapeUrl(url)));
+  }
+
+  private Bundle searchForCodeSystem(TerminologyClientContext client, String criteria) {
+    // (requests go through send(): if the server has lost this client's cache, a new one is started)
+    Bundle bnd = client.send(again -> client.getClient().search("CodeSystem", criteria));
+    if (bnd == null) {
+      throw new TerminologyServiceException("The server returned no search results");
+    }
+    return bnd;
+  }
+
+  /**
+   * Whether a failure to ask a server about a code system is an answer all the same: it can't be used for it. That's a
+   * server that isn't approved for use, or one that refused the request (e.g. it doesn't support the search): a 4xx.
+   * Not a 408 or 429 (it's too busy now), a 401, 403 or 407 (we may not ask), or a server that lost its cache: those
+   * say nothing about the code system, and nor does a 5xx, or no response at all
+   */
+  private boolean isRefusal(Exception e) {
+    if (TerminologyClientContext.isCacheGone(e)) {
+      return false;
+    }
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof TerminologyClientContext.ServerNotApprovedException) {
         return true;
       }
-      // (requests go through send(): if the server has lost this client's cache, a new one is started)
-      Bundle bnd = client.send(again -> client.getClient().search("CodeSystem",
-        canonical.contains("|")
-          ? "?url=" + Utilities.escapeUrl(canonical.substring(0, canonical.indexOf("|")))+"&version="+Utilities.escapeUrl(canonical.substring(canonical.indexOf("|")+1))
-          : "?url=" + Utilities.escapeUrl(canonical)));
-      if (bnd.getEntryList().size() > 0) {
-        boolean ok = anyUsableCodeSystem(bnd);
-        serverSupportMap.put(key, ok);
-        return ok;
+      if (t instanceof EFhirClientException && ((EFhirClientException) t).getCode() > 0) {
+        int code = ((EFhirClientException) t).getCode();
+        return code >= 400 && code < 500 && !Utilities.existsInList(code, 401, 403, 407, 408, 429);
       }
-      if (canonical.contains("|")) {
-        bnd = client.send(again -> client.getClient().search("CodeSystem",
-          "?url=" + Utilities.escapeUrl(canonical.substring(0, canonical.indexOf("|")))));
-        if (bnd.getEntryList().size() > 0) {
-          boolean ok = anyUsableCodeSystem(bnd);
-          serverSupportMap.put(key, ok);
-          return ok;
-        }
-      }
-    } catch (Exception e) {
-      // nothing
     }
-    serverSupportMap.put(key, false);
     return false;
   }
 
@@ -1044,6 +1239,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     // server's idle timeout instead, which is the harmless direction to be wrong in.
     synchronized (tableLock) {
       serverList.clear();
+      terminologyClientContext.getCoordinator().addListener(this);
       serverList.add(terminologyClientContext);
       serverMap.put(client.getAddress(), terminologyClientContext);
     }
@@ -1084,7 +1280,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           cacheRegistryURL = json.asString("registry");
           for (JsonObject pair : json.getJsonObjects("systems")) {
             String url = pair.asString("url");
-            if (url != null && pair.has("system")) {
+            // older versions saved a route against the code system as it was asked for, not the version that the
+            // expansion parameters fixed for it: that route is wrong once the parameters change, so ask again
+            if (url != null && routeKey(url, pair.asString("language")).equals(pair.asString("system"))) {
               if (pair.has("server")) {
                 resMap.put(pair.asString("system"), new ServerOptionList(url, pair.asString("server")));
               } else {
@@ -1219,9 +1417,9 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
     String server = null;
     try {
-      if (!useEcosystem) {
+      if (!usesEcosystem()) {
         server = getMasterClient().getAddress();
-        if (ecosystemFailed()) {
+        if (monitorServiceURL != null) { // there is a registry, but it's switched off, because it stopped responding
           failedLookups.add(canonical);
         }
       } else {
@@ -1261,16 +1459,17 @@ public class TerminologyClientManager implements ITerminologyClientManager {
           boolean switchOff = false;
           synchronized (tableLock) {
             ecosystemfailCount++;
-            if (ecosystemfailCount > 3 && useEcosystem) {
+            if (ecosystemfailCount > MAX_SERVER_FAILURES && useEcosystem) {
               // the ecosystem server is independent of the terminology server, so it can be
               // down (or blocked) while the terminology server is fine: stop asking, and send
-              // everything to the master server for the rest of this run
+              // everything to the master server until it is time to ask it again (see usesEcosystem)
               useEcosystem = false;
+              ecosystemOffSince = System.nanoTime();
               switchOff = true;
             }
           }
           if (switchOff) {
-            logger.logMessage("The terminology ecosystem server at "+monitorServiceURL+" is not responding; all terminology requests will go to "+getMasterClient().getAddress()+" from now on");
+            logger.logMessage("The terminology ecosystem server at "+monitorServiceURL+" is not responding; all terminology requests will go to "+getMasterClient().getAddress()+" for the next "+TimeUnit.MILLISECONDS.toMinutes(failureMemoryMs)+" minutes");
           }
           // whatever the master server says, the registry wasn't asked, so don't let it be persisted
           failedLookups.add(canonical);
@@ -1332,8 +1531,8 @@ public class TerminologyClientManager implements ITerminologyClientManager {
     }
   }
   public TerminologyCache.SourcedCodeSystem findCodeSystemOnServer(String canonical) {
-    if (IGNORE_TX_REGISTRY || getMasterClient() == null || !useEcosystem) {
-      if (ecosystemFailed()) {
+    if (IGNORE_TX_REGISTRY || getMasterClient() == null || !usesEcosystem()) {
+      if (monitorServiceURL != null) { // there is a registry, but it's switched off, because it stopped responding
         failedLookups.add(canonical);
       }
       return null;
@@ -1419,7 +1618,7 @@ public class TerminologyClientManager implements ITerminologyClientManager {
    * (then nothing is known about it)
    */
   public boolean isKnownToEcosystem(String url) {
-    if (serverList.isEmpty() || !useEcosystem || IGNORE_TX_REGISTRY || Utilities.noString(url)) {
+    if (serverList.isEmpty() || !usesEcosystem() || IGNORE_TX_REGISTRY || Utilities.noString(url)) {
       return false;
     }
     try {

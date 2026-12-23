@@ -1,9 +1,11 @@
 package org.hl7.fhir.standalone.terminology.client;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.CanonicalType;
 import org.hl7.fhir.model.core.IdType;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.Parameters;
+import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.utilities.http.HTTPHeader;
@@ -107,6 +109,28 @@ class ServerCacheCoordinatorTests {
     oo.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.NOTFOUND).getDetails()
       .addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cache-id-unknown", null);
     return new EFhirClientException(404, "The cache was dropped", oo);
+  }
+
+  /** the server's refusal of a resource its cache holds already */
+  private static EFhirClientException resendRefused() {
+    OperationOutcome oo = new OperationOutcome();
+    oo.addIssue().setSeverity(OperationOutcome.IssueSeverity.ERROR).setCode(OperationOutcome.IssueType.TOOCOSTLY)
+      .addExtension("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id", new StringType("CACHE_RESOURCE_RESENT"));
+    return new EFhirClientException(422, "Already there", oo);
+  }
+
+  /** what the server says its cache holds, when asked */
+  private static Parameters holding(String... urls) {
+    Parameters p = new Parameters();
+    p.addParameter("valid", true);
+    for (String url : urls) {
+      p.addParameter().setName("resource").addPart().setName("url").setValue(new CanonicalType(url));
+    }
+    return p;
+  }
+
+  private void serverSays(Parameters holding) throws IOException {
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.LIST_CACHE), any())).thenReturn(holding);
   }
 
   /**
@@ -213,6 +237,115 @@ class ServerCacheCoordinatorTests {
         }
       }
     };
+  }
+
+  // ---- telling the client managers -----------------------------------------------------------------------------------
+
+  @Test
+  void listenersAreToldOnceWhenTheCacheIsLost_andNotWhenItIsEnded() throws Exception {
+    ServerCacheCoordinator co = active();
+    AtomicInteger told = new AtomicInteger();
+    ServerCacheCoordinator.LostCacheListener listener = () -> {
+      assertEquals("c2", co.getCacheId(), "the new cache is ready");
+      told.incrementAndGet();
+    };
+    co.addListener(listener);
+    co.addListener(listener);
+    assertEquals("a0", get(run(co, new Step("a", false, X))));
+    assertEquals(0, told.get());
+
+    assertEquals("b1", get(run(co, new Step("b", false, Y).answer(0, cacheGone()))));
+    assertEquals(1, told.get());
+    co.end(client);
+    assertEquals(1, told.get());
+  }
+
+  // ---- a re-send the server refuses ---------------------------------------------------------------------------------
+
+  @Test
+  void aRefusedResendAsksWhatTheCacheHolds_andGoesAgainWithThatByReference() throws Exception {
+    ServerCacheCoordinator co = active();
+    serverSays(holding(X, Z));
+    Step s = new Step("s", false, X, Y).added(0, "false").answer(0, resendRefused());
+    assertEquals("s1", get(run(co, s)));
+    assertEquals(List.of("0:c1:[]", "1:c1:[" + X + "]"), s.sent, "x is there; y isn't, and is sent in full");
+    assertTrue(co.isHeld(X));
+    assertTrue(co.isHeld(Y));
+    assertEquals(1, started.get(), "the same cache");
+
+    Step next = new Step("next", false, X, Y);
+    assertEquals("next0", get(run(co, next)));
+    assertEquals(List.of("0:c1:[" + X + ", " + Y + "]"), next.sent);
+    verify(client, times(1)).cacheControl(eq(ITerminologyClientN.CacheControlMode.LIST_CACHE), any());
+  }
+
+  @Test
+  void aRequestThatNeedsTheRefusedResourceWaitsForTheServerToSayWhatItHolds() throws Exception {
+    ServerCacheCoordinator co = active();
+    CountDownLatch asked = new CountDownLatch(1);
+    CountDownLatch answer = new CountDownLatch(1);
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.LIST_CACHE), any())).thenAnswer(inv -> {
+      asked.countDown();
+      assertTrue(answer.await(WAIT, TimeUnit.SECONDS));
+      return holding(X);
+    });
+    Step refused = new Step("refused", false, X).answer(0, resendRefused());
+    Future<String> first = run(co, refused);
+    assertTrue(asked.await(WAIT, TimeUnit.SECONDS));
+    Step second = new Step("second", false, X);
+    Future<String> waiting = run(co, second);
+    assertFalse(second.sentWithin(NOT_YET));
+
+    answer.countDown();
+    assertEquals("refused1", get(first));
+    assertEquals("second0", get(waiting));
+    assertEquals(List.of("0:c1:[" + X + "]"), second.sent);
+  }
+
+  @Test
+  void aResendRefusedTwiceGoesToTheCaller() throws Exception {
+    ServerCacheCoordinator co = active();
+    serverSays(holding());
+    Step s = new Step("s", false, X).answer(0, resendRefused()).answer(1, resendRefused());
+    Exception e = assertThrows(ExecutionException.class, () -> get(run(co, s)));
+    assertTrue(TerminologyClientContext.isResendRefused(e.getCause()));
+    assertEquals(2, s.sent.size());
+    assertFalse(co.isHeld(X));
+    assertEquals("next0", get(run(co, new Step("next", false, X))), "the claim was given back");
+  }
+
+  @Test
+  void theRefusalGoesToTheCallerIfTheServerCannotSayWhatItHolds() throws Exception {
+    ServerCacheCoordinator co = active();
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.LIST_CACHE), any())).thenThrow(new IOException("timed out"));
+    Step s = new Step("s", false, X).answer(0, resendRefused());
+    Exception e = assertThrows(ExecutionException.class, () -> get(run(co, s)));
+    assertTrue(TerminologyClientContext.isResendRefused(e.getCause()));
+    assertEquals(1, s.sent.size());
+    assertEquals("next0", get(run(co, new Step("next", false, X))), "the claim was given back");
+  }
+
+  @Test
+  void anErrorAskingWhatTheCacheHoldsGivesTheClaimsBack() throws Exception {
+    ServerCacheCoordinator co = active();
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.LIST_CACHE), any())).thenThrow(new OutOfMemoryError("test"));
+    Step s = new Step("s", false, X).answer(0, resendRefused());
+    Exception e = assertThrows(ExecutionException.class, () -> get(run(co, s)));
+    assertTrue(e.getCause() instanceof OutOfMemoryError);
+    assertEquals("next0", get(run(co, new Step("next", false, X))));
+  }
+
+  /** the cache goes between the refusal and the question: the request then finds it gone, and a new one is started */
+  @Test
+  void aCacheLostAfterTheRefusalIsReplaced() throws Exception {
+    ServerCacheCoordinator co = active();
+    Parameters gone = new Parameters();
+    gone.addParameter("valid", false);
+    serverSays(gone);
+    Step s = new Step("s", false, X).answer(0, resendRefused()).answer(1, cacheGone());
+    assertEquals("s2", get(run(co, s)));
+    assertEquals(List.of("0:c1:[]", "1:c1:[]", "2:c2:[]"), s.sent);
+    assertTrue(co.isHeld(X));
   }
 
   // ---- rule 2: a resource being uploaded --------------------------------------------------------------------------

@@ -553,14 +553,16 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   public ValueSet expandValueset(ValueSet source, Parameters expParams) {
     recordUse();
     Parameters p = expParams == null ? new Parameters() : expParams.copy();
-    p.addParameter().setName("valueSet").setResource(source);
+    if (source != null) {
+      p.addParameter().setName("valueSet").setResource(source);
+    }
     ResourceRequest<Resource> result = null;
     try {
       result = client.issuePostRequest(resourceAddress.resolveOperationUri(ValueSet.class, "expand"),
         ByteUtils.resourceToByteArray(p, false, isJson(getPreferredResourceFormat()), true),
         withVer(getPreferredResourceFormat(), "3.0"),
         generateHeaders(true),
-        "ValueSet/$expand?url=" + source.getUrl(),
+        source == null ? "ValueSet/$expand" : "ValueSet/$expand?url=" + source.getUrl(),
         timeoutExpand);
       throwExceptionIfResultIsUnsuccessful(result);
     } catch (IOException e) {

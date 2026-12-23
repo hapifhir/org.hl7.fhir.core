@@ -9,6 +9,7 @@ import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.TerminologyCapabilities;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
@@ -21,6 +22,8 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.lang.reflect.Proxy;
@@ -34,6 +37,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -80,6 +84,11 @@ class TerminologyClientManagerRoutingTest {
   private final Map<String, Set<String>> listed = new HashMap<>();
   /** server address -> code systems its TerminologyCapabilities lists, saying the content is not present */
   private final Map<String, Set<String>> listedNotPresent = new HashMap<>();
+  /** server address -> how it fails when it's searched */
+  private final Map<String, RuntimeException> failing = new HashMap<>();
+  private boolean registryDown;
+  /** servers that fail when they are asked what they support */
+  private final Set<String> unreachable = new HashSet<>();
   /** "server|criteria" for every CodeSystem search made */
   private final List<String> searches = new ArrayList<>();
 
@@ -91,6 +100,9 @@ class TerminologyClientManagerRoutingTest {
     @Override
     protected JsonObject fetchRegistryJson(String request) throws IOException, JsonException {
       String json;
+      if (registryDown) {
+        throw new IOException("registry is down");
+      }
       if (request.contains(enc(SUPP_A))) {
         json = RESP_SUPP;
       } else if (request.contains(enc(CS_A)) || request.contains(enc(CS_B))) {
@@ -115,6 +127,10 @@ class TerminologyClientManagerRoutingTest {
       case "getAddress": return address;
       case "getUserAgent": return "fhir-core-tests";
       case "getCapabilitiesStatement":
+        if (unreachable.contains(address)) {
+          throw new EFhirClientException(0, "timed out", new IOException("timed out"));
+        }
+        return new CapabilityStatement();
       case "getCapabilitiesStatementQuick": return new CapabilityStatement();
       case "getTerminologyCapabilities": return terminologyCapabilities(address);
       case "search": return search(address, (String) args[1]);
@@ -144,6 +160,9 @@ class TerminologyClientManagerRoutingTest {
 
   private Bundle search(String address, String criteria) {
     searches.add(address+"|"+criteria);
+    if (failing.containsKey(address)) {
+      throw failing.get(address);
+    }
     Bundle bnd = new Bundle();
     addCodeSystems(bnd, hosted.getOrDefault(address, new HashSet<>()), criteria, CodeSystemContentMode.COMPLETE);
     addCodeSystems(bnd, hostedNotPresent.getOrDefault(address, new HashSet<>()), criteria, CodeSystemContentMode.NOTPRESENT);
@@ -329,5 +348,109 @@ class TerminologyClientManagerRoutingTest {
     TestManager mgr = makeManager();
     TerminologyClientContext tc = mgr.chooseSingleServer(valueSetOnA(true), Set.of(CS_A), true);
     assertEquals(X, tc.getAddress());
+  }
+
+  private static RuntimeException status(int code) {
+    return new EFhirClientException(code, "status "+code);
+  }
+
+  private static String serverThatCouldNotBeAsked(TerminologyClientManager mgr, String system) {
+    return assertThrows(TerminologyClientManager.CandidateServerUnavailableException.class,
+      () -> mgr.chooseServer(null, systems(system), false)).getServer();
+  }
+
+  @Test
+  void testCandidateThatCannotBeAskedIsPassedOverForOneThatHasTheCodeSystem() throws IOException {
+    failing.put(X, status(503));
+    hosted.put(Y, systems(CS_C));
+    TestManager mgr = makeManager();
+    assertEquals(Y, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {401, 403, 407, 408, 429, 500, 502, 503, 504})
+  void testRequestFailsWhenTheOnlyPossibleServerCannotBeAsked(int code) throws IOException {
+    failing.put(X, status(code));
+    TestManager mgr = makeManager();
+    assertEquals(X, serverThatCouldNotBeAsked(mgr, CS_C));
+
+    // and that isn't remembered: it's used once it answers
+    failing.clear();
+    hosted.put(X, systems(CS_C));
+    assertEquals(X, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+  }
+
+  @Test
+  void testRequestFailsWhenTheOnlyPossibleServerCannotBeReached() throws IOException {
+    unreachable.add(X);
+    TestManager mgr = makeManager();
+    var e = assertThrows(TerminologyClientManager.CandidateServerUnavailableException.class,
+      () -> mgr.chooseServer(null, systems(CS_C), false));
+    assertEquals(X, e.getServer());
+    assertTrue(e.getMessage().contains("timed out"), e.getMessage());
+
+    unreachable.clear();
+    listed.put(X, systems(CS_C));
+    assertEquals(X, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {400, 404, 405, 422})
+  void testRefusedSearchMeansTheServerDoesNotHaveTheCodeSystem(int code) throws IOException {
+    failing.put(X, status(code));
+    failing.put(Y, status(code));
+    TestManager mgr = makeManager();
+    assertEquals(MAIN, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+    assertEquals(MAIN, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+    assertEquals(2, searches.size(), "that's an answer, so each server is asked once: "+searches);
+  }
+
+  @Test
+  void testServerThatIsNotApprovedDoesNotFailTheRequest() throws IOException {
+    TestManager mgr = makeManager();
+    TerminologyClientContext.setAllowNonConformantServers(false);
+    try {
+      assertEquals(MAIN, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+    } finally {
+      TerminologyClientContext.setAllowNonConformantServers(true);
+    }
+  }
+
+  /** without the registry, the primary server is the only candidate, and it's used whether or not it can be checked */
+  @Test
+  void testPrimaryServerIsUsedWhenNeitherItNorTheRegistryCanBeAsked() throws IOException {
+    registryDown = true;
+    failing.put(MAIN, status(503));
+    TestManager mgr = makeManager();
+    assertEquals(MAIN, mgr.chooseServer(null, systems(CS_C), false).getAddress());
+  }
+
+  @Test
+  void testServerThatKeepsFailingIsNotAskedAgain() throws IOException {
+    failing.put(X, status(503));
+    TestManager mgr = makeManager();
+    for (int i = 0; i < 6; i++) {
+      assertEquals(X, serverThatCouldNotBeAsked(mgr, CS_C));
+    }
+    assertEquals(4, searches.stream().filter(s -> s.startsWith(X)).count(), "searches: "+searches);
+  }
+
+  @Test
+  void testAnAnswerResetsTheFailureCount() throws IOException {
+    failing.put(X, status(503));
+    TestManager mgr = makeManager();
+    for (int i = 0; i < 3; i++) {
+      serverThatCouldNotBeAsked(mgr, CS_C);
+    }
+    failing.clear();
+    hosted.put(X, systems(CS_C));
+    mgr.chooseServer(null, systems(CS_C), false);
+
+    failing.put(X, status(503));
+    searches.clear();
+    for (int i = 0; i < 6; i++) {
+      serverThatCouldNotBeAsked(mgr, CS_C+"|2.0");
+    }
+    assertEquals(4, searches.stream().filter(s -> s.startsWith(X)).count(), "searches: "+searches);
   }
 }

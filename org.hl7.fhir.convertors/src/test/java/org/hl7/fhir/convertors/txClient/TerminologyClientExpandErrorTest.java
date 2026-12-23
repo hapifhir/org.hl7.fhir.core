@@ -2,10 +2,13 @@ package org.hl7.fhir.convertors.txClient;
 
 import org.hl7.fhir.r5.context.BaseWorkerContext;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
+import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.utilities.http.HTTPHeader;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -138,5 +141,112 @@ class TerminologyClientExpandErrorTest {
     Exception e = expand(version == 3 ? nr3() : nr4());
     assertTrue(hasNetworkCause(e), e.toString());
     assertEquals(0, status(e));
+  }
+
+  private static ITerminologyClientN nr5() throws Exception {
+    return new TerminologyClientNR5("id", "http://tx.example.org/r5", "test", org.hl7.fhir.model.ModelContext.fullCoreContext());
+  }
+
+  // whether a server supports a code system is found out with these: a server that is unavailable has to be told from
+  // one that says it can't answer that, whatever its version
+
+  private static Exception fails(Executable request) {
+    return assertThrows(RuntimeException.class, request);
+  }
+
+  private static List<Exception> askAboutSupport(ITerminologyClientN tc) {
+    return List.of(fails(() -> tc.search("CodeSystem", "?url=x")), fails(tc::getCapabilitiesStatement), fails(tc::getTerminologyCapabilities));
+  }
+
+  private static List<Exception> askAboutSupport(ITerminologyClient5 tc) {
+    return List.of(fails(() -> tc.search("CodeSystem", "?url=x")), fails(tc::getCapabilitiesStatement), fails(tc::getTerminologyCapabilities));
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {404, 503})
+  void statusIsKeptWhenAskingAboutSupport(int code) throws Exception {
+    for (String contentType : new String[] {"text/html", "application/fhir+json"}) {
+      respondWith(code, contentType, contentType.contains("json") ? ERROR : "<html><body>" + code + "</body></html>");
+      for (ITerminologyClientN tc : List.of(nr3(), nr4(), nr5())) {
+        for (Exception e : askAboutSupport(tc)) {
+          assertEquals(code, status(e), tc.getClass().getSimpleName() + " " + contentType + ": " + e);
+        }
+      }
+      for (ITerminologyClient5 tc : List.of(r3(), r4())) {
+        for (Exception e : askAboutSupport(tc)) {
+          assertEquals(code, statusR5(e), tc.getClass().getSimpleName() + " " + contentType + ": " + e);
+        }
+      }
+    }
+  }
+
+  private static int statusR5(Throwable e) {
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof org.hl7.fhir.r5.utils.client.EFhirClientException && ((org.hl7.fhir.r5.utils.client.EFhirClientException) t).getCode() > 0) {
+        return ((org.hl7.fhir.r5.utils.client.EFhirClientException) t).getCode();
+      }
+    }
+    return 0;
+  }
+
+  @Test
+  void networkFailureIsKeptWhenAskingAboutSupport() throws Exception {
+    failToConnect();
+    for (ITerminologyClientN tc : List.of(nr3(), nr4(), nr5())) {
+      for (Exception e : askAboutSupport(tc)) {
+        assertTrue(hasNetworkCause(e), tc.getClass().getSimpleName() + ": " + e);
+      }
+    }
+    for (ITerminologyClient5 tc : List.of(r3(), r4())) {
+      for (Exception e : askAboutSupport(tc)) {
+        assertTrue(hasNetworkCause(e), tc.getClass().getSimpleName() + ": " + e);
+      }
+    }
+  }
+
+  // the server says that it no longer has the client's cache: whatever the request, and the server's version, the
+  // worker context has to see that, to start a new cache and send the request again
+
+  private static final String CACHE_GONE = "{\"resourceType\":\"OperationOutcome\",\"issue\":[{\"severity\":\"error\",\"code\":\"not-found\","
+    + "\"details\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/tools/CodeSystem/tx-issue-type\",\"code\":\"cache-id-unknown\"}],\"text\":\"gone\"}}]}";
+
+  private static boolean isCacheGone(Exception e) {
+    return e instanceof org.hl7.fhir.services.client.EFhirClientException && ((org.hl7.fhir.services.client.EFhirClientException) e).getServerErrors().stream()
+      .anyMatch(oo -> "cache-id-unknown".equals(oo.getIssueList().get(0).getDetails().getCodingList().get(0).getCode()));
+  }
+
+  @Test
+  void lostCacheIsReportedForEveryRequest() throws Exception {
+    respondWith(404, "application/fhir+json", CACHE_GONE);
+    for (ITerminologyClientN tc : List.of(nr3(), nr4(), nr5())) {
+      org.hl7.fhir.model.core.Parameters p = new org.hl7.fhir.model.core.Parameters();
+      p.addParameter("code", "x");
+      for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
+          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.search("CodeSystem", "?url=x")),
+          fails(() -> tc.read("CodeSystem", "x")))) {
+        assertTrue(isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
+      }
+    }
+    for (ITerminologyClient5 tc : List.of(r3(), r4())) {
+      org.hl7.fhir.r5.model.Parameters p = new org.hl7.fhir.r5.model.Parameters();
+      p.addParameter("code", "x");
+      for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
+          fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.search("CodeSystem", "?url=x")),
+          fails(() -> tc.read("CodeSystem", "x")))) {
+        assertTrue(TerminologyClientContext.isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
+      }
+    }
+  }
+
+  /** a value set the server has already is named by url in the parameters, and not sent */
+  @Test
+  void valueSetCanBeExpandedByUrl() throws Exception {
+    respondWith(200, "application/fhir+json", "{\"resourceType\":\"ValueSet\",\"url\":\"http://example.org/vs\",\"status\":\"active\"}");
+    for (ITerminologyClientN tc : List.of(nr3(), nr4(), nr5())) {
+      assertEquals("http://example.org/vs", tc.expandValueset(null, new org.hl7.fhir.model.core.Parameters()).getUrl());
+    }
+    for (ITerminologyClient5 tc : List.of(r3(), r4())) {
+      assertEquals("http://example.org/vs", tc.expandValueset(null, new org.hl7.fhir.r5.model.Parameters()).getUrl());
+    }
   }
 }

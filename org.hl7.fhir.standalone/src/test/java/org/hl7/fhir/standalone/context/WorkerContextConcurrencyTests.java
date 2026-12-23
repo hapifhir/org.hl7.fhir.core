@@ -104,6 +104,16 @@ class WorkerContextConcurrencyTests {
     return f.get(WAIT, TimeUnit.SECONDS);
   }
 
+  /** so that it isn't adopted later, by whichever thread composes the resource first, while others are using it */
+  @Test
+  void aResourceBuiltWithoutAModelContextHasOneOnceItIsLoaded() {
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl("http://example.org/fhir/CodeSystem/built");
+    cs.addConcept().setCode("a").addConcept().setCode("b");
+    context.cacheResource(cs);
+    assertTrue(cs.hasConsistentModelContext(context.getModelContext()));
+  }
+
   /** a value set the server has: a new object each time it is read, as from the network */
   private static ValueSet remoteValueSet() {
     ValueSet vs = new ValueSet();

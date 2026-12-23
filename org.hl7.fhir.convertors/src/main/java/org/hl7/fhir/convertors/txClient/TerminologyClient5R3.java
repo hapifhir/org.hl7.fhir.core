@@ -100,7 +100,11 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
   
   @Override
   public TerminologyCapabilities getTerminologyCapabilities() throws FHIRException {
-    return TerminologyCapabilities30_50.convertTerminologyCapabilities(client.getTerminologyCapabilities());
+    try {
+      return TerminologyCapabilities30_50.convertTerminologyCapabilities(client.getTerminologyCapabilities());
+    } catch (FHIRException e) {
+      throw withStatus(e);
+    }
   }
 
   @Override
@@ -110,13 +114,13 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
 
   @Override
   public ValueSet expandValueset(ValueSet vs, Parameters p) throws FHIRException {
-    org.hl7.fhir.dstu3.model.ValueSet vs2 = (org.hl7.fhir.dstu3.model.ValueSet) VersionConvertorFactory_30_50.convertResource(vs);
-    org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(p);
+    // vs is null when p names the value set by url, because the server has it
+    org.hl7.fhir.dstu3.model.ValueSet vs2 = vs == null ? null : (org.hl7.fhir.dstu3.model.ValueSet) VersionConvertorFactory_30_50.convertResource(vs);
+    org.hl7.fhir.dstu3.model.Parameters p2 = p == null ? null : (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(p);
     try {
       vs2 = client.expandValueset(vs2, p2); // todo: second parameter
     } catch (EFhirClientException e) {
-      // keeps the HTTP status where the caller can see it, to tell a server that is unavailable from one that answered
-      throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), e);
+      throw callerError(e);
     }
     return (ValueSet) VersionConvertorFactory_30_50.convertResource(vs2);
   }
@@ -124,14 +128,14 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
   @Override
   public Parameters validateCS(Parameters pin) throws FHIRException {
     org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.CodeSystem.class, "validate-code", p2);
+    p2 = operate(org.hl7.fhir.dstu3.model.CodeSystem.class, "validate-code", p2);
     return (Parameters) VersionConvertorFactory_30_50.convertResource(p2);
   }
 
   @Override
   public Parameters validateVS(Parameters pin) throws FHIRException {
     org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.ValueSet.class, "validate-code", p2);
+    p2 = operate(org.hl7.fhir.dstu3.model.ValueSet.class, "validate-code", p2);
     return (Parameters) VersionConvertorFactory_30_50.convertResource(p2);
   }
 
@@ -145,14 +149,14 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
   @Override
   public Parameters batchValidateCS(Parameters pin) throws FHIRException {
     org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.CodeSystem.class, "batch-validate-code", p2);
+    p2 = operate(org.hl7.fhir.dstu3.model.CodeSystem.class, "batch-validate-code", p2);
     return (Parameters) VersionConvertorFactory_30_50.convertResource(p2);
   }
 
   @Override
   public Parameters batchValidateVS(Parameters pin) throws FHIRException {
     org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.ValueSet.class, "batch-validate-code", p2);
+    p2 = operate(org.hl7.fhir.dstu3.model.ValueSet.class, "batch-validate-code", p2);
     return (Parameters) VersionConvertorFactory_30_50.convertResource(p2);
   }
 
@@ -196,17 +200,29 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
 
   @Override
   public CapabilityStatement getCapabilitiesStatement() throws FHIRException {
-    return (CapabilityStatement) VersionConvertorFactory_30_50.convertResource(client.getCapabilitiesStatement());
+    try {
+      return (CapabilityStatement) VersionConvertorFactory_30_50.convertResource(client.getCapabilitiesStatement());
+    } catch (FHIRException e) {
+      throw withStatus(e);
+    }
   }
 
   @Override
   public Parameters lookupCode(Map<String, String> params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_50.convertResource(client.lookupCode(params));
+    try {
+      return (Parameters) VersionConvertorFactory_30_50.convertResource(client.lookupCode(params));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
   public Parameters lookupCode(Parameters params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_50.convertResource(client.lookupCode((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    try {
+      return (Parameters) VersionConvertorFactory_30_50.convertResource(client.lookupCode((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
@@ -222,7 +238,16 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
     } catch (ClassNotFoundException e) {
       throw new FHIRException("Unable to fetch resources of type " + type + " in R2");
     }
-    org.hl7.fhir.dstu3.model.Resource r3 = client.read(t, id);
+    org.hl7.fhir.dstu3.model.Resource r3;
+    try {
+      r3 = client.read(t, id);
+    } catch (FHIRException e) {
+      // what the server said is in the cause
+      if (e.getCause() instanceof EFhirClientException) {
+        throw callerError((EFhirClientException) e.getCause());
+      }
+      throw e;
+    }
     if (r3 == null) {
       throw new FHIRException("Unable to fetch resource " + Utilities.pathURL(getAddress(), type, id));
     }
@@ -316,16 +341,53 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
   }
 
   @Override
-  public Bundle search(String type, String criteria) {   
-    org.hl7.fhir.dstu3.model.Bundle result = client.search(type, criteria);
-    return result == null ? null : (Bundle) VersionConvertorFactory_30_50.convertResource(result);
+  public Bundle search(String type, String criteria) {
+    try {
+      org.hl7.fhir.dstu3.model.Bundle result = client.search(type, criteria);
+      return result == null ? null : (Bundle) VersionConvertorFactory_30_50.convertResource(result);
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
+  }
 
+  private <T extends org.hl7.fhir.dstu3.model.Resource> org.hl7.fhir.dstu3.model.Parameters operate(Class<T> type, String name, org.hl7.fhir.dstu3.model.Parameters params) {
+    try {
+      return client.operateType(type, name, params);
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
+  }
+
+  /**
+   * The error in the exception the callers know, whatever the server's version: they need the HTTP status (e.g. a 404 is
+   * an unknown code) and what the server said (e.g. that it no longer has the client's cache, so the client starts a
+   * new one)
+   */
+  private static org.hl7.fhir.r5.utils.client.EFhirClientException callerError(EFhirClientException e) {
+    if (e.getServerErrors().size() == 1) {
+      return new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), (OperationOutcome) VersionConvertorFactory_30_50.convertResource(e.getServerErrors().get(0)), e);
+    } else {
+      return new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), e);
+    }
+  }
+
+  /**
+   * A failure to read what the server says about itself, with the HTTP status among its causes, in the exception the
+   * caller knows (if there was a response), to tell a server that is unavailable from one that answered
+   */
+  private static FHIRException withStatus(FHIRException e) {
+    for (Throwable t = e; t != null; t = t.getCause()) {
+      if (t instanceof EFhirClientException && ((EFhirClientException) t).getCode() > 0) {
+        return new FHIRException(e.getMessage(), new org.hl7.fhir.r5.utils.client.EFhirClientException(((EFhirClientException) t).getCode(), e.getMessage(), e));
+      }
+    }
+    return e;
   }
 
   @Override
   public Parameters subsumes(Parameters pin) throws FHIRException { 
     org.hl7.fhir.dstu3.model.Parameters p2 = (org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(pin);
-    p2 = client.operateType(org.hl7.fhir.dstu3.model.CodeSystem.class, "subsumes", p2);
+    p2 = operate(org.hl7.fhir.dstu3.model.CodeSystem.class, "subsumes", p2);
     return (Parameters) VersionConvertorFactory_30_50.convertResource(p2);
   }
 
@@ -361,12 +423,7 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
       Resource p2 = client.validate(r2, null);
       return (OperationOutcome) VersionConvertorFactory_30_50.convertResource(p2);
     } catch (EFhirClientException e) {
-      if (e.getServerErrors().size() == 1) {
-        OperationOutcome op =  (OperationOutcome)VersionConvertorFactory_30_50.convertResource(e.getServerErrors().get(0));
-        throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), op, e);
-      } else {
-        throw new org.hl7.fhir.r5.utils.client.EFhirClientException(e.getCode(), e.getMessage(), e);        
-      }
+      throw callerError(e);
     }
   }
 
