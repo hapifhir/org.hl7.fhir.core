@@ -12,6 +12,7 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -81,11 +82,6 @@ class ValidationEngineFetchTests {
     for (int i = 0; i < concepts.size(); i++) {
       assertEquals(i, concepts.get(i).getIndex());
     }
-
-    // what the composer doesn't write, but the validator reads (the parser's source object for
-    // the ViewDefinition checks), is kept too
-    assertNotNull(second.getNativeObject());
-    assertNotNull(concepts.get(0).getNativeObject());
   }
 
   /** the copy keeps what the parser recorded but the composer doesn't write, e.g. the definition of an additional resource */
@@ -96,13 +92,13 @@ class ValidationEngineFetchTests {
     original.setResourceDefinition("http://example.org/fhir/StructureDefinition/additional-resource");
     original.setWebPath("codesystem-administrative-gender.html");
     original.setIgnorePropertyOrder(true);
+    original.setNativeObject(new JsonObject());
 
     Element copy = original.copy(Base.COPY_ALL);
     assertEquals(original.getResourceDefinition(), copy.getResourceDefinition());
     assertEquals(original.getWebPath(), copy.getWebPath());
     assertTrue(copy.isIgnorePropertyOrder());
     assertTrue(copy.getChildrenByName("concept").get(0).isIgnorePropertyOrder());
-    assertNotNull(original.getNativeObject());
     assertSame(original.getNativeObject(), copy.getNativeObject());
   }
 

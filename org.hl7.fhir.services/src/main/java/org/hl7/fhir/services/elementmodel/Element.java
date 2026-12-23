@@ -1895,6 +1895,7 @@ public class Element extends Base implements NamedItem {
     return this;
   }
 
+  /** the JsonObject this was parsed from, for a ViewDefinition parsed from JSON (see JsonParser). Otherwise null */
   public Object getNativeObject() {
     return nativeObject;
   }

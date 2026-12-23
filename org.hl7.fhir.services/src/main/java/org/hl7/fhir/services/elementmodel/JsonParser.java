@@ -67,6 +67,9 @@ public class JsonParser extends ParserBase {
 
   }
 
+  /** the definition of the SQL on FHIR ViewDefinition, when it's a logical model */
+  public static final String VIEW_DEFINITION_URL = "http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/ViewDefinition";
+
   private JsonCreator json;
   private boolean allowComments;
   private boolean elideElements;
@@ -119,6 +122,7 @@ public class JsonParser extends ParserBase {
     }
     Element result = new Element(type, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities())).setFormat(FhirFormat.JSON);
     result.setPath(type);
+    keepSourceIfViewDefinition(obj, result);
     checkObject(focusFragment.getErrors(), obj, result, path);
     result.setType(type);
     parseChildren(focusFragment.getErrors(), path, obj, result, true, null);
@@ -219,6 +223,7 @@ public class JsonParser extends ParserBase {
     }
     baseElement = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities())).setFormat(FhirFormat.JSON);
     baseElement.setResourceDefinition(object.asString("resourceDefinition"));
+    keepSourceIfViewDefinition(object, baseElement);
     checkObject(errors, object, baseElement, path);
     baseElement.markLocation(line(object), col(object));
     baseElement.setType(name);
@@ -228,8 +233,17 @@ public class JsonParser extends ParserBase {
     return baseElement;
   }
 
+  /**
+   * The SQL on FHIR checks work on the JSON of a ViewDefinition, so keep it. Not for anything else: it holds all the
+   * JSON that was parsed in memory for as long as the element is
+   */
+  private void keepSourceIfViewDefinition(JsonObject object, Element resource) {
+    if (VIEW_DEFINITION_URL.equals(resource.getProperty().getStructure().getUrl())) {
+      resource.setNativeObject(object);
+    }
+  }
+
   private void checkObject(List<ValidationMessage> errors, JsonObject object, Element b, String path) {
-    b.setNativeObject(object);
     checkComments(errors, object, b, path);
     if (policy == ValidationPolicy.EVERYTHING) {
       if (object.getProperties().size() == 0) {
@@ -746,6 +760,7 @@ public class JsonParser extends ParserBase {
       } else {
         parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities(), this.getContextUtilities()), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
         parent.setType(name);
+        keepSourceIfViewDefinition(res, parent);
         parseChildren(errors, npath, res, parent, true, null);
       }
     }
