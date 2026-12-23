@@ -15,12 +15,8 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1262128413033496518"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
-  },
   "result" : false
 }
 -------------------------------------------------------------------------------------
@@ -40,12 +36,8 @@ s: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1262128413033496518"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
-  },
   "result" : false
 }
 -------------------------------------------------------------------------------------
@@ -65,12 +57,8 @@ s: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1262128413033496518"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
-  },
   "result" : true
 }
 -------------------------------------------------------------------------------------
@@ -90,12 +78,8 @@ s: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1262128413033496518"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
-  },
   "result" : true
 }
 -------------------------------------------------------------------------------------
@@ -115,12 +99,8 @@ s: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1262128413033496518"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
-  },
   "result" : false
 }
 -------------------------------------------------------------------------------------

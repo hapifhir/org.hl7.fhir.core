@@ -26,11 +26,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -56,15 +52,11 @@ v: {
   "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
   "version" : "11022026",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1010603 (\"Suboxone 2 MG / 0.5 MG Sublingual Film\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1010603\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n2ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1010603\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
+  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1010603 (\"Suboxone 2 MG / 0.5 MG Sublingual Film\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1010603\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1010603\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -90,15 +82,11 @@ v: {
   "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
   "version" : "11022026",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1298088 (\"Flurazepam Hydrochloride 15 MG Oral Capsule\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1298088\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n3ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1298088\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
+  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1298088 (\"Flurazepam Hydrochloride 15 MG Oral Capsule\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1298088\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1298088\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -124,15 +112,11 @@ v: {
   "system" : "http://www.nlm.nih.gov/research/umls/rxnorm",
   "version" : "11022026",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1010600 (\"buprenorphine 2 MG / naloxone 0.5 MG Sublingual Film\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1010600\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n2ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1010600\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
+  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#1010600 (\"buprenorphine 2 MG / naloxone 0.5 MG Sublingual Film\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#1010600\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"1010600\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -187,11 +171,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -243,11 +223,7 @@ v: {
     "expression" : ["Coding"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -277,7 +253,7 @@ v: {
   "status" : "obsolete",
   "server" : "https://tx-dev.fhir.org/r4",
   "inactive" : true,
-  "diagnostics" : "0ms tx-op\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#428759 (\"metformin 250 MG Oral Tablet\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#428759\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"428759\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
+  "diagnostics" : "0ms tx-op\n0ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Validate \"[http://www.nlm.nih.gov/research/umls/rxnorm#428759 (\"metformin 250 MG Oral Tablet\")]\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Check \"http://www.nlm.nih.gov/research/umls/rxnorm#428759\"\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: CodeSystem found: http://www.nlm.nih.gov/research/umls/rxnorm|11022026 for http://www.nlm.nih.gov/research/umls/rxnorm|11022026\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: check code in (http://www.nlm.nih.gov/research/umls/rxnorm) at CodeableConcept.coding[0]\n1ms http://www.nlm.nih.gov/research/umls/rxnorm/vs|11022026: Code \"428759\" found in http://www.nlm.nih.gov/research/umls/rxnorm|11022026",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -301,10 +277,6 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.nlm.nih.gov/research/umls/rxnorm" : "~",
-    "supplements http://www.nlm.nih.gov/research/umls/rxnorm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

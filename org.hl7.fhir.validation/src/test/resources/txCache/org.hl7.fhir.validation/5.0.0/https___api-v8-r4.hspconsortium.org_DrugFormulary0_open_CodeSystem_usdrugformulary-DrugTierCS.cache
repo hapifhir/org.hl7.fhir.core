@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem https://api-v8-r4.hspconsortium.org/DrugFormulary0/open/CodeSystem/usdrugformulary-DrugTierCS" : "-",
-    "supplements https://api-v8-r4.hspconsortium.org/DrugFormulary0/open/CodeSystem/usdrugformulary-DrugTierCS" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

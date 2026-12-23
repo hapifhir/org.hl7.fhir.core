@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://mydomain.org/fhir/cs/mydomain" : "-",
-    "supplements http://mydomain.org/fhir/cs/mydomain" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

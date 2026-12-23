@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem https://fhir.hl7.org.uk/CodeSystem/UKCore-SDSJobRoleName" : "-",
-    "supplements https://fhir.hl7.org.uk/CodeSystem/UKCore-SDSJobRoleName" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

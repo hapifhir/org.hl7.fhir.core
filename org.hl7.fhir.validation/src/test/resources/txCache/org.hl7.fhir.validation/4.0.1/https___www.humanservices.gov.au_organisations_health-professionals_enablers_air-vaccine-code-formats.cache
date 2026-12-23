@@ -23,11 +23,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats" : "-",
-    "supplements https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -54,11 +50,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet https://healthterminologies.gov.au/fhir/ValueSet/australian-immunisation-register-vaccine-1|1.0.2" : "@1402585656270394135",
-    "CodeSystem https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats" : "-",
-    "supplements https://www.humanservices.gov.au/organisations/health-professionals/enablers/air-vaccine-code-formats" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -23,11 +23,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://unitsofmeasure.org" : "~",
-    "supplements http://unitsofmeasure.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -91,11 +87,7 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://unitsofmeasure.org" : "~",
-    "supplements http://unitsofmeasure.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -159,11 +151,7 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://unitsofmeasure.org" : "~",
-    "supplements http://unitsofmeasure.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -190,11 +178,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://unitsofmeasure.org" : "~",
-    "supplements http://unitsofmeasure.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -221,10 +205,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://unitsofmeasure.org" : "~",
-    "supplements http://unitsofmeasure.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

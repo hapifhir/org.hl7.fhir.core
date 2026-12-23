@@ -23,11 +23,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "~",
-    "supplements http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -75,10 +71,6 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "~",
-    "supplements http://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -43,7 +43,7 @@
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "1561696008733897052"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -54,8 +54,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:8b45d7cd-dd8f-452c-b511-265c217647fb",
-    "timestamp" : "2026-12-23T19:34:01.776Z",
+    "identifier" : "urn:uuid:bb305d1a-2637-49d1-afbe-8c9e579f22c8",
+    "timestamp" : "2026-12-23T21:47:33.974Z",
     "total" : 2,
     "parameter" : [{
       "name" : "excludeNested",
@@ -101,13 +101,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exp-sub" : "2556489377355735224",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

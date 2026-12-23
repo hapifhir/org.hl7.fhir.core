@@ -15,12 +15,8 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "2647272131556948126"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-b" : "-2993052999931803287",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-b" : "-"
-  },
   "result" : false
 }
 -------------------------------------------------------------------------------------
@@ -40,12 +36,8 @@ s: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "2647272131556948126"}####
 s: {
-  "depends-on" : {
-    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-b" : "-2993052999931803287",
-    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-b" : "-"
-  },
   "result" : true
 }
 -------------------------------------------------------------------------------------

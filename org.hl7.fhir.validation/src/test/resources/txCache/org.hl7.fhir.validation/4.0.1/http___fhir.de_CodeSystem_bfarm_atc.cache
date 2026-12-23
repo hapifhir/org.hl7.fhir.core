@@ -13,7 +13,7 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5007442822926524477"}####
 v: {
   "code" : "B02BD01",
   "system" : "http://fhir.de/CodeSystem/bfarm/atc",
@@ -64,11 +64,6 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://fhir.de/ValueSet/bfarm/atc|1.0.0" : "6200025106662400263",
-    "CodeSystem http://fhir.de/CodeSystem/bfarm/atc" : "-1459533885457225606",
-    "supplements http://fhir.de/CodeSystem/bfarm/atc" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

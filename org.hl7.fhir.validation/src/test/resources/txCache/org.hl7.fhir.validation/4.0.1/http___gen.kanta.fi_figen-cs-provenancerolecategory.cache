@@ -45,11 +45,7 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://gen.kanta.fi/figen-cs-provenancerolecategory" : "-",
-    "supplements http://gen.kanta.fi/figen-cs-provenancerolecategory" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -98,10 +94,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://gen.kanta.fi/figen-cs-provenancerolecategory" : "-",
-    "supplements http://gen.kanta.fi/figen-cs-provenancerolecategory" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -19,15 +19,11 @@ v: {
   "system" : "http://varnomen.hgvs.org",
   "version" : "2.0",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n108ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>A\" found in http://varnomen.hgvs.org|2.0",
+  "diagnostics" : "0ms tx-op\n0ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n108ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>A\" found in http://varnomen.hgvs.org|2.0",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -54,11 +50,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -74,23 +66,18 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-5063821732939981058"}####
 v: {
   "display" : "NC_000019.8:g.1171707G>A",
   "code" : "NC_000019.8:g.1171707G>A",
   "system" : "http://varnomen.hgvs.org",
   "version" : "2.0",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Analysing http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Prepare include[0]: \"(http://varnomen.hgvs.org)\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: \"http://varnomen.hgvs.org|2.0\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A (\"undefined\")]\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: check code in (http://varnomen.hgvs.org) at Coding\n30ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Code \"NC_000019.8:g.1171707G>A\" found in http://varnomen.hgvs.org|2.0",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Analysing http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Prepare include[0]: \"(http://varnomen.hgvs.org)\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: \"http://varnomen.hgvs.org|2.0\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A (\"undefined\")]\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>A\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: check code in (http://varnomen.hgvs.org) at Coding\n31ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Code \"NC_000019.8:g.1171707G>A\" found in http://varnomen.hgvs.org|2.0",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0" : "-",
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -114,7 +101,7 @@ v: {
   "error" : "Unknown code 'NC_000019.8:g.1171707G>AXXX' in the CodeSystem 'http://varnomen.hgvs.org' version '2.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n29ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
+  "diagnostics" : "0ms tx-op\n0ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n30ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -154,11 +141,7 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -182,7 +165,7 @@ v: {
   "error" : "Unknown code 'NC_000019.8:g.1171707G>AXXX' in the CodeSystem 'http://varnomen.hgvs.org' version '2.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n29ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
+  "diagnostics" : "0ms tx-op\n1ms http://varnomen.hgvs.org/vs|2.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://varnomen.hgvs.org/vs|2.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://varnomen.hgvs.org/vs|2.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org|2.0\n1ms http://varnomen.hgvs.org/vs|2.0: check code in (http://varnomen.hgvs.org) at Coding\n30ms http://varnomen.hgvs.org/vs|2.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -222,11 +205,7 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -242,7 +221,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-5063821732939981058"}####
 v: {
   "code" : "NC_000019.8:g.1171707G>AXXX",
   "system" : "http://varnomen.hgvs.org",
@@ -250,7 +229,7 @@ v: {
   "error" : "The provided code 'http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX' is not in the value set 'http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0'; Unknown code 'NC_000019.8:g.1171707G>AXXX' in the CodeSystem 'http://varnomen.hgvs.org' version '2.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Analysing http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Prepare include[0]: \"(http://varnomen.hgvs.org)\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: \"http://varnomen.hgvs.org|2.0\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: check code in (http://varnomen.hgvs.org) at Coding\n29ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Analysing http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Prepare include[0]: \"(http://varnomen.hgvs.org)\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: \"http://varnomen.hgvs.org|2.0\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Validate \"[http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX (\"undefined\")]\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Check \"http://varnomen.hgvs.org#NC_000019.8:g.1171707G>AXXX\"\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: CodeSystem found: http://varnomen.hgvs.org|2.0 for http://varnomen.hgvs.org\n1ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: check code in (http://varnomen.hgvs.org) at Coding\n30ms http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0: Code \"NC_000019.8:g.1171707G>AXXX\" not found in http://varnomen.hgvs.org|2.0: Error while processing 'NC_000019.8:g.1171707G>AXXX': This change should be expressed as a delins.",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -310,11 +289,6 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/us/mcode/ValueSet/mcode-hgvs-vs--0|1.0.0" : "-",
-    "CodeSystem http://varnomen.hgvs.org" : "~",
-    "supplements http://varnomen.hgvs.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

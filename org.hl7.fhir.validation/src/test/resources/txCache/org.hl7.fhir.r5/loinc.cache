@@ -15,11 +15,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://loinc.org" : "-",
-    "supplements http://loinc.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -38,10 +34,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://loinc.org" : "-",
-    "supplements http://loinc.org" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

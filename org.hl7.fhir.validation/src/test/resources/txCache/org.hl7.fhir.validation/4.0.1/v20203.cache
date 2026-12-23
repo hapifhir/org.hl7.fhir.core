@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/v2/0203" : "-",
-    "supplements http://hl7.org/fhir/v2/0203" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

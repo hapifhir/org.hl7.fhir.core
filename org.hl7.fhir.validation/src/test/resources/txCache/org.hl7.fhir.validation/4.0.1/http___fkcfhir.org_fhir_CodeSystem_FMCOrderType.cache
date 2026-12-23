@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://fkcfhir.org/fhir/CodeSystem/FMCOrderType" : "-",
-    "supplements http://fkcfhir.org/fhir/CodeSystem/FMCOrderType" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

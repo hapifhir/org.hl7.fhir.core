@@ -44,10 +44,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem https://mednet.swiss/fhir/productNumber" : "-",
-    "supplements https://mednet.swiss/fhir/productNumber" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

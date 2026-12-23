@@ -47,10 +47,6 @@ v: {
     "expression" : ["Coding.display"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.whocc.no/atc" : "~",
-    "supplements http://www.whocc.no/atc" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

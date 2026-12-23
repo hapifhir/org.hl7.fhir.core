@@ -22,15 +22,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#368209003 (\"Right arm\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#368209003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n2ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"368209003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#368209003 (\"Right arm\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#368209003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"368209003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "271649006", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####
@@ -70,7 +66,7 @@ v: {
   "error" : "The concept '132037003' has a status of inactive and its use should be reviewed",
   "server" : "https://tx-dev.fhir.org/r5",
   "inactive" : true,
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Validate \"[http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901#132037003 (\"Pineywoods pig breed\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Check \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901#132037003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901 for http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n10ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Code \"132037003\" found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Validate \"[http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901#132037003 (\"Pineywoods pig breed\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Check \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901#132037003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901 for http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/731000124108/version/20250901: Code \"132037003\" found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -94,13 +90,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -154,13 +144,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20250901" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -211,13 +195,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000172109/version/20221115" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000172109/version/20221115" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -246,11 +224,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -275,15 +249,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#408467006 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#408467006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"408467006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#408467006 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#408467006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"408467006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -312,7 +282,7 @@ v: {
   "error" : "The concept '109006' has a status of inactive and its use should be reviewed",
   "server" : "https://tx-dev.fhir.org/r5",
   "inactive" : true,
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#109006 (\"Anxiety disorder of childhood OR adolescence\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#109006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"109006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#109006 (\"Anxiety disorder of childhood OR adolescence\")]\"\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#109006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"109006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -336,11 +306,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "109006", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####
@@ -364,13 +330,13 @@ p: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-4095769828027538835"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0'; The concept '109006' has a status of inactive and its use should be reviewed",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Analysing http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a404684003)\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Validate \"[http://snomed.info/sct#109006 (\"Anxiety disorder of childhood OR adolescence\")]\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Check \"http://snomed.info/sct#109006\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: check code in (http://snomed.info/sct)(conceptis-a404684003) at CodeableConcept.coding[0]\n3ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Filter concept is-a 404684003: Code \"109006\" not found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Analysing http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a404684003)\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Validate \"[http://snomed.info/sct#109006 (\"Anxiety disorder of childhood OR adolescence\")]\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Check \"http://snomed.info/sct#109006\"\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: check code in (http://snomed.info/sct)(conceptis-a404684003) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0: Filter concept is-a 404684003: Code \"109006\" not found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -433,12 +399,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0" : "2067030197919962117",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -464,7 +425,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "8373010856065746114"}####
 v: {
   "display" : "Anxiety disorder of childhood OR adolescence",
   "code" : "109006",
@@ -498,12 +459,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://snomed.info/sct?fhir_vs" : "-",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -556,11 +512,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "106004", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####
@@ -584,7 +536,7 @@ p: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-4095769828027538835"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0'; The concept '106004' has a status of inactive and its use should be reviewed",
@@ -653,12 +605,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/clinical-findings|5.0.0" : "2067030197919962117",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -684,7 +631,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "8373010856065746114"}####
 v: {
   "display" : "Structure of posterior carpal region",
   "code" : "106004",
@@ -718,12 +665,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0]"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://snomed.info/sct?fhir_vs" : "-",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "85600001", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####
@@ -758,11 +700,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -788,15 +726,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#263678003 (\"At rest\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#263678003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"263678003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#263678003 (\"At rest\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#263678003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"263678003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -822,15 +756,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#119364003 (\"Serum specimen\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#119364003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"119364003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#119364003 (\"Serum specimen\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#119364003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"119364003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -860,11 +790,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -890,15 +816,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#702281005 (\"Evacuated blood collection tube, thrombin/clot activator/gel separator\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#702281005\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"702281005\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#702281005 (\"Evacuated blood collection tube, thrombin/clot activator/gel separator\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#702281005\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"702281005\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -928,11 +850,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -962,11 +880,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -983,7 +897,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-2616693125691985750"}####
 v: {
   "display" : "Synonym",
   "code" : "900000000000013009",
@@ -994,12 +908,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/designation-use|5.0.0" : "-4065996023867858253",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1023,15 +932,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#441689006 (\"Measurement of total hemoglobin concentration\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#441689006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n2ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"441689006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#441689006 (\"Measurement of total hemoglobin concentration\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#441689006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"441689006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1047,7 +952,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-2616693125691985750"}####
 v: {
   "display" : "Acceptable",
   "code" : "900000000000549004",
@@ -1058,12 +963,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/designation-use|5.0.0" : "-4065996023867858253",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1091,11 +991,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1119,15 +1015,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#385633008 (\"Improving (qualifier value)\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#385633008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"385633008\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#385633008 (\"Improving (qualifier value)\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#385633008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"385633008\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1150,15 +1042,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#260388006 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#260388006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"260388006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#260388006 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#260388006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"260388006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1183,15 +1071,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#290002008 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#290002008 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1220,11 +1104,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1253,13 +1133,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1288,13 +1162,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1312,7 +1180,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'; The provided code 'http://snomed.info/sct#290002008' was not found in the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'",
@@ -1352,14 +1220,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1377,7 +1238,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'; The provided code 'http://snomed.info/sct#1285518004' was not found in the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'",
@@ -1417,14 +1278,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1443,7 +1297,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'; The provided code 'http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002' was not found in the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'",
@@ -1483,14 +1337,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1509,7 +1356,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'; The provided code 'http://snomed.info/sct|http://snomed.info/sct/11000181102#1010405004' was not found in the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0'",
@@ -1549,14 +1396,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1581,15 +1421,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#46635009 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#46635009\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#46635009 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#46635009\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1618,13 +1454,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1642,7 +1472,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "display" : "Type 1 diabetes mellitus",
   "code" : "46635009",
@@ -1652,14 +1482,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1678,7 +1501,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 v: {
   "display" : "Atrial fibrillation",
   "code" : "49436004",
@@ -1688,14 +1511,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-2434427479538155026",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1721,17 +1537,11 @@ v: {
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/11000279109/version/20260618",
   "server" : "https://tx.hl7.cz/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n2ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1761,13 +1571,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1786,13 +1590,13 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n7ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n657ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n657ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\")]\"\n659ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n659ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n659ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n1431ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1432ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n1432ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n2ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n6ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\")]\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n7ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n790ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n790ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n790ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1835,16 +1639,7 @@ v: {
     }
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1863,13 +1658,13 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#1285518004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#1285518004\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n252ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"1285518004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n252ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n252ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a70694009) at CodeableConcept.coding[0]\n502ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 70694009: Code \"1285518004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#1285518004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#1285518004\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n251ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"1285518004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n251ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n251ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a70694009) at CodeableConcept.coding[0]\n502ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 70694009: Code \"1285518004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1912,16 +1707,7 @@ v: {
     }
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -1940,13 +1726,13 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n0ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[0]\n1145ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1146ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[0]\n1146ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[0]\n390ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n390ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[0]\n390ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -1989,16 +1775,7 @@ v: {
     }
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2017,13 +1794,13 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "severity" : "error",
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000181102#1010405004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#1010405004\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[0]\n517ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"1010405004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n517ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[0]\n517ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a282825002) at CodeableConcept.coding[0]\n969ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 282825002: Code \"1010405004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000181102#1010405004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#1010405004\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[0]\n380ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"1010405004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n380ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[0]\n380ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a282825002) at CodeableConcept.coding[0]\n790ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 282825002: Code \"1010405004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2066,16 +1843,7 @@ v: {
     }
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2109,7 +1877,7 @@ v: {
   "error" : "The code system 'http://snomed.info/sct' version 'http://snomed.info/sct/11000279109/version/20260618' in the ValueSet include is different to the one in the value ('http://snomed.info/sct/11000181102')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n2ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n2ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n2ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[1]\n127ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
+  "diagnostics" : "0ms tx-op\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[1]\n126ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2133,15 +1901,7 @@ v: {
     "expression" : ["CodeableConcept.coding[1].version"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2165,14 +1925,14 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "display" : "Type 1 diabetes mellitus",
   "code" : "46635009",
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/11000279109/version/20260618",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n128ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n128ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n128ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a70694009) at CodeableConcept.coding[0]\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 70694009: Code \"46635009\" not found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[1]\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[1]\n254ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#46635009\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n126ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"46635009\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n126ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n126ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a70694009) at CodeableConcept.coding[0]\n252ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 70694009: Code \"46635009\" not found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#314208002\"\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[1]\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[1]\n253ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"314208002\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2196,16 +1956,7 @@ v: {
     "expression" : ["CodeableConcept.coding[1].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2239,7 +1990,7 @@ v: {
   "error" : "The code system 'http://snomed.info/sct' version 'http://snomed.info/sct/11000279109/version/20260618' in the ValueSet include is different to the one in the value ('http://snomed.info/sct/11000181102')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[1]\n126ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"49436004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
+  "diagnostics" : "0ms tx-op\n0ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[0]\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: check code in (http://snomed.info/sct) at CodeableConcept.coding[1]\n127ms http://snomed.info/sct/vs|http://snomed.info/sct/11000279109/version/20260618: Code \"49436004\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2263,15 +2014,7 @@ v: {
     "expression" : ["CodeableConcept.coding[1].version"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2295,14 +2038,14 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "display" : "Atrial fibrillation",
   "code" : "49436004",
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/11000181102/version/20261130",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n0ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004\"\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n2ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[1]\n229ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"49436004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n229ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[1]\n229ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a282825002) at CodeableConcept.coding[1]\n452ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 282825002: Code \"49436004\" not found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a46635009)\"\n1ms Using https://tx.hl7.cz/r5 for http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare include[1]: \"(http://snomed.info/sct)(conceptis-a49436004)\"\n1ms Using https://term.tehik.ee/fhir for http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[0]: \"(http://snomed.info/sct)(290002008)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[1]: \"(http://snomed.info/sct)(conceptis-a70694009)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[2]: \"(http://snomed.info/sct)(314208002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Prepare exclude[3]: \"(http://snomed.info/sct)(conceptis-a282825002)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Validate \"[http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008 (\"undefined\"), http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000279109#290002008\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618 for http://snomed.info/sct|http://snomed.info/sct/11000279109\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a46635009) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 46635009: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(290002008) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Code \"290002008\" found in http://snomed.info/sct|http://snomed.info/sct/11000279109/version/20260618\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Check \"http://snomed.info/sct|http://snomed.info/sct/11000181102#49436004\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Include for http://snomed.info/sct|http://snomed.info/sct/11000279109 not considered for \"http://snomed.info/sct|http://snomed.info/sct/11000181102\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130 for http://snomed.info/sct|http://snomed.info/sct/11000181102\n1ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code in (http://snomed.info/sct)(conceptis-a49436004) at CodeableConcept.coding[1]\n190ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 49436004: Code \"49436004\" found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130\n190ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(314208002) at CodeableConcept.coding[1]\n190ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: check code not in (http://snomed.info/sct)(conceptis-a282825002) at CodeableConcept.coding[1]\n381ms http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0: Filter concept is-a 282825002: Code \"49436004\" not found in http://snomed.info/sct|http://snomed.info/sct/11000181102/version/20261130",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2326,16 +2069,7 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2365,13 +2099,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2390,7 +2118,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "display" : "Type 1 diabetes mellitus",
   "code" : "46635009",
@@ -2401,16 +2129,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2429,7 +2148,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "320815394685317143"}####
 v: {
   "display" : "Atrial fibrillation",
   "code" : "49436004",
@@ -2440,16 +2159,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-split|1.0.0" : "83338721230012739",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000279109" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -2465,23 +2175,18 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-2616693125691985750"}####
 v: {
   "display" : "Acceptable",
   "code" : "900000000000549004",
   "system" : "http://snomed.info/sct",
   "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Analysing http://hl7.org/fhir/ValueSet/designation-use|5.0.0 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Prepare include[0]: \"(http://snomed.info/sct)(900000000000003001,900000000000013009,900000000000549004)\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Validate \"[http://snomed.info/sct#900000000000549004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Check \"http://snomed.info/sct#900000000000549004\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: check code in (http://snomed.info/sct)(900000000000003001,900000000000013009,900000000000549004) at Coding\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Code \"900000000000549004\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Analysing http://hl7.org/fhir/ValueSet/designation-use|5.0.0 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Prepare include[0]: \"(http://snomed.info/sct)(900000000000003001,900000000000013009,900000000000549004)\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Validate \"[http://snomed.info/sct#900000000000549004 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Check \"http://snomed.info/sct#900000000000549004\"\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: check code in (http://snomed.info/sct)(900000000000003001,900000000000013009,900000000000549004) at Coding\n1ms http://hl7.org/fhir/ValueSet/designation-use|5.0.0: Code \"900000000000549004\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/designation-use|5.0.0" : "-4065996023867858253",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "27113001", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####

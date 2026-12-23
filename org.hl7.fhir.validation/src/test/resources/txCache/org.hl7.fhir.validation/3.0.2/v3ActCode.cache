@@ -13,24 +13,17 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1244065945640496858"}####
 v: {
   "display" : "inpatient encounter",
   "code" : "IMP",
   "system" : "http://hl7.org/fhir/v3/ActCode",
   "version" : "2016-11-11",
   "server" : "https://tx-dev.fhir.org/r3",
-  "diagnostics" : "0ms tx-op\n15ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Analysing http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26 for validation purposes\n15ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Parameters: disp-lang=en-US, generate-narrative\n15ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Prepare include[0]: \"(http://hl7.org/fhir/v3/ActCode)(conceptis-a_ActEncounterCode)\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: \"http://hl7.org/fhir/v3/ActCode|2016-11-11\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Prepare exclude[0]: \"(http://hl7.org/fhir/v3/ActCode)(_ActEncounterCode)\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: \"http://hl7.org/fhir/v3/ActCode|2016-11-11\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Validate \"[http://hl7.org/fhir/v3/ActCode#IMP (\"inpatient encounter\")]\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Check \"http://hl7.org/fhir/v3/ActCode#IMP\"\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: http://hl7.org/fhir/v3/ActCode|2016-11-11 for http://hl7.org/fhir/v3/ActCode|2016-11-11\n16ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: check code in (http://hl7.org/fhir/v3/ActCode)(conceptis-a_ActEncounterCode) at Coding\n17ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Filter concept is-a _ActEncounterCode: Code \"IMP\" found in http://hl7.org/fhir/v3/ActCode|2016-11-11\n17ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: check code not in (http://hl7.org/fhir/v3/ActCode)(_ActEncounterCode) at Coding",
+  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Analysing http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Prepare include[0]: \"(http://hl7.org/fhir/v3/ActCode)(conceptis-a_ActEncounterCode)\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: \"http://hl7.org/fhir/v3/ActCode|2016-11-11\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Prepare exclude[0]: \"(http://hl7.org/fhir/v3/ActCode)(_ActEncounterCode)\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: \"http://hl7.org/fhir/v3/ActCode|2016-11-11\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Validate \"[http://hl7.org/fhir/v3/ActCode#IMP (\"inpatient encounter\")]\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Check \"http://hl7.org/fhir/v3/ActCode#IMP\"\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: CodeSystem found: http://hl7.org/fhir/v3/ActCode|2016-11-11 for http://hl7.org/fhir/v3/ActCode|2016-11-11\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: check code in (http://hl7.org/fhir/v3/ActCode)(conceptis-a_ActEncounterCode) at Coding\n2ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: Filter concept is-a _ActEncounterCode: Code \"IMP\" found in http://hl7.org/fhir/v3/ActCode|2016-11-11\n3ms http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26: check code not in (http://hl7.org/fhir/v3/ActCode)(_ActEncounterCode) at Coding",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/v3-ActEncounterCode|2014-03-26" : "7434400297755965318",
-    "CodeSystem http://hl7.org/fhir/v3/ActCode" : "5444066029039731100",
-    "supplements http://hl7.org/fhir/v3/ActCode" : "-",
-    "CodeSystem http://hl7.org/fhir/v3/ActCode|2016-11-11" : "5444066029039731100",
-    "supplements http://hl7.org/fhir/v3/ActCode|2016-11-11" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

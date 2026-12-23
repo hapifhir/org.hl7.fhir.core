@@ -44,10 +44,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/measure-type" : "-",
-    "supplements http://hl7.org/fhir/measure-type" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://snomed.info/sct/32506021000036107/version/20170403" : "-",
-    "supplements http://snomed.info/sct/32506021000036107/version/20170403" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

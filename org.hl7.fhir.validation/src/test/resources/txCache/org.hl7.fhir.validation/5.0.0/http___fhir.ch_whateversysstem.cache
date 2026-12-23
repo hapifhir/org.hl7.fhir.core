@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://fhir.ch/whateversysstem" : "-",
-    "supplements http://fhir.ch/whateversysstem" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

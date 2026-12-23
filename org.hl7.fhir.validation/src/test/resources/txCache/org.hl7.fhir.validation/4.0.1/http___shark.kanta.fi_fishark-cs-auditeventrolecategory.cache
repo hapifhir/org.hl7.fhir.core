@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://shark.kanta.fi/fishark-cs-auditeventrolecategory" : "-",
-    "supplements http://shark.kanta.fi/fishark-cs-auditeventrolecategory" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

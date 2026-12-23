@@ -25,10 +25,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/sid/icd-9-cm" : "~",
-    "supplements http://hl7.org/fhir/sid/icd-9-cm" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

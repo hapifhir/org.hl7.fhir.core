@@ -44,10 +44,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://fkcfhir.org/fhir/CodeSystem/FMCMedTiming" : "-",
-    "supplements http://fkcfhir.org/fhir/CodeSystem/FMCMedTiming" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

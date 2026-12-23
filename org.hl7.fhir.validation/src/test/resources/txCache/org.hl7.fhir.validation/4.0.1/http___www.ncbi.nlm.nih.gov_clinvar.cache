@@ -44,11 +44,7 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.ncbi.nlm.nih.gov/clinvar" : "~",
-    "supplements http://www.ncbi.nlm.nih.gov/clinvar" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -96,11 +92,7 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.ncbi.nlm.nih.gov/clinvar" : "~",
-    "supplements http://www.ncbi.nlm.nih.gov/clinvar" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -116,7 +108,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-2477365307593363614"}####
 v: {
   "code" : "619728",
   "system" : "http://www.ncbi.nlm.nih.gov/clinvar",
@@ -149,11 +141,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/us/mcode/ValueSet/mcode-clinvar-vs--0|1.0.0" : "-",
-    "CodeSystem http://www.ncbi.nlm.nih.gov/clinvar" : "~",
-    "supplements http://www.ncbi.nlm.nih.gov/clinvar" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

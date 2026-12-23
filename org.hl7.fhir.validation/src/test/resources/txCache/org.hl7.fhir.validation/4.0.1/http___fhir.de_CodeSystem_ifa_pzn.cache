@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://fhir.de/CodeSystem/ifa/pzn" : "~",
-    "supplements http://fhir.de/CodeSystem/ifa/pzn" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -44,11 +44,7 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/profile-slicing-codes" : "-",
-    "supplements http://hl7.org/fhir/test/CodeSystem/profile-slicing-codes" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -96,10 +92,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/profile-slicing-codes" : "-",
-    "supplements http://hl7.org/fhir/test/CodeSystem/profile-slicing-codes" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

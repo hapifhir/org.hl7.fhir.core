@@ -45,10 +45,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://myownsystem.info/sct" : "-",
-    "supplements http://myownsystem.info/sct" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

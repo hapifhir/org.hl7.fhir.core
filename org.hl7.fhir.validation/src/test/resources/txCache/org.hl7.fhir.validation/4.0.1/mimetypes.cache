@@ -29,15 +29,10 @@
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "4032574795720752207"}####
 e: {
   "from-server" : true,
   "class" : "UNKNOWN",
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/ValueSet/mimetypes|4.0.1" : "-7709474314696716325",
-    "CodeSystem urn:ietf:bcp:13" : "-",
-    "supplements urn:ietf:bcp:13" : "-"
-  },
   "error" : "Error from https://tx-dev.fhir.org/r4: Error: The code system 'urn:ietf:bcp:13' cannot be expanded because its codes cannot be iterated or enumerated in any meaningful sense"
 }
 -------------------------------------------------------------------------------------
@@ -71,7 +66,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-1576805826504577584"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -81,8 +76,8 @@ e: {
   "name" : "CapStmtFormatJsonOnly",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:39d06b6a-3cca-424d-b708-e595d4960852",
-    "timestamp" : "2026-12-23T19:26:14.194Z",
+    "identifier" : "urn:uuid:a50153a9-8203-4974-a7e5-77712d40d9da",
+    "timestamp" : "2026-12-23T21:40:01.768Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -108,11 +103,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://example.org/fhir/ValueSet/capstmt-format-json-only|1.0.0" : "-6441016654337124463",
-    "CodeSystem urn:ietf:bcp:13" : "-",
-    "supplements urn:ietf:bcp:13" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

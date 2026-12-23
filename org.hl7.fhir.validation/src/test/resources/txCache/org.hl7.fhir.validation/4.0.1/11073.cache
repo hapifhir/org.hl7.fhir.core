@@ -19,15 +19,11 @@ v: {
   "system" : "urn:iso:std:iso:11073:10101",
   "version" : "2024-12-05",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Validate \"[urn:iso:std:iso:11073:10101#68193 (\"undefined\")]\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Check \"urn:iso:std:iso:11073:10101#68193\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: CodeSystem found: urn:iso:std:iso:11073:10101|2024-12-05 for urn:iso:std:iso:11073:10101|2024-12-05\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: check code in (urn:iso:std:iso:11073:10101) at Coding\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Code \"68193\" found in urn:iso:std:iso:11073:10101|2024-12-05",
+  "diagnostics" : "0ms tx-op\n0ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Validate \"[urn:iso:std:iso:11073:10101#68193 (\"undefined\")]\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Check \"urn:iso:std:iso:11073:10101#68193\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: CodeSystem found: urn:iso:std:iso:11073:10101|2024-12-05 for urn:iso:std:iso:11073:10101|2024-12-05\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: check code in (urn:iso:std:iso:11073:10101) at Coding\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Code \"68193\" found in urn:iso:std:iso:11073:10101|2024-12-05",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem urn:iso:std:iso:11073:10101" : "~",
-    "supplements urn:iso:std:iso:11073:10101" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -54,11 +50,7 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem urn:iso:std:iso:11073:10101" : "~",
-    "supplements urn:iso:std:iso:11073:10101" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -81,15 +73,11 @@ v: {
   "system" : "urn:iso:std:iso:11073:10101",
   "version" : "2024-12-05",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Validate \"[urn:iso:std:iso:11073:10101#68193 (\"undefined\")]\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Check \"urn:iso:std:iso:11073:10101#68193\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: CodeSystem found: urn:iso:std:iso:11073:10101|2024-12-05 for urn:iso:std:iso:11073:10101|2024-12-05\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: check code in (urn:iso:std:iso:11073:10101) at Coding\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Code \"68193\" found in urn:iso:std:iso:11073:10101|2024-12-05",
+  "diagnostics" : "0ms tx-op\n0ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Validate \"[urn:iso:std:iso:11073:10101#68193 (\"undefined\")]\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Check \"urn:iso:std:iso:11073:10101#68193\"\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: CodeSystem found: urn:iso:std:iso:11073:10101|2024-12-05 for urn:iso:std:iso:11073:10101|2024-12-05\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: check code in (urn:iso:std:iso:11073:10101) at Coding\n1ms urn:iso:std:iso:11073:10101/vs|2024-12-05: Code \"68193\" found in urn:iso:std:iso:11073:10101|2024-12-05",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem urn:iso:std:iso:11073:10101" : "~",
-    "supplements urn:iso:std:iso:11073:10101" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -116,10 +104,6 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-,
-  "depends-on" : {
-    "CodeSystem urn:iso:std:iso:11073:10101" : "~",
-    "supplements urn:iso:std:iso:11073:10101" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

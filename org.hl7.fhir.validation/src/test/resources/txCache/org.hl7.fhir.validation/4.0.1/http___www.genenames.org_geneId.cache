@@ -44,10 +44,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://www.genenames.org/geneId" : "-",
-    "supplements http://www.genenames.org/geneId" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

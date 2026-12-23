@@ -67,11 +67,7 @@ v: {
     "expression" : ["Coding.display"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://nucc.org/provider-taxonomy" : "-",
-    "supplements http://nucc.org/provider-taxonomy" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -98,7 +94,7 @@ v: {
   "error" : "The code system 'http://nucc.org/provider-taxonomy' says that a version must be specified when it is referenced (versionNeeded = true), but this coding has no version; Wrong Display Name 'General Practice' for http://nucc.org/provider-taxonomy#208D00000X. Valid display is 'General Practice Physician' (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Validate \"[http://nucc.org/provider-taxonomy#208D00000X (\"General Practice\")]\"\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Check \"http://nucc.org/provider-taxonomy#208D00000X\"\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: CodeSystem found: http://nucc.org/provider-taxonomy|26.1 for http://nucc.org/provider-taxonomy|26.1\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: check code in (http://nucc.org/provider-taxonomy) at Coding\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Code \"208D00000X\" found in http://nucc.org/provider-taxonomy|26.1",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Validate \"[http://nucc.org/provider-taxonomy#208D00000X (\"General Practice\")]\"\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Check \"http://nucc.org/provider-taxonomy#208D00000X\"\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: CodeSystem found: http://nucc.org/provider-taxonomy|26.1 for http://nucc.org/provider-taxonomy|26.1\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: check code in (http://nucc.org/provider-taxonomy) at Coding\n1ms http://hl7.org/fhir/ValueSet/nucc-provider-taxonomy|26.1: Code \"208D00000X\" found in http://nucc.org/provider-taxonomy|26.1",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -142,11 +138,7 @@ v: {
     "expression" : ["Coding.display"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://nucc.org/provider-taxonomy" : "-",
-    "supplements http://nucc.org/provider-taxonomy" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -217,11 +209,7 @@ v: {
     "expression" : ["Coding.display"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://nucc.org/provider-taxonomy" : "-",
-    "supplements http://nucc.org/provider-taxonomy" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -237,7 +225,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "8714909938886679959"}####
 v: {
   "display" : "General Practice Physician",
   "code" : "208D00000X",
@@ -270,11 +258,6 @@ v: {
     "expression" : ["Coding.version"]
   }]
 }
-,
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/us/core/ValueSet/us-core-provider-role--0|4.0.0" : "-",
-    "CodeSystem http://nucc.org/provider-taxonomy" : "-",
-    "supplements http://nucc.org/provider-taxonomy" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

@@ -64,10 +64,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem Location!" : "-",
-    "supplements Location!" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

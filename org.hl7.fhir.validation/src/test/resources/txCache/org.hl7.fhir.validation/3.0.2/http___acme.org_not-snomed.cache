@@ -44,10 +44,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://acme.org/not-snomed" : "-",
-    "supplements http://acme.org/not-snomed" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------

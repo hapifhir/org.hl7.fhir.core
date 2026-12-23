@@ -55,7 +55,7 @@
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-6346040456793264148"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -66,8 +66,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:646452a0-6c50-415e-9306-4123ca1a3978",
-    "timestamp" : "2026-12-23T19:34:00.259Z",
+    "identifier" : "urn:uuid:543c615e-70ee-457b-aab7-bdd31d25ec27",
+    "timestamp" : "2026-12-23T21:47:32.468Z",
     "total" : 2,
     "parameter" : [{
       "name" : "displayLanguage",
@@ -109,12 +109,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -163,7 +157,7 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "8311300385311523439"}####
 e: {
   "source" : tx-dev.fhir.org,
   "valueSet" : {
@@ -174,8 +168,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:e082efb8-d014-4daa-ba8a-63018e971c05",
-    "timestamp" : "2026-12-23T19:34:00.712Z",
+    "identifier" : "urn:uuid:13e6328e-a25c-4144-bee6-148ec5a46977",
+    "timestamp" : "2026-12-23T21:47:32.917Z",
     "total" : 2,
     "parameter" : [{
       "name" : "excludeNested",
@@ -213,12 +207,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------
@@ -237,7 +225,7 @@ e: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-3160794994268588635"}####
 v: {
   "code" : "a",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
@@ -269,13 +257,7 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|0.9.0" : "-",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|0.9.0" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -293,7 +275,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-3160794994268588635"}####
 v: {
   "code" : "b",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
@@ -325,12 +307,6 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-,
-  "depends-on" : {
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
-    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|0.9.0" : "-",
-    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|0.9.0" : "-"
-  }
+
 }
 -------------------------------------------------------------------------------------
