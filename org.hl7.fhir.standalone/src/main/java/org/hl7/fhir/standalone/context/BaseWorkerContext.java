@@ -1663,12 +1663,21 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         t.setResult(txCache.getValidation(t.getCacheToken()));
       }
     }
+    // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
+    // if the server doesn't know the system either
+    Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
+    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
-        if (!t.hasResult()) {
-          boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+        // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
+        // with a value set: the batch only sends its url, so those codes are left to batchFallback, which sends all of it
+        if (!t.hasResult() && !(toServer && vs == null && ValueSetUtilities.isServerSide(t.getCoding().getSystem()))) {
+          Set<String> unknownSystems = new HashSet<>();
           try {
             ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
+            // without it, a code system that isn't here fails the local check with an NPE, and every code from
+            // it goes through batchFallback: a $validate-code each, rather than one batch
+            vsc.setUnknownSystems(unknownSystems);
             vsc.setThrowToServer(toServer);
             ValidationResult res = vsc.validateCode("Coding", t.getCoding());
             if (txCache != null) {
@@ -1680,6 +1689,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             // one, the local error is the answer (#2851)
             if (!toServer) {
               t.setResult(batchFallback(options, t.getCoding(), vs, e));
+            } else if (!unknownSystems.isEmpty()) {
+              localWarnings.put(t, e.getMessage());
             }
           } catch (Exception e) {
             // anything else - a TerminologyServiceProtectionException (e.g. a required supplement that isn't
@@ -1695,6 +1706,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         String codeKey = t.getCoding().hasVersion() ? t.getCoding().getSystem() + "|" + t.getCoding().getVersion() : t.getCoding().getSystem();
         if (!options.isUseServer()) {
           t.setResult(new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, null));
+        } else if (unsupportedCodeSystems.contains(codeKey) && vs == null && localWarnings.containsKey(t)) {
+          t.setResult(unknownCodeSystemWarning(localWarnings.get(t)));
         } else if (unsupportedCodeSystems.contains(codeKey)) {
           // the same answer, and the same issue, as the one code path gives for this - see the note
           // there. Without the issue the message lands on the element rather than on the system, and
@@ -1750,9 +1763,16 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
         if (responseAtIndex.getResource() instanceof Parameters) {
           txResults().checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
-          requestAtIndex.setResult(processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress()));
-          if (txCache != null) {
-            txCache.cacheValidation(requestAtIndex.getCacheToken(), requestAtIndex.getResult(), TerminologyCache.PERMANENT);
+          ValidationResult res = processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress());
+          String localWarning = localWarnings.get(requestAtIndex);
+          if (localWarning != null && !res.isOk() && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && res.getUnknownSystems() != null && res.getUnknownSystems().contains(getCodeKey(requestAtIndex.getCoding()))) {
+            // as validateCode() does: neither this context nor the server knows the code system, and this isn't cached
+            requestAtIndex.setResult(unknownCodeSystemWarning(localWarning));
+          } else {
+            requestAtIndex.setResult(res);
+            if (txCache != null) {
+              txCache.cacheValidation(requestAtIndex.getCacheToken(), res, TerminologyCache.PERMANENT);
+            }
           }
         } else {
           requestAtIndex.setResult(new ValidationResult(IssueSeverity.ERROR, getResponseText(responseAtIndex.getResource()), null).setTxLink(txLog == null ? null : txLog.getLastId()));
