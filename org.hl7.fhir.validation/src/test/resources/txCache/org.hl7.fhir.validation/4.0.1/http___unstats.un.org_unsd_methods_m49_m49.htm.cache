@@ -64,7 +64,11 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://unstats.un.org/unsd/methods/m49/m49.htm" : "-",
+    "supplements http://unstats.un.org/unsd/methods/m49/m49.htm" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -132,6 +136,10 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://unstats.un.org/unsd/methods/m49/m49.htm" : "-",
+    "supplements http://unstats.un.org/unsd/methods/m49/m49.htm" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

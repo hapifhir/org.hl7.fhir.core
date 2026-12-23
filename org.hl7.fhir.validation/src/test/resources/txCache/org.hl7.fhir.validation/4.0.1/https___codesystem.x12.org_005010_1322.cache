@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem https://codesystem.x12.org/005010/1322" : "-",
+    "supplements https://codesystem.x12.org/005010/1322" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

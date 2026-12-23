@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem https://gen.kanta.fi/fhir/tahdonilmaisut/figen-cs-consentcategory" : "-",
+    "supplements https://gen.kanta.fi/fhir/tahdonilmaisut/figen-cs-consentcategory" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

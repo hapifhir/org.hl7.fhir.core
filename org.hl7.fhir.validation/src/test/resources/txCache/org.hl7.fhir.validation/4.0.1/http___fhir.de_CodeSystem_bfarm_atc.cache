@@ -64,6 +64,11 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-
+,
+  "depends-on" : {
+    "ValueSet http://fhir.de/ValueSet/bfarm/atc|1.0.0" : "6200025106662400263",
+    "CodeSystem http://fhir.de/CodeSystem/bfarm/atc" : "-1459533885457225606",
+    "supplements http://fhir.de/CodeSystem/bfarm/atc" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

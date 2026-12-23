@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://spms.min-saude.pt/valueset-list" : "-",
+    "supplements http://spms.min-saude.pt/valueset-list" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

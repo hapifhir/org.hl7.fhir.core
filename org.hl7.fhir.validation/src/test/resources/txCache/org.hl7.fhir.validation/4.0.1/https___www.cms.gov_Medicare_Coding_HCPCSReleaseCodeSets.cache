@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "-",
+    "supplements https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

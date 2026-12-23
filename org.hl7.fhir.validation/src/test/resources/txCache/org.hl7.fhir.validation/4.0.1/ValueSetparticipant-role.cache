@@ -43,6 +43,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/ValueSet/participant-role" : "-",
+    "supplements http://hl7.org/fhir/ValueSet/participant-role" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

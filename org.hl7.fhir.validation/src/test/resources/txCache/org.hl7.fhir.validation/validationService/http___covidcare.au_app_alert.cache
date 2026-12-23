@@ -49,7 +49,11 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://covidcare.au/app/alert" : "-",
+    "supplements http://covidcare.au/app/alert" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -102,6 +106,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://covidcare.au/app/alert" : "-",
+    "supplements http://covidcare.au/app/alert" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

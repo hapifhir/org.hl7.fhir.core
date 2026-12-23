@@ -44,6 +44,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://example.org" : "-",
+    "supplements http://example.org" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

@@ -25,7 +25,7 @@ v: {
   "error" : "Wrong Display Name 'SARS-COV-2 (COVID-19) vaccine, mRNA, spike protein, LNP, preservative free, 100 mcg/0.5mL dose' for http://hl7.org/fhir/sid/cvx#207. Valid display is 'COVID-19, mRNA, LNP-S, PF, 100 mcg/0.5mL dose or 50 mcg/0.25mL dose' (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"SARS-COV-2 (COVID-19) vaccine, mRNA, spike protein, LNP, preservative free, 100 mcg/0.5mL dose\")]\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#207\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"SARS-COV-2 (COVID-19) vaccine, mRNA, spike protein, LNP, preservative free, 100 mcg/0.5mL dose\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#207\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -49,7 +49,11 @@ v: {
     "expression" : ["CodeableConcept.coding[0].display"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -80,14 +84,18 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "code" : "197",
   "display" : "Influenza, high-dose, quadrivalent, PF"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
   "resourceType" : "Parameters",
   "parameter" : [{
     "name" : "profile-url",
@@ -108,7 +116,11 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -161,7 +173,11 @@ v: {
     "expression" : ["CodeableConcept.coding[0].display"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -187,11 +203,15 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#141 (\"Influenza, split virus, trivalent, preservative\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#141\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"141\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#141 (\"Influenza, split virus, trivalent, preservative\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#141\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"141\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -221,7 +241,11 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -247,11 +271,15 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#20 (\"diphtheria, tetanus toxoids and acellular pertussis vaccine\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#20\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"20\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#20 (\"diphtheria, tetanus toxoids and acellular pertussis vaccine\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#20\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"20\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -277,11 +305,15 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#138 (\"tetanus and diphtheria toxoids, not adsorbed, for adult use\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#138\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"138\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#138 (\"tetanus and diphtheria toxoids, not adsorbed, for adult use\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#138\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"138\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -311,7 +343,11 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -340,7 +376,11 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -363,11 +403,16 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#208 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#208\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"208\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#208 (\"undefined\")]\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#208\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"208\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2" : "3060266873939324315",
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -391,7 +436,7 @@ v: {
   "error" : "Unknown code '209' in the CodeSystem 'http://hl7.org/fhir/sid/cvx' version '20250715'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#209 (\"undefined\")]\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#209\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"209\" not found in http://hl7.org/fhir/sid/cvx|20250715: undefined",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#209 (\"undefined\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#209\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"209\" not found in http://hl7.org/fhir/sid/cvx|20250715: undefined",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -415,7 +460,11 @@ v: {
     "expression" : ["CodeableConcept.coding[0].code"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -439,7 +488,7 @@ v: {
   "error" : "The provided code 'http://hl7.org/fhir/sid/cvx#209' is not in the value set 'http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2'; Unknown code '209' in the CodeSystem 'http://hl7.org/fhir/sid/cvx' version '20250715'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#209 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#209\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"209\" not found in http://hl7.org/fhir/sid/cvx|20250715: undefined",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#209 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#209\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"209\" not found in http://hl7.org/fhir/sid/cvx|20250715: undefined",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -483,7 +532,12 @@ v: {
     "expression" : ["Coding.code"]
   }]
 }
-
+,
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2" : "3060266873939324315",
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -512,7 +566,11 @@ v: {
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -537,11 +595,15 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"undefined\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#207\"\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"undefined\")]\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#207\"\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -564,11 +626,16 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#210 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#210\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"210\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#210 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#210\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"210\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
+,
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2" : "3060266873939324315",
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -591,38 +658,15 @@ v: {
   "system" : "http://hl7.org/fhir/sid/cvx",
   "version" : "20250715",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#207\"\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n2ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Analysing http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2 for validation purposes\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Prepare include[0]: \"(http://hl7.org/fhir/sid/cvx)\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: \"http://hl7.org/fhir/sid/cvx|20250715\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Validate \"[http://hl7.org/fhir/sid/cvx#207 (\"undefined\")]\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Check \"http://hl7.org/fhir/sid/cvx#207\"\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n1ms http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2: Code \"207\" found in http://hl7.org/fhir/sid/cvx|20250715",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://hl7.org/fhir/sid/cvx",
-  "code" : "197",
-  "display" : "Influenza, high-dose, quadrivalent, PF"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "display" : "Influenza, high-dose, split virus, quadrivalent, injectable, preservative free",
-  "code" : "197",
-  "system" : "http://hl7.org/fhir/sid/cvx",
-  "version" : "20250715",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n5ms http://hl7.org/fhir/sid/cvx/vs|20250715: Validate \"[http://hl7.org/fhir/sid/cvx#197 (\"Influenza, high-dose, quadrivalent, PF\")]\"\n5ms http://hl7.org/fhir/sid/cvx/vs|20250715: Check \"http://hl7.org/fhir/sid/cvx#197\"\n5ms http://hl7.org/fhir/sid/cvx/vs|20250715: CodeSystem found: http://hl7.org/fhir/sid/cvx|20250715 for http://hl7.org/fhir/sid/cvx|20250715\n5ms http://hl7.org/fhir/sid/cvx/vs|20250715: check code in (http://hl7.org/fhir/sid/cvx) at Coding\n5ms http://hl7.org/fhir/sid/cvx/vs|20250715: Code \"197\" found in http://hl7.org/fhir/sid/cvx|20250715",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
+,
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/uv/shc-vaccination/ValueSet/vaccine-cvx|0.6.2" : "3060266873939324315",
+    "CodeSystem http://hl7.org/fhir/sid/cvx" : "~",
+    "supplements http://hl7.org/fhir/sid/cvx" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

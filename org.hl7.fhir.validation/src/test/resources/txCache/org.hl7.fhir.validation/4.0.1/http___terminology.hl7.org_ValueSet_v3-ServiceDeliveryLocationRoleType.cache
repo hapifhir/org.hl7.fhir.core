@@ -43,6 +43,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://terminology.hl7.org/ValueSet/v3-ServiceDeliveryLocationRoleType" : "-",
+    "supplements http://terminology.hl7.org/ValueSet/v3-ServiceDeliveryLocationRoleType" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

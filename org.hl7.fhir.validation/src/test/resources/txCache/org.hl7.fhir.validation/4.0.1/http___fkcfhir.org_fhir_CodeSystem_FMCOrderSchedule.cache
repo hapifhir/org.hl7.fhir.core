@@ -44,6 +44,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://fkcfhir.org/fhir/CodeSystem/FMCOrderSchedule" : "-",
+    "supplements http://fkcfhir.org/fhir/CodeSystem/FMCOrderSchedule" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

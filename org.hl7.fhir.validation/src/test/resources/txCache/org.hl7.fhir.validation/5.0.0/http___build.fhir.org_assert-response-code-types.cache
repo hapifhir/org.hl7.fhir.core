@@ -47,6 +47,12 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://build.fhir.org/assert-response-code-types" : "-",
+    "supplements http://build.fhir.org/assert-response-code-types" : "-",
+    "CodeSystem http://build.fhir.org/assert-response-code-types|4.4.0" : "-",
+    "supplements http://build.fhir.org/assert-response-code-types|4.4.0" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

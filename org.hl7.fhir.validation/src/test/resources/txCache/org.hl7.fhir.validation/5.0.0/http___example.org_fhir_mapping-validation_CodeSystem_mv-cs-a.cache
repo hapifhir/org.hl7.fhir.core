@@ -17,6 +17,10 @@
   }]
 }}####
 s: {
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
+    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
+  },
   "result" : false
 }
 -------------------------------------------------------------------------------------
@@ -38,6 +42,10 @@ s: {
   }]
 }}####
 s: {
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
+    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
+  },
   "result" : false
 }
 -------------------------------------------------------------------------------------
@@ -59,6 +67,10 @@ s: {
   }]
 }}####
 s: {
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
+    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
+  },
   "result" : true
 }
 -------------------------------------------------------------------------------------
@@ -80,6 +92,10 @@ s: {
   }]
 }}####
 s: {
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
+    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
+  },
   "result" : true
 }
 -------------------------------------------------------------------------------------
@@ -101,6 +117,10 @@ s: {
   }]
 }}####
 s: {
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "8001901034611731880",
+    "supplements http://example.org/fhir/mapping-validation/CodeSystem/mv-cs-a" : "-"
+  },
   "result" : false
 }
 -------------------------------------------------------------------------------------

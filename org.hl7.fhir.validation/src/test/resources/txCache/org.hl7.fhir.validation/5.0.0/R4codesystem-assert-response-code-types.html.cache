@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://hl7.org/fhir/R4/codesystem-assert-response-code-types.html" : "-",
+    "supplements http://hl7.org/fhir/R4/codesystem-assert-response-code-types.html" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

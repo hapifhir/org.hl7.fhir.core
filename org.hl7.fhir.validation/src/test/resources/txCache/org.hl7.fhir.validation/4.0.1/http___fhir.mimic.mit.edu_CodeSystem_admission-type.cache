@@ -44,6 +44,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://fhir.mimic.mit.edu/CodeSystem/admission-type" : "-",
+    "supplements http://fhir.mimic.mit.edu/CodeSystem/admission-type" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

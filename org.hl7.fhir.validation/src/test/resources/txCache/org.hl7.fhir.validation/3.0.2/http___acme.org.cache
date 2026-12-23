@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://acme.org" : "-",
+    "supplements http://acme.org" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

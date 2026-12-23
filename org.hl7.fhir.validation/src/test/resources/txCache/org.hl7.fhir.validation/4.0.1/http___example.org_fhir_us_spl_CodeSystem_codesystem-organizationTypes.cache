@@ -44,6 +44,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://example.org/fhir/us/spl/CodeSystem/codesystem-organizationTypes" : "-",
+    "supplements http://example.org/fhir/us/spl/CodeSystem/codesystem-organizationTypes" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

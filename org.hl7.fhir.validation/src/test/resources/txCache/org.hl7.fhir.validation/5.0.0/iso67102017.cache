@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem urn:iso:std:iso:6710:2017" : "-",
+    "supplements urn:iso:std:iso:6710:2017" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

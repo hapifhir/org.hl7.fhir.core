@@ -44,6 +44,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://terminology.gene.com/fhir/usix/uapi/CodeSystem/uapi-sr-type" : "-",
+    "supplements http://terminology.gene.com/fhir/usix/uapi/CodeSystem/uapi-sr-type" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

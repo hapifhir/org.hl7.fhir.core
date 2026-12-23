@@ -54,8 +54,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:bd0d5f71-aaf4-492a-9b74-7fde0fc6eb1f",
-    "timestamp" : "2026-12-08T11:32:27.753Z",
+    "identifier" : "urn:uuid:8b45d7cd-dd8f-452c-b511-265c217647fb",
+    "timestamp" : "2026-12-23T19:34:01.776Z",
     "total" : 2,
     "parameter" : [{
       "name" : "excludeNested",
@@ -101,6 +101,13 @@ e: {
     }]
   }
 },
+  "depends-on" : {
+    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exp-sub" : "2556489377355735224",
+    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-2445388515815947075",
+    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs" : "-",
+    "CodeSystem http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-2445388515815947075",
+    "supplements http://hl7.org/fhir/test/CodeSystem/vs-exp-cs|1.0.0" : "-"
+  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

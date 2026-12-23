@@ -45,6 +45,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://fhir.whatever.com/codes/AllergyClinicalStatus" : "-",
+    "supplements http://fhir.whatever.com/codes/AllergyClinicalStatus" : "-"
+  }
 }
 -------------------------------------------------------------------------------------

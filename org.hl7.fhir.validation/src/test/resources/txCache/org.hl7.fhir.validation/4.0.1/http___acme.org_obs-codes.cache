@@ -44,7 +44,11 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://acme.org/obs-codes" : "-",
+    "supplements http://acme.org/obs-codes" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
 {"code" : {
@@ -92,6 +96,10 @@ v: {
     "expression" : ["Coding.system"]
   }]
 }
-
+,
+  "depends-on" : {
+    "CodeSystem http://acme.org/obs-codes" : "-",
+    "supplements http://acme.org/obs-codes" : "-"
+  }
 }
 -------------------------------------------------------------------------------------
