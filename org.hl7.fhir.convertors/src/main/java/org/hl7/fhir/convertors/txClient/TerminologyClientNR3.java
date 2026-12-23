@@ -235,7 +235,11 @@ public class TerminologyClientNR3 implements ITerminologyClientN {
 
   @Override
   public Bundle batch(Bundle batch) {
-    return (Bundle) VersionConvertorFactory_30_N.convertResource(client.transaction((org.hl7.fhir.dstu3.model.Bundle) VersionConvertorFactory_30_N.convertResource(batch)));
+    try {
+      return (Bundle) VersionConvertorFactory_30_N.convertResource(client.transaction((org.hl7.fhir.dstu3.model.Bundle) VersionConvertorFactory_30_N.convertResource(batch)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
@@ -410,17 +414,29 @@ public class TerminologyClientNR3 implements ITerminologyClientN {
 
   @Override
   public Parameters translate(Parameters params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_N.convertResource(client.transform((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    try {
+      return (Parameters) VersionConvertorFactory_30_N.convertResource(client.transform((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
   public Parameters doCompare(Parameters params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_N.convertResource(client.doCompare((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    try {
+      return (Parameters) VersionConvertorFactory_30_N.convertResource(client.doCompare((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
   public ConceptMap closure(Parameters params) throws FHIRException {
-    return (ConceptMap) VersionConvertorFactory_30_N.convertResource(client.closure((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    try {
+      return (ConceptMap) VersionConvertorFactory_30_N.convertResource(client.closure((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_N.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override

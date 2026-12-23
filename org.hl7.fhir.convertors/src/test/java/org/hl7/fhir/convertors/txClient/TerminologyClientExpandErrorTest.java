@@ -20,6 +20,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -224,8 +225,11 @@ class TerminologyClientExpandErrorTest {
       p.addParameter("code", "x");
       for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
           fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.lookupCode(java.util.Map.of("code", "x"))), fails(() -> tc.search("CodeSystem", "?url=x")),
-          fails(() -> tc.read("CodeSystem", "x")))) {
+          fails(() -> tc.read("CodeSystem", "x")), fails(() -> tc.translate(p)), fails(() -> tc.validateResource(p)),
+          fails(() -> tc.batch(new org.hl7.fhir.model.core.Bundle())), fails(() -> tc.doCompare(p)), fails(() -> tc.closure(p)))) {
         assertTrue(isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
+        assertEquals(404, ((org.hl7.fhir.services.client.EFhirClientException) e).getCode(), tc.getClass().getSimpleName());
+        assertNotNull(e.getCause(), tc.getClass().getSimpleName());
       }
     }
     for (ITerminologyClient5 tc : List.of(r3(), r4())) {
@@ -233,7 +237,8 @@ class TerminologyClientExpandErrorTest {
       p.addParameter("code", "x");
       for (Exception e : List.of(expand(tc), fails(() -> tc.validateVS(p)), fails(() -> tc.validateCS(p)), fails(() -> tc.batchValidateVS(p)),
           fails(() -> tc.batchValidateCS(p)), fails(() -> tc.subsumes(p)), fails(() -> tc.lookupCode(p)), fails(() -> tc.lookupCode(java.util.Map.of("code", "x"))), fails(() -> tc.search("CodeSystem", "?url=x")),
-          fails(() -> tc.read("CodeSystem", "x")))) {
+          fails(() -> tc.read("CodeSystem", "x")), fails(() -> tc.translate(p)), fails(() -> tc.validateResource(p)),
+          fails(() -> tc.batch(new org.hl7.fhir.r5.model.Bundle())), fails(() -> tc.doCompare(p)))) {
         assertTrue(TerminologyClientContext.isCacheGone(e), tc.getClass().getSimpleName() + ": " + e);
       }
     }

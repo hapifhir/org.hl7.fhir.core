@@ -873,7 +873,17 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     VersionResolutionRules rules = ExtensionUtilities.getVersionResolutionRules(ctxt);
-    CodeSystem cs = context.fetchSupplementedCodeSystem(system, rules, version, supplements, source);
+    CodeSystem cs;
+    try {
+      cs = context.fetchSupplementedCodeSystem(system, rules, version, supplements, source);
+    } catch (TerminologyServiceProtectionException e) {
+      if (!I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT.equals(e.getMsgId())) {
+        throw e;
+      }
+      // the system is a supplement's url. That's reported on the coding by whoever asked for this (they check
+      // that what they get isn't a supplement), so they get the supplement itself
+      cs = context.fetchResource(CodeSystem.class, system, rules, version, source);
+    }
     if (cs == null) {
       cs = findSpecialCodeSystem(system, version);
     }

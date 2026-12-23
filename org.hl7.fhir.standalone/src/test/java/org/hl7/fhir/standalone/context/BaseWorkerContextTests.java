@@ -506,6 +506,29 @@ public class BaseWorkerContextTests {
     return res;
   }
 
+  /**
+   * That the server doesn't support a code system is remembered like any other failure: until a server loses its
+   * cache, or for the failure memory. Before, the server was never asked about the code system again
+   */
+  @Test
+  void unknownCodeSystemIsAskedAboutAgainAfterAWhile() throws IOException {
+    ValidationOptions validationOptions = setUpUnknownSystem();
+    Mockito.doReturn(unknownSystemAnswer()).when(context).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "a", null), null, null);
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "b", null), null, null);
+    Mockito.verify(context, times(1)).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.getTxClientManager().serverCacheLost();
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "c", null), null, null);
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "d", null), null, null);
+    Mockito.verify(context, times(2)).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.getTxClientManager().setFailureMemoryMs(0); // too old now
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "e", null), null, null);
+    Mockito.verify(context, times(3)).validateOnServer2(any(), isNull(), any(), any(), any());
+  }
+
   @Test
   void unknownCodeSystemIsOnlyAskedAboutOnce() throws IOException {
     ValidationOptions validationOptions = setUpUnknownSystem();

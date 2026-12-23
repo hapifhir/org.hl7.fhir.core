@@ -663,6 +663,9 @@ public interface IWorkerContext {
   /**
    * Like fetchCodeSystem, except that the context will find any CodeSysetm supplements and merge them into the
    * definition that's returned
+   * <p>
+   * A supplement is not a code system: if what is found is a supplement (the url is a supplement's, or a supplement
+   * has the url of the code system it supplements), this throws a FHIRException that says so
    * @param system the URL of the resource, optionally with a |version suffix
    * @param rules - additional rules that apply when resolving the version to use
    */
@@ -678,6 +681,9 @@ public interface IWorkerContext {
    * appropriate means:
    *  - found in specified supplements, which should be built from parameters and value set extensions
    *  - marked as a langpack in the supplement
+   * <p>
+   * A supplement is not a code system: if what is found is a supplement (the url is a supplement's, or a supplement
+   * has the url of the code system it supplements), this throws a FHIRException that says so
    * @param system the URL of the resource, optionally with a |version suffix
    * @param rules - additional rules that apply when resolving the version to use
    * @param version the version. Don't provide both a version and a |version suffix

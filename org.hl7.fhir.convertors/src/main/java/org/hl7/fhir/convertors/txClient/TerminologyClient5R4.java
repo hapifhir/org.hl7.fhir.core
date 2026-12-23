@@ -275,8 +275,12 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
 
   @Override
   public Bundle batch(Bundle batch) {
-    org.hl7.fhir.r4.model.Bundle result = client.transaction((org.hl7.fhir.r4.model.Bundle) convertResource("validateBatch", "request", batch));
-    return result == null ? null : (Bundle) convertResource("validateBatch", "response", result);
+    try {
+      org.hl7.fhir.r4.model.Bundle result = client.transaction((org.hl7.fhir.r4.model.Bundle) convertResource("validateBatch", "request", batch));
+      return result == null ? null : (Bundle) convertResource("validateBatch", "response", result);
+    } catch (EFhirClientException e) {
+      throw callerError("validateBatch", e);
+    }
   }
 
   @Override
@@ -438,7 +442,11 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
 
   @Override
   public Parameters doCompare(Parameters params) throws FHIRException {
-    return (Parameters) convertResource("compare", "response", client.doCompare((org.hl7.fhir.r4.model.Parameters) convertResource("compare", "request", params)));
+    try {
+      return (Parameters) convertResource("compare", "response", client.doCompare((org.hl7.fhir.r4.model.Parameters) convertResource("compare", "request", params)));
+    } catch (EFhirClientException e) {
+      throw callerError("compare", e);
+    }
   }
 
   private org.hl7.fhir.r4.model.Resource convertResource(String name, String mode, org.hl7.fhir.r5.model.Resource resource) {
@@ -489,9 +497,9 @@ public class TerminologyClient5R4 implements ITerminologyClient5 {
     try {
       org.hl7.fhir.r4.model.Resource r2 = convertResource("validate", "request", res);
       Resource p2 = client.validate(r2, null);
-      return (OperationOutcome) convertResource("validateVS", "response", p2);
+      return (OperationOutcome) convertResource("validate", "response", p2);
     } catch (EFhirClientException e) {
-      throw callerError("validateVS", e);
+      throw callerError("validate", e);
     }
   }
   

@@ -266,8 +266,12 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
 
   @Override
   public Bundle batch(Bundle batch) {
-    org.hl7.fhir.r5.model.Bundle result = client.transaction((org.hl7.fhir.r5.model.Bundle) convertResource("validateBatch", "request", batch));
-    return result == null ? null : (Bundle) convertResource("validateBatch", "response", result);
+    try {
+      org.hl7.fhir.r5.model.Bundle result = client.transaction((org.hl7.fhir.r5.model.Bundle) convertResource("validateBatch", "request", batch));
+      return result == null ? null : (Bundle) convertResource("validateBatch", "response", result);
+    } catch (EFhirClientException e) {
+      throw callerError("validateBatch", e);
+    }
   }
 
   @Override
@@ -429,12 +433,20 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
 
   @Override
   public Parameters doCompare(Parameters params) throws FHIRException {
-    return (Parameters) convertResource("compare", "response", client.doCompare((org.hl7.fhir.r5.model.Parameters) convertResource("compare", "request", params)));
+    try {
+      return (Parameters) convertResource("compare", "response", client.doCompare((org.hl7.fhir.r5.model.Parameters) convertResource("compare", "request", params)));
+    } catch (EFhirClientException e) {
+      throw callerError("compare", e);
+    }
   }
 
   @Override
   public ConceptMap closure(Parameters params) throws FHIRException {
-    return (ConceptMap) convertResource("closure", "response", client.closure((org.hl7.fhir.r5.model.Parameters) convertResource("closure", "request", params)));
+    try {
+      return (ConceptMap) convertResource("closure", "response", client.closure((org.hl7.fhir.r5.model.Parameters) convertResource("closure", "request", params)));
+    } catch (EFhirClientException e) {
+      throw callerError("closure", e);
+    }
   }
 
   private Resource convertResource(String name, String mode, org.hl7.fhir.r5.model.Resource resource) {
@@ -485,9 +497,9 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
     try {
       org.hl7.fhir.r5.model.Resource r2 = convertResource("validate", "request", res);
       org.hl7.fhir.r5.model.Resource p2 = client.validate(r2, null);
-      return (OperationOutcome) convertResource("validateVS", "response", p2);
+      return (OperationOutcome) convertResource("validate", "response", p2);
     } catch (EFhirClientException e) {
-      throw callerError("validateVS", e);
+      throw callerError("validate", e);
     }
   }
   

@@ -227,6 +227,13 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
   // once, and if that fails too, not for that long again (as for the registry)
   private static final int MAX_SERVER_FAILURES = 3;
 
+  // the code systems (system, or system|version) that a server said it doesn't support, and when it said so
+  // (System.nanoTime). Remembered like the other failures: for failureMemoryMs, or until a server loses its cache,
+  // since the server that was asked may have been the wrong one (the registry couldn't be asked), or may have the
+  // code system by now. Read and written by every validation, on any thread: synchronized (not concurrent, which
+  // refuses null)
+  private final Map<String, Long> unsupportedCodeSystems = Collections.synchronizedMap(new HashMap<>());
+
   private static final boolean IGNORE_TX_REGISTRY = false;
   
   private ITerminologyClientFactoryN factory;
@@ -330,6 +337,10 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     resMap.putAll(other.resMap);
     unknownHosts.addAll(other.unknownHosts);
     serverFailures.putAll(other.serverFailures);
+    // putAll reads the other's one at a time, without its lock
+    synchronized (other.unsupportedCodeSystems) {
+      unsupportedCodeSystems.putAll(other.unsupportedCodeSystems);
+    }
     useEcosystem = other.useEcosystem;
     ecosystemfailCount = other.ecosystemfailCount;
     synchronized (other.tableLock) {
@@ -1009,6 +1020,33 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
   }
 
   /** Whether a failure that happened then (System.nanoTime()) is too old to be relied on, so what failed is to be asked again */
+  /**
+   * A server said that it doesn't support this code system, so the servers aren't asked about it again for a while
+   * (see isUnsupportedCodeSystem)
+   *
+   * @param key the system, or system|version
+   */
+  public void seeUnsupportedCodeSystem(String key) {
+    unsupportedCodeSystems.put(key, System.nanoTime());
+  }
+
+  /**
+   * Whether a server said that it doesn't support this code system (seeUnsupportedCodeSystem), not longer ago than
+   * the failure memory (setFailureMemoryMs), and with no server losing its cache since. After that the servers are
+   * asked again
+   */
+  public boolean isUnsupportedCodeSystem(String key) {
+    Long at = unsupportedCodeSystems.get(key);
+    if (at == null) {
+      return false;
+    }
+    if (isExpired(at)) {
+      unsupportedCodeSystems.remove(key, at);
+      return false;
+    }
+    return true;
+  }
+
   private boolean isExpired(long failedAt) {
     return System.nanoTime() - failedAt >= TimeUnit.MILLISECONDS.toNanos(failureMemoryMs);
   }
@@ -1058,6 +1096,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       useEcosystem = monitorServiceURL != null;
     }
     forgetFallbackRoutes();
+    unsupportedCodeSystems.clear();
     TerminologyCache c = cache;
     if (c != null) {
       c.forgetServerFailures();

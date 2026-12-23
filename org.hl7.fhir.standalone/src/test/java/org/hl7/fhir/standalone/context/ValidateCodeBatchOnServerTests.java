@@ -288,6 +288,43 @@ class ValidateCodeBatchOnServerTests {
   }
 
   /**
+   * A value set the options say to send by url goes with its version only when the server's cache holds it, and that
+   * is decided when the request is made. A request that had the version while the cache was there doesn't keep it when
+   * it is made again for a new cache, which doesn't have the value set. Before, the version was decided when the
+   * request was built, from what the cache held then
+   */
+  @Test
+  void aValueSetSentByUrlHasItsVersionOnlyWhileTheCacheHoldsIt() {
+    ValueSet vs = valueSet(VS_URL);
+    held.add(VS_URL); // the server knows it anyway
+    validate(options.withVsAsUrl(), vs, "a", "b");
+    validate(options, vs, "c", "d");
+    validate(options.withVsAsUrl(), vs, "e", "f");
+    doAnswer(inv -> {
+      batches.add(inv.getArgument(0));
+      throw cacheGone();
+    }).doAnswer(inv -> answerBatch(inv.getArgument(0))).when(server).batchValidateVS(any());
+    validate(options.withVsAsUrl(), vs, "g", "h");
+
+    assertEquals(5, batches.size());
+    assertNamedWithoutVersion(batches.get(0));
+    assertSentInFull(batches.get(1), vs);
+    assertSentByUrl(batches.get(2), vs, 2);
+    assertSentByUrl(batches.get(3), vs, 2);
+    assertEquals("c2", context.getTxClientManager().getMaster().getCacheId());
+    assertNamedWithoutVersion(batches.get(4));
+  }
+
+  private static void assertNamedWithoutVersion(Parameters batch) {
+    assertTrue(batch.getParameters("valueSet").isEmpty());
+    assertEquals(VS_URL, batch.getParameterValue("url").primitiveValue());
+    assertFalse(batch.hasParameter("valueSetVersion"));
+    for (Parameters v : validations(batch)) {
+      assertFalse(v.hasParameter("valueSetVersion"));
+    }
+  }
+
+  /**
    * What the value set depends on goes with it, once, at the top level: here a supplement to the version of the code
    * system that the expansion parameters fix. The expansion parameters are on each validation, where servers read them
    */

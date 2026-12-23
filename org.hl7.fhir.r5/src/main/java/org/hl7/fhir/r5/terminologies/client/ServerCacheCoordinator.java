@@ -225,11 +225,22 @@ public final class ServerCacheCoordinator {
     Collection<String> prepare(int attempt);
 
     /**
+     * Called after each {@link #prepare}.
+     *
+     * @return the keys of the resources that the request sends nothing of, but says more about if the server holds them
+     * (the version of a value set it names by url). They are never claimed, and never recorded: the request only
+     * learns, with everything else that is decided for it, whether the server holds them. Empty by default
+     */
+    default Collection<String> refersTo() {
+      return Collections.emptySet();
+    }
+
+    /**
      * Send the request built by the last {@link #prepare}.
      *
      * @param byReference the keys of the resources the server holds: the request leaves them out (or names them, for
      *                    an operation's own value set). Everything else it sends in full. A subset of what prepare
-     *                    returned
+     *                    and refersTo returned
      * @return the server's answer. An exception is the server's error (or the client's)
      */
     T send(Set<String> byReference);
@@ -495,7 +506,7 @@ public final class ServerCacheCoordinator {
     boolean asked = false;
     for (int attempt = 0; ; attempt++) {
       Collection<String> needs = request.prepare(attempt);
-      Ticket ticket = admit(needs);
+      Ticket ticket = admit(needs, request.refersTo());
       T answer = null;
       RuntimeException error = null;
       Boolean added;
@@ -543,14 +554,14 @@ public final class ServerCacheCoordinator {
   }
 
   /** rules 1 and 2: wait while the session starts, and for any resource another request is uploading */
-  private Ticket admit(Collection<String> needs) {
+  private Ticket admit(Collection<String> needs, Collection<String> refersTo) {
     lock.lock();
     try {
       while (true) {
         while (state == SessionState.STARTING) {
           awaitToBeAdmitted();
         }
-        if (state != SessionState.ACTIVE || needs.isEmpty()) {
+        if (state != SessionState.ACTIVE || (needs.isEmpty() && refersTo.isEmpty())) {
           // no cache, or nothing to decide: everything goes as it was built
           return issue(Collections.emptySet(), Collections.emptySet());
         }
@@ -575,6 +586,12 @@ public final class ServerCacheCoordinator {
             byReference.add(key);
           } else {
             claims.add(key);
+          }
+        }
+        for (String key : refersTo) {
+          // only what is there now: one on its way is nothing to wait for, since the request doesn't send it
+          if (holdings.get(key) == PRESENT) {
+            byReference.add(key);
           }
         }
         Ticket ticket = issue(claims, byReference);

@@ -147,6 +147,7 @@ class ServerCacheCoordinatorTests {
   private class Step implements ServerCacheCoordinator.Request<String> {
     private final String name;
     private final Set<String> needs;
+    private Set<String> refersTo = Set.of();
     /** the answer to each attempt: a String, or a RuntimeException or Error to throw */
     private final Map<Integer, Object> answers = new HashMap<>();
     /** what the server says in X-Cache-Added in its answer to each attempt (none if not given) */
@@ -160,6 +161,12 @@ class ServerCacheCoordinatorTests {
       this.name = name;
       this.needs = Set.of(needs);
       this.release = new CountDownLatch(held ? 1 : 0);
+    }
+
+    /** what the request sends nothing of, but wants to know whether the server holds */
+    Step refersTo(String... keys) {
+      refersTo = Set.of(keys);
+      return this;
     }
 
     Step answer(int attempt, Object answer) {
@@ -177,6 +184,11 @@ class ServerCacheCoordinatorTests {
     public Collection<String> prepare(int attempt) {
       this.attempt = attempt;
       return needs;
+    }
+
+    @Override
+    public Collection<String> refersTo() {
+      return refersTo;
     }
 
     @Override
@@ -678,6 +690,19 @@ class ServerCacheCoordinatorTests {
     assertTrue(TerminologyClientContext.isCacheGone(e.getCause()));
     assertEquals(1 + ServerCacheCoordinator.MAX_SESSION_RETRIES, s.sent.size());
     assertEquals(2, started.get(), "a new cache the first time; the second time, the next request finds out");
+  }
+
+  /** a resource a request only refers to: it is told whether the server has it, and nothing is claimed or recorded */
+  @Test
+  void aResourceARequestOnlyRefersToIsNeverClaimedOrRecorded() throws Exception {
+    ServerCacheCoordinator co = active();
+    Step s = new Step("s", false).refersTo(X);
+    get(run(co, s));
+    assertFalse(co.isHeld(X), "it wasn't sent");
+    get(run(co, new Step("u", false, X)));
+    assertTrue(co.isHeld(X));
+    get(run(co, s));
+    assertEquals(List.of("0:c1:[]", "0:c1:[" + X + "]"), s.sent);
   }
 
   @Test

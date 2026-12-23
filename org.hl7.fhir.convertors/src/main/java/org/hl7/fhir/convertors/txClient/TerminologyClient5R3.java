@@ -227,7 +227,11 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
 
   @Override
   public Bundle batch(Bundle batch) {
-    return (Bundle) VersionConvertorFactory_30_50.convertResource(client.transaction((org.hl7.fhir.dstu3.model.Bundle) VersionConvertorFactory_30_50.convertResource(batch)));
+    try {
+      return (Bundle) VersionConvertorFactory_30_50.convertResource(client.transaction((org.hl7.fhir.dstu3.model.Bundle) VersionConvertorFactory_30_50.convertResource(batch)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
@@ -402,12 +406,20 @@ public class TerminologyClient5R3 implements ITerminologyClient5 {
 
   @Override
   public Parameters translate(Parameters params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_50.convertResource(client.transform((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    try {
+      return (Parameters) VersionConvertorFactory_30_50.convertResource(client.transform((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override
   public Parameters doCompare(Parameters params) throws FHIRException {
-    return (Parameters) VersionConvertorFactory_30_50.convertResource(client.doCompare((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    try {
+      return (Parameters) VersionConvertorFactory_30_50.convertResource(client.doCompare((org.hl7.fhir.dstu3.model.Parameters) VersionConvertorFactory_30_50.convertResource(params)));
+    } catch (EFhirClientException e) {
+      throw callerError(e);
+    }
   }
 
   @Override

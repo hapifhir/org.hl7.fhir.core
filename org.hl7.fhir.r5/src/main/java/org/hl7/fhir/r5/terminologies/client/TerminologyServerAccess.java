@@ -94,6 +94,11 @@ public class TerminologyServerAccess {
       }
 
       @Override
+      public Collection<String> refersTo() {
+        return TxRequestBuilder.namedIfHeld(p);
+      }
+
+      @Override
       public T send(Set<String> byReference) {
         resolve.accept(p, byReference);
         clearLastId();

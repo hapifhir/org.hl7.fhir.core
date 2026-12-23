@@ -986,6 +986,37 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       assertTrue(cache.hasCodeSystem("http://example.org/cs/none"));
     }
 
+    /**
+     * That a server doesn't support a code system isn't kept for later runs, and is forgotten as a failure is - unless
+     * errors are kept (as the tests that use recorded answers have it), and then it is an answer like any other
+     */
+    @Test
+    void testAnUnsupportedCodeSystemIsForgottenLikeAFailure() throws IOException {
+      boolean cacheErrors = TerminologyCache.isCacheErrors();
+      try {
+        TerminologyCache.setCacheErrors(false);
+        TerminologyCache cache = createTerminologyCache();
+        ValidationResult unsupported = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "unknown code system", TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, null);
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+        cache.forgetServerFailures();
+        assertNull(cache.getValidation(validationToken(cache, null)));
+
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        assertNotNull(cache.getValidation(validationToken(cache, null)));
+        cache.setFailureMemoryMs(0); // too old now
+        assertNull(cache.getValidation(validationToken(cache, null)));
+
+        TerminologyCache.setCacheErrors(true);
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        cache.forgetServerFailures();
+        assertNotNull(cache.getValidation(validationToken(cache, null)), "kept, so it's an answer");
+      } finally {
+        TerminologyCache.setCacheErrors(cacheErrors);
+      }
+    }
+
     @Test
     void testDroppedMessageSaysWhatChanged() throws IOException {
       TerminologyCache cache = createTerminologyCache();

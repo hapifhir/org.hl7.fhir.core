@@ -175,10 +175,12 @@ public class TxRequestBuilder {
   private void addValueSetAndDependencies(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext terminologyClientContext, ValueSet vs, Parameters pin, ValidationOptions options, Set<String> systems) {
     if (vs != null) {
       if (options.getVsAsUrl() || ImplicitValueSets.isSentByUrl(vs)) {
-        pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
-        if (vs.hasVersion() && terminologyClientContext != null && terminologyClientContext.isHeld(vs)) {
-          // named by url either way: the version too, when the server holds it (as it was before the coordinator)
-          pin.addParameter().setName("valueSetVersion").setValue(new StringType(vs.getVersion()));
+        ParametersParameterComponent pp = pin.addParameter().setName("url").setValue(new UriType(vs.getUrl()));
+        if (vs.hasVersion() && terminologyClientContext != null && terminologyClientContext.mayUseCache()) {
+          // named by url either way: the version too, when the server holds it (as it was before the coordinator).
+          // Whether it does is for the coordinator to say, when the request is made (see resolveHeld): not now
+          pp.setUserData(NAMED_IF_HELD, TerminologyClientContext.cacheKey(vs));
+          pp.setUserData(NAMED_VERSION, vs.getVersion());
         }
       } else {
         if (vs.hasCompose() && vs.hasExpansion()) {
@@ -442,6 +444,13 @@ public class TxRequestBuilder {
   private static final String MAY_BE_HELD = "tx-request.may-be-held";
 
   /**
+   * user data on the url parameter that names the operation's value set, when the value set has a version: the value
+   * set's key, and its version. The version is only sent if the server holds the value set (see namedIfHeld)
+   */
+  private static final String NAMED_IF_HELD = "tx-request.named-if-held";
+  private static final String NAMED_VERSION = "tx-request.named-version";
+
+  /**
    * Mark pp, which sends cr in full, as one the server might hold instead. The request's parameters are built with
    * every resource in full; the marks say which of them the coordinator decides on (see heldCandidates and
    * resolveHeld). Building the whole request first, and deciding afterwards, keeps the parameters in the order they
@@ -467,9 +476,26 @@ public class TxRequestBuilder {
   }
 
   /**
+   * The resources a request's parameters name by url, and would name by version too if the server holds them, by key:
+   * the request sends nothing of them, so the coordinator only says whether they are held
+   * (ServerCacheCoordinator.Request.refersTo)
+   */
+  public static Set<String> namedIfHeld(Parameters pin) {
+    Set<String> res = new LinkedHashSet<>();
+    for (ParametersParameterComponent pp : pin.getParameterList()) {
+      String key = (String) pp.getUserData(NAMED_IF_HELD);
+      if (key != null) {
+        res.add(key);
+      }
+    }
+    return res;
+  }
+
+  /**
    * Take out of a request's parameters the resources the server holds (byReference: as the coordinator decided,
    * ServerCacheCoordinator.Request.send). A tx-resource the server holds is left out: the server has it. The
    * operation's own value set, if the server holds it, is named instead: url, and valueSetVersion if it has a version.
+   * A value set that is named by url anyway gets its valueSetVersion, if the server holds it (see namedIfHeld).
    * Everything else stays as it was built, in the same order.
    */
   public static void resolveHeld(Parameters pin, Set<String> byReference) {
@@ -479,7 +505,13 @@ public class TxRequestBuilder {
     List<ParametersParameterComponent> res = new ArrayList<>();
     for (ParametersParameterComponent pp : pin.getParameterList()) {
       String key = (String) pp.getUserData(MAY_BE_HELD);
-      if (key == null || !byReference.contains(key)) {
+      String named = (String) pp.getUserData(NAMED_IF_HELD);
+      if (named != null) {
+        res.add(pp);
+        if (byReference.contains(named)) {
+          res.add(new ParametersParameterComponent().setName("valueSetVersion").setValue(new StringType((String) pp.getUserData(NAMED_VERSION))));
+        }
+      } else if (key == null || !byReference.contains(key)) {
         res.add(pp);
       } else if ("valueSet".equals(pp.getName())) {
         ValueSet vs = (ValueSet) pp.getResource();

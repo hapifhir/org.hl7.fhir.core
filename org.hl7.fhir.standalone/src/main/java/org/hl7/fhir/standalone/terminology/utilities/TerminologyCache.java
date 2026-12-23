@@ -2794,7 +2794,8 @@ public class TerminologyCache {
   }
 
   /**
-   * Forget the results that say only that a server failed, or couldn't be reached, so that it is asked again: the
+   * Forget the results that say only that a server failed, couldn't be reached, or doesn't support a code system
+   * (unless those are kept for later runs), so that it is asked again: the
    * validations and expansions, and the value sets and code systems that couldn't be looked up. They are only ever in
    * memory (see store), so there is nothing to save. Answers are kept, including that something was not found
    */
@@ -2802,7 +2803,7 @@ public class TerminologyCache {
     synchronized (lock) {
       for (NamedCache nc : caches.values()) {
         for (CacheEntry e : new ArrayList<>(nc.map.values())) {
-          if (isTransientFailure(e)) {
+          if (isForgettable(e)) {
             take(e);
           }
         }
@@ -2836,10 +2837,19 @@ public class TerminologyCache {
     return System.nanoTime() - failedAt >= TimeUnit.MILLISECONDS.toNanos(failureMemoryMs);
   }
 
+  /**
+   * Whether the entry is one that is only remembered for a while, and until a server loses its cache: a server
+   * failure, or a server saying it doesn't support a code system, when that isn't kept for later runs (see store).
+   * The server that said so may have been the wrong one to ask, or may have the code system by now
+   */
+  private boolean isForgettable(CacheEntry e) {
+    return isTransientFailure(e) || (!e.persistent && isCodeSystemUnsupported(e));
+  }
+
   /** under the lock: the entry with this key, or null. A failure that is too old is taken out, and not returned */
   private CacheEntry find(NamedCache nc, String key) {
     CacheEntry e = nc.map.get(key);
-    if (e != null && isTransientFailure(e) && isExpired(e.storedAt)) {
+    if (e != null && isForgettable(e) && isExpired(e.storedAt)) {
       take(e);
       return null;
     }

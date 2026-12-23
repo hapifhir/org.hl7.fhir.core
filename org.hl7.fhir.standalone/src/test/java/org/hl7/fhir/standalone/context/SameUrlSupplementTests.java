@@ -246,4 +246,29 @@ class SameUrlSupplementTests {
     ValidationResult vr = ctxt.validateCode(ValidationOptions.defaults(), new Coding(URL, "red", null), vs);
     assertTrue(vr.isOk(), vr.getMessage());
   }
+
+  /**
+   * fetchSupplementedCodeSystem returns a code system with its supplements, never a supplement: when the url resolves to
+   * a supplement that has the code system's url, that is an error that names the supplement
+   */
+  @Test
+  void fetchingTheCodeSystemFailsWhenItResolvesToTheSupplement() throws Exception {
+    SimpleWorkerContext ctxt = context(supplement(URL, "2.0", URL), false, false);
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ctxt.fetchSupplementedCodeSystem(URL, org.hl7.fhir.model.core.VersionResolutionRules.defaultRule()));
+    assertTrue(e.getMessage().contains(URL + "|2.0"), e.getMessage());
+    e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ctxt.fetchSupplementedCodeSystem(URL, org.hl7.fhir.model.core.VersionResolutionRules.defaultRule(), "2.0", null, null));
+    assertTrue(e.getMessage().contains(URL + "|2.0"), e.getMessage());
+  }
+
+  /** and so is asking for a supplement by its own url: it isn't a code system. The code system itself is still found */
+  @Test
+  void fetchingASupplementAsACodeSystemFails() throws Exception {
+    SimpleWorkerContext ctxt = context(supplement(URL + "-de", "1.0", URL), false, false);
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ctxt.fetchSupplementedCodeSystem(URL + "-de", org.hl7.fhir.model.core.VersionResolutionRules.defaultRule()));
+    assertTrue(e.getMessage().contains(URL + "-de"), e.getMessage());
+    assertNotNull(ctxt.fetchSupplementedCodeSystem(URL, org.hl7.fhir.model.core.VersionResolutionRules.defaultRule()));
+  }
 }

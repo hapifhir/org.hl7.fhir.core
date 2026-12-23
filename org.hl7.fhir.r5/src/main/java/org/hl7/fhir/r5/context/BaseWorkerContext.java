@@ -281,9 +281,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   // all maps are to the full URI
   private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false, minimalMemory);
   private final HashMap<String, SystemSupportInformation> supportedCodeSystems = new HashMap<>();
-  // know that the terminology server doesn't support them. Read and written by every validation, on any thread:
-  // synchronized (not concurrent, which refuses null)
-  private final Set<String> unsupportedCodeSystems = Collections.synchronizedSet(new HashSet<String>());
+  // (the code systems that the terminology server doesn't support are remembered by the terminologyClientManager, for
+  // a while: see isUnsupportedCodeSystem)
   private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false, minimalMemory);
   private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false, minimalMemory);
   protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false, minimalMemory);
@@ -431,10 +430,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       expansionParameters = other.expansionParameters != null ? new AtomicReference<>(other.copyExpansionParametersWithUserData()) : null;
       version = other.version;
       supportedCodeSystems.putAll(other.supportedCodeSystems);
-      // addAll reads the other's one at a time, without its lock
-      synchronized (other.unsupportedCodeSystems) {
-        unsupportedCodeSystems.addAll(other.unsupportedCodeSystems);
-      }
       codeSystemsUsed.addAll(other.getCodeSystemsUsed());
       ucumService = other.ucumService;
       binaries.putAll(other.binaries);
@@ -943,9 +938,26 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return supplementsOf(system, version);
   }
 
+  /**
+   * fetchSupplementedCodeSystem returns a code system with its supplements. A supplement isn't one: codes can't be
+   * looked up in it, so finding one is an error, not an answer. Either the url is a supplement's (it can't be used as
+   * a system), or the supplement has the url of the code system it supplements, which is the supplement's mistake
+   */
+  private CodeSystem notASupplement(CodeSystem cs) {
+    if (cs != null && (cs.hasSupplements() || cs.getContent() == CodeSystemContentMode.SUPPLEMENT)) {
+      if (CanonicalResourceManager.isSupplementWithCodeSystemUrl(cs.getUrl(), cs.getSupplements())) {
+        throw new TerminologyServiceProtectionException(formatMessage(I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, cs.getVersionedUrl()),
+          TerminologyServiceErrorClass.BUSINESS_RULE, OperationOutcome.IssueType.INVALID, I18nConstants.CODESYSTEM_CS_SUPP_SAME_URL, OpIssueCode.VersionError);
+      }
+      throw new TerminologyServiceProtectionException(formatMessage(I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT, cs.getVersionedUrl()),
+        TerminologyServiceErrorClass.BUSINESS_RULE, OperationOutcome.IssueType.INVALID, I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT, OpIssueCode.InvalidData);
+    }
+    return cs;
+  }
+
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules) {
-    CodeSystem cs = fetchCodeSystem(system, rules);
+    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules));
     if (cs != null) {
       List<CodeSystem> supplements = supplementsOf(cs);
       if (supplements.size() > 0) {
@@ -957,7 +969,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public CodeSystem fetchSupplementedCodeSystem(String system, VersionResolutionRules rules, String version, List<String> specifiedSupplements, Resource sourceOfReference) {
-    CodeSystem cs = fetchCodeSystem(system, rules, version, sourceOfReference);
+    CodeSystem cs = notASupplement(fetchCodeSystem(system, rules, version, sourceOfReference));
     if (cs != null) {
       List<CodeSystem> supplements = new ArrayList<>(supplementsOf(cs));
       // getSupplements prefers supplements from the code system's own package, and only looks in other packages
@@ -1768,7 +1780,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         String codeKey = t.getCoding().hasVersion() ? t.getCoding().getSystem() + "|" + t.getCoding().getVersion() : t.getCoding().getSystem();
         if (!options.isUseServer()) {
           t.setResult(new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, null));
-        } else if (unsupportedCodeSystems.contains(codeKey)) {
+        } else if (terminologyClientManager.isUnsupportedCodeSystem(codeKey)) {
           // the same answer, and the same issue, as the one code path gives for this - see the note
           // there. Without the issue the message lands on the element rather than on the system, and
           // the two read as two different problems with the one coding
@@ -1874,7 +1886,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 //        String codeKey = t.getCoding().hasVersion() ? t.getCoding().getSystem()+"|"+t.getCoding().getVersion() : t.getCoding().getSystem();
 //        if (!options.isUseServer()) {
 //         t.setResult(new ValidationResult(IssueSeverity.WARNING,formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, null));
-//        } else if (unsupportedCodeSystems.contains(codeKey)) {
+//        } else if (terminologyClientManager.isUnsupportedCodeSystem(codeKey)) {
 //          t.setResult(new ValidationResult(IssueSeverity.ERROR,formatMessage(I18nConstants.UNKNOWN_CODESYSTEM, t.getCoding().getSystem()), TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, null));
 //        } else if (noTerminologyServer) {
 //          t.setResult(new ValidationResult(IssueSeverity.ERROR,formatMessage(I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, t.getCoding().getCode(), t.getCoding().getSystem()), TerminologyServiceErrorClass.NOSERVICE, null));
@@ -2057,7 +2069,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
     String codeKey = getCodeKey(code);
-    if (unsupportedCodeSystems.contains(codeKey)) {
+    if (terminologyClientManager.isUnsupportedCodeSystem(codeKey)) {
       if (vs == null && localWarning != null) {
         // the answer the server gives for a code from a system that neither we nor it know
         return unknownCodeSystemWarning(localWarning);
@@ -2180,7 +2192,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (!terminologyClientManager.hasClient() || !options.isUseServer() || unsupportedCodeSystems.contains(parent.getSystem()) || unsupportedCodeSystems.contains(child.getSystem()) || noTerminologyServer) {
+    if (!terminologyClientManager.hasClient() || !options.isUseServer() || terminologyClientManager.isUnsupportedCodeSystem(parent.getSystem()) || terminologyClientManager.isUnsupportedCodeSystem(child.getSystem()) || noTerminologyServer) {
       return null;
     }
 
@@ -2251,7 +2263,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // a code with no system has no key: recording that (null) would make every later code with no system - e.g. a
     // code element whose system is inferred from the value set - look like it's from an unsupported code system (#2773)
     if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && code.hasSystem() && !code.hasVersion() && fetchCodeSystem(codeKey, ExtensionUtilities.getVersionResolutionRules(code.getSystemElement())) == null) {
-      unsupportedCodeSystems.add(codeKey);
+      terminologyClientManager.seeUnsupportedCodeSystem(codeKey);
     }
   }
 
