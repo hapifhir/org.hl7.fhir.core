@@ -71,17 +71,14 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
     };
   }
 
-  /** As get(), but an HTTP error is thrown, and any failure other than an HTTP 3xx or 4xx is tried once more */
+  /** As get(), but tried once more if there is no answer. Any answer is returned as it is, including an HTTP error */
   public HTTPResult getWithRetry(String url, String accept) throws IOException {
     try {
-      return getChecked(url, accept);
+      return get(url, accept);
     } catch (IOException e) {
-      if (e.getCause() instanceof HTTPResultException httpError && httpError.httpCode < 500) {
-        throw e;
-      }
-      log.debug("Trying once more after a failed request", e);
+      log.debug("Trying once more after no answer", e);
       try {
-        return getChecked(url, accept);
+        return get(url, accept);
       } catch (IOException second) {
         if (second != e) {
           second.addSuppressed(e);
@@ -89,12 +86,6 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
         throw second;
       }
     }
-  }
-
-  private HTTPResult getChecked(String url, String accept) throws IOException {
-    HTTPResult result = get(url, accept);
-    result.checkThrowException();
-    return result;
   }
 
   public HTTPResult post(String url, byte[] content, String contentType) throws IOException {

@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.npm;
 
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.http.HTTPAuthenticationMode;
 import org.junit.jupiter.api.DisplayName;
@@ -82,13 +84,13 @@ class BasePackageCacheManagerTests {
   }
 
   @Test
-  @DisplayName("Test that a passing server error doesn't make a package impossible to find")
-  void testPackageAfterPassingServerError() throws IOException {
+  @DisplayName("Test that a package is still found when one request for it gets no answer")
+  void testPackageAfterNoAnswer() throws IOException {
     BasePackageCacheManager basePackageCacheManager = getFakeBasePackageCacheManager();
 
     MockPackageServer server = new MockPackageServer();
     server.enqueueDummyPackageDescription();
-    server.enqueueResponseCode(503);
+    server.getMockWebServer().enqueue(new MockResponse().setBody("cut off part way").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
     server.enqueueDummyPackage();
 
     basePackageCacheManager.addPackageServer(

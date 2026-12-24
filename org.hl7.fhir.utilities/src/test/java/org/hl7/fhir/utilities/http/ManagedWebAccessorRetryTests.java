@@ -7,12 +7,10 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -40,17 +38,9 @@ class ManagedWebAccessorRetryTests {
     server.shutdown();
   }
 
-  static Stream<MockResponse> passingFailures() {
-    return Stream.of(
-      new MockResponse().setResponseCode(500),
-      new MockResponse().setResponseCode(503).setBody("busy"),
-      new MockResponse().setBody("cut off part way").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
-  }
-
-  @ParameterizedTest
-  @MethodSource("passingFailures")
-  void aPassingFailureIsTriedOnceMore(MockResponse failure) throws IOException {
-    server.enqueue(failure);
+  @Test
+  void noAnswerIsTriedOnceMore() throws IOException {
+    server.enqueue(cutOff());
     server.enqueue(new MockResponse().setBody("content"));
 
     assertEquals("content", get().getContentAsString());
@@ -58,22 +48,21 @@ class ManagedWebAccessorRetryTests {
   }
 
   @ParameterizedTest
-  @ValueSource(ints = {400, 401, 404, 410})
-  void anAnswerThatWontChangeIsNotTriedAgain(int code) {
+  @ValueSource(ints = {400, 404, 500, 503})
+  void anAnswerIsNotTriedAgain(int code) throws IOException {
     server.enqueue(new MockResponse().setResponseCode(code));
 
-    assertThrows(IOException.class, this::get);
+    assertEquals(code, get().getCode());
     assertEquals(1, server.getRequestCount());
   }
 
   @Test
-  void aFailureThatDoesNotPassIsThrownWithTheFirstOne() {
-    server.enqueue(new MockResponse().setResponseCode(503));
-    server.enqueue(new MockResponse().setResponseCode(500));
+  void noAnswerTwiceIsThrownWithTheFirstFailure() {
+    server.enqueue(cutOff());
+    server.enqueue(cutOff());
 
     IOException thrown = assertThrows(IOException.class, this::get);
-    assertEquals(500, ((HTTPResultException) thrown.getCause()).httpCode);
-    assertEquals(503, ((HTTPResultException) thrown.getSuppressed()[0].getCause()).httpCode);
+    assertEquals(1, thrown.getSuppressed().length);
     assertEquals(2, server.getRequestCount());
   }
 
@@ -88,6 +77,10 @@ class ManagedWebAccessorRetryTests {
     };
 
     assertSame(failure, assertThrows(IOException.class, () -> failing.getWithRetry("http://example.org", null)));
+  }
+
+  private static MockResponse cutOff() {
+    return new MockResponse().setBody("cut off part way").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY);
   }
 
   private HTTPResult get() throws IOException {
