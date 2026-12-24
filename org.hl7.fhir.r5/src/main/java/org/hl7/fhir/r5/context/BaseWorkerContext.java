@@ -1051,7 +1051,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             // context into no-terminology-server mode, and it should get a reason, not an NPE
             throw new TerminologyServiceException(formatMessage(I18nConstants.ERROR_VALIDATING_CODE_RUNNING_WITHOUT_TERMINOLOGY_SERVICES, "", system));
           }
+          boolean connected = client.isConnected(); // before it's asked, since another thread might connect it meanwhile
           SystemSupportInformation info = new SystemSupportInformation(client.supportsSystem(urlWithVersion), client.getAddress(), client.getTxTestVersion(), client.supportsSystem(urlWithVersion) ? null : "The server does not support this code system");
+          if (!connected) {
+            return info; // it's what was recorded about the server: not remembered, because the server might say otherwise
+          }
           synchronized (lock) {
             SystemSupportInformation stored = supportedCodeSystems.putIfAbsent(urlWithVersion, info);
             return stored == null ? info : stored;

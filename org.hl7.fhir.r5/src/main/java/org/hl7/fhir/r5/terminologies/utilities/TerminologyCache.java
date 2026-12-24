@@ -864,7 +864,7 @@ public class TerminologyCache {
       return null;
     }
     CapabilityStatement current = getCapabilityStatement(address);
-    return current != null ? current : (CapabilityStatement) readRecordedCapabilities(CAPABILITY_STATEMENT_TITLE, address);
+    return current != null ? current : readRecordedCapabilities(CapabilityStatement.class, CAPABILITY_STATEMENT_TITLE, address);
   }
 
   /** The TerminologyCapabilities recorded for a server, even if they have expired. null if there are none, or caching is off */
@@ -873,7 +873,7 @@ public class TerminologyCache {
       return null;
     }
     TerminologyCapabilities current = getTerminologyCapabilities(address);
-    return current != null ? current : (TerminologyCapabilities) readRecordedCapabilities(TERMINOLOGY_CAPABILITIES_TITLE, address);
+    return current != null ? current : readRecordedCapabilities(TerminologyCapabilities.class, TERMINOLOGY_CAPABILITIES_TITLE, address);
   }
 
   public boolean hasTerminologyCapabilities(String address) {
@@ -2011,7 +2011,7 @@ public class TerminologyCache {
    * What is recorded about a server, whatever its age (get...() only returns what hasn't expired), or null if there's
    * nothing recorded, or it can't be read
    */
-  private Resource readRecordedCapabilities(String title, String address) {
+  private <T extends Resource> T readRecordedCapabilities(Class<T> type, String title, String address) {
     String id;
     synchronized (lock) {
       id = serverMap.get(address);
@@ -2021,7 +2021,15 @@ public class TerminologyCache {
     }
     try {
       File f = ManagedFileAccess.file(Utilities.path(folder, title + "." + id + CACHE_FILE_EXTENSION));
-      return f.exists() ? parseCapabilities(FileUtilities.fileToString(f)) : null;
+      if (!f.exists()) {
+        return null;
+      }
+      Resource resource = parseCapabilities(FileUtilities.fileToString(f));
+      if (!type.isInstance(resource)) {
+        log.error("Found a "+resource.fhirType()+" instead of the "+type.getSimpleName()+" recorded for "+address+" - ignoring it");
+        return null;
+      }
+      return type.cast(resource);
     } catch (Exception e) {
       log.error("Error reading what is recorded about "+address+": "+e.getMessage()+" - ignoring it", e);
       return null;

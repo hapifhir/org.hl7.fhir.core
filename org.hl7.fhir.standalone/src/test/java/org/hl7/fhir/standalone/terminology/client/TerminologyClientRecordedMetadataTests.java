@@ -18,12 +18,20 @@ import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InOrder;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -97,10 +105,14 @@ class TerminologyClientRecordedMetadataTests {
     when(client.getCapabilitiesStatement()).thenAnswer(inv -> statement(true));
     when(client.getTerminologyCapabilities()).thenAnswer(inv -> capabilities("http://loinc.org"));
     when(client.setCacheId(any())).thenReturn(client);
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> cacheStarted());
+    return client;
+  }
+
+  private static Parameters cacheStarted() {
     Parameters started = new Parameters();
     started.addParameter().setName("cache-id").setValue(new IdType(CACHE_ID));
-    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any())).thenReturn(started);
-    return client;
+    return started;
   }
 
   private TerminologyClientContext context(ITerminologyClientN client, boolean useRecorded) throws IOException {
@@ -110,6 +122,12 @@ class TerminologyClientRecordedMetadataTests {
   /** a run that contacts the server, and records what it says about itself */
   private void record() throws IOException {
     assertTrue(context(client(), true).isConnected());
+  }
+
+  private void expireRecord() throws IOException {
+    for (File f : ManagedFileAccess.file(folder.toString()).listFiles()) {
+      assertTrue(f.setLastModified(System.currentTimeMillis() - 10L * 24 * 60 * 60 * 1000));
+    }
   }
 
   private String search(TerminologyClientContext ctx, ITerminologyClientN client) {
@@ -161,10 +179,7 @@ class TerminologyClientRecordedMetadataTests {
   @Test
   void expiredRecord_isUsedUntilTheServerIsContacted() throws IOException {
     record();
-    File[] files = ManagedFileAccess.file(folder.toString()).listFiles();
-    for (File f : files) {
-      assertTrue(f.setLastModified(System.currentTimeMillis() - 10L * 24 * 60 * 60 * 1000));
-    }
+    expireRecord();
     assertNull(cache().getCapabilityStatement(ADDRESS), "it has expired");
     ITerminologyClientN client = client();
     when(client.getTerminologyCapabilities()).thenAnswer(inv -> capabilities("http://snomed.info/sct"));
@@ -219,6 +234,132 @@ class TerminologyClientRecordedMetadataTests {
 
     assertThrows(TerminologyClientContext.ServerNotApprovedException.class, () -> search(ctx, client));
     verify(client, never()).search(any(), any());
+  }
+
+  /** the test version was recorded, but it's what the server says now that counts */
+  @Test
+  void serverThatNoLongerSaysItsTestVersion_isNotUsed() throws IOException {
+    record();
+    ITerminologyClientN client = client();
+    CapabilityStatement noVersion = statement(false);
+    noVersion.addExtension(feature(ExtensionDefinitions.FEATURE_TX_CS_PARAMS, "true"));
+    when(client.getCapabilitiesStatement()).thenReturn(noVersion);
+    TerminologyClientContext ctx = context(client, true);
+
+    Exception e = assertThrows(TerminologyClientContext.ServerNotApprovedException.class, () -> search(ctx, client));
+    assertTrue(e.getMessage().contains("does not pass the required tests"), e.getMessage());
+    verify(client, never()).search(any(), any());
+  }
+
+  @Test
+  void whenOnlySomeOfTheMetadataCanBeFetched_theRecordIsStillUsed() throws IOException {
+    record();
+    expireRecord();
+    ITerminologyClientN client = client();
+    when(client.getTerminologyCapabilities()).thenThrow(new FHIRException("no answer")).thenAnswer(inv -> capabilities("http://snomed.info/sct"));
+    TerminologyClientContext ctx = context(client, true);
+
+    assertThrows(TerminologyClientContext.ServerNotConnectedException.class, () -> search(ctx, client));
+    assertFalse(ctx.isConnected());
+    assertTrue(ctx.supportsSystem("http://loinc.org"));
+
+    search(ctx, client);
+    assertTrue(ctx.supportsSystem("http://snomed.info/sct"));
+  }
+
+  @Test
+  @Timeout(30)
+  void whileConnecting_otherThreadsUseTheRecord() throws Exception {
+    record();
+    expireRecord();
+    ITerminologyClientN client = client();
+    CountDownLatch fetching = new CountDownLatch(1);
+    CountDownLatch answer = new CountDownLatch(1);
+    when(client.getTerminologyCapabilities()).thenAnswer(inv -> {
+      fetching.countDown();
+      answer.await();
+      return capabilities("http://snomed.info/sct");
+    });
+    TerminologyClientContext ctx = context(client, true);
+    ExecutorService threads = Executors.newSingleThreadExecutor();
+    try {
+      Future<String> request = threads.submit(() -> search(ctx, client));
+      fetching.await();
+      assertTrue(ctx.supportsSystem("http://loinc.org"));
+      answer.countDown();
+      assertEquals("answer", request.get());
+    } finally {
+      answer.countDown();
+      threads.shutdownNow();
+    }
+    assertFalse(ctx.supportsSystem("http://loinc.org"));
+  }
+
+  @Test
+  @Timeout(30)
+  void manyThreadsMakingTheFirstRequest_connectOnce() throws Exception {
+    record();
+    ITerminologyClientN client = client();
+    TerminologyClientContext ctx = context(client, true);
+    int count = 8;
+    CyclicBarrier together = new CyclicBarrier(count);
+    ExecutorService threads = Executors.newFixedThreadPool(count);
+    try {
+      List<Future<String>> requests = new ArrayList<>();
+      for (int i = 0; i < count; i++) {
+        requests.add(threads.submit(() -> {
+          together.await();
+          return search(ctx, client);
+        }));
+      }
+      for (Future<String> request : requests) {
+        assertEquals("answer", request.get());
+      }
+    } finally {
+      threads.shutdownNow();
+    }
+    verify(client, times(1)).getCapabilitiesStatement();
+    verify(client, times(1)).cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any());
+    verify(client, times(count)).search(any(), any());
+  }
+
+  @Test
+  @Timeout(30)
+  void shutDownWhileConnecting_endsTheCacheThatWasStarted() throws Exception {
+    record();
+    ITerminologyClientN client = client();
+    CountDownLatch starting = new CountDownLatch(1);
+    CountDownLatch answer = new CountDownLatch(1);
+    when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> {
+      starting.countDown();
+      answer.await();
+      return cacheStarted();
+    });
+    TerminologyClientContext ctx = context(client, true);
+    ExecutorService threads = Executors.newSingleThreadExecutor();
+    try {
+      Future<String> request = threads.submit(() -> search(ctx, client));
+      starting.await();
+      ctx.shutdown();
+      answer.countDown();
+      request.get();
+    } finally {
+      answer.countDown();
+      threads.shutdownNow();
+    }
+    verify(client).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
+  }
+
+  @Test
+  void recordOfAnotherType_contactsTheServer() throws IOException {
+    record();
+    String id = cache().getServerId(ADDRESS);
+    FileUtilities.stringToFile("{\"resourceType\":\"Basic\"}", ManagedFileAccess.file(Utilities.path(folder.toString(), ".capabilityStatement." + id + ".cache")));
+    expireRecord();
+    ITerminologyClientN client = client();
+
+    assertTrue(context(client, true).isConnected());
+    verify(client).getCapabilitiesStatement();
   }
 
   @Test

@@ -310,6 +310,8 @@ public class NarrativeGenerationTests {
   }
   @AfterAll
   static void tearDown() {
+    // the context is shared with other test classes
+    TestingUtilities.getSharedWorkerContext("5.0.0").getTxClientManager().setUseRecordedMetadata(false);
     context = null;
   }
 
