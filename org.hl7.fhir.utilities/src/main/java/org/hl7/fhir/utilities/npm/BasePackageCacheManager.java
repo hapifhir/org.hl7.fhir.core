@@ -7,12 +7,15 @@ import org.apache.commons.lang3.Validate;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
+import org.hl7.fhir.utilities.http.HTTPResultException;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -76,6 +79,14 @@ public abstract class BasePackageCacheManager implements IPackageCacheManager {
    */
   @Nullable
   protected InputStreamWithSrc loadFromPackageServer(String id, String version) throws FileNotFoundException {
+    return loadFromPackageServer(id, version, new LinkedHashMap<>());
+  }
+
+  /**
+   * @param failures why each server (by its url) failed. A failure that is already there for a server is kept
+   */
+  @Nullable
+  protected InputStreamWithSrc loadFromPackageServer(String id, String version, Map<String, String> failures) throws FileNotFoundException {
 
     for (PackageServer nextPackageServer : getPackageServers()) {
       if (okToUsePackageServer(nextPackageServer.getUrl(), id)) {
@@ -96,11 +107,19 @@ public abstract class BasePackageCacheManager implements IPackageCacheManager {
           return new InputStreamWithSrc(stream, url, version);
         } catch (IOException e) {
           log.debug("Failed to resolve package {}#{} from server: {} ({})", id, version, nextPackageServer, e.getMessage());
+          failures.putIfAbsent(nextPackageServer.getUrl(), describeFailure(e));
         }
       }
     }
 
     return null;
+  }
+
+  private static String describeFailure(IOException e) {
+    if (e.getCause() instanceof HTTPResultException httpError) {
+      return "HTTP " + httpError.httpCode;
+    }
+    return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
   }
 
   // hack - we have a hacked 1.4.0 out there. Only packages2.fhir.org has it.

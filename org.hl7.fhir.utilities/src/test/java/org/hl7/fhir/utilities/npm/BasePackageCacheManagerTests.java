@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.npm;
 
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.http.HTTPAuthenticationMode;
 import org.junit.jupiter.api.DisplayName;
@@ -79,6 +81,26 @@ class BasePackageCacheManagerTests {
     assertCorrectPackageContent(inputWithSrc);
     serverA.shutdown();
     serverB.shutdown();
+  }
+
+  @Test
+  @DisplayName("Test that a package is still found when one request for it gets no answer")
+  void testPackageAfterNoAnswer() throws IOException {
+    BasePackageCacheManager basePackageCacheManager = getFakeBasePackageCacheManager();
+
+    MockPackageServer server = new MockPackageServer();
+    server.enqueueDummyPackageDescription();
+    server.getMockWebServer().enqueue(new MockResponse().setBody("cut off part way").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+    server.enqueueDummyPackage();
+
+    basePackageCacheManager.addPackageServer(
+      new PackageServer(server.getPackageServerUrl())
+        .withServerType(PackageServer.PackageServerType.NPM)
+        .withAllowHttp(true)
+        .withAllowPrivateNetwork(true));
+
+    assertCorrectPackageContent(basePackageCacheManager.loadFromPackageServer("example.fhir.uv.myig", "0.2.0"));
+    server.shutdown();
   }
 
   // the catalog endpoint does partial matching on name and canonical, so a search for

@@ -1,5 +1,7 @@
 package org.hl7.fhir.utilities.http;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -12,6 +14,7 @@ import java.util.Map;
 /**
  * Manages access via a simple HTTP client for making requests to a server with no FHIR-specific code.
  */
+@Slf4j
 public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccessor> {
 
   public ManagedWebAccessor(Iterable<String> serverTypes, String userAgent, IHTTPAuthenticationProvider httpAuthHeaderProvider) {
@@ -66,6 +69,23 @@ public class ManagedWebAccessor extends ManagedWebAccessorBase<ManagedWebAccesso
       case PROHIBITED -> throw new IOException("Access to the internet is not allowed by local security policy");
       default -> throw new IOException("Internal Error");
     };
+  }
+
+  /** As get(), but tried once more if there is no answer. Any answer is returned as it is, including an HTTP error */
+  public HTTPResult getWithRetry(String url, String accept) throws IOException {
+    try {
+      return get(url, accept);
+    } catch (IOException e) {
+      log.debug("Trying once more after no answer", e);
+      try {
+        return get(url, accept);
+      } catch (IOException second) {
+        if (second != e) {
+          second.addSuppressed(e);
+        }
+        throw second;
+      }
+    }
   }
 
   public HTTPResult post(String url, byte[] content, String contentType) throws IOException {
