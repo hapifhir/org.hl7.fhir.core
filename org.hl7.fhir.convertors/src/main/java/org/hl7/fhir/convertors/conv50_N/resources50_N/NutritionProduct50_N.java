@@ -24,7 +24,7 @@ public class NutritionProduct50_N {
     for (org.hl7.fhir.r5.model.CodeableReference t : src.getKnownAllergen())
       tgt.addExtension(KNOWN_ALLERGEN_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertNutritionProductStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertNutritionProductStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getCategory())
@@ -56,7 +56,7 @@ public class NutritionProduct50_N {
     for (org.hl7.fhir.model.core.Extension t : src.getExtensionsByUrl(KNOWN_ALLERGEN_EXTENSION_URL))
       tgt.getKnownAllergen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference((org.hl7.fhir.model.core.CodeableReference) t.getValue()));
     if (src.hasStatus())
-      tgt.setStatusElement(convertNutritionProductStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertNutritionProductStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getCategoryList())
@@ -87,8 +87,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasItem())
       tgt.setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getItem()));
-    for (org.hl7.fhir.r5.model.Ratio t : src.getAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "amount", tgt, tgt.getExtension(), v -> ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v));
     return tgt;
   }
 
@@ -99,8 +98,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasItem())
       tgt.setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getItem()));
-    if (src.hasAmount())
-      tgt.getAmount().add((org.hl7.fhir.r5.model.Ratio) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmountRatio()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtension(), "amount", tgt, tgt.getExtension(), v -> ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.model.core.DataType) v));
     return tgt;
   }
 
@@ -111,8 +109,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt, INGREDIENT_ALLERGEN_EXTENSION_URL);
     if (src.hasItem())
       tgt.setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getItem()));
-    for (org.hl7.fhir.r5.model.Ratio t : src.getAmount())
-      tgt.setAmount(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(t));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.listToChoiceR6(src, src.getExtension(), "amount", tgt, tgt.getExtension(), v -> ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.r5.model.DataType) v));
     if (src.hasExtension(INGREDIENT_ALLERGEN_EXTENSION_URL))
       tgt.setAllergenElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean((org.hl7.fhir.r5.model.BooleanType) src.getExtensionByUrl(INGREDIENT_ALLERGEN_EXTENSION_URL).getValue()));
     return tgt;
@@ -125,8 +122,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasItem())
       tgt.setItem(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableReference50_N.convertCodeableReference(src.getItem()));
-    if (src.hasAmount())
-      tgt.getAmount().add((org.hl7.fhir.r5.model.Ratio) ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAmount()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToListR5(src, src.getExtension(), "amount", tgt, tgt.getExtension(), v -> ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType((org.hl7.fhir.model.core.DataType) v));
     if (src.hasAllergen())
       tgt.addExtension(INGREDIENT_ALLERGEN_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getAllergenElement()));
     return tgt;
@@ -139,8 +135,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -151,8 +146,7 @@ public class NutritionProduct50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
