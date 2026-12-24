@@ -9,10 +9,14 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.UnknownHostException;
+import java.util.ArrayList;
+import java.util.List;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class BasePackageCacheManagerTests {
@@ -101,6 +105,27 @@ class BasePackageCacheManagerTests {
 
     assertCorrectPackageContent(basePackageCacheManager.loadFromPackageServer("example.fhir.uv.myig", "0.2.0"));
     server.shutdown();
+  }
+
+  @Test
+  @DisplayName("Test that the R2B core package comes from the primary server, or from the secondary if the primary fails")
+  void testR2BCoreUsesBothDefaultServers() throws IOException {
+    BasePackageCacheManager basePackageCacheManager = getFakeBasePackageCacheManager();
+    basePackageCacheManager.myPackageServers.addAll(PackageServer.defaultServers());
+    List<String> serversTried = new ArrayList<>();
+    basePackageCacheManager.setClientFactory(server -> new PackageClient(server) {
+      @Override
+      public InputStream fetch(String id, String ver) throws IOException {
+        serversTried.add(server.getUrl());
+        if (PackageServer.PRIMARY_SERVER.equals(server.getUrl())) {
+          throw new UnknownHostException("packages2.fhir.org");
+        }
+        return InputStream.nullInputStream();
+      }
+    });
+
+    assertNotNull(basePackageCacheManager.loadFromPackageServer("hl7.fhir.r2b.core", "1.4.0"));
+    assertEquals(List.of(PackageServer.PRIMARY_SERVER, PackageServer.SECONDARY_SERVER), serversTried);
   }
 
   // the catalog endpoint does partial matching on name and canonical, so a search for

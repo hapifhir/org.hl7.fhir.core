@@ -89,26 +89,24 @@ public abstract class BasePackageCacheManager implements IPackageCacheManager {
   protected InputStreamWithSrc loadFromPackageServer(String id, String version, Map<String, String> failures) throws FileNotFoundException {
 
     for (PackageServer nextPackageServer : getPackageServers()) {
-      if (okToUsePackageServer(nextPackageServer.getUrl(), id)) {
-        PackageClient packageClient = myClientFactory.apply(nextPackageServer);
-        try {
-          if (Utilities.noString(version)) {
-            version = packageClient.getLatestVersion(id, false);
-          }
-          if (VersionUtilities.versionHasWildcards(version)) {
-            version = packageClient.getLatestVersion(id, version);
-            if (version == null) {
-              return null;
-            }
-          }
-
-          InputStream stream = packageClient.fetch(id, version);
-          String url = packageClient.url(id, version);
-          return new InputStreamWithSrc(stream, url, version);
-        } catch (IOException e) {
-          log.debug("Failed to resolve package {}#{} from server: {} ({})", id, version, nextPackageServer, e.getMessage());
-          failures.putIfAbsent(nextPackageServer.getUrl(), describeFailure(e));
+      PackageClient packageClient = myClientFactory.apply(nextPackageServer);
+      try {
+        if (Utilities.noString(version)) {
+          version = packageClient.getLatestVersion(id, false);
         }
+        if (VersionUtilities.versionHasWildcards(version)) {
+          version = packageClient.getLatestVersion(id, version);
+          if (version == null) {
+            return null;
+          }
+        }
+
+        InputStream stream = packageClient.fetch(id, version);
+        String url = packageClient.url(id, version);
+        return new InputStreamWithSrc(stream, url, version);
+      } catch (IOException e) {
+        log.debug("Failed to resolve package {}#{} from server: {} ({})", id, version, nextPackageServer, e.getMessage());
+        failures.putIfAbsent(nextPackageServer.getUrl(), describeFailure(e));
       }
     }
 
@@ -120,16 +118,6 @@ public abstract class BasePackageCacheManager implements IPackageCacheManager {
       return "HTTP " + httpError.httpCode;
     }
     return e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
-  }
-
-  // hack - we have a hacked 1.4.0 out there. Only packages2.fhir.org has it.
-  // this is not a long term thing, but it's not clear how to release patches for 
-  // 1.4.0
-  private boolean okToUsePackageServer(String server, String id) {
-    if (PackageServer.PRIMARY_SERVER.equals(server) && "hl7.fhir.r2b.core".equals(id)) {
-      return false;
-    }
-    return true;
   }
 
   public abstract NpmPackage loadPackageFromCacheOnly(String id, @Nullable String version) throws IOException;
