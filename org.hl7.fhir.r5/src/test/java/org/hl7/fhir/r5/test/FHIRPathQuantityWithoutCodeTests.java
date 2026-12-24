@@ -3,10 +3,12 @@ package org.hl7.fhir.r5.test;
 import org.hl7.fhir.r5.context.SimpleWorkerContext;
 import org.hl7.fhir.r5.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.Quantity;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -46,5 +48,15 @@ class FHIRPathQuantityWithoutCodeTests {
       Assertions.assertEquals(1, result.size(), expression);
       Assertions.assertEquals(expected, result.get(0).primitiveValue(), expression);
     }
+  }
+
+  @Test
+  void testNoCodeOnEitherSide() {
+    Parameters p = new Parameters();
+    for (String unit : new String[] {"mg", "g"}) {
+      p.addParameter().setName(unit).setValue(new Quantity().setValue(new BigDecimal("6.5")).setUnit(unit)
+        .setSystem("http://unitsofmeasure.org"));
+    }
+    Assertions.assertTrue(fp.evaluate(p, "parameter[0].value = parameter[1].value").isEmpty());
   }
 }
