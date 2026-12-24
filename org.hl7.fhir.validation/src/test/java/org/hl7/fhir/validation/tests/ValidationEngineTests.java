@@ -1,9 +1,9 @@
 package org.hl7.fhir.validation.tests;
 
+import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.OperationOutcome;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.validation.constants.ReferenceValidationPolicy;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
@@ -35,6 +35,8 @@ import java.util.Date;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
@@ -97,6 +99,17 @@ public class ValidationEngineTests {
   }
 
   @Test
+  @DisplayName("A resource that is loaded from a package when it is first used has the model context all the way through")
+  void lazilyLoadedResourceHasModelContext() throws Exception {
+    // R4 resources are converted when they are loaded. If one had no context, it would adopt one when it is first composed,
+    // while other threads might be using it
+    ValidationEngine engine = new ValidationEngine.ValidationEngineBuilder().withVersion("4.0.1").withNoTerminologyServer().fromSource("hl7.fhir.r4.core#4.0.1");
+    CodeSystem cs = engine.getContext().fetchCodeSystem("http://hl7.org/fhir/resource-types");
+    assertNotNull(cs);
+    assertTrue(cs.hasConsistentModelContext(engine.getContext().getModelContext()));
+  }
+
+  @Test
   @DisplayName("A ValidationEngine copied from another validation engine shouldn't interfere with the original during validations")
   void validateWithParallelCopiedEngine() throws Exception {
 
@@ -114,6 +127,7 @@ public class ValidationEngineTests {
     validationEngines[0] = originalEngine;
 
     final OperationOutcome[] outcomes = new OperationOutcome[validationEngines.length];
+    final Throwable[] errors = new Throwable[validationEngines.length];
 
     for (int i = 1; i < validationEngines.length; i++) {
       validationEngines[i] = new ValidationEngine(originalEngine);
@@ -153,10 +167,10 @@ public class ValidationEngineTests {
         try {
           final String testInput = testInputs[index];
           outcomes[index] = validationEngines[index].validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator",  testInput), null);
-        } catch (Throwable e) {
+        } catch (Throwable e) { // including an AssertionError, or else the thread just stops, and there is no outcome
           e.printStackTrace();
           System.err.println("Thread " + index + " failed");
-          outcomes[index] = OperationOutcomeUtilities.createError(e.toString());
+          errors[index] = e;
         }
       });
       t.start();
@@ -171,6 +185,7 @@ public class ValidationEngineTests {
     });
 
     for (int i = 0; i < outcomes.length; i++) {
+      assertNull(errors[i], "Thread " + i + " failed: " + errors[i]);
       assertEquals(testCodes[i].length, outcomes[i].getIssueList().size());
       for (int j = 0; j < outcomes[i].getIssueList().size(); j++) {
         System.out.print(i + "/" + j+", ");

@@ -39,6 +39,22 @@ jobs:
               exit 0
             fi
           displayName: Verify Target Cache Exists
+        # The base test data (fhir-test-data.db, about 100MB) that the validation tests otherwise download from
+        # www.fhir.org in every build. The tests look for it in the temp folder, and download it if it isn't there, or if
+        # there's a later version. Change the number in the key to cache a later version.
+        - ${{ if eq(value, 'validation') }}:
+          - task: Cache@2
+            displayName: Cache base test data
+            inputs:
+              key: '"fhir-test-data" | "1"'
+              path: $(Pipeline.Workspace)/fhir-test-data
+              cacheHitVar: TEST_DATA_CACHE_RESTORED
+          - bash: |
+              if [ -f "$(Pipeline.Workspace)/fhir-test-data/fhir-test-data.json" ]; then
+                cp "$(Pipeline.Workspace)"/fhir-test-data/fhir-test-data.* /tmp/
+              fi
+            condition: and(succeeded(), eq(variables['Agent.OS'], 'Linux'))
+            displayName: Use cached base test data
           # Runs 'mvn install'
         - task: Maven@4
           inputs:
@@ -51,6 +67,15 @@ jobs:
             publishJUnitResults: true
             testResultsFiles: '**/surefire-reports/TEST-*.xml'
             goals: 'verify jacoco:report'
+        - ${{ if eq(value, 'validation') }}:
+          - bash: |
+              mkdir -p "$(Pipeline.Workspace)/fhir-test-data"
+              # the .json file is written last: without it, the download wasn't completed
+              if [ -f /tmp/fhir-test-data.json ]; then
+                cp /tmp/fhir-test-data.* "$(Pipeline.Workspace)/fhir-test-data/"
+              fi
+            condition: and(succeeded(), eq(variables['Agent.OS'], 'Linux'), ne(variables['TEST_DATA_CACHE_RESTORED'], 'true'))
+            displayName: Save base test data for the cache
         - task: CopyFiles@2
           condition: eq(variables.skipJaCoCo, false)
           inputs:
