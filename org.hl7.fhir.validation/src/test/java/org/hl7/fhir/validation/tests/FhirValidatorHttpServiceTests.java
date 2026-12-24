@@ -6,7 +6,6 @@ import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.validation.ValidationEngine;
@@ -130,7 +129,7 @@ class FhirValidatorHttpServiceTest {
       // Initialize ValidationEngine
       validationEngine.getContext().setAllowLoadingDuplicates(true);
 
-      validationEngine.connectToTSServer(null, null, FhirPublication.fromCode(validationEngine.getVersion()), null);
+      validationEngine.connectToTSServer(null, null, null, null);
       service = new FhirValidatorHttpService(validationEngine, true, false, autoLoadPackages, TEST_PORT, null);
       service.startServer();
       httpClient = HttpClient.newBuilder()
