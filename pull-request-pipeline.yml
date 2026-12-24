@@ -109,7 +109,6 @@ jobs:
     parameters:
       modulesToCache:
         ${{ parameters.modulesToCache.modules }}
-      useMatchingTestCasesBranch: true
   - template: test-unit-jobs-template.yml
     parameters:
       testUnits:

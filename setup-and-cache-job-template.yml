@@ -5,11 +5,6 @@ parameters:
   - name: signArtifacts
     type: boolean
     default: false
-  # When true, and fhir-test-cases has a branch with the same name as the PR's source branch,
-  # that branch of fhir-test-cases is built and installed into the shared Maven cache.
-  - name: useMatchingTestCasesBranch
-    type: boolean
-    default: false
 
 jobs:
   - job: setup
@@ -32,35 +27,27 @@ jobs:
         inputs:
           targetType: 'inline'
           script: mkdir -p $(MAVEN_CACHE_FOLDER); pwd; ls -al $(MAVEN_CACHE_FOLDER)
-      - ${{ if eq(parameters.useMatchingTestCasesBranch, true) }}:
-        # Installs the matching fhir-test-cases branch into $(MAVEN_CACHE_FOLDER) before the core build, so this
-        # job and all later jobs restoring the same cache resolve it locally. Only non-fork builds on dated
-        # committer branches are matched, and the job fails if the branch's version is not the one set by
-        # validator_test_case_version in pom.xml.
-        - task: Bash@3
-          displayName: Clone matching fhir-test-cases branch, if any
-          inputs:
-            targetType: 'filePath'
-            filePath: '.azure/fhir-test-cases-branch/clone-matching-test-cases-branch.sh'
-          env:
-            PR_SOURCE_BRANCH: $(System.PullRequest.SourceBranch)
-            PR_IS_FORK: $(System.PullRequest.IsFork)
-            BUILD_SOURCE_BRANCH: $(Build.SourceBranch)
-            TEMP_DIR: $(Agent.TempDirectory)
-            MAVEN_REPO: $(MAVEN_CACHE_FOLDER)
-        - task: Maven@4
-          displayName: Build and install matching fhir-test-cases branch
-          # Unset (no matching branch) is falsy, so this step is skipped.
-          condition: and(succeeded(), variables['TEST_CASES_BRANCH'])
-          inputs:
-            mavenPomFile: '$(Agent.TempDirectory)/fhir-test-cases/pom.xml'
-            options: '--batch-mode -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -DskipTests'
-            mavenOptions: '-Xmx1G'
-            javaHomeOption: 'JDKVersion'
-            jdkVersionOption: '1.17'
-            jdkArchitectureOption: 'x64'
-            publishJUnitResults: false
-            goals: 'install'
+      # Installs the fhir-test-cases commit pinned in pom.xml into $(MAVEN_CACHE_FOLDER) before the core build, so
+      # this job and all later jobs restoring the same cache test against it, and not against whichever snapshot
+      # of fhir-test-cases was published last.
+      - task: Bash@3
+        displayName: Fetch pinned fhir-test-cases commit
+        inputs:
+          targetType: 'filePath'
+          filePath: '.azure/fhir-test-cases/fetch-pinned-test-cases.sh'
+        env:
+          TEMP_DIR: $(Agent.TempDirectory)
+      - task: Maven@4
+        displayName: Build and install pinned fhir-test-cases commit
+        inputs:
+          mavenPomFile: '$(Agent.TempDirectory)/fhir-test-cases/pom.xml'
+          options: '--batch-mode -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -DskipTests'
+          mavenOptions: '-Xmx1G'
+          javaHomeOption: 'JDKVersion'
+          jdkVersionOption: '1.17'
+          jdkArchitectureOption: 'x64'
+          publishJUnitResults: false
+          goals: 'install'
       - ${{ if eq(parameters.signArtifacts, true) }}:
         - template: setup-signing-tasks-template.yml
       - task: Maven@4
@@ -81,3 +68,19 @@ jobs:
         inputs:
           targetType: 'inline'
           script: df -H .
+
+  # A separate job, so the tests still run while a pull request pins test cases that aren't merged yet.
+  - job: check_test_cases_pin
+    displayName: Check the pinned fhir-test-cases commit is on fhir-test-cases master
+    pool:
+      vmImage: ubuntu-latest
+    steps:
+      - checkout: self
+        fetchDepth: 1
+      - task: Bash@3
+        displayName: Check the pinned fhir-test-cases commit is on fhir-test-cases master
+        inputs:
+          targetType: 'filePath'
+          filePath: '.azure/fhir-test-cases/check-pin-on-master.sh'
+        env:
+          TEMP_DIR: $(Agent.TempDirectory)

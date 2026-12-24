@@ -413,6 +413,14 @@ All integration and delivery done on Azure pipelines. Azure project can be viewe
 * **Master Branch Pipeline** is automatically run whenever code is merged to the master branch and builds the SNAPSHOT binaries distributed to OSSRH [[Azure Pipeline]][Link-AzureMasterPipeline][[source]](master-branch-pipeline.yml)
 * **Release Branch Pipeline** is run manually whenever a release is ready to be made. It builds the [release binaries](#releases), distributes them to artifact repositories and sends release notifications. [[Azure Pipeline]][Link-AzureReleasePipeline][[source]](release-branch-pipeline.yml)
 
+The pull request and master branch pipelines test against the fhir-test-cases commit pinned by `validator_test_case_commit` in [pom.xml](pom.xml), built from source, and not against the latest fhir-test-cases snapshot, so new test cases reach core's builds only when core pins them. To change test cases along with core:
+
+1. Push the test cases to a branch of [fhir-test-cases](https://github.com/FHIR/fhir-test-cases), and pin it in the core pull request with `.azure/fhir-test-cases/pin.sh <branch>`, which sets `validator_test_case_commit` and `validator_test_case_version`. The tests run against that commit, but the pull request pipeline fails until it is on fhir-test-cases master.
+2. Merge the fhir-test-cases pull request with a merge commit, so the pinned commit stays in master's history, and rerun the core pull request pipeline.
+3. Merge the core pull request.
+
+`.azure/fhir-test-cases/pin.sh` with no argument pins the head of fhir-test-cases master. Local builds still resolve the fhir-test-cases snapshot from Maven.
+
 A brief overview of our publishing process is [here][Link-Publishing].
 
 For more detailed instructions on cutting a release, please read [the wiki][Link-PublishingRelease]
