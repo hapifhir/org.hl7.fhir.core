@@ -917,7 +917,7 @@ class FhirValidatorHttpServiceTest {
 
       HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
 
-      assertEquals(200, response.statusCode());
+      assertEquals(200, response.statusCode(), response.body());
       assertTrue(response.body().contains("\"resourceType\""));
       assertTrue(response.body().contains("Patient"));
     }

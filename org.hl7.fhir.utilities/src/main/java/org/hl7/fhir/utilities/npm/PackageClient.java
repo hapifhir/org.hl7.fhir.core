@@ -5,7 +5,6 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.http.ManagedWebAccessor;
 import org.hl7.fhir.utilities.json.model.JsonArray;
@@ -270,9 +269,7 @@ public class PackageClient {
       webAccessor.getHeaders().put(headerName, headerValue);
     }
 
-    HTTPResult res = webAccessor.get(urlString, accept);
-    res.checkThrowException();
-    return new ByteArrayInputStream(res.getContent());
+    return new ByteArrayInputStream(webAccessor.getWithRetry(urlString, accept).getContent());
   }
 
   private JsonObject fetchJson(String urlString) throws IOException {

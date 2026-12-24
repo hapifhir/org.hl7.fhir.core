@@ -81,6 +81,26 @@ class BasePackageCacheManagerTests {
     serverB.shutdown();
   }
 
+  @Test
+  @DisplayName("Test that a passing server error doesn't make a package impossible to find")
+  void testPackageAfterPassingServerError() throws IOException {
+    BasePackageCacheManager basePackageCacheManager = getFakeBasePackageCacheManager();
+
+    MockPackageServer server = new MockPackageServer();
+    server.enqueueDummyPackageDescription();
+    server.enqueueResponseCode(503);
+    server.enqueueDummyPackage();
+
+    basePackageCacheManager.addPackageServer(
+      new PackageServer(server.getPackageServerUrl())
+        .withServerType(PackageServer.PackageServerType.NPM)
+        .withAllowHttp(true)
+        .withAllowPrivateNetwork(true));
+
+    assertCorrectPackageContent(basePackageCacheManager.loadFromPackageServer("example.fhir.uv.myig", "0.2.0"));
+    server.shutdown();
+  }
+
   // the catalog endpoint does partial matching on name and canonical, so a search for
   // hl7.terminology.r4 also returns hl7.terminology.r4b, and a search for the HL7 AU base
   // canonical also returns every package whose canonical starts with it. These responses

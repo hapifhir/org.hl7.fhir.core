@@ -27,8 +27,8 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.hl7.fhir.utilities.http.URLUtil;
 import org.hl7.fhir.utilities.json.JsonException;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
@@ -43,6 +43,8 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
 
   /** how long a factory may run, by default: 10 minutes */
   public static final long DEFAULT_MAX_EXECUTION_MILLIS = 10 * 60 * 1000;
+
+  private static final String DOWNLOADS_URL = "https://www.fhir.org/downloads/";
 
   public static class DataTable extends Base {
     List<String> columns = new ArrayList<String>();
@@ -345,13 +347,34 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
     return new String[]{dataWithSheetInfo, null};
   }
 
+  /** the details (date, filename) of the current version of the base test data */
+  public static JsonObject fetchBaseDataVersion() throws IOException {
+    JsonObject json = JsonParser.parseObject(fetchDownload(URLUtil.getUrlWithNoCacheParam("test-data-versions.json")));
+    return json.forceArray("versions").get(0).asJsonObject();
+  }
+
+  /** dest only ever has all of the data: if the download fails, it is left as it was */
+  public static void downloadBaseData(String filename, File dest) throws IOException {
+    byte[] data = fetchDownload(filename);
+    File tmp = ManagedFileAccess.createTempFile(dest.getParentFile(), dest.getName(), ".tmp");
+    try {
+      FileUtilities.bytesToFile(data, tmp);
+      FileUtilities.replaceFileAtomically(tmp, dest);
+    } finally {
+      tmp.delete();
+    }
+  }
+
+  private static byte[] fetchDownload(String filename) throws IOException {
+    return ManagedWebAccess.accessor(Utilities.strings("general")).getWithRetry(DOWNLOADS_URL + filename, null).getContent();
+  }
+
   private void checkDownloadBaseData() throws IOException {
     localData = ManagedFileAccess.file(Utilities.path("[tmp]", "fhir-test-data.db"));  
     File localInfo = ManagedFileAccess.file(Utilities.path("[tmp]", "fhir-test-data.json"));  
     try {
       JsonObject local = localInfo.exists() ? JsonParser.parseObject(localInfo) : null; 
-      JsonObject json = JsonParser.parseObjectFromUrl("https://www.fhir.org/downloads/test-data-versions.json");
-      JsonObject current = json.forceArray("versions").get(0).asJsonObject();
+      JsonObject current = fetchBaseDataVersion();
       if (current == null) {
         throw new FHIRException("No current information about FHIR downloads");
       }
@@ -364,8 +387,7 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
         throw new FHIRException("No filename on current information about FHIR downloads");
       }
       if (local == null || !date.equals(local.asString("date"))) {
-        HTTPResult data = ManagedWebAccess.get(Utilities.strings("general"), "https://www.fhir.org/downloads/"+filename);
-        FileUtilities.bytesToFile(data.getContent(), localData);
+        downloadBaseData(filename, localData);
         local = new JsonObject();
         local.set("date", date);
         JsonParser.compose(current, localInfo, true);

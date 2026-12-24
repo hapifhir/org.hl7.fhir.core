@@ -153,10 +153,10 @@ public class ValidationEngineTests {
         try {
           final String testInput = testInputs[index];
           outcomes[index] = validationEngines[index].validate(FhirFormat.JSON, TestingUtilities.loadTestResourceStream("validator",  testInput), null);
-        } catch (Exception e) {
+        } catch (Throwable e) {
           e.printStackTrace();
           System.err.println("Thread " + index + " failed");
-          outcomes[index] = OperationOutcomeUtilities.createError(e);
+          outcomes[index] = OperationOutcomeUtilities.createError(e.toString());
         }
       });
       t.start();
