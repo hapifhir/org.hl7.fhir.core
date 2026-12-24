@@ -9113,9 +9113,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     while (!todo.isEmpty()) {
       for (String ref : internalReferences(todo.remove())) {
-        for (Element c : byId.getOrDefault(ref, Collections.emptyList())) {
-          if (found.add(c)) {
-            todo.add(c);
+        List<Element> list = byId.remove(ref); // so that the ones with the same id are only looked at once
+        if (list != null) {
+          for (Element c : list) {
+            if (found.add(c)) {
+              todo.add(c);
+            }
           }
         }
       }

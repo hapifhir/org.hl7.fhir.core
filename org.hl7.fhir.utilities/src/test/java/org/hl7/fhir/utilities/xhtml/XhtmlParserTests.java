@@ -571,7 +571,8 @@ class XhtmlParserTests {
   @ValueSource(strings = {"<p>%s</p>|a|&a;", "<p title=\"%s\">x</p>|a|&a;", "<p>%s</p>|nbsp|&nbsp;", "<p>%s</p>|nbsp|&nbsp", "<p title=\"%s\">x</p>|nbsp|&nbsp"})
   void testDeclaredEntityExpansionIsLimited(String test) throws IOException {
     String[] t = test.split("\\|");
-    String doctype = DIV + "<!DOCTYPE div [<!ENTITY " + t[1] + " \"" + "x".repeat(1000) + "\">]>";
+    // (long enough that the limit isn't the one that depends on the length of the source)
+    String doctype = DIV + " ".repeat(10_000) + "<!DOCTYPE div [<!ENTITY " + t[1] + " \"" + "x".repeat(1000) + "\">]>";
     XhtmlParser p = new XhtmlParser().setXmlMode(true);
     String tooMuch = doctype + t[0].replace("%s", t[2].repeat(101)) + "</div>";
     FHIRFormatError e = Assertions.assertThrows(FHIRFormatError.class, () -> p.parse(tooMuch, "div"));
@@ -594,7 +595,19 @@ class XhtmlParserTests {
     for (int i = 0; i < 101; i++) {
       b.append("<p title=\"&e").append(i).append(";\">x</p>");
     }
-    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).parse(b + "</div>", "div"));
+    FHIRFormatError e = Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).parse(b + "</div>", "div"));
+    Assertions.assertTrue(e.getMessage().contains("entities declared in the DOCTYPE add more than the maximum of 100000 "), e.getMessage());
+  }
+
+  /** each narrative in a resource is a source of its own, so a short one can't add as much as a long one */
+  @Test
+  void testDeclaredEntityExpansionIsLimitedByLengthOfSource() throws IOException {
+    String doctype = DIV + "<!DOCTYPE div [<!ENTITY e \"" + "x".repeat(1000) + "\">]><p>";
+    String ok = doctype + "&e;".repeat(10) + "</p></div>";
+    Assertions.assertEquals(10_000, new XhtmlParser().setXmlMode(true).parse(ok, "div").getElement("div").getElement("p").allText().length());
+    String tooMuch = doctype + "&e;".repeat(20) + "</p></div>";
+    FHIRFormatError e = Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).parse(tooMuch, "div"));
+    Assertions.assertTrue(e.getMessage().contains("more than the maximum of " + (tooMuch.length() * 10) + " "), e.getMessage());
   }
 
   /** the entities that one source declares are not declared in the next one that the parser reads */

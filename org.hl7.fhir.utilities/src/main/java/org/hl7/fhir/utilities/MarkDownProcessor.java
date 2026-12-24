@@ -600,6 +600,25 @@ public class MarkDownProcessor {
     return renderCommonMark(source, new DefaultUrlSanitizer(List.of("http", "https", "mailto", "ftp"))).trim();
   }
 
+  /**
+   * the markdown for a code span that shows the text as it is: if there are backticks in it, the ones around it have to be
+   * a longer run than any of them, and a space separates them from one at the start or the end (it isn't shown)
+   */
+  public static String codeSpan(String text) {
+    if (Utilities.noString(text)) {
+      return "";
+    }
+    int longest = 0;
+    int run = 0;
+    for (char ch : text.toCharArray()) {
+      run = ch == '`' ? run + 1 : 0;
+      longest = Math.max(longest, run);
+    }
+    String fence = "`".repeat(longest + 1);
+    String pad = text.startsWith("`") || text.endsWith("`") ? " " : "";
+    return fence + pad + text + pad + fence;
+  }
+
   public static String markdownToPlainText(String source) {
     if (source == null) {
       return "";

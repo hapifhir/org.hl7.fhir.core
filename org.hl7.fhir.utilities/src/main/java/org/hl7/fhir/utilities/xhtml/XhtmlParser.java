@@ -64,6 +64,11 @@ public class XhtmlParser {
   private static final int MAX_XHTML_DEPTH = 500;
   /** how many characters the references to declared entities can add to the content of one source, all together */
   private static final int MAX_DECLARED_ENTITY_TEXT = 100_000;
+  /**
+   * and how many for each character of the source, so that a resource with many short narratives (e.g. a Bundle), each
+   * with its own limit, can't add up to much more than its own size
+   */
+  private static final int MAX_DECLARED_ENTITY_RATIO = 10;
 
   public class NamespaceNormalizationMap {
 
@@ -1940,8 +1945,9 @@ public class XhtmlParser {
    */
   private void appendReference(StringBuilder s, String name, String value) throws FHIRFormatError {
     if (declaredEntities.containsKey(name)) {
-      if (value.length() > MAX_DECLARED_ENTITY_TEXT - declaredEntityText) {
-        throw new FHIRFormatError("The entities declared in the DOCTYPE add more than the maximum of "+MAX_DECLARED_ENTITY_TEXT+" characters to the XHTML"+descLoc());
+      int max = (int) Math.min(MAX_DECLARED_ENTITY_TEXT, (long) src.length() * MAX_DECLARED_ENTITY_RATIO);
+      if (value.length() > max - declaredEntityText) {
+        throw new FHIRFormatError("The entities declared in the DOCTYPE add more than the maximum of "+max+" characters to the XHTML"+descLoc());
       }
       declaredEntityText += value.length();
     }

@@ -38,6 +38,7 @@ import org.hl7.fhir.r5.terminologies.utilities.SnomedUtilities;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.utilities.MarkDownProcessor;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
@@ -120,13 +121,17 @@ public class DataRenderer extends Renderer implements CodeResolver {
   public void addMarkdown(XhtmlNode x, String text) throws FHIRFormatError, IOException, DefinitionException { 
     if (text != null) { 
       // 1. custom FHIR extensions 
-      while (text.contains("[[[")) { 
-        String left = text.substring(0, text.indexOf("[[[")); 
-        String link = text.substring(text.indexOf("[[[")+3, text.indexOf("]]]")); 
-        String right = text.substring(text.indexOf("]]]")+3); 
+      StringBuilder b = new StringBuilder();
+      int done = 0; // what's before this is in b, and isn't looked at again: a link that isn't resolved can have [[[ in it
+      int start = text.indexOf("[[[");
+      int end = start == -1 ? -1 : text.indexOf("]]]", start+3);
+      while (end > -1) {
+        b.append(text, done, start);
+        String link = text.substring(start+3, end);
+        done = end+3;
         String path = null; 
         String url = link; 
-        String[] parts = link.split("\\#");
+        String[] parts = link.split("\\#", 2); // (2: or else there are no parts for "#")
         if (parts[0].contains(".")) { 
           path = parts[0]; 
           parts[0] = parts[0].substring(0, parts[0].indexOf(".")); 
@@ -158,17 +163,21 @@ public class DataRenderer extends Renderer implements CodeResolver {
           if (context.getProblemListener() != null) {
             context.getProblemListener().unresolvedMarkdownLink(link);
           }
-          text = left+"`"+link+"`"+right;
-          continue;
         } 
 
-        if (url == null) {
+        if (p == null) {
+          b.append(MarkDownProcessor.codeSpan(link));
+        } else if (url == null) {
           // nothing to link to
-          text = left+link+right;
+          b.append(link);
         } else {
-          text = left+"["+link+"]("+url+(path == null ? "" : "#"+path)+")"+right; 
+          b.append("[").append(link).append("](").append(url).append(path == null ? "" : "#"+path).append(")");
         }
+        start = text.indexOf("[[[", done);
+        end = start == -1 ? -1 : text.indexOf("]]]", start+3);
       } 
+      b.append(text, done, text.length());
+      text = b.toString();
 
       // 2. markdown 
       String s = getContext().getMarkdown().process(text, "narrative generator"); 

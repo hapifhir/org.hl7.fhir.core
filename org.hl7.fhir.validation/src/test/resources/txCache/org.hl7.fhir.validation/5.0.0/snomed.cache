@@ -2329,3 +2329,8 @@ p: {
   "properties" : {"363698007":["117590005"],"designation:900000000000003001":["Burn of ear (disorder)"],"designation:900000000000013009":["Burn of ear","Burn of ear structure"],"inactive":["false"]}
 }
 -------------------------------------------------------------------------------------
+{"op": "lookup-properties", "system" : "http://snomed.info/sct", "version" : null, "code" : "117590005", "properties" : ["272741003", "363698007", "363704007", "405813007", "405814001", "408729009", "408730004", "designation", "inactive"]}####
+p: {
+  "properties" : {"272741003":["182353008"],"designation:900000000000003001":["Ear structure (body structure)"],"designation:900000000000013009":["Ear structure","Ear-related structure","Ear"],"inactive":["false"]}
+}
+-------------------------------------------------------------------------------------

@@ -23,26 +23,31 @@ public class XhtmlValidator extends BaseValidator {
   private static final int MAX_LISTED_PATHS = 5;
 
   /**
-   * The paths of the elements found inside another one: the first few, and how many there are
+   * The paths of the elements found inside another one: the first few different ones, how many there are of each (siblings
+   * have the same path), and how many others there are
    */
   private static class DescendentList {
-    private final List<String> paths = new ArrayList<>();
-    private int count = 0;
+    private final Map<String, Integer> paths = new LinkedHashMap<>();
+    private int others = 0;
 
     void add(String path) {
-      count++;
-      if (paths.size() < MAX_LISTED_PATHS) {
-        paths.add(path);
+      if (paths.containsKey(path) || paths.size() < MAX_LISTED_PATHS) {
+        paths.merge(path, 1, Integer::sum);
+      } else {
+        others++;
       }
     }
 
     boolean isEmpty() {
-      return count == 0;
+      return paths.isEmpty();
     }
 
     String describe() {
-      String s = CommaSeparatedStringBuilder.join(",", paths);
-      return count > paths.size() ? s+",... (+"+(count - paths.size())+")" : s;
+      CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(",");
+      for (Map.Entry<String, Integer> e : paths.entrySet()) {
+        b.append(e.getValue() == 1 ? e.getKey() : e.getKey()+" ("+e.getValue()+"x)");
+      }
+      return others > 0 ? b+",... (+"+others+")" : b.toString();
     }
   }
 
