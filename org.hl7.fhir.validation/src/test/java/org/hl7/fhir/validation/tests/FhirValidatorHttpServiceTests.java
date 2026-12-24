@@ -129,6 +129,7 @@ class FhirValidatorHttpServiceTest {
       // Initialize ValidationEngine
       validationEngine.getContext().setAllowLoadingDuplicates(true);
 
+      // a null url means no terminology server
       validationEngine.connectToTSServer(null, null, null, null);
       service = new FhirValidatorHttpService(validationEngine, true, false, autoLoadPackages, TEST_PORT, null);
       service.startServer();
