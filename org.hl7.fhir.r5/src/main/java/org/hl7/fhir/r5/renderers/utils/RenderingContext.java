@@ -114,6 +114,16 @@ public class RenderingContext extends RenderingI18nContext {
     }
   }
 
+  /**
+   * Told about problems in the content that is being rendered. The renderer carries on and produces the best output it
+   * can, so this is for a host application that wants to report them to the author (e.g. in the IG publisher's QA).
+   * The same problem is reported each time that the content is rendered
+   */
+  public interface IRenderingProblemListener {
+    /** a [[[link]]] in markdown that couldn't be resolved, and is shown as code */
+    void unresolvedMarkdownLink(String link);
+  }
+
   // provides liquid templates, if they are available for the content
   public interface ILiquidTemplateProvider {
     String findTemplate(RenderingContext rcontext, DomainResource r);
@@ -368,6 +378,9 @@ public class RenderingContext extends RenderingI18nContext {
    */
   @Getter @Setter private boolean cacheResourceAnalysis;
 
+  /** may be null (the default), in which case problems in the content aren't reported */
+  @Getter @Setter private IRenderingProblemListener problemListener;
+
   /**
    * 
    * @param workerContext - access to all related resources that might be needed
@@ -463,6 +476,7 @@ public class RenderingContext extends RenderingI18nContext {
     res.crossLinkKeyGen = crossLinkKeyGen;
     res.inferResourceConformance = inferResourceConformance;
     res.cacheResourceAnalysis = cacheResourceAnalysis;
+    res.problemListener = problemListener;
     res.wcagConformant = wcagConformant;
     
     res.getActorWhiteList().addAll(actorWhiteList);

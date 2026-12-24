@@ -30,6 +30,11 @@ public class ResourceValidationTests {
 
   @AfterAll
   static void tearDownClass() {
+    // Only the first new answer in each cache file is written straight away. The rest wait to be saved, and are lost
+    // when the engine is dropped - so without this, each run adds one more entry to each file
+    if (engine != null) {
+      engine.saveTerminologyCache();
+    }
     // Release the per-class engine (a full r5 context) so it doesn't stay resident for the
     // rest of the module's single reused test JVM.
     engine = null;

@@ -688,7 +688,8 @@ public class Validator {
     } else if (constant.has("valueInteger")) {
       checkIsNumber(path, constant, "valueInteger", new IntegerType());
     } else if (constant.has("valueInteger64")) {
-      checkIsNumber(path, constant, "valueInteger64", new Integer64Type());
+      // FHIR JSON represents integer64 as a string
+      checkIsString(path, constant, "valueInteger64", new Integer64Type());
     } else if (constant.has("valueOid")) {
       checkIsString(path, constant, "valueOid", new OidType());
     } else if (constant.has("valueString")) {
