@@ -267,6 +267,8 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
   private long ecosystemOffSince; // System.nanoTime() when it was switched off, because it failed. Guarded by tableLock
   private volatile long failureMemoryMs = TerminologyCache.FAILURE_MEMORY_MS;
 
+  private volatile boolean useRecordedMetadata; // see setUseRecordedMetadata
+
   private ILoggingService logger;
 
   private volatile int ecosystemfailCount; // consecutive failures; counted under tableLock
@@ -342,6 +344,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       ecosystemOffSince = other.ecosystemOffSince;
     }
     failureMemoryMs = other.failureMemoryMs;
+    useRecordedMetadata = other.useRecordedMetadata;
     lastClientId.set(other.lastClientId.get());
     monitorServiceURL = other.monitorServiceURL;
     cacheRegistryURL = other.cacheRegistryURL;
@@ -750,7 +753,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       if (task == null) {
         String id = "id" + lastClientId.incrementAndGet();
         ITerminologyClient5 master = getMasterClient();
-        task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger));
+        task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger, useRecordedMetadata));
         making.put(server, task);
         mine = true;
       }
@@ -1304,7 +1307,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     this.useEcosystem = ecosystemUrl != null;
     this.ecosystemfailCount = 0;
     failedLookups.clear();
-    TerminologyClientContext terminologyClientContext = new TerminologyClientContext(client, cache, true, logger);
+    TerminologyClientContext terminologyClientContext = new TerminologyClientContext(client, cache, true, logger, useRecordedMetadata);
     // Note: the cleared contexts are deliberately NOT released here. Releasing one
     // that turned out to be the last holder would end its cache - and if it shared
     // this client, the context just constructed above has already adopted that very
@@ -1321,6 +1324,28 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     return terminologyClientContext;
   }
   
+  public boolean isUseRecordedMetadata() {
+    return useRecordedMetadata;
+  }
+
+  /**
+   * Whether to start from what the terminology cache has recorded about a server (its CapabilityStatement and
+   * TerminologyCapabilities), and not contact the server until something is needed that isn't in the cache. Off by
+   * default. Set it before connecting to a server: it applies to the servers added after it is set.
+   * <p>
+   * With this on, connecting to a server that is recorded always works. When a request has to be made, the server is
+   * asked about itself first, as it otherwise is when connecting, so a server that can't be reached or isn't approved
+   * for use is an error for each request that needs it, not an error at the start. A server that isn't recorded is
+   * contacted when connecting, and then recorded: this needs a terminology cache with a folder. The record is used
+   * whatever its age.
+   * <p>
+   * This is about terminology servers: the ecosystem coordination server (tx-reg) is still asked about code systems
+   * that system-map.json has no route for.
+   */
+  public void setUseRecordedMetadata(boolean useRecordedMetadata) {
+    this.useRecordedMetadata = useRecordedMetadata;
+  }
+
   public TerminologyClientContext getMaster() {
     return serverList.isEmpty() ? null : serverList.get(0);
   }

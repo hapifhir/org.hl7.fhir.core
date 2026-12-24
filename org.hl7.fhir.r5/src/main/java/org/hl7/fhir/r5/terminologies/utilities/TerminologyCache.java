@@ -858,6 +858,24 @@ public class TerminologyCache {
   }
 
 
+  /** The CapabilityStatement recorded for a server, even if it has expired. null if there isn't one, or caching is off */
+  public CapabilityStatement getRecordedCapabilityStatement(String address) {
+    if (noCaching) {
+      return null;
+    }
+    CapabilityStatement current = getCapabilityStatement(address);
+    return current != null ? current : (CapabilityStatement) readRecordedCapabilities(CAPABILITY_STATEMENT_TITLE, address);
+  }
+
+  /** The TerminologyCapabilities recorded for a server, even if they have expired. null if there are none, or caching is off */
+  public TerminologyCapabilities getRecordedTerminologyCapabilities(String address) {
+    if (noCaching) {
+      return null;
+    }
+    TerminologyCapabilities current = getTerminologyCapabilities(address);
+    return current != null ? current : (TerminologyCapabilities) readRecordedCapabilities(TERMINOLOGY_CAPABILITIES_TITLE, address);
+  }
+
   public boolean hasTerminologyCapabilities(String address) {
     return terminologyCapabilitiesCache.containsKey(address);
   }
@@ -1970,8 +1988,7 @@ public class TerminologyCache {
       serverId = serverId.substring(serverId.indexOf(".")+1);
       String address = getServerForId(serverId);
       if (address != null) {
-        JsonObject o = (JsonObject) new com.google.gson.JsonParser().parse(src);
-        Resource resource = new JsonParser().parse(o);
+        Resource resource = parseCapabilities(src);
 
         if (fn.startsWith(CAPABILITY_STATEMENT_TITLE)) {
           this.capabilityStatementCache.put(address, (CapabilityStatement) resource);
@@ -1982,6 +1999,32 @@ public class TerminologyCache {
     } catch (Exception e) {
       e.printStackTrace();
       throw new FHIRException("Error loading " + fn + ": " + e.getMessage(), e);
+    }
+  }
+
+  private Resource parseCapabilities(String src) throws IOException {
+    JsonObject o = (JsonObject) new com.google.gson.JsonParser().parse(src);
+    return new JsonParser().parse(o);
+  }
+
+  /**
+   * What is recorded about a server, whatever its age (get...() only returns what hasn't expired), or null if there's
+   * nothing recorded, or it can't be read
+   */
+  private Resource readRecordedCapabilities(String title, String address) {
+    String id;
+    synchronized (lock) {
+      id = serverMap.get(address);
+    }
+    if (folder == null || id == null) {
+      return null;
+    }
+    try {
+      File f = ManagedFileAccess.file(Utilities.path(folder, title + "." + id + CACHE_FILE_EXTENSION));
+      return f.exists() ? parseCapabilities(FileUtilities.fileToString(f)) : null;
+    } catch (Exception e) {
+      log.error("Error reading what is recorded about "+address+": "+e.getMessage()+" - ignoring it", e);
+      return null;
     }
   }
 

@@ -294,6 +294,8 @@ public class NarrativeGenerationTests {
     var simpleContext = TestingUtilities.getSharedWorkerContext("6.0.0-snapshot1");
     // the build marker in generated scripts is random - fix it so the IG mode outputs are stable
     org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.uuid = "00000000-0000-0000-0000-000000000000";
+    // the answers are recorded in the txCache: only contact the server if one is missing
+    simpleContext.getTxClientManager().setUseRecordedMetadata(true);
     simpleContext.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), "https://tx-dev.fhir.org", "Instance-Generator", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
     context = simpleContext;
     FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
