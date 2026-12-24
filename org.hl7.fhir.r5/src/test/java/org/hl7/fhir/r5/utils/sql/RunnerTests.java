@@ -77,7 +77,7 @@ class RunnerTests {
     Runner runner = newRunner(provider, storage);
 
     runner.execute(JsonParser.parseObject("{\"resourceType\":\"ViewDefinition\",\"name\":\"t\",\"status\":\"active\","
-        + "\"resource\":\"Patient\",\"constant\":[{\"name\":\"big\",\"valueInteger64\":9999999999}],"
+        + "\"resource\":\"Patient\",\"constant\":[{\"name\":\"big\",\"valueInteger64\":\"9999999999\"}],"
         + "\"select\":[{\"column\":[{\"name\":\"big\",\"path\":\"%big\",\"type\":\"integer64\"}]}]}"));
 
     JsonObject row = (JsonObject) storage.getResults().get(0);

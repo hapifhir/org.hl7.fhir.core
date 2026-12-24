@@ -9073,9 +9073,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       if (allDone) {
         // We collected all the internal references in sets on the resource and the contained resources
+        Set<Element> referenced = findReferencedContained(baseRefs, containedList);
         int i = 0;
         for (Element contained : containedList) {
-          ok = checkContainedReferences(valContext.getFrame(), errors, stack, ok, baseRefs, containedList, i, contained);
+          ok = checkContainedReferences(valContext.getFrame(), errors, stack, ok, referenced, i, contained);
           i++;
         }
       }
@@ -9084,35 +9085,50 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private boolean checkContainedReferences(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, boolean ok,
-      Set<String> baseRefs, List<Element> containedList, int i, Element contained) {
+      Set<Element> referenced, int i, Element contained) {
     NodeStack n = stack.push(contained, i, null, null);
-    boolean found = isReferencedFromBase(contained, baseRefs, containedList, new ArrayList<>());
+    boolean found = referenced.contains(contained);
 
     ok = rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, n, found, I18nConstants.CONTAINED_ORPHAN_DOM3, contained.getIdBase()) && ok;
     return ok;
   }
 
-  private boolean isReferencedFromBase(Element contained, Set<String> baseRefs, List<Element> containedList, List<Element> ignoreList) {
-    String id = contained.getIdBase();
-    if (baseRefs.contains(id)) {
-      return true;
-    }
-    Set<String> irefs = (Set<String>) contained.getUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
-    if (irefs.contains("")) {
-      return true;
-    }
+  /**
+   * The contained resources that dom-3 accepts: the base resource refers to them, or they refer to the base resource, or
+   * another contained resource that dom-3 accepts refers to them.
+   *
+   * This is worked out once for all the contained resources, and each one is only looked at once. Following the links back
+   * from each contained resource separately takes exponential time when many of them refer to each other
+   */
+  private Set<Element> findReferencedContained(Set<String> baseRefs, List<Element> containedList) {
+    Map<String, List<Element>> byId = new HashMap<>(); // a list, because the ids might not be unique
+    Set<Element> found = Collections.newSetFromMap(new IdentityHashMap<>());
+    Deque<Element> todo = new ArrayDeque<>();
     for (Element c : containedList) {
-      if (c != contained && !ignoreList.contains(c)) { // ignore list is to prevent getting into an unterminated loop
-        Set<String> refs = (Set<String>) c.getUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
-        List<Element> ignoreList2 = new ArrayList<Element>();
-        ignoreList2.addAll(ignoreList);
-        ignoreList2.add(c);
-        if (refs != null && refs.contains(id) && isReferencedFromBase(c, baseRefs, containedList, ignoreList2)) {
-          return true;
-        }            
+      byId.computeIfAbsent(c.getIdBase(), k -> new ArrayList<>()).add(c);
+      if (baseRefs.contains(c.getIdBase()) || internalReferences(c).contains("")) {
+        found.add(c);
+        todo.add(c);
       }
     }
-    return false;
+    while (!todo.isEmpty()) {
+      for (String ref : internalReferences(todo.remove())) {
+        List<Element> list = byId.remove(ref); // so that the ones with the same id are only looked at once
+        if (list != null) {
+          for (Element c : list) {
+            if (found.add(c)) {
+              todo.add(c);
+            }
+          }
+        }
+      }
+    }
+    return found;
+  }
+
+  @SuppressWarnings("unchecked")
+  private Set<String> internalReferences(Element resource) {
+    return (Set<String>) resource.getUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
   }
 
   private boolean checkResourceName(StructureDefinition defn, String resourceName, FhirFormat format) {
