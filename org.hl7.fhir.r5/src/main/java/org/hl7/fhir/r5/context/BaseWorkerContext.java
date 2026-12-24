@@ -1541,6 +1541,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       if (txCache != null) {
         t.setResult(txCache.getValidation(t.getCacheToken()));
+        if (t.hasResult()) {
+          updateUnsupportedCodeSystems(t.getResult(), t.getCoding(), getCodeKey(t.getCoding()));
+        }
       }
     }
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
@@ -1569,8 +1572,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             // one, the local error is the answer (#2851)
             if (!toServer) {
               t.setResult(batchFallback(options, t.getCoding(), vs, e));
-            } else if (!unknownSystems.isEmpty()) {
-              localWarnings.put(t, e.getMessage());
+            } else {
+              boolean warning = e.isWarning() || e.getType() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
+              List<OperationOutcomeIssueComponent> issues = e.getIssues() == null ? new ArrayList<>() : new ArrayList<>(e.getIssues());
+              t.setResult(systemIsNotACodeSystem(t.getCoding(), warning ? null : e.getMessage(), warning ? e.getMessage() : null, issues));
+              if (!t.hasResult() && !unknownSystems.isEmpty()) {
+                localWarnings.put(t, e.getMessage());
+              }
             }
           } catch (Exception e) {
             // anything else - a TerminologyServiceProtectionException (e.g. a required supplement that isn't
@@ -1641,6 +1649,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (responseAtIndex.getResource() instanceof Parameters) {
           txResults().checkBatchResultMatches(tc, requestAtIndex, (Parameters) responseAtIndex.getResource(), i);
           ValidationResult res = processValidationResult((Parameters) responseAtIndex.getResource(), null, tc.getAddress());
+          // as validateCode() does: the server isn't asked again in this run about a code system it says it doesn't know
+          updateUnsupportedCodeSystems(res, requestAtIndex.getCoding(), getCodeKey(requestAtIndex.getCoding()));
           String localWarning = localWarnings.get(requestAtIndex);
           if (localWarning != null && !res.isOk() && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED && res.getUnknownSystems() != null && res.getUnknownSystems().contains(getCodeKey(requestAtIndex.getCoding()))) {
             // as validateCode() does: neither this context nor the server knows the code system, and this isn't cached
@@ -1874,13 +1884,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
 
     if (options.isUseClient() && (localError != null || localWarning != null)) {
-      Resource rt = fetchResource(Resource.class, code.getSystem(), VersionResolutionRules.defaultRule());
-      if (rt != null && !rt.fhirType().equals("CodeSystem")) {
-        if (localWarning != null) {
-          return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
-        } else {
-          return new ValidationResult(IssueSeverity.ERROR, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localError), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
-        }
+      ValidationResult notACodeSystem = systemIsNotACodeSystem(code, localError, localWarning, issues);
+      if (notACodeSystem != null) {
+        return notACodeSystem;
       }
     }
     String codeKey = getCodeKey(code);
@@ -1954,6 +1960,22 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
+
+  /**
+   * Is the system of a code that failed the local check the url of something other than a code system, such as a value
+   * set? Then the server isn't asked, and this is the answer. Null if it isn't
+   */
+  private ValidationResult systemIsNotACodeSystem(Coding code, String localError, String localWarning, List<OperationOutcomeIssueComponent> issues) {
+    Resource rt = fetchResource(Resource.class, code.getSystem(), VersionResolutionRules.defaultRule());
+    if (rt == null || rt.fhirType().equals("CodeSystem")) {
+      return null;
+    }
+    if (localWarning != null) {
+      return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
+    } else {
+      return new ValidationResult(IssueSeverity.ERROR, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localError), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
+    }
+  }
 
   private ValidationResult unknownCodeSystemWarning(String localWarning) {
     ValidationResult res = new ValidationResult(IssueSeverity.WARNING, localWarning, null);
