@@ -34,6 +34,11 @@ import java.util.function.Predicate;
  * provider throws an IllegalStateException. Configure a client before it is given to a manager. The context itself
  * changes one thing on the client while it is in use: the cache id, when the server issues one or loses it.
  * <p>
+ * <b>The server is normally asked about itself when the context is created</b>, and one that can't be reached or isn't
+ * approved is an error then. If the manager uses recorded metadata (see TerminologyClientManager.setUseRecordedMetadata)
+ * and there is some, the context starts from that, and the server isn't contacted until the first request is made:
+ * then it is connected to in the same way, before the request is built, and the client is frozen.
+ * <p>
  * <b>The server's cache belongs to the client, not the context.</b> The cache id, the record of what the server holds,
  * and the rules every request follows so that the two stay true while threads share the client, are kept by the
  * client's {@link ServerCacheCoordinator}, shared by every context on the same client. A request goes to the server
@@ -92,11 +97,11 @@ public class TerminologyClientContext {
 
   private ITerminologyClientN client;
 
-  private CapabilityStatement capabilitiesStatement;
-  private TerminologyCapabilities txcaps;
+  private volatile CapabilityStatement capabilitiesStatement;
+  private volatile TerminologyCapabilities txcaps; // replaced when the server is connected to, if it was recorded
   @Getter
   private final TerminologyCache txCache;
-  private String testVersion;
+  private volatile String testVersion;
   
   // The HTTP header that carries the server-issued cache-id on subsequent requests.
   public static final String CACHE_ID_HEADER = "X-Cache-Id";
@@ -112,8 +117,13 @@ public class TerminologyClientContext {
   // coordinator, shared with every other context on the same client (see ServerCacheCoordinator)
   private final ServerCacheCoordinator coordinator;
   // Whether this context started the cache, or tried to (and so ends it at shutdown), as opposed to using one another context on
-  // the client started, or one the client was given
-  private final boolean startedCache;
+  // the client started, or one the client was given. Guarded by this object's lock
+  private boolean startedCache;
+  private final boolean useRecordedMetadata;
+  // Whether the server has been asked about itself, and the client is ready for use. Only false after the context is
+  // created if it started from recorded metadata (see connect())
+  private volatile boolean connected;
+  private final Object connectLock = new Object(); // held while connecting; the other requests wait
   // Lifecycle: set once by shutdown(), never cleared. After shutdown the context
   // must not be used for further requests (see shutdown()).
   private volatile boolean isShutdown; // written under this object's lock; read by usingCache() and getCacheId() without it
@@ -128,31 +138,126 @@ public class TerminologyClientContext {
   private final ILoggingService logger;
 
   public TerminologyClientContext(ITerminologyClientN client, TerminologyCache txCache, boolean master, ILoggingService logger) throws IOException {
+    this(client, txCache, master, logger, false);
+  }
+
+  /**
+   * @param useRecordedMetadata start from what the terminology cache has recorded about the server, if it has, and don't
+   *   contact the server until a request is made. See TerminologyClientManager.setUseRecordedMetadata
+   */
+  public TerminologyClientContext(ITerminologyClientN client, TerminologyCache txCache, boolean master, ILoggingService logger, boolean useRecordedMetadata) throws IOException {
     super();
     this.client = client;
     this.txCache = txCache;
     this.master = master;
     this.logger = logger;
-    // A context is how a TerminologyClientManager owns a client, and the client is shared by every thread
-    // that uses the manager from here on: its configuration (headers, format, languages) can't change any
-    // more. Anything that tries gets an IllegalStateException. The cache-id can change (see ServerCacheCoordinator),
-    // and so can what the manager passes on: user agent, logger, timeout factor.
-    // The server's metadata is fetched first, while the client is still this context's own: if the server only
-    // answers in another format, the client switches to it now, rather than failing once it's frozen
-    initialize();
-    client.freeze();
-
-    // Engage server-side caching, through the client's coordinator. If another context on this client instance has
-    // started a cache (the IG publisher's version comparators wrap the master client in their own per-version
-    // contexts), this one uses it, and shares the coordinator's record of what it holds. If the client was given a
-    // cache id by whoever made it, that cache is used. Otherwise one is started, if the server supports
-    // $cache-control and caching is on
-    boolean useCache = TerminologyClientContext.canUseCacheId && serverSupportsCacheControl();
+    this.useRecordedMetadata = useRecordedMetadata;
     this.coordinator = ServerCacheCoordinator.forClient(client);
-    this.startedCache = coordinator.attach(client, useCache, useCache ? givenCacheIdHeader() : null, logger);
-    // whether or not there is a cache now: another context on the client can start one later, and then what this one
-    // sends has to be recorded too. With no cache, everything is sent in full
-    setTxCaching(useCache);
+    if (!useRecordedMetadata || !loadRecordedMetadata()) {
+      connect();
+    }
+  }
+
+  /**
+   * Ask the server about itself, check that it can be used, and start a cache on it, if that hasn't been done. When the
+   * context is created, unless it started from recorded metadata; then, before the first request is built, since what
+   * goes in a request depends on it. If it fails, the request does, and the next request tries again.
+   * <p>
+   * Two things to know about connecting when the first request is made, rather than when the context is created:
+   * <ul>
+   *   <li>Requests that are waiting for the connection when it fails each try again, one after the other. If the server
+   *   doesn't answer at all, the last of them waits for the timeout as many times as there are requests waiting</li>
+   *   <li>If several contexts share a client, the cache on the server belongs to the one that connects first. When that
+   *   is shut down the cache is ended, and the others have none from then on: what they send is sent in full</li>
+   * </ul>
+   */
+  private void connect() throws IOException {
+    synchronized (connectLock) {
+      if (connected) {
+        return;
+      }
+      // A context is how a TerminologyClientManager owns a client, and the client is shared by every thread
+      // that uses the manager from here on: its configuration (headers, format, languages) can't change any
+      // more. Anything that tries gets an IllegalStateException. The cache-id can change (see ServerCacheCoordinator),
+      // and so can what the manager passes on: user agent, logger, timeout factor.
+      // The server's metadata is fetched first, while no request has been made with the client: if the server only
+      // answers in another format, the client switches to it now, rather than failing once it's frozen
+      initialize();
+      client.freeze();
+
+      // Engage server-side caching, through the client's coordinator. If another context on this client instance has
+      // started a cache (the IG publisher's version comparators wrap the master client in their own per-version
+      // contexts), this one uses it, and shares the coordinator's record of what it holds. If the client was given a
+      // cache id by whoever made it, that cache is used. Otherwise one is started, if the server supports
+      // $cache-control and caching is on
+      boolean useCache = TerminologyClientContext.canUseCacheId && serverSupportsCacheControl();
+      boolean started = coordinator.attach(client, useCache, useCache ? givenCacheIdHeader() : null, logger);
+      boolean late;
+      synchronized (this) {
+        late = isShutdown;
+        if (!late) {
+          startedCache = started;
+          // whether or not there is a cache now: another context on the client can start one later, and then what this
+          // one sends has to be recorded too. With no cache, everything is sent in full
+          setTxCaching(useCache);
+        }
+      }
+      if (late && started) {
+        // the context was shut down while it was connecting, so shutdown() didn't end this cache
+        coordinator.end(client);
+      }
+      connected = true;
+    }
+  }
+
+  /** Connect before a request is made, if the context started from recorded metadata and this is the first */
+  private void ensureConnected() {
+    if (!connected) {
+      try {
+        connect();
+      } catch (ServerNotApprovedException e) {
+        throw e;
+      } catch (IOException | RuntimeException e) {
+        throw new ServerNotConnectedException(e.getMessage() == null ? e.getClass().getName() : e.getMessage(), e);
+      }
+    }
+  }
+
+  /**
+   * Whether the server has been contacted: false only if this context started from recorded metadata, and no request has
+   * been made since
+   */
+  public boolean isConnected() {
+    return connected;
+  }
+
+  /**
+   * Start from what the terminology cache has recorded about the server, however old it is. It's replaced by what the
+   * server says before anything is asked of the server (see connect()). Until then it's what decides which code systems
+   * the server supports, and so what is sent to it
+   *
+   * @return false if there isn't a complete record, or the server it describes isn't approved for use (it might be by
+   *   now), so the server has to be asked
+   */
+  private boolean loadRecordedMetadata() throws IOException {
+    if (txCache == null) {
+      return false;
+    }
+    CapabilityStatement recordedStatement = txCache.getRecordedCapabilityStatement(getAddress());
+    TerminologyCapabilities recordedCapabilities = recordedStatement == null ? null : txCache.getRecordedTerminologyCapabilities(getAddress());
+    if (recordedCapabilities == null) {
+      return false;
+    }
+    String version;
+    try {
+      version = checkFeature(recordedStatement);
+    } catch (ServerNotApprovedException e) {
+      return false;
+    }
+    capabilitiesStatement = recordedStatement;
+    testVersion = version;
+    txcaps = recordedCapabilities;
+    return true;
   }
 
   public Map<String, TerminologyClientContextUseCount> getUseCounts() {
@@ -281,39 +386,52 @@ public class TerminologyClientContext {
     return isShutdown ? null : coordinator.getCacheId();
   }
 
+  /**
+   * Ask the server about itself. Nothing this context knows is changed until it has all been fetched and checked: if it
+   * started from recorded metadata, other threads are using that, and go on using it if this fails
+   */
   private void initialize() throws IOException {
 
-      // we don't cache the quick CS - we want to know that the server is with us. 
-      capabilitiesStatement = client.getCapabilitiesStatement();
-      checkFeature();
+      // always from the server, even if there's one recorded - we want to know that the server is with us.
+      CapabilityStatement statement = client.getCapabilitiesStatement();
+      String version = checkFeature(statement);
       // one get, not has then get: the entry can expire in between
-      txcaps = txCache == null ? null : txCache.getTerminologyCapabilities(getAddress());
-      if (txcaps != null) {
-        if (txcaps.getSoftware().hasVersion() && !txcaps.getSoftware().getVersion().equals(capabilitiesStatement.getSoftware().getVersion())) {
-          txcaps = null;
+      TerminologyCapabilities capabilities = txCache == null ? null : txCache.getTerminologyCapabilities(getAddress());
+      if (capabilities != null) {
+        if (capabilities.getSoftware().hasVersion() && !capabilities.getSoftware().getVersion().equals(statement.getSoftware().getVersion())) {
+          capabilities = null;
         }
       }
-      if (txcaps == null) {
-        txcaps = client.getTerminologyCapabilities();
+      if (capabilities == null) {
+        capabilities = client.getTerminologyCapabilities();
 
         // we don't use these, and they pollute the cache
-        if (txcaps != null) {
-          txcaps.setDate(null);
-          txcaps.setVersion(null);
-          txcaps.setImplementation(null);
+        if (capabilities != null) {
+          capabilities.setDate(null);
+          capabilities.setVersion(null);
+          capabilities.setImplementation(null);
         }
 
         if (txCache != null) {
           try {
-            txCache.cacheTerminologyCapabilities(getAddress(), txcaps);
+            txCache.cacheTerminologyCapabilities(getAddress(), capabilities);
           } catch (IOException e) {
             e.printStackTrace();
           }
         }
       }
-      if (txcaps != null && !txcaps.isFrozen()) {
-        txcaps.freeze(); // every thread reads it (the cache, if there is one, has done this)
+      if (capabilities != null && !capabilities.isFrozen()) {
+        capabilities.freeze(); // every thread reads it (the cache, if there is one, has done this)
       }
+      if (useRecordedMetadata && txCache != null && statement != null) {
+        if (statement.hasDate()) {
+          statement.setDate(null); // not used, and it's different every time, so it would pollute the cache
+        }
+        txCache.cacheCapabilityStatement(getAddress(), statement); // for the next run to start from
+      }
+      capabilitiesStatement = statement;
+      testVersion = version;
+      txcaps = capabilities;
   }
 
   /**
@@ -423,6 +541,18 @@ public class TerminologyClientContext {
     return false;
   }
 
+  /**
+   * A request wasn't made, because the server couldn't be connected to first (see connect()). Whatever the cause says -
+   * it may have a response status, from asking for the server's metadata - it's not an answer to the request
+   */
+  public static class ServerNotConnectedException extends TerminologyServiceException {
+    private static final long serialVersionUID = 1L;
+
+    public ServerNotConnectedException(String message, Throwable cause) {
+      super(message, cause);
+    }
+  }
+
   /** The server answered, but it isn't one this software may use: it doesn't pass the tests, or not a late enough version of them */
   public static class ServerNotApprovedException extends TerminologyServiceException {
     private static final long serialVersionUID = 1L;
@@ -432,32 +562,38 @@ public class TerminologyClientContext {
     }
   }
 
-  private void checkFeature() {
-    if (!allowNonConformantServers && capabilitiesStatement != null) {
+  /**
+   * Check that the server a CapabilityStatement describes is approved for use
+   *
+   * @return the version of the tests it says it passes, or null if that isn't checked (non-conformant servers are allowed)
+   */
+  private String checkFeature(CapabilityStatement statement) {
+    String version = null;
+    if (!allowNonConformantServers && statement != null) {
       boolean csParams = false;
 
-      for (Extension t : capabilitiesStatement.getExtension()) {
+      for (Extension t : statement.getExtension()) {
         if (ExtensionDefinitions.EXT_FEATURE.equals(t.getUrl())) {
           String defn = t.getExtensionString("definition");
           if (ExtensionDefinitions.FEATURE_TX_TEST_VERSION.equals(defn)) {
-            testVersion = t.getExtensionString("value");
+            version = t.getExtensionString("value");
           } else if (ExtensionDefinitions.FEATURE_TX_CS_PARAMS.equals(defn)) {
             csParams = "true".equals(t.getExtensionString("value"));
           } 
         }
       }
 
-      if (testVersion == null) {
+      if (version == null) {
         if (canAllowNonConformantServers) {
           throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests).\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
         } else {
           throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software (it does not pass the required tests)");
         }
-      } else if (!VersionUtilities.isThisOrLater(MIN_TEST_VERSION, testVersion, VersionUtilities.VersionPrecision.MINOR)) {
+      } else if (!VersionUtilities.isThisOrLater(MIN_TEST_VERSION, version, VersionUtilities.VersionPrecision.MINOR)) {
         if (canAllowNonConformantServers) {
-          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+").\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+version+").\r\nIf you wish to use this server, add the parameter -authorise-non-conformant-tx-servers to the command line parameters");
         } else {
-          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+testVersion+")");
+          throw new ServerNotApprovedException("The terminology server "+client.getAddress()+" is not approved for use with this software as it is too old (test version = "+version+")");
         }
       } else if (!csParams) {
         if (canAllowNonConformantServers) {
@@ -469,6 +605,7 @@ public class TerminologyClientContext {
         // all good
       }
     }
+    return version;
   }
 
   /**
@@ -581,6 +718,7 @@ public class TerminologyClientContext {
    * times: then the error goes to the caller.
    */
   public <T> T send(CachedRequest<T> request) {
+    ensureConnected();
     return coordinator.execute(client, new ServerCacheCoordinator.Request<T>() {
       private boolean again;
 
@@ -602,6 +740,7 @@ public class TerminologyClientContext {
    * ServerCacheCoordinator.Request for what the request does, and ServerCacheCoordinator for the rules it is made by.
    */
   public <T> T send(ServerCacheCoordinator.Request<T> request) {
+    ensureConnected();
     return coordinator.execute(client, request, logger);
   }
 

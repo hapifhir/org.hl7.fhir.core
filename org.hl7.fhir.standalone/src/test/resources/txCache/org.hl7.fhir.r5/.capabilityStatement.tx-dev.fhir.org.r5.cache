@@ -1,0 +1,241 @@
+{
+  "resourceType" : "CapabilityStatement",
+  "id" : "FhirServer",
+  "extension" : [{
+    "extension" : [{
+      "url" : "definition",
+      "valueCanonical" : "http://hl7.org/fhir/uv/tx-tests/FeatureDefinition/test-version"
+    },
+    {
+      "url" : "value",
+      "valueCode" : "1.12.1-snapshot"
+    },
+    {
+      "extension" : [{
+        "url" : "name",
+        "valueCode" : "mode"
+      },
+      {
+        "url" : "value",
+        "valueCode" : "tx.fhir.org"
+      }],
+      "url" : "qualifier"
+    }],
+    "url" : "http://hl7.org/fhir/uv/application-feature/StructureDefinition/feature"
+  },
+  {
+    "extension" : [{
+      "url" : "definition",
+      "valueCanonical" : "http://hl7.org/fhir/uv/tx-ecosystem/FeatureDefinition/CodeSystemAsParameter"
+    },
+    {
+      "url" : "value",
+      "valueBoolean" : true
+    }],
+    "url" : "http://hl7.org/fhir/uv/application-feature/StructureDefinition/feature"
+  }],
+  "url" : "https://tx-dev.fhir.org/r5/CapabilityStatement/tx",
+  "version" : "5.0.0-1.2.4",
+  "name" : "FHIRTerminologyServer",
+  "title" : "FHIR Terminology Server",
+  "status" : "active",
+  "contact" : [{
+    "telecom" : [{
+      "system" : "other",
+      "value" : "http://example.org/"
+    }]
+  }],
+  "description" : "FHIR Terminology Server",
+  "kind" : "instance",
+  "instantiates" : ["http://hl7.org/fhir/CapabilityStatement/terminology-server"],
+  "software" : {
+    "name" : "FHIRsmith",
+    "version" : "1.2.4",
+    "releaseDate" : "2026-12-25"
+  },
+  "implementation" : {
+    "description" : "FHIR Server running at https://tx-dev.fhir.org/r5",
+    "url" : "https://tx-dev.fhir.org/r5"
+  },
+  "fhirVersion" : "5.0.0",
+  "format" : ["application/fhir+xml",
+  "application/fhir+json"],
+  "rest" : [{
+    "mode" : "server",
+    "security" : {
+      "cors" : true
+    },
+    "resource" : [{
+      "type" : "CodeSystem",
+      "interaction" : [{
+        "code" : "read",
+        "documentation" : "Read a code system"
+      },
+      {
+        "code" : "search-type",
+        "documentation" : "Search the code systems"
+      }],
+      "searchParam" : [{
+        "name" : "url",
+        "type" : "uri"
+      },
+      {
+        "name" : "version",
+        "type" : "token"
+      },
+      {
+        "name" : "name",
+        "type" : "string"
+      },
+      {
+        "name" : "title",
+        "type" : "string"
+      },
+      {
+        "name" : "status",
+        "type" : "token"
+      },
+      {
+        "name" : "_id",
+        "type" : "token"
+      }],
+      "operation" : [{
+        "name" : "lookup",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/CodeSystem-lookup"
+      },
+      {
+        "name" : "validate-code",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/CodeSystem-validate-code"
+      },
+      {
+        "name" : "subsumes",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/CodeSystem-subsumes"
+      }]
+    },
+    {
+      "type" : "ValueSet",
+      "interaction" : [{
+        "code" : "read",
+        "documentation" : "Read a ValueSet"
+      },
+      {
+        "code" : "search-type",
+        "documentation" : "Search the value sets"
+      }],
+      "searchParam" : [{
+        "name" : "url",
+        "type" : "uri"
+      },
+      {
+        "name" : "version",
+        "type" : "token"
+      },
+      {
+        "name" : "name",
+        "type" : "string"
+      },
+      {
+        "name" : "title",
+        "type" : "string"
+      },
+      {
+        "name" : "status",
+        "type" : "token"
+      },
+      {
+        "name" : "_id",
+        "type" : "token"
+      }],
+      "operation" : [{
+        "name" : "expand",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/ValueSet-expand"
+      },
+      {
+        "name" : "validate-code",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/ValueSet-validate-code"
+      },
+      {
+        "name" : "compare",
+        "definition" : "http://hl7.org/fhir/tools/OperationDefinition/ValueSet-compare"
+      }]
+    },
+    {
+      "type" : "ConceptMap",
+      "interaction" : [{
+        "code" : "read",
+        "documentation" : "Read a ConceptMap"
+      },
+      {
+        "code" : "search-type",
+        "documentation" : "Search the concept maps"
+      }],
+      "searchParam" : [{
+        "name" : "url",
+        "type" : "uri"
+      },
+      {
+        "name" : "version",
+        "type" : "token"
+      },
+      {
+        "name" : "name",
+        "type" : "string"
+      },
+      {
+        "name" : "title",
+        "type" : "string"
+      },
+      {
+        "name" : "status",
+        "type" : "token"
+      },
+      {
+        "name" : "_id",
+        "type" : "token"
+      }],
+      "operation" : [{
+        "name" : "translate",
+        "definition" : "http://hl7.org/fhir/OperationDefinition/ConceptMap-translate"
+      }]
+    }],
+    "interaction" : [{
+      "code" : "transaction"
+    }],
+    "operation" : [{
+      "name" : "expand",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/ValueSet-expand"
+    },
+    {
+      "name" : "lookup",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/CodeSystem-lookup"
+    },
+    {
+      "name" : "subsumes",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/CodeSystem-subsumes"
+    },
+    {
+      "name" : "validate-code",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/Resource-validate-code"
+    },
+    {
+      "name" : "translate",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/ConceptMap-translate"
+    },
+    {
+      "name" : "closure",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/ConceptMap-closure"
+    },
+    {
+      "name" : "compare",
+      "definition" : "http://hl7.org/fhir/tools/OperationDefinition/ValueSet-compare"
+    },
+    {
+      "name" : "cache-control",
+      "definition" : "http://hl7.org/fhir/tools/OperationDefinition/cache-control"
+    },
+    {
+      "name" : "versions",
+      "definition" : "http://hl7.org/fhir/OperationDefinition/fhir-versions"
+    }]
+  }]
+}
