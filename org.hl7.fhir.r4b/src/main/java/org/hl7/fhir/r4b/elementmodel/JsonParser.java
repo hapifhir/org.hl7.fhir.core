@@ -322,7 +322,7 @@ public class JsonParser extends ParserBase {
         }
         if (!(fork == null || fork instanceof JsonArray)) {
           logError(line(fork), col(fork), npath, IssueType.INVALID,
-              context.formatMessage(I18nConstants.THIS_BASE_PROPERTY_MUST_BE_AN_ARRAY_NOT_, describe(main), name, path),
+              context.formatMessage(I18nConstants.THIS_BASE_PROPERTY_MUST_BE_AN_ARRAY_NOT_, describe(fork), name, path),
               IssueSeverity.ERROR);
           ok = false;
         }
