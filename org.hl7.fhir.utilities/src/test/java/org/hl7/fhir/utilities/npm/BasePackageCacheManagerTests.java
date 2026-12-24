@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -118,7 +117,7 @@ class BasePackageCacheManagerTests {
       public InputStream fetch(String id, String ver) throws IOException {
         serversTried.add(server.getUrl());
         if (PackageServer.PRIMARY_SERVER.equals(server.getUrl())) {
-          throw new UnknownHostException("packages2.fhir.org");
+          throw new IOException("simulated failure");
         }
         return InputStream.nullInputStream();
       }
