@@ -623,7 +623,7 @@ public class JsonParser extends ParserBase {
           ok = false;
         }
         if (!(fork == null || fork.getValue() instanceof JsonArray)) {
-          logError(errors, ValidationMessage.NO_RULE_DATE, line(fork.getValue()), col(fork.getValue()), npath, IssueType.INVALID, context.formatMessage(I18nConstants.THIS_BASE_PROPERTY_MUST_BE_AN_ARRAY_NOT_, describe(main.getValue()), name, path), IssueSeverity.ERROR);
+          logError(errors, ValidationMessage.NO_RULE_DATE, line(fork.getValue()), col(fork.getValue()), npath, IssueType.INVALID, context.formatMessage(I18nConstants.THIS_BASE_PROPERTY_MUST_BE_AN_ARRAY_NOT_, describe(fork.getValue()), name, path), IssueSeverity.ERROR);
           ok = false;
         }
         if (ok) {

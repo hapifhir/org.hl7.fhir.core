@@ -15,8 +15,7 @@ public class ProductShelfLife50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasPeriod())
-      tgt.setPeriod(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPeriod()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "period", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getSpecialPrecautionsForStorage())
       tgt.getSpecialPrecautionsForStorageList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     return tgt;
@@ -29,8 +28,7 @@ public class ProductShelfLife50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
       tgt.setType(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getType()));
-    if (src.hasPeriod())
-      tgt.setPeriod(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getPeriod()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "period", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getSpecialPrecautionsForStorageList())
       tgt.getSpecialPrecautionsForStorage().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     return tgt;
