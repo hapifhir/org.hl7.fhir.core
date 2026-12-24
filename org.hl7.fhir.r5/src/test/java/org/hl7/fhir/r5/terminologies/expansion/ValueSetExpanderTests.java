@@ -94,6 +94,7 @@ class ValueSetExpanderTests {
   // These go through the worker context's expandVS(ExpansionOptions, ValueSet), with the options the IG publisher
   // uses to render expansions, against a real terminology server (tx-dev.fhir.org + the tx ecosystem). The
   // value sets are shared with the validator test cases (validator/vs-exclude-*.json in fhir-test-cases).
+  // As for the publisher, answers come from the txCache when they are there: the server is only asked when it's rebuilt.
 
   private static SimpleWorkerContext txContext() throws IOException {
     SimpleWorkerContext context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
@@ -106,7 +107,7 @@ class ValueSetExpanderTests {
   }
 
   private static ValueSet expandAsPublisher(SimpleWorkerContext context, ValueSet vs) {
-    ValueSetExpansionOutcome outcome = context.expandVS(new ExpansionOptions().withHierarchical(true).withIncompleteOk(true), vs);
+    ValueSetExpansionOutcome outcome = context.expandVS(new ExpansionOptions().withCacheOk(true).withHierarchical(true).withIncompleteOk(true), vs);
     assertNotNull(outcome.getValueset(), outcome.getError());
     return outcome.getValueset();
   }

@@ -22,7 +22,7 @@ public class Endpoint50_N {
     for (org.hl7.fhir.r5.model.Identifier t : src.getIdentifier())
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertEndpointStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), convertEndpointStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.r5.model.CodeableConcept t : src.getConnectionType())
       tgt.getConnectionTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasName())
@@ -56,7 +56,7 @@ public class Endpoint50_N {
     for (org.hl7.fhir.model.core.Identifier t : src.getIdentifierList())
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasStatus())
-      tgt.setStatusElement(convertEndpointStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), convertEndpointStatus(src.getStatusElement()), src.fhirType(), "status"));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getConnectionTypeList())
       tgt.getConnectionType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(t));
     if (src.hasName())

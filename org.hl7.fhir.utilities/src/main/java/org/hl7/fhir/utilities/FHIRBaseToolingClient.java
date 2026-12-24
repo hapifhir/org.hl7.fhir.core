@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   change what another user's requests look like</li>
  * <li><b>The cache id</b> is the one thing that changes while a client is in use (the server issues it, and
  *   can lose it). It is not one of the client headers; it has its own setter, which always works</li>
- * <li><b>The user agent, the logger, the retry count and the timeout factor</b> can also be set at any time.
+ * <li><b>The user agent, the logger and the timeout factor</b> can also be set at any time.
  *   They are what a worker context passes on to its clients, and applications set them on the context in
  *   no particular order while they set up. Each is a single value, and a request uses the old one or the new
  *   one</li>

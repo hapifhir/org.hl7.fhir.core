@@ -39,7 +39,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-import java.util.TimeZone;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -135,8 +134,6 @@ class FHIRPathConcurrencyTests {
 
   @BeforeAll
   static void setUp() throws Exception {
-    // as FHIRPathTests does: the dates in the expected outputs assume it
-    TimeZone.setDefault(TimeZone.getTimeZone("UTC+1100"));
     sharedContext = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
     cases = loadCases();
     Round round = new Round();

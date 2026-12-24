@@ -1,0 +1,3187 @@
+{
+  "resourceType" : "TerminologyCapabilities",
+  "meta" : {
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
+  },
+  "text" : {
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>Canada Health Infoway</td></tr><tr><td>Version</td><td>6.25.4.1797895864189</td></tr><tr><td>Date</td><td>2026-12-21</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/6.25.4/api-fhir.html\">Ontoserver documentation</a></p></div>"
+  },
+  "extension" : [{
+    "extension" : [{
+      "url" : "translation",
+      "valueBoolean" : false
+    }],
+    "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-TerminologyCapabilities.closure"
+  }],
+  "url" : "https://terminologystandardsservice.ca/tx/fhir/metadata?mode=terminology",
+  "name" : "FHIR_Conformance_statement_for_Ontoserver",
+  "title" : "FHIR Conformance statement for OntoserverÂ®",
+  "status" : "active",
+  "experimental" : false,
+  "publisher" : "Canada Health Infoway",
+  "contact" : [{
+    "name" : "Standards Infodesk",
+    "telecom" : [{
+      "system" : "email",
+      "value" : "standards@infoway-inforoute.ca"
+    },
+    {
+      "system" : "phone",
+      "value" : "(416) 886-4967/1 (877) 832-0876"
+    }]
+  }],
+  "kind" : "capability",
+  "software" : {
+    "name" : "Ontoserver®",
+    "version" : "6.25.4"
+  },
+  "lockedDate" : false,
+  "codeSystem" : [{
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AcknowledgementDetailCode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ParticipationFunction",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ProcessingID",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/task-priority",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/prescriptiondosageinstructionlinerelationship",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-EntityNamePartQualifier",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityCode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-taskcode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-RouteOfAdministration",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/specimen-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-LanguageAbilityMode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ActStatus",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v2-0190",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-EntityNameUse",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/data-absent-reason",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ContainerCap",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNameUse",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/pCLOCD",
+    "version" : [{
+      "value" : "20240715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240930",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260930",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "20250331",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250930",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260331",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationFunction",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0163",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/allergyintolerance-verification",
+    "version" : [{
+      "value" : "1.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/issue-severity",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/identifier-use",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/diagnostic-report-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-MessageWaitingPriority",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/canadianactreason",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://canadapost.ca/CodeSystem/ProvinceCodes",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/referencerange-meaning",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0190",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/device-nametype",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartQualifier",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/NamingSystem/ca-hc-din",
+    "version" : [{
+      "value" : "20261215",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "20260715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240913",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250615",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260615",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/condition-ver-status",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://unitsofmeasure.org",
+    "version" : [{
+      "value" : "2.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-URLScheme",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/imagingstudy-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "urn:ietf:bcp:47",
+    "version" : [{
+      "value" : "2.0.6",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ResponseMode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/response-code",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-referralbusinessstatus",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryParameterValue",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+    "version" : [{
+      "value" : "1.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/medication-admin-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleClass",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/hospitalservicecode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/hc-CCDD",
+    "version" : [{
+      "value" : "20260715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261215",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "20260815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240913",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240611",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240510",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20240412",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250615",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260615",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/allergy-intolerance-type",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0062",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationMode",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/scpqual",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/communicationcategory",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/CodeSystem/medication-statement-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementCondition",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementDetailType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/prescriptiontype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AddressUse",
+    "version" : [{
+      "value" : "3.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/specimen-status",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/udi-entry-type",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ActSite",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/scptype",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-Sequencing",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/practitioner-role",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-RoleStatus",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/data-absent-reason",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-preferencetypecode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/address-type",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ResponseMode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-mediaType",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ActUncertainty",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/issue-type",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationSignature",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-RoleClass",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ParticipationSignature",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-status-reason",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActReason",
+    "version" : [{
+      "value" : "3.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/address-use",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/CodeSystem/medicationrequest-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/admitsourcecode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/administrative-gender",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ResponseModality",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-RoleCode",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-EntityNamePartType",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/JurisdictionalErrors",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/identifier-use",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/name-use",
+    "version" : [{
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/contact-point-system",
+    "version" : [{
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-MessageWaitingPriority",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AcknowledgementDetailType",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v2-0203",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ActReason",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/unitsofmeasure.org",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/request-priority",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/condition-category",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AcknowledgementCondition",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-EntityCode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProcessingMode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/device-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/dispositioncode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/hospitalservicecode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-mediaType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/task-priority",
+    "version" : [{
+      "value" : "1.4.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/task-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContainerCap",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AcknowledgementType",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryResponse",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/response-code",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "version" : [{
+      "value" : "9.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/Ietf3066",
+    "version" : [{
+      "value" : "2.0.6",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActStatus",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/device-nametype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-messagechangereasoncode",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/name-use",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/address-type",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActSite",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/diagnostic-report-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ResponseModality",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-QueryParameterValue",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ObservationInterpretation",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ProcessingMode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/referencerange-meaning",
+    "version" : [{
+      "value" : "1.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/epsg-ca",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-orderableDrugForm",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/allergyintolerance-clinical",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ParticipationMode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/bundle-type",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-URLScheme",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/practitioner-role",
+    "version" : [{
+      "value" : "1.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-NullFlavor",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/event-status",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/dose-rate-type",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/days-of-week",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://ctas-phctas.ca/CodeSystem/canadian-triage-acuity-scale",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ObservationValue",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/administrative-gender",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/imagingstudy-status",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementDetailCode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-QueryResponse",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0203",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/device-statement-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-LanguageAbilityProficiency",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-communicationbarrier",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/condition-category",
+    "version" : [{
+      "value" : "1.0.1",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActUncertainty",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-Confidentiality",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProcessingID",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/address-use",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/allergy-intolerance-category",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/medicationrequest-intent",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/epsg-crs",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/medication-admin-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/allergy-intolerance-type",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/issue-severity",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/medicationrequest-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AddressPartType",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v2-0136",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/task-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/days-of-week",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/reaction-event-severity",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/dose-rate-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-LanguageAbilityMode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-HealthcareProviderTaxonomyHIPAA",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://loinc.org",
+    "version" : [{
+      "value" : "2.83",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.77",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.76",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.78",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.79",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.80",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.81",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2.82",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/event-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/condition-clinical",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-HealthcareProviderTaxonomyHIPAA",
+    "version" : [{
+      "value" : "3.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/device-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/device-statement-status",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/contact-point-use",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/CodeSystem/medicationrequest-intent",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/admitsourcecode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/bundle-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-LanguageAbilityProficiency",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/canadianpractitionerrole",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/allergy-intolerance-category",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/issue-type",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0136",
+    "version" : [{
+      "value" : "2.9",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/allergyintolerance-verification",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/observation-status",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-ActCode",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/contact-point-use",
+    "version" : [{
+      "value" : "1.3.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.4.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-referralcommunicationcategory",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/reaction-event-severity",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/formularyjurisdictions",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v2-0163",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/device-status-reason",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/RxJurisdictionalIdentifierType",
+    "version" : [{
+      "value" : "1.2.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/allergy-intolerance-criticality",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+    "version" : [{
+      "value" : "2.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/allergy-intolerance-criticality",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/dispositioncode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/contact-point-system",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/condition-clinical",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AdministrativeGender",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "extension" : [{
+      "url" : "http://ontoserver.csiro.au/fhir/StructureDefinition/defaultsnomededition",
+      "valueUri" : "http://snomed.info/sct/20611000087101"
+    }],
+    "uri" : "http://snomed.info/sct",
+    "version" : [{
+      "value" : "http://snomed.info/sct/20611000087101/version/20240531",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20241130",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20261130",
+      "isDefault" : true,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20260831",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20250831",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20240831",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20230331",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20250228",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20240229",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20230930",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20250531",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20251130",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20260228",
+      "isDefault" : false,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/20611000087101/version/20260531",
+      "isDefault" : false,
+      "compositional" : true
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/ca-messageeventcode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-substanceAdminSubstitution",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/medication-statement-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/observation-status",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/prescriptionsplitreason",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/request-priority",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v3-AddressUse",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/ca-hc-dpd-schedule",
+    "version" : [{
+      "value" : "20261215",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "20260715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20241215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20261115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250615",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250715",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250815",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20250915",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251015",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20251215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260115",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260215",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260315",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260415",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260515",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "20260615",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/v2-0062",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.2.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.3.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AddressPartType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://fhir.infoway-inforoute.ca/CodeSystem/Supplement/fr-CA/udi-entry-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "supplement",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Sequencing",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleStatus",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  }],
+  "expansion" : {
+    "hierarchical" : false,
+    "paging" : true,
+    "parameter" : [{
+      "name" : "url"
+    },
+    {
+      "name" : "valueSet"
+    },
+    {
+      "name" : "valueSetVersion"
+    },
+    {
+      "name" : "filter",
+      "documentation" : "Matching is word-prefix, any-order across all designations and the code itself."
+    },
+    {
+      "name" : "profile"
+    },
+    {
+      "name" : "date"
+    },
+    {
+      "name" : "context"
+    },
+    {
+      "name" : "offset"
+    },
+    {
+      "name" : "count"
+    },
+    {
+      "name" : "activeOnly"
+    },
+    {
+      "name" : "includeDesignations"
+    },
+    {
+      "name" : "includeDefinition"
+    },
+    {
+      "name" : "system-version"
+    },
+    {
+      "name" : "force-system-version"
+    },
+    {
+      "name" : "property",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "useSupplement",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "displayLanguage"
+    },
+    {
+      "name" : "excludeNested",
+      "documentation" : "Soft-defaults to true. Only returns nested results when a stored expansion is being use and there is no `filter` parameter."
+    },
+    {
+      "name" : "tx-resource"
+    }],
+    "textFilter" : "Matching is word-prefix, any-order across all designations and the code itself.\nCodes are returned in best-match-first order."
+  },
+  "translation" : {
+    "needsMap" : false
+  }
+}

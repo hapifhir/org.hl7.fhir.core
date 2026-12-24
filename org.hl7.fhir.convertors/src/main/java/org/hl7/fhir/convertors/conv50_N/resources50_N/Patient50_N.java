@@ -28,17 +28,15 @@ public class Patient50_N {
     for (org.hl7.fhir.r5.model.ContactPoint t : src.getTelecom())
       tgt.getTelecomList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ContactPoint50_N.convertContactPoint(t));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Address t : src.getAddress())
       tgt.getAddressList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(t));
     if (src.hasMaritalStatus())
       tgt.setMaritalStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMaritalStatus()));
-    if (src.hasMultipleBirth())
-      tgt.setMultipleBirth(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMultipleBirth()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "multipleBirth", tgt, tgt.getExtension());
     for (org.hl7.fhir.r5.model.Attachment t : src.getPhoto())
       tgt.getPhotoList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Attachment50_N.convertAttachment(t));
     for (org.hl7.fhir.r5.model.Patient.ContactComponent t : src.getContact())
@@ -68,17 +66,15 @@ public class Patient50_N {
     for (org.hl7.fhir.model.core.ContactPoint t : src.getTelecomList())
       tgt.getTelecom().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.ContactPoint50_N.convertContactPoint(t));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasBirthDate())
       tgt.setBirthDateElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Date50_N.convertDate(src.getBirthDateElement()));
-    if (src.hasDeceased())
-      tgt.setDeceased(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getDeceased()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "deceased", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Address t : src.getAddressList())
       tgt.getAddress().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(t));
     if (src.hasMaritalStatus())
       tgt.setMaritalStatus(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getMaritalStatus()));
-    if (src.hasMultipleBirth())
-      tgt.setMultipleBirth(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getMultipleBirth()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "multipleBirth", tgt, tgt.getExtension());
     for (org.hl7.fhir.model.core.Attachment t : src.getPhotoList())
       tgt.getPhoto().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Attachment50_N.convertAttachment(t));
     for (org.hl7.fhir.model.core.Patient.ContactComponent t : src.getContactList())
@@ -114,7 +110,7 @@ public class Patient50_N {
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(CONTACT_ADDITIONAL_ADDRESS_EXTENSION_URL))
       tgt.getAdditionalAddressList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(((org.hl7.fhir.r5.model.Address) t.getValue())));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasOrganization())
       tgt.setOrganization(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getOrganization()));
     if (src.hasPeriod())
@@ -142,7 +138,7 @@ public class Patient50_N {
     for (org.hl7.fhir.model.core.Address t : src.getAdditionalAddressList())
       tgt.addExtension(CONTACT_ADDITIONAL_ADDRESS_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Address50_N.convertAddress(t));
     if (src.hasGender())
-      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()));
+      tgt.setGenderElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getGenderElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertAdministrativeGender(src.getGenderElement()), src.fhirType(), "gender"));
     if (src.hasOrganization())
       tgt.setOrganization(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getOrganization()));
     if (src.hasPeriod())
@@ -182,7 +178,7 @@ public class Patient50_N {
     if (src.hasOther())
       tgt.setOther(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getOther()));
     if (src.hasType())
-      tgt.setTypeElement(convertLinkType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertLinkType(src.getTypeElement()), src.fhirType(), "type"));
     return tgt;
   }
 
@@ -194,7 +190,7 @@ public class Patient50_N {
     if (src.hasOther())
       tgt.setOther(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.Reference50_N.convertReference(src.getOther()));
     if (src.hasType())
-      tgt.setTypeElement(convertLinkType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertLinkType(src.getTypeElement()), src.fhirType(), "type"));
     return tgt;
   }
 

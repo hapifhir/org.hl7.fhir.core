@@ -21,7 +21,7 @@ public class Subscription50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTopic())
       tgt.setTopicElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTopicElement()));
     for (org.hl7.fhir.r5.model.ContactPoint t : src.getContact())
@@ -47,7 +47,7 @@ public class Subscription50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasContent())
-      tgt.setContentElement(convertSubscriptionPayloadContent(src.getContentElement()));
+      tgt.setContentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getContentElement(), convertSubscriptionPayloadContent(src.getContentElement()), src.fhirType(), "content"));
     if (src.hasMaxCount())
       tgt.setMaxCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMaxCountElement()));
     return tgt;
@@ -63,7 +63,7 @@ public class Subscription50_N {
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSubscriptionStatusCodes(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasTopic())
       tgt.setTopicElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getTopicElement()));
     for (org.hl7.fhir.model.core.ContactPoint t : src.getContactList())
@@ -89,7 +89,7 @@ public class Subscription50_N {
     if (src.hasContentType())
       tgt.setContentTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(src.getContentTypeElement()));
     if (src.hasContent())
-      tgt.setContentElement(convertSubscriptionPayloadContent(src.getContentElement()));
+      tgt.setContentElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getContentElement(), convertSubscriptionPayloadContent(src.getContentElement()), src.fhirType(), "content"));
     if (src.hasMaxCount())
       tgt.setMaxCountElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.PositiveInt50_N.convertPositiveInt(src.getMaxCountElement()));
     return tgt;
@@ -105,9 +105,9 @@ public class Subscription50_N {
     if (src.hasFilterParameter())
       tgt.setFilterParameterElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getFilterParameterElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(src.getComparatorElement()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getComparatorElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
     if (src.hasModifier())
-      tgt.setModifierElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchModifierCode(src.getModifierElement()));
+      tgt.setModifierElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getModifierElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchModifierCode(src.getModifierElement()), src.fhirType(), "modifier"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(FILTER_BY_EVENT_EXTENSION_URL))
@@ -125,9 +125,9 @@ public class Subscription50_N {
     if (src.hasFilterParameter())
       tgt.setFilterParameterElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getFilterParameterElement()));
     if (src.hasComparator())
-      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(src.getComparatorElement()));
+      tgt.setComparatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getComparatorElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(src.getComparatorElement()), src.fhirType(), "comparator"));
     if (src.hasModifier())
-      tgt.setModifierElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchModifierCode(src.getModifierElement()));
+      tgt.setModifierElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getModifierElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchModifierCode(src.getModifierElement()), src.fhirType(), "modifier"));
     if (src.hasValue())
       tgt.setValueElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getValueElement()));
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getEventList())

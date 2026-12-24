@@ -12,7 +12,7 @@ This is a Java project using Maven and JUnit 5. Tests use parameterized tests, @
 - `org.hl7.fhir.services`: the R6 FHIRPath engine, terminology, renderers, elementmodel and conformance code (`IModelContext` implementations).
 - `org.hl7.fhir.standalone`: a standalone R6 `IWorkerContext` (context and terminology) for command-line use.
 - `org.hl7.fhir.convertors`: version-to-version converters.
-- `org.hl7.fhir.validation`, `org.hl7.fhir.validation.cli`: the validator and its CLI/HTTP server.
+- `org.hl7.fhir.validation`, `org.hl7.fhir.validation.cli`: the validator and its CLI/HTTP server. The validator runs on the R6 ("RN") code: the `org.hl7.fhir.model` model, `services` and the `standalone` worker context. It does not use r5's model or worker context.
 - `org.hl7.fhir.core.generator`: the R6 code generator. It is **not** a Maven module of the root pom. See its `readme.md`.
 - `org.hl7.fhir.support`: standalone maintenance tools, almost all run through a `main()` method: terminology importers (VSAC, CPT, LOINC and others), package building and fixing, IG and search parameter analysis, and test data generators. It depends on most other modules, and only `org.hl7.fhir.report` depends on it.
 - `org.hl7.fhir.report`: only aggregates reports.

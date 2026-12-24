@@ -25,14 +25,13 @@ public class ActorDefinition50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -54,7 +53,7 @@ public class ActorDefinition50_N {
     if (src.hasCopyrightLabel())
       tgt.setCopyrightLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getCopyrightLabelElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertActorDefinitionActorType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertActorDefinitionActorType(src.getTypeElement()), src.fhirType(), "type"));
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(CATEGORY_EXTENSION_URL))
       tgt.getCategoryList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept((org.hl7.fhir.r5.model.CodeableConcept) t.getValue()));
     if (src.hasDocumentation())
@@ -63,6 +62,11 @@ public class ActorDefinition50_N {
       tgt.getReferenceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getDerivedFrom())
       tgt.getBaseDefinitionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
+    // a type R5 has no code for is kept on the resource, and for collective also on the type, where toR6Code has used it
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(tgt.getTypeElement()) == null)
+      org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.restoreR6(src.getExtension(), tgt, "type", tgt.getExtension());
+    else
+      tgt.getExtensionList().removeIf(e -> org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("ActorDefinition", "6.0", "type").equals(e.getUrl()) && e.getValue() instanceof org.hl7.fhir.model.core.CodeType);
     return tgt;
   }
 
@@ -78,14 +82,13 @@ public class ActorDefinition50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
       tgt.setTitleElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTitleElement()));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     if (src.hasDate())
@@ -116,6 +119,13 @@ public class ActorDefinition50_N {
       tgt.getReference().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Url50_N.convertUrl(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getBaseDefinitionList())
       tgt.getDerivedFrom().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
+    // a type R5 has no code for is in an extension on the type (see the code convertor), and also on the resource: the way
+    // back uses the one on the type, unless the type has been given a code since
+    if (org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(src.getTypeElement()) != null && org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.codeOf(tgt.getTypeElement()) == null) {
+      org.hl7.fhir.r5.model.CodeType type = new org.hl7.fhir.r5.model.CodeType(src.getTypeElement().getValueAsString());
+      ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src.getTypeElement(), type);
+      tgt.addExtension(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.url("ActorDefinition", "6.0", "type"), type);
+    }
     return tgt;
   }
 
@@ -124,9 +134,7 @@ public class ActorDefinition50_N {
       return null;
     Enumeration<Enumerations.ActorDefinitionActorType> tgt = new Enumeration<Enumerations.ActorDefinitionActorType>(new Enumerations.ActorDefinitionActorTypeEnumFactory());
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
-    if (src.hasExtension("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")) {
-      tgt.setValue(Enumerations.ActorDefinitionActorType.fromCode(src.getExtensionString("http://hl7.org/fhir/6.0/StructureDefinition/extension-ActorDefinition.type")));
-    } else {
+    if (src.getValue() != null) {
       switch (src.getValue()) {
         case PERSON:
           tgt.setValue(Enumerations.ActorDefinitionActorType.PERSON);

@@ -91,6 +91,9 @@ class FHIRToolingClientThreadTests {
     volatile boolean noMetadata;
     /** when set, the server can't be reached */
     volatile boolean unreachable;
+    /** whether something has been posted in each format */
+    volatile boolean postedJson;
+    volatile boolean postedXml;
 
     @Override
     @SuppressWarnings("unchecked")
@@ -115,6 +118,11 @@ class FHIRToolingClientThreadTests {
     @SuppressWarnings("unchecked")
     public <T extends Resource> ResourceRequest<T> issuePostRequest(URI uri, byte[] payload, String format, Iterable<HTTPHeader> headers, String message, long timeout) throws IOException {
       sent.add(new Sent(uri, format, headers, payload));
+      if (format.contains("json")) {
+        postedJson = true;
+      } else {
+        postedXml = true;
+      }
       Resource answer = uri.toString().contains("$expand") ? new ValueSet(CONTEXT) : new Parameters(CONTEXT);
       return (ResourceRequest<T>) new ResourceRequest<>(answer, 200, null);
     }
@@ -304,18 +312,24 @@ class FHIRToolingClientThreadTests {
     FHIRToolingClient client = makeClient(network);
     Parameters shared = validateCodeParameters();
 
+    int made = 0;
     AtomicBoolean done = new AtomicBoolean();
     ExecutorService pool = Executors.newFixedThreadPool(THREADS + 1);
     try {
       CyclicBarrier start = new CyclicBarrier(THREADS + 1);
-      List<Future<?>> work = new ArrayList<>();
+      List<Future<Integer>> work = new ArrayList<>();
       for (int t = 0; t < THREADS; t++) {
         work.add(pool.submit(() -> {
           start.await();
-          for (int i = 0; i < REQUESTS; i++) {
+          // on a busy machine, all the requests can be made before the thread that changes the format gets to run,
+          // so carry on until both formats have been used
+          long giveUp = System.nanoTime() + TimeUnit.SECONDS.toNanos(30);
+          int count = 0;
+          while (count < REQUESTS || (!(network.postedJson && network.postedXml) && System.nanoTime() < giveUp)) {
             assertNotNull(client.operateType(ValueSet.class, "validate-code", shared));
+            count++;
           }
-          return null;
+          return count;
         }));
       }
       Future<?> formats = pool.submit(() -> {
@@ -327,8 +341,8 @@ class FHIRToolingClientThreadTests {
         }
         return null;
       });
-      for (Future<?> f : work) {
-        f.get(60, TimeUnit.SECONDS);
+      for (Future<Integer> f : work) {
+        made += f.get(60, TimeUnit.SECONDS);
       }
       done.set(true);
       formats.get(10, TimeUnit.SECONDS);
@@ -340,8 +354,8 @@ class FHIRToolingClientThreadTests {
     synchronized (network.sent) {
       operations = network.sent.stream().filter(s -> s.body != null).toList();
     }
-    assertEquals(THREADS * REQUESTS, operations.size());
-    assertTrue(operations.stream().anyMatch(s -> s.format.contains("xml")) && operations.stream().anyMatch(s -> s.format.contains("json")),
+    assertEquals(made, operations.size());
+    assertTrue(network.postedJson && network.postedXml,
       "precondition: the format changed while the requests were made");
     for (Sent s : operations) {
       assertEquals(s.format.contains("json"), looksLikeJson(s.body), "the body is in the format the request says: " + s.format);
@@ -365,7 +379,6 @@ class FHIRToolingClientThreadTests {
     assertDoesNotThrow(() -> client.setCacheId("cache-1"));
     assertDoesNotThrow(() -> client.setUserAgent("fhir/other"));
     assertDoesNotThrow(() -> client.setLogger(null));
-    assertDoesNotThrow(() -> client.setRetryCount(2));
     assertDoesNotThrow(() -> client.setTimeoutFactor(2));
   }
 }

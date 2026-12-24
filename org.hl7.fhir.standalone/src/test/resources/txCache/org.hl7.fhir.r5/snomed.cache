@@ -13,14 +13,13 @@
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : tx.hl7.cz,
   "valueSet" : {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:59f9fe3b-b899-4522-be10-4d63109bd716",
-    "timestamp" : "2026-12-06T05:03:59.593Z",
+    "identifier" : "urn:uuid:68a82e2c-c7f7-4d9f-8026-97176335608b",
+    "timestamp" : "2026-12-23T21:32:06.223Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -69,7 +68,6 @@ e: {
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : tx.hl7.cz,
   "valueSet" : {
   "resourceType" : "ValueSet",
@@ -79,8 +77,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:dac836f6-be40-4744-998b-05c866498408",
-    "timestamp" : "2026-12-06T05:03:59.860Z",
+    "identifier" : "urn:uuid:a3edc4ae-86db-4628-a12f-1c97ac28872f",
+    "timestamp" : "2026-12-23T21:32:06.491Z",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -137,14 +135,13 @@ e: {
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : term.tehik.ee,
   "valueSet" : {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:d235491c-cdc2-4de1-99e1-b9d5c266d18c",
-    "timestamp" : "2026-12-06T07:04:02+02:00",
+    "identifier" : "urn:uuid:4814b511-eac1-4de9-9572-9a13b9e2a078",
+    "timestamp" : "2026-12-23T23:32:08+02:00",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -193,14 +190,13 @@ e: {
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : term.tehik.ee,
   "valueSet" : {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:b1b50c46-da80-47c9-8c20-c077324ddafa",
-    "timestamp" : "2026-12-06T07:04:03+02:00",
+    "identifier" : "urn:uuid:73a9be8f-b4eb-4786-b25b-e8622a5725fd",
+    "timestamp" : "2026-12-23T23:32:08+02:00",
     "total" : 3,
     "offset" : 0,
     "parameter" : [{
@@ -259,7 +255,6 @@ e: {
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : tx.hl7.cz,
   "valueSet" : {
   "resourceType" : "ValueSet",
@@ -269,8 +264,8 @@ e: {
       "url" : "http://hl7.org/fhir/StructureDefinition/valueset-unclosed",
       "valueBoolean" : true
     }],
-    "identifier" : "urn:uuid:cb69f5b2-2536-4fcb-9650-672744fd4bd6",
-    "timestamp" : "2026-12-06T05:04:03.533Z",
+    "identifier" : "urn:uuid:810d6d3f-4f77-44e8-b64f-06f7e8b0720d",
+    "timestamp" : "2026-12-23T21:32:08.934Z",
     "total" : 21,
     "offset" : 0,
     "parameter" : [{
@@ -419,14 +414,13 @@ e: {
   }
 }}####
 e: {
-  "class" : "UNKNOWN",
   "source" : term.tehik.ee,
   "valueSet" : {
   "resourceType" : "ValueSet",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:4bdf851e-218e-4ffa-899a-35c31b4f6707",
-    "timestamp" : "2026-12-06T07:04:03+02:00",
+    "identifier" : "urn:uuid:590f2ebd-59be-4a47-860e-caee4a5aac88",
+    "timestamp" : "2026-12-23T23:32:09+02:00",
     "total" : 19,
     "offset" : 0,
     "parameter" : [{
@@ -549,192 +543,6 @@ e: {
   "error" : ""
 }
 -------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "38341003",
-  "display" : "Hypertensive disorder"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Hypertensive disorder",
-  "code" : "38341003",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#38341003 (\"Hypertensive disorder\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#38341003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"38341003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "764146007",
-  "display" : "Penicillin"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Penicillin",
-  "code" : "764146007",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#764146007 (\"Penicillin\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#764146007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"764146007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "44054006",
-  "display" : "Diabetes mellitus type 2"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Type 2 diabetes mellitus",
-  "code" : "44054006",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#44054006 (\"Diabetes mellitus type 2\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#44054006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"44054006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "195967001",
-  "display" : "Asthma"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Asthma",
-  "code" : "195967001",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#195967001 (\"Asthma\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#195967001\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"195967001\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "108774000",
-  "display" : "Anastrozole"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Anastrozole-containing product",
-  "code" : "108774000",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "severity" : "error",
-  "error" : "'Anastrozole' is no longer considered a correct display for code '108774000' (status = inactive). The correct display is one of Anastrozole-containing product,Product containing anastrozole (medicinal product)",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#108774000 (\"Anastrozole\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#108774000\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"108774000\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "INACTIVE_DISPLAY_FOUND"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r5"
-    }],
-    "severity" : "error",
-    "code" : "invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "display-comment"
-      }],
-      "text" : "'Anastrozole' is no longer considered a correct display for code '108774000' (status = inactive). The correct display is one of Anastrozole-containing product,Product containing anastrozole (medicinal product)"
-    },
-    "expression" : ["Coding.display"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "871875004",
-  "display" : "Tetanus, diphtheria and pertussis vaccine"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product",
-  "code" : "871875004",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "severity" : "error",
-  "error" : "Wrong Display Name 'Tetanus, diphtheria and pertussis vaccine' for http://snomed.info/sct#871875004. Valid display is one of 3 choices: 'Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product' (en), 'Vaccine product containing only Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens (medicinal product)' (en) or 'Diphtheria and pertussis and tetanus vaccine' (en) (for the language(s) '--')",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#871875004 (\"Tetanus, diphtheria and pertussis vaccine\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#871875004\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"871875004\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "Display_Name_for__should_be_one_of__instead_of"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r5"
-    }],
-    "severity" : "error",
-    "code" : "invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "invalid-display"
-      }],
-      "text" : "Wrong Display Name 'Tetanus, diphtheria and pertussis vaccine' for http://snomed.info/sct#871875004. Valid display is one of 3 choices: 'Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens only vaccine product' (en), 'Vaccine product containing only Bordetella pertussis and Clostridium tetani and Corynebacterium diphtheriae antigens (medicinal product)' (en) or 'Diphtheria and pertussis and tetanus vaccine' (en) (for the language(s) '--')"
-    },
-    "expression" : ["Coding.display"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://snomed.info/sct",
-  "code" : "230690007",
-  "display" : "Cerebrovascular accident"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Cerebrovascular accident",
-  "code" : "230690007",
-  "system" : "http://snomed.info/sct",
-  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#230690007 (\"Cerebrovascular accident\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#230690007\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"230690007\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
 {"hierarchical" : true, "url": "http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi", "version": "1.0.0", "parameters" : {
   "resourceType" : "Parameters",
   "parameter" : [{
@@ -761,7 +569,7 @@ v: {
     "name" : "incomplete-ok",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "5662630847138936235"}####
 e: {
   "source" : term.tehik.ee,
   "valueSet" : {
@@ -773,8 +581,8 @@ e: {
   "status" : "active",
   "experimental" : false,
   "expansion" : {
-    "identifier" : "urn:uuid:09737b56-9f73-4db4-b1dd-519c60fe4cb9",
-    "timestamp" : "2026-12-20T20:56:59+02:00",
+    "identifier" : "urn:uuid:675aae3d-bb69-4dc6-8e67-8ba28b1132b7",
+    "timestamp" : "2026-12-23T23:32:10+02:00",
     "total" : 32,
     "offset" : 0,
     "parameter" : [{
@@ -959,13 +767,6 @@ e: {
     }]
   }
 },
-  "depends-on" : {
-    "ValueSet http://hl7.org/fhir/test/ValueSet/vs-exclude-sct-multi|1.0.0" : "-",
-    "CodeSystem http://snomed.info/sct" : "-",
-    "supplements http://snomed.info/sct" : "-",
-    "CodeSystem http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-",
-    "supplements http://snomed.info/sct|http://snomed.info/sct/11000181102" : "-"
-  },
   "error" : ""
 }
 -------------------------------------------------------------------------------------

@@ -20,8 +20,7 @@ public class Questionnaire50_N {
       tgt.getIdentifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -29,7 +28,7 @@ public class Questionnaire50_N {
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getDerivedFrom())
       tgt.getDerivedFromList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     for (org.hl7.fhir.r5.model.CodeType t : src.getSubjectType())
@@ -76,8 +75,7 @@ public class Questionnaire50_N {
       tgt.getIdentifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Identifier50_N.convertIdentifier(t));
     if (src.hasVersion())
       tgt.setVersionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getVersionElement()));
-    if (src.hasVersionAlgorithm())
-      tgt.setVersionAlgorithm(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getVersionAlgorithm()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "versionAlgorithm", tgt, tgt.getExtension());
     if (src.hasName())
       tgt.setNameElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getNameElement()));
     if (src.hasTitle())
@@ -85,7 +83,7 @@ public class Questionnaire50_N {
     for (org.hl7.fhir.model.core.CanonicalType t : src.getDerivedFromList())
       tgt.getDerivedFrom().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasStatus())
-      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()));
+      tgt.setStatusElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getStatusElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertPublicationStatus(src.getStatusElement()), src.fhirType(), "status"));
     if (src.hasExperimental())
       tgt.setExperimentalElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getExperimentalElement()));
     for (org.hl7.fhir.model.core.CodeType t : src.getSubjectTypeList())
@@ -130,6 +128,7 @@ public class Questionnaire50_N {
       tgt.setLinkIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLinkIdElement()));
     if (src.hasDefinition())
       tgt.getDefinitionList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getDefinitionElement()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR6(src.getExtension(), tgt, "definition", tgt.getExtension());
     for (org.hl7.fhir.r5.model.Coding t : src.getCode())
       tgt.getCodeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(t));
     if (src.hasPrefix())
@@ -137,13 +136,13 @@ public class Questionnaire50_N {
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertQuestionnaireItemTypeUsable(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertQuestionnaireItemTypeUsable(src.getTypeElement()), src.fhirType(), "type"));
     for (org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemEnableWhenComponent t : src.getEnableWhen())
       tgt.getEnableWhenList().add(convertQuestionnaireItemEnableWhenComponent(t));
     if (src.hasEnableBehavior())
-      tgt.setEnableBehaviorElement(convertEnableWhenBehavior(src.getEnableBehaviorElement()));
+      tgt.setEnableBehaviorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getEnableBehaviorElement(), convertEnableWhenBehavior(src.getEnableBehaviorElement()), src.fhirType(), "enableBehavior"));
     if (src.hasDisabledDisplay())
-      tgt.setDisabledDisplayElement(convertQuestionnaireItemDisabledDisplay(src.getDisabledDisplayElement()));
+      tgt.setDisabledDisplayElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getDisabledDisplayElement(), convertQuestionnaireItemDisabledDisplay(src.getDisabledDisplayElement()), src.fhirType(), "disabledDisplay"));
     if (src.hasRequired())
       tgt.setRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRequiredElement()));
     if (src.hasRepeats())
@@ -153,7 +152,7 @@ public class Questionnaire50_N {
     if (src.hasMaxLength())
       tgt.setMaxLengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getMaxLengthElement()));
     if (src.hasAnswerConstraint())
-      tgt.setAnswerConstraintElement(convertQuestionnaireAnswerConstraint(src.getAnswerConstraintElement()));
+      tgt.setAnswerConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getAnswerConstraintElement(), convertQuestionnaireAnswerConstraint(src.getAnswerConstraintElement()), src.fhirType(), "answerConstraint"));
     if (src.hasAnswerValueSet())
       tgt.setAnswerValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getAnswerValueSetElement()));
     for (org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemAnswerOptionComponent t : src.getAnswerOption())
@@ -172,8 +171,9 @@ public class Questionnaire50_N {
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
     if (src.hasLinkId())
       tgt.setLinkIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLinkIdElement()));
-    for (org.hl7.fhir.model.core.UriType t : src.getDefinitionList())
-      tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(t));
+    if (src.hasDefinition())
+      tgt.setDefinitionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Uri50_N.convertUri(src.getDefinitionList().get(0)));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.extraValuesToR5(src, "definition", tgt.getExtension()); // R6 allows more than one
     for (org.hl7.fhir.model.core.Coding t : src.getCodeList())
       tgt.getCode().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(t));
     if (src.hasPrefix())
@@ -181,13 +181,13 @@ public class Questionnaire50_N {
     if (src.hasText())
       tgt.setTextElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getTextElement()));
     if (src.hasType())
-      tgt.setTypeElement(convertQuestionnaireItemTypeUsable(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertQuestionnaireItemTypeUsable(src.getTypeElement()), src.fhirType(), "type"));
     for (org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemEnableWhenComponent t : src.getEnableWhenList())
       tgt.getEnableWhen().add(convertQuestionnaireItemEnableWhenComponent(t));
     if (src.hasEnableBehavior())
-      tgt.setEnableBehaviorElement(convertEnableWhenBehavior(src.getEnableBehaviorElement()));
+      tgt.setEnableBehaviorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getEnableBehaviorElement(), convertEnableWhenBehavior(src.getEnableBehaviorElement()), src.fhirType(), "enableBehavior"));
     if (src.hasDisabledDisplay())
-      tgt.setDisabledDisplayElement(convertQuestionnaireItemDisabledDisplay(src.getDisabledDisplayElement()));
+      tgt.setDisabledDisplayElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getDisabledDisplayElement(), convertQuestionnaireItemDisabledDisplay(src.getDisabledDisplayElement()), src.fhirType(), "disabledDisplay"));
     if (src.hasRequired())
       tgt.setRequiredElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getRequiredElement()));
     if (src.hasRepeats())
@@ -197,7 +197,7 @@ public class Questionnaire50_N {
     if (src.hasMaxLength())
       tgt.setMaxLengthElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Integer50_N.convertInteger(src.getMaxLengthElement()));
     if (src.hasAnswerConstraint())
-      tgt.setAnswerConstraintElement(convertQuestionnaireAnswerConstraint(src.getAnswerConstraintElement()));
+      tgt.setAnswerConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getAnswerConstraintElement(), convertQuestionnaireAnswerConstraint(src.getAnswerConstraintElement()), src.fhirType(), "answerConstraint"));
     if (src.hasAnswerValueSet())
       tgt.setAnswerValueSetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getAnswerValueSetElement()));
     for (org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemAnswerOptionComponent t : src.getAnswerOptionList())
@@ -217,9 +217,8 @@ public class Questionnaire50_N {
     if (src.hasQuestion())
       tgt.setQuestionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getQuestionElement()));
     if (src.hasOperator())
-      tgt.setOperatorElement(convertQuestionnaireItemOperator(src.getOperatorElement()));
-    if (src.hasAnswer())
-      tgt.setAnswer(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAnswer()));
+      tgt.setOperatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getOperatorElement(), convertQuestionnaireItemOperator(src.getOperatorElement()), src.fhirType(), "operator"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "answer", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -231,9 +230,8 @@ public class Questionnaire50_N {
     if (src.hasQuestion())
       tgt.setQuestionElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getQuestionElement()));
     if (src.hasOperator())
-      tgt.setOperatorElement(convertQuestionnaireItemOperator(src.getOperatorElement()));
-    if (src.hasAnswer())
-      tgt.setAnswer(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getAnswer()));
+      tgt.setOperatorElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getOperatorElement(), convertQuestionnaireItemOperator(src.getOperatorElement()), src.fhirType(), "operator"));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "answer", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -242,8 +240,7 @@ public class Questionnaire50_N {
       return null;
     org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemAnswerOptionComponent tgt = new org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemAnswerOptionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasInitialSelected())
       tgt.setInitialSelectedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getInitialSelectedElement()));
     return tgt;
@@ -254,8 +251,7 @@ public class Questionnaire50_N {
       return null;
     org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemAnswerOptionComponent tgt = new org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemAnswerOptionComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     if (src.hasInitialSelected())
       tgt.setInitialSelectedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getInitialSelectedElement()));
     return tgt;
@@ -266,8 +262,7 @@ public class Questionnaire50_N {
       return null;
     org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemInitialComponent tgt = new org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemInitialComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 
@@ -276,8 +271,7 @@ public class Questionnaire50_N {
       return null;
     org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemInitialComponent tgt = new org.hl7.fhir.r5.model.Questionnaire.QuestionnaireItemInitialComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyBackboneElement(src, tgt);
-    if (src.hasValue())
-      tgt.setValue(ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().convertType(src.getValue()));
+    org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR5(src, src.getExtension(), src.fhirType(), "value", tgt, tgt.getExtension());
     return tgt;
   }
 

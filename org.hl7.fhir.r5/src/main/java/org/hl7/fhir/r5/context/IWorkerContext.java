@@ -654,6 +654,9 @@ public interface IWorkerContext {
   /**
    * Like fetchCodeSystem, except that the context will find any CodeSysetm supplements and merge them into the
    * definition that's returned
+   * <p>
+   * A supplement is not a code system: if what is found is a supplement (the url is a supplement's, or a supplement
+   * has the url of the code system it supplements), this throws a FHIRException that says so
    * @param system the URL of the resource, optionally with a |version suffix
    * @param rules - additional rules that apply when resolving the version to use
    */
@@ -669,6 +672,9 @@ public interface IWorkerContext {
    * appropriate means:
    *  - found in specified supplements, which should be built from parameters and value set extensions
    *  - marked as a langpack in the supplement
+   * <p>
+   * A supplement is not a code system: if what is found is a supplement (the url is a supplement's, or a supplement
+   * has the url of the code system it supplements), this throws a FHIRException that says so
    * @param system the URL of the resource, optionally with a |version suffix
    * @param rules - additional rules that apply when resolving the version to use
    * @param version the version. Don't provide both a version and a |version suffix
@@ -712,6 +718,8 @@ public interface IWorkerContext {
    * @param source - the valueset to expand
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -725,6 +733,8 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param source - the valueset to expand
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, ValueSet source);
@@ -738,6 +748,8 @@ public interface IWorkerContext {
    * @param cacheOk - whether to look in the cache for an expansion
    * @param heiarchical - whether to accept a heirarchical expansion
    * @param count - maximum concepts to return
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   @Deprecated
@@ -754,12 +766,16 @@ public interface IWorkerContext {
    *
    * @param options - controls the expansion process (overrides expansion parameters)
    * @param uri - valueset uri.
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
+   *
    * @return the expansion, or information about how the expansion failed
    */
   public ValueSetExpansionOutcome expandVS(ExpansionOptions options, String uri); // set to 0 to just check existence
 
   /**
    * ValueSet Expansion - see $expand, but resolves the binding first
+   *
+   * The result is shared with other callers and threads, so don't change it: see {@link ValueSetExpansionOutcome}.
    *  
    * @param src
    * @return
@@ -1061,11 +1077,6 @@ public interface IWorkerContext {
   public IWorkerContextManager.IPackageLoadingTracker getPackageTracker();
   @Deprecated
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker);
-
-  @Deprecated
-  public int getClientRetryCount();
-  @Deprecated
-  public IWorkerContext setClientRetryCount(int value);
 
 
   @Deprecated

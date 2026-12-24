@@ -14,7 +14,7 @@ public class MonetaryComponent50_N {
     org.hl7.fhir.model.core.MonetaryComponent tgt = new org.hl7.fhir.model.core.MonetaryComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertPriceComponentType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), convertPriceComponentType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasFactor())
@@ -30,7 +30,7 @@ public class MonetaryComponent50_N {
     org.hl7.fhir.r5.model.MonetaryComponent tgt = new org.hl7.fhir.r5.model.MonetaryComponent();
     ConversionContext50_N.INSTANCE.getVersionConvertor_50_N().copyElement(src, tgt);
     if (src.hasType())
-      tgt.setTypeElement(convertPriceComponentType(src.getTypeElement()));
+      tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), convertPriceComponentType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     if (src.hasFactor())

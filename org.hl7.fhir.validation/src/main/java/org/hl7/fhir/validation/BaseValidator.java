@@ -102,9 +102,19 @@ public class BaseValidator {
    *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
    *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
    *   nothing changes the engine's settings once validation has started, but they should move to frames too.
-   * - ViewDefinitionValidator (VersionEvaluationContext) and ProfileValidator make engines of their own, and use them
-   *   without frames, with the engine's settings. They should make frames as the InstanceValidator does, with the
-   *   call's settings (ProfileValidator has a field of its own for allowDoubleQuotes - see the defects below).
+   * - Todo: freeze everything in the worker context. The resources it loads (value sets, code systems, structure
+   *   definitions and the rest, from packages or registered by the application) aren't frozen, and every thread that
+   *   uses the context reads them, for terminology operations too. Anything shared between threads has to be frozen
+   *   first (see the class documentation of Base), so the context isn't safe to share until it freezes what it holds,
+   *   once it's loaded. So far only what goes through the terminology cache, what is fetched from a terminology
+   *   server, and the expansion parameters are frozen.
+   *   Reading isn't safe without that, because the generated getters of an object that isn't frozen create what they
+   *   return when it isn't there: getX() an empty element (with Configuration's default, status 0, auto-create),
+   *   getXList() an empty list, and getXFirstRep() adds an element to an empty list (e.g. ProfileUtilities.getChildMap
+   *   calls sd.getSnapshot().getElementFirstRep(), which adds an element to a StructureDefinition that has no
+   *   snapshot). There's no lock on any of that, so two threads can each store their own object, and one can lose what
+   *   was added to the other. The getters of a frozen object don't write at all. Using hasX() first avoids the writes,
+   *   but doesn't replace freezing.
    * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
    *   additionalResourcesWarned): the registry of approved additional resources is read from the network the first
    *   time it is needed, and the result kept on the validator. Nothing guards that: two threads can both read it, and
@@ -124,16 +134,12 @@ public class BaseValidator {
    * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
    *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
    *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
-   *   (validator_contained_Id), the invariants already executed (EXECUTION_ID), and the attachment content
-   *   (AttachmentContent, by session). An Element can be in more than one call at once - one from a shared session's
-   *   fetch cache, say - and then two calls overwrite each other's marks: each can redo work, and repeat messages
-   *   the mark was there to give once. Only a problem with concurrent calls. The marks belong in the
-   *   frame (by Element identity), not on the Element.
+   *   (validator_contained_Id), and the attachment content (AttachmentContent, by session). An Element can be in more
+   *   than one call at once - one from a shared session's fetch cache, say - and then two calls overwrite each other's
+   *   marks: each can redo work, and repeat messages the mark was there to give once. Only a problem with concurrent
+   *   calls. The marks belong in the frame (by Element identity), not on the Element.
    *
    * To check (raised in the review of the refactor):
-   * - Bundle entries validated first as a reference target: if entry B is validated as the target of a reference from
-   *   entry A, the tracker's cached result makes InstanceValidator.startInner return early when B's own entry is
-   *   validated, and checkSpecials never runs for it. Looks like it predates the refactor. Is it intended?
    * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
    *   the invariant element. Does any fetcher or policy advisor depend on the old appContext?
    * - BasePolicyAdvisorForFullValidation.getImpliedProfilesForResource now uses the resource's context, not the
@@ -155,16 +161,6 @@ public class BaseValidator {
    *   from Property.getChildProperties and the XML parser), and the validator shares its ProfileUtilities, so two
    *   threads parsing at once can corrupt them. They should be concurrent maps, filled with get then putIfAbsent, as
    *   childMapCache now is. (ContextUtilities.oidCache, a HashMap, has the same problem)
-   * - The generated model getters create what they return when it isn't there: getX() an empty element (with
-   *   Configuration's default, status 0, auto-create), getXList() an empty list, and getXFirstRep() adds an element
-   *   to an empty list (e.g. ProfileUtilities.getChildMap calls sd.getSnapshot().getElementFirstRep(), which adds an
-   *   element to a StructureDefinition that has no snapshot). There's no lock on any of that, and the fields aren't
-   *   volatile, so two threads reading a resource that isn't frozen can each store their own object, and one can lose
-   *   what was added to the other. Once an object is frozen the getters don't write at all: getX() and getXFirstRep()
-   *   return a detached, frozen, empty element, and getXList() an empty list it doesn't store, which refuses changes
-   *   like the object does. The rule is that anything shared between threads is frozen first (see the class
-   *   documentation of Base). The validator doesn't freeze the resources it shares yet, so it has to before it runs
-   *   on more than one thread; using hasX() first avoids the writes, but doesn't replace freezing.
    * - The element model (org.hl7.fhir.services.elementmodel.Element) needs a review for whether a tree can be read by
    *   more than one thread at once. It is not and never will be thread safe for writes, and it can't be frozen
    *   (freeze() throws), so nothing enforces that a shared tree is only read. Known so far:
@@ -189,9 +185,16 @@ public class BaseValidator {
    *   settings and the session) to the application - but once calls run on more than one thread, that may be the
    *   only way an implementation of those interfaces can find the frame and the session of the call it is being
    *   asked about, and it's likely to need them. Left as it is; see ValidationFrame.getAppContext().
+   * - Todo: what ExpansionOptions.cacheOk = false means (not about threading). BaseWorkerContext.expandVS (standalone
+   *   and r5) doesn't look in the terminology cache then, but still saves the server's answer in it permanently, so
+   *   it means "ask again, and replace what's cached", not "don't use the cache". Either that's what is wanted, and
+   *   cacheOk should be documented to say so, or the save should be skipped too. (Saving it as TRANSIENT isn't
+   *   enough: that takes the existing entry out of the file.) CompliesWithChecker, PECodeGenerator, and
+   *   ConformanceStatementHandler and ExpansionParameterUtilities in the IG publisher pass false. If the save is
+   *   skipped, ValueSetExpanderTests (standalone and r5) can go back to cacheOk = false, and so to asking the live
+   *   server every time: it uses the cache so that running it doesn't change the txCache files.
    *
    * Defects found and left as they were:
-   * - allowDoubleQuotesInFHIRPath: ProfileValidator keeps a field of its own for this, apart from the settings.
    * - InstanceValidator.checkInvariant builds the failure message from the trace log, then appends
    *   " (log: " + msg + ")" to msg itself, so the trace (and the invariant, if isWantInvariantInMessage) appears twice.
    */

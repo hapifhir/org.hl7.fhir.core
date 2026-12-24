@@ -1,9 +1,12 @@
 package org.hl7.fhir.validation;
 
+import org.hl7.fhir.model.core.ElementDefinition.ConstraintSeverity;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.validation.ValidationFrame.ExecutedInvariant;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -20,7 +23,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * The terminology options and the FHIRPath settings of a validation call carry whether the content is an example
- * (ValidationFrame.setExample), so when that changes they're made again
+ * (ValidationFrame.setExample), so when that changes they're made again. And the invariants executed in a call are kept
+ * by element
  */
 class ValidationFrameTests {
 
@@ -75,5 +79,17 @@ class ValidationFrameTests {
 
     verify(second).setTerminologyServiceOptions(argThat(o -> o.isExample() && o == frame.getTxOptions()));
     verify(first, never()).setTerminologyServiceOptions(argThat(ValidationOptions::isExample));
+  }
+
+  @Test
+  void executedInvariantsAreMatchedByTheIdentityOfTheElement() {
+    ValidationFrame frame = frame();
+    Element element = new Element("name");
+    frame.getExecutedInvariants(element).put(new ExecutedInvariant("a", ConstraintSeverity.ERROR), new ArrayList<>());
+
+    assertTrue(frame.getExecutedInvariants(element).containsKey(new ExecutedInvariant("a", ConstraintSeverity.ERROR)));
+    assertFalse(frame.getExecutedInvariants(element).containsKey(new ExecutedInvariant("a", ConstraintSeverity.WARNING)));
+    assertTrue(frame.getExecutedInvariants(new Element("name")).isEmpty());
+    assertTrue(frame().getExecutedInvariants(element).isEmpty());
   }
 }

@@ -13,6 +13,9 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.*;
 
 /**
@@ -21,7 +24,15 @@ import java.util.*;
  *
  * The caller (BaseWorkerContext) decides whether to use a server, chooses it, combines the answer with what it found
  * locally, and writes the result to the local terminology cache. Everything that goes to a server through the worker
- * context goes through here, so that this is where the requests can be coordinated.
+ * context goes through here.
+ * <p>
+ * Every request goes through the server's {@link ServerCacheCoordinator} (by way of TerminologyClientContext.send).
+ * Three kinds can refer to resources the server holds instead of sending them: the expansion of a value set, of an
+ * include, and $validate-code. Those are planned requests ({@link #planned}): built from scratch with everything in
+ * full for each attempt, the coordinator decides what the server holds, and the parameters are resolved against that
+ * just before they are sent. The rest refer to nothing the server holds, and are sent as they are. Either way, what
+ * comes back from here is an answer the coordinator accepted, so the caller may store it: a discarded or retried
+ * answer never gets that far.
  *
  * Holds no state of its own: what it uses of the worker context it reads through the host, each time.
  */
@@ -41,6 +52,9 @@ public class TerminologyServerAccess {
 
     String formatMessage(String theMessage, Object... theMessageArguments);
 
+    /** see TxRequestBuilder.constructBatchParameters */
+    Parameters constructBatchParameters(TerminologyClientContext tc, ValueSet vs, Parameters validations, ValidationOptions options, Set<String> systems);
+
     Parameters constructParameters(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, ValueSet vs, boolean hierarchical);
 
     void addDependentResources(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, Parameters pin, ValueSet vs);
@@ -54,6 +68,52 @@ public class TerminologyServerAccess {
 
   private final ITerminologyServerHost host;
 
+  /**
+   * A request whose parameters may name resources the server holds, made through the coordinator: for each attempt,
+   * build makes the parameters from scratch (everything in full, the resources the server might hold marked:
+   * TxRequestBuilder.mayBeHeld), the coordinator decides which of those the server holds, and call sends the
+   * parameters once those are taken out (TxRequestBuilder.resolveHeld). The tx log's last id is cleared just before
+   * the send, so that its link is to this request.
+   *
+   * @param build given the attempt (0 the first time), the request's parameters
+   * @param call  sends them
+   */
+  private <T> T planned(TerminologyClientContext tc, IntFunction<Parameters> build, Function<Parameters, T> call) {
+    return planned(tc, build, TxRequestBuilder::resolveHeld, call);
+  }
+
+  /** @param resolve takes out of the parameters the resources that go by reference */
+  private <T> T planned(TerminologyClientContext tc, IntFunction<Parameters> build, BiConsumer<Parameters, Set<String>> resolve, Function<Parameters, T> call) {
+    return tc.send(new ServerCacheCoordinator.Request<T>() {
+      private Parameters p;
+
+      @Override
+      public Collection<String> prepare(int attempt) {
+        p = build.apply(attempt);
+        return TxRequestBuilder.heldCandidates(p);
+      }
+
+      @Override
+      public Collection<String> refersTo() {
+        return TxRequestBuilder.namedIfHeld(p);
+      }
+
+      @Override
+      public T send(Set<String> byReference) {
+        resolve.accept(p, byReference);
+        clearLastId();
+        return call.apply(p);
+      }
+    });
+  }
+
+  private void clearLastId() {
+    ToolingClientLogger txLog = host.getTxLog();
+    if (txLog != null) {
+      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    }
+  }
+
   public TerminologyServerAccess(ITerminologyServerHost host) {
     this.host = host;
   }
@@ -61,19 +121,14 @@ public class TerminologyServerAccess {
   /** An include expanded on the server tc, as a value set of its own (BaseWorkerContext.expandVS(opCtxt, inc, ...)) */
   public ValueSetExpansionOutcome expandInclude(ValueSetProcessBase.TerminologyOperationDetails opCtxt, TerminologyClientContext tc, ValueSet vs, boolean hierarchical, int expandCodesLimit) {
     ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
-    }
-    // the parameters are built inside the request, so that if the server has lost its cache, they
-    // are built again with everything in them (see TerminologyClientContext.send)
-    ValueSet result = tc.send(again -> {
+    // the include's value set is made for this request, so it is always sent; what it depends on may be held
+    ValueSet result = planned(tc, attempt -> {
       Parameters p = host.constructParameters(opCtxt, tc, vs, hierarchical);
       p.addParameter("count", expandCodesLimit);
       p.addParameter("offset", 0);
-      // dependent resources are still sent; the cache-id now travels as an HTTP header
       host.addDependentResources(opCtxt, tc, p, vs);
-      return tc.getClient().expandValueset(vs, p);
-    });
+      return p;
+    }, p -> tc.getClient().expandValueset(vs, p));
     ValueSetExpansionOutcome res = new ValueSetExpansionOutcome(result).setTxLink(txLog == null ? null : txLog.getLastId());
     if (res != null && res.getValueset() != null) {
       res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
@@ -84,11 +139,11 @@ public class TerminologyServerAccess {
   /** The value set the server tc knows by url expanded there (BaseWorkerContext.expandVS(options, url)) */
   public ValueSetExpansionOutcome expandByUrl(TerminologyClientContext tc, String url, Parameters p) {
     ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
-    }
-
-    ValueSet result = tc.send(again -> tc.getClient().expandValueset(null, p));
+    // by url: nothing in it the server might hold
+    ValueSet result = tc.send(again -> {
+      clearLastId();
+      return tc.getClient().expandValueset(null, p);
+    });
     if (result != null) {
       if (!result.hasUrl()) {
         result.setUrl(url);
@@ -107,41 +162,17 @@ public class TerminologyServerAccess {
   /** The value set expanded on the server tc (BaseWorkerContext.expandOnServer) */
   public ValueSetExpansionOutcome expand(TerminologyClientContext tc, ValueSet vs, Parameters p) {
     ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId(); // so that the link is to this request, not to an earlier one if this fails before it's sent
+    ValueSet result;
+    if (ImplicitValueSets.isSentByUrl(vs)) {
+      // the server knows this value set by its url (#2784)
+      p.setParameter("url", new UriType(vs.getUrl()));
+      result = tc.send(again -> {
+        clearLastId();
+        return tc.getClient().expandValueset(null, p);
+      });
+    } else {
+      result = tc.send(new ExpandRequest(tc, vs, p));
     }
-
-    // what the dependent resources add to p is taken off again if the server has lost its cache,
-    // and added again with everything in it (see TerminologyClientContext.send)
-    final Parameters fp = p;
-    final ValueSet fvs = vs;
-    List<ParametersParameterComponent> given = new ArrayList<>(fp.getParameter());
-    ValueSet result = tc.send(again -> {
-      if (again) {
-        fp.getParameter().clear();
-        fp.getParameter().addAll(given);
-      }
-      if (ImplicitValueSets.isSentByUrl(fvs)) {
-        // the server knows this value set by its url (#2784)
-        fp.setParameter("url", new UriType(fvs.getUrl()));
-        return tc.getClient().expandValueset(null, fp);
-      }
-      host.addDependentResources(null, tc, fp, fvs);
-      if (tc.isValueSetCached(fvs)) {
-        // the server's cache has it from an earlier request (an $expand or a $validate-code sent
-        // it), so it goes by its url: a big value set sent again with every expansion is an upload
-        // the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts)
-        fp.setParameter("url", new UriType(fvs.getUrl()));
-        if (fvs.hasVersion()) {
-          fp.setParameter("valueSetVersion", new StringType(fvs.getVersion()));
-        }
-        return tc.getClient().expandValueset(null, fp);
-      }
-      ValueSet expanded = tc.getClient().expandValueset(fvs, fp);
-      // the server keeps the value set an operation names in the cache, as well as the tx-resources
-      tc.valueSetCached(fvs);
-      return expanded;
-    });
     if (result != null) {
       if (!result.hasUrl()) {
         result.setUrl(vs.getUrl());
@@ -154,21 +185,72 @@ public class TerminologyServerAccess {
   }
 
   /**
-   * With a value set, the batch goes to ValueSet/$batch-validate-code (with the value set's url at the top
-   * level). Without one, each code is validated against its own code system, so the batch goes to
-   * CodeSystem/$batch-validate-code - just as the single code path uses CodeSystem/$validate-code when
-   * there is no value set. A ValueSet batch with no url is not a valid request, and servers reject it.
+   * $expand of a value set that goes in the request's body (expandValueset(vs, p)), with its tx-resources in p. The
+   * value set itself is one the server may hold too: its cache keeps the value set an operation is given as well as the
+   * tx-resources. If it does, the value set is named by url (and valueSetVersion) instead: a big value set sent with
+   * every expansion is an upload the server doesn't need, and one it may refuse (FHIRsmith: cacheResendMaxConcepts).
+   * Each attempt starts again from the parameters the caller gave.
    */
-  public Parameters validateBatch(TerminologyClientContext tc, Parameters batch, Set<String> systems, int size, boolean againstCodeSystems) {
+  private class ExpandRequest implements ServerCacheCoordinator.Request<ValueSet> {
+    private final TerminologyClientContext tc;
+    private final ValueSet vs;
+    private final Parameters p;
+    private final List<ParametersParameterComponent> given;
+    private final String key;
+
+    private ExpandRequest(TerminologyClientContext tc, ValueSet vs, Parameters p) {
+      this.tc = tc;
+      this.vs = vs;
+      this.p = p;
+      this.given = new ArrayList<>(p.getParameter());
+      this.key = vs.hasUrl() ? TerminologyClientContext.cacheKey(vs) : null;
+    }
+
+    @Override
+    public Collection<String> prepare(int attempt) {
+      p.getParameter().clear();
+      p.getParameter().addAll(given);
+      host.addDependentResources(null, tc, p, vs);
+      Set<String> candidates = TxRequestBuilder.heldCandidates(p);
+      if (key != null && tc.mayUseCache()) {
+        candidates.add(key);
+      }
+      return candidates;
+    }
+
+    @Override
+    public ValueSet send(Set<String> byReference) {
+      TxRequestBuilder.resolveHeld(p, byReference);
+      clearLastId();
+      if (key != null && byReference.contains(key)) {
+        p.setParameter("url", new UriType(vs.getUrl()));
+        if (vs.hasVersion()) {
+          p.setParameter("valueSetVersion", new StringType(vs.getVersion()));
+        }
+        return tc.getClient().expandValueset(null, p);
+      }
+      return tc.getClient().expandValueset(vs, p);
+    }
+  }
+
+  /**
+   * With a value set, the batch goes to ValueSet/$batch-validate-code, with the value set and what it depends on at
+   * the top level, in full or by reference as the coordinator decides - as for one code (see validate). Without
+   * one, each code is validated against its own code system, so the batch goes to CodeSystem/$batch-validate-code,
+   * with the code systems and their supplements at the top level - just as the single code path uses CodeSystem/$validate-code when there is no value set. A ValueSet
+   * batch with no value set is not a valid request, and servers reject it.
+   *
+   * @param batch the validations, one for each code: only those. The value set is added here
+   * @param vs    the value set to validate against, or null
+   * @param size  how many validations there are
+   */
+  public Parameters validateBatch(TerminologyClientContext tc, Parameters batch, ValueSet vs, ValidationOptions options, Set<String> systems, int size) {
     host.txLog("$batch validate for " + size + " codes on systems " + systems.toString());
     if (host.getTerminologyClientManager() == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
     }
-    ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId();
-    }
-    Parameters resp = tc.send(again -> againstCodeSystems ? tc.getClient().batchValidateCS(batch) : tc.getClient().batchValidateVS(batch));
+    Parameters resp = planned(tc, attempt -> host.constructBatchParameters(tc, vs, batch, options, systems),
+      TxRequestBuilder::resolveHeldInBatch, p -> vs == null ? tc.getClient().batchValidateCS(p) : tc.getClient().batchValidateVS(p));
     if (resp == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.TX_SERVER_NO_BATCH_RESPONSE));
     }
@@ -194,22 +276,15 @@ public class TerminologyServerAccess {
     if (tc == null) {
       throw new FHIRException(host.formatMessage(I18nConstants.ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE));
     }
-    ToolingClientLogger txLog = host.getTxLog();
-    // what the validation parameters add to pin - the value set and its dependent resources, or
-    // references to them when the server has them cached - is taken off again if the server has lost
-    // its cache, and added again with everything in it (see TerminologyClientContext.send)
+    // each attempt starts from the parameters the caller gave, and adds the value set and what it depends on, in full
+    // (see planned)
     List<ParametersParameterComponent> given = new ArrayList<>(pin.getParameter());
-    Parameters pOut = tc.send(again -> {
-      if (again) {
-        pin.getParameter().clear();
-        pin.getParameter().addAll(given);
-      }
+    Parameters pOut = planned(tc, attempt -> {
+      pin.getParameter().clear();
+      pin.getParameter().addAll(given);
       host.addServerValidationParameters(null, tc, vs, pin, options, systems);
-      if (txLog != null) {
-        txLog.clearLastId();
-      }
-      return vs == null ? tc.getClient().validateCS(pin) : tc.getClient().validateVS(pin);
-    });
+      return pin;
+    }, p -> vs == null ? tc.getClient().validateCS(p) : tc.getClient().validateVS(p));
     return host.processValidationResult(pOut, vs == null ? null : vs.getUrl(), tc.getClient().getAddress());
   }
 
@@ -218,20 +293,18 @@ public class TerminologyServerAccess {
     Parameters pIn = new Parameters();
     pIn.addParameter().setName("codingA").setValue(parent);
     pIn.addParameter().setName("codingB").setValue(child);
-    ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId();
-    }
-    Parameters pOut = tc.send(again -> tc.getClient().subsumes(pIn));
+    Parameters pOut = tc.send(again -> {
+      clearLastId();
+      return tc.getClient().subsumes(pIn);
+    });
     return host.processSubsumesResult(pOut, tc.getClient().getAddress());
   }
 
   /** The value set checked by the server tc ($validate on the resource) */
   public OperationOutcome validateTxResource(TerminologyClientContext tc, ValueSet vs) {
-    ToolingClientLogger txLog = host.getTxLog();
-    if (txLog != null) {
-      txLog.clearLastId();
-    }
-    return tc.send(again -> tc.getClient().validateResource(vs));
+    return tc.send(again -> {
+      clearLastId();
+      return tc.getClient().validateResource(vs);
+    });
   }
 }

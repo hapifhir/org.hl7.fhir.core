@@ -88,7 +88,7 @@ public class CIBuildClientTests {
   void anUnreadableBuildListIsReported() {
     MockWebServer server = new MockWebServer();
     CIBuildClient ciBuildClient = getCiBuildClient(server);
-    // every request (the HTTP layer's retries, and the client's try again a second later)
+    // every request (the first, and the client's try again a second later)
     server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
       @Override
       public MockResponse dispatch(okhttp3.mockwebserver.RecordedRequest request) {

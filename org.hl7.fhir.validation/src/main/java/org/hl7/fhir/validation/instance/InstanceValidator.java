@@ -177,8 +177,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     BASE, MAXVS, ADDITIONAL
   }
 
-  private static final String EXECUTED_CONSTRAINT_LIST = "validator.executed.invariant.list";
-  private static final String EXECUTION_ID = "validator.execution.id";
   private static final boolean STACK_TRACE = false;
   private static final boolean SAVE_INTERMEDIARIES = false; // set this to true to get the intermediary formats while we are waiting for a UI around this (ValidationFrame frame, SHC/SHL)
   
@@ -8824,30 +8822,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return IdStatus.REQUIRED;
   }
 
-  private static class ExecutedConstraintCacheKey {
-    private String expression;
-    private ConstraintSeverity severity;
-
-    public ExecutedConstraintCacheKey(String fixedExpr, ConstraintSeverity severity) {
-      this.expression = fixedExpr;
-      this.severity = severity;
-    }
-
-    @Override
-    public int hashCode() {
-      return severity.hashCode() * (expression == null ? 0 : expression.hashCode());
-    }
-
-    @Override
-    public boolean equals(Object o) {
-      if (this == o) return true;
-      if (o == null) return false;
-      if (this.getClass() != o.getClass()) return false;
-      ExecutedConstraintCacheKey otherKey = (ExecutedConstraintCacheKey) o;
-      return StringUtils.equals(expression, otherKey.expression) && severity == otherKey.severity;
-    }
-  }
-
   private boolean checkInvariants(ValidationContext valContext, List<ValidationMessage> errors, String path, StructureDefinition profile, ElementDefinition ed, String typename, String typeProfile, Element resource, Element element, boolean onlyNonInherited) throws FHIRException, TimeoutException {
 
     valContext.getFrame().getTimeTracker().checkValidationTimeoutExceeded();
@@ -8859,24 +8833,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
     for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
       if (inv.hasExpression() && (!onlyNonInherited || !inv.hasSource() || (!isInheritedProfile(profile, inv.getSource()) && !isInheritedProfile(ed.getTypeList(), inv.getSource(), profile)) )) {
-        @SuppressWarnings("unchecked")
-        Map<ExecutedConstraintCacheKey, List<ValidationMessage>> invMap = valContext.getFrame().getExecutionId().equals(element.getUserString(EXECUTION_ID)) ? (Map<ExecutedConstraintCacheKey, List<ValidationMessage>>) element.getUserData(EXECUTED_CONSTRAINT_LIST) : null;
-        if (invMap == null) {
-          invMap = new HashMap<>();
-          element.setUserData(EXECUTED_CONSTRAINT_LIST, invMap);
-          element.setUserData(EXECUTION_ID, valContext.getFrame().getExecutionId());
-        }
-        List<ValidationMessage> invErrors = null;
         // We key based on inv.expression rather than inv.key because expressions can change in derived profiles and aren't guaranteed to be consistent across profiles.
         String fixedExpr = FHIRPathExpressionFixer.fixExpr(inv.getExpression(), inv.getKey(), context.getFHIRVersion());
-        ConstraintSeverity severity = inv.getSeverity();
-        ExecutedConstraintCacheKey key = new ExecutedConstraintCacheKey(fixedExpr, severity);
-        if (!invMap.keySet().contains(key)) {
+        ValidationFrame.ExecutedInvariant key = new ValidationFrame.ExecutedInvariant(fixedExpr, inv.getSeverity());
+        Map<ValidationFrame.ExecutedInvariant, List<ValidationMessage>> invMap = valContext.getFrame().getExecutedInvariants(element);
+        List<ValidationMessage> invErrors = invMap.get(key);
+        if (invErrors == null) {
           invErrors = new ArrayList<ValidationMessage>();
           invMap.put(key, invErrors);
           ok = checkInvariant(valContext, invErrors, path, profile, resource, element, inv) && ok;
-        } else {
-          invErrors = (ArrayList<ValidationMessage>)invMap.get(key);
         }
         errors.addAll(invErrors);
       }
