@@ -7232,7 +7232,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         return new ParametersValidator(this).validateParameters(valContext, errors, element, stack) && ok;
       } else if (element.getType().equals("ImplementationGuide")) {
         return new ImplementationGuideValidator(this).validateImplementationGuide(valContext, errors, element, stack) && ok;
-      } else if ("http://hl7.org/fhir/uv/sql-on-fhir/StructureDefinition/ViewDefinition".equals(element.getProperty().getStructure().getUrl())) {
+      } else if (JsonParser.VIEW_DEFINITION_URL.equals(element.getProperty().getStructure().getUrl())) {
         if (element.getNativeObject() != null && element.getNativeObject() instanceof JsonObject) {
           // the check writes user data into the JSON, and copies of an element share it (e.g. the copies
           // that ValidationEngine.fetch() returns), so it works on its own copy

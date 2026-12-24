@@ -346,7 +346,7 @@ public class XmlParser extends ParserBase {
     if (typeTail != null) {
       ed = sd.getSnapshot().getElementByPath(typeName);
     }
-    Element result = new Element(base.getLocalName(), new Property(context, ed, sd, getProfileUtilities(), getContextUtilities())).setFormat(FhirFormat.XML).setNativeObject(base);
+    Element result = new Element(base.getLocalName(), new Property(context, ed, sd, getProfileUtilities(), getContextUtilities())).setFormat(FhirFormat.XML);
     result.setPath(base.getLocalName());
     String path = "/"+pathPrefix(base.getNamespaceURI())+base.getLocalName();
     checkElement(errors, base, result, path, result.getProperty(), false);
@@ -477,7 +477,7 @@ public class XmlParser extends ParserBase {
                 }
               }
             }
-            Element n = new Element(property.getName(), property, "xhtml", null).setXhtml(xhtml, null).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML).setNativeObject(child);
+            Element n = new Element(property.getName(), property, "xhtml", null).setXhtml(xhtml, null).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML);
             n.setPath(element.getPath()+"."+property.getName());
             element.getChildList().add(n);
           } else {
@@ -486,7 +486,7 @@ public class XmlParser extends ParserBase {
             if (!property.isChoice() && !name.equals(property.getName())) {
               name = property.getName();
             }
-            Element n = new Element(name, property).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML).setNativeObject(child);
+            Element n = new Element(name, property).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML);
             if (property.isList()) {
               n.setPath(element.getPath()+"."+property.getName()+"["+repeatCount+"]");    				  
             } else {
@@ -543,7 +543,7 @@ public class XmlParser extends ParserBase {
 
               npath = npath+"/"+pathPrefix(child.getNamespaceURI())+child.getLocalName();
               name = child.getLocalName();
-              Element n = new Element(name, property).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML).setNativeObject(child);
+              Element n = new Element(name, property).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML);
               cgn.getChildList().add(n);
               n.setPath(element.getPath()+"."+property.getName());
               checkElement(errors, (org.w3c.dom.Element) child, n, npath, n.getProperty(), false);
@@ -570,7 +570,7 @@ public class XmlParser extends ParserBase {
 
         npath = npath+"/text()";
         name = mtProp.getName();
-        Element n = new Element(name, mtProp, mtProp.getType(), child.getTextContent().trim()).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML).setNativeObject(child);
+        Element n = new Element(name, mtProp, mtProp.getType(), child.getTextContent().trim()).markLocation(line(child, false), col(child, false)).setFormat(FhirFormat.XML);
         cgn.getChildList().add(n);
         n.setPath(element.getPath()+"."+mtProp.getName());
 
