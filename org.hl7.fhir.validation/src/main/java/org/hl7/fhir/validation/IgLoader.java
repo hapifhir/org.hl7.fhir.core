@@ -250,6 +250,11 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
   }
 
   /**
+   * Fetch the files of an IG or other source.
+   * <p>
+   * If src resolves to a package, the package itself is not loaded into the context: its files are only returned
+   * (see {@link #loadPackage(NpmPackage, boolean)}, called with loadInContext = false). Its dependencies are loaded
+   * into the context as separate packages, and their files are not in the returned map.
    *
    * @param src can be one of the following:
    *      <br> - a canonical url for an ig - this will be converted to a package id and loaded into the cache
@@ -259,7 +264,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
    * @param recursive if true and src resolves to a folder, recursively find and load IgSources from that directory
    * @param explore should be true if we're trying to load an -ig parameter, and false if we're loading source
    *
-   * @return
+   * @return the files of src by name, without the files of its dependencies
    * @throws FHIRException
    * @throws IOException
    */
@@ -560,6 +565,17 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     return loadPackage(NpmPackage.fromPackage(stream), loadInContext);
   }
 
+  /**
+   * Load the dependencies of a package into the context, and return the files of the package itself.
+   *
+   * @param pi the package
+   * @param loadInContext whether to load the package itself into the context. This does not apply to its dependencies:
+   *      those that are not loaded yet are always loaded into the context, except for core packages
+   *
+   * @return the files of the package by name, without the files of its dependencies
+   * @throws FHIRException
+   * @throws IOException
+   */
   public Map<String, ByteProvider> loadPackage(NpmPackage pi, boolean loadInContext) throws FHIRException, IOException {
     Map<String, ByteProvider> res = new HashMap<String, ByteProvider>();
     for (String s : pi.dependencies()) {
