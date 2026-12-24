@@ -196,13 +196,31 @@ jobs:
           ls -l ./i18n-coverage-table.png
 
       - bash: |
-          git fetch
-          git checkout master
-          git status
-          git add ./i18n-coverage.csv
-          git add ./i18n-coverage-table.png
-          git commit . -m "Updating i18n-coverage csv and png table ***NO_CI***"
+          # Several builds of master can run at once. If master has moved on since the commit this build is for, these
+          # files are out of date, and the build of the later commit updates them
+          master_has_moved_on() {
+            git fetch origin +refs/heads/master:refs/remotes/origin/master || exit 1
+            [ "$(git rev-parse origin/master)" != "$BUILD_SOURCEVERSION" ]
+          }
 
-          git push https://$(GIT_PAT)@github.com/hapifhir/org.hl7.fhir.core.git
+          if master_has_moved_on; then
+            echo "master has moved on from $BUILD_SOURCEVERSION: leaving the update to the later build"
+            exit 0
+          fi
+          git add ./i18n-coverage.csv ./i18n-coverage-table.png
+          if git diff --cached --quiet; then
+            echo "The coverage has not changed"
+            exit 0
+          fi
+          git commit -m "Updating i18n-coverage csv and png table ***NO_CI***" || exit 1
+
+          # (the build has a commit checked out, not the branch)
+          if ! git push https://$(GIT_PAT)@github.com/hapifhir/org.hl7.fhir.core.git HEAD:refs/heads/master; then
+            if master_has_moved_on; then
+              echo "master moved on before the push: leaving the update to the later build"
+              exit 0
+            fi
+            exit 1
+          fi
 
         displayName: 'Push updated csv and plot to git.'
