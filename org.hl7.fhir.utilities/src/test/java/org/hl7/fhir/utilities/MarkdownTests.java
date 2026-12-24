@@ -43,6 +43,14 @@ class MarkdownTests {
     testMarkdown("###", false);
   }
 
+  @ParameterizedTest
+  @ValueSource(strings = {"Patient", "a`b", "``a`", "`", "a```b``", " a", "a*b*[c](d)"})
+  void testCodeSpan(String text) {
+    // shown as it is, whatever is in it
+    String html = new MarkDownProcessor(Dialect.COMMON_MARK).process("x " + MarkDownProcessor.codeSpan(text) + " y", "test");
+    assertEquals("<p>x <code>" + text + "</code> y</p>", html.trim());
+  }
+
   @Test
   void testFirstHtml() {
     // html as CommonMark reads it

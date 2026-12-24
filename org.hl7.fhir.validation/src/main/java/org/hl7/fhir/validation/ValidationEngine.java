@@ -1057,21 +1057,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     hs.registerFunction(new TestDataFactory.TableLookupFunction());
     fpe.setHostServices(hs);
 
-    // Ensure base test data SQLite file is available
-    String baseDataPath = Utilities.path("[tmp]", "fhir-test-data.db");
-    File baseDataFile = ManagedFileAccess.file(baseDataPath);
-    if (!baseDataFile.exists()) {
-      try {
-        org.hl7.fhir.utilities.json.model.JsonObject json = org.hl7.fhir.utilities.json.parser.JsonParser.parseObjectFromUrl("https://www.fhir.org/downloads/test-data-versions.json");
-        org.hl7.fhir.utilities.json.model.JsonObject current = json.forceArray("versions").get(0).asJsonObject();
-        String filename = current.asString("filename");
-        org.hl7.fhir.utilities.http.HTTPResult result = org.hl7.fhir.utilities.http.ManagedWebAccess.get(Utilities.strings("general"), "https://www.fhir.org/downloads/" + filename);
-        FileUtilities.bytesToFile(result.getContent(), baseDataFile);
-      } catch (Exception e) {
-        throw new FHIRException("Unable to download FHIR base test data (fhir-test-data.db). " +
-            "Run the validator once with -instance-factory to download it, or check network access: " + e.getMessage(), e);
-      }
-    }
+    String baseDataPath = TestDataFactory.getBaseData(false).getAbsolutePath();
 
     InlineTableDataProvider tbl = new InlineTableDataProvider(data);
     ProfileBasedFactory factory = new ProfileBasedFactory(fpe,

@@ -359,6 +359,22 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
     return new String[]{dataWithSheetInfo, null};
   }
 
+  /**
+   * The database is large, and the connection is sometimes dropped part way through, so that is tried once more. An
+   * answer that is an error isn't
+   */
+  private static HTTPResult downloadBaseData(String url) throws IOException {
+    HTTPResult res;
+    try {
+      res = ManagedWebAccess.get(Utilities.strings("general"), url);
+    } catch (IOException e) {
+      log.warn("Downloading "+url+" failed ("+e.getMessage()+"): trying once more");
+      res = ManagedWebAccess.get(Utilities.strings("general"), url);
+    }
+    res.checkThrowException(); // or else an error page is saved as the database
+    return res;
+  }
+
   private void checkDownloadBaseData() throws IOException {
     localData = ManagedFileAccess.file(Utilities.path("[tmp]", "fhir-test-data.db"));  
     File localInfo = ManagedFileAccess.file(Utilities.path("[tmp]", "fhir-test-data.json"));  
@@ -378,7 +394,7 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
         throw new FHIRException("No filename on current information about FHIR downloads");
       }
       if (local == null || !date.equals(local.asString("date"))) {
-        HTTPResult data = ManagedWebAccess.get(Utilities.strings("general"), "https://www.fhir.org/downloads/"+filename);
+        HTTPResult data = downloadBaseData("https://www.fhir.org/downloads/"+filename);
         FileUtilities.bytesToFile(data.getContent(), localData);
         local = new JsonObject();
         local.set("date", date);

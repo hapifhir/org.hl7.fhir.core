@@ -19,6 +19,38 @@ import java.util.*;
 
 public class XhtmlValidator extends BaseValidator {
 
+  // how many paths a message about the elements inside another element lists
+  private static final int MAX_LISTED_PATHS = 5;
+
+  /**
+   * The paths of the elements found inside another one: the first few different ones, how many there are of each (siblings
+   * have the same path), and how many others there are
+   */
+  private static class DescendentList {
+    private final Map<String, Integer> paths = new LinkedHashMap<>();
+    private int others = 0;
+
+    void add(String path) {
+      if (paths.containsKey(path) || paths.size() < MAX_LISTED_PATHS) {
+        paths.merge(path, 1, Integer::sum);
+      } else {
+        others++;
+      }
+    }
+
+    boolean isEmpty() {
+      return paths.isEmpty();
+    }
+
+    String describe() {
+      CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(",");
+      for (Map.Entry<String, Integer> e : paths.entrySet()) {
+        b.append(e.getValue() == 1 ? e.getKey() : e.getKey()+" ("+e.getValue()+"x)");
+      }
+      return others > 0 ? b+",... (+"+others+")" : b.toString();
+    }
+  }
+
   private static final HashSet<String> HTML_ELEMENTS = new HashSet<>(Arrays.asList(
       "p", "br", "div", "h1", "h2", "h3", "h4", "h5", "h6", "a", "span", "b", "em", "i", "strong",
       "small", "big", "tt", "small", "dfn", "q", "var", "abbr", "acronym", "cite", "blockquote", "hr", "address", "bdo", "kbd", "q", "sub", "sup",
@@ -58,13 +90,21 @@ public class XhtmlValidator extends BaseValidator {
     // check that no illegal elements and attributes have been used
     ok = checkInnerNames(valContext.getFrame(), errors, e, path, xhtml.getChildNodes(), false) && ok;
     ok = checkUrls(valContext.getFrame(), errors, e, path, xhtml.getChildNodes()) && ok;
-    ok = checkXhtmlStructure(valContext.getFrame(), e.getName(), xhtml) && ok;
+    ok = checkXhtmlStructure(valContext.getFrame(), e.getName(), xhtml, false, new HashSet<>()) && ok;
     checkMixedLangs(valContext.getFrame(), errors, e, path, xhtml.getChildNodes());
     checkForDuplicateIds(valContext.getFrame(), errors, e, path, xhtml.getChildNodes());
     return ok;
   }
   
-  private boolean checkXhtmlStructure(ValidationFrame frame, String path, XhtmlNode x) {
+  /**
+   * pRules and noRecursion look at everything inside an element, so they're only applied to the outermost element: what
+   * they'd find for an element inside it is already in its message. Otherwise, the messages for deeply nested elements
+   * fill the memory
+   *
+   * @param inPara whether pRules was applied to an element that x is in (or to x)
+   * @param noRecursionNames the names of the elements that noRecursion was applied to that x is in (or is)
+   */
+  private boolean checkXhtmlStructure(ValidationFrame frame, String path, XhtmlNode x, boolean inPara, Set<String> noRecursionNames) {
     boolean ok = true;
     for (XhtmlNode c : x.getChildNodes()) {
       switch (c.getNodeType()) {
@@ -80,10 +120,12 @@ public class XhtmlValidator extends BaseValidator {
         break; // these are always OK
       case Element:
         String cpath = path+"/"+c.getName();
+        boolean para = false;
+        boolean noRecursion = false;
         switch (c.getName()) {
         // switch mode to para:
         case "p": case "h1": case "h2":case "h3": case "h4":  case "h5": case "h6": case "pre": case "address":
-          ok = pRules(frame, cpath, c) && ok;
+          para = true;
           break;
         // implicitly switch mode to para
         case "br": case "img": case "hr":
@@ -92,11 +134,11 @@ public class XhtmlValidator extends BaseValidator {
         case "a": case "b": case "em": case "i": case "strong": case "small": case "big": case "sub": 
         case "sup": case "code": case "tt": case "dfn": case "q": case "var": case "abbr": case "acronym":
         case "cite": case "bdo": case "kbd": case "samp":
-          ok = pRules(frame, cpath, c) && ok;
-          ok = noRecursion(frame, cpath, c) && ok;
+          para = true;
+          noRecursion = true;
           break;
         case "span": 
-          ok = pRules(frame, cpath, c) && ok;
+          para = true;
           break;
         case "div": case "blockquote":
           // no rules
@@ -116,7 +158,7 @@ public class XhtmlValidator extends BaseValidator {
           ok = onlyChildren(frame, cpath, c, "li") && ok;
           break;
         case "caption":
-          ok = pRules(frame, cpath, c);
+          para = true;
           ok = parent(frame, cpath, c, x, "table") && ok;
           break;
         case "colgroup":
@@ -135,7 +177,7 @@ public class XhtmlValidator extends BaseValidator {
           ok = onlyChildren(frame, cpath, c, "dd", "dt") && ok;
           break;
         case "dd" : case "dt": 
-          ok = pRules(frame, cpath, c) && ok;
+          para = true;
           ok = parent(frame, cpath, c, x, "dl") && ok;
           break;
         case "map" : 
@@ -147,8 +189,18 @@ public class XhtmlValidator extends BaseValidator {
         default:
           // nothing
         }
+        if (para && !inPara) {
+          ok = pRules(frame, cpath, c) && ok;
+        }
+        boolean outermost = noRecursion && noRecursionNames.add(c.getName());
+        if (outermost) {
+          ok = noRecursion(frame, cpath, c) && ok;
+        }
         if (c.hasChildren()) {
-          ok = checkXhtmlStructure(frame, cpath, c) && ok;
+          ok = checkXhtmlStructure(frame, cpath, c, inPara || para, noRecursionNames) && ok;
+        }
+        if (outermost) {
+          noRecursionNames.remove(c.getName());
         }
         break;
       default:
@@ -159,16 +211,16 @@ public class XhtmlValidator extends BaseValidator {
   }
  
   private boolean pRules(ValidationFrame frame,  String path, XhtmlNode x) {
-    List<String> list = new ArrayList<>();
+    DescendentList list = new DescendentList();
     findDescendents(list, x.getName(), x, new HashSet<>(Arrays.asList("div", "pre", "table", "ul", "ol")));
-    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_BLOCK_IN_PARA, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_BLOCK_IN_PARA, x.getName(), path, list.describe());
     // "Found block structures inside a paragraph/text element {0} at {1}: {2}";
   } 
 
   private boolean noRecursion(ValidationFrame frame, String path, XhtmlNode x, String... names) {
-    List<String> list = new ArrayList<>();
+    DescendentList list = new DescendentList();
     findDescendents(list, x.getName(), x, new HashSet<>(Arrays.asList(x.getName())));
-    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_NO_RECURSION, x.getName(), path, CommaSeparatedStringBuilder.join(",", list));
+    return rule(frame, errors, "2025-06-16", IssueType.STRUCTURE, stack, list.isEmpty(), I18nConstants.XHTML_XHTML_NO_RECURSION, x.getName(), path, list.describe());
   } 
 
   private boolean noChildren(ValidationFrame frame, String path, XhtmlNode x) {
@@ -196,7 +248,7 @@ public class XhtmlValidator extends BaseValidator {
   }
 
 
-  private void findDescendents(List<String> list, String path, XhtmlNode x, Set<String> names) {
+  private void findDescendents(DescendentList list, String path, XhtmlNode x, Set<String> names) {
     for (XhtmlNode c : x.getChildNodes()) {
       if (c.getNodeType() == NodeType.Element) {
         String cpath = path+"/"+c.getName();

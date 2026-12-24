@@ -30,8 +30,11 @@ import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 // see also org.hl7.fhir.r5.utils.sql.Validator
@@ -58,9 +61,8 @@ public class ViewDefinitionValidator extends BaseValidator {
 
   public boolean validateViewDefinition(ValidationContext hostContext, List<ValidationMessage> errors, Element vd, NodeStack stack) throws FHIRException {
     boolean ok = true;
-    if (warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, vd.hasChild("name"), I18nConstants.VIEWDEFINITION_SHOULD_HAVE_NAME)) {
-      warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(vd.getNamedChildValue("name")), I18nConstants.VIEWDEFINITION_NAME_INVALID, "view", vd.getNamedChildValue("name"));
-    }
+    // (whether the names of the view, its constants and its columns are valid is checked by the sql-name invariant)
+    warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, vd.hasChild("name"), I18nConstants.VIEWDEFINITION_SHOULD_HAVE_NAME);
 
     List<Column> columns = new ArrayList<>();    
     vd.setUserData(UserDataNames.db_columns, columns);
@@ -91,13 +93,6 @@ public class ViewDefinitionValidator extends BaseValidator {
       if (resourceName != null) {
         if (rule(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, context.getResourceNamesAsSet().contains(resourceName), I18nConstants.VIEWDEFINITION_UNKNOWN_RESOURCE, resourceName)) {
           int i = 0;
-          if (first) {
-            for (Element constant : vd.getChildren("constant")) {
-              ok = checkConstant(hostContext, errors, stack.push(constant, i, null, null), constant) && ok;
-              i++;
-            }
-          }
-          i = 0;
           for (Element where : vd.getChildren("where")) {
             ok = checkWhere(hostContext, errors, vd, stack.push(where, i, null, null), where, resourceName, vec, vdesc, first) && ok;
             i++;
@@ -195,16 +190,26 @@ public class ViewDefinitionValidator extends BaseValidator {
   }
 
 
+  /**
+   * Column names must be unique across the view. The comparison ignores case, as SQL names do on
+   * most databases, and as the Runner does.
+   */
   private void checkColumnNamesUnique(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, List<Column> columns) {
-    Set<String> names = new HashSet<>();
+    Map<String, String> names = new HashMap<>();
     for (Column col : columns) {
       if (col != null) {
         String name = col.getName();
-        if (!names.contains(name)) {
-          names.add(name);       
+        String key = name.toLowerCase(Locale.ROOT);
+        String existing = names.get(key);
+        if (existing == null) {
+          names.put(key, name);
         } else if (!col.isDuplicateReported()) {
           col.setDuplicateReported(true);
-          rule(frame, errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_DUPL_COL_NAME, name);
+          if (existing.equals(name)) {
+            rule(frame, errors, "2024-11-14", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_DUPL_COL_NAME, name);
+          } else {
+            rule(frame, errors, "2026-12-24", IssueType.BUSINESSRULE, stack, false, I18nConstants.VIEWDEFINITION_DUPL_COL_NAME_CASE, name, existing);
+          }
         }
       }
     }    
@@ -542,12 +547,6 @@ public class ViewDefinitionValidator extends BaseValidator {
     return result.toSingleton();
   }
 
-  private boolean checkConstant(ValidationContext hostContext, List<ValidationMessage> errors, NodeStack stack, Element constant) {
-    String name = constant.getNamedChildValue("name");
-    warning(hostContext.getFrame(), errors, "2024-11-14", IssueType.BUSINESSRULE, stack, isValidName(name), I18nConstants.VIEWDEFINITION_NAME_INVALID, "constant", name);
-    return true;
-  }
-
   private boolean checkWhere(ValidationContext hostContext, List<ValidationMessage> errors, Element vd, NodeStack stack, Element where, 
       String resourceName, VersionEvaluationContext vec, String vdesc, boolean first) {
     boolean ok = true;
@@ -597,15 +596,19 @@ public class ViewDefinitionValidator extends BaseValidator {
     return n;
   }
 
+  /**
+   * The spec's sql-name invariant, for a name that isn't in the resource, so the invariant doesn't check it: an ASCII
+   * letter, then ASCII letters, digits and underscores
+   */
   private boolean isValidName(String name) {
-    boolean first = true;
-    for (char c : name.toCharArray()) {
-      if (!(Character.isAlphabetic(c) || Character.isDigit(c) || (!first && c == '_'))) {
+    for (int i = 0; i < name.length(); i++) {
+      char c = name.charAt(i);
+      boolean letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+      if (!letter && (i == 0 || !((c >= '0' && c <= '9') || c == '_'))) {
         return false;
       }
-      first = false;
     }
-    return true;
+    return !name.isEmpty();
   }
 
 }

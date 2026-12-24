@@ -33,9 +33,9 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
       FileInputStream f = ManagedFileAccess.inStream(filename);
       try {
         if (loader != null) {
-          return setPi(PackageHackerRN.fixLoadedResource((CanonicalResource) loader.loadResource(f, true)));
+          return prepare(PackageHackerRN.fixLoadedResource((CanonicalResource) loader.loadResource(f, true)));
         } else {
-          return setPi(PackageHackerRN.fixLoadedResource((CanonicalResource) new JsonParser(context.getModelContext()).parse(f)));
+          return prepare(PackageHackerRN.fixLoadedResource((CanonicalResource) new JsonParser(context.getModelContext()).parse(f)));
         }
       } finally {
         f.close();
@@ -45,8 +45,13 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
     }
   }
 
-  private CanonicalResource setPi(CanonicalResource cr) {
+  private CanonicalResource prepare(CanonicalResource cr) {
     cr.setSourcePackage(packageInformation);
+    // one converted from another version has no model context. It would adopt one when it is first composed, but by then
+    // other threads can be using it, and could see it part way through
+    if (cr.getModelContext() == null) {
+      cr.setModelContext(context.getModelContext());
+    }
     return cr;
   }
 
