@@ -3,6 +3,7 @@ package org.hl7.fhir.validation;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.ElementDefinition.ConstraintSeverity;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ValidatedFragment;
@@ -21,6 +22,7 @@ import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -331,6 +333,19 @@ public class ValidationFrame {
   private final Set<ContentReferenceValidation> activeContentReferenceValidations = new HashSet<>();
 
   public record ContentReferenceValidation(Element element, StructureDefinition profile, ElementDefinition definition) { }
+
+  /** an invariant by what it checks: its expression can differ between profiles that share its key */
+  public record ExecutedInvariant(String expression, ConstraintSeverity severity) { }
+
+  /**
+   * the invariants already executed on each element in this call, and the messages they produced, so that an element
+   * that is validated against several profiles has each invariant executed once. The elements are matched by identity
+   */
+  private final Map<Element, Map<ExecutedInvariant, List<ValidationMessage>>> executedInvariants = new IdentityHashMap<>();
+
+  public Map<ExecutedInvariant, List<ValidationMessage>> getExecutedInvariants(Element element) {
+    return executedInvariants.computeIfAbsent(element, e -> new HashMap<>());
+  }
 
   /**
    * the code and text pairs found in this call that the AI service is asked to check once
