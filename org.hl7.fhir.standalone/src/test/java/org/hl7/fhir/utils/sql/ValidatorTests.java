@@ -639,7 +639,7 @@ class ValidatorTests {
         Arguments.of("valueDate", "\"not-a-date\""),
         Arguments.of("valueDateTime", "\"not-a-datetime\""),
         Arguments.of("valueInteger", "1.5"),
-        Arguments.of("valueInteger64", "1.5"));
+        Arguments.of("valueInteger64", "\"1.5\""));
   }
 
   @ParameterizedTest(name = "malformed {0} {1} is reported")
@@ -650,6 +650,26 @@ class ValidatorTests {
         + "\"select\":[{\"column\":[{\"name\":\"id\",\"path\":\"id\"}]}]}");
     assertFalse(v.isOk());
     assertIssueAt(v, "ViewDefinition.constant[0]." + property, "Invalid value for " + property);
+  }
+
+  // FHIR JSON represents integer64 as a string, unlike the other integer types.
+  @Test
+  void integer64ConstantIsAString() throws Exception {
+    Validator v = validateJson(integer64Constant("\"5000000000\""));
+    assertTrue(v.isOk(), () -> "Unexpected issues: " + v.getIssues());
+  }
+
+  @Test
+  void integer64ConstantAsANumberIsReported() throws Exception {
+    Validator v = validateJson(integer64Constant("5000000000"));
+    assertFalse(v.isOk());
+    assertIssueAt(v, "ViewDefinition.constant[0].valueInteger64", "valueInteger64 must be a string");
+  }
+
+  private static String integer64Constant(String json) {
+    return "{\"resourceType\":\"ViewDefinition\",\"name\":\"t\",\"resource\":\"Patient\","
+        + "\"constant\":[{\"name\":\"k\",\"valueInteger64\":" + json + "}],"
+        + "\"select\":[{\"column\":[{\"name\":\"id\",\"path\":\"id\"}]}]}";
   }
 
   // Column names must be unique across the whole view, not just within one select. Two sibling
