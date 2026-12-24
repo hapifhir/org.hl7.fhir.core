@@ -270,7 +270,7 @@ public class PackageClient {
       webAccessor.getHeaders().put(headerName, headerValue);
     }
 
-    HTTPResult res = webAccessor.get(urlString, accept);
+    HTTPResult res = webAccessor.getWithRetry(urlString, accept);
     res.checkThrowException();
     return new ByteArrayInputStream(res.getContent());
   }

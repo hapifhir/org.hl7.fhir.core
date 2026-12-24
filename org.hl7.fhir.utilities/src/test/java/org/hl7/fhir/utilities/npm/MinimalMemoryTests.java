@@ -1,28 +1,48 @@
 package org.hl7.fhir.utilities.npm;
 
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
 
-public class MinimalMemoryTests {
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MinimalMemoryTests {
+
+  @TempDir
+  Path cacheFolder;
+
+  private MockPackageServer server;
+
+  @BeforeEach
+  void startServer() throws IOException {
+    server = new MockPackageServer();
+  }
+
+  @AfterEach
+  void stopServer() throws IOException {
+    server.shutdown();
+  }
 
   @Test
-  public void testFetch() throws IOException {
-    File folder = ManagedFileAccess.file(Utilities.path("[tmp]", ".fhir-mm"));
-    if (folder.exists()) {
-      FileUtilities.clearDirectory(folder.getAbsolutePath());
-    } else {
-      FileUtilities.createDirectory(folder.getAbsolutePath());
-    }
-    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().withCacheFolder(folder.getAbsolutePath()).build();
+  void testFetch() throws IOException {
+    server.enqueueDummyPackage();
+    PackageServer packageServer = new PackageServer(server.getPackageServerUrl())
+      .withAllowHttp(true)
+      .withAllowPrivateNetwork(true);
+    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder()
+      .withCacheFolder(cacheFolder.toString())
+      .withPackageServers(List.of(packageServer))
+      .build();
     pcm.setMinimalMemory(true);
-    NpmPackage npm = pcm.loadPackage("hl7.fhir.us.core", "5.0.0");
-    Assertions.assertTrue(npm.isMinimalMemory());
+
+    NpmPackage npm = pcm.loadPackage(MockPackageServer.DUMMY_PACKAGE_NAME, MockPackageServer.DUMMY_PACKAGE_VERSION);
+
+    assertTrue(npm.isMinimalMemory());
   }
 
 }

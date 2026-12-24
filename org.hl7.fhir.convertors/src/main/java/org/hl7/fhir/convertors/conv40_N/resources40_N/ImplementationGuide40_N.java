@@ -192,7 +192,8 @@ public class ImplementationGuide40_N {
       return null;
     org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ImplementationGuide.SPDXLicense> tgt = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.ImplementationGuide.SPDXLicenseEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    tgt.setValue(org.hl7.fhir.model.core.ImplementationGuide.SPDXLicense.fromCode(src.getValue().toCode()));
+    if (src.getValue() != null)
+      tgt.setValue(org.hl7.fhir.model.core.ImplementationGuide.SPDXLicense.fromCode(src.getValue().toCode()));
     return tgt;
   }
 
@@ -201,7 +202,8 @@ public class ImplementationGuide40_N {
       return null;
     org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.ImplementationGuide.SPDXLicense> tgt = new org.hl7.fhir.r4.model.Enumeration<>(new org.hl7.fhir.r4.model.ImplementationGuide.SPDXLicenseEnumFactory());
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
-    tgt.setValue(org.hl7.fhir.r4.model.ImplementationGuide.SPDXLicense.fromCode(src.getValue().toCode()));
+    if (src.getValue() != null)
+      tgt.setValue(org.hl7.fhir.r4.model.ImplementationGuide.SPDXLicense.fromCode(src.getValue().toCode()));
     return tgt;
   }
 

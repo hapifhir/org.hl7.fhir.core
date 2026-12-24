@@ -6,9 +6,7 @@ import org.hl7.fhir.model.core.Enumerations;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
-import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.http.FhirValidatorHttpService;
@@ -131,8 +129,8 @@ class FhirValidatorHttpServiceTest {
       // Initialize ValidationEngine
       validationEngine.getContext().setAllowLoadingDuplicates(true);
 
-      // Connect to terminology server
-      validationEngine.connectToTSServer("https://tx.fhir.org/r4", null, FhirPublication.fromCode(validationEngine.getVersion()), FhirSettings.getTxEcosystem());
+      // a null url means no terminology server
+      validationEngine.connectToTSServer(null, null, null, null);
       service = new FhirValidatorHttpService(validationEngine, true, false, autoLoadPackages, TEST_PORT, null);
       service.startServer();
       httpClient = HttpClient.newBuilder()

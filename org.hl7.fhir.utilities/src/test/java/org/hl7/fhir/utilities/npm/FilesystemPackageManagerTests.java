@@ -1,5 +1,6 @@
 package org.hl7.fhir.utilities.npm;
 
+import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.utilities.IniFile;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.junit.jupiter.api.Assertions;
@@ -400,6 +401,37 @@ public class FilesystemPackageManagerTests {
     } finally {
       server.shutdown();
       org.hl7.fhir.utilities.http.ManagedWebAccess.loadFromFHIRSettings();
+    }
+  }
+
+  @Test
+  void anUnresolvedPackageSaysWhyEachServerFailed() throws IOException {
+    MockPackageServer failing = new MockPackageServer();
+    MockPackageServer missing = new MockPackageServer();
+    MockPackageServer ciBuild = new MockPackageServer();
+    try {
+      // the version asked for, then the same major.minor
+      failing.enqueueResponseCode(503);
+      failing.enqueueResponseCode(500);
+      missing.enqueueResponseCode(404);
+      missing.enqueueResponseCode(404);
+      ciBuild.enqueueResponseCode(404);
+      File cacheDirectory = ManagedFileAccess.fromPath(Files.createTempDirectory("fpcm-unresolved"));
+      FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().withCacheFolder(cacheDirectory.getAbsolutePath())
+        .withCiBuildClient(new CIBuildClient(ciBuild.getPackageServerUrl(), 3600000, false)).build();
+      pcm.myPackageServers.clear();
+      for (MockPackageServer server : List.of(failing, missing)) {
+        pcm.addPackageServer(new PackageServer(server.getPackageServerUrl())
+          .withServerType(PackageServer.PackageServerType.NPM).withAllowHttp(true).withAllowPrivateNetwork(true));
+      }
+
+      FHIRException e = assertThrows(FHIRException.class, () -> pcm.loadPackage("example.fhir.uv.myig", "0.2.0"));
+      assertEquals("Unable to resolve package id example.fhir.uv.myig#0.2.0 (" + failing.getPackageServerUrl() + ": HTTP 503; "
+        + missing.getPackageServerUrl() + ": HTTP 404)", e.getMessage());
+    } finally {
+      failing.shutdown();
+      missing.shutdown();
+      ciBuild.shutdown();
     }
   }
 
