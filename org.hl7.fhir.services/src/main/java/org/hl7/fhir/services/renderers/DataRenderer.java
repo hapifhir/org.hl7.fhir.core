@@ -138,7 +138,12 @@ public class DataRenderer extends Renderer implements CodeResolver {
             url = p.getUserString(UserDataNames.render_filename); 
           } 
         } else { 
-          throw new DefinitionException(context.formatPhrase(RenderingI18nContext.DATA_REND_MKDWN_LNK, link) + " ");
+          // not a reason to fail to render the resource
+          if (context.getProblemListener() != null) {
+            context.getProblemListener().unresolvedMarkdownLink(link);
+          }
+          text = left+"`"+link+"`"+right;
+          continue;
         } 
 
         if (url == null) {
