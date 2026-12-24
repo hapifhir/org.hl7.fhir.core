@@ -37,7 +37,7 @@ import java.util.WeakHashMap;
  * <li>the content of the value set, and the value sets it imports, all the way down</li>
  * <li>the content of the code systems they and the codings use, when the content is here</li>
  * <li>the supplements to those code systems that are used: the global ones, and the ones that are named, by a value set
- * or by useSupplement. The others make no difference (see CodeSystemUtilities.isGlobalSupplement)</li>
+ * or by useSupplement (in the request, or declared by a value set). The others make no difference (see CodeSystemUtilities.isGlobalSupplement)</li>
  * <li>if an import can't be found, so it isn't known what it uses, every global supplement</li>
  * </ul>
  * What isn't here, and what was fetched from a server, is left out: that is the server's business, and the key has to be
@@ -128,10 +128,13 @@ public class TxDefinitionsHasher {
     return res;
   }
 
-  private void addValueSet(Scope scope, ValueSet vs, Parameters parameters, Set<String> visited) {
-    if (vs.hasUrl() && !visited.add(vs.getVersionedUrl())) {
+  private void addValueSet(Scope scope, ValueSet vs, Parameters importerParameters, Set<String> visited) {
+    Parameters parameters = withDeclared(vs, importerParameters);
+    // more than once if it is imported with different parameters, since they decide what it uses
+    if (vs.hasUrl() && !visited.add(vs.getVersionedUrl() + "\n" + relevantParameters(parameters))) {
       return;
     }
+    addNamedInParameters(scope, parameters);
     if (vs.hasUrl() && !vs.hasUserData(UserDataNames.render_external_link)) { // see BaseWorkerContext.findTxResource
       scope.digests.add(context.getTxCache().contentDigest(vs));
     }
@@ -230,6 +233,36 @@ public class TxDefinitionsHasher {
     }
   }
 
+  /**
+   * The parameters, and the ones the value set declares in its compose (valueset-expansion-parameter), which apply to it
+   * and to what it imports. Where both have one, the request's is used (see ValueSetExpander.mergeComposeParameters), but
+   * it does no harm to have what the other one refers to in the hash as well
+   */
+  private static Parameters withDeclared(ValueSet vs, Parameters parameters) {
+    if (!vs.hasCompose()) {
+      return parameters;
+    }
+    Parameters res = null;
+    for (Extension ext : vs.getCompose().getExtensionsByUrl(ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
+      String name = ext.getExtensionString("name");
+      Extension value = ext.getExtensionByUrl("value");
+      if (isRelevant(name) && value != null && value.hasValue()) {
+        if (res == null) {
+          res = new Parameters();
+          if (parameters != null) {
+            for (ParametersParameterComponent p : parameters.getParameter()) {
+              if (isRelevant(p.getName())) {
+                res.getParameter().add(p);
+              }
+            }
+          }
+        }
+        res.addParameter().setName(name).setValue(value.getValue());
+      }
+    }
+    return res == null ? parameters : res;
+  }
+
   private static void addNamedInParameters(Scope scope, Parameters parameters) {
     if (parameters != null) {
       for (ParametersParameterComponent p : parameters.getParameter()) {
@@ -253,16 +286,20 @@ public class TxDefinitionsHasher {
     return res;
   }
 
-  /** the parameters that decide what is used. All of them are in the cache key itself */
+  /** the parameters that decide what is used, each once. All of them are in the cache key itself */
   private static String relevantParameters(Parameters parameters) {
-    StringBuilder b = new StringBuilder();
+    Set<String> res = new TreeSet<>();
     if (parameters != null) {
       for (ParametersParameterComponent p : parameters.getParameter()) {
-        if (p.hasValue() && p.getName() != null && Utilities.existsInList(p.getName().toLowerCase(Locale.ROOT), "usesupplement", "default-valueset-version", "force-system-version", "system-version", "check-system-version", "default-system-version")) {
-          b.append(p.getName()).append('=').append(p.getValue().primitiveValue()).append('\n');
+        if (p.hasValue() && isRelevant(p.getName())) {
+          res.add(p.getName() + "=" + p.getValue().primitiveValue());
         }
       }
     }
-    return b.toString();
+    return String.join("\n", res);
+  }
+
+  private static boolean isRelevant(String name) {
+    return name != null && Utilities.existsInList(name.toLowerCase(Locale.ROOT), "usesupplement", "default-valueset-version", "force-system-version", "system-version", "check-system-version", "default-system-version");
   }
 }

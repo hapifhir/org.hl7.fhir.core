@@ -906,6 +906,25 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
       deleteTempCacheDirectory(dir);
     }
 
+    /** what an earlier version of the cache wrote might be under keys that don't have what decides the answer in them */
+    @Test
+    void testAFolderFromAnotherCacheVersionIsCleared() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.save();
+      Path versionFile = dir.resolve("version.ctl");
+      String version = Files.readString(versionFile);
+      TerminologyCache same = new TerminologyCache(new Object(), dir.toString());
+      assertNotNull(same.getValidation(validationToken(same, null)));
+
+      Files.writeString(versionFile, "1");
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNull(next.getValidation(validationToken(next, null)));
+      assertEquals(version, Files.readString(versionFile));
+      deleteTempCacheDirectory(dir);
+    }
+
     @Test
     void testNoDefinitionsLeavesTheKeyAsItWas() throws IOException {
       TerminologyCache cache = createTerminologyCache();
