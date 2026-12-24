@@ -562,6 +562,51 @@ class XhtmlParserTests {
     Assertions.assertFalse(y.allText().contains("bad"));
   }
 
+  /**
+   * In xml mode, a DOCTYPE in the content declares its entities. What the references to them add to the text is limited,
+   * or a short source could use up the memory: 57KB made 270 million characters. The limit is for all of them together,
+   * wherever they are: in text, in an attribute, or with one of the names that HTML allows without a ;
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"<p>%s</p>|a|&a;", "<p title=\"%s\">x</p>|a|&a;", "<p>%s</p>|nbsp|&nbsp;", "<p>%s</p>|nbsp|&nbsp", "<p title=\"%s\">x</p>|nbsp|&nbsp"})
+  void testDeclaredEntityExpansionIsLimited(String test) throws IOException {
+    String[] t = test.split("\\|");
+    String doctype = DIV + "<!DOCTYPE div [<!ENTITY " + t[1] + " \"" + "x".repeat(1000) + "\">]>";
+    XhtmlParser p = new XhtmlParser().setXmlMode(true);
+    String tooMuch = doctype + t[0].replace("%s", t[2].repeat(101)) + "</div>";
+    FHIRFormatError e = Assertions.assertThrows(FHIRFormatError.class, () -> p.parse(tooMuch, "div"));
+    Assertions.assertTrue(e.getMessage().contains("entities"), e.getMessage());
+    // up to the limit is ok, and each parse has its own
+    String ok = doctype + t[0].replace("%s", t[2].repeat(100)) + "</div>";
+    for (int i = 0; i < 2; i++) {
+      XhtmlNode n = p.parse(ok, "div").getElement("div").getElement("p");
+      Assertions.assertEquals(100_000, (n.hasAttribute("title") ? n.getAttribute("title") : n.allText()).length());
+    }
+  }
+
+  @Test
+  void testDeclaredEntityExpansionIsLimitedInTotal() {
+    StringBuilder b = new StringBuilder(DIV + "<!DOCTYPE div [");
+    for (int i = 0; i < 101; i++) {
+      b.append("<!ENTITY e").append(i).append(" \"").append("x".repeat(1000)).append("\">");
+    }
+    b.append("]>");
+    for (int i = 0; i < 101; i++) {
+      b.append("<p title=\"&e").append(i).append(";\">x</p>");
+    }
+    Assertions.assertThrows(FHIRFormatError.class, () -> new XhtmlParser().setXmlMode(true).parse(b + "</div>", "div"));
+  }
+
+  /** the entities that one source declares are not declared in the next one that the parser reads */
+  @Test
+  void testDeclaredEntitiesAreForOneParse() throws IOException {
+    XhtmlParser p = new XhtmlParser().setXmlMode(true);
+    XhtmlNode div = p.parse(DIV + "<!DOCTYPE x [ <!ENTITY nbsp \"bad\"> ]><p>&nbsp;</p></div>", "div").getElement("div");
+    Assertions.assertEquals("bad", div.getElement("p").allText());
+    div = p.parse(DIV + "<p>&nbsp;</p></div>", "div").getElement("div");
+    Assertions.assertEquals("\u00A0", div.getElement("p").allText());
+  }
+
   private XhtmlNode parseInBrowserMode(String html) throws IOException {
     return new XhtmlParser().setBrowserMode(true).setMustBeWellFormed(false).parse("<html><body>" + html + "<p>end</p></body></html>", null);
   }

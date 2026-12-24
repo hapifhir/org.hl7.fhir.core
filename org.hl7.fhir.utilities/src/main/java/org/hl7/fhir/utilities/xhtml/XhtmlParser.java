@@ -62,6 +62,8 @@ public class XhtmlParser {
   // maximum XHTML element nesting depth; well above any legitimate FHIR narrative, but low
   // enough to fail cleanly with a FHIRFormatError rather than a StackOverflowError.
   private static final int MAX_XHTML_DEPTH = 500;
+  /** how many characters the references to declared entities can add to the content of one source, all together */
+  private static final int MAX_DECLARED_ENTITY_TEXT = 100_000;
 
   public class NamespaceNormalizationMap {
 
@@ -297,6 +299,8 @@ public class XhtmlParser {
 
   /** the entities a DOCTYPE in the content declares: only in xml mode, strictly (see readDoctypeInContent) */
   private Map<String, String> declaredEntities = new HashMap<>();
+  /** how many characters the references to the declared entities have added so far (see MAX_DECLARED_ENTITY_TEXT) */
+  private int declaredEntityText;
 
   public XhtmlParser() {
     super();
@@ -577,6 +581,8 @@ public class XhtmlParser {
   private void setSource(String source) {
     src = source == null ? "" : source;
     srcPos = 0;
+    declaredEntities.clear();
+    declaredEntityText = 0;
     int i = src.indexOf(END_OF_CHARS);
     if (i > -1) {
       int ln = 1;
@@ -1861,7 +1867,7 @@ public class XhtmlParser {
         if (xmlMode && !declaredEntities.containsKey(c) && !Utilities.existsInList(c, "quot", "amp", "apos", "lt", "gt")) {
           error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+c+";");
         }
-        s.append(v);
+        appendReference(s, c, v);
         return;
       }
     }
@@ -1883,7 +1889,8 @@ public class XhtmlParser {
       if (xmlMode) {
         error(I18nConstants.XHTML_XHTML_Entity_Illegal, "&"+legacy);
       }
-      s.append(namedEntity(legacy)).append(rest);
+      appendReference(s, legacy, namedEntity(legacy));
+      s.append(rest);
       return;
     }
     // not a reference a browser decodes: a browser shows it as it is
@@ -1925,6 +1932,20 @@ public class XhtmlParser {
 
   private static boolean isAsciiAlphanumeric(char ch) {
     return isAsciiDigit(ch) || (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z');
+  }
+
+  /**
+   * Append what a named reference stands for. A declared entity can be much longer than the references to it, so a short
+   * source could use up the memory: what they add is limited
+   */
+  private void appendReference(StringBuilder s, String name, String value) throws FHIRFormatError {
+    if (declaredEntities.containsKey(name)) {
+      if (value.length() > MAX_DECLARED_ENTITY_TEXT - declaredEntityText) {
+        throw new FHIRFormatError("The entities declared in the DOCTYPE add more than the maximum of "+MAX_DECLARED_ENTITY_TEXT+" characters to the XHTML"+descLoc());
+      }
+      declaredEntityText += value.length();
+    }
+    s.append(value);
   }
 
   /** what the named reference &name; stands for (a declared entity, or one of HTML's), or null if it's not one */
