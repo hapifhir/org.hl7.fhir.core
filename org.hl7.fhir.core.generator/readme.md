@@ -25,6 +25,27 @@ To do this, edit on the one of the templates in the configuration directory - xx
 containing class). You may also need to add to the imports in the configuration.ini file. 
 
 
+Packages the generated model comes from
+
+The core generator's packages are pinned in JavaCoreGenerator. The other model packages come from ig-codegen (the
+validator's command, with add-ons-config-r6 as the configuration):
+* model.tools: hl7.fhir.uv.tools#1.3.1 (use the version that JavaCoreGenerator uses for the tools extensions)
+* model.api: hl7.fhir.uv.api-incubator#current, model.fml: hl7.fhir.uv.mapping-language#current, and
+  model.testing: hl7.fhir.uv.testing#current. Pin these once they have releases to pin to
+
+
+Content to put back by hand after regenerating
+
+Some codes in the committed R6 model aren't in the packages it's generated from, so regenerating drops them (and the
+comments in the files that say so). Restore these enumerations from the previous version:
+* CompartmentDefinition.CompartmentType: GROUP. CompartmentDefinition50_N needs it to compile
+* CompartmentDefinition.ExtendedResourceTypes: 39 more resource types, and the display of STRUCTUREMAP ("StructureMap").
+  The convertors' CompartmentDefinition round trips need them
+* ImplementationGuide.SPDXLicense: the full SPDX licence list, from spdx.json in org.hl7.fhir.utilities
+
+The first two can go when the committee tasks to fix the R6 source are done.
+
+
 Building and Running
 
 This module is deliberately not listed in the parent pom's <modules>. It is an internal tool, it

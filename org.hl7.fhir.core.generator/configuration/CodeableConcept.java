@@ -108,6 +108,7 @@ public boolean hasCoding(String system, String code) {
 
 
   public void removeCoding(String system, String version, String code) {
+    checkNotFrozen();
     getCodingList().removeIf(c ->
       (system == null || system.equals(c.getSystem())) &&
         (version == null || version.equals(c.getVersion())) &&

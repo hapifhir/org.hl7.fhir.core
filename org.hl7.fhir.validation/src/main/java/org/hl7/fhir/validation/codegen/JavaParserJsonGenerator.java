@@ -353,8 +353,15 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
           if (tn.endsWith("Type")) {
             tn = tn.substring(0, tn.length()-4);
           }
-          prsr = "parse"+upFirst(tn)+"(json.get(\""+name+"\").getAs"+getAsJsonPrimitive(ed.typeSummary(), true)+"())";
-          aprsr = "parse"+upFirst(tn)+"(array.get(i).getAs"+getAsJsonPrimitive(ed.typeSummary(), true)+"())";
+          if ("decimal".equals(ed.typeSummary())) {
+            // pass the JsonElement, not the BigDecimal, so that parseDecimal can keep the literal
+            // the source used (1.0e0, 1e2) instead of whatever BigDecimal.toString() makes of it
+            prsr = "parse"+upFirst(tn)+"(json.get(\""+name+"\"))";
+            aprsr = "parse"+upFirst(tn)+"(array.get(i))";
+          } else {
+            prsr = "parse"+upFirst(tn)+"(json.get(\""+name+"\").getAs"+getAsJsonPrimitive(ed.typeSummary(), true)+"())";
+            aprsr = "parse"+upFirst(tn)+"(array.get(i).getAs"+getAsJsonPrimitive(ed.typeSummary(), true)+"())";
+          }
           anprsr = "parse"+upFirst(tn)+"(null)";
         } else {
           String pn = tn;
@@ -694,11 +701,16 @@ public class JavaParserJsonGenerator extends JavaBaseGenerator {
         composer.append("      }\n");
       } else if (tn.equals("xhtml")) {
         composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");
-        composer.append("        XhtmlNode node = element.getDiv();\n");
-        composer.append("        if (node.getNsDecl() == null) {\n");
-        composer.append("          node.attribute(\"xmlns\", XHTML_NS);\n");
-        composer.append("        }\n");
-        composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", node);\n");
+        if (isR6()) {
+          // R6's composeXhtml adds the namespace declaration to the output when the node has none: composing doesn't change the node
+          composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", element.get"+upFirst(getElementName(name, false))+"());\n");
+        } else {
+          composer.append("        XhtmlNode node = element.get"+upFirst(getElementName(name, false))+"();\n");
+          composer.append("        if (node.getNsDecl() == null) {\n");
+          composer.append("          node.attribute(\"xmlns\", XHTML_NS);\n");
+          composer.append("        }\n");
+          composer.append("        "+comp+"(\""+escapeJavaString(name)+"\", node);\n");
+        }
         composer.append("      }\n");
       } else if (inh != null && inh.unbounded()){
         composer.append("      if (element.has"+upFirst(getElementName(name, false))+"()) {\n");

@@ -460,7 +460,7 @@ public abstract class XmlParserBase extends ParserBase implements IParser {
 	protected abstract void composeResource(Resource resource) throws IOException ;
 
 	protected void composeElementAttributes(Element element) throws IOException {
-		if (style != OutputStyle.CANONICAL)
+		if (style != OutputStyle.CANONICAL && element.hasFormatCommentPre()) // has..(): reading mustn't create the list
 			for (String comment : element.getFormatCommentsPre())
 				xml.comment(comment, getOutputStyle() == OutputStyle.PRETTY);
 		if (element.getId() != null) 
@@ -468,12 +468,12 @@ public abstract class XmlParserBase extends ParserBase implements IParser {
 	}
 
 	protected void composeElementClose(Base base) throws IOException {
-		if (style != OutputStyle.CANONICAL)
+		if (style != OutputStyle.CANONICAL && base.hasFormatCommentPost())
 			for (String comment : base.getFormatCommentsPost())
 				xml.comment(comment, getOutputStyle() == OutputStyle.PRETTY);
 	}
   protected void composeResourceAttributes(Resource element) throws IOException {
-    if (style != OutputStyle.CANONICAL)
+    if (style != OutputStyle.CANONICAL && element.hasFormatCommentPre())
       for (String comment : element.getFormatCommentsPre())
         xml.comment(comment, getOutputStyle() == OutputStyle.PRETTY);
   }

@@ -159,7 +159,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     TestFilter testFilter = new TestFilter("includedValidationTags", "excludedValidationTags");
 
     List<Object[]> objects = new ArrayList<Object[]>(examples.size());
-    System.out.println(System.getenv());
 
     for (String id : names) {
       JsonObject example = examples.get(id);
@@ -336,7 +335,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     settings = vCurr.getValidatorSettings();
     session = new ValidatorSession(); // one for the test, as the validator once had
     settings.setWantCheckSnapshotUnchanged(true);
-    val.getContext().setClientRetryCount(4);
     settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
     settings.setDebug(false);
     if (!VersionUtilities.isR5Plus(val.getContext().getFHIRVersion())) {

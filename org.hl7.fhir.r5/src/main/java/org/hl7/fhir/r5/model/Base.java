@@ -277,13 +277,10 @@ public abstract class Base implements Serializable, IBase, IElement {
   }  
   
 
+  /** replace this object's format comments (before and after it) with the other object's */
   public void copyFormatComments(Base other) {
-    if (other.hasFormatComment()) {
-      formatCommentsPre = new ArrayList<>();
-      formatCommentsPre.addAll(other.formatCommentsPre);      
-    } else {
-      formatCommentsPre = null;
-    }
+    formatCommentsPre = other.formatCommentsPre == null ? null : new ArrayList<>(other.formatCommentsPre);
+    formatCommentsPost = other.formatCommentsPost == null ? null : new ArrayList<>(other.formatCommentsPost);
   }
   
 
@@ -505,6 +502,9 @@ public abstract class Base implements Serializable, IBase, IElement {
 		}
 		if (e1 == null || e2 == null)
 			return false;
+    if (e1 == e2) {
+      return true;
+    }
 		if (e2.isMetadataBased() && !e1.isMetadataBased()) // respect existing order for debugging consistency; outcome must be the same either way
 			return e2.equalsDeep(e1);
 		else
@@ -516,7 +516,7 @@ public abstract class Base implements Serializable, IBase, IElement {
 			return true;
 		if (div1 == null || div2 == null)
 			return false;
-		return div1.equalsDeep(div2);
+		return div1 == div2 || div1.equalsDeep(div2);
   }
 
 
@@ -649,9 +649,11 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   public List<ValidationInfo>  getValidationInfoForProfile(StructureDefinition profile) {
     List<ValidationInfo> ret = new ArrayList<ValidationInfo>();
-    for (ValidationInfo v : getValidationInfo()) {
-      if (v.getStructure() == profile) {
-        ret.add(v);
+    if (validationInfo != null) {
+      for (ValidationInfo v : validationInfo) {
+        if (v.getStructure() == profile) {
+          ret.add(v);
+        }
       }
     }
     return ret;
@@ -672,7 +674,7 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   public boolean isValid() {
-    if (hasValidationInfo()) {
+    if (!hasValidationInfo()) {
       return false;
     } else {
       boolean valid = true;

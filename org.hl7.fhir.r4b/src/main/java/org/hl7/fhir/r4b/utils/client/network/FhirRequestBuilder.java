@@ -36,7 +36,6 @@ public class FhirRequestBuilder {
   private String resourceFormat = null;
   private Iterable<HTTPHeader> headers = null;
   private String message = null;
-  private int retryCount = 1;
   /**
    * The timeout quantity. Used in combination with
    * {@link FhirRequestBuilder#timeoutUnit}.
@@ -121,7 +120,7 @@ public class FhirRequestBuilder {
   }
 
   protected ManagedFhirWebAccessor getManagedWebAccessor() {
-    return ManagedWebAccess.fhirAccessor().withRetries(retryCount).withTimeout(timeout, timeoutUnit).withLogger(logger);
+    return ManagedWebAccess.fhirAccessor().withTimeout(timeout, timeoutUnit).withLogger(logger);
   }
 
   public FhirRequestBuilder withResourceFormat(String resourceFormat) {
@@ -136,11 +135,6 @@ public class FhirRequestBuilder {
 
   public FhirRequestBuilder withMessage(String message) {
     this.message = message;
-    return this;
-  }
-
-  public FhirRequestBuilder withRetryCount(int retryCount) {
-    this.retryCount = retryCount;
     return this;
   }
 
@@ -163,7 +157,7 @@ public class FhirRequestBuilder {
   }
 
   public Bundle executeAsBatch() throws IOException {
-    HTTPRequest requestWithHeaders = formatHeaders(httpRequest, resourceFormat, null);
+    HTTPRequest requestWithHeaders = formatHeaders(httpRequest, resourceFormat, headers);
     HTTPResult response = getManagedWebAccessor().httpCall(requestWithHeaders);return unmarshalFeed(response, resourceFormat);
   }
 

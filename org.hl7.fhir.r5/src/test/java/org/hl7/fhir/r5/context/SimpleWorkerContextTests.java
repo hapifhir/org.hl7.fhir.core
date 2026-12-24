@@ -62,8 +62,6 @@ public class SimpleWorkerContextTests {
     mockTerminologyClientAndCache();
    String address = "dummyUrl";
 
-   Mockito.doReturn(true).when(terminologyCache).hasTerminologyCapabilities(address);
-
     Mockito.doReturn(terminologyCapabilities).when(terminologyCache).getTerminologyCapabilities(address);
 
     context.connectToTSServer(new TerminologyClientR5Factory(), terminologyClient, null);
@@ -80,7 +78,8 @@ public class SimpleWorkerContextTests {
     mockTerminologyClientAndCache();
     String address = "dummyUrl";
 
-    Mockito.doReturn(false).when(terminologyCache).hasTerminologyCapabilities(address);
+    // nothing cached: the cache answers null
+    Mockito.doReturn(null).when(terminologyCache).getTerminologyCapabilities(address);
 
     Mockito.doReturn(terminologyCapabilities).when(terminologyClient).getTerminologyCapabilities();
     Mockito.doReturn(capabilitiesStatement).when(terminologyClient).getCapabilitiesStatement();
@@ -89,7 +88,7 @@ public class SimpleWorkerContextTests {
     
     context.connectToTSServer(new TerminologyClientR5Factory(), terminologyClient, null);
 
-    Mockito.verify(terminologyCache, times(0)).getTerminologyCapabilities(address);
+    Mockito.verify(terminologyCache).getTerminologyCapabilities(address);
     Mockito.verify(terminologyCache, times(0)).getCapabilityStatement(address);
 
     Mockito.verify(terminologyClient).getTerminologyCapabilities();

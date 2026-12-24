@@ -115,7 +115,14 @@ import javax.annotation.Nonnull;
 
 import static org.apache.commons.lang3.StringUtils.isNotBlank;
 
-
+/**
+ * Expands value sets.
+ * <p>
+ * An expansion made here shares some of its parts (designation uses, extensions, property values, parameters) with the
+ * code systems and value sets they came from. The R6 one copies them, because there an expansion is frozen, and freezing
+ * a shared part would freeze the source as well. R5 has no freezing, so here the sharing is deliberate, and the copies
+ * aren't made: don't change what is in an expansion, copy() it first.
+ */
 public class ValueSetExpander extends ValueSetProcessBase {
 
   private static final int REGEX_TIMEOUT_LIMIT = 5; // regex filters only get given 5 seconds. Is that enough? to be decided
@@ -782,6 +789,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       dwc.setNoTotal(true);
     }
 
+    checkNoSupplementWithCodeSystemUrl(exc.getSystem());
     CodeSystem cs = context.fetchSupplementedCodeSystem(exc.getSystem(), ExtensionUtilities.getVersionResolutionRules(exc), exc.getVersion(), new ArrayList<>(), vs);
     checkCodeSystemModifiers(cs);
     boolean canExpandLocally = cs != null
@@ -954,13 +962,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } catch (UnknownValueSetException e) {
       return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.VALUESET_UNKNOWN, allErrors, false);
     } catch (VSCheckerException e) {
-      // the failure may well be because of a supplement with the url of the code system
-      List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
-      if (e.getIssues() != null) {
-        issues.addAll(e.getIssues());
-      }
-      addSameUrlSupplementIssues(issues);
-      return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.UNKNOWN, allErrors, issues);
+      return new ValueSetExpansionOutcome(e.getMessage(), TerminologyServiceErrorClass.UNKNOWN, allErrors, e.getIssues());
     } catch (TerminologyServiceException e) {
       if (e.getOutcome() != null) {
         return (ValueSetExpansionOutcome) e.getOutcome();
@@ -1083,10 +1085,8 @@ public class ValueSetExpander extends ValueSetProcessBase {
       issue.getDetails().addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "not-found", null);
       List<OperationOutcomeIssueComponent> issues = new ArrayList<>();
       issues.add(issue);
-      addSameUrlSupplementIssues(issues);
       return new ValueSetExpansionOutcome(issue.getDetails().getText(), TerminologyServiceErrorClass.BUSINESS_RULE, allErrors, issues);
     }
-    addExpansionIssues(sameUrlSupplementIssues());
     if (!expParams.hasParameter("includeDefinition") || !expParams.getParameterBool("includeDefinition")) {
       focus.setCompose(null);
       focus.getExtension().clear();
@@ -1300,7 +1300,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
     if (!requiredSupplements.isEmpty()) {      
       return new ValueSetExpansionOutcome(context.formatMessagePlural(requiredSupplements.size(), I18nConstants.VALUESET_SUPPLEMENT_MISSING, CommaSeparatedStringBuilder.build(requiredSupplements)), TerminologyServiceErrorClass.BUSINESS_RULE, allErrors, false);
     }
-    addExpansionIssues(sameUrlSupplementIssues());
     if (!expParams.hasParameter("includeDefinition") || !expParams.getParameterBool("includeDefinition")) {
       focus.setCompose(null);
       focus.getExtension().clear();
@@ -1312,34 +1311,6 @@ public class ValueSetExpander extends ValueSetProcessBase {
       focus.setText(null);
     }
     return new ValueSetExpansionOutcome(focus);
-  }
-
-  /**
-   * Issues about the expansion that don't stop it: they go in a contained OperationOutcome,
-   * referred to by the expansion-issue extension on the expansion
-   */
-  private void addExpansionIssues(List<OperationOutcomeIssueComponent> issues) {
-    if (issues.isEmpty()) {
-      return;
-    }
-    int n = 1;
-    while (hasContained(focus, "oo" + n)) {
-      n++;
-    }
-    OperationOutcome oo = new OperationOutcome();
-    oo.setId("oo" + n);
-    oo.getIssue().addAll(issues);
-    focus.addContained(oo);
-    focus.getExpansion().addExtension(ExtensionDefinitions.EXT_EXPANSION_ISSUE, new Reference("#oo" + n));
-  }
-
-  private boolean hasContained(ValueSet vs, String id) {
-    for (Resource r : vs.getContained()) {
-      if (id.equals(r.getIdBase())) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private void stripVersions(List<ValueSetExpansionContainsComponent> contains) {
@@ -1810,13 +1781,10 @@ public class ValueSetExpander extends ValueSetProcessBase {
       if (dwc.getCountIncompleteSystems().contains(sv)) {
         dwc.setNoTotal(true);
       }
-      noteSupplementsWithCodeSystemUrl(inc.getSystem());
+      checkNoSupplementWithCodeSystemUrl(inc.getSystem());
       String version = determineVersion(inc.getSystem(), inc.getVersion(), exp, expParams);
       List<String> csSupplements = supplementsForCodeSystem();
       CodeSystem cs = context.fetchSupplementedCodeSystem(inc.getSystem(), ExtensionUtilities.getVersionResolutionRules(inc), version, csSupplements, valueSet);
-      if (isSupplementWithCodeSystemUrl(cs)) {
-        cs = null; // the supplement's version is not a version of the code system it has the url of
-      }
       if (cs != null) {
         checkVersion(inc.getSystem(), cs.getVersion(), exp, expParams);
       }
@@ -1827,7 +1795,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
           List<String> versions = new ArrayList<>();
           boolean any = false;
           for (CodeSystem c : context.fetchResourceVersions(CodeSystem.class, inc.getSystem())) {
-            // a supplement with the url of the code system: its version is not a version of the code system
+            // a supplement's version is not a version of the code system
             if (!c.hasSupplements()) {
               any = true;
               if (c.hasVersion()) {
@@ -1892,6 +1860,16 @@ public class ValueSetExpander extends ValueSetProcessBase {
     List<String> res = new ArrayList<>(askedSupplements);
     addAllDistinct(res, inheritedSupplements);
     return res;
+  }
+
+  // the server is sent these with the request (addDependentResources), so an answer from the tx cache sees the same ones
+  private void seeServerSupplements(ConceptSetComponent inc) {
+    if (!requiredSupplements.isEmpty()) {
+      TerminologyOperationDetails seen = new TerminologyOperationDetails(requiredSupplements);
+      for (CodeSystem supp : context.getSupplementsSentWith(inc)) {
+        seen.seeSupplement(supp);
+      }
+    }
   }
 
   private void seeSupplement(String s) {
@@ -1993,6 +1971,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     if (vso.getError() != null) {
       throw createTerminologyServiceException("Unable to expand imported value set: " + vso.getError(), vso);
     }
+    seeServerSupplements(inc);
     ValueSet vs = vso.getValueset();
     if (vs.hasUserData(UserDataNames.VS_EXPANSION_SOURCE)) {
       sources.add(vs.getUserString(UserDataNames.VS_EXPANSION_SOURCE));
@@ -2159,6 +2138,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
         cs.getUrl(), fc.getProperty(), fc.getOp().toCode()), OpIssueCode.VSProcessing, null, I18nConstants.UNABLE_TO_HANDLE_SYSTEM_FILTER_WITH_NO_VALUE));
       throw new VSCheckerException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM_FILTER_WITH_NO_VALUE, cs.getUrl(), fc.getProperty(), fc.getOp().toCode()), issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
     }
+    checkFilterRegex(fc, vspath);
     opContext.deadCheck("processFilter");
     if (("concept".equals(fc.getProperty()) || "code".equals(fc.getProperty()) ) && fc.getOp() == FilterOperator.ISA) {
       // special: all codes in the target code system under the value

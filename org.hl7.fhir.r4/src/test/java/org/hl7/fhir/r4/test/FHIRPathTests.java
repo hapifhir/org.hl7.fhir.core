@@ -20,6 +20,7 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.fhirpath.FHIRPathConstantEvaluationMode;
 import org.hl7.fhir.utilities.tests.FHIRPathTypeWarnings;
 import org.hl7.fhir.utilities.xml.XMLUtil;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -127,9 +128,18 @@ public class FHIRPathTests {
   // the hacker group is running (see hacker()): its tests have no recorded type warnings
   private static boolean hackerRun;
   private final Map<String, Resource> resources = new HashMap<String, Resource>();
+  private static TimeZone originalTimeZone;
+
+  @AfterAll
+  static void restoreTimeZone() {
+    // test() changes it. A date without a timezone is read in the default one, so leaving it changed can break tests
+    // that run after these and compare dates
+    TimeZone.setDefault(originalTimeZone);
+  }
 
   @BeforeAll
   public static void setUp() throws Exception {
+    originalTimeZone = TimeZone.getDefault();
     typeWarnings = FHIRPathTypeWarnings.load("r4");
     fp = new FHIRPathEngine(TestingUtilities.context());
   }

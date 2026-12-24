@@ -46,7 +46,9 @@ public class Tuple extends Base {
   
   public static Tuple fromMapList(FhirPublication publicationVersion, Map<String, List<Base>> map) {
     Tuple res = new Tuple();
-    res.properties.putAll(map);
+    for (Map.Entry<String, List<Base>> e : map.entrySet()) {
+      res.properties.put(e.getKey(), copyList(e.getValue()));
+    }
     res.publicationVersion = publicationVersion;
     return res;
   }
@@ -94,10 +96,17 @@ public class Tuple extends Base {
 
   @Override
   public void setIdBase(String value) {
+    checkNotFrozen();
   }
 
   public void addProperty(String s, List<Base> list) {
-    properties.put(s, list); 
+    checkNotFrozen();
+    properties.put(s, copyList(list));
+  }
+
+  /** the tuple has its own lists, so that the caller's can't be used to change it (it might be frozen) */
+  private static List<Base> copyList(List<Base> list) {
+    return list == null ? null : new ArrayList<>(list);
   }
   
   public Base[] getNamedValue(String name, boolean checkValid) throws FHIRException {
@@ -119,6 +128,26 @@ public class Tuple extends Base {
     Tuple tuple = new Tuple();
     copyValues(tuple, options);
     return tuple;
+  }
+
+  @Override
+  public void copyValues(Base dst, EnumSet<CopyObjectOptions> options) {
+    super.copyValues(dst, options);
+    if (dst instanceof Tuple) {
+      Tuple tuple = (Tuple) dst;
+      tuple.publicationVersion = publicationVersion;
+      tuple.properties.clear();
+      for (Map.Entry<String, List<Base>> e : properties.entrySet()) {
+        List<Base> list = null;
+        if (e.getValue() != null) {
+          list = new ArrayList<>();
+          for (Base b : e.getValue()) {
+            list.add(b == null ? null : b.copy(options));
+          }
+        }
+        tuple.properties.put(e.getKey(), list);
+      }
+    }
   }
 
 }

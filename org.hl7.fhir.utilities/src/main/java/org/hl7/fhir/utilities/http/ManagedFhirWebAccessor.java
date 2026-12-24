@@ -18,17 +18,11 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
 
   private long timeout;
   private TimeUnit timeoutUnit;
-  private int retries;
   private ToolingClientLogger logger;
 
   public ManagedFhirWebAccessor withTimeout(long timeout, TimeUnit timeoutUnit) {
     this.timeout = timeout;
     this.timeoutUnit = timeoutUnit;
-    return this;
-  }
-
-  public ManagedFhirWebAccessor withRetries(int retries) {
-    this.retries = retries;
     return this;
   }
 
@@ -97,6 +91,13 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
   }
 
   public HTTPResult httpCall(HTTPRequest httpRequest) throws IOException {
+    HTTPResult result = call(httpRequest);
+    // (the request's own headers: the ones a client sets per request, such as X-Cache-Id, are there)
+    ResponseHeaderWatch.answered(httpRequest.getHeaders(), result == null ? null : result.getHeaders());
+    return result;
+  }
+
+  private HTTPResult call(HTTPRequest httpRequest) throws IOException {
     switch (ManagedWebAccess.getAccessPolicy()) {
       case DIRECT: {
         HTTPRequest requestWithDefaultAndStaticHeaders = requestWithDefaultAndStaticHeaders(httpRequest);
@@ -137,7 +138,6 @@ public class ManagedFhirWebAccessor extends ManagedWebAccessorBase<ManagedFhirWe
       httpClient = ManagedHTTPClient.builder()
         .timeout(timeout)
         .timeoutUnit(timeoutUnit)
-        .retries(retries)
         .logger(logger)
         .authProvider(getHttpAuthHeaderProvider())
         .ssrfProtectionEnabled(isSSRFProtectionEnabled())

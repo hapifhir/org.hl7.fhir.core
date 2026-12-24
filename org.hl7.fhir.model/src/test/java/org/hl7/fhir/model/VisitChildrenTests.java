@@ -195,7 +195,8 @@ class VisitChildrenTests {
     }
   }
 
-  private static List<String> modelClassNames() throws IOException, URISyntaxException {
+  /** every class in the model module (shared with ModelFreezeTests) */
+  static List<String> modelClassNames() throws IOException, URISyntaxException {
     List<String> res = new ArrayList<>();
     File src = new File(Base.class.getProtectionDomain().getCodeSource().getLocation().toURI());
     if (src.isDirectory()) {

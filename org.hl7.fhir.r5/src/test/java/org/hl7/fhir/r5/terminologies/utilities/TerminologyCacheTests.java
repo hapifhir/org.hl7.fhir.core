@@ -5,12 +5,20 @@ import com.google.gson.JsonParser;
 import org.apache.commons.io.IOUtils;
 import org.hl7.fhir.r5.context.CacheTestUtils;
 import org.hl7.fhir.r5.context.ExpansionOptions;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.formats.IParser;
+import org.hl7.fhir.r5.model.BooleanType;
 import org.hl7.fhir.r5.model.CanonicalResource;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CapabilityStatement;
+import org.hl7.fhir.r5.model.CodeSystem;
+import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.CodeableConcept;
 import org.hl7.fhir.r5.model.Coding;
+import org.hl7.fhir.r5.model.Enumerations;
+import org.hl7.fhir.r5.model.IntegerType;
+import org.hl7.fhir.r5.model.Narrative;
+import org.hl7.fhir.r5.model.OperationOutcome;
 import org.hl7.fhir.r5.model.Parameters;
 import org.hl7.fhir.r5.model.TerminologyCapabilities;
 import org.hl7.fhir.r5.model.ValueSet;
@@ -26,6 +34,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.File;
 import java.io.IOException;
@@ -40,6 +49,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -89,11 +99,81 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
   }
 
   @Test
+  void testCachedValidationCanBeChangedByTheCaller() throws IOException {
+    TerminologyCache cache = createTerminologyCache();
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    TerminologyCache.CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    List<OperationOutcome.OperationOutcomeIssueComponent> issues = new ArrayList<>();
+    issues.add(new OperationOutcome.OperationOutcomeIssueComponent().addExpression("Coding.code"));
+    issues.get(0).getDetails().setText("issue");
+    ValidationResult original = new ValidationResult(ValidationMessage.IssueSeverity.WARNING, "message", issues);
+    cache.cacheValidation(token, original, false);
+
+    original.trimPath("Coding");
+    cache.getValidation(token).trimPath("Coding");
+    assertEquals("Coding.code", cache.getValidation(token).getIssues().get(0).getExpression().get(0).primitiveValue());
+  }
+
+  @Test
   void testNullFolderIsMemoryOnly() throws IOException {
     TerminologyCache cache = new TerminologyCache(new Object(), null);
     assertNull(cache.getFolder());
     TerminologyCache legacy = new TerminologyCache(new Object(), "n/a");
     assertNull(legacy.getFolder());
+  }
+
+  /** a memory only cache gives out what it says it has, a new copy each time, as one with a folder does */
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void testFetchedResourcesAreGivenOut(boolean memoryOnly) throws IOException {
+    TerminologyCache cache = memoryOnly ? createTerminologyCache() : createEmptyTerminologyCache();
+    ValueSet vs = new ValueSet();
+    vs.setUrl("http://example.org/fhir/ValueSet/fetched");
+    CodeSystem cs = new CodeSystem();
+    cs.setUrl("http://example.org/fhir/CodeSystem/fetched");
+    cache.cacheValueSet(vs.getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", vs));
+    cache.cacheCodeSystem(cs.getUrl(), new TerminologyCache.SourcedCodeSystem("http://tx.example.org", cs));
+    cache.cacheValueSet("http://example.org/fhir/ValueSet/unknown", null);
+
+    assertTrue(cache.hasValueSet(vs.getUrl()));
+    TerminologyCache.SourcedValueSet svs = cache.getValueSet(vs.getUrl());
+    assertEquals("http://tx.example.org", svs.getServer());
+    assertEquals(vs.getUrl(), svs.getVs().getUrl());
+    assertNotSame(svs.getVs(), cache.getValueSet(vs.getUrl()).getVs());
+    assertTrue(cache.hasCodeSystem(cs.getUrl()));
+    TerminologyCache.SourcedCodeSystem scs = cache.getCodeSystem(cs.getUrl());
+    assertEquals("http://tx.example.org", scs.getServer());
+    assertEquals(cs.getUrl(), scs.getCs().getUrl());
+    assertNotSame(scs.getCs(), cache.getCodeSystem(cs.getUrl()).getCs());
+    assertTrue(cache.hasValueSet("http://example.org/fhir/ValueSet/unknown"));
+    assertNull(cache.getValueSet("http://example.org/fhir/ValueSet/unknown"));
+  }
+
+  @Test
+  void testCachedValidationSaysWhatTheOriginalDid() throws IOException {
+    Path dir = createTempCacheDirectory();
+    TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+    Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
+    TerminologyCache.CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, new ValueSet(), new Parameters());
+    ValidationResult wrongDisplay = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "wrong display", null).setErrorIsDisplayIssue(true);
+    Parameters p = new Parameters();
+    p.addParameter("x-only-the-server-says", "this");
+    wrongDisplay.setParameters(p);
+    assertTrue(wrongDisplay.isOk());
+    cache.cacheValidation(token, wrongDisplay, true);
+
+    ValidationResult cached = cache.getValidation(token);
+    assertTrue(cached.isOk());
+    assertTrue(cached.isErrorIsDisplayIssue());
+    assertEquals("this", cached.getOrMakeParameters().getParameterString("x-only-the-server-says"));
+
+    // the parameters aren't written: they are made again from the rest
+    cache.save();
+    ValidationResult reloaded = new TerminologyCache(new Object(), dir.toString()).getValidation(token);
+    assertTrue(reloaded.isOk());
+    assertTrue(reloaded.isErrorIsDisplayIssue());
+    assertEquals("wrong display", reloaded.getOrMakeParameters().getParameterString("message"));
+    deleteTempCacheDirectory(dir);
   }
 
   @Test
@@ -223,6 +303,24 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
         assertExpansionOutcomeEquals(expansionOutcomeA, terminologyCacheB.getExpansion(terminologyCacheA.generateExpandToken(valueSet, new ExpansionOptions().withHierarchical(true))));
 
         deleteTempCacheDirectory(tempCacheDirectory);
+    }
+
+    /** an expansion that worked has no error class when it is read back, or the class is added to the file at the next save */
+    @Test
+    void testExpansionErrorClassPersistence() throws IOException {
+      ExpansionOptions flat = new ExpansionOptions().withHierarchical(false);
+      terminologyCacheA.cacheExpansion(terminologyCacheA.generateExpandToken(valueSet, flat), new ValueSetExpansionOutcome("failed", null, false), true);
+      terminologyCacheA.save();
+
+      TerminologyCache terminologyCacheB = new TerminologyCache(lock, tempCacheDirectory.toString());
+      ValueSetExpansionOutcome worked = terminologyCacheB.getExpansion(expansionTokenA);
+      assertNull(worked.getError());
+      assertNull(worked.getErrorClass());
+      ValueSetExpansionOutcome failed = terminologyCacheB.getExpansion(terminologyCacheB.generateExpandToken(valueSet, flat));
+      assertEquals("failed", failed.getError());
+      assertEquals(TerminologyServiceErrorClass.UNKNOWN, failed.getErrorClass());
+
+      deleteTempCacheDirectory(tempCacheDirectory);
     }
 
     @Test
@@ -377,6 +475,24 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     TerminologyCache.CacheToken cacheToken = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions,
       coding, valueSet, new Parameters());
     assertEquals("all-systems", cacheToken.getName());
+  }
+
+  /**
+   * A validation against no value set (a null url) is named from the code's system alone, as the ValueSet form names
+   * one with no value set. It used to throw a NullPointerException
+   */
+  @ParameterizedTest
+  @ValueSource(strings = {"http://example.org/cs", ""})
+  void testValidationTokenWithNoValueSetUrl(String system) throws IOException {
+    TerminologyCache terminologyCache = createTerminologyCache();
+    Coding coding = new Coding().setCode("a");
+    if (!system.isEmpty()) {
+      coding.setSystem(system);
+    }
+    TerminologyCache.CacheToken byUrl = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions, coding, (String) null, new Parameters());
+    TerminologyCache.CacheToken byValueSet = terminologyCache.generateValidationToken(CacheTestUtils.validationOptions, coding, (ValueSet) null, new Parameters());
+    assertNotNull(byUrl.getName());
+    assertEquals(byValueSet.getName(), byUrl.getName());
   }
 
   @Test
@@ -559,6 +675,364 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     assertEquals(terminologyCache.hashJson(expectedExpansionHierarchical.toString()),
       terminologyCache.hashJson(actualExpansionHierarchical.toString()));
 
+  }
+
+  /**
+   * An IG edits its ValueSets and CodeSystems without changing the version, and contexts that share a cache load
+   * different ones, so the definitions that decide an answer are in its key (see TxDefinitionsHasher)
+   */
+  @Nested
+  class DefinitionsTests {
+
+    private ValueSet valueSet() {
+      ValueSet vs = new ValueSet();
+      vs.setUrl("http://example.org/fhir/ValueSet/test");
+      vs.setVersion("1.0.0");
+      vs.getCompose().addInclude().setSystem("http://example.org/fhir/CodeSystem/local");
+      return vs;
+    }
+
+    private ExpansionOptions options() {
+      return new ExpansionOptions().withHierarchical(true);
+    }
+
+    private TerminologyCache.CacheToken expandToken(TerminologyCache cache, String definitions) {
+      TerminologyCache.CacheToken token = cache.generateExpandToken(valueSet(), options());
+      if (definitions != null) {
+        cache.addDefinitions(token, () -> definitions);
+      }
+      return token;
+    }
+
+    private TerminologyCache.CacheToken validationToken(TerminologyCache cache, String definitions) {
+      TerminologyCache.CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, new Coding("http://example.org/fhir/CodeSystem/local", "a", null), valueSet(), new Parameters(), "Coding");
+      if (definitions != null) {
+        cache.addDefinitions(token, () -> definitions);
+      }
+      return token;
+    }
+
+    private ValidationResult valid() {
+      return new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "valid", null);
+    }
+
+    private TerminologyCache.CacheToken subsumesToken(TerminologyCache cache, String definitions) {
+      Coding parent = new Coding("http://example.org/fhir/CodeSystem/local", "a", null);
+      Coding child = new Coding("http://example.org/fhir/CodeSystem/local", "b", null);
+      TerminologyCache.CacheToken token = cache.generateSubsumesToken(CacheTestUtils.validationOptions, parent, child, new Parameters());
+      if (definitions != null) {
+        cache.addDefinitions(token, () -> definitions);
+      }
+      return token;
+    }
+
+    /**
+     * What removeCS removes stays removed when the cache is saved, though it is still in the file until then: whether or not the file has a nonce (one from version control doesn't),
+     * without which the save merges what is in the file
+     */
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void testRemovedAnswersDoNotComeBackFromTheFile(boolean hasNonce) throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString());
+      cacheA.cacheSubsumes(subsumesToken(cacheA, null), true, true);
+      cacheA.cacheValidation(validationToken(cacheA, null), valid(), true);
+      cacheA.save();
+      if (!hasNonce) {
+        for (File f : dir.toFile().listFiles((d, n) -> n.endsWith(".nonce"))) {
+          Files.delete(f.toPath());
+        }
+      }
+
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString());
+      assertEquals(Boolean.TRUE, cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.removeCS("http://example.org/fhir/CodeSystem/local");
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      cacheB.save();
+      assertNull(cacheB.getSubsumes(subsumesToken(cacheB, null)));
+      assertNull(cacheB.getValidation(validationToken(cacheB, null)));
+
+      // an answer cached since is kept, and the next run has it
+      cacheB.cacheSubsumes(subsumesToken(cacheB, null), false, true);
+      cacheB.save();
+      TerminologyCache cacheC = new TerminologyCache(new Object(), dir.toString());
+      assertEquals(Boolean.FALSE, cacheC.getSubsumes(subsumesToken(cacheC, null)));
+      assertNull(cacheC.getValidation(validationToken(cacheC, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /** two threads ask at once, and one gets an answer, and the other a failure */
+    @Test
+    void testAFailureDoesNotReplaceAnAnswer() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      ValidationResult failed = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null);
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), failed, true);
+      assertNull(cache.getValidation(validationToken(cache, null)).getErrorClass(), "the answer");
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNotNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    /** an answer that isn't to be saved replaces one that was: the old one isn't left behind in the file */
+    @Test
+    void testAnAnswerThatIsReplacedIsNotSaved() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.cacheValidation(validationToken(cache, null), valid(), false);
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+      cache.save();
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNull(next.getValidation(validationToken(next, null)));
+      deleteTempCacheDirectory(dir);
+    }
+
+    @Test
+    void testAValueSetThatIsNotSavedIsNotWritten() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), false);
+      assertEquals(valueSet().getUrl(), cache.getValueSet(valueSet().getUrl()).getVs().getUrl());
+      assertEquals(0, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      cache.cacheValueSet(valueSet().getUrl(), new TerminologyCache.SourcedValueSet("http://tx.example.org", valueSet()), true);
+      assertEquals(1, dir.toFile().listFiles((d, n) -> n.startsWith("vs-") && !n.startsWith("vs-externals")).length);
+      deleteTempCacheDirectory(dir);
+    }
+
+    @Test
+    void testServerFailuresAreForgotten() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      cache.cacheValidation(validationToken(cache, null), new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null), true);
+      cache.cacheExpansion(expandToken(cache, null), new ValueSetExpansionOutcome(valueSet()), true);
+      cache.cacheValueSet("http://example.org/vs/failed", null, false);
+      cache.cacheValueSet("http://example.org/vs/none", null, true);
+      cache.cacheCodeSystem("http://example.org/cs/failed", null, false);
+      cache.cacheCodeSystem("http://example.org/cs/none", null, true);
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+      cache.forgetServerFailures();
+
+      assertNull(cache.getValidation(validationToken(cache, null)));
+      assertNotNull(cache.getExpansion(expandToken(cache, null)), "an answer");
+      assertFalse(cache.hasValueSet("http://example.org/vs/failed"));
+      assertTrue(cache.hasValueSet("http://example.org/vs/none"), "not found is an answer");
+      assertFalse(cache.hasCodeSystem("http://example.org/cs/failed"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/none"), "not found is an answer");
+    }
+
+    @Test
+    void testServerFailuresAreOnlyRememberedForAWhile() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      ValueSetExpansionOutcome failed = new ValueSetExpansionOutcome("timed out", TerminologyServiceErrorClass.SERVER_ERROR, false);
+      cache.cacheExpansion(expandToken(cache, null), failed, true);
+      cache.cacheValidation(validationToken(cache, null), new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "timed out", TerminologyServiceErrorClass.SERVER_ERROR, null), true);
+      cache.cacheSubsumes(subsumesToken(cache, null), true, true);
+      cache.cacheValueSet("http://example.org/vs/failed", null, false);
+      cache.cacheValueSet("http://example.org/vs/none", null, true);
+      cache.cacheCodeSystem("http://example.org/cs/failed", null, false);
+      cache.cacheCodeSystem("http://example.org/cs/none", null, true);
+      assertNotNull(cache.getExpansion(expandToken(cache, null)));
+      assertNotNull(cache.getValidation(validationToken(cache, null)));
+      assertTrue(cache.hasValueSet("http://example.org/vs/failed"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/failed"));
+
+      cache.setFailureMemoryMs(0); // they are all too old now
+
+      assertNull(cache.getExpansion(expandToken(cache, null)));
+      assertNull(cache.getValidation(validationToken(cache, null)));
+      assertFalse(cache.hasValueSet("http://example.org/vs/failed"));
+      assertFalse(cache.hasCodeSystem("http://example.org/cs/failed"));
+      assertEquals(Boolean.TRUE, cache.getSubsumes(subsumesToken(cache, null)), "answers don't expire");
+      assertTrue(cache.hasValueSet("http://example.org/vs/none"));
+      assertTrue(cache.hasCodeSystem("http://example.org/cs/none"));
+    }
+
+    /**
+     * That a server doesn't support a code system isn't kept for later runs, and is forgotten as a failure is - unless
+     * errors are kept (as the tests that use recorded answers have it), and then it is an answer like any other
+     */
+    @Test
+    void testAnUnsupportedCodeSystemIsForgottenLikeAFailure() throws IOException {
+      boolean cacheErrors = TerminologyCache.isCacheErrors();
+      try {
+        TerminologyCache.setCacheErrors(false);
+        TerminologyCache cache = createTerminologyCache();
+        ValidationResult unsupported = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "unknown code system", TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, null);
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        assertNotNull(cache.getValidation(validationToken(cache, null)));
+
+        cache.forgetServerFailures();
+        assertNull(cache.getValidation(validationToken(cache, null)));
+
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        assertNotNull(cache.getValidation(validationToken(cache, null)));
+        cache.setFailureMemoryMs(0); // too old now
+        assertNull(cache.getValidation(validationToken(cache, null)));
+
+        TerminologyCache.setCacheErrors(true);
+        cache.cacheValidation(validationToken(cache, null), unsupported, true);
+        cache.forgetServerFailures();
+        assertNotNull(cache.getValidation(validationToken(cache, null)), "kept, so it's an answer");
+      } finally {
+        TerminologyCache.setCacheErrors(cacheErrors);
+      }
+    }
+
+    @Test
+    void testDifferentDefinitionsAreDifferentEntries() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheExpansion(expandToken(cache, "a"), new ValueSetExpansionOutcome(valueSet()), true);
+      cache.cacheValidation(validationToken(cache, "a"), valid(), true);
+      cache.cacheSubsumes(subsumesToken(cache, "a"), true, true);
+      cache.cacheSubsumes(subsumesToken(cache, "b"), false, true);
+      cache.save();
+
+      // in this run, and once they have been read from the file
+      for (TerminologyCache c : List.of(cache, new TerminologyCache(new Object(), dir.toString()))) {
+        assertNotNull(c.getExpansion(expandToken(c, "a")));
+        assertNotNull(c.getValidation(validationToken(c, "a")));
+        assertEquals(Boolean.TRUE, c.getSubsumes(subsumesToken(c, "a")));
+        assertEquals(Boolean.FALSE, c.getSubsumes(subsumesToken(c, "b")));
+        assertNull(c.getExpansion(expandToken(c, "b")));
+        assertNull(c.getValidation(validationToken(c, "b")));
+        assertNull(c.getSubsumes(subsumesToken(c, null)));
+      }
+      deleteTempCacheDirectory(dir);
+    }
+
+    /** what an earlier version of the cache wrote might be under keys that don't have what decides the answer in them */
+    @Test
+    void testAFolderFromAnotherCacheVersionIsCleared() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cache = new TerminologyCache(new Object(), dir.toString());
+      cache.cacheValidation(validationToken(cache, null), valid(), true);
+      cache.save();
+      Path versionFile = dir.resolve("version.ctl");
+      String version = Files.readString(versionFile);
+      TerminologyCache same = new TerminologyCache(new Object(), dir.toString());
+      assertNotNull(same.getValidation(validationToken(same, null)));
+
+      Files.writeString(versionFile, "1");
+      TerminologyCache next = new TerminologyCache(new Object(), dir.toString());
+      assertNull(next.getValidation(validationToken(next, null)));
+      assertEquals(version, Files.readString(versionFile));
+      deleteTempCacheDirectory(dir);
+    }
+
+    @Test
+    void testNoDefinitionsLeavesTheKeyAsItWas() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      TerminologyCache.CacheToken token = expandToken(cache, "");
+      assertEquals("{\"hierarchical\" : true, \"url\": \"http://example.org/fhir/ValueSet/test\", \"version\": \"1.0.0\"}\r\n", token.getRequest());
+      assertEquals("{\"hierarchical\" : true, \"url\": \"http://example.org/fhir/ValueSet/test\", \"version\": \"1.0.0\", \"definitions\": \"a\"}\r\n", expandToken(cache, "a").getRequest());
+    }
+
+    @Test
+    void testAnswerIsNotStoredIfADefinitionChangedWhileItWasWorkedOut() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      AtomicReference<String> definitions = new AtomicReference<>("a");
+      TerminologyCache.CacheToken token = cache.generateExpandToken(valueSet(), options());
+      cache.addDefinitions(token, definitions::get);
+      assertNull(cache.getExpansion(token));
+      definitions.set("b");
+      cache.cacheExpansion(token, new ValueSetExpansionOutcome(valueSet()), true);
+      assertNull(cache.getExpansion(expandToken(cache, "a")));
+      assertNull(cache.getExpansion(expandToken(cache, "b")));
+    }
+
+    @Test
+    void testEntriesFromAnotherProcessAreUsed() throws IOException {
+      Path dir = createTempCacheDirectory();
+      TerminologyCache cacheB = new TerminologyCache(new Object(), dir.toString());
+      TerminologyCache cacheA = new TerminologyCache(new Object(), dir.toString());
+      cacheA.cacheValidation(validationToken(cacheA, "a"), valid(), true);
+      cacheA.save();
+
+      // B saves, and takes in what A wrote
+      cacheB.cacheValidation(validationToken(cacheB, "b"), valid(), true);
+      cacheB.save();
+      assertNotNull(cacheB.getValidation(validationToken(cacheB, "a")));
+      assertNotNull(cacheB.getValidation(validationToken(cacheB, "b")));
+      deleteTempCacheDirectory(dir);
+    }
+
+    private CodeSystem codeSystem(String display) {
+      CodeSystem cs = new CodeSystem();
+      cs.setUrl("http://example.org/fhir/CodeSystem/local");
+      cs.setVersion("1.0.0");
+      cs.setContent(Enumerations.CodeSystemContentMode.COMPLETE);
+      cs.addConcept().setCode("a").setDisplay(display);
+      return cs;
+    }
+
+    @Test
+    void testContentDigestIsTheContent() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      String digest = cache.contentDigest(codeSystem("A"));
+      assertEquals(digest, cache.contentDigest(codeSystem("A")));
+      assertNotEquals(digest, cache.contentDigest(codeSystem("A changed")));
+
+      // narrative and metadata don't change an answer
+      CodeSystem renarrated = codeSystem("A");
+      renarrated.setTitle("A new title");
+      renarrated.setDate(new Date());
+      renarrated.getText().setStatus(Narrative.NarrativeStatus.GENERATED);
+      assertEquals(digest, cache.contentDigest(renarrated));
+
+      // an expansion warns about draft content
+      CodeSystem draft = codeSystem("A");
+      draft.setStatus(Enumerations.PublicationStatus.DRAFT);
+      assertNotEquals(digest, cache.contentDigest(draft));
+      CodeSystem trialUse = codeSystem("A");
+      trialUse.addExtension("http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status", new CodeType("trial use "));
+      assertNotEquals(digest, cache.contentDigest(trialUse));
+      // but not one the publisher propagated from the IG: it adds that after the code system is loaded
+      CodeSystem propagated = codeSystem("A");
+      CodeType derived = new CodeType("trial-use");
+      derived.addExtension(ExtensionDefinitions.EXT_FMM_DERIVED, new CanonicalType("http://example.org/fhir/ImplementationGuide/ig"));
+      propagated.addExtension(ExtensionDefinitions.EXT_STANDARDS_STATUS, derived);
+      propagated.addExtension(ExtensionDefinitions.EXT_FMM_LEVEL, new IntegerType(3));
+      propagated.addExtension(ExtensionDefinitions.EXT_WORKGROUP, new CodeType("vocab"));
+      assertEquals(digest, cache.contentDigest(propagated));
+      assertNotEquals(cache.contentDigest(propagated), cache.contentDigest(trialUse));
+
+      // whether a supplement is used without being named is decided by the code system itself
+      CodeSystem global = codeSystem("A");
+      global.addExtension(ExtensionDefinitions.EXT_SUPPL_GLOBAL, new BooleanType(true));
+      assertNotEquals(digest, cache.contentDigest(global));
+
+      // a contained code system is given a new urn:uuid: every run
+      CodeSystem a = codeSystem("A");
+      a.setUrl("urn:uuid:" + java.util.UUID.randomUUID());
+      CodeSystem b = codeSystem("A");
+      b.setUrl("urn:uuid:" + java.util.UUID.randomUUID());
+      assertEquals(cache.contentDigest(a), cache.contentDigest(b));
+    }
+
+    @Test
+    void testValueSetDigestIsTheDefinition() throws IOException {
+      TerminologyCache cache = createTerminologyCache();
+      String digest = cache.contentDigest(valueSet());
+      ValueSet edited = valueSet();
+      edited.getCompose().getIncludeFirstRep().addConcept().setCode("b");
+      assertNotEquals(digest, cache.contentDigest(edited));
+
+      // an expansion added to it, by the publisher say, is not part of the definition
+      ValueSet expanded = valueSet();
+      expanded.getExpansion().addContains().setCode("a");
+      assertEquals(digest, cache.contentDigest(expanded));
+
+      // a supplement that isn't global is only used when the ValueSet names it
+      ValueSet named = valueSet();
+      named.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType("http://example.org/fhir/CodeSystem/supplement"));
+      assertNotEquals(digest, cache.contentDigest(named));
+    }
   }
 
   @Test

@@ -11,7 +11,10 @@ import org.hl7.fhir.utilities.Utilities;
 public class Utilities40_50 {
 
   public static void convertType(org.hl7.fhir.r4.model.CodeType src, org.hl7.fhir.r5.model.Enumeration<FHIRTypes> tgt) {
-    if (Utilities.existsInList(src.primitiveValue(), "Media")) {
+    if (hasBaseMarker(src)) {
+      tgt.setValue(FHIRTypes.BASE);
+
+    } else if (Utilities.existsInList(src.primitiveValue(), "Media")) {
       setType(tgt, src.primitiveValue(), "DocumentReference");
     
     } else if (Utilities.existsInList(src.primitiveValue(), "DeviceUseStatement")) {
@@ -66,13 +69,33 @@ public class Utilities40_50 {
     tgt.addExtension(new Extension().setUrl(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE).setValue(new CodeType(original))); 
   }
 
-  public static void convertType(org.hl7.fhir.r5.model.Enumeration<FHIRTypes> src, org.hl7.fhir.r4.model.CodeType tgt) {
+  /**
+   * @param baseMarker the cross-version extension that records Base for this element, if the type is Base
+   *   (VersionConvertorConstants.EXT_PARAMDEF_TYPE_R5, EXT_DATAREQ_TYPE_R5 or EXT_OPDEF_PARAM_TYPE_R5)
+   */
+  public static void convertType(org.hl7.fhir.r5.model.Enumeration<FHIRTypes> src, org.hl7.fhir.r4.model.CodeType tgt, String baseMarker) {
     if (src.hasExtension(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE)) {
       tgt.setValueAsString(src.getExtensionString(VersionConvertorConstants.EXT_OPDEF_ORIGINAL_TYPE));
-    } else {
-      tgt.setValue(src.asStringValue());
+    } else if (src.hasValue()) {
+      if ("Base".equals(src.asStringValue())) {
+        // R4 has no Base type code (R5 added it): R4 Type is 'any kind of data type' and Any is 'any kind
+        // of resource', and nothing covers both. Base becomes Type, the nearer of the two for the values that
+        // have it (e.g. CQL parameters), and the baseMarker extension records Base, so converting back restores it
+        tgt.setValueAsString("Type");
+        tgt.addExtension(new org.hl7.fhir.r4.model.Extension().setUrl(baseMarker).setValue(new org.hl7.fhir.r4.model.CodeType("Base")));
+      } else {
+        tgt.setValueAsString(src.asStringValue());
+      }
     }
-    
+  }
+
+  private static boolean hasBaseMarker(org.hl7.fhir.r4.model.Element src) {
+    for (String url : VersionConvertorConstants.EXT_BASE_TYPE_MARKERS) {
+      if (src.hasExtension(url) && "Base".equals(src.getExtensionByUrl(url).getValue().primitiveValue())) {
+        return true;
+      }
+    }
+    return false;
   }
 
 

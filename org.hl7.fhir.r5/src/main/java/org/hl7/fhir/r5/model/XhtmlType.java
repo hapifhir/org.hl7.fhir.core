@@ -71,8 +71,11 @@ public class XhtmlType extends PrimitiveType<String> {
   }
 
   @Override
-  public PrimitiveType<String> copy() {
-    return null;
+  public XhtmlType copy() {
+    // this is a view of a narrative, so the copy is a view of a copy of the narrative: nothing done to it reaches this one's
+    XhtmlType dst = new XhtmlType(place == null ? null : place.copy());
+    copyValues(dst);
+    return dst;
   }
 
   public String getValue() {

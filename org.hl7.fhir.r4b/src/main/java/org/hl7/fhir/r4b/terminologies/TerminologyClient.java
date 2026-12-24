@@ -54,10 +54,6 @@ public interface TerminologyClient {
 
   TerminologyClient setLogger(ToolingClientLogger txLog) throws FHIRException;
 
-  int getRetryCount() throws FHIRException;
-
-  TerminologyClient setRetryCount(int retryCount) throws FHIRException;
-
   CapabilityStatement getCapabilitiesStatementQuick() throws FHIRException;
 
   Parameters lookupCode(Map<String, String> params) throws FHIRException;

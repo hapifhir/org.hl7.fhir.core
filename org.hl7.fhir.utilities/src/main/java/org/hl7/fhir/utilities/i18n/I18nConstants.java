@@ -1605,6 +1605,9 @@ public class I18nConstants {
   public static final String SD_ED_BIND_ALL_CPT_CODES = "SD_ED_BIND_ALL_CPT_CODES";
   public static final String NO_CODE_PROVIDED = "NO_CODE_PROVIDED";
   public static final String NO_CODE_PROVIDED_VERSION = "NO_CODE_PROVIDED_VERSION";
+  public static final String VALIDATE_NO_CODE_CS = "VALIDATE_NO_CODE_CS";
+  public static final String VALIDATE_NO_CODE_VS = "VALIDATE_NO_CODE_VS";
+  public static final String CODING_HAS_NO_CODE__CANNOT_VALIDATE = "Coding_has_no_code__cannot_validate";
   public static final String RESOURCE_INTERNAL_USE_ONLY = "RESOURCE_INTERNAL_USE_ONLY";
   public static final String TYPE_SPECIFIC_CHECKS_DT_SID_INCORRECT = "TYPE_SPECIFIC_CHECKS_DT_SID_INCORRECT";
   public static final String INACTIVE_DISPLAY_FOUND = "INACTIVE_DISPLAY_FOUND";
@@ -1678,6 +1681,7 @@ public class I18nConstants {
   public static final String TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN = "TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MIN";
   public static final String TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX = "TYPE_SPECIFIC_CHECKS_DT_QTY_GT_MAX";
   public static final String REGEX_MATCH_TIMED_OUT = "REGEX_MATCH_TIMED_OUT";
+  public static final String INVALID_REGEX = "INVALID_REGEX";
   public static final String LIQUID_STATEMENT_ERROR = "LIQUID_STATEMENT_ERROR";
   public static final String LIQUID_BAD_DATE_FORMAT = "LIQUID_BAD_DATE_FORMAT";
   public static final String LIQUID_FILTER_NOT_SUPPORTED = "LIQUID_FILTER_NOT_SUPPORTED";

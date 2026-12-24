@@ -32,7 +32,6 @@ public class FhirRequestBuilder {
   private String resourceFormat = null;
   private Iterable<HTTPHeader> headers = null;
   private String message = null;
-  private int retryCount = 1;
   /**
    * The timeout quantity. Used in combination with {@link FhirRequestBuilder#timeoutUnit}.
    */
@@ -114,7 +113,7 @@ public class FhirRequestBuilder {
   }
 
   protected ManagedFhirWebAccessor getManagedWebAccessor() {
-    return ManagedWebAccess.fhirAccessor().withRetries(retryCount).withTimeout(timeout, timeoutUnit).withLogger(logger);
+    return ManagedWebAccess.fhirAccessor().withTimeout(timeout, timeoutUnit).withLogger(logger);
   }
 
   public FhirRequestBuilder withResourceFormat(String resourceFormat) {
@@ -129,11 +128,6 @@ public class FhirRequestBuilder {
 
   public FhirRequestBuilder withMessage(String message) {
     this.message = message;
-    return this;
-  }
-
-  public FhirRequestBuilder withRetryCount(int retryCount) {
-    this.retryCount = retryCount;
     return this;
   }
 
@@ -156,7 +150,7 @@ public class FhirRequestBuilder {
   }
 
   public Bundle executeAsBatch() throws IOException {
-    HTTPRequest requestWithHeaders = formatHeaders(httpRequest, resourceFormat, null);
+    HTTPRequest requestWithHeaders = formatHeaders(httpRequest, resourceFormat, headers);
     HTTPResult response = getManagedWebAccessor().httpCall(requestWithHeaders);
     return unmarshalFeed(response, resourceFormat);
   }
@@ -213,12 +207,15 @@ public class FhirRequestBuilder {
         }
       }
     } catch (IOException ioe) {
-      throw new EFhirClientException(0, "Error reading Http Response from "+source+": "+ioe.getMessage(), ioe);
+      throw new EFhirClientException(response.getCode(), "Error reading Http Response from "+source+": "+ioe.getMessage(), ioe);
     } catch (Exception e) {
-      throw new EFhirClientException(0, "Error parsing response message from "+source+":"+e.getMessage(), e);
+      throw new EFhirClientException(response.getCode(), "Error parsing response message from "+source+":"+e.getMessage(), e);
     }
     if (error != null) {
-      throw new EFhirClientException(0, "Error from "+source+": " + ResourceUtilities.getErrorDescription(error), error);
+      throw new EFhirClientException(response.getCode(), "Error from "+source+": " + ResourceUtilities.getErrorDescription(error), error);
+    }
+    if (feed == null && response.getCode() >= 400) {
+      throw new EFhirClientException(response.getCode(), "Error from "+source+": the server returned status "+response.getCode(), (OperationOutcome) null);
     }
     return feed;
   }

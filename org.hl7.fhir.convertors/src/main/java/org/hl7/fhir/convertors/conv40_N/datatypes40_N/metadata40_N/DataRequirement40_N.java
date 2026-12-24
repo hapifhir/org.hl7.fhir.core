@@ -41,7 +41,7 @@ public class DataRequirement40_N {
     ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(src, tgt);
     CrossVersionElements40_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "valueFilter");
     if (src.hasType()) {
-      Utilities40_N.convertType(src.getTypeElement(), tgt.getTypeElement());   
+      Utilities40_N.convertType(src.getTypeElement(), tgt.getTypeElement(), org.hl7.fhir.convertors.VersionConvertorConstants.EXT_DATAREQ_TYPE_R5);   
     }
     for (org.hl7.fhir.model.core.CanonicalType t : src.getProfileList())
       tgt.getProfile().add(Canonical40_N.convertCanonical(t));

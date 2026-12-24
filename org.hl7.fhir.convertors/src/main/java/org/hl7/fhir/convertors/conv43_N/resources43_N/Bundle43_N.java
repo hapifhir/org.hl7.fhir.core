@@ -2,6 +2,7 @@ package org.hl7.fhir.convertors.conv43_N.resources43_N;
 
 import org.hl7.fhir.convertors.context.ConversionContext43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Identifier43_N;
+import org.hl7.fhir.convertors.conv43_N.datatypes43_N.general43_N.Signature43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Decimal43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.Instant43_N;
 import org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N;
@@ -11,6 +12,8 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Bundle;
 import org.hl7.fhir.model.core.Bundle.LinkRelationTypes;
 import org.hl7.fhir.model.core.Enumeration;
+
+import java.util.List;
 
 /*
   Copyright (c) 2011+, HL7, Inc.
@@ -43,6 +46,8 @@ import org.hl7.fhir.model.core.Enumeration;
 
 public class Bundle43_N {
 
+  public static final String EXT_SIGNATURE = "http://hl7.org/fhir/4.3/StructureDefinition/extension-Bundle.signature";
+
   public static org.hl7.fhir.model.core.Bundle convertBundle(org.hl7.fhir.r4b.model.Bundle src) throws FHIRException {
     if (src == null)
       return null;
@@ -59,6 +64,9 @@ public class Bundle43_N {
     for (org.hl7.fhir.r4b.model.Bundle.BundleLinkComponent t : src.getLink()) tgt.addLink(convertBundleLinkComponent(t));
     for (org.hl7.fhir.r4b.model.Bundle.BundleEntryComponent t : src.getEntry())
       tgt.addEntry(convertBundleEntryComponent(t));
+    // R6 dropped Bundle.signature, and a Bundle has no extensions, so it goes on meta
+    if (src.hasSignature())
+      tgt.getMeta().addExtension(EXT_SIGNATURE, Signature43_N.convertSignature(src.getSignature()));
     return tgt;
   }
 
@@ -78,7 +86,22 @@ public class Bundle43_N {
     for (org.hl7.fhir.model.core.Bundle.BundleLinkComponent t : src.getLinkList()) tgt.addLink(convertBundleLinkComponent(t));
     for (org.hl7.fhir.model.core.Bundle.BundleEntryComponent t : src.getEntryList())
       tgt.addEntry(convertBundleEntryComponent(t));
+    if (tgt.hasMeta())
+      restoreSignature(tgt);
     return tgt;
+  }
+
+  // Bundle.signature is the last extension on meta that holds a Signature, since that's where it was added. Any others
+  // (and other values) stay on meta
+  private static void restoreSignature(org.hl7.fhir.r4b.model.Bundle tgt) {
+    List<org.hl7.fhir.r4b.model.Extension> extensions = tgt.getMeta().getExtension();
+    for (int i = extensions.size() - 1; i >= 0; i--) {
+      if (EXT_SIGNATURE.equals(extensions.get(i).getUrl()) && extensions.get(i).getValue() instanceof org.hl7.fhir.r4b.model.Signature signature) {
+        tgt.setSignature(signature);
+        extensions.remove(i);
+        return;
+      }
+    }
   }
 
   static public org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Bundle.BundleType> convertBundleType(org.hl7.fhir.r4b.model.Enumeration<org.hl7.fhir.r4b.model.Bundle.BundleType> src) throws FHIRException {

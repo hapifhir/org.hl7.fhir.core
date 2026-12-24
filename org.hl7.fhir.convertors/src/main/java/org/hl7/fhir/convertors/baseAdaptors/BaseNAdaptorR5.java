@@ -16,7 +16,10 @@ import org.hl7.fhir.r5.model.TypeConvertor;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
 import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import javax.annotation.Nullable;
 
@@ -146,14 +149,44 @@ public class BaseNAdaptorR5 extends Base {
   @Override
   public void copyUserData(Base other) {
     // merge, as R6 does: names only on this object are kept
-    for (String n : other.getUserDataNames()) {
-      wrapped.setUserData(n, other.getUserData(n));
+    for (Map.Entry<String, Object> e : other.getUserDataSnapshot().entrySet()) {
+      wrapped.setUserData(e.getKey(), e.getValue());
     }
   }
 
+  /**
+   * The wrapped object's map can't be read in one step, so this reads the names, then each value: a name 
+   * cleared in between reads as null, so a null value whose name is no longer present is left out (a null 
+   * value that is present is kept, as R6 keeps it)
+   */
+  @Override
+  public Map<String, Object> getUserDataSnapshot() {
+    Map<String, Object> res = new HashMap<>();
+    for (String n : getUserDataNames()) {
+      Object v = wrapped.getUserData(n);
+      if (v != null || wrapped.hasUserData(n)) {
+        res.put(n, v);
+      }
+    }
+    return res;
+  }
+
+  /** a copy, as R6 returns: the wrapped object's live key set would change under the caller */
   @Override
   public Set<String> getUserDataNames() {
-    return wrapped.getUserDataNames();
+    return new HashSet<>(wrapped.getUserDataNames());
+  }
+
+  /**
+   * Freezing isn't supported: the adaptor's content and user data are the wrapped object's, which can't be frozen, 
+   * so a frozen adaptor would still be changed by every mutator (they all delegate to the wrapped object). 
+   * Unfreezing does nothing, since the adaptor is never frozen
+   */
+  @Override
+  protected void applyFreezing(Freezing freezing) {
+    if (freezing != Freezing.NONE) {
+      throw new UnsupportedOperationException("A "+getClass().getSimpleName()+" can't be frozen: the wrapped object can't be");
+    }
   }
 
   @Override

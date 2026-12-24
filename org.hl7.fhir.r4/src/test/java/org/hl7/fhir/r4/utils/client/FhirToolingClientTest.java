@@ -68,7 +68,7 @@ public class FhirToolingClientTest {
     // BUNDLE REQ
     Mockito
       .when(mockClient.executeBundleRequest(Mockito.any(HTTPRequest.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyInt(), Mockito.anyLong()))
+        ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyLong()))
       .thenReturn(generateBundle());
     toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases");
     toolingClient.setClient(mockClient);
@@ -220,5 +220,16 @@ public class FhirToolingClientTest {
 
     Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
     checkHeaders(argumentCaptorValue);
+  }
+
+  @Test
+  void transaction() throws IOException {
+    toolingClient.setClientHeaders(getHeaders());
+    toolingClient.transaction(generateBundle());
+    Mockito.verify(mockClient).postBatchRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.any(byte[].class),
+      ArgumentMatchers.anyString(), headersArgumentCaptor.capture(), ArgumentMatchers.anyString(),
+      ArgumentMatchers.anyInt());
+
+    checkHeaders(headersArgumentCaptor.getValue());
   }
 }

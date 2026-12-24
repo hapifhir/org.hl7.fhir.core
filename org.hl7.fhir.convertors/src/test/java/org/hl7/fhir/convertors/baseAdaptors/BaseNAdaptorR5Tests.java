@@ -906,4 +906,35 @@ class BaseNAdaptorR5Tests {
       Assertions.assertEquals("coding", base.getSingleChildValue("code", true).getChildValues("coding", true).get(1).getUserString("deep"), options.toString());
     }
   }
+
+  @Test
+  void testAdaptorCantBeFrozen() throws IOException {
+    Base base = wrap(loadPatient());
+    Assertions.assertThrows(UnsupportedOperationException.class, () -> base.freeze());
+    Assertions.assertThrows(UnsupportedOperationException.class, () -> base.freezeUserData());
+    Assertions.assertFalse(base.isFrozen());
+    Assertions.assertFalse(base.isUserDataFrozen());
+    Assertions.assertDoesNotThrow(() -> base.unfreeze());
+  }
+
+  @Test
+  void testUserDataNamesAndSnapshotAreCopies() throws IOException {
+    Base base = wrap(loadPatient());
+    base.setUserData("a", "1");
+    base.setUserData("n", null); // present, with a null value
+
+    java.util.Set<String> names = base.getUserDataNames();
+    Map<String, Object> snapshot = base.getUserDataSnapshot();
+    base.setUserData("b", "2");
+    base.clearUserData("a");
+
+    // neither changed with the wrapped object
+    Assertions.assertTrue(names.contains("a"));
+    Assertions.assertFalse(names.contains("b"));
+    Assertions.assertEquals("1", snapshot.get("a"));
+    Assertions.assertFalse(snapshot.containsKey("b"));
+    // a null value that is present is kept
+    Assertions.assertTrue(snapshot.containsKey("n"));
+    Assertions.assertNull(snapshot.get("n"));
+  }
 }
