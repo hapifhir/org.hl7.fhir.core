@@ -14,7 +14,6 @@ import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import java.io.OutputStreamWriter;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
