@@ -196,13 +196,31 @@ jobs:
           ls -l ./i18n-coverage-table.png
 
       - bash: |
-          git fetch
-          git checkout master
-          git status
-          git add ./i18n-coverage.csv
-          git add ./i18n-coverage-table.png
-          git commit . -m "Updating i18n-coverage csv and png table ***NO_CI***"
-
-          git push https://$(GIT_PAT)@github.com/hapifhir/org.hl7.fhir.core.git
+          set -euo pipefail
+          # A newer master commit without ***NO_CI*** has its own build, which writes fresher coverage than this one.
+          newer_build_exists() {
+            git fetch origin +refs/heads/master:refs/remotes/origin/master
+            [ -n "$(git log --format=%h --invert-grep -F --grep='***NO_CI***' "$(Build.SourceVersion)..origin/master")" ]
+          }
+          if newer_build_exists; then
+            echo "master has moved past $(Build.SourceVersion), so the build of the newer commit updates the coverage table."
+            exit 0
+          fi
+          cp ./i18n-coverage.csv ./i18n-coverage-table.png "$(Agent.TempDirectory)/"
+          git checkout -f -B master origin/master
+          cp "$(Agent.TempDirectory)/i18n-coverage.csv" "$(Agent.TempDirectory)/i18n-coverage-table.png" ./
+          git add ./i18n-coverage.csv ./i18n-coverage-table.png
+          if git diff --cached --quiet; then
+            echo "The coverage table has not changed."
+            exit 0
+          fi
+          git commit -m "Updating i18n-coverage csv and png table ***NO_CI***"
+          if ! git push https://$(GIT_PAT)@github.com/hapifhir/org.hl7.fhir.core.git master; then
+            if newer_build_exists; then
+              echo "master moved past $(Build.SourceVersion) during the push, so the build of the newer commit updates the coverage table."
+              exit 0
+            fi
+            exit 1
+          fi
 
         displayName: 'Push updated csv and plot to git.'
