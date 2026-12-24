@@ -30,7 +30,8 @@ Christmas 2026 Release
 
 ## Other code changes
 
-This version includes a major reorganization of the InstanceValidator, in order to support using the validator in a multi-threaded environment.
+This version includes a major reorganization of the InstanceValidator, in order to support using the validator in a multi-threaded environment,
+and some of it's supporting infrastructure..
 
 **If you validate through the ValidationEngine (as the command line validator, validator-wrapper and most applications do), nothing changes for you**, apart from the removal of ValidationControl (below). The engine's own methods and settings are as they were.
 
