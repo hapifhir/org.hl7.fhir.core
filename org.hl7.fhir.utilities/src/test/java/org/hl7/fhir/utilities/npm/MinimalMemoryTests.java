@@ -1,28 +1,31 @@
 package org.hl7.fhir.utilities.npm;
 
-import org.hl7.fhir.utilities.FileUtilities;
-import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Path;
 
-public class MinimalMemoryTests {
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class MinimalMemoryTests {
+
+  @TempDir
+  Path cacheFolder;
 
   @Test
-  public void testFetch() throws IOException {
-    File folder = ManagedFileAccess.file(Utilities.path("[tmp]", ".fhir-mm"));
-    if (folder.exists()) {
-      FileUtilities.clearDirectory(folder.getAbsolutePath());
-    } else {
-      FileUtilities.createDirectory(folder.getAbsolutePath());
-    }
-    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().withCacheFolder(folder.getAbsolutePath()).build();
+  void testInstallAndLoad() throws IOException {
+    FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().withCacheFolder(cacheFolder.toString()).build();
     pcm.setMinimalMemory(true);
-    NpmPackage npm = pcm.loadPackage("hl7.fhir.us.core", "5.0.0");
-    Assertions.assertTrue(npm.isMinimalMemory());
+
+    try (InputStream tgz = getClass().getResourceAsStream("/npm/dummy-package.tgz")) {
+      NpmPackage installed = pcm.addPackageToCache("example.fhir.uv.myig", "1.2.3", tgz, "dummy-package.tgz");
+      assertTrue(installed.isMinimalMemory());
+    }
+
+    NpmPackage loaded = pcm.loadPackage("example.fhir.uv.myig", "1.2.3");
+    assertTrue(loaded.isMinimalMemory());
   }
 
 }
