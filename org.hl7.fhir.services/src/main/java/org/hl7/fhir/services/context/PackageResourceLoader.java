@@ -46,7 +46,7 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
   }
 
   private CanonicalResource setPi(CanonicalResource cr) {
-    // the version converting loaders give it none, and adopting one after it is shared isn't thread safe
+    // version converting loaders return resources without a model context; set it here, as adopting one once the resource is shared isn't thread safe
     if (cr.getModelContext() == null) {
       cr.setModelContext(context.getModelContext());
     }
