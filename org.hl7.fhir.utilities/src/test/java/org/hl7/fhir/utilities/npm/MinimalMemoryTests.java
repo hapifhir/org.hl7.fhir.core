@@ -30,10 +30,8 @@ class MinimalMemoryTests {
 
   @Test
   void testFetch() throws IOException {
-    server.enqueueDummyPackageDescription();
     server.enqueueDummyPackage();
     PackageServer packageServer = new PackageServer(server.getPackageServerUrl())
-      .withServerType(PackageServer.PackageServerType.NPM)
       .withAllowHttp(true)
       .withAllowPrivateNetwork(true);
     FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder()
