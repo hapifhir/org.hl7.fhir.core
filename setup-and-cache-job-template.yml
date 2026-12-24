@@ -76,8 +76,8 @@ jobs:
           jdkArchitectureOption: 'x64'
           publishJUnitResults: false
           goals: 'install'
-      # Surefire only downloads its JUnit provider when it runs a test, which -DskipTests above prevents. Running one
-      # here puts the provider in $(MAVEN_CACHE_FOLDER), so that the test jobs don't each download it.
+      # -DskipTests above means Surefire never downloads its JUnit provider. Running one trivial test puts it in
+      # $(MAVEN_CACHE_FOLDER), so that the test jobs don't each download it.
       - task: Maven@4
         displayName: Cache the Surefire JUnit provider
         inputs:
