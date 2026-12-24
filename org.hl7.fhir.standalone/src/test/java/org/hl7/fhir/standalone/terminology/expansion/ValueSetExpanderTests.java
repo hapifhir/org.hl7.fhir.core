@@ -8,14 +8,13 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionParameterComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
-import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.standalone.terminology.client.RecordedTerminologyClient;
 import org.hl7.fhir.standalone.terminology.utilities.TerminologyOperationContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.Utilities;
-import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
 
@@ -97,9 +96,9 @@ class ValueSetExpanderTests {
   // value sets are shared with the validator test cases (validator/vs-exclude-*.json in fhir-test-cases).
   // As for the publisher, answers come from the txCache when they are there: the server is only asked when it's rebuilt.
 
-  private static SimpleWorkerContext txContext() throws IOException {
+  private static SimpleWorkerContext txContext() throws Exception {
     SimpleWorkerContext context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
-    context.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), "https://tx-dev.fhir.org", "ValueSetExpanderTests", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
+    RecordedTerminologyClient.connect(context, "ValueSetExpanderTests");
     return context;
   }
 
@@ -134,7 +133,7 @@ class ValueSetExpanderTests {
   }
 
   @Test
-  void testExcludeOnServerSideCodeSystem() throws IOException {
+  void testExcludeOnServerSideCodeSystem() throws Exception {
     SimpleWorkerContext context = txContext();
     ValueSet exp = expandAsPublisher(context, loadValueSet(context, "vs-exclude-loinc.json"));
     Set<String> codes = codes(exp.getExpansion().getContainsList(), new HashSet<>());
@@ -165,7 +164,7 @@ class ValueSetExpanderTests {
       "280797561000119107", "300996004", "313377641000119105", "426749004", "440028005", "440059007", "489609371000119104",
       "49436004", "706923002", "715395008", "762247006");
 
-  private static void checkSnomedExpansion(String name) throws IOException {
+  private static void checkSnomedExpansion(String name) throws Exception {
     SimpleWorkerContext context = txContext();
     ValueSet exp = expandAsPublisher(context, loadValueSet(context, name));
     Set<String> codes = codes(exp.getExpansion().getContainsList(), new HashSet<>());
@@ -183,7 +182,7 @@ class ValueSetExpanderTests {
    * International + Estonian editions. term.tehik.ee has both, so one server can do it all
    */
   @Test
-  void testExcludeOnOneServer() throws IOException {
+  void testExcludeOnOneServer() throws Exception {
     checkSnomedExpansion("vs-exclude-sct-multi.json");
   }
 
@@ -192,7 +191,7 @@ class ValueSetExpanderTests {
    * so it takes two servers
    */
   @Test
-  void testExcludeAcrossServers() throws IOException {
+  void testExcludeAcrossServers() throws Exception {
     checkSnomedExpansion("vs-exclude-sct-split.json");
   }
 }
