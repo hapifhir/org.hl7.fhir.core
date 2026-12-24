@@ -20,8 +20,11 @@ import org.slf4j.LoggerFactory;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -405,18 +408,19 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
   }
 
   protected InputStreamWithSrc loadFromPackageServer(String id, String version) throws FileNotFoundException {
-    InputStreamWithSrc retVal = super.loadFromPackageServer(id, version);
+    Map<String, String> failures = new LinkedHashMap<>();
+    InputStreamWithSrc retVal = loadFromPackageServer(id, version, failures);
     if (retVal != null) {
       return retVal;
     }
 
-    retVal = super.loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x");
+    retVal = loadFromPackageServer(id, VersionUtilities.getMajMin(version) + ".x", failures);
     if (retVal != null) {
       return retVal;
     }
 
     // ok, well, we'll try the old way
-    return fetchTheOldWay(id, version);
+    return fetchTheOldWay(id, version, failures);
   }
 
   public String getLatestVersion(String statedId, boolean milestonesOnly) throws IOException {
@@ -928,8 +932,15 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     return npmPackage;
   }
 
+  private static String describeFailures(Map<String, String> failures) {
+    if (failures.isEmpty()) {
+      return "";
+    }
+    return failures.entrySet().stream().map(f -> f.getKey() + ": " + f.getValue()).collect(Collectors.joining("; ", " (", ")"));
+  }
+
   // ----- the old way, from before package server, while everything gets onto the package server
-  private InputStreamWithSrc fetchTheOldWay(String id, String version) {
+  private InputStreamWithSrc fetchTheOldWay(String id, String version, Map<String, String> failures) {
     String url = getUrlForPackage(id);
     if (url == null) {
       try {
@@ -938,7 +949,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
       }
     }
     if (url == null) {
-      throw new FHIRException("Unable to resolve package id " + id + "#" + version);
+      throw new FHIRException("Unable to resolve package id " + id + "#" + version + describeFailures(failures));
     }
     if (url.contains("/ImplementationGuide/")) {
       url = url.substring(0, url.indexOf("/ImplementationGuide/"));

@@ -130,3 +130,4 @@ Renamed: exampleOK is now CheckCodeSystemExampleContent, and allowExamples on th
 * SQL on FHIR: a valueInteger64 constant in a ViewDefinition is a string, as it is in FHIR JSON (R5 and R6). Before, the string was rejected when the view was run, and a number was accepted
 * Test data generation: a failed or incomplete download of the base test data (fhir-test-data.db) is no longer kept and used. Before, the validator server's /testdata endpoint failed until the file was deleted. If the connection is dropped during the download, it is tried once more
 * Contexts (R6): a resource that is loaded from a package of another version when it is first used has the model context from the start. Before, it was given one when it was first composed, which could fail if other threads were using it
+* Packages: a request to a package server that gets no answer is tried once more, and "Unable to resolve package id" says why each package server failed
