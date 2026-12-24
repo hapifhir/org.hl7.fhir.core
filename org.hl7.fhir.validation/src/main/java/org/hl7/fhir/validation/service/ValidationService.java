@@ -358,14 +358,15 @@ public class ValidationService {
         if (instanceValidatorParameters.isShowTerminologyRouting()) {
           log.info("");
           log.info("Terminology Routing Dump ---------------------------------------");
-          if (validationEngine.getContext().getTxClientManager().getInternalLog().isEmpty()) {
+          List<InternalLogEvent> routing = validationEngine.getContext().getTxClientManager().getInternalLog();
+          if (routing.isEmpty()) {
             log.info("(nothing happened)");
           } else {
-            for (InternalLogEvent logEvent : validationEngine.getContext().getTxClientManager().getInternalLog()) {
+            for (InternalLogEvent logEvent : routing) {
               log.info(logEvent.getMessage() + " -> " + logEvent.getServer() + " (for VS " + logEvent.getVs() + " with systems '" + logEvent.getSystems() + "', choices = '" + logEvent.getChoices() + "')");
             }
           }
-          validationEngine.getContext().getTxClientManager().getInternalLog().clear();
+          validationEngine.getContext().getTxClientManager().clearInternalLog();
         }
       }
       if (watchParameters.watchMode() != ValidatorWatchMode.NONE) {

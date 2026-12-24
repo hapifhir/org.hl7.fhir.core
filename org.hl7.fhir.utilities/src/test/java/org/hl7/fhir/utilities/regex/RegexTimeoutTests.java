@@ -96,6 +96,13 @@ class RegexTimeoutTests {
     assertThat(RegexTimeout.split("a,b,c", ",", 2)).isEqualTo(new String[]{"a", "b,c"});
   }
   @Test
+  void syntaxErrorSaysWhatIsWrongWithARegexThatIsNotValid() {
+    assertNull(RegexTimeout.syntaxError("[a-z]+"));
+    assertNull(RegexTimeout.syntaxError(BAD_REGEX)); // dangerous, but valid
+    assertEquals("Unclosed character class near index 14", RegexTimeout.syntaxError("[unclosed(regex"));
+  }
+
+  @Test
   void replaceAllWithLimitStopsWhenTheResultIsTooLong() throws Exception {
     assertEquals("axc", RegexTimeout.replaceAllWithLimit("abc", "b", "x", 10));
     // a pattern that matches the empty string matches between every character: 11 x 10 + 10

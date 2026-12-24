@@ -6,11 +6,13 @@ import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.*;
 import org.hl7.fhir.r5.terminologies.client.ITerminologyClient5;
 import org.hl7.fhir.r5.terminologies.client.TerminologyClientContext;
+import org.hl7.fhir.r5.terminologies.client.TxRequestBuilder;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpander;
 import org.hl7.fhir.r5.terminologies.expansion.ValueSetExpansionOutcome;
 import org.hl7.fhir.r5.terminologies.utilities.CodingValidationRequest;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyCache;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.r5.terminologies.utilities.TxDefinitionsHasher;
 import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.r5.terminologies.validation.VSCheckerException;
 import org.hl7.fhir.r5.terminologies.validation.ValueSetValidator;
@@ -273,6 +275,8 @@ public class BaseWorkerContextTests {
 
   @BeforeEach
   public void beforeEach() throws IOException {
+    // the definitions that go in the cache key (see TxDefinitionsHasher)
+    Mockito.lenient().doReturn("digest").when(terminologyCache).contentDigest(any());
 
     Mockito.doReturn(DUMMY_URL).when(terminologyClient).getAddress();
     context.initTxCache(terminologyCache);
@@ -504,6 +508,29 @@ public class BaseWorkerContextTests {
     ValidationResult res = new ValidationResult(ValidationMessage.IssueSeverity.ERROR, "A definition for CodeSystem '" + UNKNOWN_SYSTEM + "' could not be found", TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, new ArrayList<>());
     res.setUnknownSystems(new HashSet<>(Set.of(UNKNOWN_SYSTEM)));
     return res;
+  }
+
+  /**
+   * That the server doesn't support a code system is remembered like any other failure: until a server loses its
+   * cache, or for the failure memory. Before, the server was never asked about the code system again
+   */
+  @Test
+  void unknownCodeSystemIsAskedAboutAgainAfterAWhile() throws IOException {
+    ValidationOptions validationOptions = setUpUnknownSystem();
+    Mockito.doReturn(unknownSystemAnswer()).when(context).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "a", null), null, null);
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "b", null), null, null);
+    Mockito.verify(context, times(1)).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.getTxClientManager().serverCacheLost();
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "c", null), null, null);
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "d", null), null, null);
+    Mockito.verify(context, times(2)).validateOnServer2(any(), isNull(), any(), any(), any());
+
+    context.getTxClientManager().setFailureMemoryMs(0); // too old now
+    context.validateCode(validationOptions, new Coding(UNKNOWN_SYSTEM, "e", null), null, null);
+    Mockito.verify(context, times(3)).validateOnServer2(any(), isNull(), any(), any(), any());
   }
 
   @Test
@@ -855,6 +882,14 @@ public class BaseWorkerContextTests {
     return cs;
   }
 
+  /** with an id of its own: dropResource drops everything with the id */
+  private static CodeSystem codeSystem(String url, String version, String display) {
+    CodeSystem cs = codeSystem(url, display);
+    cs.setId(cs.getIdBase() + "-" + version);
+    cs.setVersion(version);
+    return cs;
+  }
+
   private static CodeSystem supplement(String url, String supplements, String display) {
     CodeSystem supp = codeSystem(url, display);
     supp.setContent(Enumerations.CodeSystemContentMode.SUPPLEMENT);
@@ -862,110 +897,139 @@ public class BaseWorkerContextTests {
     return supp;
   }
 
+  /** loads this one instead of what has its url and version */
+  private void reload(CodeSystem was, CodeSystem now) {
+    context.dropResource(was);
+    context.cacheResource(now);
+  }
+
   @Test
-  void testExpansionDependencies() throws IOException {
-    // vs imports a, a imports b, and b imports a again; c can't be loaded. A not-present stub has no content
-    TerminologyCache cache = new TerminologyCache(new Object(), null);
-    context.initTxCache(cache);
+  void testDefinitionsFollowImports() throws IOException {
+    // vs imports a, a imports b, and b imports a again
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
     ValueSet vs = new ValueSet();
     vs.setUrl(DUMMY_URL);
-    vs.setVersion("1");
-    vs.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType("http://example.org/supp"));
-    vs.getCompose().addInclude().addValueSet("http://example.org/a");
-    vs.getCompose().addExclude().addValueSet("http://example.org/c");
+    vs.getCompose().addExclude().addValueSet("http://example.org/a");
     ValueSet a = new ValueSet();
     a.setUrl("http://example.org/a");
     a.getCompose().addInclude().addValueSet("http://example.org/b");
     ValueSet b = new ValueSet();
     b.setUrl("http://example.org/b");
     b.getCompose().addInclude().addValueSet("http://example.org/a");
-    b.getCompose().addInclude().setSystem("http://example.org/cs").setVersion("1.0");
+    b.getCompose().addInclude().setSystem("http://example.org/cs");
     b.getCompose().addInclude().setSystem("http://snomed.info/sct");
     CodeSystem cs = codeSystem("http://example.org/cs", "A");
-    CodeSystem stub = codeSystem("http://snomed.info/sct", null);
-    stub.setContent(Enumerations.CodeSystemContentMode.NOTPRESENT);
-    CodeSystem supp = supplement("http://example.org/supp", "http://example.org/cs", "A");
     context.cacheResource(a);
     context.cacheResource(b);
     context.cacheResource(cs);
-    context.cacheResource(stub);
-    context.cacheResource(supp);
-    Mockito.lenient().doThrow(new FHIRException("can't load c")).when(context).fetchResourceWithException(eq(ValueSet.class), eq("http://example.org/c"), any(), any(), any());
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String before = hasher.hash(vs, false, List.of(), null);
 
-    Map<String, String> deps = context.findExpansionDependencies(vs, null);
-    assertEquals(List.of("ValueSet " + DUMMY_URL + "|1", "CodeSystem http://example.org/supp", "ValueSet http://example.org/a", "ValueSet http://example.org/b",
-      "CodeSystem http://example.org/cs", "supplements http://example.org/cs", "CodeSystem http://example.org/cs|1.0", "supplements http://example.org/cs|1.0",
-      "CodeSystem http://snomed.info/sct", "supplements http://snomed.info/sct", "ValueSet http://example.org/c"), new ArrayList<>(deps.keySet()));
-    assertEquals(cache.contentDigest(a), deps.get("ValueSet http://example.org/a"));
-    assertEquals(cache.contentDigest(cs), deps.get("CodeSystem http://example.org/cs"));
-    assertEquals(cache.contentDigest(supp), deps.get("CodeSystem http://example.org/supp"));
-    assertNotEquals(TerminologyCache.ABSENT, deps.get("supplements http://example.org/cs"));
-    assertEquals(TerminologyCache.NO_CONTENT, deps.get("CodeSystem http://snomed.info/sct"));
-    assertEquals(TerminologyCache.ABSENT, deps.get("supplements http://snomed.info/sct"));
-    assertEquals(TerminologyCache.FAILED, deps.get("ValueSet http://example.org/c"));
+    // a code system without its content says nothing about the answer
+    CodeSystem stub = codeSystem("http://snomed.info/sct", null);
+    stub.setContent(Enumerations.CodeSystemContentMode.NOTPRESENT);
+    context.cacheResource(stub);
+    // nor does one that nothing uses
+    context.cacheResource(codeSystem("http://example.org/other", "A"));
+    assertEquals(before, hasher.hash(vs, false, List.of(), null));
+
+    reload(cs, codeSystem("http://example.org/cs", "A changed"));
+    assertNotEquals(before, hasher.hash(vs, false, List.of(), null));
   }
 
   @ParameterizedTest
-  @ValueSource(strings = {"system-version", "force-system-version", "check-system-version"})
-  void testExpansionDependenciesHaveThePinnedVersion(String param) throws IOException {
+  @ValueSource(strings = {"system-version", "force-system-version", "check-system-version", "default-system-version"})
+  void testDefinitionsHaveThePinnedVersion(String param) throws IOException {
     context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
     ValueSet vs = new ValueSet();
     vs.getCompose().addInclude().setSystem("http://example.org/cs");
     Parameters p = new Parameters();
     p.addParameter(param, new CanonicalType("http://example.org/cs|1.0"));
+    context.cacheResource(codeSystem("http://example.org/cs", "A").setVersion("2.0"));
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String plain = hasher.hash(vs, false, List.of(), null);
+    String pinned = hasher.hash(vs, false, List.of(), p);
 
-    Map<String, String> deps = context.findExpansionDependencies(vs, p);
-    assertTrue(deps.containsKey("CodeSystem http://example.org/cs|1.0"), deps.toString());
-    assertTrue(deps.containsKey("supplements http://example.org/cs|1.0"), deps.toString());
+    context.cacheResource(codeSystem("http://example.org/cs", "A").setVersion("1.0"));
+    assertEquals(plain, hasher.hash(vs, false, List.of(), null));
+    assertNotEquals(pinned, hasher.hash(vs, false, List.of(), p));
   }
 
   @Test
-  void testExpansionDependenciesHaveThePinnedImport() throws IOException {
+  void testDefinitionsHaveThePinnedImport() throws IOException {
     // the local expander imports the version default-valueset-version pins the ValueSet to; a pin without a value is
     // left to the expansion to report
     context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
     ValueSet vs = new ValueSet();
     vs.getCompose().addInclude().addValueSet("http://example.org/b");
+    ValueSet b = new ValueSet();
+    b.setUrl("http://example.org/b");
+    b.setVersion("2");
+    b.getCompose().addInclude().setSystem("http://example.org/cs");
+    context.cacheResource(b);
     Parameters p = new Parameters();
     p.addParameter().setName("default-valueset-version");
     p.addParameter("default-valueset-version", new CanonicalType("http://example.org/b|1"));
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String plain = hasher.hash(vs, false, List.of(), null);
+    String pinned = hasher.hash(vs, false, List.of(), p);
 
-    assertEquals(List.of("ValueSet http://example.org/b", "ValueSet http://example.org/b|1"), new ArrayList<>(context.findExpansionDependencies(vs, p).keySet()));
+    ValueSet b1 = b.copy();
+    b1.setVersion("1");
+    b1.getCompose().getIncludeFirstRep().addConcept().setCode("a");
+    context.cacheResource(b1);
+    assertEquals(plain, hasher.hash(vs, false, List.of(), null));
+    assertNotEquals(pinned, hasher.hash(vs, false, List.of(), p));
   }
 
   @Test
-  void testValidationDependencies() throws IOException {
-    // the code is checked against its code system, at the version the coding names, whether or not the ValueSet names it
+  void testDefinitionsHaveTheCodeSystemOfTheCoding() throws IOException {
+    // the code is checked against its code system, whether or not the ValueSet names it
     context.initTxCache(new TerminologyCache(new Object(), null));
-    ValueSet vs = new ValueSet();
-    vs.getCompose().addInclude().setSystem("http://example.org/other");
-
-    assertEquals(List.of("CodeSystem http://example.org/other", "supplements http://example.org/other", "CodeSystem http://example.org/cs", "supplements http://example.org/cs",
-        "CodeSystem http://example.org/cs|1.0", "supplements http://example.org/cs|1.0"),
-      new ArrayList<>(context.findValidationDependencies(vs, List.of(new Coding("http://example.org/cs", "a", null).setVersion("1.0"))).keySet()));
-    assertEquals(List.of("CodeSystem http://example.org/cs", "supplements http://example.org/cs"),
-      new ArrayList<>(context.findValidationDependencies(null, List.of(new Coding("http://example.org/cs", "a", null), new Coding(null, "a", null))).keySet()));
+    context.setAllowLoadingDuplicates(true);
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    List<Coding> codings = List.of(new Coding(null, "a", null), new Coding("http://example.org/cs", "a", null));
+    assertEquals("", hasher.hash(null, false, codings, null), "nothing is known here");
+    CodeSystem cs = codeSystem("http://example.org/cs", "A");
+    context.cacheResource(cs);
+    String before = hasher.hash(null, false, codings, null);
+    assertNotEquals("", before);
+    reload(cs, codeSystem("http://example.org/cs", "A changed"));
+    assertNotEquals(before, hasher.hash(null, false, codings, null));
+    assertEquals("", hasher.hash(null, false, List.of(new Coding("http://example.org/other", "a", null)), null));
   }
 
   private ValueSetExpansionOutcome lookUp(TerminologyCache cache, ValueSet vs) {
-    return cache.getExpansion(cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true)));
+    return cache.getExpansion(expansionToken(cache, vs));
   }
 
-  /**
-   * With a real cache: an answer is dropped when the context loads a different version of something it depended on,
-   * and kept when what is loaded is the same
-   */
   /** a new token each time, as the context makes one for each request */
-  private void storeExpansion(TerminologyCache cache, ValueSet vs) {
+  private TerminologyCache.CacheToken expansionToken(TerminologyCache cache, ValueSet vs) {
     TerminologyCache.CacheToken token = cache.generateExpandToken(vs, new ExpansionOptions().withHierarchical(true));
-    token.setDependencies(() -> context.findExpansionDependencies(vs, null));
-    cache.cacheExpansion(token, new ValueSetExpansionOutcome(vs.copy()), true);
+    cache.addDefinitions(token, () -> new TxDefinitionsHasher(context).hash(vs, false, List.of(), null));
+    return token;
   }
 
+  private void storeExpansion(TerminologyCache cache, ValueSet vs) {
+    cache.cacheExpansion(expansionToken(cache, vs), new ValueSetExpansionOutcome(vs.copy()), true);
+  }
+
+  private static CodeSystem globalSupplement(String url, String supplements, String display) {
+    CodeSystem supp = supplement(url, supplements, display);
+    supp.addExtension(ExtensionDefinitions.EXT_SUPPL_TYPE, new CodeType("lang-pack"));
+    supp.addExtension(ExtensionDefinitions.EXT_SUPPL_GLOBAL, new BooleanType(true));
+    return supp;
+  }
+
+  /** the definitions an answer depends on are in its key: a different one misses, and the same one again hits */
   @Test
-  void testLoadingAChangedCodeSystemOrSupplementInvalidates() throws IOException {
+  void testAChangedCodeSystemOrSupplementIsADifferentKey() throws IOException {
     TerminologyCache cache = new TerminologyCache(new Object(), null);
     context.initTxCache(cache);
+    context.setAllowLoadingDuplicates(true);
     CodeSystem cs = codeSystem("http://example.org/cs", "A");
     context.cacheResource(cs);
     ValueSet vs = new ValueSet();
@@ -976,37 +1040,81 @@ public class BaseWorkerContextTests {
     assertNotNull(lookUp(cache, vs));
 
     // loaded again, unchanged
-    context.setAllowLoadingDuplicates(true);
     context.cacheResource(codeSystem("http://example.org/cs", "A"));
     assertNotNull(lookUp(cache, vs));
 
-    // a supplement is added
-    CodeSystem supp = supplement("http://example.org/supp", "http://example.org/cs", "A");
+    // a supplement that nothing names, and that isn't global, isn't used
+    context.cacheResource(supplement("http://example.org/unused", "http://example.org/cs", "A"));
+    assertNotNull(lookUp(cache, vs));
+
+    // a global supplement is
+    CodeSystem supp = globalSupplement("http://example.org/supp", "http://example.org/cs", "A");
     context.cacheResource(supp);
     assertNull(lookUp(cache, vs));
-
     storeExpansion(cache, vs);
-    assertNotNull(lookUp(cache, vs));
-    // the supplement is edited
+
+    // the supplement is edited, and then it goes
     context.dropResource(supp);
-    context.cacheResource(supplement("http://example.org/supp", "http://example.org/cs", "A changed"));
+    CodeSystem edited = globalSupplement("http://example.org/supp", "http://example.org/cs", "A changed");
+    context.cacheResource(edited);
     assertNull(lookUp(cache, vs));
+    context.dropResource(edited);
+    assertNotNull(lookUp(cache, vs), "the answer from before there was a supplement still holds");
 
-    storeExpansion(cache, vs);
-    // the code system is edited
+    // the code system is edited, and then put back
     context.dropResource(cs);
-    context.cacheResource(codeSystem("http://example.org/cs", "A changed"));
+    CodeSystem editedCs = codeSystem("http://example.org/cs", "A changed");
+    context.cacheResource(editedCs);
     assertNull(lookUp(cache, vs));
+    context.dropResource(editedCs);
+    context.cacheResource(codeSystem("http://example.org/cs", "A"));
+    assertNotNull(lookUp(cache, vs));
+  }
 
-    storeExpansion(cache, vs);
-    // the code system is dropped
-    context.dropResource(cs);
-    assertNull(lookUp(cache, vs));
+  /** a supplement that isn't global is used when the value set, or the parameters, name it */
+  @Test
+  void testANamedSupplementIsInTheKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    ValueSet naming = vs.copy();
+    naming.setUrl(DUMMY_URL + "-naming");
+    naming.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType("http://example.org/supp"));
+    Parameters parameters = new Parameters();
+    parameters.addParameter("useSupplement", new CanonicalType("http://example.org/supp"));
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String plain = hasher.hash(vs, false, List.of(), null);
+    String named = hasher.hash(naming, false, List.of(), null);
+    String inParameters = hasher.hash(vs, false, List.of(), parameters);
+    assertEquals(plain, inParameters);
+
+    context.cacheResource(supplement("http://example.org/supp", "http://example.org/cs", "A"));
+    assertEquals(plain, hasher.hash(vs, false, List.of(), null));
+    assertNotEquals(named, hasher.hash(naming, false, List.of(), null));
+    assertNotEquals(inParameters, hasher.hash(vs, false, List.of(), parameters));
+  }
+
+  /** when an import can't be found, it isn't known what it uses, so any global supplement might matter */
+  @Test
+  void testAnUnknownImportHasEveryGlobalSupplementInTheKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    ValueSet vs = new ValueSet();
+    vs.setUrl(DUMMY_URL);
+    vs.getCompose().addInclude().addValueSet("http://example.org/unknown");
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String before = hasher.hash(vs, false, List.of(), null);
+    context.cacheResource(supplement("http://example.org/unused", "http://example.org/other", "A"));
+    assertEquals(before, hasher.hash(vs, false, List.of(), null));
+    context.cacheResource(globalSupplement("http://example.org/supp", "http://example.org/other", "A"));
+    assertNotEquals(before, hasher.hash(vs, false, List.of(), null));
   }
 
   @Test
-  void testLoadingAChangedValueSetInvalidates() throws IOException {
-    // the key of a ValueSet with a version is its url and version, so an edit that keeps the version must invalidate
+  void testAChangedValueSetIsADifferentKey() throws IOException {
+    // the key of a ValueSet with a version is its url and version, so an edit that keeps the version has to be in it some other way
     TerminologyCache cache = new TerminologyCache(new Object(), null);
     context.initTxCache(cache);
     ValueSet vs = new ValueSet();
@@ -1028,6 +1136,363 @@ public class BaseWorkerContextTests {
     context.dropResource(same);
     context.cacheResource(edited);
     assertNull(lookUp(cache, edited));
+  }
+
+  /** a value set can declare expansion parameters in its compose, and the expander and the validator use them */
+  private static ValueSet declare(ValueSet vs, String extensionUrl, String name, String value) {
+    Extension ext = new Extension(extensionUrl);
+    ext.addExtension(new Extension("name").setValue(new CodeType(name)));
+    ext.addExtension(new Extension("value").setValue(new UriType(value)));
+    vs.getCompose().addExtension(ext);
+    return vs;
+  }
+
+  private static ValueSet valueSet(String url) {
+    ValueSet vs = new ValueSet();
+    vs.setId(Integer.toHexString(url.hashCode()));
+    vs.setUrl(url);
+    vs.setVersion("1");
+    vs.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    return vs;
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"system-version", "force-system-version", "check-system-version", "default-system-version", "System-Version"})
+  void testDefinitionsHaveTheVersionTheValueSetPins(String param) throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    context.cacheResource(codeSystem("http://example.org/cs", "2.0", "A"));
+    CodeSystem pinnedTo = codeSystem("http://example.org/cs", "1.0", "A");
+    context.cacheResource(pinnedTo);
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    ValueSet plain = valueSet(DUMMY_URL);
+    plain.getCompose().addInclude().setSystem("http://example.org/cs");
+    ValueSet pinned = declare(plain.copy(), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, param, "http://example.org/cs|1.0");
+    ValueSet pinnedOld = declare(plain.copy(), ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD, param, "http://example.org/cs|1.0");
+    // it applies to what the value set imports too
+    ValueSet importing = declare(valueSet("http://example.org/importing"), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, param, "http://example.org/cs|1.0");
+    importing.getCompose().addInclude().addValueSet(DUMMY_URL);
+    context.cacheResource(plain);
+    Parameters inRequest = new Parameters();
+    inRequest.addParameter(param, new CanonicalType("http://example.org/cs|1.0"));
+    String plainWas = hasher.hash(plain, false, List.of(), null);
+    String inRequestWas = hasher.hash(plain, false, List.of(), inRequest);
+    String pinnedWas = hasher.hash(pinned, false, List.of(), null);
+    String pinnedOldWas = hasher.hash(pinnedOld, false, List.of(), new Parameters());
+    String importingWas = hasher.hash(importing, false, List.of(), null);
+
+    reload(pinnedTo, codeSystem("http://example.org/cs", "1.0", "A changed"));
+    assertEquals(plainWas, hasher.hash(plain, false, List.of(), null));
+    assertNotEquals(inRequestWas, hasher.hash(plain, false, List.of(), inRequest));
+    assertNotEquals(pinnedWas, hasher.hash(pinned, false, List.of(), null));
+    assertNotEquals(pinnedOldWas, hasher.hash(pinnedOld, false, List.of(), new Parameters()));
+    assertNotEquals(importingWas, hasher.hash(importing, false, List.of(), null));
+  }
+
+  @Test
+  void testDefinitionsHaveTheImportTheValueSetPins() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    ValueSet b1 = valueSet("http://example.org/b");
+    b1.getCompose().addInclude().setSystem("http://example.org/cs");
+    ValueSet b2 = b1.copy();
+    b2.setId("b2");
+    b2.setVersion("2");
+    context.cacheResource(b2);
+    context.cacheResource(b1);
+    ValueSet vs = declare(valueSet(DUMMY_URL), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, "default-valueset-version", "http://example.org/b|1");
+    vs.getCompose().addInclude().addValueSet("http://example.org/b");
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String before = hasher.hash(vs, false, List.of(), null);
+    ValueSet edited = b1.copy();
+    edited.getCompose().getIncludeFirstRep().addConcept().setCode("a");
+    context.dropResource(b1);
+    context.cacheResource(edited);
+    assertNotEquals(before, hasher.hash(vs, false, List.of(), null));
+  }
+
+  /** the value set both import is looked at with the version each of them pins */
+  @Test
+  void testDefinitionsHaveWhatEachImporterPins() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    ValueSet vs = valueSet(DUMMY_URL);
+    CodeSystem[] versions = new CodeSystem[2];
+    for (int i = 0; i < 2; i++) {
+      String version = (i + 1) + ".0";
+      versions[i] = codeSystem("http://example.org/cs", version, "A");
+      context.cacheResource(versions[i]);
+      ValueSet importer = declare(valueSet("http://example.org/importer" + i), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, "system-version", "http://example.org/cs|" + version);
+      importer.getCompose().addInclude().addValueSet("http://example.org/shared");
+      context.cacheResource(importer);
+      vs.getCompose().addInclude().addValueSet(importer.getUrl());
+    }
+    context.cacheResource(codeSystem("http://example.org/cs", "3.0", "A"));
+    ValueSet shared = valueSet("http://example.org/shared");
+    shared.getCompose().addInclude().setSystem("http://example.org/cs");
+    context.cacheResource(shared);
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    for (CodeSystem cs : versions) {
+      String before = hasher.hash(vs, false, List.of(), null);
+      reload(cs, codeSystem("http://example.org/cs", cs.getVersion(), "A changed"));
+      assertNotEquals(before, hasher.hash(vs, false, List.of(), null), cs.getVersion());
+    }
+  }
+
+  /** what is named by url|version, by an import, or in the parameters a value set declares, is used */
+  @Test
+  void testHoweverASupplementIsNamedItIsInTheKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    ValueSet byVersion = valueSet("http://example.org/by-version");
+    byVersion.addExtension(ExtensionDefinitions.EXT_VS_CS_SUPPL_NEEDED, new CanonicalType("http://example.org/supp|1"));
+    byVersion.getCompose().addInclude().setSystem("http://example.org/cs");
+    context.cacheResource(byVersion);
+    ValueSet byImport = valueSet("http://example.org/by-import");
+    byImport.getCompose().addInclude().addValueSet(byVersion.getUrl());
+    ValueSet byParameter = declare(valueSet("http://example.org/by-parameter"), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, "useSupplement", "http://example.org/supp");
+    byParameter.getCompose().addInclude().setSystem("http://example.org/cs");
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    List<ValueSet> all = List.of(byVersion, byImport, byParameter);
+    List<String> before = new ArrayList<>();
+    for (ValueSet vs : all) {
+      before.add(hasher.hash(vs, false, List.of(), null));
+    }
+    context.cacheResource(supplement("http://example.org/supp", "http://example.org/cs", "A").setVersion("1"));
+    for (int i = 0; i < all.size(); i++) {
+      assertNotEquals(before.get(i), hasher.hash(all.get(i), false, List.of(), null), all.get(i).getUrl());
+    }
+  }
+
+  @Test
+  void testDefinitionsHaveTheVersionThatIsAskedFor() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    context.cacheResource(codeSystem("http://example.org/cs", "2.0", "A"));
+    CodeSystem older = codeSystem("http://example.org/cs", "1.0", "A");
+    context.cacheResource(older);
+    ValueSet vs = valueSet(DUMMY_URL);
+    vs.getCompose().addInclude().setSystem("http://example.org/cs").setVersion("1.0");
+    List<Coding> versioned = List.of(new Coding("http://example.org/cs", "a", null).setVersion("1.0"));
+    List<Coding> unversioned = List.of(new Coding("http://example.org/cs", "a", null));
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String include = hasher.hash(vs, false, List.of(), null);
+    String coding = hasher.hash(null, false, versioned, null);
+    String noVersion = hasher.hash(null, false, unversioned, null);
+    reload(older, codeSystem("http://example.org/cs", "1.0", "A changed"));
+    assertNotEquals(include, hasher.hash(vs, false, List.of(), null));
+    assertNotEquals(coding, hasher.hash(null, false, versioned, null));
+    assertEquals(noVersion, hasher.hash(null, false, unversioned, null));
+
+    // a supplement to the version that is found, when no version is asked for
+    context.cacheResource(globalSupplement("http://example.org/supp", "http://example.org/cs|2.0", "A"));
+    assertNotEquals(noVersion, hasher.hash(null, false, unversioned, null));
+  }
+
+  /** the server's own definitions are its business: the key is the same before they are fetched and after */
+  @Test
+  void testWhatCameFromAServerIsNotInTheKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    CodeSystem fetched = codeSystem("http://example.org/fetched", "A");
+    fetched.setUserData(UserDataNames.tx_from_server, "http://tx.example.org");
+    context.cacheResource(fetched);
+    assertEquals("", hasher.hash(null, false, List.of(new Coding(fetched.getUrl(), "a", null)), null));
+    ValueSet external = valueSet("http://example.org/external");
+    external.getCompose().addInclude().setSystem(fetched.getUrl());
+    external.setUserData(UserDataNames.render_external_link, "http://tx.example.org");
+    assertEquals("", hasher.hash(external, false, List.of(), null));
+
+    // part of a code system is still content that is here
+    CodeSystem fragment = codeSystem("http://example.org/fragment", "A");
+    fragment.setContent(Enumerations.CodeSystemContentMode.FRAGMENT);
+    context.cacheResource(fragment);
+    assertNotEquals("", hasher.hash(null, false, List.of(new Coding(fragment.getUrl(), "a", null)), null));
+  }
+
+  /** if the hash depended on more than the definitions, the cache files would change from one run to the next */
+  @Test
+  void testTheSameDefinitionsAreAlwaysTheSameKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    context.setAllowLoadingDuplicates(true);
+    CodeSystem one = globalSupplement("http://example.org/supp1", "http://example.org/cs", "one");
+    CodeSystem two = globalSupplement("http://example.org/supp2", "http://example.org/cs", "two");
+    context.cacheResource(codeSystem("http://example.org/cs", "A"));
+    context.cacheResource(codeSystem("http://example.org/other", "A"));
+    context.cacheResource(one);
+    context.cacheResource(two);
+    ValueSet vs = valueSet(DUMMY_URL);
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    TxDefinitionsHasher hasher = new TxDefinitionsHasher(context);
+    String before = hasher.hash(vs, false, List.of(), null);
+
+    // what was asked about the same value set before
+    assertNotEquals(before, hasher.hash(vs, false, List.of(new Coding("http://example.org/other", "a", null)), null));
+    assertEquals(before, hasher.hash(vs, false, List.of(), null));
+
+    // the order things are loaded in
+    context.dropResource(one);
+    context.dropResource(two);
+    context.cacheResource(two);
+    context.cacheResource(one);
+    assertEquals(before, hasher.hash(vs, false, List.of(), null));
+  }
+
+  /** what can't be loaded isn't the same as what isn't there */
+  @Test
+  void testADefinitionThatFailsToLoadIsInTheKey() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    ValueSet vs = valueSet(DUMMY_URL);
+    vs.getCompose().addInclude().addValueSet("http://example.org/b");
+    List<Coding> codings = List.of(new Coding("http://example.org/cs", "a", null));
+    Mockito.doReturn(null).when(context).findTxResource(eq(ValueSet.class), eq("http://example.org/b"), any(), isNull(), any());
+    String noImport = new TxDefinitionsHasher(context).hash(vs, false, List.of(), null);
+    assertEquals("", new TxDefinitionsHasher(context).hash(null, false, codings, null));
+
+    Mockito.doThrow(new FHIRException("can't be parsed")).when(context).findTxResource(eq(ValueSet.class), eq("http://example.org/b"), any(), isNull(), any());
+    assertNotEquals(noImport, new TxDefinitionsHasher(context).hash(vs, false, List.of(), null));
+    Mockito.doThrow(new FHIRException("can't be parsed")).when(context).fetchResource(eq(CodeSystem.class), eq("http://example.org/cs"), any(), isNull(), isNull());
+    assertNotEquals("", new TxDefinitionsHasher(context).hash(null, false, codings, null));
+  }
+
+  private static SimpleWorkerContext localContext() throws IOException {
+    SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
+    ctxt.setAllowLoadingDuplicates(true);
+    ctxt.setNoTerminologyServer(true);
+    ctxt.setCanRunWithoutTerminology(true);
+    ctxt.setCachingAllowed(true);
+    Parameters parameters = new Parameters();
+    parameters.addParameter("includeDesignations", true);
+    ctxt.setExpansionParameters(parameters);
+    ctxt.initTxCache(new TerminologyCache(new Object(), null));
+    return ctxt;
+  }
+
+  private interface Question {
+    Object ask() throws Exception;
+  }
+
+  /**
+   * Asks the context itself, so that each kind of request is known to have the definitions in its key: the answer is
+   * the one for the definition that is loaded now. The question is asked twice first, and the caller checks that the
+   * second answer came from the cache
+   */
+  private static void assertAnswerFollowsTheDefinition(SimpleWorkerContext ctxt, CodeSystem was, CodeSystem edited, Object answer, Object editedAnswer, Question question) throws Exception {
+    ctxt.cacheResource(was);
+    assertEquals(answer, question.ask());
+    assertEquals(answer, question.ask());
+    ctxt.dropResource(was);
+    ctxt.cacheResource(edited);
+    assertEquals(editedAnswer, question.ask());
+  }
+
+  /** b is a child of a, or beside it */
+  private static CodeSystem hierarchy(boolean child) {
+    CodeSystem cs = codeSystem("http://example.org/cs", "A");
+    cs.setVersion("1.0");
+    cs.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    cs.setHierarchyMeaning(CodeSystem.CodeSystemHierarchyMeaning.ISA);
+    (child ? cs.getConceptFirstRep().addConcept() : cs.addConcept()).setCode("b").setDisplay(child ? "child" : "sibling");
+    return cs;
+  }
+
+  private static ValueSet usesCs() {
+    ValueSet vs = valueSet("http://example.org/uses-cs");
+    vs.getCompose().addInclude().setSystem("http://example.org/cs");
+    return vs;
+  }
+
+  private static String expand(SimpleWorkerContext ctxt, ValueSet vs) {
+    ValueSetExpansionOutcome outcome = ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs);
+    assertNotNull(outcome.getValueset(), outcome.getError());
+    assertSame(outcome, ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs), "from the cache");
+    StringBuilder b = new StringBuilder();
+    for (ValueSet.ValueSetExpansionContainsComponent c : outcome.getValueset().getExpansion().getContains()) {
+      b.append(c.getDisplay()).append(';');
+      for (ValueSet.ConceptReferenceDesignationComponent d : c.getDesignation()) {
+        b.append(d.getValue()).append(';');
+      }
+    }
+    return b.toString();
+  }
+
+  @Test
+  void testAnExpansionFollowsTheDefinition() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ValueSet vs = usesCs();
+    ctxt.cacheResource(vs);
+    assertAnswerFollowsTheDefinition(ctxt, hierarchy(true), hierarchy(false), "A;child;", "A;sibling;", () -> expand(ctxt, vs));
+  }
+
+  @Test
+  void testACodingValidationFollowsTheDefinition() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ValueSet vs = usesCs();
+    ctxt.cacheResource(vs);
+    assertAnswerFollowsTheDefinition(ctxt, hierarchy(true), hierarchy(false), "child", "sibling",
+      () -> ctxt.validateCode(ValidationOptions.defaults(), new Coding("http://example.org/cs", "b", null), vs).getDisplay());
+    assertEquals(1, ctxt.getTxCache().getHitCount(), "the second time it was asked");
+  }
+
+  @Test
+  void testACodeableConceptValidationFollowsTheDefinition() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ValueSet vs = usesCs();
+    ctxt.cacheResource(vs);
+    assertAnswerFollowsTheDefinition(ctxt, hierarchy(true), hierarchy(false), "child", "sibling",
+      () -> ctxt.validateCode(ValidationOptions.defaults(), new CodeableConcept(new Coding("http://example.org/cs", "b", null)), vs).getDisplay());
+    assertEquals(1, ctxt.getTxCache().getHitCount(), "the second time it was asked");
+  }
+
+  @Test
+  void testASubsumptionFollowsTheDefinition() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    assertAnswerFollowsTheDefinition(ctxt, hierarchy(true), hierarchy(false), true, false,
+      () -> ctxt.subsumes(ValidationOptions.defaults(), new Coding("http://example.org/cs", "a", null), new Coding("http://example.org/cs", "b", null)));
+    assertEquals(1, ctxt.getTxCache().getHitCount(), "the second time it was asked");
+  }
+
+  /** the value set isn't here, so it isn't known what it uses, and the server is asked again when a global supplement is loaded */
+  @Test
+  void testAnExpansionByUrlFollowsTheGlobalSupplements() throws IOException {
+    context.initTxCache(new TerminologyCache(new Object(), null));
+    Mockito.doReturn("https://tx.example.org").when(terminologyClient).getAddress();
+    context.terminologyClientManager.setMasterClient(terminologyClient, null);
+    context.expansionParameters = new AtomicReference<>(new Parameters());
+    Mockito.doThrow(new EFhirClientException(404, "unknown value set", serverError(OperationOutcome.IssueType.NOTFOUND, "unknown value set"))).when(terminologyClient).expandValueset(any(), any(Parameters.class));
+    ExpansionOptions options = new ExpansionOptions().withCacheOk(true);
+    context.expandVS(options, DUMMY_URL);
+    context.expandVS(options, DUMMY_URL);
+    Mockito.verify(terminologyClient, times(1)).expandValueset(any(), any(Parameters.class));
+    context.cacheResource(globalSupplement("http://example.org/supp", "http://example.org/cs", "A"));
+    context.expandVS(options, DUMMY_URL);
+    Mockito.verify(terminologyClient, times(2)).expandValueset(any(), any(Parameters.class));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"system-version", "force-system-version"})
+  void testAnExpansionFollowsTheVersionTheValueSetPins(String param) throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ctxt.cacheResource(codeSystem("http://example.org/cs", "2.0", "two"));
+    ValueSet vs = declare(usesCs(), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, param, "http://example.org/cs|1.0");
+    ctxt.cacheResource(vs);
+    CodeSystem was = codeSystem("http://example.org/cs", "1.0", "one");
+    CodeSystem edited = codeSystem("http://example.org/cs", "1.0", "one, edited");
+    assertAnswerFollowsTheDefinition(ctxt, was, edited, "one;", "one, edited;", () -> expand(ctxt, vs));
+  }
+
+  @Test
+  void testAnExpansionFollowsTheSupplementTheValueSetUses() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ctxt.cacheResource(codeSystem("http://example.org/cs", "A"));
+    ValueSet vs = declare(usesCs(), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, "useSupplement", "http://example.org/supp");
+    ctxt.cacheResource(vs);
+    CodeSystem was = supplement("http://example.org/supp", "http://example.org/cs", null);
+    was.getConceptFirstRep().addDesignation().setLanguage("de").setValue("eins");
+    CodeSystem edited = supplement("http://example.org/supp", "http://example.org/cs", null);
+    edited.getConceptFirstRep().addDesignation().setLanguage("de").setValue("zwei");
+    assertAnswerFollowsTheDefinition(ctxt, was, edited, "A;eins;", "A;zwei;", () -> expand(ctxt, vs));
   }
 
   @Test
@@ -1056,7 +1521,8 @@ public class BaseWorkerContextTests {
     context.cacheResource(codeSystem("http://example.org/cs", "core"));
     TerminologyCache next = new TerminologyCache(new Object(), folder.toString());
     context.initTxCache(next);
-    assertNotNull(lookUp(next, vs));
+    // asked before THO is loaded, it is a different question
+    assertNull(lookUp(next, vs));
     context.cacheResource(codeSystem("http://example.org/cs", "THO"));
     assertNotNull(lookUp(next, vs));
     context.cacheResource(codeSystem("http://example.org/cs", "THO, edited"));
@@ -1565,8 +2031,8 @@ public class BaseWorkerContextTests {
     vs.getCompose().setInactive(true).addInclude().setSystem(sct).addValueSet(imported.getUrl());
 
     // the server answers for both includes, as an earlier build left them in the tx cache
-    cacheIncludeAnswer(cache, imported.getCompose().getIncludeFirstRep(), loinc, "8867-4");
-    cacheIncludeAnswer(cache, vs.getCompose().getIncludeFirstRep(), sct, "22298006");
+    cacheIncludeAnswer(ctxt, cache, imported.getCompose().getIncludeFirstRep(), loinc, "8867-4");
+    cacheIncludeAnswer(ctxt, cache, vs.getCompose().getIncludeFirstRep(), sct, "22298006");
 
     ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
     assertNull(res.getError());
@@ -1604,13 +2070,13 @@ public class BaseWorkerContextTests {
     assertEquals(Set.of(loincSupplement.getUrl(), ucumSupplement.getUrl()), sent);
   }
 
-  private void cacheIncludeAnswer(TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
+  private void cacheIncludeAnswer(SimpleWorkerContext ctxt, TerminologyCache cache, ValueSet.ConceptSetComponent inc, String system, String code) {
     ValueSet include = new ValueSet();
     include.setStatus(Enumerations.PublicationStatus.ACTIVE);
     include.getCompose().setInactive(true).getInclude().add(inc.copy());
     ValueSet answer = new ValueSet();
     answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
-    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+    cache.cacheExpansion(includeToken(ctxt, cache, include), new ValueSetExpansionOutcome(answer), false);
   }
 
   private void assertCachedIncludeSeesSupplement(String supplementTarget, Parameters expansionParameters) throws Exception {
@@ -1642,7 +2108,7 @@ public class BaseWorkerContextTests {
     include.getCompose().setInactive(true).getInclude().add(vs.getCompose().getIncludeFirstRep().copy());
     ValueSet answer = new ValueSet();
     answer.getExpansion().setTotal(1).addContains().setSystem(sct).setCode("22298006").setDisplay("Myocardial infarction");
-    cache.cacheExpansion(cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false)), new ValueSetExpansionOutcome(answer), false);
+    cache.cacheExpansion(includeToken(ctxt, cache, include), new ValueSetExpansionOutcome(answer), false);
 
     ValueSetExpansionOutcome res = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
     // the supplements are collected in a copy, not in the context's expansion parameters
@@ -1650,33 +2116,42 @@ public class BaseWorkerContextTests {
     return res;
   }
 
-  /** an edited supplement drops the cached includes of the system it supplements, and only those */
+  /** an edited supplement is a different key for the includes of the system it supplements, and only those */
   @Test
-  void changedSupplementClearsCachedIncludeOfItsSystem() throws Exception {
+  void changedSupplementIsADifferentKeyForAnIncludeOfItsSystem() throws Exception {
     String sct = "http://snomed.info/sct";
     String supplementUrl = "http://example.org/fhir/CodeSystem/sct-supplement";
     SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder().fromNothing();
     TerminologyCache cache = new TerminologyCache(new Object(), null);
     ctxt.initTxCache(cache);
-    CodeSystem supplement = supplement(supplementUrl, sct, "A");
+    CodeSystem supplement = globalSupplement(supplementUrl, sct, "A");
     ctxt.cacheResource(supplement);
     TerminologyCache.CacheToken sctInclude = cacheInclude(ctxt, cache, sct, "22298006");
     TerminologyCache.CacheToken loincInclude = cacheInclude(ctxt, cache, "http://loinc.org", "8867-4");
 
     ctxt.dropResource(supplement);
-    ctxt.cacheResource(supplement(supplementUrl, sct, "A changed"));
+    ctxt.cacheResource(globalSupplement(supplementUrl, sct, "A changed"));
 
-    assertNull(cache.getExpansion(sctInclude));
-    assertNotNull(cache.getExpansion(loincInclude));
+    assertNotEquals(sctInclude.getRequest(), includeToken(ctxt, cache, include(sct, "22298006")).getRequest());
+    assertEquals(loincInclude.getRequest(), includeToken(ctxt, cache, include("http://loinc.org", "8867-4")).getRequest());
+  }
+
+  private static ValueSet include(String system, String code) {
+    ValueSet include = new ValueSet();
+    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
+    include.getCompose().setInactive(true).addInclude().setSystem(system).addConcept().setCode(code);
+    return include;
+  }
+
+  private static TerminologyCache.CacheToken includeToken(SimpleWorkerContext ctxt, TerminologyCache cache, ValueSet include) {
+    TerminologyCache.CacheToken token = cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false));
+    cache.addDefinitions(token, () -> new TxDefinitionsHasher(ctxt).hash(include, false, List.of(), ctxt.getExpansionParameters()));
+    return token;
   }
 
   /** an include's server answer, cached as the context caches it */
   private TerminologyCache.CacheToken cacheInclude(SimpleWorkerContext ctxt, TerminologyCache cache, String system, String code) {
-    ValueSet include = new ValueSet();
-    include.setStatus(Enumerations.PublicationStatus.ACTIVE);
-    include.getCompose().setInactive(true).addInclude().setSystem(system).addConcept().setCode(code);
-    TerminologyCache.CacheToken token = cache.generateExpandToken(include, new ExpansionOptions().withHierarchical(false));
-    token.setDependencies(() -> ctxt.findExpansionDependencies(include, ctxt.getExpansionParameters()));
+    TerminologyCache.CacheToken token = includeToken(ctxt, cache, include(system, code));
     ValueSet answer = new ValueSet();
     answer.getExpansion().setTotal(1).addContains().setSystem(system).setCode(code);
     cache.cacheExpansion(token, new ValueSetExpansionOutcome(answer), false);
@@ -1895,9 +2370,10 @@ public class BaseWorkerContextTests {
   }
 
   /**
-   * A value set the server holds goes by reference, so it isn't in the request to stop the walk of what the request
+   * A value set the server held went by reference, so it wasn't in the request to stop the walk of what the request
    * depends on: with A and B importing each other and both held, building the request recursed until the stack
-   * overflowed. Not held, each is sent once, as before
+   * overflowed. The walk now puts each in once, marked as one the server might hold, whatever it holds; the ones it
+   * holds are taken out when the request is made (resolveHeld)
    */
   @ParameterizedTest
   @ValueSource(booleans = {true, false})
@@ -1910,16 +2386,104 @@ public class BaseWorkerContextTests {
       ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
       context.cacheResource(a);
       context.cacheResource(b);
-      if (held) {
-        tc.addToCache(a);
-        tc.addToCache(b);
-      }
       Parameters pin = new Parameters();
-      context.addServerValidationParameters(null, tc, importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a"), pin,
-        new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
 
+      assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
+      TxRequestBuilder.resolveHeld(pin, held ? Set.of(TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)) : Set.of());
       assertEquals(held ? List.of() : List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
     } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  /**
+   * The value set the request is about, when the server holds it, is named by url and version in its place: the
+   * valueSet parameter is replaced by url and valueSetVersion, ahead of the tx-resources, and those go as they would
+   */
+  @Test
+  void aHeldValueSetIsNamedByUrlAndVersionInItsPlace() throws IOException {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      Parameters pin = new Parameters();
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      assertEquals("valueSet", pin.getParameter().get(0).getName());
+
+      TxRequestBuilder.resolveHeld(pin, Set.of(TerminologyClientContext.cacheKey(op)));
+
+      assertNull(pin.getParameter("valueSet"));
+      assertEquals("url", pin.getParameter().get(0).getName());
+      assertEquals(op.getUrl(), pin.getParameter().get(0).getValue().primitiveValue());
+      assertEquals("valueSetVersion", pin.getParameter().get(1).getName());
+      assertEquals("1", pin.getParameter().get(1).getValue().primitiveValue());
+      assertEquals(List.of(a.getVUrl(), b.getVUrl()), txResources(pin));
+    } finally {
+      TerminologyClientContext.setCanUseCacheId(false);
+      TerminologyClientContext.setAllowNonConformantServers(false);
+    }
+  }
+
+  /**
+   * A request built while a new cache is being started marks what the server might hold, like any other: whether it
+   * holds them is decided when the request is admitted, once the new cache is there. It wasn't marked (the builder
+   * asked whether the cache was in use, which it isn't while it starts), so what it sent wasn't recorded, and the next
+   * request that needed it sent it again: a re-send, which a server may refuse
+   */
+  @Test
+  void aRequestBuiltWhileANewCacheIsStartingIsMarked() throws Exception {
+    TerminologyClientContext.setAllowNonConformantServers(true);
+    TerminologyClientContext.setCanUseCacheId(true);
+    java.util.concurrent.ExecutorService thread = java.util.concurrent.Executors.newSingleThreadExecutor();
+    java.util.concurrent.CountDownLatch starting = new java.util.concurrent.CountDownLatch(1);
+    java.util.concurrent.CountDownLatch gate = new java.util.concurrent.CountDownLatch(1);
+    try {
+      TerminologyClientContext tc = masterWithCache(true);
+      Parameters restarted = new Parameters();
+      restarted.addParameter().setName("cache-id").setValue(new IdType("cid-2"));
+      Mockito.lenient().when(terminologyClient.cacheControl(eq(ITerminologyClient5.CacheControlMode.START_CACHE), any())).thenAnswer(inv -> {
+        starting.countDown();
+        assertTrue(gate.await(10, java.util.concurrent.TimeUnit.SECONDS));
+        return restarted;
+      });
+      org.hl7.fhir.r5.model.OperationOutcome oo = new org.hl7.fhir.r5.model.OperationOutcome();
+      oo.addIssue().setSeverity(org.hl7.fhir.r5.model.OperationOutcome.IssueSeverity.ERROR).setCode(org.hl7.fhir.r5.model.OperationOutcome.IssueType.NOTFOUND).getDetails()
+        .addCoding("http://hl7.org/fhir/tools/CodeSystem/tx-issue-type", "cache-id-unknown", null);
+      EFhirClientException gone = new EFhirClientException(404, "The cache was dropped", oo);
+      // another thread's request finds the cache gone, and starts a new one: held open until the gate opens
+      java.util.concurrent.Future<String> lost = thread.submit(() -> tc.send(again -> {
+        if (!again) {
+          throw gone;
+        }
+        return "answered";
+      }));
+      assertTrue(starting.await(10, java.util.concurrent.TimeUnit.SECONDS));
+      assertFalse(tc.usingCache(), "the new cache isn't there yet");
+
+      ValueSet a = importing("http://example.org/ValueSet/a", "http://example.org/ValueSet/b");
+      ValueSet b = importing("http://example.org/ValueSet/b", "http://example.org/ValueSet/a");
+      context.cacheResource(a);
+      context.cacheResource(b);
+      Parameters pin = new Parameters();
+      ValueSet op = importing("http://example.org/ValueSet/op", "http://example.org/ValueSet/a");
+      context.addServerValidationParameters(null, tc, op, pin, new ValidationOptions(FhirPublication.fromCode(context.getVersion())));
+      assertEquals(Set.of(TerminologyClientContext.cacheKey(op), TerminologyClientContext.cacheKey(a), TerminologyClientContext.cacheKey(b)), TxRequestBuilder.heldCandidates(pin));
+
+      gate.countDown();
+      assertEquals("answered", lost.get(10, java.util.concurrent.TimeUnit.SECONDS));
+      assertTrue(tc.usingCache());
+    } finally {
+      gate.countDown();
+      thread.shutdownNow();
       TerminologyClientContext.setCanUseCacheId(false);
       TerminologyClientContext.setAllowNonConformantServers(false);
     }

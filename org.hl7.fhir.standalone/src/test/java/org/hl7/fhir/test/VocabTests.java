@@ -149,10 +149,11 @@ public class VocabTests {
   private void testExpansion(TestDetails test, ValueSet sourceVS, ValueSet targetVS) throws Exception {
     ValueSetExpansionOutcome outcome = context.expandVS(new ExpansionOptions().withCacheOk(false).withHierarchical(test.getParameters().containsKey("hierarchical")).withIncompleteOk(true), sourceVS);
     if (outcome.isOk()) {
-      outcome.getValueset().getExpansion().setIdentifier(null);
-      outcome.getValueset().getExpansion().setTimestamp(null);
+      ValueSet expanded = outcome.getValueset().copy(Base.COPY_NOTHING); // the outcome's is frozen
+      expanded.getExpansion().setIdentifier(null);
+      expanded.getExpansion().setTimestamp(null);
       String expected = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(targetVS);
-      String actual = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(outcome.getValueset());
+      String actual = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(expanded);
       String expectedFileName = CompareUtilities.tempFile("vocab", test.getId() + ".expected.html");
       String actualFileName = CompareUtilities.tempFile("vocab", test.getId() + ".actual.html");
       FileUtilities.stringToFile(expected, expectedFileName);

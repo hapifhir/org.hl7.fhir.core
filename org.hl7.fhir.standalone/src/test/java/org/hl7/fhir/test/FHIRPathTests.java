@@ -113,9 +113,11 @@ public class FHIRPathTests {
   private static boolean hackerRun;
   private final Map<String, Base> resources = new HashMap<String, Base>();
   private static SimpleWorkerContext context;
+  private static TimeZone originalTimeZone;
 
   @BeforeAll
   static void setUp() throws Exception {
+    originalTimeZone = TimeZone.getDefault();
     typeWarnings = FHIRPathTypeWarnings.load("r6");
     context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
     if (!context.hasPackage("hl7.cda.us.ccda", null)) {
@@ -132,6 +134,9 @@ public class FHIRPathTests {
 
   @AfterAll
   static void tearDown() {
+    // test() changes it. A date without a timezone is read in the default one, so leaving it changed breaks tests
+    // that run after these and compare dates (e.g. SnapShotGenerationTests)
+    TimeZone.setDefault(originalTimeZone);
     context = null;
     fp = null;
   }

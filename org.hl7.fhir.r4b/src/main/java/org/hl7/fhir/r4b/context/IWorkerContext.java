@@ -911,10 +911,6 @@ public interface IWorkerContext {
 
   public PackageDetails getPackage(PackageVersion pack);
 
-  public int getClientRetryCount();
-
-  public IWorkerContext setClientRetryCount(int value);
-
   public TimeTracker clock();
 
   public PackageVersion getPackageForUrl(String url);

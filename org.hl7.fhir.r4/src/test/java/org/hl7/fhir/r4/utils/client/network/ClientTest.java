@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.RecordedRequest;
 import org.hl7.fhir.r4.context.HTMLClientLogger;
 import org.hl7.fhir.r4.formats.JsonParser;
 import org.hl7.fhir.r4.model.*;
+import org.hl7.fhir.r4.utils.client.EFhirClientException;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.settings.FhirSettingsPOJO;
 import org.junit.jupiter.api.AfterAll;
@@ -20,8 +21,6 @@ import org.mockito.Mockito;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Random;
-import java.util.concurrent.TimeUnit;
 
 public class ClientTest {
   private static final long TIMEOUT = 5000;
@@ -73,40 +72,15 @@ public class ClientTest {
   }
 
   @Test
-  @DisplayName("GET request, test client retries after timeout failure.")
-  void test_get_retries_with_timeout() throws IOException, URISyntaxException {
-    int failedAttempts = new Random().nextInt(5) + 1;
-    System.out.println("Simulating <" + failedAttempts + "> failed connections (timeouts) before success.");
-    for (int i = 0; i < failedAttempts; i++) {
-      server.enqueue(new MockResponse().setHeadersDelay(TIMEOUT * 10, TimeUnit.MILLISECONDS)
-        .setBody(new String(generateResourceBytes(patient))));
-    }
+  @DisplayName("GET request: a failure is not retried.")
+  void test_get_failure_is_not_retried() throws IOException, URISyntaxException {
+    server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
     server.enqueue(new MockResponse().setBody(new String(generateResourceBytes(patient))));
-    client.setRetryCount(failedAttempts + 1);
 
-    ResourceRequest<Resource> resourceRequest = client.issueGetResourceRequest(new URI(serverUrl.toString()), "json",
-      null, null, TIMEOUT);
-    Assertions.assertTrue(resourceRequest.isSuccessfulRequest());
-    Assertions.assertTrue(patient.equalsDeep(resourceRequest.getPayload()),
-      "GET request returned resource does not match expected.");
-  }
-
-  @Test
-  @DisplayName("GET request, test client retries after bad response.")
-  void test_get_retries_with_unsuccessful_response() throws IOException, URISyntaxException {
-    int failedAttempts = new Random().nextInt(5) + 1;
-    System.out.println("Simulating <" + failedAttempts + "> failed connections (bad response codes) before success.");
-    for (int i = 0; i < failedAttempts; i++) {
-      server.enqueue(new MockResponse().setResponseCode(400 + i).setBody(new String(generateResourceBytes(patient))));
-    }
-    server.enqueue(new MockResponse().setBody(new String(generateResourceBytes(patient))));
-    client.setRetryCount(failedAttempts + 1);
-
-    ResourceRequest<Resource> resourceRequest = client.issueGetResourceRequest(new URI(serverUrl.toString()), "json",
-      null, null, TIMEOUT);
-    Assertions.assertTrue(resourceRequest.isSuccessfulRequest());
-    Assertions.assertTrue(patient.equalsDeep(resourceRequest.getPayload()),
-      "GET request returned resource does not match expected.");
+    EFhirClientException e = Assertions.assertThrows(EFhirClientException.class, () -> client.issueGetResourceRequest(new URI(serverUrl.toString()), "json",
+      null, null, TIMEOUT));
+    Assertions.assertEquals(500, e.getCode());
+    Assertions.assertEquals(1, server.getRequestCount(), "sent once");
   }
 
   @Test
@@ -137,6 +111,18 @@ public class ClientTest {
     RecordedRequest recordedRequest = server.takeRequest();
     Assertions.assertArrayEquals(payload, recordedRequest.getBody().readByteArray(),
       "POST request payload does not match send data.");
+  }
+
+  @Test
+  @DisplayName("POST request: a failure is not retried.")
+  void test_post_failure_is_not_retried() throws IOException, URISyntaxException {
+    byte[] payload = ByteUtils.resourceToByteArray(patient, true, false, false);
+    server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
+    server.enqueue(new MockResponse().setResponseCode(200).setBody(new String(payload)));
+
+    URI uri = new URI(serverUrl.toString());
+    Assertions.assertThrows(EFhirClientException.class, () -> client.issuePostRequest(uri, payload, "xml", null, TIMEOUT));
+    Assertions.assertEquals(1, server.getRequestCount(), "sent once");
   }
 
   @Test

@@ -83,7 +83,7 @@ class FHIRToolingClientTest {
       .thenReturn(new ResourceRequest<>(new OperationOutcome(CONTEXT), 200, "location"));
     //BUNDLE REQ
     Mockito.when(mockClient.executeBundleRequest(Mockito.any(HTTPRequest.class), Mockito.anyString(),
-        ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyInt(), Mockito.anyLong()))
+        ArgumentMatchers.any(), Mockito.anyString(), Mockito.anyLong()))
       .thenReturn(generateBundle());
     toolingClient = new FHIRToolingClient(TX_ADDR, "fhir/test-cases", CONTEXT);
     toolingClient.setClient(mockClient);
@@ -409,5 +409,23 @@ class FHIRToolingClientTest {
 
     Iterable<HTTPHeader> argumentCaptorValue = headersArgumentCaptor.getValue();
     checkHeaders(argumentCaptorValue);
+  }
+
+  /** a search carries the client's headers, and the cache id, like any other request */
+  @Test
+  void searchSendsTheClientHeadersAndTheCacheId() throws IOException {
+    Mockito.when(mockClient.issueGetFeedRequest(Mockito.any(URI.class), Mockito.anyString(), ArgumentMatchers.any()))
+      .thenReturn(new Bundle(CONTEXT));
+    toolingClient.setClientHeaders(getHeaders());
+    toolingClient.setCacheId("c1");
+    toolingClient.search("CodeSystem", "?url=http://example.org/cs");
+    Mockito.verify(mockClient).issueGetFeedRequest(ArgumentMatchers.any(URI.class), ArgumentMatchers.anyString(),
+      headersArgumentCaptor.capture());
+    checkHeaders(headersArgumentCaptor.getValue());
+    boolean cacheId = false;
+    for (HTTPHeader h : headersArgumentCaptor.getValue()) {
+      cacheId = cacheId || (FHIRToolingClient.CACHE_ID_HEADER.equals(h.getName()) && "c1".equals(h.getValue()));
+    }
+    assertTrue(cacheId, "the cache id is sent");
   }
 }

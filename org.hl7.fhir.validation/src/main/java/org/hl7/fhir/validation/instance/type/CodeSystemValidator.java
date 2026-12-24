@@ -16,6 +16,7 @@ import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
+import org.hl7.fhir.standalone.context.CanonicalResourceManager;
 import org.hl7.fhir.utilities.CanonicalPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
@@ -219,6 +220,9 @@ public class CodeSystemValidator extends BaseValidator {
             if (!checkSupplementConcepts) {
               hint(valContext.getFrame(), errors, "2026-08-11", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_TOO_MANY_CODES, concepts.size(), codeLimit);
             }
+            // when the supplement has the url of the code system (reported on the url, see metaChecks), nothing can be
+            // validated against the code system once the supplement is loaded: say it once, not for every concept
+            checkSupplementConcepts = checkSupplementConcepts && !CanonicalResourceManager.isSupplementWithCodeSystemUrl(cs.getNamedChildValue("url", false), supp);
             CanonicalPair suppCanonical = new CanonicalPair(supp);
             // an extension-codes supplement defines codes in the code spaces the code system reserves for
             // users (codesystem-reservedCodeSpace): those codes aren't in the code system, so they aren't checked
