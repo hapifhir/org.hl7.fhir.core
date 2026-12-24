@@ -62,4 +62,41 @@ public class ValueSet40_50Test {
     Assertions.assertEquals("none of the ones we don't", back.getScope().getExclusionCriteria());
     Assertions.assertFalse(back.hasExtension("http://hl7.org/fhir/StructureDefinition/valueset-scope"));
   }
+
+  @Test
+  @DisplayName("Test ValueSet.expansion.property without a uri R5 <-> R4: no uri sub-extension without a value")
+  void testExpansionPropertyWithoutUri40_50() {
+    org.hl7.fhir.r5.model.ValueSet r5 = new org.hl7.fhir.r5.model.ValueSet();
+    r5.setUrl("http://example.org/fhir/ValueSet/property-test");
+    r5.getExpansion().addProperty().setCode("parent").setUri("http://hl7.org/fhir/concept-properties#parent");
+    r5.getExpansion().addProperty().setCode("local");
+
+    org.hl7.fhir.r4.model.ValueSet r4 = (org.hl7.fhir.r4.model.ValueSet) VersionConvertorFactory_40_50.convertResource(r5);
+    java.util.List<org.hl7.fhir.r4.model.Extension> props = r4.getExpansion().getExtensionsByUrl(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VS_EXP_PROP);
+    Assertions.assertEquals(2, props.size());
+    for (org.hl7.fhir.r4.model.Extension prop : props) {
+      for (org.hl7.fhir.r4.model.Extension part : prop.getExtension()) {
+        Assertions.assertTrue(part.hasValue(), "sub-extension " + part.getUrl() + " has no value");
+      }
+    }
+    Assertions.assertFalse(props.get(1).hasExtension("uri"));
+
+    org.hl7.fhir.r5.model.ValueSet back = (org.hl7.fhir.r5.model.ValueSet) VersionConvertorFactory_40_50.convertResource(r4);
+    Assertions.assertTrue(r5.equalsDeep(back));
+  }
+
+  @Test
+  @DisplayName("Test an R4 ValueSet.expansion.property whose uri sub-extension has no value reads as a property without a uri")
+  void testValuelessUriSubExtension40_50() {
+    org.hl7.fhir.r4.model.ValueSet r4 = new org.hl7.fhir.r4.model.ValueSet();
+    r4.setUrl("http://example.org/fhir/ValueSet/property-test");
+    org.hl7.fhir.r4.model.Extension prop = r4.getExpansion().addExtension().setUrl(org.hl7.fhir.convertors.VersionConvertorConstants.EXT_VS_EXP_PROP);
+    prop.addExtension().setUrl("code").setValue(new org.hl7.fhir.r4.model.CodeType("local"));
+    prop.addExtension().setUrl("uri");
+
+    org.hl7.fhir.r5.model.ValueSet r5 = (org.hl7.fhir.r5.model.ValueSet) VersionConvertorFactory_40_50.convertResource(r4);
+    Assertions.assertEquals(1, r5.getExpansion().getProperty().size());
+    Assertions.assertEquals("local", r5.getExpansion().getProperty().get(0).getCode());
+    Assertions.assertFalse(r5.getExpansion().getProperty().get(0).hasUri());
+  }
 }
