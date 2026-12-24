@@ -6,14 +6,12 @@ import org.hl7.fhir.core.generator.analysis.TypeInfo;
 import org.hl7.fhir.core.generator.engine.Definitions;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ValueSet;
-import org.hl7.fhir.r5.model.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 
 import java.io.OutputStreamWriter;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -304,10 +302,8 @@ public class JavaConverterGenerator {
       b.append("  // unable to expand "+(vs == null ? "??" : vs.getUrl())+" - convert"+en+" must be written by hand\n\n");
       return;
     }
-    List<String> consts = new ArrayList<>();
-    for (ValueSetExpansionContainsComponent c : vse.getExpansion().getContains()) {
-      consts.add(JavaBaseGenerator.makeConst(Utilities.camelCase(c.getCode())).toUpperCase());
-    }
+    // mapped by code, not by constant name: the two models don't always give a code the same constant
+    // (CC0-1.0 is CC0_1_0 in R5 and CC01_0 in R6). A code the other version doesn't have is NULL
     for (int i = 0; i < 2; i++) {
       boolean toN = i == 0;
       String sE = toN ? r5E : nE;
@@ -322,15 +318,13 @@ public class JavaConverterGenerator {
       b.append("    if (src.getValue() == null) {\n");
       b.append("      tgt.setValue(null);\n");
       b.append("    } else {\n");
-      b.append("      switch (src.getValue()) {\n");
-      for (String c : consts) {
-        b.append("        case "+c+":\n");
-        b.append("          tgt.setValue("+tE+"."+c+");\n");
-        b.append("          break;\n");
-      }
-      b.append("        default:\n");
-      b.append("          tgt.setValue("+tE+".NULL);\n");
+      b.append("      String code = src.getValue().toCode();\n");
+      b.append("      tgt.setValue("+tE+".NULL);\n");
+      b.append("      for ("+tE+" v : "+tE+".values()) {\n");
+      b.append("        if (v != "+tE+".NULL && v.toCode().equals(code)) {\n");
+      b.append("          tgt.setValue(v);\n");
       b.append("          break;\n");
+      b.append("        }\n");
       b.append("      }\n");
       b.append("    }\n");
       b.append("    return tgt;\n");
