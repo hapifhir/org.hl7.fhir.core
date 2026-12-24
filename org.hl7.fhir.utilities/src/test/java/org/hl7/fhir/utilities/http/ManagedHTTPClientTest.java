@@ -4,6 +4,7 @@ import okhttp3.HttpUrl;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,11 +17,13 @@ import org.mockito.Mockito;
 
 import java.io.IOException;
 import java.net.InetAddress;
+import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 
@@ -248,11 +251,12 @@ public class ManagedHTTPClientTest {
     return urls;
   }
 
+  /** a request the server answered, or that timed out, is sent once: a failure is the caller's to deal with (see ManagedHTTPClient.SHARED_CLIENT) */
   @Nested
-  class Retries {
+  class NoRetries {
 
     @Test
-    void singleFailureThenSuccessIsRetriedOnce() throws IOException, InterruptedException {
+    void aServerErrorIsReturnedNotRetried() throws IOException, InterruptedException {
       server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
       server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
@@ -260,57 +264,69 @@ public class ManagedHTTPClientTest {
 
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
-      assertThat(res.getCode()).isEqualTo(200);
-      assertThat(res.getContentAsString()).isEqualTo("Monkeys");
-      assertThat(server.getRequestCount()).isEqualTo(2);
+      assertThat(res.getCode()).isEqualTo(500);
+      assertThat(res.getContentAsString()).isEqualTo("Server Error");
+      assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
     @Test
-    void exhaustingDefaultRetriesReturnsLastFailureResponse() throws IOException, InterruptedException {
-      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error 1"));
-      server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error 2"));
+    void aClientErrorIsReturnedNotRetried() throws IOException, InterruptedException {
+      server.enqueue(new MockResponse().setResponseCode(422).setBody("Refused"));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
       ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
 
       HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
 
-      // Default retries is 1, i.e. 2 total attempts; once both fail, the last failure response is
-      // returned rather than retried indefinitely or thrown.
-      assertThat(res.getCode()).isEqualTo(500);
-      assertThat(res.getContentAsString()).isEqualTo("Server Error 2");
-      assertThat(server.getRequestCount()).isEqualTo(2);
+      assertThat(res.getCode()).isEqualTo(422);
+      assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
     @Test
-    void zeroRetriesMeansExactlyOneAttempt() throws IOException, InterruptedException {
+    void aTimeoutIsAnErrorNotRetried() {
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Too late").setHeadersDelay(2, TimeUnit.SECONDS));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false)
+        .timeout(200L).timeoutUnit(TimeUnit.MILLISECONDS).build();
+
+      assertThrows(SocketTimeoutException.class, () -> httpClient.get(server.url("resource").url().toString(), "application/json"));
+      assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+
+    @Test
+    void aPostThatFailsIsSentOnce() throws IOException {
       server.enqueue(new MockResponse().setResponseCode(500).setBody("Server Error"));
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
-      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(0).ssrfProtectionEnabled(false).build();
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
 
-      HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
+      HTTPResult res = httpClient.post(server.url("resource").url().toString(), "text/plain", "body".getBytes(), "application/json");
 
       assertThat(res.getCode()).isEqualTo(500);
       assertThat(server.getRequestCount()).isEqualTo(1);
     }
 
+    /** the one retry there is (OkHttp's): a pooled connection that the server closes without answering. The request can arrive twice */
     @Test
-    void configuredRetryCountIsHonoured() throws IOException, InterruptedException {
-      int retries = 3;
-      for (int i = 0; i < retries; i++) {
-        server.enqueue(new MockResponse().setResponseCode(503).setBody("Unavailable"));
-      }
+    void aPostOnAPooledConnectionThatIsClosedIsSentAgain() throws IOException, InterruptedException {
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Pumas"));
+      server.enqueue(new MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST));
       server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
 
-      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().retries(retries).ssrfProtectionEnabled(false).build();
+      ManagedHTTPClient httpClient = ManagedHTTPClient.builder().ssrfProtectionEnabled(false).build();
+      String url = server.url("resource").url().toString();
+      httpClient.get(url, "application/json");
+      HTTPResult res = httpClient.post(url, "text/plain", "body".getBytes(), "application/json");
 
-      HTTPResult res = httpClient.get(server.url("resource").url().toString(), "application/json");
-
-      assertThat(res.getCode()).isEqualTo(200);
-      assertThat(server.getRequestCount()).isEqualTo(retries + 1);
+      assertThat(res.getContentAsString()).isEqualTo("Monkeys");
+      server.takeRequest();
+      assertThat(server.takeRequest().getBody().readUtf8()).isEqualTo("body");
+      assertThat(server.takeRequest().getBody().readUtf8()).isEqualTo("body");
     }
 
     @Test
-    void redirectResponseIsNotTreatedAsFailureNeedingRetry() throws IOException, InterruptedException {
+    void aRedirectIsFollowedOnce() throws IOException, InterruptedException {
       HttpUrl target = server.url("target");
       server.enqueue(
         new MockResponse()
@@ -323,8 +339,7 @@ public class ManagedHTTPClientTest {
       HTTPResult res = httpClient.get(server.url("start").url().toString(), "application/json");
 
       assertThat(res.getCode()).isEqualTo(200);
-      // One request per hop - if redirects were (mis)treated as retryable failures, the initial
-      // hop alone would consume both queued responses before the client ever saw the redirect.
+      // one request per hop
       assertThat(server.getRequestCount()).isEqualTo(2);
     }
   }

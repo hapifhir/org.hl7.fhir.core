@@ -65,7 +65,7 @@ import java.util.*;
  * client headers, the format, the languages, the request id provider, the timeouts, the maximum record count,
  * the network client, the address - throws an IllegalStateException. Some things can change at any time,
  * frozen or not: the cache id (setCacheId), which the server issues and can lose while the client is in use,
- * and the user agent, logger, retry count and timeout factor, which a worker context passes on to its clients
+ * and the user agent, logger and timeout factor, which a worker context passes on to its clients
  * whenever the application sets them. A terminology client manager freezes every client it owns.
  * See FHIRBaseToolingClient
  * <p>
@@ -418,7 +418,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
     recordUse();
     Bundle feed = null;
     try {
-      feed = client.issueGetFeedRequest(new URI(url), getPreferredResourceFormat());
+      feed = client.issueGetFeedRequest(new URI(url), getPreferredResourceFormat(), generateHeaders(false));
     } catch (Exception e) {
       handleException("An error has occurred while trying to read a bundle", e);
     }
@@ -579,17 +579,6 @@ public class FHIRToolingClient extends FHIRBaseToolingClient{
    */
   public void setLogger(ToolingClientLogger logger) {
     client.setLogger(logger);
-  }
-
-  public int getRetryCount() {
-    return client.getRetryCount();
-  }
-
-  /**
-   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
-   */
-  public void setRetryCount(int retryCount) {
-    client.setRetryCount(retryCount);
   }
 
 

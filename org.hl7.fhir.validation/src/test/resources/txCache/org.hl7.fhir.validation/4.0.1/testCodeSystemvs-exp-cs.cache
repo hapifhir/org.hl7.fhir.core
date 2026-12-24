@@ -55,9 +55,8 @@
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "-6346040456793264148"}####
 e: {
-  "class" : "UNKNOWN",
   "source" : tx-dev.fhir.org,
   "valueSet" : {
   "resourceType" : "ValueSet",
@@ -67,8 +66,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:987639cc-0799-45e3-a5ce-d11cc2d67396",
-    "timestamp" : "2026-12-06T05:16:23.022Z",
+    "identifier" : "urn:uuid:543c615e-70ee-457b-aab7-bdd31d25ec27",
+    "timestamp" : "2026-12-23T21:47:32.468Z",
     "total" : 2,
     "parameter" : [{
       "name" : "displayLanguage",
@@ -158,9 +157,8 @@ e: {
     "name" : "excludeNested",
     "valueBoolean" : true
   }]
-}}####
+}, "definitions": "8311300385311523439"}####
 e: {
-  "class" : "UNKNOWN",
   "source" : tx-dev.fhir.org,
   "valueSet" : {
   "resourceType" : "ValueSet",
@@ -170,8 +168,8 @@ e: {
   "status" : "active",
   "experimental" : true,
   "expansion" : {
-    "identifier" : "urn:uuid:c7d12e7d-3469-4a33-a2fc-d12f7975196a",
-    "timestamp" : "2026-12-06T05:16:23.473Z",
+    "identifier" : "urn:uuid:13e6328e-a25c-4144-bee6-148ec5a46977",
+    "timestamp" : "2026-12-23T21:47:32.917Z",
     "total" : 2,
     "parameter" : [{
       "name" : "excludeNested",
@@ -217,108 +215,6 @@ e: {
   "version" : "0.9.0",
   "code" : "a",
   "display" : "Alpha"
-}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "exampleOK":"true", "membershipOnly":"false", "displayWarningMode":"true", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "code" : "a",
-  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "version" : "0.9.0",
-  "severity" : "error",
-  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known",
-  "class" : "CODESYSTEM_UNSUPPORTED",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "unknown-systems" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "UNKNOWN_CODESYSTEM_VERSION_NONE"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "not-found",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-found"
-      }],
-      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known"
-    },
-    "expression" : ["Coding.system"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "version" : "0.9.0",
-  "code" : "b",
-  "display" : "Beta"
-}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "exampleOK":"true", "membershipOnly":"false", "displayWarningMode":"true", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}}####
-v: {
-  "code" : "b",
-  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "version" : "0.9.0",
-  "severity" : "error",
-  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known",
-  "class" : "CODESYSTEM_UNSUPPORTED",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "unknown-systems" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "UNKNOWN_CODESYSTEM_VERSION_NONE"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "not-found",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-found"
-      }],
-      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known"
-    },
-    "expression" : ["Coding.system"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
-  "version" : "0.9.0",
-  "code" : "a",
-  "display" : "Alpha"
 }, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "exampleOK":"true", "membershipOnly":"false", "displayWarningMode":"true", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"ValueSet[http://hl7.org/fhir/test/ValueSet/vs-exp-contains-version-different|1.0.0]", "profile": {
   "resourceType" : "Parameters",
   "parameter" : [{
@@ -329,22 +225,21 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-3160794994268588635"}####
 v: {
   "code" : "a",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
   "version" : "0.9.0",
   "severity" : "error",
-  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known",
-  "class" : "CODESYSTEM_UNSUPPORTED",
+  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0",
+  "class" : "CODESYSTEM_UNSUPPORTED_VERSION",
   "server" : "https://tx-dev.fhir.org/r4",
-  "unknown-systems" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
     "extension" : [{
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "UNKNOWN_CODESYSTEM_VERSION_NONE"
+      "valueString" : "UNKNOWN_CODESYSTEM_VERSION"
     },
     {
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
@@ -357,7 +252,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "not-found"
       }],
-      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known"
+      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0"
     },
     "expression" : ["Coding.system"]
   }]
@@ -380,22 +275,21 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-3160794994268588635"}####
 v: {
   "code" : "b",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
   "version" : "0.9.0",
   "severity" : "error",
-  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known",
-  "class" : "CODESYSTEM_UNSUPPORTED",
+  "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0",
+  "class" : "CODESYSTEM_UNSUPPORTED_VERSION",
   "server" : "https://tx-dev.fhir.org/r4",
-  "unknown-systems" : "http://hl7.org/fhir/test/CodeSystem/vs-exp-cs",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
     "extension" : [{
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "UNKNOWN_CODESYSTEM_VERSION_NONE"
+      "valueString" : "UNKNOWN_CODESYSTEM_VERSION"
     },
     {
       "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
@@ -408,7 +302,7 @@ v: {
         "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
         "code" : "not-found"
       }],
-      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. No versions of this code system are known"
+      "text" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-exp-cs' version '0.9.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0"
     },
     "expression" : ["Coding.system"]
   }]

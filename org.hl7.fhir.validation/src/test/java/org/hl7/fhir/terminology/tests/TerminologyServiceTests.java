@@ -6,6 +6,7 @@ import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
+import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.OperationOutcome.IssueType;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
@@ -392,15 +393,16 @@ private static TxTestData testData;
           Assertions.fail(vse.getError());
         }
       } else {
+        ValueSet expanded = vse.getValueset().copy(Base.COPY_DATA); // the outcome's is frozen
         if (clearUrl) {
-          vse.getValueset().setUrl(null);
+          expanded.setUrl(null);
         }
         if (!p.hasParameter("excludeNested")) {
-          removeParameter(vse.getValueset(), "excludeNested");
+          removeParameter(expanded, "excludeNested");
         }
-        TxTesterSorters.sortValueSet(vse.getValueset());
-        TxTesterScrubbers.scrubValueSet(vse.getValueset(), false);
-        String vsj = new JsonParser(engine.getContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(vse.getValueset());
+        TxTesterSorters.sortValueSet(expanded);
+        TxTesterScrubbers.scrubValueSet(expanded, false);
+        String vsj = new JsonParser(engine.getContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeString(expanded);
         CompareUtilities c = new CompareUtilities(modes(), ext, vars());
         String diff = c.checkJsonSrcIsSame(id, resp, vsj);
         if (diff != null) {
@@ -440,7 +442,9 @@ private static TxTestData testData;
   private static @Nonnull OperationOutcome makeOperationOutcome(ValueSetExpansionOutcome vse) {
     OperationOutcome oo = new OperationOutcome();
     if (vse.getIssues() != null) {
-      oo.getIssueList().addAll(vse.getIssues());
+      for (OperationOutcomeIssueComponent iss : vse.getIssues()) {
+        oo.addIssue(iss.copy(org.hl7.fhir.model.Base.COPY_DATA)); // they are frozen, and get scrubbed
+      }
     } else if (vse.getErrorClass() == null) {
       Assertions.fail("Expected an error, but none received");
     } else {

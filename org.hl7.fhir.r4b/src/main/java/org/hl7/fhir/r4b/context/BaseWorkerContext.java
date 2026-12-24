@@ -2179,17 +2179,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return url;
   }
 
-  public int getClientRetryCount() {
-    return txClient == null ? 0 : txClient.getRetryCount();
-  }
-
-  public IWorkerContext setClientRetryCount(int value) {
-    if (txClient != null) {
-      txClient.setRetryCount(value);
-    }
-    return this;
-  }
-
   public String getTxCache() {
     return txCache.getFolder();
   }

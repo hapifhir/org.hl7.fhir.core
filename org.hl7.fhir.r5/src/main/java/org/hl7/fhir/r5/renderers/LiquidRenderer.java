@@ -104,13 +104,14 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       if (node.hasAttribute("id")) {
         node.setAttribute("id", context.prefixAnchor(node.getAttribute("id")));
       }
-      if ("a".equals(node.getName()) && node.hasAttribute("name")) {
+      if (("a".equals(node.getName()) || "map".equals(node.getName())) && node.hasAttribute("name")) {
         node.setAttribute("name", context.prefixAnchor(node.getAttribute("name")));
       }
       String headers = node.getAttribute("headers");
       if (headers != null) {
         StringBuilder b = new StringBuilder();
-        for (String id : Utilities.simpleSplit(headers, " ")) {
+        // the ids can be separated by any whitespace, not only a space
+        for (String id : Utilities.simpleSplit(headers.replace('\t', ' ').replace('\r', ' ').replace('\n', ' '), " ")) {
           if (!id.isEmpty()) {
             b.append(b.length() == 0 ? "" : " ").append(context.prefixAnchor(id));
           }
@@ -120,6 +121,11 @@ public class LiquidRenderer extends ResourceRenderer implements ILiquidRendering
       String href = node.getAttribute("href");
       if (href != null && href.length() > 1 && href.startsWith("#")) {
         node.setAttribute("href", context.prefixLocalHref(href));
+      }
+      // an image refers to its map by the map's name
+      String usemap = node.getAttribute("usemap");
+      if (usemap != null && usemap.length() > 1 && usemap.startsWith("#")) {
+        node.setAttribute("usemap", context.prefixLocalHref(usemap));
       }
     }
     if (node.hasChildren()) {

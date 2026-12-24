@@ -49,17 +49,18 @@ import java.util.Map;
  * is set before it is shared, and once it is frozen (freeze()) the setters for those throw an IllegalStateException.
  * A terminology client manager freezes every client it owns, so code that is handed a client by a manager (or by a
  * TerminologyClientContext) can't reconfigure it. What can still be set, at any time and from any thread, is the
- * cache id (setCacheId), which changes while the client is in use, and the user agent, logger, retry count and
+ * cache id (setCacheId), which changes while the client is in use, and the user agent, logger and
  * timeout factor, which the worker context passes on whenever the application sets them. Each setter says which
  * kind it is.
  */
 public interface ITerminologyClientN {
-  public enum CacheControlMode {START_CACHE, END_CACHE;
+  public enum CacheControlMode {START_CACHE, END_CACHE, LIST_CACHE;
 
     public String toCode() {
       switch (this) {
         case START_CACHE: return "start";
         case END_CACHE: return "end";
+        case LIST_CACHE: return "list";
         default: throw new IllegalArgumentException("Unknown cache mode: " + this);
       }
     }
@@ -83,7 +84,8 @@ public interface ITerminologyClientN {
   /**
    * Invoke the system-level $cache-control operation. mode is "start" (create a
    * cache and return its server-issued id in the response Parameters), "end"
-   * (release the cache named by the x-cache-id header), or "check". body may carry
+   * (release the cache named by the x-cache-id header), or "list" (say what that
+   * cache holds: a "resource" parameter for each, with parts "type" and "url"). body may carry
    * resources to front-load on start, or be null.
    */
   Parameters cacheControl(CacheControlMode mode, Parameters body) throws FHIRException, IOException;
@@ -96,11 +98,6 @@ public interface ITerminologyClientN {
    * Where requests and responses are logged. Can be set at any time, frozen or not: it takes effect for the requests that follow
    */
   ITerminologyClientN setLogger(ToolingClientLogger txLog) throws FHIRException;
-  int getRetryCount() throws FHIRException;
-  /**
-   * How many times a failed request is tried again. Can be set at any time, frozen or not: it takes effect for the requests that follow
-   */
-  ITerminologyClientN setRetryCount(int retryCount) throws FHIRException;
   /**
    * The format (JSON or XML) of requests and responses. Part of the client's configuration: throws an IllegalStateException once the client is frozen (see freeze())
    */
@@ -143,7 +140,7 @@ public interface ITerminologyClientN {
   /**
    * The client is set up, and is about to be shared between threads: from now on, changing its configuration
    * (headers, format, languages, request id provider) throws an IllegalStateException. The cache id, the user
-   * agent, the logger, the retry count and the timeout factor can still be set. A terminology client manager
+   * agent, the logger and the timeout factor can still be set. A terminology client manager
    * freezes every client it owns
    */
   void freeze();

@@ -14,30 +14,15 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "5504848814392911498"}####
 v: {
   "display" : "First Fill",
   "code" : "FF",
   "system" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
-  "version" : "2018-08-12",
+  "version" : "11.0.0",
   "server" : "https://terminologystandardsservice.ca/tx/fhir",
   "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://terminologystandardsservice.ca/tx/fhir"
-    }],
-    "severity" : "information",
-    "code" : "business-rule",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "status-check"
-      }],
-      "text" : "Reference to draft CodeSystem http://terminology.hl7.org/CodeSystem/v3-ActCode|2018-08-12"
-    }
-  }]
+  "resourceType" : "OperationOutcome"
 }
 
 }

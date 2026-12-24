@@ -1,6 +1,5 @@
 {
   "http://hl7.org/fhir/test/CodeSystem/supplement-loinc" : null,
   "http://something" : null,
-  "http://hl7.org/fhir/ValueSet/FHIR-version|5.0.0" : null,
-  "http://snomed.info/sct" : null
+  "http://hl7.org/fhir/ValueSet/FHIR-version|5.0.0" : null
 }

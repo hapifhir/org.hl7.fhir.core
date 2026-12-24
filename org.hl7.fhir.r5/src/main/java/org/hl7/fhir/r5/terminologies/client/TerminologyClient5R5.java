@@ -50,7 +50,7 @@ import java.util.Map;
  * <p>
  * Set it up, then share it: once it is frozen (freeze(), which a terminology client manager does to every client
  * it owns) its client headers, format, languages and request id provider can't be changed - the setters throw an
- * IllegalStateException. The cache id, user agent, logger, retry count and timeout factor still can.
+ * IllegalStateException. The cache id, user agent, logger and timeout factor still can.
  * See ITerminologyClient5
  */
 public class TerminologyClient5R5 implements ITerminologyClient5 {
@@ -209,12 +209,6 @@ public class TerminologyClient5R5 implements ITerminologyClient5 {
   }
 
   @Override
-  public ITerminologyClient5 setRetryCount(int retryCount) throws FHIRException {
-    client.setRetryCount(retryCount);
-    return this;
-  }
-
-  @Override
   public ITerminologyClient5 setFormat(ResourceFormat fmt) throws FHIRException {
     this.client.setPreferredResourceFormat(fmt);
     return this;
@@ -224,11 +218,6 @@ public class TerminologyClient5R5 implements ITerminologyClient5 {
   public ITerminologyClient5 setRequestIdProvider(ITerminologyRequestIdProvider provider) throws FHIRException {
     this.client.setRequestIdProvider(provider);
     return this;
-  }
-
-  @Override
-  public int getRetryCount() throws FHIRException {
-    return client.getRetryCount();
   }
 
   @Override

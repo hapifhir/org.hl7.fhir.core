@@ -13,6 +13,14 @@ import java.util.List;
 /**
  * Some value sets are just too big to expand. Instead of an expanded value set, 
  * you get back an interface that can test membership - usually on a server somewhere
+ * <p>
+ * <b>Results are shared, so don't change them.</b> The worker context caches expansions: every
+ * request with the same parameters gets this same object (and its ValueSet) back, in any thread,
+ * for the life of the context. Treat it as read-only - and that includes the generated getters that
+ * create a missing element or list when it's read (e.g. getContains() on a concept with no
+ * children): use has*() first. Two threads that do that at once each create one, and anything
+ * added to the one that loses is lost. Don't put its parts into another resource either; to change
+ * an expansion, or use its parts elsewhere, copy() it first.
  * 
  * @author Grahame
  */
