@@ -10,7 +10,7 @@ import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 
 /**
- * For tests whose answers are recorded in the txCache: connecting needs no server, only a request that isn't recorded does
+ * For tests whose answers are recorded in the txCache: connecting needs no server while the recorded capabilities are fresh (24 hours from checkout)
  */
 public class RecordedTerminologyClient extends TerminologyClient5R5 {
 
