@@ -120,7 +120,7 @@ public class FHIRPathTests {
       FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
       NpmPackage npm = pcm.loadPackage("hl7.cda.uv.core", "2.0?");
       context.loadFromPackage(npm, null);
-      npm = pcm.loadPackage("hl7.cda.us.ccda", "current");
+      npm = pcm.loadPackage("hl7.cda.us.ccda", "5.0.0");
       context.loadFromPackage(npm, null);
     }
     if (fp == null) {
