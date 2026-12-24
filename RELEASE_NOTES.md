@@ -1,3 +1,5 @@
+Christmas 2026 Release
+
 ## Validator Changes
 
 * Named-element extensions (CDS Hooks and other logical models with the named-elements extension style): the validator reports the use of the extension's definition to its host, like any other profile it validates against, so the IG publisher counts them as examples of a data type profile (Da Vinci CRD: davinci-crd.associated-resource was reported as having no examples)
