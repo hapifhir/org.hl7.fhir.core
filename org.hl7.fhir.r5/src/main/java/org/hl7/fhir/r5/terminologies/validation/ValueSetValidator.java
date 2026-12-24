@@ -264,22 +264,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
   
   public ValidationResult validateCode(String path, CodeableConcept code) throws FHIRException {
-    return withSameUrlSupplementIssues(doValidateCode(path, code));
-  }
-
-  /**
-   * The warnings about supplements with the url of a code system the operation looked up (see
-   * ValueSetProcessBase.noteSupplementsWithCodeSystemUrl) go with whatever the answer is - they
-   * don't change it
-   */
-  private ValidationResult withSameUrlSupplementIssues(ValidationResult res) {
-    if (res != null && !sameUrlSupplements.isEmpty()) {
-      addSameUrlSupplementIssues(res.getIssues());
-    }
-    return res;
-  }
-
-  private ValidationResult doValidateCode(String path, CodeableConcept code) throws FHIRException {
     opContext.deadCheck("validate "+code.toString());
     checkValueSetOptions();
 
@@ -299,6 +283,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
     // one returned gets its warning, but does not make the returned code inactive
     Map<Integer, ValidationResult> codingResults = new HashMap<>();
     int foundIndex = -1;
+    // set when a server couldn't say whether a coding is valid, or in the value set: unless another coding is, the
+    // answer isn't known
+    String serverFailure = null;
     
     if (!options.isMembershipOnly()) {
       int i = 0;
@@ -376,6 +363,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
               }
             } else {
               res = context.validateCode(options.withNoClient(), c, null);
+              if (res.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
+                serverFailure = res.getMessage();
+              }
               if (res.isOk()) {
                 vcc.addCoding(new Coding().setCode(res.getCode()).setVersion(res.getVersion()).setSystem(res.getSystem()).setDisplay(res.getDisplay()));
               }
@@ -415,6 +405,9 @@ public class ValueSetValidator extends ValueSetProcessBase {
               // no message ids here
               if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
                 info.getIssues().addAll(makeIssue(IssueSeverity.WARNING, IssueType.NOTFOUND, path+".coding["+i+"]", res.getMessage(), OpIssueCode.NotFound, res.getServer(), null));
+              } else if (res.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
+                // the coding couldn't be checked, which doesn't make it invalid
+                info.getIssues().addAll(makeIssue(IssueSeverity.WARNING, IssueType.EXCEPTION, path+".coding["+i+"]", res.getMessage(), OpIssueCode.VSProcessing, res.getServer(), null));
               } else {
                 info.getIssues().addAll(makeIssue(res.getSeverity(), IssueType.CODEINVALID, path+".coding["+i+"]", res.getMessage(), OpIssueCode.InvalidCode, res.getServer(), null));
               }
@@ -440,7 +433,13 @@ public class ValueSetValidator extends ValueSetProcessBase {
         // a coding with no code has nothing to look up, so the value set has nothing to say
         // about it. The missing code is already reported against the coding, and "not in the
         // value set" on top of that is a second complaint about the same absence
-        Boolean ok = c.hasCode() ? codeInValueSet(path+".coding["+i+"]", c.getSystem(), c.getVersion(), c.getVersion(), c.getCode(), c.getDisplay(), info) : Boolean.FALSE;
+        Boolean ok;
+        try {
+          ok = c.hasCode() ? codeInValueSet(path+".coding["+i+"]", c.getSystem(), c.getVersion(), c.getVersion(), c.getCode(), c.getDisplay(), info) : Boolean.FALSE;
+        } catch (ServerCheckFailedException e) {
+          serverFailure = e.getMessage();
+          ok = null;
+        }
         if (ok == null && result != null && result == false) {
           result = null;
         } else if (ok != null && ok) {
@@ -507,6 +506,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
     // With no value set (CodeSystem $validate-code), it's the same for a coding that is valid in its
     // own code system: the CodeableConcept is valid by that coding, whatever order the codings are in
     Set<Integer> validCodings = valueset != null ? matchedCodings : validCodings(codingResults);
+    if (serverFailure != null && validCodings.isEmpty()) {
+      return new ValidationResult(IssueSeverity.ERROR, serverFailure,
+        makeIssue(IssueSeverity.ERROR, IssueType.EXCEPTION, path, serverFailure, OpIssueCode.VSProcessing, null, null)).setErrorClass(TerminologyServiceErrorClass.SERVER_ERROR);
+    }
     for (Integer idx : unresolvedSystemIssues.keySet()) {
       // ... but only for a coding OTHER than the one that matched: an unresolvable system or
       // version on the coding that satisfied membership is still that coding's own error.
@@ -865,7 +868,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
 
   public CodeSystem resolveCodeSystem(String system, String version, Element ctxt, Resource source) {
-    noteSupplementsWithCodeSystemUrl(system);
+    checkNoSupplementWithCodeSystemUrl(system);
     List<String> supplements = supplementsInScope(system);
     for (CodeSystem t : localSystems) {
       if (t.getUrl().equals(system) && versionsMatch(version, t.getVersion())) {
@@ -874,7 +877,17 @@ public class ValueSetValidator extends ValueSetProcessBase {
       }
     }
     IWorkerContext.VersionResolutionRules rules = ExtensionUtilities.getVersionResolutionRules(ctxt);
-    CodeSystem cs = context.fetchSupplementedCodeSystem(system, rules, version, supplements, source);
+    CodeSystem cs;
+    try {
+      cs = context.fetchSupplementedCodeSystem(system, rules, version, supplements, source);
+    } catch (TerminologyServiceProtectionException e) {
+      if (!I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT.equals(e.getMsgId())) {
+        throw e;
+      }
+      // the system is a supplement's url. That's reported on the coding by whoever asked for this (they check
+      // that what they get isn't a supplement), so they get the supplement itself
+      cs = context.fetchResource(CodeSystem.class, system, rules, version, source);
+    }
     if (cs == null) {
       cs = findSpecialCodeSystem(system, version);
     }
@@ -959,10 +972,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
   }
   
   public ValidationResult validateCode(String path, Coding code) throws FHIRException {
-    return withSameUrlSupplementIssues(doValidateCode(path, code));
-  }
-
-  private ValidationResult doValidateCode(String path, Coding code) throws FHIRException {
     opContext.deadCheck("validate "+code.toString());
     checkValueSetOptions();
     
@@ -1109,22 +1118,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         }
         if (cs != null && (cs.hasSupplements() || cs.getContent() == CodeSystemContentMode.SUPPLEMENT)) {
           String msg = context.formatMessage(I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT, cs.getVersionedUrl());
-          List<OperationOutcomeIssueComponent> suppIssues = makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path+".system", msg, OpIssueCode.InvalidData, null, I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT);
-          if (isSupplementWithCodeSystemUrl(cs) && cs.hasVersion()) {
-            // a supplement with the url of the code system it supplements: its version is not a
-            // version of that code system either, so the code system version is unknown too
-            String msgid = getUnknownCodeSystemMessageId(system, cs.getVersion());
-            List<OperationOutcomeIssueComponent> list = new ArrayList<>();
-            list.addAll(makeIssue(IssueSeverity.ERROR, IssueType.NOTFOUND, path+".system", getUnknownCodeSystemMessage(system, cs.getVersion()), OpIssueCode.NotFound, null, msgid));
-            list.addAll(suppIssues);
-            ValidationResult vr = new ValidationResult(IssueSeverity.ERROR, null, list);
-            vr.setSystem(system);
-            vr.setVersion(cs.getVersion());
-            vr.setUnknownSystems(unknownSystems);
-            vr.setErrorClass(unknownSystemError != null ? unknownSystemError : TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED);
-            return vr;
-          }
-          return new ValidationResult(IssueSeverity.ERROR, msg, suppIssues);
+          return new ValidationResult(IssueSeverity.ERROR, msg, makeIssue(IssueSeverity.ERROR, IssueType.INVALID, path+".system", msg, OpIssueCode.InvalidData, null, I18nConstants.CODESYSTEM_CS_NO_SUPPLEMENT));
         }
         if (cs!=null && cs.getContent() != CodeSystemContentMode.COMPLETE) {
           warningMessage = "Resolved system "+system+(cs.hasVersion() ? " (v"+cs.getVersion()+")" : "")+", but the definition ";
@@ -2129,6 +2123,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         vsDummy.getCompose().addInclude(vsi);
         Coding c = new Coding().setCode(code).setSystem(vsi.getSystem());
         ValidationResult vr = context.validateCode(options.withGuessSystem(false), c, vsDummy);
+        checkServerAnswered(vr);
         if (vr.isOk()) {
           sys.add(new SystemWithVersion(vsi.getSystem(), vsi.getVersion()));
         } else {
@@ -2179,6 +2174,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
           vsDummy.setStatus(PublicationStatus.ACTIVE);
           vsDummy.getCompose().addInclude(vsi);
           ValidationResult vr = context.validateCode(options.withNoClient(), code, vsDummy);
+          checkServerAnswered(vr);
           if (vr.isOk()) {
             sys.add(new SystemWithVersion(vsi.getSystem(), vsi.getVersion()));
           } else if (vr.isNoService()) {
@@ -2653,6 +2649,22 @@ public class ValueSetValidator extends ValueSetProcessBase {
     return false;
   }
 
+  /** part of a check was sent to a server, and the server couldn't answer, so the whole check can't be answered */
+  private static class ServerCheckFailedException extends TerminologyServiceException {
+    private static final long serialVersionUID = 1L;
+
+    private ServerCheckFailedException(String message) {
+      super(message);
+    }
+  }
+
+  /** a server that couldn't answer hasn't said that the code isn't valid */
+  private static void checkServerAnswered(ValidationResult res) {
+    if (res.getErrorClass() == TerminologyServiceErrorClass.SERVER_ERROR) {
+      throw new ServerCheckFailedException(res.getMessage());
+    }
+  }
+
   private Boolean inComponent(String path, ConceptSetComponent vsi, int vsiIndex, String system, String version, String instanceVersion, String code, String display, boolean only, ValidationProcessInfo info,
                               String vspath, List<OperationOutcomeIssueComponent> issues, boolean excluding) throws FHIRException {
     opContext.deadCheck("inComponent "+vsiIndex);
@@ -2718,6 +2730,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         }
         opContext.deadCheck("hit server "+vs.getVersionedUrl());
         ValidationResult res = context.validateCode(options.withNoClient(), new Coding(system, code, null), vs);
+        checkServerAnswered(res);
         if (res.getErrorClass() == TerminologyServiceErrorClass.UNKNOWN || res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED || res.getErrorClass() == TerminologyServiceErrorClass.RESOURCE_UNSUPPORTED) {
           if (info != null && res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
             // server didn't know the code system either - we'll take it face value
@@ -2842,6 +2855,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       throw new VSCheckerException(context.formatMessage(I18nConstants.UNABLE_TO_HANDLE_SYSTEM_FILTER_WITH_NO_VALUE, cs.getUrl(), f.getProperty(), f.getOp().toCode()), issues, TerminologyServiceErrorClass.INTERNAL_ERROR);
       
     }
+    checkFilterRegex(f, path);
     if ("concept".equals(f.getProperty()))
       return codeInConceptFilter(cs, f, code);
     else if ("code".equals(f.getProperty()) && (f.getOp() == FilterOperator.ISA || f.getOp() == FilterOperator.ISNOTA || f.getOp() == FilterOperator.DESCENDENTOF || f.getOp() == FilterOperator.CHILDOF))

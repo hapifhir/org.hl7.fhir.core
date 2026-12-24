@@ -71,7 +71,6 @@ class TerminologyClientFreezeTests {
 
     // what a worker context passes on to its clients, whenever the application sets it
     assertDoesNotThrow(() -> client.setUserAgent("fhir/other"));
-    assertDoesNotThrow(() -> client.setRetryCount(3));
     assertDoesNotThrow(() -> client.setLogger(null));
     assertDoesNotThrow(() -> client.setTimeoutFactor(2));
   }
@@ -100,7 +99,6 @@ class TerminologyClientFreezeTests {
 
     // what a worker context passes on to its clients, whenever the application sets it
     assertDoesNotThrow(() -> client.setUserAgent("fhir/other"));
-    assertDoesNotThrow(() -> client.setRetryCount(3));
     assertDoesNotThrow(() -> client.setLogger(null));
     assertDoesNotThrow(() -> client.setTimeoutFactor(2));
   }

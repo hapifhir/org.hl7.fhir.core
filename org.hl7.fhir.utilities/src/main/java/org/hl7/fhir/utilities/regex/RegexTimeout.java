@@ -8,6 +8,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.function.Function;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 
 /**
  * <p>This utility class executes common regular expression methods and times out if processing takes longer than expected.</p>
@@ -51,6 +52,21 @@ public final class RegexTimeout {
       }
     }
     return res;
+  }
+
+  /**
+   * Whether a regex is one the regex engine accepts, without evaluating it against anything.
+   *
+   * @param regex the regular expression
+   * @return null if the regex is valid, or else what is wrong with it (the regex engine's description, and where)
+   */
+  public static String syntaxError(String regex) {
+    try {
+      patternFor(regex);
+      return null;
+    } catch (PatternSyntaxException e) {
+      return e.getIndex() >= 0 ? e.getDescription() + " near index " + e.getIndex() : e.getDescription();
+    }
   }
 
   private static <T> T runWithDeadline(Function<CharSequence, T> regexOp, CharSequence input, long timeoutMillis) throws TimeoutException {

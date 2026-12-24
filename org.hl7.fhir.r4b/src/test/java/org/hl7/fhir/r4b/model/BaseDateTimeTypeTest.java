@@ -1,6 +1,7 @@
 package org.hl7.fhir.r4b.model;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +16,13 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BaseDateTimeTypeTest {
+
+  private final TimeZone originalTimeZone = TimeZone.getDefault();
+
+  @AfterEach
+  void restoreTimeZone() {
+    TimeZone.setDefault(originalTimeZone);
+  }
 
   /**
    * <ul>

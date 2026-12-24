@@ -6,6 +6,7 @@ import org.hl7.fhir.r5.formats.IParser.OutputStyle;
 import org.hl7.fhir.r5.formats.JsonParser;
 import org.hl7.fhir.r5.formats.XmlParser;
 import org.hl7.fhir.r5.model.Observation;
+import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.test.utils.CompareUtilities;
 import org.hl7.fhir.r5.test.utils.TestPackageLoader;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
@@ -13,6 +14,7 @@ import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +22,13 @@ import java.util.TimeZone;
 
 public class GeneratedPEModelTest {
 
+  private final TimeZone originalTimeZone = TimeZone.getDefault();
   private IWorkerContext ctxt;
+
+  @AfterEach
+  void restoreTimeZone() {
+    TimeZone.setDefault(originalTimeZone);
+  }
 
   public void load() throws Exception {
     if (ctxt == null) {
@@ -38,8 +46,12 @@ public class GeneratedPEModelTest {
 
   @Test
   public void testPEGenLoad() throws Exception {
-    TimeZone.setDefault(TimeZone.getTimeZone("UTC+1100"));
     load();
+    // the generated classes write dates in the default timezone, and the instance's are in +00:00. Load all the 
+    // definitions first: they stay in the shared context, and their dates would be read in this timezone too, which 
+    // breaks tests that run after this one and compare them (e.g. SnapShotGenerationTests)
+    ctxt.fetchResourcesByType(StructureDefinition.class);
+    TimeZone.setDefault(TimeZone.getTimeZone("GMT"));
     Observation obs = (Observation) new XmlParser().parse(TestingUtilities.loadTestResourceStream("r5", "profiles", "pe-instance.xml"));
     TestProfile tp = TestProfile.fromSource(ctxt, obs);
     Assertions.assertEquals("pe-instance", tp.getId());

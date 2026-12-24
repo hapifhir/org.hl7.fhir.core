@@ -335,7 +335,6 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     settings = vCurr.getValidatorSettings();
     session = new ValidatorSession(); // one for the test, as the validator once had
     settings.setWantCheckSnapshotUnchanged(true);
-    val.getContext().setClientRetryCount(4);
     settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
     settings.setDebug(false);
     if (!VersionUtilities.isR5Plus(val.getContext().getFHIRVersion())) {

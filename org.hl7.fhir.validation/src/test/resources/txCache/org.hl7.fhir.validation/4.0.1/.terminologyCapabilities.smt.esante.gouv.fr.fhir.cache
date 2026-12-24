@@ -1,0 +1,3733 @@
+{
+  "resourceType" : "TerminologyCapabilities",
+  "meta" : {
+    "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
+  },
+  "text" : {
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>Agence du Numérique en Santé (ANS), France</td></tr><tr><td>Version</td><td>6.28.0.1797958666464</td></tr><tr><td>Date</td><td>2026-12-22</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/6.28.0/api-fhir.html\">Ontoserver documentation</a></p></div>"
+  },
+  "extension" : [{
+    "extension" : [{
+      "url" : "translation",
+      "valueBoolean" : false
+    }],
+    "url" : "http://hl7.org/fhir/4.0/StructureDefinition/extension-TerminologyCapabilities.closure"
+  }],
+  "url" : "https://smt.esante.gouv.fr/fhir/metadata?mode=terminology",
+  "name" : "FHIR_Conformance_statement_for_Ontoserver",
+  "title" : "FHIR Conformance statement for OntoserverÂ®",
+  "status" : "active",
+  "experimental" : true,
+  "publisher" : "Agence du Numérique en Santé (ANS), France",
+  "contact" : [{
+    "telecom" : [{
+      "value" : "ans-terminologies@esante.gouv.fr"
+    }]
+  }],
+  "kind" : "capability",
+  "software" : {
+    "name" : "Ontoserver®",
+    "version" : "6.28.0"
+  },
+  "lockedDate" : false,
+  "codeSystem" : [{
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R210-ActeSpecifique/FHIR/TRE-R210-ActeSpecifique",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R291-AutreProfession/FHIR/TRE-R291-AutreProfession",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R20-Pays/FHIR/TRE-R20-Pays",
+    "version" : [{
+      "value" : "20250328120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R303-HL7v3AdministrativeGender/FHIR/TRE-R303-HL7v3AdministrativeGender",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R230-Devise/FHIR/TRE-R230-Devise",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r417-type-demande-compensation",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R242-TypeHabitation/FHIR/TRE-R242-TypeHabitation",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R16-LieuFormation/FHIR/TRE-R16-LieuFormation",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G07-TypeIdentifiantStructure/FHIR/TRE-G07-TypeIdentifiantStructure",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R290-RoleAdmTechSanitaireSocial/FHIR/TRE-R290-RoleAdmTechSanitaireSocial",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G04-NiveauResponsabiliteCPx/FHIR/TRE-G04-NiveauResponsabiliteCPx",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R239-PublicPrisEnCharge/FHIR/TRE-R239-PublicPrisEnCharge",
+    "version" : [{
+      "value" : "20260730120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G12-SpecialiteADELI/FHIR/TRE-G12-SpecialiteADELI",
+    "version" : [{
+      "value" : "20240531120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G05-SousSectionTableauCNOP/FHIR/TRE-G05-SousSectionTableauCNOP",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityCode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R53-DiplomePaysEEE/FHIR/TRE-R53-DiplomePaysEEE",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R39-Competence/FHIR/TRE-R39-Competence",
+    "version" : [{
+      "value" : "20240628120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r387-type-groupement",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R288-TypeProfession/FHIR/TRE-R288-TypeProfession",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R285-TraitementDocument/FHIR/TRE-R285-TraitementDocument",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r412-niveau-diplome",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r428-activite-reconnaissance-contractuelle",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationFunction",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R89-RegroupementPays/FHIR/TRE-R89-RegroupementPays",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R84-ProfilAccesAnnuaire-MSSante/FHIR/TRE-R84-ProfilAccesAnnuaire-MSSante",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R97-DroitExerciceCompl/FHIR/TRE-R97-DroitExerciceCompl",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R305-TypeRencontre/FHIR/TRE-R305-TypeRencontre",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R68-FinessAgregatStatutJuridiqueNiv1/FHIR/TRE-R68-FinessAgregatStatutJuridiqueNiv1",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R205-DirectionLatitude/FHIR/TRE-R205-DirectionLatitude",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R32-StatutHospitalier/FHIR/TRE-R32-StatutHospitalier",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R75-InseeNAFrev2Niveau5/FHIR/TRE-R75-InseeNAFrev2Niveau5",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R278-FinessConvention/FHIR/TRE-R278-FinessConvention",
+    "version" : [{
+      "value" : "20250131120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R67-TypeStructure-EJ-EG/FHIR/TRE-R67-TypeStructure-EJ-EG",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r364-type-document-administratif",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R227-ChampActivite/FHIR/TRE-R227-ChampActivite",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R49-DiplomeEtudeSpecialisee/FHIR/TRE-R49-DiplomeEtudeSpecialisee",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R248-ModeAcces/FHIR/TRE-R248-ModeAcces",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R213-ModePriseEnCharge/FHIR/TRE-R213-ModePriseEnCharge",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R287-NatureContact/FHIR/TRE-R287-NatureContact",
+    "version" : [{
+      "value" : "20241213120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r385-declaration-act-de-soin-amm",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R348-FormationSpecialiseeTransversale/FHIR/TRE-R348-FormationSpecialiseeTransversale",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-standardterms",
+    "version" : [{
+      "value" : "2026-01-30",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R324-BesoinSoutienProjetProfessionnel/FHIR/TRE-R324-BesoinSoutienProjetProfessionnel",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R280-DisciplineEquipementSocial/FHIR/TRE-R280-DisciplineEquipementSocial",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A03-ClasseDocument/FHIR/TRE-A03-ClasseDocument",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r410-perimetre-interruption-exercice",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R338-ModaliteAccueil/FHIR/TRE-R338-ModaliteAccueil",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G09-DepartementOM/FHIR/TRE-G09-DepartementOM",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R22-GenreActivite/FHIR/TRE-R22-GenreActivite",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/icd-o-3",
+    "version" : [{
+      "value" : "2.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R13-CommuneOM/FHIR/TRE-R13-CommuneOM",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G13-OrientationParticuliere/FHIR/TRE-G13-OrientationParticuliere",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R268-PaysProvenanceISO/FHIR/TRE-R268-PaysProvenanceISO",
+    "version" : [{
+      "value" : "20240126120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R96-AutreFonctionSanitaire/FHIR/TRE-R96-AutreFonctionSanitaire",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r408-type-enseignement-specialise",
+    "version" : [{
+      "value" : "20260202120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-catalogue-vaccins",
+    "version" : [{
+      "value" : "2026-04",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R86-ProfilVIHF/FHIR/TRE-R86-ProfilVIHF",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G18-AttributionParticuliereADELI/FHIR/TRE-G18-AttributionParticuliereADELI",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R282-CNAMAmeliSecteurConventionnement/FHIR/TRE-R282-CNAMAmeliSecteurConventionnement",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R258-RelationPriseCharge/FHIR/TRE-R258-RelationPriseCharge",
+    "version" : [{
+      "value" : "20250523120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R82-Ordre/FHIR/TRE-R82-Ordre",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R301-SourceInformationInstallation/FHIR/TRE-R301-SourceInformationInstallation",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0066",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R284-NiveauRecoursORSAN/FHIR/TRE-R284-NiveauRecoursORSAN",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r390-type-projet-personnalise",
+    "version" : [{
+      "value" : "20250422120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r386-macro-etat-objet-administratif",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R257-TypeBAL/FHIR/TRE-R257-TypeBAL",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R302-ContexteCodeComplementaire/FHIR/TRE-R302-ContexteCodeComplementaire",
+    "version" : [{
+      "value" : "20240426120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R204-DirectionLongitude/FHIR/TRE-R204-DirectionLongitude",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R218-ModeAuthentification/FHIR/TRE-R218-ModeAuthentification",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R01-EnsembleSavoirFaire-CISIS/FHIR/TRE-R01-EnsembleSavoirFaire-CISIS",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G02-TypeProduit/FHIR/TRE-G02-TypeProduit",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r382-modalite-act-de-soin-amm",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-icf",
+    "version" : [{
+      "value" : "2026-01",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r401-activite-sociale-regulee",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R325-SituationProfessionnelle/FHIR/TRE-R325-SituationProfessionnelle",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r397-categorie-entite-geographique-exercice",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-bdpm",
+    "version" : [{
+      "value" : "2026-12-03",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r392-type-act-smsse-regulee",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R211-ActiviteOperationnelle/FHIR/TRE-R211-ActiviteOperationnelle",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R04-TypeSavoirFaire/FHIR/TRE-R04-TypeSavoirFaire",
+    "version" : [{
+      "value" : "20251016120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R06-SectionTableauCNOP/FHIR/TRE-R06-SectionTableauCNOP",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R225-AnneeUniversitaire/FHIR/TRE-R225-AnneeUniversitaire",
+    "version" : [{
+      "value" : "20251009120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R297-AgregatDisciplineEnseignNiv3/FHIR/TRE-R297-AgregatDisciplineEnseignNiv3",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R259-HL7ParticipationFunction/FHIR/TRE-R259-HL7ParticipationFunction",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r372-type-groupe-gco",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r388-type-logement",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R238-OuvertureAnnuelle/FHIR/TRE-R238-OuvertureAnnuelle",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R87-TypeCarte/FHIR/TRE-R87-TypeCarte",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R66-CategorieEtablissement/FHIR/TRE-R66-CategorieEtablissement",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r421-motif-fin-pag",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R228-UnitePrix/FHIR/TRE-R228-UnitePrix",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r373-type-personne-morale",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R36-AutreDiplomeObtenu/FHIR/TRE-R36-AutreDiplomeObtenu",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R64-AgregatCategorieEtablissementNiv2/FHIR/TRE-R64-AgregatCategorieEtablissementNiv2",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r429-forme-reconnaissance-contractuelle",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R236-ModeGestion/FHIR/TRE-R236-ModeGestion",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r411-sexe-insee",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R341-StatutCommunication/FHIR/TRE-R341-StatutCommunication",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R95-UsagerTitre/FHIR/TRE-R95-UsagerTitre",
+    "version" : [{
+      "value" : "20241213120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R243-CompetenceSpecifique/FHIR/TRE-R243-CompetenceSpecifique",
+    "version" : [{
+      "value" : "20260730120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A11-IheFormatCode/FHIR/TRE-A11-IheFormatCode",
+    "version" : [{
+      "value" : "20240426120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R314-TypeCreneau/FHIR/TRE-R314-TypeCreneau",
+    "version" : [{
+      "value" : "20240726120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R328-TypeScolarisation/FHIR/TRE-R328-TypeScolarisation",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R208-ClasseAge/FHIR/TRE-R208-ClasseAge",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R37-TypeProfessionFonction/FHIR/TRE-R37-TypeProfessionFonction",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R65-AgregatCategorieEtablissement/FHIR/TRE-R65-AgregatCategorieEtablissement",
+    "version" : [{
+      "value" : "20250228120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/terminologie-cisis",
+    "version" : [{
+      "value" : "202611231157",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r436-origine-interruption-exercice",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r347-activite-sanitaire-diverse-regulee",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R340-TypeCaracteristiqueEquipement/FHIR/TRE-R340-TypeCaracteristiqueEquipement",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r375-mode-financement",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A12-NomenclatureASTM/FHIR/TRE-A12-NomenclatureASTM",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R30-RegionOM/FHIR/TRE-R30-RegionOM",
+    "version" : [{
+      "value" : "20240628120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R358-MotifStatutPersonnePriseCharge/FHIR/TRE-R358-MotifStatutPersonnePriseCharge",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R344-NiveauExpertise/FHIR/TRE-R344-NiveauExpertise",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R321-BesoinEntretienPersonnel/FHIR/TRE-R321-BesoinEntretienPersonnel",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R354-TypeIdentifiantRessourceOperationnelle/FHIR/TRE-R354-TypeIdentifiantRessourceOperationnelle",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R60-AutoriteEnregistrement/FHIR/TRE-R60-AutoriteEnregistrement",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R220-ModeleDocumentCDAStructure/FHIR/TRE-R220-ModeleDocumentCDAStructure",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R24-TypeActiviteLiberale/FHIR/TRE-R24-TypeActiviteLiberale",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R31-StatutEtatCivil/FHIR/TRE-R31-StatutEtatCivil",
+    "version" : [{
+      "value" : "20250131120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R332-GenreCapacite/FHIR/TRE-R332-GenreCapacite",
+    "version" : [{
+      "value" : "20250828120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R249-Sexe/FHIR/TRE-R249-Sexe",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r409-type-duree-interruption-exercice",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/service-type",
+    "version" : [{
+      "value" : "1.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R253-TypeMaternite/FHIR/TRE-R253-TypeMaternite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-mediaType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R329-NatureCapacite/FHIR/TRE-R329-NatureCapacite",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r370-role-relation-ege",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r383-mention-act-de-soin-amm",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R43-CapaciteSavoirFaire/FHIR/TRE-R43-CapaciteSavoirFaire",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R233-TypeFermetureEG/FHIR/TRE-R233-TypeFermetureEG",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r404-mode-fonctionnement-activite-smsse-regulee",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R391-MotifRestrictionDiffusion/FHIR/TRE-R391-MotifRestrictionDiffusion",
+    "version" : [{
+      "value" : "20250425120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R226-Dip2iemeCycleNQ/FHIR/TRE-R226-Dip2iemeCycleNQ",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r374-nature-activite-smsse-regulee",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r400-finess-statut-juridique",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+    "version" : [{
+      "value" : "9.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A13-HL7ParticipationType/FHIR/TRE-A13-HL7ParticipationType",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R51-DESCGroupe2Diplome/FHIR/TRE-R51-DESCGroupe2Diplome",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActStatus",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R251-FonctionContact/FHIR/TRE-R251-FonctionContact",
+    "version" : [{
+      "value" : "20260730120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-atc",
+    "version" : [{
+      "value" : "2026-02",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R356-ProfessionRessource/FHIR/TRE-R356-ProfessionRessource",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R271-TypeRequete/FHIR/TRE-R271-TypeRequete",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R56-Attestation/FHIR/TRE-R56-Attestation",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R46-SpecialiteConcoursHospitalier/FHIR/TRE-R46-SpecialiteConcoursHospitalier",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r426-orientation",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R275-ModaliteActivite/FHIR/TRE-R275-ModaliteActivite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R283-NiveauConfidentialite/FHIR/TRE-R283-NiveauConfidentialite",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R17-TypeAutorisation/FHIR/TRE-R17-TypeAutorisation",
+    "version" : [{
+      "value" : "20250523120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r379-systeme-information",
+    "version" : [{
+      "value" : "20260827120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r395-engagement",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R331-TemporaliteCapacite/FHIR/TRE-R331-TemporaliteCapacite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R63-AgregatCategorieEtablissementNiv1/FHIR/TRE-R63-AgregatCategorieEtablissementNiv1",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R316-AutreCategorieEtablissement/FHIR/TRE-R316-AutreCategorieEtablissement",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R70-FinessAgregatStatutJuridique/FHIR/TRE-R70-FinessAgregatStatutJuridique",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R201-TypeDivisionTerritoriale/FHIR/TRE-R201-TypeDivisionTerritoriale",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R11-CiviliteExercice/FHIR/TRE-R11-CiviliteExercice",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R14-TypeDiplome/FHIR/TRE-R14-TypeDiplome",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r371-type-groupe-gcc",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R272-EquipementMaterielLourd/FHIR/TRE-R272-EquipementMaterielLourd",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R294-AgregatClienteleNiv3/FHIR/TRE-R294-AgregatClienteleNiv3",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R212-Equipement/FHIR/TRE-R212-Equipement",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R298-AgregatDisciplineEquipSocNiv1/FHIR/TRE-R298-AgregatDisciplineEquipSocNiv1",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r361-fonction-publique",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R94-ProfessionSocial/FHIR/TRE-R94-ProfessionSocial",
+    "version" : [{
+      "value" : "20241213120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R250-ConditionTarifaire/FHIR/TRE-R250-ConditionTarifaire",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-cisp",
+    "version" : [{
+      "value" : "2019-05",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R281-DisciplineEnseignement/FHIR/TRE-R281-DisciplineEnseignement",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R58-AutreTypeDiplome/FHIR/TRE-R58-AutreTypeDiplome",
+    "version" : [{
+      "value" : "20260730120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r406-forme-activite-smsse-regulee",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r393-type-contrat-sejour",
+    "version" : [{
+      "value" : "20250521120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G16-ProfessionFormation/FHIR/TRE-G16-ProfessionFormation",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R289-TypeFonction/FHIR/TRE-R289-TypeFonction",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R222-MediaTypeCorpsCDANonStructure/FHIR/TRE-R222-MediaTypeCorpsCDANonStructure",
+    "version" : [{
+      "value" : "20251222120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R223-NatCycleForm/FHIR/TRE-R223-NatCycleForm",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-emdn",
+    "version" : [{
+      "value" : "v1.2",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G11-NatureQualificationADELI/FHIR/TRE-G11-NatureQualificationADELI",
+    "version" : [{
+      "value" : "20251016120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R263-TypeNumeroIdentification/FHIR/TRE-R263-TypeNumeroIdentification",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r407-composition-foyer",
+    "version" : [{
+      "value" : "20260202120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R73-ESPIC/FHIR/TRE-R73-ESPIC",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R207-TypeOrganisationInterne/FHIR/TRE-R207-TypeOrganisationInterne",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R206-TypeContact/FHIR/TRE-R206-TypeContact",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R34-StatutProfessionnelSSA/FHIR/TRE-R34-StatutProfessionnelSSA",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R355-TypeIdentifiantOffre/FHIR/TRE-R355-TypeIdentifiantOffre",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-lahn",
+    "version" : [{
+      "value" : "2026-04",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r418-nature-demande-compensation",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-nabm",
+    "version" : [{
+      "value" : "V107",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G01-CategorieProduit/FHIR/TRE-G01-CategorieProduit",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActPriority",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A06-FormatCodeComplementaire/FHIR/TRE-A06-FormatCodeComplementaire",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R345-TypeIdentifiantAutre/FHIR/TRE-R345-TypeIdentifiantAutre",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R23-ModeExercice/FHIR/TRE-R23-ModeExercice",
+    "version" : [{
+      "value" : "20260202120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R215-UniteTemps/FHIR/TRE-R215-UniteTemps",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R261-AutreSalarieStructureSante/FHIR/TRE-R261-AutreSalarieStructureSante",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r394-competence-metier",
+    "version" : [{
+      "value" : "20250625120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R279-Clientele/FHIR/TRE-R279-Clientele",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G03-CiviliteCPx/FHIR/TRE-G03-CiviliteCPx",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R42-DESCnonQualifiant/FHIR/TRE-R42-DESCnonQualifiant",
+    "version" : [{
+      "value" : "20240628120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R359-SurspecialiteTransversale/FHIR/TRE-R359-SurspecialiteTransversale",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R48-DiplomeEtatFrancais/FHIR/TRE-R48-DiplomeEtatFrancais",
+    "version" : [{
+      "value" : "20250425120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R219-AutreResponsableConsent/FHIR/TRE-R219-AutreResponsableConsent",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r416-type-courrier",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G08-TypeIdentifiantPersonne/FHIR/TRE-G08-TypeIdentifiantPersonne",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R40-CompetenceExclusive/FHIR/TRE-R40-CompetenceExclusive",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r419-motivation",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r381-activite-amm",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R343-FonctionLieu/FHIR/TRE-R343-FonctionLieu",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R326-SituationSansEmploi/FHIR/TRE-R326-SituationSansEmploi",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r362-type-budget",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R286-TypeFermeture/FHIR/TRE-R286-TypeFermeture",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R299-AgregatDisciplineEquipSocNiv2/FHIR/TRE-R299-AgregatDisciplineEquipSocNiv2",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R269-AvailabilityStatusProvenanceOasis/FHIR/TRE-R269-AvailabilityStatusProvenanceOasis",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R350-ThematiqueAnomalie/FHIR/TRE-R350-ThematiqueAnomalie",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R90-TypeAE/FHIR/TRE-R90-TypeAE",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R330-TypeStatutCapacite/FHIR/TRE-R330-TypeStatutCapacite",
+    "version" : [{
+      "value" : "20250328120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r366-type-objet",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R33-StatutInscription/FHIR/TRE-R33-StatutInscription",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r415-utilisation-canal-communication",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R81-Civilite/FHIR/TRE-R81-Civilite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r396-autorite",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R255-FluxStandardise/FHIR/TRE-R255-FluxStandardise",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r384-pratique-therapeutique-specifique-act-de-soin-amm",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R352-StatutMetierAnomalie/FHIR/TRE-R352-StatutMetierAnomalie",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r402-activite-enseignement-regulee",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-SpecimenType",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R320-BesoinCommunication/FHIR/TRE-R320-BesoinCommunication",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R03-AttributionParticuliere/FHIR/TRE-R03-AttributionParticuliere",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r422-qualification-orientation",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R245-SpecialisationDePriseEnCharge/FHIR/TRE-R245-SpecialisationDePriseEnCharge",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R216-HL7RoleCode/FHIR/TRE-R216-HL7RoleCode",
+    "version" : [{
+      "value" : "20241213120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R295-AgregatDisciplineEnseignNiv1/FHIR/TRE-R295-AgregatDisciplineEnseignNiv1",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R300-AgregatDisciplineEquipSocNiv3/FHIR/TRE-R300-AgregatDisciplineEquipSocNiv3",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R323-BesoinScolarite/FHIR/TRE-R323-BesoinScolarite",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r430-modalite-reconnaissance-contractuelle",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R318-BesoinAideMobilite/FHIR/TRE-R318-BesoinAideMobilite",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-cim11-mms",
+    "version" : [{
+      "value" : "2026-02",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/concept-properties",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationMethod",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G17-ModeExerciceCPx/FHIR/TRE-G17-ModeExerciceCPx",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R254-TypeEvenement/FHIR/TRE-R254-TypeEvenement",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://loinc.org",
+    "version" : [{
+      "value" : "2.82",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R357-StatutPersonnePriseCharge/FHIR/TRE-R357-StatutPersonnePriseCharge",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R244-CategorieOrganisation/FHIR/TRE-R244-CategorieOrganisation",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R234-TypeNote/FHIR/TRE-R234-TypeNote",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R55-CertificatEtudeSpeciale/FHIR/TRE-R55-CertificatEtudeSpeciale",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R02-SecteurActivite/FHIR/TRE-R02-SecteurActivite",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R336-TypeCrise/FHIR/TRE-R336-TypeCrise",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R252-TypeHoraire/FHIR/TRE-R252-TypeHoraire",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-SERAFINPH",
+    "version" : [{
+      "value" : "2023.1.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R62-Domaine/FHIR/TRE-R62-Domaine",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r420-droit-prestation",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R18-DisciplineAutorisation/FHIR/TRE-R18-DisciplineAutorisation",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R21-Fonction/FHIR/TRE-R21-Fonction",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R44-QualificationPAC/FHIR/TRE-R44-QualificationPAC",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R322-BesoinMobilite/FHIR/TRE-R322-BesoinMobilite",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r376-type-evenement-administratif",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R256-TypeMessagerie/FHIR/TRE-R256-TypeMessagerie",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R200-CanalCommunication/FHIR/TRE-R200-CanalCommunication",
+    "version" : [{
+      "value" : "20260330120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R335-TypeSourceCapacite/FHIR/TRE-R335-TypeSourceCapacite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R74-ModeFixationTarifaire/FHIR/TRE-R74-ModeFixationTarifaire",
+    "version" : [{
+      "value" : "20251222120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R72-FinessStatutJuridique/FHIR/TRE-R72-FinessStatutJuridique",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-cladimed",
+    "version" : [{
+      "value" : "v15",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R85-RolePriseCharge/FHIR/TRE-R85-RolePriseCharge",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R304-HL7v3ActCode/FHIR/TRE-R304-HL7v3ActCode",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A00-ProducteurDocNonPS/FHIR/TRE-A00-ProducteurDocNonPS",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TimingEvent",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R209-TypeActivite/FHIR/TRE-R209-TypeActivite",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R333-TypeFermetureCapacite/FHIR/TRE-R333-TypeFermetureCapacite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R57-DiplomeEuropeenEtudeSpecialisee/FHIR/TRE-R57-DiplomeEuropeenEtudeSpecialisee",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R241-AideFinanciere/FHIR/TRE-R241-AideFinanciere",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R277-CategorieActiviteSanitaireRegulee/FHIR/TRE-R277-CategorieActiviteSanitaireRegulee",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A09-DICOMuidRegistry/FHIR/TRE-A09-DICOMuidRegistry",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R35-TypeVoie/FHIR/TRE-R35-TypeVoie",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R293-AgregatClienteleNiv2/FHIR/TRE-R293-AgregatClienteleNiv2",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G00-Langue/FHIR/TRE-G00-Langue",
+    "version" : [{
+      "value" : "20240927120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-nuva",
+    "version" : [{
+      "value" : "1.0.1183",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R202-AccessibiliteLieu/FHIR/TRE-R202-AccessibiliteLieu",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r427-type-adresse",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r423-type-presence-absence",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R54-DiplomeUniversiteInterUniversitaire/FHIR/TRE-R54-DiplomeUniversiteInterUniversitaire",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R203-StatutLieu/FHIR/TRE-R203-StatutLieu",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-sms",
+    "version" : [{
+      "value" : "2026-11",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A05-TypeDocComplementaire/FHIR/TRE-A05-TypeDocComplementaire",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R327-TypeDecision/FHIR/TRE-R327-TypeDecision",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r377-usage-adresse",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R334-TypeLitSupplementaire/FHIR/TRE-R334-TypeLitSupplementaire",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R88-TerritoireSante/FHIR/TRE-R88-TerritoireSante",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r360-type-role-entite-groupe",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R09-CategorieProfessionnelle/FHIR/TRE-R09-CategorieProfessionnelle",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G19-SecteurActiviteADELI/FHIR/TRE-G19-SecteurActiviteADELI",
+    "version" : [{
+      "value" : "20250523120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G15-ProfessionSante/FHIR/TRE-G15-ProfessionSante",
+    "version" : [{
+      "value" : "20250328120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R78-ProfilAccesReferentiel/FHIR/TRE-R78-ProfilAccesReferentiel",
+    "version" : [{
+      "value" : "20250523120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R317-SituationVieQuotidienne/FHIR/TRE-R317-SituationVieQuotidienne",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0487",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0488",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r413-categorie-permis-conduire",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-ccam",
+    "version" : [{
+      "value" : "v85.00",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R292-INSEECategorieSocioProfessionnelleAgrNiv1/FHIR/TRE-R292-INSEECategorieSocioProfessionnelleAgrNiv1",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R337-AffectationTemporaire/FHIR/TRE-R337-AffectationTemporaire",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R246-TypeTarif/FHIR/TRE-R246-TypeTarif",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r365-etat-objet",
+    "version" : [{
+      "value" : "20260827120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R232-TypeFermetureEJ/FHIR/TRE-R232-TypeFermetureEJ",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R266-FamilleActiviteOperationnelleHorsSerafin/FHIR/TRE-R266-FamilleActiviteOperationnelleHorsSerafin",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R264-PrestationNonObligatoireIncluse/FHIR/TRE-R264-PrestationNonObligatoireIncluse",
+    "version" : [{
+      "value" : "20260730120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R38-SpecialiteOrdinale/FHIR/TRE-R38-SpecialiteOrdinale",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/condition-ver-status",
+    "version" : [{
+      "value" : "2.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R296-AgregatDisciplineEnseignNiv2/FHIR/TRE-R296-AgregatDisciplineEnseignNiv2",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r414-niveau-scolaire",
+    "version" : [{
+      "value" : "20260601120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r403-public-activite-smsse-regulee",
+    "version" : [{
+      "value" : "20260629120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R52-CapaciteDiplome/FHIR/TRE-R52-CapaciteDiplome",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R369_ProfilUtilisateurReferentielNational/FHIR/TRE-R369-ProfilUtilisateurReferentielNational",
+    "version" : [{
+      "value" : "20260928120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r389-statut-bilan-projet-personnalise",
+    "version" : [{
+      "value" : "20250418120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G100-Specialite-AM/FHIR/TRE-G100-Specialite-AM",
+    "version" : [{
+      "value" : "20241025120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R214-SpecialiteUnite/FHIR/TRE-R214-SpecialiteUnite",
+    "version" : [{
+      "value" : "20241025120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A02-ProfessionSavFaire-CISIS/FHIR/TRE-A02-ProfessionSavFaire-CISIS",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/condition-clinical",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R267-SexeProvenanceISO/FHIR/TRE-R267-SexeProvenanceISO",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r405-modalite-activite-smsse-regulee",
+    "version" : [{
+      "value" : "20260223120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r378-motif-arrete",
+    "version" : [{
+      "value" : "20261221120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r425-type-repas",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R276-FormeActivite/FHIR/TRE-R276-FormeActivite",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R349-ActionAnomalie/FHIR/TRE-R349-ActionAnomalie",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R368-StatutRessource/FHIR/TRE-R368-StatutRessource",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R240-TemporaliteAccueil/FHIR/TRE-R240-TemporaliteAccueil",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R45-FonctionQualifiee/FHIR/TRE-R45-FonctionQualifiee",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R217-ProtectionJuridique/FHIR/TRE-R217-ProtectionJuridique",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "extension" : [{
+      "url" : "http://ontoserver.csiro.au/fhir/StructureDefinition/defaultsnomededition",
+      "valueUri" : "http://snomed.info/sct/11000315107"
+    }],
+    "uri" : "http://snomed.info/sct",
+    "version" : [{
+      "value" : "http://snomed.info/sct/11000315107/version/20260621",
+      "isDefault" : true,
+      "compositional" : true
+    },
+    {
+      "value" : "http://snomed.info/sct/900000000000207008/version/20261201",
+      "isDefault" : false,
+      "compositional" : true
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R319-BesoinAideVieSociales/FHIR/TRE-R319-BesoinAideVieSociale",
+    "version" : [{
+      "value" : "20240329120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R237-GroupeTarifaireDependance/FHIR/TRE-R237-GroupeTarifaireDependance",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A10-NomenclatureURN/FHIR/TRE-A10-NomenclatureURN",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R270-AvailabilityStatus/FHIR/TRE-R270-AvailabilityStatus",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R50-DESCGroupe1Diplome/FHIR/TRE-R50-DESCGroupe1Diplome",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A01-CadreExercice/FHIR/TRE-A01-CadreExercice",
+    "version" : [{
+      "value" : "20240927120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R25-MotifFinActivite/FHIR/TRE-R25-MotifFinActivite",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R274-ActiviteSanitaireRegulee/FHIR/TRE-R274-ActiviteSanitaireRegulee",
+    "version" : [{
+      "value" : "20260827120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R221-ModeleDocumentCDANonStructure/FHIR/TRE-R221-ModeleDocumentCDANonStructure",
+    "version" : [{
+      "value" : "20261102120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R231-PalierAuthentification/FHIR/TRE-R231-PalierAuthentification",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_G20-Specialisation/FHIR/TRE-G20-Specialisation",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/fhir/CodeSystem/tre-r424-motif-absence",
+    "version" : [{
+      "value" : "20260505120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActMood",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R262-CategorieSocioProfessionnelle/FHIR/TRE-R262-CategorieSocioProfessionnelle",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A07-StatutVisibiliteDocument/FHIR/TRE-A07-StatutVisibiliteDocument",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R69-FinessAgregatStatutJuridiqueNiv2/FHIR/TRE-R69-FinessAgregatStatutJuridiqueNiv2",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_A08-HL7Confidentiality/FHIR/TRE-A08-HL7Confidentiality",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-ruim-eeprescription",
+    "version" : [{
+      "value" : "2026-01",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R10-SexeAdministratif/FHIR/TRE-R10-SexeAdministratif",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R260-HL7RoleClass/FHIR/TRE-R260-HL7RoleClass",
+    "version" : [{
+      "value" : "20240426120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R224-NiveauFormAcquis/FHIR/TRE-R224-NiveauFormAcquis",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://mos.esante.gouv.fr/NOS/TRE_R342-XdsTypesIdentifiantsReferenceId/FHIR/TRE-R342-XdsTypesIdentifiantsReferenceId",
+    "version" : [{
+      "value" : "20231215120000",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "https://smt.esante.gouv.fr/terminologie-cim-10",
+    "version" : [{
+      "value" : "2027-01",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  }],
+  "expansion" : {
+    "hierarchical" : false,
+    "paging" : true,
+    "parameter" : [{
+      "name" : "url"
+    },
+    {
+      "name" : "valueSet"
+    },
+    {
+      "name" : "valueSetVersion"
+    },
+    {
+      "name" : "filter",
+      "documentation" : "Matching is word-prefix, any-order across all designations and the code itself."
+    },
+    {
+      "name" : "profile"
+    },
+    {
+      "name" : "date"
+    },
+    {
+      "name" : "context"
+    },
+    {
+      "name" : "offset"
+    },
+    {
+      "name" : "count"
+    },
+    {
+      "name" : "activeOnly"
+    },
+    {
+      "name" : "designation"
+    },
+    {
+      "name" : "includeDesignations"
+    },
+    {
+      "name" : "includeDefinition"
+    },
+    {
+      "name" : "includeAlternateCodes"
+    },
+    {
+      "name" : "system-version"
+    },
+    {
+      "name" : "check-system-version"
+    },
+    {
+      "name" : "force-system-version"
+    },
+    {
+      "name" : "property",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "useSupplement",
+      "documentation" : "Pre-adopted from R5."
+    },
+    {
+      "name" : "displayLanguage"
+    },
+    {
+      "name" : "excludeNested",
+      "documentation" : "Soft-defaults to true. Only returns nested results when a stored expansion is being use and there is no `filter` parameter."
+    },
+    {
+      "name" : "default-valueset-version"
+    },
+    {
+      "name" : "tx-resource"
+    }],
+    "textFilter" : "Matching is word-prefix, any-order across all designations and the code itself.\nCodes are returned in best-match-first order."
+  },
+  "translation" : {
+    "needsMap" : false
+  }
+}

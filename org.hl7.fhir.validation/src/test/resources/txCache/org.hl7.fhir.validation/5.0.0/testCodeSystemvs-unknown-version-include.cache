@@ -12,7 +12,7 @@
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "-6881842101754525249"}####
 v: {
   "code" : "bad",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
@@ -20,7 +20,7 @@ v: {
   "error" : "Unknown code 'bad' in the CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '1.0.0'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n9ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: CodeSystem found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0 for http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0\n11ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: check code in (http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include) at Coding\n12ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Code \"bad\" not found in http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0: undefined",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n1ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: CodeSystem found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0 for http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0\n1ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: check code in (http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include) at Coding\n1ms http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include/vs|1.0.0: Code \"bad\" not found in http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|1.0.0: undefined",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -60,7 +60,7 @@ v: {
     "name" : "defaultDisplayLanguage",
     "valueCode" : "en-US"
   }]
-}}####
+}, "definitions": "1715023360220329568"}####
 v: {
   "code" : "bad",
   "system" : "http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include",
@@ -69,7 +69,7 @@ v: {
   "error" : "A definition for CodeSystem 'http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include' version '2.0.0' could not be found, so the code cannot be validated. Valid versions: 1.0.0",
   "class" : "CODESYSTEM_UNSUPPORTED_VERSION",
   "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0 for validation purposes\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n2ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Prepare include[0]: \"(http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include)\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem version 2.0.0 not found: \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0\"\n7ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n8ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n8ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem not found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Analysing http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Prepare include[0]: \"(http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include)\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem version 2.0.0 not found: \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Validate \"[http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: Check \"http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include#bad\"\n1ms http://hl7.org/fhir/test/ValueSet/vs-unknown-version-include--0|1.0.0: CodeSystem not found: http://hl7.org/fhir/test/CodeSystem/vs-unknown-version-include|2.0.0",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{

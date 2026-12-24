@@ -1,5 +1,6 @@
 package org.hl7.fhir.r5.terminologies.client;
 
+import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.CapabilityStatement;
 import org.hl7.fhir.r5.model.TerminologyCapabilities;
 import org.hl7.fhir.utilities.ToolingClientLogger;
@@ -8,6 +9,7 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.settings.FhirSettings;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -46,6 +48,11 @@ public class TerminologyClientManagerEcosystemTest {
   @BeforeAll
   public static void setup() {
     TerminologyClientContext.setAllowNonConformantServers(true);
+  }
+
+  @AfterAll
+  static void resetNonConformantServers() {
+    TerminologyClientContext.setAllowNonConformantServers(false);
   }
 
   private static String monitorUrl() {
@@ -87,6 +94,7 @@ public class TerminologyClientManagerEcosystemTest {
       case "getCapabilitiesStatement":
       case "getCapabilitiesStatementQuick": return new CapabilityStatement();
       case "getTerminologyCapabilities": return new TerminologyCapabilities();
+      case "search": return new Bundle(); // it has nothing
       case "toString": return "fake client: " + address;
       case "equals": return proxy == args[0];
       case "hashCode": return System.identityHashCode(proxy);

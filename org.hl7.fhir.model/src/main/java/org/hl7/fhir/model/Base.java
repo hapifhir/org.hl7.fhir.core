@@ -44,9 +44,10 @@ import java.util.*;
  *
  * <h2>Threads: anything shared must be frozen</h2>
  *
- * You can use Base derived objects across threads in three different ways:
+ * You can use Base derived objects across threads in four different ways:
  * <ol>
  * <li>write, read, etc on one thread at a time - this is perfectly safe</li>
+ * <li>write in one thread, copy the object, and then share it with other threads, each with their own copy</li>
  * <li>write in one thread and read in more than one thread at a time - with a major caveat, see below</li>
  * <li>write in one thread, freeze the object, and then share it with other threads</li>
  * </ol>
