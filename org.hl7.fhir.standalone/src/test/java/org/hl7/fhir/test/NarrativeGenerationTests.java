@@ -13,7 +13,6 @@ import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
@@ -31,6 +30,7 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext.ResourceRendererMo
 import org.hl7.fhir.services.renderers.utils.RenderingContext.StructureDefinitionRendererMode;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.testing.CompareUtilities;
+import org.hl7.fhir.standalone.terminology.client.RecordedTerminologyClient;
 import org.hl7.fhir.standalone.testing.TestPackageLoader;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FileUtilities;
@@ -40,7 +40,6 @@ import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlComposer;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -290,11 +289,11 @@ public class NarrativeGenerationTests {
   }
 
   @BeforeAll
-  static void setUp() throws IOException {
+  static void setUp() throws Exception {
     var simpleContext = TestingUtilities.getSharedWorkerContext("6.0.0-snapshot1");
     // the build marker in generated scripts is random - fix it so the IG mode outputs are stable
     org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.uuid = "00000000-0000-0000-0000-000000000000";
-    simpleContext.connectToTSServer(new TerminologyClientR6.TerminologyClientR6Factory(), "https://tx-dev.fhir.org", "Instance-Generator", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
+    RecordedTerminologyClient.connect(simpleContext, "Instance-Generator");
     context = simpleContext;
     FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
     NpmPackage ips = pcm.loadPackage("hl7.fhir.uv.ips#1.1.0");
