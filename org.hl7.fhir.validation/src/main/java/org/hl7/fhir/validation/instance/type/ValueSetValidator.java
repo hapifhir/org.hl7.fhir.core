@@ -690,6 +690,10 @@ public class ValueSetValidator extends BaseValidator {
             warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING, system, vv.getMessage());
           }
           return false;
+        } else if (vv.getErrorClass() != null && vv.getErrorClass().isInfrastructure()) {
+          // the server couldn't check the code, so it isn't known to be invalid, and the rest aren't sent to it
+          rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_INC_NOT_CHECKED, code, system, vv.getMessage());
+          return false;
         } else {
           boolean ok = vv.isOk();
           rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE, system, code, vv.getMessage());
@@ -707,6 +711,10 @@ public class ValueSetValidator extends BaseValidator {
         if (vv.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
           warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_UNC_SYSTEM_WARNING_VER, system+"#"+version, vv.getMessage());            
           return false;        
+        } else if (vv.getErrorClass() != null && vv.getErrorClass().isInfrastructure()) {
+          // the server couldn't check the code, so it isn't known to be invalid, and the rest aren't sent to it
+          rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stackInc.getLiteralPath(), false, I18nConstants.VALUESET_INC_NOT_CHECKED, code, system+"|"+version, vv.getMessage());
+          return false;
         } else {
           boolean ok = vv.isOk();
           rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack, ok, I18nConstants.VALUESET_INCLUDE_INVALID_CONCEPT_CODE_VER, system, version, code, vv.getMessage());
