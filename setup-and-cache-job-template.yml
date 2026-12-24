@@ -76,6 +76,18 @@ jobs:
           jdkArchitectureOption: 'x64'
           publishJUnitResults: false
           goals: 'install'
+      # Surefire only downloads its JUnit provider when it runs a test, which -DskipTests above prevents. Running one
+      # here puts the provider in $(MAVEN_CACHE_FOLDER), so that the test jobs don't each download it.
+      - task: Maven@4
+        displayName: Cache the Surefire JUnit provider
+        inputs:
+          mavenPomFile: 'pom.xml'
+          options: '--batch-mode -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -pl org.hl7.fhir.utilities -Dtest=DummyJUnit5Test'
+          javaHomeOption: 'JDKVersion'
+          jdkVersionOption: '1.17'
+          jdkArchitectureOption: 'x64'
+          publishJUnitResults: false
+          goals: 'surefire:test'
       - task: Bash@3
         displayName: Report free disk space
         inputs:
