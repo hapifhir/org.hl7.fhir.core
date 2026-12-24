@@ -22,7 +22,8 @@ VERSION="$(git -C "${WORK_DIR}/commit" show FETCH_HEAD:pom.xml | pom_version)"
 
 python3 - "${COMMIT}" "${VERSION}" <<'EOF'
 import sys
-commit, version = sys.argv[1], sys.argv[2]
+# On Windows, python3 ends lines with \r\n, and $(...) removes only the \n.
+commit, version = sys.argv[1].strip(), sys.argv[2].strip()
 with open("pom.xml", encoding="utf-8", newline="") as f:
     pom = f.read()
 for name, value in (("validator_test_case_commit", commit), ("validator_test_case_version", version)):

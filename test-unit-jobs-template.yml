@@ -55,11 +55,12 @@ jobs:
               fi
             condition: and(succeeded(), eq(variables['Agent.OS'], 'Linux'))
             displayName: Use cached base test data
-          # Runs 'mvn install'
+          # Runs 'mvn install'. --no-snapshot-updates keeps the snapshots the setup job put in the cache, such as the pinned
+          # fhir-test-cases build, when a job is rerun more than a day later and Maven would otherwise check for newer ones.
         - task: Maven@4
           inputs:
             mavenPomFile: 'pom.xml'
-            options: '--batch-mode -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -pl ${{variables.module}} -Djacoco.skip=${{unit.skipJaCoCo}} -P JACOCO'
+            options: '--batch-mode --no-snapshot-updates -Dmaven.repo.local=$(MAVEN_CACHE_FOLDER) -pl ${{variables.module}} -Djacoco.skip=${{unit.skipJaCoCo}} -P JACOCO'
             mavenOptions: '-Xmx768m -Dmaven.resolver.transport=wagon'
             javaHomeOption: 'JDKVersion'
             jdkVersionOption: '${{unit.jdkVersion}}'

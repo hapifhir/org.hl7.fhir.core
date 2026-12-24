@@ -21,10 +21,13 @@ import xml.etree.ElementTree as ET
 print(ET.parse(sys.stdin).getroot().find("{http://maven.apache.org/POM/4.0.0}version").text.strip())'
 }
 
-# Succeeds if commit $1 is on fhir-test-cases master. $2 is an empty folder to fetch the history into: commits
-# only, no trees or files, so it's a few MB.
+# Succeeds if commit $1 is on fhir-test-cases master, and exits the script if the history can't be fetched. $2 is an
+# empty folder to fetch the history into: commits only, no trees or files, so it's a few MB.
 is_on_test_cases_master() {
   git init -q --bare "$2"
-  git -C "$2" fetch -q --filter=tree:0 "${TEST_CASES_REPO}" +refs/heads/master:refs/heads/master
+  if ! git -C "$2" fetch -q --filter=tree:0 "${TEST_CASES_REPO}" +refs/heads/master:refs/heads/master; then
+    echo "Could not fetch the history of fhir-test-cases master." >&2
+    exit 1
+  fi
   git -C "$2" merge-base --is-ancestor "$1" master 2> /dev/null
 }
