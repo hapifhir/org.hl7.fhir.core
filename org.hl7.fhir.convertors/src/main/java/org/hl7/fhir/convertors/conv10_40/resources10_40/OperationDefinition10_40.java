@@ -221,7 +221,8 @@ public class OperationDefinition10_40 {
       if (src.hasTypeElement())
         tgt.setTypeElement(Code10_40.convertCode(src.getTypeElement()));
     }
-    tgt.addTargetProfile(src.getProfile().getReference());
+    if (src.hasProfile() && src.getProfile().hasReference())
+      tgt.addTargetProfile(src.getProfile().getReference());
     if (src.hasBinding())
       tgt.setBinding(convertOperationDefinitionParameterBindingComponent(src.getBinding()));
     for (org.hl7.fhir.dstu2.model.OperationDefinition.OperationDefinitionParameterComponent t : src.getPart())

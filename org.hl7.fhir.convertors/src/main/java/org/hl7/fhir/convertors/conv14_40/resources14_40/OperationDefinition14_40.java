@@ -199,7 +199,8 @@ public class OperationDefinition14_40 {
       tgt.setTypeElement(Code14_40.convertCode(src.getTypeElement()));
     if (src.hasSearchType())
       tgt.setSearchTypeElement(Enumerations14_40.convertSearchParamType(src.getSearchTypeElement()));
-    tgt.addTargetProfile(src.getProfile().getReference());
+    if (src.hasProfile() && src.getProfile().hasReference())
+      tgt.addTargetProfile(src.getProfile().getReference());
     if (src.hasBinding())
       tgt.setBinding(convertOperationDefinitionParameterBindingComponent(src.getBinding()));
     for (org.hl7.fhir.dstu2016may.model.OperationDefinition.OperationDefinitionParameterComponent t : src.getPart())

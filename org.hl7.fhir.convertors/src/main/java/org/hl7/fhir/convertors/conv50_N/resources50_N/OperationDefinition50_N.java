@@ -69,7 +69,8 @@ public class OperationDefinition50_N {
     if (src.hasBase())
       tgt.setBaseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getBaseElement()));
     for (Enumeration<Enumerations.VersionIndependentResourceTypesAll> t : src.getResource())
-      tgt.getResourceList().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getResourceList().add(convertResourceType(t));
     if (src.hasSystem())
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getSystemElement()));
     if (src.hasType())
@@ -138,7 +139,8 @@ public class OperationDefinition50_N {
     if (src.hasBase())
       tgt.setBaseElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(src.getBaseElement()));
     for (org.hl7.fhir.model.core.UriType t : src.getResourceList())
-      tgt.getResource().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getResource().add(convertResourceType(t));
     if (src.hasSystem())
       tgt.setSystemElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getSystemElement()));
     if (src.hasType())
@@ -176,7 +178,8 @@ public class OperationDefinition50_N {
     if (src.hasType())
       tgt.setTypeElement(convertResourceType2(src.getTypeElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.FHIRTypes> t : src.getAllowedType())
-      tgt.getAllowedTypeList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(t));
+      if (!t.isEmpty())
+        tgt.getAllowedTypeList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getTargetProfile())
       tgt.getTargetProfileList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasSearchType())
@@ -210,7 +213,8 @@ public class OperationDefinition50_N {
     if (src.hasType())
       tgt.setTypeElement(convertResourceType2(src.getTypeElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.FHIRTypes> t : src.getAllowedTypeList())
-      tgt.getAllowedType().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(t));
+      if (!t.isEmpty())
+        tgt.getAllowedType().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertFHIRTypes(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getTargetProfileList())
       tgt.getTargetProfile().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Canonical50_N.convertCanonical(t));
     if (src.hasSearchType())

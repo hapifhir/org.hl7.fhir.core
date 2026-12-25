@@ -30,7 +30,8 @@ public class ClinicalImpression10_30 {
     if (src.hasPrevious())
       tgt.setPrevious(Reference10_30.convertReference(src.getPrevious()));
     for (org.hl7.fhir.dstu2.model.Reference t : src.getProblem()) tgt.addProblem(Reference10_30.convertReference(t));
-    tgt.addProtocol(src.getProtocol());
+    if (src.hasProtocol())
+      tgt.addProtocol(src.getProtocol());
     if (src.hasSummaryElement())
       tgt.setSummaryElement(String10_30.convertString(src.getSummaryElement()));
     for (org.hl7.fhir.dstu2.model.ClinicalImpression.ClinicalImpressionFindingComponent t : src.getFinding())

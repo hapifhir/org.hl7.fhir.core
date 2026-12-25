@@ -354,7 +354,8 @@ public class ExampleScenario43_50 {
       return null;
     org.hl7.fhir.r4b.model.ExampleScenario.ExampleScenarioProcessStepComponent tgt = new org.hl7.fhir.r4b.model.ExampleScenario.ExampleScenarioProcessStepComponent();
     ConversionContext43_50.INSTANCE.getVersionConvertor_43_50().copyBackboneElement(src, tgt);
-    tgt.addProcess(convertExampleScenarioProcessComponent(src.getProcess()));
+    if (src.hasProcess())
+      tgt.addProcess(convertExampleScenarioProcessComponent(src.getProcess()));
     if (src.hasPause())
       tgt.setPauseElement(Boolean43_50.convertBoolean(src.getPauseElement()));
     if (src.hasOperation())
