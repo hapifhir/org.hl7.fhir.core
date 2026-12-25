@@ -1812,4 +1812,6 @@ public class I18nConstants {
   public static final String REGEX_ENGINES_JAVA_JS_RE2 = "REGEX_ENGINES_JAVA_JS_RE2";
   public static final String REGEX_ENGINES_NOT_PCRE = "REGEX_ENGINES_NOT_PCRE";
   public static final String REGEX_ENGINES_JS_FLAGS = "REGEX_ENGINES_JS_FLAGS";
+  public static final String VALUESET_INC_NOT_CHECKED = "VALUESET_INC_NOT_CHECKED";
+  public static final String CODESYSTEM_CS_SUPP_NOT_CHECKED = "CODESYSTEM_CS_SUPP_NOT_CHECKED";
 }

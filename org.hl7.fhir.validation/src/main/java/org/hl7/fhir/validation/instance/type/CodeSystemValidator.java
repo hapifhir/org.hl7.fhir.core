@@ -259,8 +259,10 @@ public class CodeSystemValidator extends BaseValidator {
                     ValidationResult res = validateSupplementConcept(valContext.getFrame(), errors, concept, nstack, supp, options);
                     if (res != null) {
                       first = false;
-                      systemOk = res.getErrorClass() != TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
-                      ok = (!systemOk || res.isOk()) && ok;
+                      boolean unsupported = res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED;
+                      // when the server couldn't check the first code, the rest aren't sent to it either
+                      systemOk = !unsupported && !(res.getErrorClass() != null && res.getErrorClass().isInfrastructure());
+                      ok = (unsupported || res.isOk()) && ok;
                     }
                   } else if (systemOk) {
                     String code = concept.getChildValue("code");
@@ -959,6 +961,9 @@ public class CodeSystemValidator extends BaseValidator {
     ValidationResult res = context.validateCode(options, canonical.getUrl(), canonical.getVersion(), code, null);
     if (res.getErrorClass() == TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED) {
       warning(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_CANT_CHECK, supp);
+    } else if (res.getErrorClass() != null && res.getErrorClass().isInfrastructure()) {
+      // the server couldn't check the code, so it isn't known to be invalid
+      rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_SUPP_NOT_CHECKED, supp, code, res.getMessage());
     } else {
       rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, stack.getLiteralPath(), res.isOk(), I18nConstants.CODESYSTEM_CS_SUPP_INVALID_CODE, supp, code);
     }
