@@ -1812,4 +1812,5 @@ public class I18nConstants {
   public static final String REGEX_ENGINES_JAVA_JS_RE2 = "REGEX_ENGINES_JAVA_JS_RE2";
   public static final String REGEX_ENGINES_NOT_PCRE = "REGEX_ENGINES_NOT_PCRE";
   public static final String REGEX_ENGINES_JS_FLAGS = "REGEX_ENGINES_JS_FLAGS";
+  public static final String EXTENSION_NOT_ALLOWED_ON_XML_ATTRIBUTE = "EXTENSION_NOT_ALLOWED_ON_XML_ATTRIBUTE";
 }
