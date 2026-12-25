@@ -3535,11 +3535,12 @@ public class FHIRPathEngine {
   }
 
   private Pair qtyToCanonicalPair(Quantity q) {
-    if (!"http://unitsofmeasure.org".equals(q.getSystem()) || !isNormalSizeDecimal(q.getValue())) {
+    // a Quantity with no code has no UCUM unit (its unit is only display text): it isn't the unit '1'
+    if (!"http://unitsofmeasure.org".equals(q.getSystem()) || q.getCode() == null || !isNormalSizeDecimal(q.getValue())) {
       return null;
     }
     try {
-      Pair p = new Pair(new Decimal(q.getValue().toPlainString()), q.getCode() == null ? "1" : q.getCode());
+      Pair p = new Pair(new Decimal(q.getValue().toPlainString()), q.getCode());
       Pair c = worker.getUcumService().getCanonicalForm(p);
       return c;
     } catch (UcumException e) {
