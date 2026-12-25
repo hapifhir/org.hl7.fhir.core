@@ -14,8 +14,10 @@ import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.terminology.CodingValidationRequest;
 import org.hl7.fhir.services.terminology.ValidationResult;
+import org.hl7.fhir.standalone.terminology.utilities.TerminologyCache;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -42,6 +44,7 @@ class ValidateCodeBatchUnknownSystemTest {
 
   private static final String ICD10 = "http://hl7.org/fhir/sid/icd-10";
   private static final String NOT_HERE = "http://example.org/fhir/CodeSystem/not-here";
+  private static final String VS_URL = "http://example.org/fhir/ValueSet/not-a-code-system";
 
   @ParameterizedTest
   @ValueSource(strings = {ICD10, NOT_HERE})
@@ -87,6 +90,67 @@ class ValidateCodeBatchUnknownSystemTest {
     later.validateCodeBatch(ValidationOptions.defaults(), laterBatch, null, false);
     verify(none, never()).batchValidateCS(any());
     assertAnswer(system, severityWithoutTheSystem(system), errorClassWithoutTheSystem(system), expectedLater, laterBatch.get(0).getResult());
+  }
+
+  /** once a batch finds that the server doesn't know the code system, as validateCode() does, it isn't asked again in this run */
+  @ParameterizedTest
+  @ValueSource(strings = {ICD10, NOT_HERE})
+  void aSystemTheServerDoesNotKnowIsOnlyAskedAboutOnce(String system) throws Exception {
+    ITerminologyClientN single = client();
+    when(single.validateCS(any())).thenAnswer(inv -> unknown(system));
+    SimpleWorkerContext singleCtxt = context(single);
+    singleCtxt.validateCode(ValidationOptions.defaults(), new Coding(system, "C00.0", null), null);
+    ValidationResult expectedLater = singleCtxt.validateCode(ValidationOptions.defaults(), new Coding(system, "C00.1", null), null);
+
+    ITerminologyClientN client = client();
+    when(client.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), c -> unknown(c.getSystem())));
+    when(client.validateCS(any())).thenAnswer(inv -> unknown(system));
+    SimpleWorkerContext ctxt = context(client);
+    ctxt.validateCodeBatch(ValidationOptions.defaults(), batch(system, "C00.0"), null, false);
+    List<CodingValidationRequest> later = batch(system, "C00.1");
+    ctxt.validateCodeBatch(ValidationOptions.defaults(), later, null, false);
+    ValidationResult single2 = ctxt.validateCode(ValidationOptions.defaults(), new Coding(system, "C00.1", null), null);
+
+    verify(client, times(1)).batchValidateCS(any());
+    verify(client, never()).validateCS(any());
+    assertAnswer(system, severityWithoutTheSystem(system), errorClassWithoutTheSystem(system), expectedLater, later.get(0).getResult());
+    assertAnswer(system, severityWithoutTheSystem(system), errorClassWithoutTheSystem(system), expectedLater, single2);
+  }
+
+  /** as validateCode() does, a cached answer that the server doesn't know the code system means it isn't asked again in this run */
+  @Test
+  void aCachedAnswerThatTheServerDoesNotKnowTheSystemIsRemembered() throws Exception {
+    ITerminologyClientN first = client();
+    when(first.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), c -> unknown(c.getSystem())));
+    SimpleWorkerContext firstCtxt = context(first);
+    TerminologyCache cache = new TerminologyCache(new Object(), null, firstCtxt);
+    firstCtxt.initTxCache(cache);
+    firstCtxt.validateCodeBatch(ValidationOptions.defaults(), batch(ICD10, "C00.0"), null, false);
+    verify(first, times(1)).batchValidateCS(any());
+
+    ITerminologyClientN client = client();
+    when(client.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), c -> unknown(c.getSystem())));
+    SimpleWorkerContext ctxt = context(client);
+    ctxt.initTxCache(cache);
+    ctxt.validateCodeBatch(ValidationOptions.defaults(), batch(ICD10, "C00.0"), null, false);
+    verify(client, never()).batchValidateCS(any()); // the answer came from the cache
+    ctxt.validateCodeBatch(ValidationOptions.defaults(), batch(ICD10, "C00.1"), null, false);
+
+    verify(client, never()).batchValidateCS(any());
+  }
+
+  /** a system that is the url of a value set, not a code system: as validateCode() does, the server isn't asked */
+  @Test
+  void aSystemThatIsAValueSetIsNotSentToTheServer() throws Exception {
+    ValidationResult expected = withValueSet(context(client())).validateCode(ValidationOptions.defaults(), new Coding(VS_URL, "acc", null), null);
+
+    ITerminologyClientN client = client();
+    when(client.batchValidateCS(any())).thenAnswer(inv -> answer(inv.getArgument(0), c -> unknown(c.getSystem())));
+    List<CodingValidationRequest> batch = batch(VS_URL, "acc");
+    withValueSet(context(client)).validateCodeBatch(ValidationOptions.defaults(), batch, null, false);
+
+    verify(client, never()).batchValidateCS(any());
+    assertAnswer(VS_URL, IssueSeverity.WARNING, TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, expected, batch.get(0).getResult());
   }
 
   /** the batch only sends the url of a value set, which the server may not have, so the codes go one by one, with all of it */
@@ -151,6 +215,15 @@ class ValidateCodeBatchUnknownSystemTest {
     SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();
     ctxt.setExpansionParameters(new Parameters());
     ctxt.getTerminologyClientManager().setMasterClient(client, null);
+    return ctxt;
+  }
+
+  private static SimpleWorkerContext withValueSet(SimpleWorkerContext ctxt) {
+    ValueSet vs = new ValueSet();
+    vs.setUrl(VS_URL);
+    vs.setStatus(PublicationStatus.ACTIVE);
+    vs.getCompose().addInclude().setSystem(NOT_HERE);
+    ctxt.cacheResource(vs);
     return ctxt;
   }
 
