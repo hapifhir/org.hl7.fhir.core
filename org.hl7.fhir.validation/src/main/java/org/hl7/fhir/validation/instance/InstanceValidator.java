@@ -8058,6 +8058,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         // We only check extensions if we're not in a complex extension or if the element we're dealing with is not defined as part of that complex extension
       } else if (type.equals("Extension")) {
         Element eurl = ei.getElement().getNamedChild("url", false);
+        ElementDefinition containerDefn = stack.getDefinition();
+        if (containerDefn != null && containerDefn.hasRepresentation(PropertyRepresentation.XMLATTR)) {
+          // ElementDefinition.representation: no extensions are allowed on an element represented as an XML attribute, in any serialization (Element.id, Extension.url).
+          // This is reported for any extension, whether or not its url resolves, and the other checks go on as for any extension.
+          // at the extension's own path, with a text that does not depend on which definition (base type or profile) was used, so that visiting the element twice reports it once
+          rule(valContext.getFrame(), errors, "2026-12-25", IssueType.BUSINESSRULE, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.EXTENSION_NOT_ALLOWED_ON_XML_ATTRIBUTE, eurl == null ? "" : eurl.primitiveValue());
+          ok = false;
+        }
         if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.getPath(), eurl != null, I18nConstants.EXTENSION_EXT_URL_NOTFOUND)) {
           String url = eurl.primitiveValue();
           thisExtension = url;
