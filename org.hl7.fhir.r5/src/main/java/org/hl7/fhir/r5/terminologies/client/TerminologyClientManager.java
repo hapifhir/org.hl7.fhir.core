@@ -49,6 +49,8 @@ import java.util.*;
  * giving it to the manager: afterwards those setters throw an IllegalStateException, whoever calls them. What can
  * still be changed is what this class passes on to the master client - setUserAgent() and setLogger() -
  * and the cache id, which the contexts look after.
+ * The exception is a client whose context started from recorded metadata (see setUseRecordedMetadata()): it isn't frozen
+ * until the first request is made. Treat it as if it was.
  * <p>
  * <b>Threads.</b> A worker context is used by many threads at once, and they all route their requests through one
  * manager. What it holds, and how each part is kept safe:
@@ -267,6 +269,8 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
   private long ecosystemOffSince; // System.nanoTime() when it was switched off, because it failed. Guarded by tableLock
   private volatile long failureMemoryMs = TerminologyCache.FAILURE_MEMORY_MS;
 
+  private volatile boolean useRecordedMetadata; // see setUseRecordedMetadata
+
   private ILoggingService logger;
 
   private volatile int ecosystemfailCount; // consecutive failures; counted under tableLock
@@ -342,6 +346,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       ecosystemOffSince = other.ecosystemOffSince;
     }
     failureMemoryMs = other.failureMemoryMs;
+    useRecordedMetadata = other.useRecordedMetadata;
     lastClientId.set(other.lastClientId.get());
     monitorServiceURL = other.monitorServiceURL;
     cacheRegistryURL = other.cacheRegistryURL;
@@ -750,7 +755,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       if (task == null) {
         String id = "id" + lastClientId.incrementAndGet();
         ITerminologyClient5 master = getMasterClient();
-        task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger));
+        task = new FutureTask<>(() -> new TerminologyClientContext(factory.makeClientR5(id, server, master.getUserAgent(), master.getLogger()), cache, false, logger, useRecordedMetadata));
         making.put(server, task);
         mine = true;
       }
@@ -1119,7 +1124,8 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
    *
    * The server's answer is remembered. If it couldn't be asked, that isn't an answer, so it isn't: this throws, and the
    * server is asked again next time, unless it has failed more than MAX_SERVER_FAILURES times in a row, the last of them
-   * within failureMemoryMs
+   * within failureMemoryMs. Nor is it remembered if it comes from recorded metadata, because the server hasn't been
+   * asked yet (see setUseRecordedMetadata)
    */
   private boolean checkCSAvailable(String server, String canonical) throws CandidateServerUnavailableException {
     if (isTxFhirOrg(server)) {
@@ -1135,8 +1141,20 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       throw unavailable(server, canonical, failures);
     }
     boolean ok;
+    boolean fromRecord = false;
     try {
-      ok = askIfCSAvailable(server, canonical);
+      TerminologyClientContext client = findClientContext(server, null, false);
+      boolean connected = client.isConnected(); // before it's asked, since another thread might connect it meanwhile
+      ok = client.supportsSystem(canonical);
+      if (ok) {
+        fromRecord = !connected;
+      } else {
+        ok = hasUsableCodeSystem(client, canonical);
+        if (!ok && !connected) {
+          // the search connected to the server, so now it's known what it supports
+          ok = client.supportsSystem(canonical);
+        }
+      }
     } catch (Exception e) {
       if (!isRefusal(e)) {
         if (e instanceof SharedFailureException) {
@@ -1148,8 +1166,10 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       }
       ok = false;
     }
-    serverFailures.remove(server);
-    serverSupportMap.put(key, ok);
+    if (!fromRecord) {
+      serverFailures.remove(server);
+      serverSupportMap.put(key, ok);
+    }
     return ok;
   }
 
@@ -1159,11 +1179,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
       ", but it could not be asked: "+msg+(failures.count > MAX_SERVER_FAILURES ? " (it has failed "+failures.count+" times in a row, so it is not being asked again)" : ""), failures.last);
   }
 
-  private boolean askIfCSAvailable(String server, String canonical) throws IOException {
-    var client = findClientContext(server, null, false);
-    if (client.supportsSystem(canonical)) {
-      return true;
-    }
+  private boolean hasUsableCodeSystem(TerminologyClientContext client, String canonical) {
     String url = canonical.contains("|") ? canonical.substring(0, canonical.indexOf("|")) : canonical;
     if (canonical.contains("|")) {
       Bundle bnd = searchForCodeSystem(client, "?url=" + Utilities.escapeUrl(url)+"&version="+Utilities.escapeUrl(canonical.substring(canonical.indexOf("|")+1)));
@@ -1304,7 +1320,7 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     this.useEcosystem = ecosystemUrl != null;
     this.ecosystemfailCount = 0;
     failedLookups.clear();
-    TerminologyClientContext terminologyClientContext = new TerminologyClientContext(client, cache, true, logger);
+    TerminologyClientContext terminologyClientContext = new TerminologyClientContext(client, cache, true, logger, useRecordedMetadata);
     // Note: the cleared contexts are deliberately NOT released here. Releasing one
     // that turned out to be the last holder would end its cache - and if it shared
     // this client, the context just constructed above has already adopted that very
@@ -1321,6 +1337,33 @@ public class TerminologyClientManager implements ITerminologyClientManager, Serv
     return terminologyClientContext;
   }
   
+  public boolean isUseRecordedMetadata() {
+    return useRecordedMetadata;
+  }
+
+  /**
+   * Whether to start from what the terminology cache has recorded about a server (its CapabilityStatement and
+   * TerminologyCapabilities), and not contact the server until something is needed that isn't in the cache. Off by
+   * default. Set it before connecting to a server: it applies to the servers added after it is set.
+   * <p>
+   * With this on, connecting to a server that is recorded doesn't contact it. When a request has to be made, the server
+   * is asked about itself first, as it otherwise is when connecting, so a server that can't be reached or isn't approved
+   * for use is an error for the requests that need it, not an error at the start. A server that isn't recorded, or that
+   * is recorded as one that isn't approved, is contacted when connecting, and then recorded: this needs a terminology
+   * cache with a folder. The record is used whatever its age.
+   * <p>
+   * Until a server is contacted, the record decides what is sent to it. If the record says that a server supports a code
+   * system, the first request for it goes there, even if the server no longer does. And if the server is down, requests
+   * for the code system fail until it's back: with this off, another server that supports it would be used instead.
+   * (As always, a request that has failed isn't made again until the failure is forgotten: see setFailureMemoryMs.)
+   * <p>
+   * This is about terminology servers: the ecosystem coordination server (tx-reg) is still asked about code systems
+   * that system-map.json has no route for.
+   */
+  public void setUseRecordedMetadata(boolean useRecordedMetadata) {
+    this.useRecordedMetadata = useRecordedMetadata;
+  }
+
   public TerminologyClientContext getMaster() {
     return serverList.isEmpty() ? null : serverList.get(0);
   }
