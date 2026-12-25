@@ -41,6 +41,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
+import org.hl7.fhir.model.core.ValueSet.ConceptReferenceComponent;
+import org.hl7.fhir.model.core.ValueSet.ConceptReferenceDesignationComponent;
+import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.formats.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
@@ -305,23 +310,31 @@ public class TerminologyCache {
   /** Guarded by {@link #liveCaches}. */
   private static boolean shutdownHookAdded = false;
 
-  /**
-   * Upper bound on the number of persistent entries kept in a single NamedCache, both in
-   * memory and (after the next save) on disk. Without a bound, these caches accumulate
-   * entries without limit as validation/expansion results pile up over a long run - and
-   * across runs, since they persist - until reloading them exhausts the heap. When the
-   * limit is exceeded the oldest entries are evicted (FIFO), which both caps memory and
-   * lets an already-oversized file shrink to the cap on its next save. Tune as needed;
-   * entries are large (~12KB+ on disk, several times that parsed).
-   */
-  private static int maxEntriesPerCache = 5000;
+  public static final long DEFAULT_MAX_CACHE_SIZE = 60L * 1024 * 1024;
 
-  public static int getMaxEntriesPerCache() {
-    return maxEntriesPerCache;
+  /**
+   * Upper bound on the size of the persistent entries kept in a single NamedCache (one code system, usually), both in
+   * memory and (after the next save) on disk. Without a bound, these caches accumulate entries without limit as
+   * validation/expansion results pile up over a long run - and across runs, since they persist - until reloading them
+   * exhausts the heap. When the limit is exceeded the oldest entries are evicted (FIFO), which both caps memory and lets
+   * an already-oversized file shrink to the cap on its next save.
+   *
+   * It's a size, not a number of entries, because entries differ so much: the answer for one code is well under 1KB, and
+   * an expansion can be over 1MB. A limit on the number that is safe for expansions is too low for codes: something that
+   * goes through more codes than that, in the same order each time, never finds any of them in the cache.
+   *
+   * The size is an estimate of what the entry takes up in the file, in bytes (see {@link #estimateSize}); it's several
+   * times that in memory.
+   */
+  private static volatile long maxCacheSize = DEFAULT_MAX_CACHE_SIZE;
+
+  public static long getMaxCacheSize() {
+    return maxCacheSize;
   }
 
-  public static void setMaxEntriesPerCache(int value) {
-    maxEntriesPerCache = value;
+  /** @param value in bytes; applies to all terminology caches, from the next time something is added to them */
+  public static void setMaxCacheSize(long value) {
+    maxCacheSize = value;
   }
 
 
@@ -455,11 +468,15 @@ public class TerminologyCache {
     private SubsumesResult s;
     private PropertiesResult p;
     private String key;
+    /** see {@link TerminologyCache#estimateSize}; set when it's added to the persistent entries */
+    private long size;
   }
 
   private class NamedCache {
     private final String name;
-    private Set<CacheEntry> list = new LinkedHashSet<CacheEntry>(); // persistent entries, in insertion order
+    private Set<CacheEntry> list = new LinkedHashSet<CacheEntry>(); // persistent entries, in insertion order. Changed through the methods below, which keep size
+    /** the total size of the entries in {@link #list} */
+    private long size = 0;
     private Map<String, CacheEntry> map = new HashMap<String, CacheEntry>();
     /** True when {@link #list} has persistent entries that haven't yet been flushed to disk. */
     private boolean dirty = false;
@@ -489,6 +506,26 @@ public class TerminologyCache {
 
     protected NamedCache(String name) {
       this.name = name;
+    }
+
+    private void addToList(CacheEntry e) {
+      if (list.add(e)) {
+        e.size = estimateSize(e);
+        size += e.size;
+      }
+    }
+
+    private boolean removeFromList(CacheEntry e) {
+      if (list.remove(e)) {
+        size -= e.size;
+        return true;
+      }
+      return false;
+    }
+
+    private void clearList() {
+      list.clear();
+      size = 0;
     }
   }
 
@@ -1274,12 +1311,12 @@ public class TerminologyCache {
     // on every persistent write. (It isn't there if it was transient.)
     e.key = cacheToken.getKey();
     CacheEntry previous = nc.map.put(cacheToken.getKey(), e);
-    if (previous != null && nc.list.remove(previous)) {
+    if (previous != null && nc.removeFromList(previous)) {
       nc.dirty = true;
     }
     if (persistent) {
-      nc.list.add(e);
-      enforceEntryLimit(nc);
+      nc.addToList(e);
+      enforceSizeLimit(nc);
       nc.dirty = true;
       long now = System.currentTimeMillis();
       // Coalesce frequent writes: only flush if it's been at least SAVE_DELAY_MS since
@@ -1328,28 +1365,97 @@ public class TerminologyCache {
   }
 
   /**
-   * Evict oldest persistent entries (FIFO) until the cache is within {@link #maxEntriesPerCache}.
+   * Evict oldest persistent entries (FIFO) until the cache is within {@link #maxCacheSize}, but never the newest entry,
+   * even if it is over the limit by itself: it would be asked for again every time.
    * Keeps both {@link NamedCache#list} and {@link NamedCache#map} bounded. Only entries whose
    * map slot still points at the evicted object are removed from the map, so a transient or
    * re-stored entry sharing a key is left intact.
    */
-  private void enforceEntryLimit(NamedCache nc) {
+  private void enforceSizeLimit(NamedCache nc) {
     // LinkedHashSet iterates in insertion order, so the iterator yields oldest-first; remove
     // through it to evict FIFO in O(1) each (no indexed removal from the front).
     Iterator<CacheEntry> it = nc.list.iterator();
-    while (nc.list.size() > maxEntriesPerCache && it.hasNext()) {
+    while (nc.size > maxCacheSize && nc.list.size() > 1) {
       CacheEntry evicted = it.next();
       it.remove();
-      String key = String.valueOf(hashJson(evicted.request));
-      if (nc.map.get(key) == evicted) {
-        nc.map.remove(key);
+      nc.size -= evicted.size;
+      nc.map.remove(evicted.key, evicted);
+    }
+  }
+
+  /** what an entry, an issue or a concept takes up on top of its text: property names, punctuation, white space */
+  private static final int SIZE_OVERHEAD = 60;
+
+  /**
+   * About how many bytes this entry takes up in the cache file. It only has to be good enough to limit the size of the
+   * cache, and it's done for every entry, so it adds up the lengths of the text that makes up most of an entry rather
+   * than composing it
+   */
+  private static long estimateSize(CacheEntry e) {
+    long res = SIZE_OVERHEAD + length(e.request);
+    if (e.v != null) {
+      res += SIZE_OVERHEAD + length(e.v.getDisplay()) + length(e.v.getCode()) + length(e.v.getSystem()) + length(e.v.getVersion())
+        + length(e.v.getMessage()) + length(e.v.getDefinition()) + length(e.v.getServer()) + length(e.v.getDiagnostics());
+      if (e.v.getIssues() != null) {
+        for (OperationOutcomeIssueComponent issue : e.v.getIssues()) {
+          res += 5 * SIZE_OVERHEAD + length(issue.getDiagnostics()) + (issue.hasDetails() ? length(issue.getDetails().getText()) : 0);
+        }
       }
     }
+    if (e.e != null) {
+      res += length(e.e.getError());
+      ValueSet vs = e.e.getValueset();
+      if (vs != null) {
+        res += 5 * SIZE_OVERHEAD;
+        if (vs.hasExpansion()) {
+          res += estimateSize(vs.getExpansion().getContainsList());
+        }
+        if (vs.hasCompose()) {
+          for (ConceptSetComponent inc : vs.getCompose().getIncludeList()) {
+            for (ConceptReferenceComponent c : inc.getConceptList()) {
+              res += SIZE_OVERHEAD + length(c.getCode()) + length(c.getDisplay());
+            }
+          }
+        }
+      }
+    }
+    if (e.p != null && e.p.properties != null) {
+      for (Map.Entry<String, List<String>> p : e.p.properties.entrySet()) {
+        res += length(p.getKey());
+        for (String v : p.getValue()) {
+          res += length(v) + 4;
+        }
+      }
+    }
+    return res;
+  }
+
+  private static long estimateSize(List<ValueSetExpansionContainsComponent> list) {
+    long res = 0;
+    for (ValueSetExpansionContainsComponent c : list) {
+      res += SIZE_OVERHEAD + length(c.getSystem()) + length(c.getVersion()) + length(c.getCode()) + length(c.getDisplay());
+      if (c.hasDesignation()) {
+        for (ConceptReferenceDesignationComponent d : c.getDesignationList()) {
+          res += 2 * SIZE_OVERHEAD + length(d.getValue());
+        }
+      }
+      if (c.hasProperty()) {
+        res += 2L * SIZE_OVERHEAD * c.getPropertyList().size();
+      }
+      if (c.hasContains()) {
+        res += estimateSize(c.getContainsList());
+      }
+    }
+    return res;
+  }
+
+  private static int length(String s) {
+    return s == null ? 0 : s.length();
   }
 
   /** under the lock: takes the entry out of the cache */
   private void take(NamedCache nc, CacheEntry e) {
-    if (nc.map.remove(e.key, e) && nc.list.remove(e)) {
+    if (nc.map.remove(e.key, e) && nc.removeFromList(e)) {
       nc.dirty = true;
     }
   }
@@ -1750,7 +1856,7 @@ public class TerminologyCache {
    * <p>Direction matters, and it is this way round: start from what is on disk, then replay
    * our own entries on top. For a request we both hold, ours wins - we just got it from the
    * server, so it is the fresher answer - and it lands at the tail of the insertion order.
-   * {@link #enforceEntryLimit} evicts oldest-first, so a merge that overflows the cap discards
+   * {@link #enforceSizeLimit} evicts oldest-first, so a merge that overflows the cap discards
    * stale entries from disk rather than anything we just fetched.
    *
    * <p>Transient entries are the one wrinkle. They live in the map but never in the list, so
@@ -1761,7 +1867,8 @@ public class TerminologyCache {
    * <p>Under the lock; the file was read before, without it.
    */
   private void mergeWithDiskCache(NamedCache memoryCache, NamedCache diskCache) {
-    Set<CacheEntry> mergedCacheList = new LinkedHashSet<CacheEntry>();
+    List<CacheEntry> ours = new ArrayList<>(memoryCache.list);
+    memoryCache.clearList();
     for (CacheEntry diskEntry : diskCache.list) {
       String key = diskEntry.key;
       CacheEntry memoryEntry = memoryCache.map.get(key);
@@ -1771,12 +1878,13 @@ public class TerminologyCache {
       if (memoryCache.cleared) {
         continue; // removed since the file was read
       }
-      mergedCacheList.add(diskEntry);
+      memoryCache.addToList(diskEntry);
       memoryCache.map.put(key, diskEntry);
     }
-    mergedCacheList.addAll(memoryCache.list);
-    memoryCache.list = mergedCacheList;
-    enforceEntryLimit(memoryCache);
+    for (CacheEntry e : ours) {
+      memoryCache.addToList(e);
+    }
+    enforceSizeLimit(memoryCache);
     memoryCache.nonce = diskCache.nonce;
   }
 
@@ -1840,8 +1948,8 @@ public class TerminologyCache {
   /**
    * Write the whole file into a scratch file beside it and swap that into place once it is
    * complete, rather than writing over the live file. Anything reading concurrently - another
-   * validator process sharing this cache folder, our own load(), TerminologyCacheManager
-   * zipping the folder up, a git add in the auto-builder - then sees either the old file or
+   * validator process sharing this cache folder, our own load(),
+   * a git add in the auto-builder - then sees either the old file or
    * the new one, never a truncated one. See FileUtilities.replaceFileAtomically.
    *
    * @return the nonce written beside it, or null if that couldn't be written
@@ -2252,13 +2360,13 @@ public class TerminologyCache {
       cacheEntry.key = String.valueOf(hashJson(cacheEntry.request));
       CacheEntry previous = nc.map.put(cacheEntry.key, cacheEntry);
       if (previous != null) {
-        nc.list.remove(previous);
+        nc.removeFromList(previous);
       }
-      nc.list.add(cacheEntry);
+      nc.addToList(cacheEntry);
       // Bound memory while loading: an already-oversized file keeps only its newest
-      // maxEntriesPerCache entries (oldest evicted as we stream). The trimmed cache is
+      // entries, up to maxCacheSize (oldest evicted as we stream). The trimmed cache is
       // written back the next time it saves.
-      enforceEntryLimit(nc);
+      enforceSizeLimit(nc);
     } catch (Exception e) {
       log.error("Error loading entry "+c+" in "+fn+": "+e.getMessage()+" - ignoring it", e);
     }
@@ -2492,7 +2600,7 @@ public class TerminologyCache {
           nc.dirty = true;
         }
         nc.map.clear();
-        nc.list.clear();
+        nc.clearList();
       }
     }   
   }

@@ -497,29 +497,6 @@ public interface IWorkerContext {
   }
 
   /**
-   * Fetch (load if necessary) an identified resource. The most common use of this is to access the
-   * standard conformance resources that are part of the standard - structure
-   * definitions, value sets, concept maps, etc.
-   *
-   * This is the non-generic version, but the functionality is otherwise the same
-   *
-   * The URI can have one of 3 formats:
-   *  - a full URL e.g. http://acme.org/fhir/ValueSet/[id]
-   *  - a relative URL e.g. ValueSet/[id]
-   *  - a logical id e.g. [id]
-   *
-   * It's an error if the second form doesn't agree with class_. It's an
-   * error if class_ is null for the last form
-   *
-   * class can be Resource, DomainResource or CanonicalResource, which means resource of all kinds
-   *
-   * @param type the type of resource
-   * @param uri the URL of the resource, optionally with a |version suffix
-   * @return the resource if known (or null)
-   */
-  public Resource fetchResourceById(String type, String uri);
-
-  /**
    * Fetch all the resources of a particular type. if class == (null | Resource | DomainResource | CanonicalResource) return everything
    *
    * Note: this forces every resource to be loaded; this might take a very long time. Some implementations
@@ -1047,6 +1024,17 @@ public interface IWorkerContext {
   @Deprecated
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker);
 
+
+  /**
+   * Whether the context is sealed: everything it hands out is frozen (see Base), so the context and what comes from it
+   * can be used from more than one thread at once. A context that isn't sealed is for a single thread.
+   *
+   * There's no default, deliberately: an implementation has to say, and to say true it has to have made sure of it -
+   * every snapshot that is needed has been generated, every resource is frozen before anyone can see it, and anything
+   * added later arrives the same way. Nothing that uses a context insists that it is sealed; but something that would
+   * do part of its work on another thread should only do that if it is
+   */
+  public boolean isSealed();
 
   @Deprecated
   public boolean isForPublication();

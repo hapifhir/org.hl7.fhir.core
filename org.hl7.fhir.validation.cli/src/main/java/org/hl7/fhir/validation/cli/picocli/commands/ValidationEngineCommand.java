@@ -81,6 +81,10 @@ public abstract class ValidationEngineCommand extends ValidationServiceCommand {
       // a run that fell over still learned whatever it learned before it did, and there is no
       // reason to make the next run ask for all of it again.
       validationEngine.saveTerminologyCache();
+      // for working out what to load and generate up front: run with -Dfhir.sd-census=true
+      if ("true".equals(System.getProperty("fhir.sd-census"))) {
+        log.info(validationEngine.getContext().structureDefinitionCensus().report());
+      }
     }
     log.info("Done. " + timeTracker.report()+". Max Memory = "+ Utilities.describeSize(Runtime.getRuntime().maxMemory()));
     return result;

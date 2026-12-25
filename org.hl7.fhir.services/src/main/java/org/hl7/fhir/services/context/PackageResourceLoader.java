@@ -1,6 +1,7 @@
 package org.hl7.fhir.services.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.formats.JsonParser;
@@ -15,7 +16,9 @@ import java.io.InputStream;
 public class PackageResourceLoader extends CanonicalResourceProxy {
 
   private final String filename;
-  private IWorkerContext context;
+  // not the context it was made for: a proxy outlives that, when it's made for a context that only gets a set of
+  // resources ready for another (see BaseWorkerContext.addAsSet()), and the model context is all it needs
+  private final IModelContext modelContext;
   private final IContextResourceLoaderN loader;
   private final PackageInformation packageInformation;
 
@@ -24,7 +27,7 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
     this.filename = pri.getFilename();
     this.loader = loader;
     this.packageInformation = pi;
-    this.context = context;
+    this.modelContext = context.getModelContext();
   }
 
   @Override
@@ -35,7 +38,7 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
         if (loader != null) {
           return prepare(PackageHackerRN.fixLoadedResource((CanonicalResource) loader.loadResource(f, true)));
         } else {
-          return prepare(PackageHackerRN.fixLoadedResource((CanonicalResource) new JsonParser(context.getModelContext()).parse(f)));
+          return prepare(PackageHackerRN.fixLoadedResource((CanonicalResource) new JsonParser(modelContext).parse(f)));
         }
       } finally {
         f.close();
@@ -50,7 +53,7 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
     // one converted from another version has no model context. It would adopt one when it is first composed, but by then
     // other threads can be using it, and could see it part way through
     if (cr.getModelContext() == null) {
-      cr.setModelContext(context.getModelContext());
+      cr.setModelContext(modelContext);
     }
     return cr;
   }

@@ -1322,25 +1322,14 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
   }
 
+  /**
+   * The end of setting the engine up: call it once everything that is to be validated against has been loaded. It seals
+   * the context (see SimpleWorkerContext.seal()): the snapshots that are missing are generated, and every resource is
+   * frozen, so the engine can be used from more than one thread. What's loaded after this has to arrive ready: a
+   * profile gets its snapshot as it's added, so what it's based on has to be loaded first
+   */
   public void prepare() {
-    for (StructureDefinition sd : new ContextUtilities(context).allStructures()) {
-      try {
-        makeSnapshot(sd);
-      } catch (Exception e) {
-        log.info("Process Note: Unable to generate snapshot for " + sd.present() + ": " + e.getMessage());
-        context.getLogger().logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
-      }
-    }
-  }
-
-  private void makeSnapshot(StructureDefinition sd) throws DefinitionException, FHIRException {
-    if (sd.hasSnapshot())
-      return;
-    StructureDefinition sdb = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition());
-    if (sdb != null) {
-      makeSnapshot(sdb);
-      new ProfileUtilities(context, null, null).setAutoFixSliceNames(true).generateSnapshot(sdb, sd, sd.getUrl(), null, sd.getName());
-    }
+    context.seal();
   }
 
   public void handleOutput(Resource r, String output, String version) throws FHIRException, IOException {

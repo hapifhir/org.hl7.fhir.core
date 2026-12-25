@@ -1,5 +1,6 @@
 {
   "http://loinc.org|2.76" : null,
+  "http://www.rfc-editor.org/bcp/bcp13.txt" : null,
   "http://hl7.org/fhir/ValueSet/birthDate" : null,
   "http://snomed.info/sct|http://snomed.info/sct/32506021000036107" : null,
   "http://fhir.ch/ig/ch-ig/ValueSet/ch-ig-example" : null,

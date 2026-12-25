@@ -2986,12 +2986,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private List<StructureDefinitionContextComponent> fixContexts(String extUrl, List<StructureDefinitionContextComponent> list) {
+    // the contexts are adjusted in copies, and it's the copies that are returned: the definition is shared with every
+    // other validation, and frozen, if the context is sealed
     List<StructureDefinitionContextComponent> res = new ArrayList<>();
     for (StructureDefinitionContextComponent ctxt : list) {
       res.add(ctxt.copy(Base.COPY_NOTHING));
     }
     if (ExtensionDefinitions.EXT_FHIR_TYPE.equals(extUrl)) {
-      list.get(0).setExpression("ElementDefinition.type");
+      res.get(0).setExpression("ElementDefinition.type");
     }
     // the history of this is a mess - see https://jira.hl7.org/browse/FHIR-13328
     // we in practice we will support it in either place, but the specification says on ElementDefinition, not on ElementDefinition.type
@@ -3000,17 +3002,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       StructureDefinitionContextComponent e = new StructureDefinitionContextComponent();
       e.setExpression("ElementDefinition.type");
       e.setType(ExtensionContextType.ELEMENT);
-      list.add(e);
+      res.add(e);
     }
     if ("http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version".equals(extUrl)) {
-      list.get(0).setExpression("Element"); // well, it can't be used anywhere but the list of places it can be used is quite long
+      res.get(0).setExpression("Element"); // well, it can't be used anywhere but the list of places it can be used is quite long
     }
     if (!VersionUtilities.isThisOrLater("4.6", context.getFHIRVersion(), VersionUtilities.VersionPrecision.MINOR)) {
       if (Utilities.existsInList(extUrl, "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation", "http://hl7.org/fhir/StructureDefinition/capabilitystatement-prohibited")) {
-        list.get(0).setExpression("Element"); // well, they can't be used anywhere but the list of places they can be used is quite long        
+        res.get(0).setExpression("Element"); // well, they can't be used anywhere but the list of places they can be used is quite long        
       }
     }
-    return list;
+    return res;
   }
 
   private String stripIndexes(String path) {

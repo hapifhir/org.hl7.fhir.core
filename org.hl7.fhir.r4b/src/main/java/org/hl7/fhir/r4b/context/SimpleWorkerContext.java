@@ -372,7 +372,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   private void logContextDebugMessage(String message) {
-    log.makeLoggingEventBuilder(Level.DEBUG)
+    log.atLevel(Level.DEBUG)
       .addMarker(MarkerFactory.getMarker(ILoggingService.LogCategory.CONTEXT.name().toLowerCase()))
       .setMessage(message)
       .log();

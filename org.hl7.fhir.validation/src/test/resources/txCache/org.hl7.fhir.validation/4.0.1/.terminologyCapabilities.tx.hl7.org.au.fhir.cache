@@ -4,7 +4,7 @@
     "profile" : ["http://hl7.org/fhir/StructureDefinition/TerminologyCapabilities"]
   },
   "text" : {
-    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>HL7 Australia</td></tr><tr><td>Version</td><td>6.32.1.1797814933154</td></tr><tr><td>Date</td><td>2026-12-21</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/6.32.1/api-fhir.html\">Ontoserver documentation</a></p></div>"
+    "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\"><h1>CSIRO Terminology Server (Ontoserver ®)</h1><table><tr><td>Publisher</td><td>HL7 Australia</td></tr><tr><td>Version</td><td>6.32.1.1798067895235</td></tr><tr><td>Date</td><td>2026-12-23</td></tr></table><p>Ontoserver supports a large portion of the FHIR Terminology Services specification. In particular, it has native support for SNOMED CT, LOINC, and code systems defined via the FHIR CodeSystem resource. This extends to supporting use of all defined and default filters in a FHIR ValueSet, as well as the implicitly defined ValueSets for SNOMED CT and LOINC.</p><p>More details are available in the <a href=\"https://ontoserver.csiro.au/docs/6.32.1/api-fhir.html\">Ontoserver documentation</a></p></div>"
   },
   "extension" : [{
     "extension" : [{
@@ -34,6 +34,11 @@
   "codeSystem" : [{
     "uri" : "http://terminology.hl7.org/CodeSystem/resource-type-link",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -137,6 +142,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/hl7-organizational-entity-concept-properties",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/object-role",
     "version" : [{
       "value" : "4.0.1",
@@ -182,30 +197,40 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ModifyIndicator",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-LocalRemoteControlState",
     "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
+      "value" : "4.0.0",
+      "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-LocalRemoteControlState",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ModifyIndicator",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "2018-08-12",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -289,6 +314,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/match-grade",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -325,6 +355,16 @@
     },
     {
       "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-purpose-type",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -377,8 +417,23 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-category",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/financialtaskcode",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -392,14 +447,39 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/detectedissue-clinical-impact",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-orderableDrugForm",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/detectedissue-severity",
+    "version" : [{
+      "value" : "2.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -539,6 +619,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/medicationknowledge-package-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -624,6 +709,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/composition-altcode-kind",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -674,6 +764,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartQualifier",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -712,8 +807,23 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/metric-category",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/reaction-event-certainty",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -759,8 +869,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-SoftwareNameExample",
     "version" : [{
-      "value" : "2.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -839,6 +954,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleLinkStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -944,6 +1064,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TransmissionRelationshipTypeCode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -969,6 +1094,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementCondition",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -1027,18 +1157,13 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://hl7.org/fhir/reference-version-rules",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-HL7UpdateMode",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1046,6 +1171,16 @@
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://hl7.org/fhir/reference-version-rules",
+    "version" : [{
+      "value" : "4.0.1",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1124,8 +1259,13 @@
   {
     "uri" : "http://hl7.org/fhir/concept-property-type",
     "version" : [{
-      "value" : "4.0.1",
+      "value" : "6.0.1",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1237,6 +1377,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/claim-adjudication-basis-categories",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "https://healthterminologies.gov.au/fhir/CodeSystem/person-sex-1",
     "version" : [{
       "value" : "1.0.0",
@@ -1294,6 +1444,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActReason",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.1.0",
       "isDefault" : false,
       "compositional" : false
@@ -1324,6 +1479,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/standards-status",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -1449,6 +1609,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ReligiousAffiliation",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1494,6 +1659,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContextControl",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1539,6 +1709,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationValue",
     "version" : [{
+      "value" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1587,6 +1762,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/parameter-group",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org.au/CodeSystem/location-type",
     "version" : [{
       "value" : "4.1.2-preview",
@@ -1611,21 +1806,6 @@
     {
       "value" : "6.0.0",
       "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/parameter-group",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "1.0.0",
-      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1719,6 +1899,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/copy-number-event",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -1734,12 +1919,27 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-MapRelationship",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/document-relationship-type",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -1762,15 +1962,10 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContainerCap",
+    "uri" : "http://terminology.hl7.org/CodeSystem/care-consideration",
     "version" : [{
-      "value" : "2018-08-12",
+      "value" : "1.0.0",
       "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
-      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1779,6 +1974,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-CompressionAlgorithm",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -1786,6 +1986,26 @@
     {
       "value" : "2018-08-12",
       "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContainerCap",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1804,6 +2024,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryResponse",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1819,6 +2044,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/operation-outcome",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -1826,6 +2056,26 @@
     {
       "value" : "4.0.1",
       "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -1842,23 +2092,13 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-substanceAdminSubstitution",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7V3Conformance",
     "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
+      "value" : "4.0.0",
+      "isDefault" : false,
       "compositional" : false
     },
     {
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7V3Conformance",
-    "version" : [{
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -1889,6 +2129,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/subscription-tag",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -1914,6 +2159,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/questionnaire-usage-mode",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -1929,6 +2179,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryStatusCode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -2014,6 +2269,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/condition-state",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -2044,6 +2304,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/question-max-occurs",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -2080,6 +2345,16 @@
     },
     {
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/evidence-variable-unacceptable-data-handling",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -2314,6 +2589,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EducationLevel",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -2339,6 +2619,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-CalendarCycle",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -2365,6 +2650,26 @@
     "uri" : "http://hl7.org/fhir/conceptmap-unmapped-mode",
     "version" : [{
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActPriority",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -2402,37 +2707,7 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActPriority",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0206",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0207",
     "version" : [{
       "value" : "3.0.0",
       "isDefault" : true,
@@ -2449,8 +2724,28 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/certainty-rating",
     "version" : [{
-      "value" : "2.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0207",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.9",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -2494,6 +2789,11 @@
       "compositional" : false
     },
     {
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -2504,6 +2804,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EmployeeJobClass",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -2837,6 +3142,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/professional-credential-status",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0239",
     "version" : [{
       "value" : "3.0.0",
@@ -2846,16 +3166,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/professional-credential-status",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -3324,6 +3634,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityRisk",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -3434,6 +3749,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActClass",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.1.0",
       "isDefault" : false,
       "compositional" : false
@@ -3552,6 +3872,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/composition-attestation-mode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://hl7.org/fhir/device-statement-status",
     "version" : [{
       "value" : "4.0.1",
@@ -3602,6 +3932,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableCellVerticalAlign",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0250",
     "version" : [{
       "value" : "2.9",
@@ -3632,15 +3982,15 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableCellVerticalAlign",
+    "uri" : "http://terminology.hl7.org/CodeSystem/artifact-version-policy-codes",
     "version" : [{
       "value" : "3.0.0",
-      "isDefault" : false,
+      "isDefault" : true,
       "compositional" : false
     },
     {
-      "value" : "2018-08-12",
-      "isDefault" : true,
+      "value" : "2.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -3692,16 +4042,6 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/artifact-version-policy-codes",
-    "version" : [{
-      "value" : "2.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/supply-kind",
     "version" : [{
       "value" : "1.0.1",
@@ -3744,6 +4084,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TimingEvent",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -3932,6 +4277,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/subscription-status-at-event",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0257",
     "version" : [{
       "value" : "3.0.0",
@@ -3941,16 +4301,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/subscription-status-at-event",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -4097,6 +4447,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/observation-referencerange-normalvalue",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0007",
     "version" : [{
       "value" : "3.0.0",
@@ -4192,6 +4552,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-status",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0242",
     "version" : [{
       "value" : "2.9",
@@ -4215,16 +4590,6 @@
     },
     {
       "value" : "3.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-status",
-    "version" : [{
-      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -4332,6 +4697,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/measure-type",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.1",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0488",
     "version" : [{
       "value" : "3.0.0",
@@ -4340,21 +4725,6 @@
     },
     {
       "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/measure-type",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.1",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -4444,6 +4814,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2.2.0",
       "isDefault" : false,
       "compositional" : false
@@ -4684,6 +5059,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7ITSVersionCode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -4757,6 +5137,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/guide-parameter-code",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/adverse-event-category",
     "version" : [{
       "value" : "2.0.0",
@@ -4765,16 +5160,6 @@
     },
     {
       "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/guide-parameter-code",
-    "version" : [{
-      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -4839,6 +5224,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -4899,6 +5289,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ManagedParticipationStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -4977,6 +5372,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AddressPartType",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0267",
     "version" : [{
       "value" : "3.0.0",
@@ -4985,21 +5400,6 @@
     },
     {
       "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AddressPartType",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -5064,6 +5464,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -5106,6 +5511,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7PublishingDomain",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "https://healthterminologies.gov.au/fhir/CodeSystem/hisproviderclassification-1",
     "version" : [{
       "value" : "1.0.0",
@@ -5115,21 +5540,6 @@
     {
       "value" : "1.0.1",
       "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7PublishingDomain",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
-      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -5176,6 +5586,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityCode",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0615",
     "version" : [{
       "value" : "2.9",
@@ -5199,21 +5629,6 @@
     },
     {
       "value" : "1.0.1",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityCode",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -5253,6 +5668,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7VoteResolution",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5283,6 +5703,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-AdministrativeGender",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5308,6 +5733,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/data-absent-reason",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : false,
       "compositional" : false
@@ -5328,6 +5758,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-PaymentTerms",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5353,6 +5788,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7PublishingSection",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5438,6 +5878,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContainerSeparator",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5463,6 +5908,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActUSPrivacyLaw",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5478,6 +5928,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/contract-data-meaning",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -5582,6 +6037,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableCellHorizontalAlign",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -5637,8 +6097,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-VaccineType",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -5647,6 +6112,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryParameterValue",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -5697,6 +6167,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/variant-state",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -5712,6 +6187,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EquipmentAlertLevel",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -5747,6 +6227,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-IdentifierReliability",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -5762,6 +6247,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationMode",
     "version" : [{
+      "value" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -5769,6 +6259,16 @@
     {
       "value" : "4.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicedefinition-relationtype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -6280,8 +6780,18 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-triggerEventID",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RelationalOperator",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -6290,13 +6800,8 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RelationalOperator",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-triggerEventID",
     "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -6355,6 +6860,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableFrame",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0642",
     "version" : [{
       "value" : "3.0.0",
@@ -6363,21 +6888,6 @@
     },
     {
       "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableFrame",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -6432,6 +6942,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-MessageWaitingPriority",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -6462,6 +6977,51 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TargetAwareness",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableRules",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7ITSType",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -6485,38 +7045,13 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7ITSType",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableRules",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EncounterAdmissionSource",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -6555,8 +7090,23 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/hl7-affiliate",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-Race",
     "version" : [{
+      "value" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -6572,6 +7122,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/adverse-event-severity",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -6587,8 +7142,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/group-code",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -6637,6 +7197,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ExposureMode",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -6717,6 +7282,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-LivingArrangement",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -6882,6 +7452,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/testscript-operation-codes",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -6897,6 +7472,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActCode",
     "version" : [{
+      "value" : "11.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "9.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7142,6 +7722,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActSite",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7177,6 +7762,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ContentProcessingMode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7209,6 +7799,16 @@
     {
       "value" : "1.0.1",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/evidence-variable-constraint",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -7302,6 +7902,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-IntegrityCheckAlgorithm",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7342,6 +7947,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7PublishingSubSection",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7377,6 +7987,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryPriority",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7392,8 +8007,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/nutrition-intake-category",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -7462,6 +8082,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/goal-acceptance-status",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7477,6 +8102,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActUncertainty",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7492,6 +8122,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProcessingID",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7532,6 +8167,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityDeterminer",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7548,6 +8188,16 @@
     "uri" : "http://hl7.org/fhir/note-type",
     "version" : [{
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-manifestation",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -7577,6 +8227,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7627,6 +8282,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-SpecimenType",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7712,6 +8372,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationMethod",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7747,6 +8412,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TableCellScope",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -7785,6 +8455,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/medication-usage-admin-location",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/goal-category",
     "version" : [{
       "value" : "2.0.0",
@@ -7793,16 +8478,6 @@
     },
     {
       "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/medication-usage-admin-location",
-    "version" : [{
-      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -7822,6 +8497,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7Realm",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -7935,8 +8615,23 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/metric-calibration-state",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/coverage-copay-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.1",
       "isDefault" : false,
       "compositional" : false
@@ -8017,8 +8712,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/cdshooks-indicator",
     "version" : [{
-      "value" : "2.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -8102,6 +8802,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-HL7ContextConductionStyle",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -8117,6 +8822,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-AmericanIndianAlaskaNativeLanguages",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -8265,6 +8975,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/observation-category",
     "version" : [{
       "value" : "4.0.1",
@@ -8295,23 +9025,13 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+    "uri" : "http://terminology.hl7.org/CodeSystem/medicationknowledge-status",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "2.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/medicationknowledge-status",
-    "version" : [{
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -8656,6 +9376,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-Charset",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -8671,6 +9396,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActRelationshipType",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -8701,6 +9431,31 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/certainty-subcomponent-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -8718,21 +9473,6 @@
     "version" : [{
       "value" : "4.0.1",
       "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/medicationrequest-category",
-    "version" : [{
-      "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "1.0.0",
-      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -8851,8 +9591,13 @@
   {
     "uri" : "http://www.ada.org/snodent",
     "version" : [{
-      "value" : "2.1.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.1.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "fragment",
@@ -8867,6 +9612,16 @@
     },
     {
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/deviceassociation-relationship-status",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -8906,6 +9661,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-LanguageAbilityMode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -8961,8 +9721,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/media-category",
     "version" : [{
-      "value" : "4.0.0",
+      "value" : "5.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -8981,6 +9746,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNameUse",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9116,6 +9886,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/activity-definition-category",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -9166,6 +9941,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-DocumentCompletion",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -9191,8 +9971,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-activationState",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -9201,6 +9986,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProbabilityDistributionType",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9208,6 +9998,16 @@
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/us-military-service-period",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -9376,6 +10176,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-IdentifierScope",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9506,6 +10311,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-PatientImportance",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -9586,6 +10396,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/goal-relationship-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -9593,6 +10408,16 @@
     {
       "value" : "1.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-category",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -9614,9 +10439,19 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://hl7.org/fhir/contract-action-status",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
     "version" : [{
-      "value" : "4.0.1",
+      "value" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -9624,14 +10459,9 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-DataOperation",
+    "uri" : "http://hl7.org/fhir/contract-action-status",
     "version" : [{
-      "value" : "5.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
+      "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -9656,6 +10486,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActRelationshipCheckpoint",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9663,6 +10498,16 @@
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-specification-category",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -9896,6 +10741,11 @@
       "compositional" : false
     },
     {
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9916,6 +10766,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ObservationCategory",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -9946,6 +10801,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/device-status-reason",
     "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -9961,8 +10821,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/organization-alias-type",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -9981,6 +10846,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-NullFlavor",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2.1.0",
       "isDefault" : false,
       "compositional" : false
@@ -10001,6 +10871,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-WorkClassificationODH",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -10026,6 +10901,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/allerg-intol-substance-exp-risk",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -10049,6 +10929,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-nametype",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://hl7.org/fhir/report-participant-type",
     "version" : [{
       "value" : "4.0.1",
@@ -10061,8 +10951,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ManufacturerModelNameExample",
     "version" : [{
-      "value" : "2.0.0",
+      "value" : "3.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -10126,6 +11021,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNameUseR2",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -10138,6 +11038,16 @@
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-presence",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -10181,13 +11091,18 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/hl7-work-group",
     "version" : [{
+      "value" : "10.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "9.0.0",
-      "isDefault" : true,
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -10231,6 +11146,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/research-study-prim-purp-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -10254,6 +11174,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProcessingMode",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/flag-category",
     "version" : [{
       "value" : "4.0.1",
@@ -10263,21 +11203,6 @@
     {
       "value" : "1.0.1",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ProcessingMode",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -10297,6 +11222,16 @@
     "uri" : "http://hl7.org/fhir/device-status",
     "version" : [{
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-productidentifierinudi",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -10331,6 +11266,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/expansion-parameter-source",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -10451,6 +11391,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-CodingRationale",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -10476,6 +11421,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-HL7StandardVersionCode",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -10504,6 +11454,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/triggerEventID",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "fragment",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/plan-definition-type",
     "version" : [{
       "value" : "4.0.1",
@@ -10516,16 +11481,6 @@
       "compositional" : false
     }],
     "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/triggerEventID",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "fragment",
     "subsumption" : true
   },
   {
@@ -10901,6 +11856,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartType",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -10916,6 +11876,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-PersonDisabilityType",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -11006,6 +11971,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/observation-statistics",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -11201,6 +12171,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ResponseLevel",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -11251,12 +12226,27 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/admit-source",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.1",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/us-title-38-veteran-status-codes",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -11436,6 +12426,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-RelationshipConjunction",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -11461,6 +12456,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-LocalMarkupIgnore",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -11476,6 +12476,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/implantStatus",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -11501,8 +12506,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/cql-access-modifier",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -11511,6 +12521,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/study-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -11596,6 +12611,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-GTSAbbreviation",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -11809,6 +12829,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/color-rgb",
+    "version" : [{
+      "value" : "20260630",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "not-present",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/dicom-audit-lifecycle",
     "version" : [{
       "value" : "20100826",
@@ -11926,6 +12956,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartTypeR2",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -12006,6 +13041,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationType",
     "version" : [{
+      "value" : "7.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.1.0",
       "isDefault" : false,
       "compositional" : false
@@ -12071,6 +13111,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-MaritalStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -12134,6 +13179,36 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/choice-list-orientation",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-annunciation",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0364",
     "version" : [{
       "value" : "3.0.0",
@@ -12157,21 +13232,6 @@
     },
     {
       "value" : "3.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/choice-list-orientation",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -12466,6 +13526,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/expansion-processing-rule",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -12481,6 +13546,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActExposureLevelCode",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -12496,8 +13566,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/characteristic-method",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -12537,6 +13612,16 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0153",
     "version" : [{
       "value" : "2.9",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/task-code",
+    "version" : [{
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -12756,6 +13841,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActRelationshipJoin",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -12771,6 +13861,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActInvoiceElementModifier",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -12886,6 +13981,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TribalEntityUS",
     "version" : [{
+      "value" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -12901,6 +14001,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityNamePartQualifierR2",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -13223,6 +14328,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/device-availability-status",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0734",
     "version" : [{
       "value" : "3.0.0",
@@ -13360,6 +14475,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-Dentition",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -13390,6 +14510,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationFunction",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -13525,8 +14650,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/citation-artifact-classifier",
     "version" : [{
-      "value" : "1.0.0",
+      "value" : "2.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -13665,6 +14795,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityHandling",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -13810,6 +14945,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-CommunicationFunctionType",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -13841,6 +14981,16 @@
     "uri" : "https://www.rcpa.edu.au/fhir/CodeSystem/spia-combining-results-flag-3",
     "version" : [{
       "value" : "3.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/color-names",
+    "version" : [{
+      "value" : "20260630",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -13975,6 +15125,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementDetailType",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -13990,6 +15145,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-AddressUse",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.1",
       "isDefault" : false,
       "compositional" : false
@@ -14063,6 +15223,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryRequestLimit",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0505",
     "version" : [{
       "value" : "3.0.0",
@@ -14071,21 +15251,6 @@
     },
     {
       "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-QueryRequestLimit",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -14155,6 +15320,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/certainty-subcomponent-rating",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -14170,6 +15340,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/organization-type",
     "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2.0.1",
       "isDefault" : false,
       "compositional" : false
@@ -14185,6 +15360,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-SubstitutionCondition",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14280,6 +15460,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActRelationshipSplit",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14295,6 +15480,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-hl7CMETAttribution",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14328,6 +15518,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationSignature",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/communication-topic",
     "version" : [{
       "value" : "1.0.1",
@@ -14336,21 +15546,6 @@
     },
     {
       "value" : "4.0.1",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-ParticipationSignature",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -14435,6 +15630,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ResponseModality",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14450,6 +15650,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-TelecommunicationCapabilities",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14490,6 +15695,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EntityClass",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14780,6 +15990,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/conformance-expectation",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -14808,8 +16023,23 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/metric-calibration-type",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/resource-security-category",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -15043,6 +16273,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Calendar",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0559",
     "version" : [{
       "value" : "2.9",
@@ -15067,21 +16317,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Calendar",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -15155,6 +16390,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/financialtaskinputtype",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -15335,6 +16575,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActStatus",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2.1.0",
       "isDefault" : false,
       "compositional" : false
@@ -15353,14 +16598,9 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0305",
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-type",
     "version" : [{
-      "value" : "2.9",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
+      "value" : "1.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -15370,12 +16610,32 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/supply-item-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v2-0305",
+    "version" : [{
+      "value" : "2.9",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -15438,6 +16698,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementType",
+    "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org.au/CodeSystem/v3-ActCode",
     "version" : [{
       "value" : "4.1.2-preview",
@@ -15461,21 +16741,6 @@
     },
     {
       "value" : "5.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementType",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -15608,6 +16873,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/metric-availability",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/statistic-type",
     "version" : [{
       "value" : "1.0.1",
@@ -15620,8 +16895,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/utg-concept-properties",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -15630,8 +16910,13 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-URLScheme",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
@@ -15640,6 +16925,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-EncounterSpecialCourtesy",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -15655,6 +16945,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/dose-rate-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -15668,19 +16963,24 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://hl7.org/fhir/filter-operator",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-HL7DefinedRoseProperty",
     "version" : [{
-      "value" : "4.0.1",
+      "value" : "4.0.0",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-HL7DefinedRoseProperty",
+    "uri" : "http://hl7.org/fhir/filter-operator",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -15818,6 +17118,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementDetailCode",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/subscriber-relationship",
     "version" : [{
       "value" : "4.0.1",
@@ -15826,21 +17146,6 @@
     },
     {
       "value" : "1.0.1",
-      "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-AcknowledgementDetailCode",
-    "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
-      "compositional" : false
-    },
-    {
-      "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
     }],
@@ -15885,6 +17190,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-LanguageAbilityProficiency",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -15900,6 +17210,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-GenderStatus",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -16028,6 +17343,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-reason-stopped",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0912",
     "version" : [{
       "value" : "3.0.0",
@@ -16037,21 +17372,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-reason-stopped",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "4.0.1",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16107,6 +17427,16 @@
     {
       "value" : "2.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/hl7-jira-spec-work-group-concept-properties",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16205,6 +17535,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/chromosome-human",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
@@ -16212,6 +17547,26 @@
     {
       "value" : "1.0.0",
       "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-objective-type",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16227,21 +17582,6 @@
     {
       "value" : "1.0.1",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/research-study-objective-type",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "4.0.1",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16273,6 +17613,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-priority",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0905",
     "version" : [{
       "value" : "3.0.0",
@@ -16282,16 +17637,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/devicealert-priority",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16310,6 +17655,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-CalendarType",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -16383,6 +17733,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/us-claim-information-category",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://hl7.org/fhir/supplydelivery-status",
     "version" : [{
       "value" : "4.0.1",
@@ -16445,6 +17805,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/contactentity-type",
     "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "1.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -16750,6 +18115,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActRelationshipSubset",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -16778,6 +18148,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-SetOperator",
+    "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0918",
     "version" : [{
       "value" : "3.0.0",
@@ -16787,21 +18177,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-SetOperator",
-    "version" : [{
-      "value" : "3.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "2018-08-12",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -16868,6 +18243,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/organization-affiliation-role-for-hie",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0921",
     "version" : [{
       "value" : "3.0.0",
@@ -16877,16 +18267,6 @@
     {
       "value" : "2.9",
       "isDefault" : false,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/organization-affiliation-role-for-hie",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",
@@ -17025,6 +18405,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-DocumentStorage",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17060,6 +18445,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-styleType",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17135,6 +18525,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-Confidentiality",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17230,6 +18625,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-RoleLinkType",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17245,6 +18645,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-Ethnicity",
     "version" : [{
+      "value" : "6.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "4.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -17315,6 +18720,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-DeviceAlertLevel",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17388,6 +18798,16 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/reading-mode",
+    "version" : [{
+      "value" : "1.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "https://healthterminologies.gov.au/fhir/CodeSystem/australian-healthcare-entitlement-type-1",
     "version" : [{
       "value" : "1.0.1",
@@ -17428,6 +18848,21 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/directness",
+    "version" : [{
+      "value" : "3.0.0",
+      "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0942",
     "version" : [{
       "value" : "3.0.0",
@@ -17438,18 +18873,13 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/directness",
-    "version" : [{
-      "value" : "2.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-ActMood",
     "version" : [{
+      "value" : "5.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "3.0.0",
       "isDefault" : false,
       "compositional" : false
@@ -17493,6 +18923,26 @@
     "subsumption" : true
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/definition-status",
+    "version" : [{
+      "value" : "2.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "1.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "4.0.1",
+      "isDefault" : true,
+      "compositional" : false
+    }],
+    "content" : "complete",
+    "subsumption" : true
+  },
+  {
     "uri" : "http://hl7.org/fhir/ex-onsettype",
     "version" : [{
       "value" : "4.0.1",
@@ -17506,21 +18956,6 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/v2-0946",
     "version" : [{
       "value" : "3.0.0",
-      "isDefault" : true,
-      "compositional" : false
-    }],
-    "content" : "complete",
-    "subsumption" : true
-  },
-  {
-    "uri" : "http://terminology.hl7.org/CodeSystem/definition-status",
-    "version" : [{
-      "value" : "1.0.0",
-      "isDefault" : false,
-      "compositional" : false
-    },
-    {
-      "value" : "4.0.1",
       "isDefault" : true,
       "compositional" : false
     }],
@@ -17570,6 +19005,11 @@
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/v3-VaccineManufacturer",
     "version" : [{
+      "value" : "4.0.0",
+      "isDefault" : false,
+      "compositional" : false
+    },
+    {
       "value" : "2018-08-12",
       "isDefault" : true,
       "compositional" : false
@@ -17608,30 +19048,40 @@
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Sequencing",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-HtmlLinkType",
     "version" : [{
-      "value" : "3.0.0",
+      "value" : "4.0.0",
       "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "2018-08-12",
       "isDefault" : true,
+      "compositional" : false
+    },
+    {
+      "value" : "3.0.0",
+      "isDefault" : false,
       "compositional" : false
     }],
     "content" : "complete",
     "subsumption" : true
   },
   {
-    "uri" : "http://terminology.hl7.org/CodeSystem/v3-HtmlLinkType",
+    "uri" : "http://terminology.hl7.org/CodeSystem/v3-Sequencing",
     "version" : [{
-      "value" : "2018-08-12",
-      "isDefault" : true,
+      "value" : "4.0.0",
+      "isDefault" : false,
       "compositional" : false
     },
     {
       "value" : "3.0.0",
       "isDefault" : false,
+      "compositional" : false
+    },
+    {
+      "value" : "2018-08-12",
+      "isDefault" : true,
       "compositional" : false
     }],
     "content" : "complete",

@@ -204,7 +204,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public static class ResourceProxy {
     private Resource resource;
     private CanonicalResourceProxy proxy;
-    private ResourceProxy replaced; // the latest entry with a url that this one replaced in allResourcesById, if any
 
     public ResourceProxy(Resource resource) {
       super();
@@ -275,35 +274,41 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   private final Object lock = new Object(); // used as a lock for the data that follows
+  // see seal(). Set holding the lock, and never unset
+  private volatile boolean sealed;
+  // In a context that is being used to get a set of things ready for a sealed context (see addAsSet()): everything
+  // that is added to it, in order, so that it can be added to the sealed context once it's ready. Otherwise null
+  private List<SetMember> setMembers;
   protected String version; // although the internal resources are all R5, the version of FHIR they describe may not be 
 
-  private boolean minimalMemory = false;
-
-  private Map<String, Map<String, ResourceProxy>> allResourcesById = new HashMap<String, Map<String, ResourceProxy>>();
-  // the entries of allResourcesById, the earlier entries they replaced, and the entries without an id, by url (see indexResource())
+  // the type/id of every resource that has been added and not dropped. Only so that a resource from an examples package
+  // doesn't shadow a real one with the same type and id (see indexResource()): it's not a way to find a resource
+  private Set<String> allResourceTypeIds = new HashSet<>();
+  // every resource that has a url, of any type, by url (see indexResource())
   private Map<String, List<ResourceProxy>> allResourcesByUrl = new HashMap<String, List<ResourceProxy>>();
 
   // all maps are to the full URI
-  private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false, minimalMemory);
+  private CanonicalResourceManager<CodeSystem> codeSystems = new CanonicalResourceManager<CodeSystem>(false);
   private final HashMap<String, SystemSupportInformation> supportedCodeSystems = new HashMap<>();
   // (the code systems that the terminology server doesn't support are remembered by the terminologyClientManager, for
   // a while: see isUnsupportedCodeSystem)
-  private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false, minimalMemory);
-  private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false, minimalMemory);
-  protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false, minimalMemory);
-  private CanonicalResourceManager<StructureDefinition> structures = new CanonicalResourceManager<StructureDefinition>(false, minimalMemory);
-  private TypeManager typeManager = new TypeManager(structures);
-  private final CanonicalResourceManager<Measure> measures = new CanonicalResourceManager<Measure>(false, minimalMemory);
-  private final CanonicalResourceManager<Library> libraries = new CanonicalResourceManager<Library>(false, minimalMemory);
-  private CanonicalResourceManager<ImplementationGuide> guides = new CanonicalResourceManager<ImplementationGuide>(false, minimalMemory);
-  private final CanonicalResourceManager<CapabilityStatement> capstmts = new CanonicalResourceManager<CapabilityStatement>(false, minimalMemory);
-  private final CanonicalResourceManager<SearchParameter> searchParameters = new CanonicalResourceManager<SearchParameter>(false, minimalMemory);
-  private final CanonicalResourceManager<Questionnaire> questionnaires = new CanonicalResourceManager<Questionnaire>(false, minimalMemory);
-  private final CanonicalResourceManager<OperationDefinition> operations = new CanonicalResourceManager<OperationDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<PlanDefinition> plans = new CanonicalResourceManager<PlanDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<ActorDefinition> actors = new CanonicalResourceManager<ActorDefinition>(false, minimalMemory);
-  private final CanonicalResourceManager<Requirements> requirements = new CanonicalResourceManager<Requirements>(false, minimalMemory);
-  private final CanonicalResourceManager<NamingSystem> systems = new CanonicalResourceManager<NamingSystem>(false, minimalMemory);
+  private CanonicalResourceManager<ValueSet> valueSets = new CanonicalResourceManager<ValueSet>(false);
+  private CanonicalResourceManager<ConceptMap> maps = new CanonicalResourceManager<ConceptMap>(false);
+  protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false);
+  private CanonicalResourceManager<StructureDefinition> structures = new CanonicalResourceManager<StructureDefinition>(false);
+  // thread safe in its own right, and read without the lock (see TypeManager). Volatile because a copy replaces it
+  private volatile TypeManager typeManager = new TypeManager(structures);
+  private final CanonicalResourceManager<Measure> measures = new CanonicalResourceManager<Measure>(false);
+  private final CanonicalResourceManager<Library> libraries = new CanonicalResourceManager<Library>(false);
+  private CanonicalResourceManager<ImplementationGuide> guides = new CanonicalResourceManager<ImplementationGuide>(false);
+  private final CanonicalResourceManager<CapabilityStatement> capstmts = new CanonicalResourceManager<CapabilityStatement>(false);
+  private final CanonicalResourceManager<SearchParameter> searchParameters = new CanonicalResourceManager<SearchParameter>(false);
+  private final CanonicalResourceManager<Questionnaire> questionnaires = new CanonicalResourceManager<Questionnaire>(false);
+  private final CanonicalResourceManager<OperationDefinition> operations = new CanonicalResourceManager<OperationDefinition>(false);
+  private final CanonicalResourceManager<PlanDefinition> plans = new CanonicalResourceManager<PlanDefinition>(false);
+  private final CanonicalResourceManager<ActorDefinition> actors = new CanonicalResourceManager<ActorDefinition>(false);
+  private final CanonicalResourceManager<Requirements> requirements = new CanonicalResourceManager<Requirements>(false);
+  private final CanonicalResourceManager<NamingSystem> systems = new CanonicalResourceManager<NamingSystem>(false);
 
   private LanguageSubtagRegistry registry;
 
@@ -392,9 +397,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // (e.g. the shared test context) would be incompatible with every resource it just inherited
       // the maps are copied rather than shared, so that resources added to or dropped from one context don't
       // change the other's maps
-      for (Map.Entry<String, Map<String, ResourceProxy>> e : other.allResourcesById.entrySet()) {
-        allResourcesById.put(e.getKey(), new HashMap<>(e.getValue()));
-      }
+      allResourceTypeIds.addAll(other.allResourceTypeIds);
       for (Map.Entry<String, List<ResourceProxy>> e : other.allResourcesByUrl.entrySet()) {
         allResourcesByUrl.put(e.getKey(), new ArrayList<>(e.getValue()));
       }
@@ -421,6 +424,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       capstmts.copy(other.capstmts);
       measures.copy(other.measures);
       libraries.copy(other.libraries);
+
+      // being sealed isn't copied: see seal()
 
       allowLoadingDuplicates = other.allowLoadingDuplicates;
       name = other.name;
@@ -465,8 +470,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   public void registerResourceFromPackage(CanonicalResourceProxy r, PackageInformation packageInfo) throws FHIRException {
     PackageHackerRN.fixRegisteredResource(r, packageInfo);
+    registerFixedResourceFromPackage(r, packageInfo);
+  }
 
+  // the package hacker has seen it
+  private void registerFixedResourceFromPackage(CanonicalResourceProxy r, PackageInformation packageInfo) throws FHIRException {
     synchronized (lock) {
+      if (setMembers != null) {
+        setMembers.add(new SetMember(r, null, packageInfo));
+      }
       definitionsChanged();
       if (packageInfo != null) {
         packages.put(packageInfo.getVID(), packageInfo);
@@ -498,43 +510,45 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Adds the entry to allResourcesById, if it has an id, and to allResourcesByUrl, if it has a url. An entry from an
-   * examples package doesn't replace an entry with the same type and id, and is not added at all.
+   * Adds the entry to allResourcesByUrl, if it has a url (a resource without one can't be looked up, so it isn't kept).
+   * An entry from an examples package is not added if a resource with the same type and id has been added already,
+   * whatever its url.
    *
-   * allResourcesById only has the latest entry for each type and id, but allResourcesByUrl keeps the earlier ones,
-   * because they are usually other versions of the resource that are still loaded (the canonical resource managers
-   * keep them too, and fetchResourceVersions() lists them). It has the most recently added entry first, so an earlier
-   * entry never hides a later one. dropResource() removes every entry with the type and id from both: each entry
-   * links to the one it replaced, so that the urls of the earlier entries can be found.
+   * allResourcesByUrl keeps the earlier entries for a url, because they are usually other versions of the resource that
+   * are still loaded (the canonical resource managers keep them too, and fetchResourceVersions() lists them). It has
+   * the most recently added entry first, so an earlier entry never hides a later one. dropResource() removes every
+   * entry with the type and id, whatever its url.
    * This relies on an entry's url not changing after it's added: the urls that are changed (by PackageHacker) are
    * changed before the resource is registered
    *
    * @return false if the entry was not added
    */
   private boolean indexResource(String type, String id, ResourceProxy r, PackageInformation packageInfo) {
-    String url = r.getUrl();
-    if (id != null) {
-      Map<String, ResourceProxy> map = allResourcesById.computeIfAbsent(type, k -> new HashMap<>());
-      if (packageInfo != null && packageInfo.isExamplesPackage() && map.containsKey(id)) {
-        return false;
-      }
-      ResourceProxy previous = map.put(id, r);
-      if (previous != null) {
-        r.replaced = previous.getUrl() != null ? previous : previous.replaced;
-      }
+    if (id != null && !allResourceTypeIds.add(type + "/" + id) && packageInfo != null && packageInfo.isExamplesPackage()) {
+      return false;
     }
+    String url = r.getUrl();
     if (url != null) {
       allResourcesByUrl.computeIfAbsent(url, k -> new ArrayList<>()).add(0, r);
     }
     return true;
   }
 
-  private void unindexUrl(String url, String type, String id) {
-    List<ResourceProxy> list = allResourcesByUrl.get(url);
-    if (list != null) {
+  /**
+   * Removes every entry with the type and id from allResourcesByUrl. They can be under several urls (the same id used
+   * again with another url), and there's no index by id, so this looks through all of them: resources are dropped
+   * rarely, and a few at a time
+   */
+  private void unindex(String type, String id) {
+    if (!allResourceTypeIds.remove(type + "/" + id)) {
+      return; // nothing with the type and id was ever added
+    }
+    Iterator<Map.Entry<String, List<ResourceProxy>>> it = allResourcesByUrl.entrySet().iterator();
+    while (it.hasNext()) {
+      List<ResourceProxy> list = it.next().getValue();
       list.removeIf(e -> e.hasTypeAndId(type, id));
       if (list.isEmpty()) {
-        allResourcesByUrl.remove(url);
+        it.remove();
       }
     }
   }
@@ -554,11 +568,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           StructureDefinition sd = (StructureDefinition) r.getResource();
           fixOldSD(sd);
         }
-        boolean added = structures.register(r, packageInfo);
-        if (added) {
-          typeManager.see(r);
+        if (sealed) {
+          // it can't be given a snapshot once it's registered, so it's loaded now, to give it one
+          generateSnapshotBeforeFreezing((StructureDefinition) r.getResource());
         }
-        return added;
+        return structures.register(r, packageInfo); // the type manager hears of it from the manager
       case "ValueSet":
         return valueSets.register(r, packageInfo);
       case "CodeSystem":
@@ -600,6 +614,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       r.setModelContext(getModelContext());
     }
     synchronized (lock) {
+      if (setMembers != null) {
+        setMembers.add(new SetMember(null, r, packageInfo));
+      }
       definitionsChanged();
       if (packageInfo != null) {
         packages.put(packageInfo.getVID(), packageInfo);
@@ -661,8 +678,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           if ("1.4.0".equals(version)) {
             fixOldSD(sd);
           }
-          structures.see(sd, packageInfo);
-          typeManager.see(sd);
+          if (sealed) {
+            generateSnapshotBeforeFreezing(sd);
+          }
+          structures.see(sd, packageInfo); // the type manager hears of it from the manager
         } else if (r instanceof ValueSet) {
           valueSets.see((ValueSet) m, packageInfo);
         } else if (r instanceof CodeSystem) {
@@ -696,10 +715,201 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           actors.see((ActorDefinition) m, packageInfo);
         }
       }
+      if (sealed && !r.isFrozen()) {
+        // one that no manager holds (the managers freeze their own): before the lock is released, and anyone can get it
+        ResourceFreezer.freeze(r);
+      }
+    }
+  }
+
+  // ---- sealing --------------------------------------------------------------------------------------------------
+
+  /** something that was added to a context that is getting a set of things ready: a proxy, or a resource */
+  private static class SetMember {
+    private final CanonicalResourceProxy proxy;
+    private final Resource resource;
+    private final PackageInformation packageInfo;
+
+    SetMember(CanonicalResourceProxy proxy, Resource resource, PackageInformation packageInfo) {
+      this.proxy = proxy;
+      this.resource = resource;
+      this.packageInfo = packageInfo;
+    }
+  }
+
+  /**
+   * A way of adding to this context.
+   */
+  protected interface SetLoader {
+    void loadInto(BaseWorkerContext context) throws IOException, FHIRException;
+  }
+
+  /**
+   * @return a copy of this context that a set of things can be got ready in (see addAsSet()), or null if this kind of
+   *   context can't be copied. A copy of a sealed context is not sealed
+   */
+  protected BaseWorkerContext newStagingCopy() throws IOException, FHIRException {
+    return null;
+  }
+
+  /**
+   * Adds a set of things to a sealed context: a package, or resources that depend on each other.
+   *
+   * What goes into a sealed context is frozen as it goes in, so a structure definition has to have its snapshot by
+   * then - and it can't have one until what it's based on is there, which may come later in the same set. So the set
+   * is loaded into a copy of this context, which isn't sealed and which no one else can see; the copy is sealed, which
+   * generates the snapshots that are missing, in whatever order they need, and freezes everything; and then what was
+   * loaded is added here, ready, all at once (holding the lock, so that no one sees part of the set).
+   *
+   * A snapshot that can't be generated even then is logged, and its definition goes in without one.
+   *
+   * @param loader loads the set into the context it is given, which is the copy
+   */
+  protected void addAsSet(SetLoader loader) throws IOException, FHIRException {
+    BaseWorkerContext staging = newStagingCopy();
+    if (staging == null) {
+      loader.loadInto(this); // the best that can be done: one at a time, each getting its snapshot from what's there
+      return;
+    }
+    List<SetMember> members = new ArrayList<>();
+    staging.setMembers = members;
+    loader.loadInto(staging);
+    staging.setMembers = null;
+    staging.seal();
+    synchronized (lock) {
+      for (SetMember m : members) {
+        if (m.proxy != null) {
+          registerFixedResourceFromPackage(m.proxy, m.packageInfo);
+        } else {
+          cacheResourceFromPackage(m.resource, m.packageInfo);
+        }
+      }
+    }
+  }
+
+  /**
+   * Adds a set of resources. If the context is sealed, they are got ready together before any of them is added (see
+   * addAsSet()), so they can be in any order: a profile can come before the one it's based on. If it isn't sealed,
+   * this is the same as adding them one at a time
+   */
+  @Override
+  public void cacheResources(Collection<? extends Resource> resources) throws FHIRException {
+    cacheResourcesFromPackage(resources, null);
+  }
+
+  /**
+   * As cacheResources(), for resources from a package
+   */
+  public void cacheResourcesFromPackage(Collection<? extends Resource> resources, PackageInformation packageInfo) throws FHIRException {
+    if (sealed && resources.size() > 1) {
+      try {
+        addAsSet(context -> {
+          for (Resource r : resources) {
+            context.cacheResourceFromPackage(r, packageInfo);
+          }
+        });
+      } catch (IOException e) {
+        throw new FHIRException(e);
+      }
+    } else {
+      for (Resource r : resources) {
+        cacheResourceFromPackage(r, packageInfo);
+      }
+    }
+  }
+
+  private List<CanonicalResourceManager<?>> allManagers() {
+    return Arrays.asList(codeSystems, valueSets, maps, transforms, structures, measures, libraries, guides, capstmts,
+      searchParameters, questionnaires, operations, plans, actors, requirements, systems);
+  }
+
+  /**
+   * Seals the context: the end of setting it up, and what makes it safe to use from more than one thread. Whoever owns
+   * the context decides when (and whether): nothing that uses a context insists on it.
+   *
+   * Until it's sealed, a context is for one thread, and the resources in it can be changed: that's when to load
+   * packages, add resources, fix them, and generate what has to be generated. Sealing it:
+   * <ul>
+   * <li>loads every structure definition, and generates a snapshot for each one that doesn't have one (if that fails,
+   *   it's logged, and the definition is left without one)</li>
+   * <li>freezes every resource that is loaded, and from then on every resource is frozen when it's loaded, before
+   *   anyone can see it. So everything the context hands out is frozen (see Base), and can be shared between threads</li>
+   * </ul>
+   * A sealed context can still be added to, but what's added has to arrive ready, because it's frozen as it goes in:
+   * a structure definition gets its snapshot generated first, so what it's based on has to be there already. If its
+   * snapshot can't be generated, it goes in without one, and never gets one.
+   *
+   * There's no unsealing. Sealing a sealed context does nothing.
+   *
+   * A copy of a sealed context is not sealed. It shares the source's resources, which stay frozen, but what's added to
+   * the copy is its own, and can be worked on like anything in a context that hasn't been sealed - until the copy is
+   * sealed itself. That is how a set of things that depend on each other is added to a sealed context: a package that
+   * is loaded (see SimpleWorkerContext.loadFromPackage()) and resources added with cacheResources() are got ready in a
+   * copy, and then added (see addAsSet())
+   */
+  public void seal() {
+    if (sealed) {
+      return;
+    }
+    // not holding the lock: generating a snapshot fetches other definitions, and this is still the one thread
+    for (StructureDefinition sd : listStructures()) {
+      try {
+        if (!sd.isFrozen()) {
+          cutils.generateSnapshot(sd);
+        }
+      } catch (Exception e) {
+        log.error("Unable to generate snapshot @seal for " + sd.getVersionedUrl() + ": " + e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
+      }
+    }
+    synchronized (lock) {
+      sealed = true; // first: what's added from here on is frozen as it's added
+      for (CanonicalResourceManager<?> m : allManagers()) {
+        m.seal();
+      }
+      // and the ones that no manager holds
+      for (List<ResourceProxy> list : allResourcesByUrl.values()) {
+        for (ResourceProxy r : list) {
+          ResourceFreezer.freeze(r.resource);
+        }
+      }
+    }
+  }
+
+  /**
+   * @return whether the context has been sealed (see seal()): everything it hands out is frozen, and it can be used from
+   *   more than one thread
+   */
+  @Override
+  public boolean isSealed() {
+    return sealed;
+  }
+
+  /**
+   * For a structure definition that is being added to a sealed context: generates its snapshot, if it hasn't got one,
+   * because once it's added it is frozen, and can't be given one. It isn't registered yet, so no one else can see it.
+   *
+   * If the snapshot can't be generated - what it's based on isn't there, or the definition is wrong - that's logged, and
+   * it goes in without one, as it does when the context is sealed (see seal()). Then it never gets one
+   */
+  private void generateSnapshotBeforeFreezing(StructureDefinition sd) {
+    if (!sd.hasSnapshot() && !sd.isFrozen()) {
+      try {
+        cutils.generateSnapshot(sd);
+      } catch (Exception e) {
+        log.error("Unable to generate snapshot @sealed for " + sd.getVersionedUrl() + ": " + e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
+        if (!sd.isFrozen() && sd.hasSnapshot()) {
+          sd.setSnapshot(null); // what's there is only part of one
+        }
+      }
     }
   }
 
   public void fixOldSD(StructureDefinition sd) {
+    if (sd.isFrozen()) {
+      return; // it was fixed before it was frozen (see addAsSet())
+    }
     if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       sd.setSnapshot(null);
     }
@@ -2870,9 +3080,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
             if (r.getClass() == class_ && ("#" + r.getIdBase()).equals(uri)) {
               if (r instanceof CanonicalResource) {
                 CanonicalResource cr = (CanonicalResource) r;
-                if (!cr.hasUrl()) {
-                  cr.setUrl(UUIDUtilities.makeUuidUrn());
-                }
+                // a contained resource needs a url once it's found. In a frozen container it already has one
+                ResourceFreezer.assignContainedUrl(container, cr);
               }
               r.setUserData(UserDataNames.CONTAINED_RESOURCE, true);
               r.setUserData(UserDataNames.CONTAINER_RESOURCE, container);
@@ -3356,7 +3565,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // the same resources in the same order as structures.getList(), but a definition that the package
       // index says is a constraint isn't loaded just to find that out. This has to give the same result
       // as filtering fetchResourcesByType(StructureDefinition.class), so keep the two in step
-      for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : structures.getCachedList()) {
+      for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : structures.entries()) {
         if (!"constraint".equals(cr.getDerivation())) {
           StructureDefinition sd = cr.getResource();
           if (sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
@@ -3432,35 +3641,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected IWorkerContextManager.IPackageLoadingTracker packageTracker;
   private boolean forPublication;
   private boolean cachingAllowed = true;
-
-  public Resource fetchResourceById(String type, String uri, FhirPublication fhirVersion) {
-    return fetchResourceById(type, uri);
-  }
-
-  @Override
-  public Resource fetchResourceById(String type, String uri) {
-    synchronized (lock) {
-      String[] parts = uri.split("\\/");
-      if (!Utilities.noString(type) && parts.length == 1) {
-        if (allResourcesById.containsKey(type)) {
-          ResourceProxy res = allResourcesById.get(type).get(parts[0]);
-          return res == null ? null : res.getResource();
-        } else {
-          return null;
-        }
-      }
-      if (parts.length >= 2) {
-        if (!Utilities.noString(type)) {
-          if (!type.equals(parts[parts.length - 2])) {
-            throw new Error(formatMessage(I18nConstants.RESOURCE_TYPE_MISMATCH_FOR___, type, uri));
-          }
-        }
-        return allResourcesById.get(parts[parts.length - 2]).get(parts[parts.length - 1]).getResource();
-      } else {
-        throw new Error(formatMessage(I18nConstants.UNABLE_TO_PROCESS_REQUEST_FOR_RESOURCE_FOR___, type, uri));
-      }
-    }
-  }
 
   public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) {
     try {
@@ -3675,24 +3855,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public void dropResource(String fhirType, String id) {
     synchronized (lock) {
       definitionsChanged();
-      Map<String, ResourceProxy> map = allResourcesById.get(fhirType);
-      if (map == null) {
-        map = new HashMap<String, ResourceProxy>();
-        allResourcesById.put(fhirType, map);
-      }
-      if (map.containsKey(id)) {
-        // this is a challenge because we might have more than one resource with this id (different versions).
-        // The earlier entries with this id can have other urls, so the urls of all of them are unindexed
-        for (ResourceProxy r = map.remove(id); r != null; r = r.replaced) {
-          if (r.getUrl() != null) {
-            unindexUrl(r.getUrl(), fhirType, id);
-          }
-        }
+      // there might be more than one resource with this id (different versions), and they can have different urls
+      if (id != null) {
+        unindex(fhirType, id);
       }
 
       if (fhirType.equals("StructureDefinition")) {
-        structures.drop(id);
-        typeManager.reload();
+        structures.drop(id); // the type manager hears of it from the manager
       } else if (fhirType.equals("ImplementationGuide")) {
         guides.drop(id);
       } else if (fhirType.equals("CapabilityStatement")) {
@@ -3772,13 +3941,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return res;
       }
     }
-    // thread safety: the type manager is only changed under the lock, so it's read under the lock too. The
-    // snapshot is not generated under the lock: snapshots have to be generated before multi-threaded use
-    // starts (see Thread Safety in the README), so this is normally a no-op
-    StructureDefinition structureDefinition;
-    synchronized (lock) {
-      structureDefinition = typeManager.fetchTypeDefinition(typeName);
-    }
+    // thread safety: the type manager is thread safe, and reading it doesn't wait for the lock. Snapshots have to be
+    // generated before multi-threaded use starts (see Thread Safety in the README), so that is normally a no-op
+    StructureDefinition structureDefinition = typeManager.fetchTypeDefinition(typeName);
     generateSnapshot(structureDefinition, "5");
     return structureDefinition;
   }
@@ -3791,14 +3956,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return res;
       }
     }
-    // thread safety: as fetchTypeDefinition
-    synchronized (lock) {
-      return typeManager.fetchTypeDefinition(typeName);
-    }
+    return typeManager.fetchTypeDefinition(typeName);
   }
 
   void generateSnapshot(StructureDefinition structureDefinition, String breadcrumb) {
-    if (structureDefinition != null && !structureDefinition.isGeneratedSnapshot()) {
+    // a frozen definition has whatever snapshot it's going to have (see seal())
+    if (structureDefinition != null && !structureDefinition.isFrozen() && !structureDefinition.isGeneratedSnapshot()) {
       if (structureDefinition.isGeneratingSnapshot()) {
         throw new FHIRException("Attempt to fetch the profile " + structureDefinition.getVersionedUrl() + " while generating the snapshot for it");
       }
@@ -3822,21 +3985,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   @Override
   public List<StructureDefinition> fetchTypeDefinitions(String typeName) {
-    synchronized (lock) {
-      return typeManager.getDefinitions(typeName);
-    }
+    return typeManager.getDefinitions(typeName);
   }
 
   public boolean isPrimitiveType(String type) {
-    synchronized (lock) {
-      return typeManager.isPrimitive(type);
-    }
+    return typeManager.isPrimitive(type);
   }
 
   public boolean isDataType(String type) {
-    synchronized (lock) {
-      return typeManager.isDataType(type);
-    }
+    return typeManager.isDataType(type);
   }
 
   public boolean isTlogging() {
@@ -4014,6 +4171,20 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return clock;
   }
 
+  /**
+   * A count of the structure definitions by what has happened to them so far: loaded or not, looked up or not, and
+   * where their snapshot came from. Doesn't load anything
+   */
+  public StructureDefinitionCensus structureDefinitionCensus() {
+    StructureDefinitionCensus census = new StructureDefinitionCensus();
+    synchronized (lock) {
+      for (CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> cr : structures.entries()) {
+        census.see(cr);
+      }
+    }
+    return census;
+  }
+
   public int countAllCaches() {
     return codeSystems.size() + valueSets.size() + maps.size() + transforms.size() + structures.size() + measures.size() + libraries.size() +
       guides.size() + capstmts.size() + searchParameters.size() + questionnaires.size() + operations.size() + plans.size() +
@@ -4156,7 +4327,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     maps.unload();
     transforms.unload();
     structures.unload();
-    typeManager.unload();
+    synchronized (lock) {
+      typeManager.unload();
+      // this holds every resource too (the same proxies the managers had), so nothing is freed while it does
+      allResourcesByUrl.clear();
+      allResourceTypeIds.clear();
+    }
     measures.unload();
     libraries.unload();
     guides.unload();
@@ -4193,7 +4369,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       cacheResource(r);
       // frozen before the lock is released, since then any thread can get it. Not before it is registered: that gives it
       // an id if it hasn't got one
-      r.freeze();
+      ResourceFreezer.freeze(r);
       return r;
     }
   }
@@ -4574,5 +4750,15 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * @param txLog
    */
   public void setTxLog(ToolingClientLogger txLog) {
+  }
+
+
+  @Override
+  public ISnapshotGenerator getSnapshotGenerator() {
+    return null;
+  }
+
+  @Override
+  public void registerSnapshotGenerator(ISnapshotGenerator generator) {  throw new Error("Not supported");
   }
 }

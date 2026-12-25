@@ -4379,8 +4379,12 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
       for (ElementDefinition e : sd.getSnapshot().getElementList()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
-        sdCache.put(e.getId(), e); 
+        // The links are rewritten in a copy of the element, and it's the copy that is compared against. The element
+        // itself belongs to a definition that is shared - with everything else that renders or validates against it,
+        // perhaps on another thread - and is frozen, if the context is sealed
+        ElementDefinition copy = e.copy(Base.COPY_DATA);
+        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, copy, sd, false); 
+        sdCache.put(copy.getId(), copy); 
       } 
     } 
     return sdCache.get(id); 

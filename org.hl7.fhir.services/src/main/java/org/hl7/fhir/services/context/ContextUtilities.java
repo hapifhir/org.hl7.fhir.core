@@ -256,6 +256,11 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
    * @throws FHIRException
    */
   public void generateSnapshot(StructureDefinition p) throws DefinitionException, FHIRException {
+    if (p.isFrozen()) {
+      // it can't be changed, so it has whatever snapshot it's going to have. A context that freezes its definitions
+      // generates their snapshots first (see IWorkerContext.isSealed())
+      return;
+    }
     if ((!p.hasSnapshot() || isProfileNeedsRegenerate(p))) {
       if (!p.hasBaseDefinition())
         throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___HAS_NO_BASE_AND_NO_SNAPSHOT, p.getName(), p.getUrl()));

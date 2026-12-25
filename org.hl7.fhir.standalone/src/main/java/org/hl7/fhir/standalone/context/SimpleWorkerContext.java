@@ -55,6 +55,7 @@ import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.context.IWorkerContextManager;
 import org.hl7.fhir.services.context.PackageResourceLoader;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.services.validation.IResourceValidator;
@@ -153,6 +154,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   public SimpleWorkerContext(SimpleWorkerContext other) throws IOException, FHIRException {
     super(other.modelContext);
     copy(other);
+  }
+
+  @Override
+  protected BaseWorkerContext newStagingCopy() throws IOException, FHIRException {
+    return new SimpleWorkerContext(this);
   }
 
   private SimpleWorkerContext(SimpleWorkerContext other, Locale locale) throws IOException, FHIRException {
@@ -583,8 +589,41 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     if ((types == null || types.size() == 0) &&  loader != null) {
       types = loader.getTypes();
     }
-    boolean hasIG = false;
     PackageInformation pii = new PackageInformation(pi, isMaster);
+    if (isSealed()) {
+      // The context is sealed, so what's in the package is frozen as it goes in - and a profile has to have its snapshot
+      // by then, which it may only be able to get from another profile in the package. The package's resources are got
+      // ready together before any of them is added: see addAsSet()
+      final Set<String> typesToLoad = types;
+      final int[] count = new int[1];
+      addAsSet(context -> count[0] = ((SimpleWorkerContext) context).loadPackageResources(pi, loader, typesToLoad, pii));
+      t = count[0];
+    } else {
+      t = loadPackageResources(pi, loader, types, pii);
+    }
+	  for (String s : pi.list("other")) {
+	    binaries.put(s, new BytesFromPackageProvider(pi, s));
+	  }
+	  if (version == null) {
+	    version = pi.version();
+	    if (version.equals("current")) {
+	      version = "5.0.0";
+	    }
+	  }
+	  if (loader != null && terminologyClientManager.getFactory() == null) {
+	    terminologyClientManager.setFactory(loader.txFactory());
+	  }
+	  return t;
+	}
+
+  /**
+   * Registers the resources in a package (and that's all: what else loading a package does is in loadFromPackageInt())
+   *
+   * @return how many there were
+   */
+  private int loadPackageResources(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, PackageInformation pii) throws IOException, FHIRException {
+    int t = 0;
+    boolean hasIG = false;
     if (VersionUtilities.isR2Ver(pi.fhirVersion()) || !pi.canLazyLoad() || !allowLazyLoading) {
       // can't lazy load R2 because of valueset/codesystem implementation
       if (types == null || types.size() == 0) {
@@ -641,20 +680,8 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         // log.warn("Problem constructing IG for "+pi.vid()+": "+e.getMessage());
       }
     }
-	  for (String s : pi.list("other")) {
-	    binaries.put(s, new BytesFromPackageProvider(pi, s));
-	  }
-	  if (version == null) {
-	    version = pi.version();
-	    if (version.equals("current")) {
-	      version = "5.0.0";
-	    }
-	  }
-	  if (loader != null && terminologyClientManager.getFactory() == null) {
-	    terminologyClientManager.setFactory(loader.txFactory());
-	  }
-	  return t;
-	}
+    return t;
+  }
 
   private CanonicalResourceProxy makeIgResource(NpmPackage pi) {
     ImplementationGuide ig = new ImplementationGuide();
