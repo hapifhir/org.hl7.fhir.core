@@ -7044,6 +7044,24 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return sd;
   }
 
+  /** links the references in a bundle, as validating it does, so that resolve() works on it outside a validation */
+  public void prepareForResolve(ValidationFrame frame, Element element) {
+    setParents(element);
+    if (element != null && BUNDLE.equals(element.fhirType())) {
+      BundleIndex.startBuilding(element);
+      resolveBundleReferences(frame, element, new ArrayList<Element>());
+    }
+  }
+
+  /** resolves a reference as validation does, but only searches the bundles that contain refContext */
+  public Base resolveReference(ValidationFrame frame, FHIRPathEngine engine, String url, Identifier identifier, Base refContext) throws FHIRException {
+    ValidationContext valContext = new ValidationContext(frame);
+    if (refContext instanceof Element && ((Element) refContext).hasParentForValidator()) {
+      valContext.setRootResource((Element) refContext);
+    }
+    return validatorServices.resolveReference(engine, valContext, url, identifier, refContext);
+  }
+
   private void resolveBundleReferences(ValidationFrame frame, Element element, List<Element> bundles) throws TimeoutException {
     frame.getTimeTracker().checkValidationTimeoutExceeded();
     if (!element.hasUserData(UserDataNames.validator_bundle_resolved)) {
