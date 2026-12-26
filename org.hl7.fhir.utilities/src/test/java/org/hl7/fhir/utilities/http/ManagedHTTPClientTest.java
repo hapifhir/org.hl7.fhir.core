@@ -5,6 +5,7 @@ import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
 import okhttp3.mockwebserver.SocketPolicy;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import java.net.SocketTimeoutException;
 import java.net.URI;
 import java.net.URL;
 import java.net.UnknownHostException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -619,6 +621,86 @@ public class ManagedHTTPClientTest {
 
       // The initial request went through; the redirect was blocked before a second connection was made.
       assertThat(server.getRequestCount()).isEqualTo(1);
+    }
+  }
+
+  @Nested
+  class ProxyWithNonPublicAddress {
+
+    private final Map<String, String> originalProperties = new HashMap<>();
+
+    @BeforeEach
+    void configureProxy() {
+      // "localhost" stands in for a proxy whose hostname resolves to a private address.
+      for (String scheme : new String[]{"http", "https"}) {
+        setProperty(scheme + ".proxyHost", "localhost");
+        setProperty(scheme + ".proxyPort", String.valueOf(server.getPort()));
+      }
+    }
+
+    @AfterEach
+    void restoreProperties() {
+      originalProperties.forEach((key, value) -> {
+        if (value == null) {
+          System.clearProperty(key);
+        } else {
+          System.setProperty(key, value);
+        }
+      });
+    }
+
+    private void setProperty(String key, String value) {
+      String original = System.setProperty(key, value);
+      originalProperties.putIfAbsent(key, original);
+    }
+
+    @Test
+    void connectsToProxyForHttpsUrl() throws InterruptedException {
+      // Refuse the tunnel: what matters here is that the request reaches the proxy.
+      server.enqueue(new MockResponse().setResponseCode(403));
+
+      ManagedHTTPClient client = ManagedHTTPClient.builder().ssrfProtectionEnabled(true).build();
+
+      assertThrows(IOException.class, () -> client.get("https://packages.example.org/resource", "application/json"));
+      assertThat(server.getRequestCount()).isEqualTo(1);
+      assertThat(server.takeRequest().getRequestLine()).isEqualTo("CONNECT packages.example.org:443 HTTP/1.1");
+    }
+
+    @Test
+    void separatelyBuiltClientsReuseTheConnectionToTheProxy() throws IOException, InterruptedException {
+      String url = "http://packages.example.org/resource";
+      IHTTPAuthenticationProvider allowsHttp = Mockito.mock(IHTTPAuthenticationProvider.class);
+      doReturn(true).when(allowsHttp).canProvideHeaders(any());
+      doReturn(true).when(allowsHttp).isProtocolAllowed(any());
+
+      for (int i = 0; i < 2; i++) {
+        server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys"));
+        ManagedHTTPClient client = ManagedHTTPClient.builder().authProvider(allowsHttp).ssrfProtectionEnabled(true).build();
+
+        assertThat(client.get(url, "application/json").getContentAsString()).isEqualTo("Monkeys");
+
+        RecordedRequest request = server.takeRequest();
+        assertThat(request.getRequestLine()).isEqualTo("GET " + url + " HTTP/1.1");
+        assertThat(request.getSequenceNumber()).isEqualTo(i);
+      }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+      "",         // the request would go through the proxy
+      "localhost" // the request would go directly to the host
+    })
+    void blocksProxyHostAsTargetOfRequest(String nonProxyHosts) {
+      setProperty("http.nonProxyHosts", nonProxyHosts);
+      server.enqueue(new MockResponse().setResponseCode(200).setBody("Monkeys")); // consumed only if wrongly allowed
+
+      ManagedHTTPClient client = ManagedHTTPClient.builder().ssrfProtectionEnabled(true).build();
+
+      assertThatThrownBy(() -> client.get("https://localhost:" + server.getPort() + "/resource", "application/json"))
+        .isInstanceOf(UnknownHostException.class)
+        .hasMessageContaining("non-public address")
+        .hasMessageContaining("for host localhost");
+      assertThat(server.getRequestCount()).isZero();
     }
   }
 
