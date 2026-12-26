@@ -10,7 +10,6 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
@@ -18,6 +17,7 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext.QuestionnaireRende
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;

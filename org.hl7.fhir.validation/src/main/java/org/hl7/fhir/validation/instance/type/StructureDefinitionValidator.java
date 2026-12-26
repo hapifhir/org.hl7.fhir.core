@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
@@ -28,6 +27,7 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine.IssueMessage;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.utilities.DefinitionNavigator;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;

@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.instance.type;
 
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.*;
@@ -16,6 +15,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.*;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;

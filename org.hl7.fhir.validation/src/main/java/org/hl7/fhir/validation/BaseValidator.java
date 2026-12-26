@@ -1,7 +1,6 @@
 package org.hl7.fhir.validation;
 
 
-import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
@@ -16,9 +15,9 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;

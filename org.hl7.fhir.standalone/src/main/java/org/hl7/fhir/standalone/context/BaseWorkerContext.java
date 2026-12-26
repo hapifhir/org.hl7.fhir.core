@@ -15,9 +15,6 @@ import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemIdentifierType;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemType;
-import org.hl7.fhir.model.core.NamingSystem.NamingSystemUniqueIdComponent;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
@@ -67,7 +64,6 @@ import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.*;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.concurrent.atomic.AtomicReference;
@@ -135,7 +131,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   public class BytesProvider implements IByteProvider {
 
-    private byte[] bytes;
+    private byte[] bytes; // handed out as is, not copied: whoever gets it must only read it
 
     protected BytesProvider(byte[] bytes) {
       super();
@@ -302,9 +298,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected final OIDServices oidServices = new OIDServices();
 
   protected String name;
-  @Setter
   @Getter
   private boolean allowLoadingDuplicates;
+
+  public void setAllowLoadingDuplicates(boolean allowLoadingDuplicates) {
+    checkNotSealed("allowLoadingDuplicates");
+    this.allowLoadingDuplicates = allowLoadingDuplicates;
+  }
 
   // the code systems the content uses. Written by every validation and expansion, on any thread: synchronized
   // (not concurrent, which refuses null, and a value set include can have no system)
@@ -800,6 +800,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // what is otherwise made on first use is made now, while this is still the one thread
     definitionsHasher();
     prepareForSealing();
+    prepareMessages(); // the locale (the default one, if none has been set - it can't change once the context is sealed), and its messages
     // not holding the lock: generating a snapshot fetches other definitions, and this is still the one thread
     int notGenerated = 0;
     for (StructureDefinition sd : listStructures()) {
@@ -839,6 +840,16 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    */
   protected void prepareForSealing() {
     // nothing here
+  }
+
+  /**
+   * How a context is configured (its logger, its services, what it allows) is settled while it's being set up, on the
+   * one thread. Once it's sealed it's shared, and the setters for those things call this, and throw
+   */
+  protected void checkNotSealed(String what) {
+    if (sealed) {
+      throw new IllegalStateException("The context is sealed, and its configuration can't be changed (" + what + ")");
+    }
   }
 
   /**
@@ -1296,6 +1307,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setExpandCodesLimit(int expandCodesLimit) {
+    checkNotSealed("expandCodesLimit");
     this.expandCodesLimit = expandCodesLimit;
   }
 
@@ -2874,6 +2886,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * @param cachePath the folder; null leaves the current cache in place
    */
   public void initTxCache(String cachePath) throws FileNotFoundException, FHIRException, IOException {
+    checkNotSealed("terminology cache");
     if (cachePath != null) {
       txCache = new TerminologyCache(lock, cachePath, this);
       initTxCache(txCache);
@@ -2881,6 +2894,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void initTxCache(TerminologyCache cache) {
+    checkNotSealed("terminology cache");
     txCache = cache;
     terminologyClientManager.setCache(txCache);
   }
@@ -2894,10 +2908,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setCanRunWithoutTerminology(boolean canRunWithoutTerminology) {
+    checkNotSealed("canRunWithoutTerminology");
     this.canRunWithoutTerminology = canRunWithoutTerminology;
   }
 
   public void setLogger(@Nonnull ILoggingService logger) {
+    checkNotSealed("logger");
     this.logger = logger;
     getTxClientManager().setLogger(logger);
   }
@@ -2966,6 +2982,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setName(String name) {
+    checkNotSealed("name");
     this.name = name;
   }
 
@@ -3953,6 +3970,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setTlogging(boolean tlogging) {
+    checkNotSealed("tlogging");
     this.tlogging = tlogging;
   }
 
@@ -3961,6 +3979,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setUcumService(UcumService ucumService) {
+    checkNotSealed("ucumService");
     this.ucumService = ucumService;
   }
 
@@ -4195,6 +4214,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setLocator(IWorkerContextManager.ICanonicalResourceLocator locator) {
+    checkNotSealed("locator");
     this.locator = locator;
   }
 
@@ -4203,6 +4223,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   protected void setUserAgent(String userAgent) {
+    checkNotSealed("userAgent");
     this.userAgent = userAgent;
     terminologyClientManager.setUserAgent(userAgent);
   }
@@ -4213,6 +4234,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker) {
+    checkNotSealed("packageTracker");
     this.packageTracker = packageTracker;
     return this;
   }
@@ -4227,6 +4249,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setForPublication(boolean value) {
+    checkNotSealed("forPublication");
     forPublication = value;
   }
 
@@ -4235,6 +4258,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void setCachingAllowed(boolean cachingAllowed) {
+    checkNotSealed("cachingAllowed");
     this.cachingAllowed = cachingAllowed;
   }
 
@@ -4487,7 +4511,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
+  /**
+   * The locale of a context is the language of its messages, and the default display language of what it asks a
+   * terminology server. Once the context is sealed it's shared, and its locale can't be changed: setting it to what it
+   * already is does nothing, and anything else is an error
+   */
   public void setLocale(Locale locale) {
+    if (sealed) {
+      Locale current = getLocale(); // never null once sealed: see seal()
+      if (!Objects.equals(current, locale)) {
+        throw new IllegalStateException("The locale of a context can't be changed once it's sealed (it is " + current + ", and can't be set to " + locale + ")");
+      }
+      return;
+    }
     super.setLocale(locale);
     if (locale == null) {
       return;

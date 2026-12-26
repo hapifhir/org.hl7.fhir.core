@@ -1,6 +1,5 @@
 package org.hl7.fhir.standalone.terminology.utilities;
 
-import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -16,6 +15,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.VersionAlgorithm;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;

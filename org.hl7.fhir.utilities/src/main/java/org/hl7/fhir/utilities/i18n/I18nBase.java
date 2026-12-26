@@ -18,14 +18,16 @@ public abstract class I18nBase {
 
   public static final String KEY_DELIMITER = "_";
 
-  public static final Map<Locale, Set<String>> uncontainedKeys = new HashMap<>();
+  public static final Map<Locale, Set<String>> uncontainedKeys = new java.util.concurrent.ConcurrentHashMap<>();
 
-  private Locale locale = null;
-  private ResourceBundle messages = null;
-  private PluralRules pluralRules = null;
+  // These are loaded on first use. An object that is shared between threads loads them first (see prepareMessages());
+  // they are volatile for what is loaded again later, when a translation overlay is installed
+  private volatile Locale locale = null;
+  private volatile ResourceBundle messages = null;
+  private volatile PluralRules pluralRules = null;
   private boolean warnAboutMissingMessages = true;
-  private long bundleGeneration = 0;
-  private static Set<String> warnedLocales;
+  private volatile long bundleGeneration = 0;
+  private static final Set<String> warnedLocales = java.util.concurrent.ConcurrentHashMap.newKeySet();
   private static boolean useMessageIdsDirectly;
 
   /**
@@ -104,15 +106,20 @@ public abstract class I18nBase {
   private void warnIfUnknownLocale(@Nonnull Locale locale) {
     if (Locale.ROOT.equals(messages.getLocale())) {
       if (!locale.getLanguage().equals("en")) {
-        if (warnedLocales == null) {
-          warnedLocales = new HashSet<>();
-        }
-        if (!warnedLocales.contains(locale.toLanguageTag())) {
+        if (warnedLocales.add(locale.toLanguageTag())) {
           logUncontainedMessage("The locale " + locale.toLanguageTag() + " is not supported. Messages will default to en-US.");
-          warnedLocales.add(locale.toLanguageTag());
         }
       }
     }
+  }
+
+  /**
+   * Loads everything that is otherwise loaded on first use: the locale (the default one, if none was set), the
+   * messages for it, and its plural rules. For an object that is about to be shared between threads (a worker context
+   * calls this when it's sealed), so that none of them is the one to load it
+   */
+  public void prepareMessages() {
+    getPluralRules();
   }
 
   protected ResourceBundle getMessages() {
@@ -143,7 +150,7 @@ public abstract class I18nBase {
     if (!messageKeyExistsForLocale(message)) {
       if (!message.contains(" ")) {
         if (warnAboutMissingMessages && (hasArgs || !message.contains(" "))) {
-          Set<String> uncontainedKeys = I18nBase.uncontainedKeys.computeIfAbsent(getLocale(), k -> new HashSet<>());
+          Set<String> uncontainedKeys = I18nBase.uncontainedKeys.computeIfAbsent(getLocale(), k -> java.util.concurrent.ConcurrentHashMap.newKeySet());
           if (!uncontainedKeys.contains(message)) {
             logUncontainedMessage("Attempting to localize " + typeOfString() + " " + message + ", but no such equivalent message exists for" +
               " the locale " + getLocale());

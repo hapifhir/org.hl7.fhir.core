@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.special;
 
-import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -23,6 +22,7 @@ import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.r5.utils.NPMPackageGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;

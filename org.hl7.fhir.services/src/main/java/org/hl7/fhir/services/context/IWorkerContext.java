@@ -220,7 +220,8 @@ public interface IWorkerContext {
   /**
    * Returns the binary for the key
    * @param binaryKey
-   * @return
+   * @return the content, or null if there is none. It is READ ONLY: this may be the context's own array, not a copy,
+   *   and every other user of the context gets the same one
    */
   public byte[] getBinaryForKey(String binaryKey);
 

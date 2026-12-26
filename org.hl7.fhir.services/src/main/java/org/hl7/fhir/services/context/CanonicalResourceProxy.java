@@ -1,7 +1,5 @@
 package org.hl7.fhir.services.context;
 
-import java.util.Collections;
-import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -9,6 +7,9 @@ import org.hl7.fhir.model.core.DomainResource;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.CodeSystemUtilities;
+
+import java.util.Collections;
+import java.util.List;
 
 public abstract class CanonicalResourceProxy {
   private String type;

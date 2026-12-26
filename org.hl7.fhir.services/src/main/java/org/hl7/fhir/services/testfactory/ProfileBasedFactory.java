@@ -1,6 +1,5 @@
 package org.hl7.fhir.services.testfactory;
 
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
@@ -21,6 +20,7 @@ import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.services.testfactory.TestDataFactory.DataTable;
 import org.hl7.fhir.services.testfactory.dataprovider.BaseDataTableProvider;
 import org.hl7.fhir.services.testfactory.dataprovider.TableDataProvider;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.json.JsonException;

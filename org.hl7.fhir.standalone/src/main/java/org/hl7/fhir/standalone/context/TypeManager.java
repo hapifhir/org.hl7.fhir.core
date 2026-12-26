@@ -1,18 +1,18 @@
 package org.hl7.fhir.standalone.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
-import org.hl7.fhir.model.core.Extension;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.context.IContextTypeServices;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 
-import java.util.*;
 import java.util.function.Supplier;
+import java.util.*;
 
 /**
  * Finds the definition of a type by its name ("Patient", "string"), where the CanonicalResourceManager finds a

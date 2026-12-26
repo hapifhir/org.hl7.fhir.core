@@ -1,7 +1,5 @@
 package org.hl7.fhir.standalone.context;
 
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
@@ -10,6 +8,7 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;

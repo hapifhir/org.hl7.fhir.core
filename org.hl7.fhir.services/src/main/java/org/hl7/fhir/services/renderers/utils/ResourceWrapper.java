@@ -1,9 +1,9 @@
 package org.hl7.fhir.services.renderers.utils;
 
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;

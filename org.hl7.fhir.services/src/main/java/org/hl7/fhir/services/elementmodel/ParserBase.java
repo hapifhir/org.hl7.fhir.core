@@ -30,7 +30,6 @@ package org.hl7.fhir.services.elementmodel;
  */
 
 
-import org.hl7.fhir.services.context.ContextUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.DefinitionException;
@@ -44,6 +43,7 @@ import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.utilities.Utilities;

@@ -1,8 +1,8 @@
 package org.hl7.fhir.services.renderers.utils;
 
-import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;

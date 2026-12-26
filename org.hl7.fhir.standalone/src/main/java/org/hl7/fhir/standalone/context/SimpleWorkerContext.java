@@ -130,9 +130,9 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean allowLazyLoading = true;
   private IPackageCacheManager packageCacheManager;
-  @Getter @Setter private ILoaderFactory loaderFactory;
+  @Getter private ILoaderFactory loaderFactory;
   @Getter PackageLoadController packageLoadController;
-  @Getter @Setter private IValidatorFactory validatorFactory;
+  @Getter private IValidatorFactory validatorFactory;
 
   private SimpleWorkerContext(IModelContext context) throws IOException, FHIRException {
     super(context);
@@ -371,6 +371,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
    * FhirSettings.getTxEcosystem() - or null to use the one server for everything
    */
   public void connectToTSServer(ITerminologyClientFactoryN factory, org.hl7.fhir.services.client.ITerminologyClientN client, String ecosystemUrl) {
+    checkNotSealed("terminology server");
     terminologyClientManager.setFactory(factory);
     if (txLog == null) {
       txLog = client.getLogger();
@@ -400,6 +401,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
    * FhirSettings.getTxEcosystem() - or null to use the one server for everything
    */
   public void connectToTSServer(ITerminologyClientFactoryN factory, String address, String software, String log, String ecosystemUrl) {
+    checkNotSealed("terminology server");
     try {
       terminologyClientManager.setFactory(factory);
       if (log != null) {
@@ -865,10 +867,12 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public void setProgress(boolean progress) {
+    checkNotSealed("progress");
     this.progress = progress;
   }
 
   public void setClock(TimeTracker tt) {
+    checkNotSealed("clock");
     clock = tt;
   }
 
@@ -877,6 +881,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public void setCanNoTS(boolean canNoTS) {
+    checkNotSealed("canNoTS");
     this.canNoTS = canNoTS;
   }
 
@@ -937,6 +942,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   @Override
   public void setPackageManager(IPackageCacheManager packageCacheManager) {
+    checkNotSealed("packageManager");
     this.packageCacheManager = packageCacheManager;
   }
 
@@ -990,7 +996,18 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return allowLazyLoading;
   }
 
+  public void setLoaderFactory(ILoaderFactory loaderFactory) {
+    checkNotSealed("loaderFactory");
+    this.loaderFactory = loaderFactory;
+  }
+
+  public void setValidatorFactory(IValidatorFactory validatorFactory) {
+    checkNotSealed("validatorFactory");
+    this.validatorFactory = validatorFactory;
+  }
+
   public void setAllowLazyLoading(boolean allowLazyLoading) {
+    checkNotSealed("allowLazyLoading");
     this.allowLazyLoading = allowLazyLoading;
   }
 

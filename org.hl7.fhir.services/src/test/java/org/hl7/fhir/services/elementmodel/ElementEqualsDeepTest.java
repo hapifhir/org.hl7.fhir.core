@@ -85,7 +85,7 @@ class ElementEqualsDeepTest {
 
   private static Element element(String name, String path, String type, String value) {
     ElementDefinition definition = new ElementDefinition().setPath(path).setMin(0).setMax("*");
-    Property property = new Property(null, definition, null, null, null) {
+    Property property = new Property(null, definition, null, null) {
       @Override
       public boolean isPrimitive(String code) {
         return "string".equals(code) || "uri".equals(code) || "dateTime".equals(code);

@@ -10724,3 +10724,33 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://snomed.info/sct",
+    "code" : "7771000",
+    "display" : "Left"
+  }]
+}, "url": "http://hl7.org/fhir/ValueSet/structure-laterality-vs", "version": "5.3.0-ballot", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/observation-structureLaterality|5.3.0-ballot]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "7302549927290348634"}####
+v: {
+  "display" : "Left",
+  "code" : "7771000",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Analysing http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot for validation purposes\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Prepare include[0]: \"(http://snomed.info/sct)(51440002,399488007,24028007,7771000)\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Validate \"[http://snomed.info/sct#7771000 (\"Left\")]\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Check \"http://snomed.info/sct#7771000\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: check code in (http://snomed.info/sct)(51440002,399488007,24028007,7771000) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Code \"7771000\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

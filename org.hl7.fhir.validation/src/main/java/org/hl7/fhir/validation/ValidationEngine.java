@@ -315,8 +315,18 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     certSources.addAll(other.certSources);
     matchetypes.addAll(other.matchetypes);
     showTimes = other.showTimes;
-    fhirPathEngine = other.fhirPathEngine;
-    igLoader = other.igLoader;
+    // Not the other engine's: they work on its context, and what this engine loads and evaluates is for its own
+    if (other.fhirPathEngine != null) {
+      fhirPathEngine = new FHIRPathEngine(context);
+      fhirPathEngine.setAllowDoubleQuotes(false);
+    }
+    if (other.igLoader != null) {
+      igLoader = new IgLoader(other.igLoader.getPackageCacheManager(), context, other.igLoader.getVersion(), other.igLoader.isDebug());
+      igLoader.setDirectProvider(other.igLoader.getDirectProvider());
+      if (context.getLoaderFactory() == other.igLoader) {
+        context.setLoaderFactory(igLoader); // the copy of the context has the other engine's loader as its factory
+      }
+    }
     displayWarnings = other.displayWarnings;
     registryAnswerCache = other.registryAnswerCache;
     defaultInstanceValidatorParameters = new InstanceValidatorParameters(other.defaultInstanceValidatorParameters);
@@ -1223,12 +1233,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   private InstanceValidator setUpValidator(InstanceValidator validator, FhirFormat format) throws FHIRException, IOException {
     context.getTxClientManager().setUsage("validation");
-    if (language != null) {
-      if (locale == null) {
-        locale = Locale.forLanguageTag(language);
-      }
-    }
-    validator.getContext().getManager().setLocale(locale);
+    applyLocale(); // the context is usually sealed by now, and this checks that the locale hasn't been changed since
     validator.setFetcher(this);
     if (format == FhirFormat.SHC) {
       igLoader.loadIg(getIgs(), getBinaries(), SHCParser.CURRENT_PACKAGE, true);
@@ -1325,7 +1330,22 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * profile gets its snapshot as it's added, so what it's based on has to be loaded first
    */
   public void prepare() {
+    applyLocale(); // before it's sealed: the locale of a sealed context can't be changed
     context.seal();
+  }
+
+  /**
+   * Gives the context the locale of this engine (from the language, if no locale was set). The context refuses a
+   * different locale once it's sealed, so the locale of an engine has to be set before prepare() is called. If the
+   * engine has neither, the context keeps the locale it has
+   */
+  private void applyLocale() {
+    if (locale == null && language != null) {
+      locale = Locale.forLanguageTag(language);
+    }
+    if (locale != null) {
+      context.setLocale(locale);
+    }
   }
 
   public void handleOutput(Resource r, String output, String version) throws FHIRException, IOException {
