@@ -803,7 +803,7 @@ public class DataRenderer extends Renderer implements CodeResolver {
   } 
   
   public boolean canRenderDataType(String type) {
-    return context.getContextUtilities().isPrimitiveType(type) ||  Utilities.existsInList(type, "Annotation", "Coding", "CodeableConcept",  "Identifier", "HumanName", "Address", "Dosage",
+    return context.getWorker().isPrimitiveType(type) ||  Utilities.existsInList(type, "Annotation", "Coding", "CodeableConcept",  "Identifier", "HumanName", "Address", "Dosage",
           "Expression",  "Money", "ContactPoint",  "Quantity", "Age", "Duration", "Distance", "Count", "RelativeTime", "Range",  "Period", "Timing", "SampledData",  "Reference", "UsageContext",  "ContactDetail",  "Ratio",  "Attachment",  "CodeableReference");
   }
 
@@ -1107,7 +1107,7 @@ public class DataRenderer extends Renderer implements CodeResolver {
       String v = uri.primitiveValue();
 
       if (v != null) {
-        if (context.getContextUtilities().isResource(v)) {
+        if (context.getWorker().typeServices().isResource(v)) {
           v = "http://hl7.org/fhir/"+v;
         }
         if (v.startsWith("mailto:")) { 

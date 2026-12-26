@@ -30,6 +30,7 @@ package org.hl7.fhir.services.elementmodel;
  */
 
 
+import org.hl7.fhir.services.context.ContextUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.DefinitionException;
@@ -43,7 +44,6 @@ import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.utilities.Utilities;
@@ -98,7 +98,6 @@ public abstract class ParserBase {
   protected StructureDefinition logical;
   protected IDigitalSignatureServices signatureServices;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities contextUtilities;
   protected Set<String> canonicalFilter = new HashSet<>();
   @Getter @Setter protected Set<Element> elementsToIgnore = new HashSet<>();
 
@@ -106,7 +105,6 @@ public abstract class ParserBase {
 		super();
 		this.context = context;
     this.profileUtilities = utilities;
-    contextUtilities = new ContextUtilities(context);
 		policy = ValidationPolicy.NONE;
 	}
 
@@ -114,7 +112,6 @@ public abstract class ParserBase {
 	  super();
     this.context = context;
     this.profileUtilities = new ProfileUtilities(context, null, null, new FHIRPathEngine(context));
-    contextUtilities = new ContextUtilities(context);
     policy = ValidationPolicy.NONE;
   }
 
@@ -373,13 +370,19 @@ public abstract class ParserBase {
     return policy;
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getContext()
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getContextUtilities() {
+    return new ContextUtilities(context);
+  }
+
   public ProfileUtilities getProfileUtilities() {
     return profileUtilities;
   }
 
-  public ContextUtilities getContextUtilities() {
-    return contextUtilities;
-  }
 
   public void setCanonicalFilter(String... paths) {
     canonicalFilter.clear();

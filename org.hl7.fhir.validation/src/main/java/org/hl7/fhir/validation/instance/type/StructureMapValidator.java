@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.services.fml.StructureMapTools;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.exceptions.DefinitionException;
@@ -16,7 +17,6 @@ import org.hl7.fhir.model.utilities.ConceptMapUtilities;
 import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
@@ -317,14 +317,12 @@ public class StructureMapValidator extends BaseValidator {
 
   private FHIRPathEngine fpe;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities cu;
   private List<StructureMap> imports = new ArrayList<>();
 
   public StructureMapValidator(BaseValidator parent, FHIRPathEngine fpe, ProfileUtilities profileUtilities) {
     super(parent);
     this.fpe = fpe;
     this.profileUtilities = profileUtilities;
-    this.cu = new ContextUtilities(context);
   }
   
   public boolean isAbstractType(List<TypeRefComponent> list) {
@@ -452,7 +450,7 @@ public class StructureMapValidator extends BaseValidator {
       imports.add(map);
       ok = true;
     } else if (url.contains("*")) {
-      List<StructureMap> maps = cu.listMaps(url);
+      List<StructureMap> maps = StructureMapTools.listMaps(context, url);
       ok = !maps.isEmpty();
       imports.addAll(maps);
     }

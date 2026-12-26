@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.context;
 
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.DomainResource;
 import org.hl7.fhir.model.core.Resource;
@@ -21,7 +22,22 @@ public class ResourceFreezer {
    * Freezes the resource, if it isn't already frozen
    */
   public static void freeze(Resource resource) {
+    freeze(resource, null);
+  }
+
+  /**
+   * Freezes the resource, if it isn't already frozen
+   *
+   * @param modelContext the model context of whatever the resource is being frozen for. A resource that has no model
+   *   context is given this one first: one that was built in code may have none. It would adopt one the first time it
+   *   is composed (to send it to a terminology server, or to hash it for a cache key), and that's a change that a
+   *   frozen resource can't make. May be null, and then the resource is frozen as it is
+   */
+  public static void freeze(Resource resource, IModelContext modelContext) {
     if (resource != null && !resource.isFrozen()) {
+      if (modelContext != null && resource.getModelContext() == null) {
+        resource.setModelContext(modelContext);
+      }
       prepare(resource);
       resource.freeze();
     }

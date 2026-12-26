@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.special;
 
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +25,6 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.r5.utils.NPMPackageGenerator;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -209,7 +209,6 @@ public class PackageReGenerator {
   }
 
 
-  private ContextUtilities cu;
 
   private Set<String> sourcePackages = new HashSet<>();
   private Map<String, TerminologyResourceEntry> entries = new HashMap<>();
@@ -221,9 +220,6 @@ public class PackageReGenerator {
   public void generateCombinedPackage(NpmPackage source) throws IOException {
 
     pathEngine = new FHIRPathEngine(context);
-    if (cu == null) {
-      cu = new ContextUtilities(context);
-    }
     List<NpmPackage> list = new ArrayList<>();
     list.add(source);
     generateExpansionPackageInner(list);
@@ -793,7 +789,7 @@ public class PackageReGenerator {
 
 
   private void processValueSet(UriType valueSet, String source) {
-    String url = cu.pinValueSet(valueSet.primitiveValue());
+    String url = ValueSetUtilities.pinValueSet(valueSet.primitiveValue(), context.getExpansionParameters());
     ValueSet vs = context.fetchResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(valueSet));
     if (vs != null) {
       TerminologyResourceEntry e = entries.get(vs.getVersionedUrl());
@@ -854,9 +850,6 @@ public class PackageReGenerator {
       list.add(npm);
     }
     pathEngine = new FHIRPathEngine(context);
-    if (cu == null) {
-      cu = new ContextUtilities(context);
-    }
     return list;
   }
 

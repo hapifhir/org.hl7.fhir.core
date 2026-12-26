@@ -4,10 +4,15 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
+import org.hl7.fhir.model.core.Extension;
+import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.context.IContextTypeServices;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.VersionUtilities;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 /**
  * Finds the definition of a type by its name ("Patient", "string"), where the CanonicalResourceManager finds a
@@ -23,8 +28,13 @@ import java.util.*;
  *
  * It holds the manager's entries, not the definitions themselves, and gets the definition from the entry when it's
  * asked for one. So what it hands out is what the manager hands out: frozen, if the manager is sealed
+ *
+ * It's also what answers the questions about types that a context is asked (IContextTypeServices): which types are
+ * resources, which are canonical resources, and so on. Those are answered from what was read from each definition when
+ * it was indexed, and what's worked out from that is kept with the State it was worked out from, so it's never out of
+ * date
  */
-public class TypeManager {
+public class TypeManager implements IContextTypeServices {
 
   /** an entry of the manager, with what was read from its definition when it was indexed */
   private static class Indexed {
@@ -33,6 +43,13 @@ public class TypeManager {
     private final String typeTail; // if the type is a url, its last part: the definition is found by that too
     private final boolean fhirNamespace;
     private final StructureDefinitionKind kind;
+    private final String url;
+    private final String name;
+    private final boolean isAbstract;
+    private final boolean specialization;
+    private final boolean urlsPatched;
+    private final String base; // without a version
+    private final List<String> implemented = new ArrayList<>(); // the interfaces that it says it implements, without versions
 
     Indexed(CanonicalResourceManager<StructureDefinition>.CachedCanonicalResource<StructureDefinition> entry, StructureDefinition sd) {
       this.entry = entry;
@@ -40,6 +57,18 @@ public class TypeManager {
       this.typeTail = Utilities.isAbsoluteUrl(type) ? sd.getTypeTail() : null;
       this.fhirNamespace = sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") || "true".equals(sd.getUserString(UserDataNames.loader_custom_resource));
       this.kind = sd.getKind();
+      this.url = sd.getUrl();
+      this.name = sd.getName();
+      this.isAbstract = sd.getAbstract();
+      this.specialization = sd.getDerivation() == TypeDerivationRule.SPECIALIZATION;
+      this.urlsPatched = sd.hasUserData(UserDataNames.loader_urls_patched);
+      this.base = sd.hasBaseDefinition() ? sd.getBaseDefinitionNoVersion() : null;
+      for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
+        String v = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+        if (v != null) {
+          this.implemented.add(v.contains("|") ? v.substring(0, v.indexOf("|")) : v);
+        }
+      }
     }
 
     @Override
@@ -57,6 +86,18 @@ public class TypeManager {
     private final Map<String, List<Indexed>> fhirTypeDefinitions = new HashMap<>();
     private final Set<String> primitiveNames = new HashSet<>();
     private final Set<String> dataTypeNames = new HashSet<>();
+    // what's worked out from the above when it's first asked for. It's the same whoever works it out, so if two threads
+    // do, it doesn't matter which one's is kept
+    private volatile Derived derived;
+
+    private Derived derived() {
+      Derived d = derived;
+      if (d == null) {
+        d = new Derived(all);
+        derived = d;
+      }
+      return d;
+    }
 
     State(List<Indexed> all) {
       this.all = all;
@@ -110,12 +151,59 @@ public class TypeManager {
     }
   }
 
+  /** the answers about resource types that come from looking at all the definitions. Never changed once it's made */
+  private static class Derived {
+    private final List<String> resourceNames;
+    private final Set<String> resourceNameSet;
+    private final Set<String> concreteResourceTypes;
+    private final List<String> concreteResourceNames;
+    private final Map<String, Indexed> byUrl = new HashMap<>();
+    // filled in as it's asked: the answer for a type is the same whoever works it out
+    private final Map<String, Boolean> canonical = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile List<String> canonicalResourceNames;
+
+    Derived(List<Indexed> all) {
+      Set<String> names = new HashSet<>();
+      Set<String> concrete = new HashSet<>();
+      for (Indexed ix : all) {
+        if (ix.url != null) {
+          byUrl.put(ix.url, ix);
+        }
+        if (ix.kind == StructureDefinitionKind.RESOURCE && ix.specialization) {
+          if (!ix.urlsPatched && ix.name != null) {
+            names.add(ix.name);
+          }
+          if (!ix.isAbstract) {
+            concrete.add(ix.type);
+          }
+        }
+      }
+      resourceNames = Collections.unmodifiableList(Utilities.sorted(names));
+      resourceNameSet = Collections.unmodifiableSet(names);
+      concreteResourceTypes = Collections.unmodifiableSet(concrete);
+      concreteResourceNames = Collections.unmodifiableList(Utilities.sorted(concrete));
+    }
+  }
+
+  private static final String FHIR_SD_ROOT = "http://hl7.org/fhir/StructureDefinition/";
+  private static final String CANONICAL_RESOURCE = "CanonicalResource";
+
   private final CanonicalResourceManager<StructureDefinition> structures;
+  private final Supplier<String> fhirVersion;
   private volatile State state = State.EMPTY;
 
   public TypeManager(CanonicalResourceManager<StructureDefinition> structures) {
+    this(structures, null);
+  }
+
+  /**
+   * @param fhirVersion gives the version of FHIR that the definitions are for, when it's known (it's asked each time
+   *   it's wanted). It matters for isCanonicalResource(). May be null
+   */
+  public TypeManager(CanonicalResourceManager<StructureDefinition> structures, Supplier<String> fhirVersion) {
     super();
     this.structures = structures;
+    this.fhirVersion = fhirVersion;
     // the manager says what is added to it and what leaves it, whatever the reason: that's all this goes by
     structures.setChangeListener(this::changed);
     reload();
@@ -273,6 +361,7 @@ public class TypeManager {
     }
   }
 
+  @Override
   public boolean isDataType(String type) {
     if (state.dataTypeNames.contains(type) || Utilities.existsInList(type, "Address", "Age", "Annotation", "Attachment", "CodeableConcept", "Coding", "ContactPoint", "Count", "Distance", "Duration", "HumanName", "Identifier", "Money", "Period", "Quantity", "Range", "Ratio", "Reference", "SampledData", "Signature", "Timing", 
         "ContactDetail", "Contributor", "DataRequirement", "Expression", "ParameterDefinition", "RelatedArtifact", "TriggerDefinition", "UsageContext")) {
@@ -281,6 +370,117 @@ public class TypeManager {
       StructureDefinition sd = structures.get(type);
       return sd != null && sd.getKind() == StructureDefinitionKind.COMPLEXTYPE;      
     }
+  }
+
+  // -- IContextTypeServices ---------------------------------------------------------------------------
+
+  @Override
+  public boolean isPrimitiveType(String type) {
+    return isPrimitive(type);
+  }
+
+  /**
+   * @return the names of the resources that are defined (sorted alphabetically)
+   */
+  @Override
+  public List<String> getResourceNames() {
+    return state.derived().resourceNames;
+  }
+
+  @Override
+  public Set<String> getResourceNamesAsSet() {
+    return state.derived().resourceNameSet;
+  }
+
+  @Override
+  public List<String> getConcreteResourceNames() {
+    return state.derived().concreteResourceNames;
+  }
+
+  @Override
+  public Set<String> getConcreteResourceNamesAsSet() {
+    return state.derived().concreteResourceTypes;
+  }
+
+  @Override
+  public boolean isResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    Derived d = state.derived();
+    if (d.concreteResourceTypes.contains(type)) {
+      return true;
+    }
+    // the abstract ones, which are only the ones the specification defines. Constraints aren't indexed at all
+    Indexed ix = d.byUrl.get(FHIR_SD_ROOT + type);
+    return ix != null && ix.kind == StructureDefinitionKind.RESOURCE;
+  }
+
+  @Override
+  public boolean isCanonicalResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    State current = state;
+    Derived d = current.derived();
+    Boolean res = d.canonical.get(type);
+    if (res == null) {
+      Indexed ix = definitionFor(current, type);
+      String version = fhirVersion == null ? null : fhirVersion.get();
+      res = ix != null && isCanonicalResource(d, ix, new HashSet<>());
+      if (!res && version != null && (ix == null || !VersionUtilities.isR5Plus(version))) {
+        res = VersionUtilities.getCanonicalResourceNames(version).contains(type);
+      }
+      if (ix != null) {
+        d.canonical.put(type, res);
+      }
+    }
+    return res;
+  }
+
+  /** the definition of the type, for looking at what was indexed: the one in the FHIR namespace, if there's a choice */
+  private Indexed definitionFor(State current, String type) {
+    List<Indexed> types = current.typeDefinitions.get(type);
+    if (types == null || types.isEmpty()) {
+      return null;
+    } else if (types.size() == 1) {
+      return types.get(0);
+    }
+    List<Indexed> fhir = current.fhirTypeDefinitions.get(type);
+    return fhir == null || fhir.isEmpty() ? types.get(0) : fhir.get(0);
+  }
+
+  private boolean isCanonicalResource(Derived d, Indexed ix, Set<String> visited) {
+    while (ix != null && visited.add(ix.url)) {
+      if (CANONICAL_RESOURCE.equals(ix.type)) {
+        return true;
+      }
+      for (String implemented : ix.implemented) {
+        if ((FHIR_SD_ROOT + CANONICAL_RESOURCE).equals(implemented) || isCanonicalResource(d, d.byUrl.get(implemented), visited)) {
+          return true;
+        }
+      }
+      ix = ix.base == null ? null : d.byUrl.get(ix.base);
+    }
+    return false;
+  }
+
+  @Override
+  public List<String> getCanonicalResourceNames() {
+    State current = state;
+    Derived d = current.derived();
+    List<String> list = d.canonicalResourceNames;
+    if (list == null) {
+      Set<String> names = new HashSet<>();
+      for (Indexed ix : current.all) {
+        if (ix.kind == StructureDefinitionKind.RESOURCE && !ix.isAbstract && isCanonicalResource(ix.type)) {
+          names.add(ix.type);
+        }
+      }
+      list = Collections.unmodifiableList(Utilities.sorted(names));
+      d.canonicalResourceNames = list;
+    }
+    return list;
   }
 
   /**

@@ -13,6 +13,7 @@ import org.hl7.fhir.utilities.json.parser.JsonParser;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,8 @@ import java.util.Map;
 /**
  * This class builds the .index.json for a package 
  * <br/>
- * it also builds a .index.db since that may provide faster access
+ * it also builds the .oids.json that goes with the .index.json: the OIDs of the resources in the package that have
+ * them, which is how a resource is found by its OID without loading every resource to look (see buildOids())
  * 
  * @author grahame
  *
@@ -28,44 +30,34 @@ import java.util.Map;
 @Slf4j
 public class NpmPackageIndexBuilder {
 
-  public interface INpmPackageIndexBuilderDBImpl {
-
-    void start(String filename);
-    void seeFile(String name, JsonObject fi) throws Exception;
-    void close();
-  }
-
-  public interface INpmPackageIndexBuilderDBImplFactory {
-    INpmPackageIndexBuilderDBImpl create();
-  }
-
-  private static INpmPackageIndexBuilderDBImplFactory extensionFactory;
   private static final JsonFactory JSON_FACTORY = new JsonFactory(); // reuse across all seeFile calls
   // the root properties that are indexed, in the order they appear in each .index.json entry (after the filename)
   private static final List<String> INDEXED_PROPERTIES = List.of("resourceType", "id", "url", "version", "kind", "type", "supplements", "content", "valueSet", "derivation");
 
   public static final Integer CURRENT_INDEX_VERSION = 2;
+  public static final Integer CURRENT_OIDS_VERSION = 2;
+  public static final String OIDS_FILENAME = ".oids.json";
+  private static final String OID_PREFIX = "urn:oid:";
   private JsonObject index;
   private JsonArray files;
-  private String dbFilename;
-  private INpmPackageIndexBuilderDBImpl extension; // one per builder: the publisher and the version converter build several packages or folders at once
+  private JsonObject oidFiles;
+  private JsonObject oidUris;
 
+  /**
+   * @deprecated use start(): there's no .index.db any more, so there's nothing to do with the name of it
+   */
+  @Deprecated
   public void start(String filename) {
+    start();
+  }
+
+  public void start() {
     index = new JsonObject();
     index.add("index-version", CURRENT_INDEX_VERSION);
     files = new JsonArray();
     index.add("files", files);
-    if (filename != null) {
-      dbFilename = filename;
-      try {
-        if (extensionFactory != null) {
-          extension = extensionFactory.create();
-          extension.start(filename);
-        }
-      } catch (Exception e) {
-        // nothing?
-      }
-    }
+    oidFiles = new JsonObject();
+    oidUris = new JsonObject();
   }
 
   public boolean seeFile(String name, byte[] content) {
@@ -79,6 +71,8 @@ public class NpmPackageIndexBuilder {
        * of nested objects (e.g. Media.content.id) are never mistaken for root properties.
        */
       Map<String, String> values = new HashMap<>();
+      List<String> identifiers = new ArrayList<>(); // Resource.identifier.value
+      List<Map<String, String>> uniqueIds = new ArrayList<>(); // NamingSystem.uniqueId
       try (final var parser = JSON_FACTORY.createParser(content)) {
         if (parser.nextToken() != JsonToken.START_OBJECT) {
           return true;
@@ -86,7 +80,15 @@ public class NpmPackageIndexBuilder {
         while (parser.nextToken() == JsonToken.FIELD_NAME) {
           String fieldName = parser.currentName();
           JsonToken value = parser.nextToken();
-          if (value == JsonToken.START_OBJECT || value == JsonToken.START_ARRAY) {
+          if (value == JsonToken.START_ARRAY && "identifier".equals(fieldName)) {
+            for (Map<String, String> id : readObjects(parser)) {
+              if (id.containsKey("value")) {
+                identifiers.add(id.get("value"));
+              }
+            }
+          } else if (value == JsonToken.START_ARRAY && "uniqueId".equals(fieldName)) {
+            uniqueIds.addAll(readObjects(parser));
+          } else if (value == JsonToken.START_OBJECT || value == JsonToken.START_ARRAY) {
             parser.skipChildren();
           } else if (value != JsonToken.VALUE_NULL && INDEXED_PROPERTIES.contains(fieldName) && !values.containsKey(fieldName)) {
             values.put(fieldName, parser.getText());
@@ -104,7 +106,7 @@ public class NpmPackageIndexBuilder {
         return true;
       }
 
-      // the entry is only built once the file has been read successfully, so .index.json and .index.db see the same files
+      // the entry is only built once the file has been read successfully
       final var fi = new JsonObject();
       fi.add("filename", name);
       for (String n : INDEXED_PROPERTIES) {
@@ -113,24 +115,115 @@ public class NpmPackageIndexBuilder {
         }
       }
       files.add(fi);
-      if (extension != null) {
-        try {
-          extension.seeFile(name, fi);
-        } catch (Exception e) {
-          log.warn("Unable to add " + name + " to the package index " + dbFilename + ": " + e.getMessage());
-        }
-      }
+      seeOids(name, values, identifiers, uniqueIds);
     }
     return true;
   }
 
-  public String build() {
-    if (extension != null) {
-      extension.close();
+  /**
+   * Reads the array that the parser is at the start of, for the objects in it: the primitive properties of each (what's
+   * inside them is skipped)
+   */
+  private List<Map<String, String>> readObjects(com.fasterxml.jackson.core.JsonParser parser) throws IOException {
+    List<Map<String, String>> res = new ArrayList<>();
+    JsonToken t = parser.nextToken();
+    while (t != null && t != JsonToken.END_ARRAY) {
+      if (t == JsonToken.START_OBJECT) {
+        Map<String, String> obj = new HashMap<>();
+        while (parser.nextToken() == JsonToken.FIELD_NAME) {
+          String n = parser.currentName();
+          JsonToken v = parser.nextToken();
+          if (v == JsonToken.START_OBJECT || v == JsonToken.START_ARRAY) {
+            parser.skipChildren();
+          } else if (v != JsonToken.VALUE_NULL && !obj.containsKey(n)) {
+            obj.put(n, parser.getText());
+          }
+        }
+        res.add(obj);
+      } else if (t == JsonToken.START_ARRAY) {
+        parser.skipChildren();
+      }
+      t = parser.nextToken();
     }
+    return res;
+  }
+
+  /**
+   * The OIDs of a resource. All that goes in the .oids.json is what the .index.json doesn't have: for a file, its OIDs.
+   *
+   * For most resources, an OID is an identifier with the value urn:oid:[oid] (or a url that is one), and it's the OID
+   * of the resource. A NamingSystem is different: its OIDs are not its own, they belong to what the naming system
+   * describes, which is known by the URI that is another of its unique ids. So for a naming system, that URI is
+   * recorded as well (and a naming system that has no URI has nothing to say)
+   */
+  private void seeOids(String name, Map<String, String> values, List<String> identifiers, List<Map<String, String>> uniqueIds) {
+    String url = values.get("url");
+    String uri = null;
+    List<String> oids = new ArrayList<>();
+    boolean ns = "NamingSystem".equals(values.get("resourceType"));
+    if (ns) {
+      for (Map<String, String> id : uniqueIds) {
+        String v = id.get("value");
+        if (v == null) {
+          continue;
+        }
+        if ("oid".equals(id.get("type"))) {
+          addOid(oids, v);
+        } else if ("uri".equals(id.get("type")) && (uri == null || "true".equals(id.get("preferred")))) {
+          uri = v;
+        }
+      }
+    } else {
+      if (url != null && url.startsWith(OID_PREFIX)) {
+        addOid(oids, url.substring(OID_PREFIX.length()));
+      }
+      for (String v : identifiers) {
+        if (v.startsWith(OID_PREFIX)) {
+          addOid(oids, v.substring(OID_PREFIX.length()));
+        }
+      }
+    }
+    if (oids.isEmpty() || (ns ? uri == null : url == null)) {
+      return;
+    }
+    JsonArray arr = new JsonArray();
+    for (String oid : oids) {
+      arr.add(oid);
+    }
+    oidFiles.add(name, arr);
+    if (ns) {
+      oidUris.add(name, uri);
+    }
+  }
+
+  private void addOid(List<String> oids, String oid) {
+    if (!oid.isEmpty() && !oids.contains(oid)) {
+      oids.add(oid);
+    }
+  }
+
+  /**
+   * The content of the .oids.json for the files seen. It goes with the .index.json, and has only what that doesn't:
+   * <ul>
+   *   <li>files: for each file that has OIDs, the OIDs (filename : [oid, ...])</li>
+   *   <li>uris: for each of those that is a NamingSystem, the URI that its OIDs stand for (filename : uri)</li>
+   * </ul>
+   * Call this before build()
+   */
+  public String buildOids() {
+    JsonObject oids = new JsonObject();
+    oids.add("oids-version", CURRENT_OIDS_VERSION);
+    oids.add("files", oidFiles);
+    oids.add("uris", oidUris);
+    return JsonParser.compose(oids, true);
+  }
+
+  public String build() {
     String res = JsonParser.compose(index, true);
     index = null;
     files = null;
+    oidFiles = null;
+    oidUris = null;
     return res;
   }
   
@@ -151,11 +244,12 @@ public class NpmPackageIndexBuilder {
     if (!existsFile(folder, "package.json")) {
       throw new FHIRException("Not a proper package? (can't find package.json)");
     }
-    start(Utilities.path(folder, ".index.db"));
+    start();
     File dir = ManagedFileAccess.file(folder);
     for (File f : dir.listFiles()) {
       seeFile(f.getName(), FileUtilities.fileToBytes(f));
     }
+    FileUtilities.stringToFile(buildOids(), Utilities.path(folder, OIDS_FILENAME));
     FileUtilities.stringToFile(build(), Utilities.path(folder, ".index.json"));
   }
 
@@ -195,18 +289,6 @@ public class NpmPackageIndexBuilder {
     new NpmPackageIndexBuilder().executeWithStatus("C:\\work\\org.hl7.fhir\\packages\\hl7.fhir.rX\\hl7.fhir.core#1.4.0");
     new NpmPackageIndexBuilder().executeWithStatus("C:\\work\\org.hl7.fhir\\packages\\hl7.fhir.rX\\hl7.fhir.core#3.0.2");
     new NpmPackageIndexBuilder().executeWithStatus("C:\\work\\org.hl7.fhir\\packages\\hl7.fhir.rX\\hl7.fhir.core#4.0.1");
-  }
-
-  public String getDbFilename() {
-    return dbFilename;
-  }
-
-  public static INpmPackageIndexBuilderDBImplFactory getExtensionFactory() {
-    return extensionFactory;
-  }
-
-  public static void setExtensionFactory(INpmPackageIndexBuilderDBImplFactory extensionFactory) {
-    NpmPackageIndexBuilder.extensionFactory = extensionFactory;
   }
 
 }

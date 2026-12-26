@@ -21,7 +21,6 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -43,7 +42,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.UUID;
 import javax.annotation.Nonnull;
 
 @Slf4j
@@ -61,7 +59,6 @@ public class NpmPackageVersionConverter {
 
   private NpmPackage targetNpm;
   private IWorkerContext tctxt;
-  private ContextUtilities cu;
 
   public NpmPackageVersionConverter(String source, String dest, String version, String packageId, IWorkerContext context) {
     super();
@@ -71,7 +68,6 @@ public class NpmPackageVersionConverter {
     this.packageId = packageId;
     this.version = VersionUtilities.versionFromCode(version);
     this.context = context;
-    cu = new ContextUtilities(context);
   }
 
   public List<String> getErrors() {
@@ -130,11 +126,11 @@ public class NpmPackageVersionConverter {
       NpmPackageIndexBuilder indexer = indexers.get(n);
       if (indexer == null) {
         indexer = new NpmPackageIndexBuilder();
-        indexer.start(Utilities.path("[tmp]", "tmp-"+UUID.randomUUID().toString()+".db"));
+        indexer.start();
         indexers.put(n, indexer);
       }
       indexer.seeFile(s, b);
-      if (!s.equals(".index.json") && !s.equals("package.json") && !s.equals(".index.db")) {
+      if (!s.equals(".index.json") && !s.equals("package.json") && !s.equals(".index.db") && !s.equals(NpmPackageIndexBuilder.OIDS_FILENAME)) {
         TarArchiveEntry entry = new TarArchiveEntry(e.getKey());
         entry.setSize(b.length);
         tar.putArchiveEntry(entry);
@@ -143,15 +139,14 @@ public class NpmPackageVersionConverter {
       }
     }
     for (Entry<String, NpmPackageIndexBuilder> e : indexers.entrySet()) {
-      byte[] cnt = e.getValue().build().getBytes(StandardCharsets.UTF_8);
-      TarArchiveEntry entry = new TarArchiveEntry(e.getKey() + "/.index.json");
+      byte[] cnt = e.getValue().buildOids().getBytes(StandardCharsets.UTF_8);
+      TarArchiveEntry entry = new TarArchiveEntry(e.getKey() + "/" + NpmPackageIndexBuilder.OIDS_FILENAME);
       entry.setSize(cnt.length);
       tar.putArchiveEntry(entry);
       tar.write(cnt);
       tar.closeArchiveEntry();
-      cnt = FileUtilities.fileToBytes(e.getValue().getDbFilename());
-      ManagedFileAccess.file(e.getValue().getDbFilename()).delete();
-      entry = new TarArchiveEntry(e.getKey() + "/.index.db");
+      cnt = e.getValue().build().getBytes(StandardCharsets.UTF_8);
+      entry = new TarArchiveEntry(e.getKey() + "/.index.json");
       entry.setSize(cnt.length);
       tar.putArchiveEntry(entry);
       tar.write(cnt);

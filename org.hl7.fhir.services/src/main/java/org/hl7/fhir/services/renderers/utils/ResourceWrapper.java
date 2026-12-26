@@ -1,9 +1,10 @@
 package org.hl7.fhir.services.renderers.utils;
 
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.model.Base;
 import org.hl7.fhir.model.core.DataType;
 import org.hl7.fhir.model.core.Resource;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
 
@@ -65,7 +66,7 @@ public abstract class ResourceWrapper {
 //    }
   }
 
-  protected ContextUtilities contextUtils;
+  protected IWorkerContext worker;
   protected ResourceWrapper parent;
   protected String name; // null at root
   protected int index; // -1 if not repeating
@@ -79,9 +80,9 @@ public abstract class ResourceWrapper {
     // TODO Auto-generated constructor stub
   }
 
-  public static ResourceWrapper forResource(ContextUtilities contextUtils, Resource resource) {
+  public static ResourceWrapper forResource(IWorkerContext worker, Resource resource) {
     ResourceWrapperNative self = new ResourceWrapperNative();
-    self.contextUtils = contextUtils;
+    self.worker = worker;
     self.parent = null;
     self.name = null;
     self.index = -1;
@@ -90,9 +91,9 @@ public abstract class ResourceWrapper {
     return self;
   }
 
-  public static ResourceWrapper forResource(ContextUtilities contextUtils, Element resource) {
+  public static ResourceWrapper forResource(IWorkerContext worker, Element resource) {
     ResourceWrapperModel self = new ResourceWrapperModel();
-    self.contextUtils = contextUtils;
+    self.worker = worker;
     self.parent = null;
     self.name = null;
     self.index = -1;
@@ -101,17 +102,57 @@ public abstract class ResourceWrapper {
     return self;
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use forResource(IWorkerContext, Resource)
+   */
+  @Deprecated
+  public static ResourceWrapper forResource(ContextUtilities contextUtils, Resource resource) {
+    return forResource(contextUtils.getWorker(), resource);
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use forResource(IWorkerContext, Element)
+   */
+  @Deprecated
+  public static ResourceWrapper forResource(ContextUtilities contextUtils, Element resource) {
+    return forResource(contextUtils.getWorker(), resource);
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use forType(IWorkerContext, Element)
+   */
+  @Deprecated
+  public static ResourceWrapper forType(ContextUtilities contextUtils, Element resource) {
+    return forType(contextUtils.getWorker(), resource);
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use forType(IWorkerContext, DataType)
+   */
+  @Deprecated
+  public static ResourceWrapper forType(ContextUtilities contextUtils, DataType type) {
+    return forType(contextUtils.getWorker(), type);
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use forType(IWorkerContext, ResourceWrapper, DataType)
+   */
+  @Deprecated
+  public static ResourceWrapper forType(ContextUtilities contextUtils, ResourceWrapper parent, DataType type) {
+    return forType(contextUtils.getWorker(), parent, type);
+  }
+
   public static ResourceWrapper forResource(RenderingContext context, Resource resource) {
-    return forResource(context.getContextUtilities(), resource);
+    return forResource(context.getWorker(), resource);
   }
   
   public static ResourceWrapper forResource(RenderingContext context, Element resource) {
-    return forResource(context.getContextUtilities(), resource);
+    return forResource(context.getWorker(), resource);
   }
   
-  public static ResourceWrapper forType(ContextUtilities contextUtils, Element resource) {
+  public static ResourceWrapper forType(IWorkerContext worker, Element resource) {
     ResourceWrapperModel self = new ResourceWrapperModel();
-    self.contextUtils = contextUtils;
+    self.worker = worker;
     self.parent = null;
     self.name = null;
     self.index = -1;
@@ -120,9 +161,9 @@ public abstract class ResourceWrapper {
     return self;
   }
 
-  public static ResourceWrapper forType(ContextUtilities contextUtils, DataType type) {
+  public static ResourceWrapper forType(IWorkerContext worker, DataType type) {
     ResourceWrapperNative self = new ResourceWrapperNative();
-    self.contextUtils = contextUtils;
+    self.worker = worker;
     self.parent = null;
     self.name = null;
     self.index = -1;
@@ -131,9 +172,9 @@ public abstract class ResourceWrapper {
     return self;
   }
   
-  public static ResourceWrapper forType(ContextUtilities contextUtils, ResourceWrapper parent, DataType type) {
+  public static ResourceWrapper forType(IWorkerContext worker, ResourceWrapper parent, DataType type) {
     ResourceWrapperNative self = new ResourceWrapperNative();
-    self.contextUtils = contextUtils;
+    self.worker = worker;
     self.parent = parent;
     self.name = null;
     self.index = -1;
@@ -511,8 +552,17 @@ public abstract class ResourceWrapper {
     return list.size() == 0 ? null : list.get(0);
   }
 
+  public IWorkerContext getWorker() {
+    return worker;
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getWorker()
+   * @return a new one each time
+   */
+  @Deprecated
   public ContextUtilities getContextUtilities() {
-    return contextUtils;
+    return new ContextUtilities(worker);
   }
 
   public String getScopedId() {

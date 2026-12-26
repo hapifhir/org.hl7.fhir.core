@@ -256,17 +256,41 @@ public interface IWorkerContext {
 
   //region Type Management Services
 
+  public IContextTypeServices typeServices();
+
   /**
+   * moved to IContextTypeServices
    * @return a list of the resource names defined for this version (sorted alphabetically)
    */
+  @Deprecated(forRemoval = true)
   public List<String> getResourceNames();
 
   /**
+   * moved to IContextTypeServices
    * Thread safe: implementations must allow this to be called from any thread
    * 
    * @return a set of the resource names defined for this version (don't change it)
    */
+  @Deprecated(forRemoval = true)
   public Set<String> getResourceNamesAsSet();
+
+  /**
+   * moved to IContextTypeServices
+   * return whether type is primitive type. This is called a lot, and needs a high performance implementation
+   * @param type
+   * @return
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isPrimitiveType(String type);
+
+  /**
+   * moved to IContextTypeServices
+   * return whether type is data type. This is called a lot, and needs a high performance implementation
+   * @param type
+   * @return
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isDataType(String type);
 
   /**
    * This is a short cut for fetchResource(StructureDefinition.class, ...)
@@ -299,20 +323,6 @@ public interface IWorkerContext {
    * @return
    */
   public List<StructureDefinition> fetchTypeDefinitions(String typeName);
-
-  /**
-   * return whether type is primitive type. This is called a lot, and needs a high performance implementation
-   * @param type
-   * @return
-   */
-  public boolean isPrimitiveType(String type);
-
-  /**
-   * return whether type is data type. This is called a lot, and needs a high performance implementation
-   * @param type
-   * @return
-   */
-  public boolean isDataType(String type);
 
   //endregion
 

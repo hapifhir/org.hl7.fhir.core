@@ -1,5 +1,6 @@
 package org.hl7.fhir.standalone.terminology.utilities;
 
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -16,7 +17,6 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.VersionAlgorithm;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.terminology.OpIssueCode;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
@@ -76,7 +76,6 @@ public class ValueSetProcessBase {
   }
   
   protected BaseWorkerContext context;
-  private ContextUtilities cu;
   protected TerminologyOperationContext opContext;
   protected List<String> requiredSupplements = new ArrayList<>();
   protected List<String> usedSupplements = new ArrayList<>();
@@ -336,12 +335,6 @@ public class ValueSetProcessBase {
   }
 
                          
-  public ContextUtilities getCu() {
-    if (cu == null) {
-      cu = new ContextUtilities(context);
-    }
-    return cu;
-  }
 
   protected boolean versionsMatch(@Nonnull String system, @Nonnull String candidate, @Nonnull String criteria) {
     if (system == null || candidate == null || criteria == null) {
@@ -517,7 +510,7 @@ public class ValueSetProcessBase {
         // the same goes for a value set it imports
         for (CanonicalType uri : inc.getValueSetList()) {
           // (the version of it the request's default-valueset-version picks, as everywhere else an import is followed)
-          String url = expParams == null ? getCu().pinValueSet(uri.getValue()) : getCu().pinValueSet(uri.getValue(), expParams);
+          String url = ValueSetUtilities.pinValueSet(uri.getValue(), expParams == null ? context.getExpansionParameters() : expParams);
           if (context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(uri), null, vs) == null) {
             return true;
           }

@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.instance.type;
 
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.hl7.fhir.model.core.*;
@@ -531,7 +532,7 @@ public class ValueSetValidator extends BaseValidator {
         }
       } else {
         if (system.startsWith("urn:oid:")) {
-          List<CodeSystem> csl = cu.fetchByIdentifier(CodeSystem.class, system);
+          List<CodeSystem> csl = StructureDefinitionUtilities.fetchByIdentifier(context, CodeSystem.class, system);
           if (!csl.isEmpty()) {
             if (csl.size() == 1) {
               ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID, system, csl.get(0).getUrl()) && ok;

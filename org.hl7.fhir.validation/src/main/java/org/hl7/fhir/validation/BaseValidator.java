@@ -1,6 +1,7 @@
 package org.hl7.fhir.validation;
 
 
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.NameValuePair;
@@ -16,8 +17,8 @@ import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
@@ -282,12 +283,10 @@ public class BaseValidator {
   protected IValidatorResourceFetcher fetcher; // code
   protected IValidationPolicyAdvisor policyAdvisor; // code
 
-  protected ContextUtilities cu; // code
 
   public BaseValidator(IWorkerContext context, @Nullable XVerExtensionManager xverManager) {
     super();
     this.context = context;
-    cu = new ContextUtilities(context);
     if (xverManager == null) {
       this.xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
     } else {
@@ -328,7 +327,6 @@ public class BaseValidator {
     super();
     this.parent = parent;
     this.context = parent.context;
-    this.cu = parent.cu;
     this.xverManager = parent.xverManager;
     this.urlRegex = parent.urlRegex;
     this.urlPattern = parent.urlPattern;
@@ -1178,7 +1176,7 @@ public class BaseValidator {
         }
         return null;
       } else {
-        reference = cu.pinValueSet(reference);
+        reference = ValueSetUtilities.pinValueSet(reference, context.getExpansionParameters());
         long t = System.nanoTime();
         ValueSet fr = context.findTxResource(ValueSet.class, reference, ExtensionUtilities.getVersionResolutionRules(refCtxt), null, src);
         if (fr == null) {
@@ -1267,7 +1265,7 @@ public class BaseValidator {
         boolean refMatchesUrl = urlPattern.matcher(ref).matches();
         if (!ok && refMatchesUrl) {
           String tt = extractResourceType(ref);
-          ok = cu.isCanonicalResource(tt);
+          ok = context.typeServices().isCanonicalResource(tt);
         }
         if (!ok && stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
           source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());

@@ -7,7 +7,6 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.TargetPageSet;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.context.IWorkerContextManager;
 import org.hl7.fhir.services.context.IWorkerContextManager.ISnapshotGenerator;
@@ -109,7 +108,7 @@ public class SnapshotGenerator implements ISnapshotGenerator {
       }
       List<ValidationMessage> msgs = new ArrayList<ValidationMessage>();
       List<String> errors = new ArrayList<String>();
-      ProfileUtilities pu = new ProfileUtilities(context, msgs, new ContextUtilities(context));
+      ProfileUtilities pu = new ProfileUtilities(context, msgs, null);
       pu.setAutoFixSliceNames(true);
       pu.setThrowException(false);
       pu.setForPublication(context.isForPublication());

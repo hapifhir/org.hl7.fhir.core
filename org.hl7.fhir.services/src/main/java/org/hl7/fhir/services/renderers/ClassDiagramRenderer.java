@@ -10,7 +10,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerationPreProcessor;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
@@ -69,7 +69,6 @@ public class ClassDiagramRenderer {
 
   private RenderingContext rc;
   private IWorkerContext context;
-  private ContextUtilities cutils; 
   private ProfileUtilities putils; 
   private Map<String, PointSpec> layout;
   private Map<String, LinkInfo> linkLayouts;
@@ -104,7 +103,6 @@ public class ClassDiagramRenderer {
     this.destFolder = destFolder;
     this.rc = rc;
     this.context = rc.getContext();
-    this.cutils = rc.getContextUtilities();
     this.putils = rc.getProfileUtilities();
     File f = ManagedFileAccess.file(destFolder);
     if (!f.exists()) {
@@ -542,7 +540,7 @@ public class ClassDiagramRenderer {
       for (String cn : classNames) {
         StructureDefinition sd = context.fetchResource(StructureDefinition.class, cn, VersionResolutionRules.defaultRule());
         if (sd == null) {
-          sd = cutils.fetchStructureByName(cn);
+          sd = StructureDefinitionUtilities.fetchStructureByName(rc.getWorker(), cn);
         }
         if (sd == null) {
           throw new FHIRException("Unable to find class '"+cn+"'");
@@ -1220,7 +1218,7 @@ public class ClassDiagramRenderer {
       for (String cn : classNames) {
         StructureDefinition sd = context.fetchResource(StructureDefinition.class, cn, VersionResolutionRules.defaultRule());
         if (sd == null) {
-          sd = cutils.fetchStructureByName(cn);
+          sd = StructureDefinitionUtilities.fetchStructureByName(rc.getWorker(), cn);
         }
         ElementDefinition ed = sd.getSnapshot().getElementFirstRep();
 

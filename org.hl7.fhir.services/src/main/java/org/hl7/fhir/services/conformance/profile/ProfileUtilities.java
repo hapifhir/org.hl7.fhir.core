@@ -53,7 +53,6 @@ import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.services.conformance.ElementRedirection;
 import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.elementmodel.Property;
@@ -744,7 +743,6 @@ public class ProfileUtilities {
     if (derived == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_DERIVED_STRUCTURE_PROVIDED));
     }
-    DebugUtilities.ln("Generating snapshot for "+derived.getUrl()+" with base "+base.getUrl());
     checkNotGenerating(base, "Base for generating a snapshot for the profile "+derived.getUrl());
     checkNotGenerating(derived, "Focus for generating a snapshot");
 

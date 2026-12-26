@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.renderers;
 
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -311,7 +312,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       if (value.hasUserData(UserDataNames.render_link)) { 
         f = f.ah(context.prefixLocalHref(value.getUserString(UserDataNames.render_link))); 
       }
-      ResourceWrapper v = ResourceWrapper.forType(renderer.context.getContextUtilities(), value);
+      ResourceWrapper v = ResourceWrapper.forType(renderer.context.getWorker(), value);
       renderer.renderDataType(status, f, v);
     }
  
@@ -701,7 +702,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
             }
           }
           if (!matched) {
-            for (StructureDefinition sd : context.getContextUtilities().allStructures()) {
+            for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(context.getWorker())) {
               if (includeSDForMap(sd, false)) {
                 String url2 = sd.getUrl();
                 if (url2.equals(grp.getTarget()) && !items.contains(sd)) {
@@ -717,7 +718,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     }
 
     // now look for reverse mappings but only to things we haven't already got forward mappings too
-    List<StructureDefinition> structures = new ArrayList<>(context.getContextUtilities().allStructures());
+    List<StructureDefinition> structures = new ArrayList<>(StructureDefinitionUtilities.allStructures(context.getWorker()));
     for (StructureDefinition src : structures) {
       if (includeSDForMap(src, true)) {
         for (StructureDefinitionMappingComponent map : src.getMappingList()) {
@@ -743,7 +744,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
             }
           }
           if (!matched) {
-            for (StructureDefinition sd : context.getContextUtilities().allStructures()) {
+            for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(context.getWorker())) {
               if (includeSDForMap(sd, false)) {
                 String url2 = sd.getUrl();
                 if (url2.equals(grp.getSource()) && !items.contains(sd)) {
@@ -5651,7 +5652,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         x.tx(". "); 
         x.tx(context.formatPhrase(RenderingI18nContext.SDR_CONCEPT_DOMAIN));  
         x.tx(": ");  
-        renderCoding(new RenderingStatus(), x, ResourceWrapper.forType(context.getContextUtilities(), binding.getExtensionByUrl(ExtensionDefinitions.EXT_CONCEPT_DOMAIN).getValue()));  
+        renderCoding(new RenderingStatus(), x, ResourceWrapper.forType(context.getWorker(), binding.getExtensionByUrl(ExtensionDefinitions.EXT_CONCEPT_DOMAIN).getValue()));  
       }
  
       if (abr.hasBindings()) { 
@@ -6109,7 +6110,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
 
   private boolean isLeaf(ElementDefinition element) {
     for (TypeRefComponent t : element.getTypeList()) {
-      if (context.getContextUtilities().isDatatype(t.getWorkingCode()) && !Utilities.existsInList(t.getWorkingCode(), "Element", "BackboneElement")) {
+      if (StructureDefinitionUtilities.isDatatype(context.getWorker(), t.getWorkingCode()) && !Utilities.existsInList(t.getWorkingCode(), "Element", "BackboneElement")) {
         return true;
       }
       StructureDefinition sd = context.getContext().fetchTypeDefinition(t.getWorkingCode());

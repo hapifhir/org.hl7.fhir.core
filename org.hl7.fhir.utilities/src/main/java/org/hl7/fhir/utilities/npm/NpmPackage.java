@@ -109,7 +109,26 @@ public class NpmPackage {
     private final String stype;
     private final String derivation;
     private final String content;
+    private final String kind;
+    private List<String> oids = Collections.emptyList();
+    private String oidUri;
     
+    /**
+     * @param oidIndex the .oids.json of the folder that the file is in (see NpmPackageFolder.oidIndex()), or null
+     */
+    public PackageResourceInformation(String root, JsonObject fi, JsonObject oidIndex) throws IOException {
+      this(root, fi);
+      if (oidIndex != null) {
+        String name = fi.asString("filename");
+        JsonObject files = oidIndex.getJsonObject("files");
+        if (files != null && files.has(name)) {
+          oids = Collections.unmodifiableList(files.getStrings(name));
+          JsonObject uris = oidIndex.getJsonObject("uris");
+          oidUri = uris == null ? null : uris.asString(name);
+        }
+      }
+    }
+
     public PackageResourceInformation(String root, JsonObject fi) throws IOException {
       super();
       id = fi.asString("id");
@@ -121,6 +140,26 @@ public class NpmPackage {
       stype = fi.asString("type");
       derivation = fi.asString("derivation");
       content = fi.asString("content");
+      kind = fi.asString("kind");
+    }
+    /**
+     * @return the kind of the resource (for the kinds of resource that have one)
+     */
+    public String getKind() {
+      return kind;
+    }
+    /**
+     * @return the OIDs of the resource: the values of its identifiers that are urn:oid:[oid], and its url if it is one.
+     *   For a NamingSystem, they are the OIDs of what it describes, which is identified by getOidUri()
+     */
+    public List<String> getOids() {
+      return oids;
+    }
+    /**
+     * @return for a NamingSystem that has OIDs, the URI that they stand for
+     */
+    public String getOidUri() {
+      return oidUri;
     }
     public String getId() {
       return id;
@@ -227,6 +266,7 @@ public class NpmPackage {
     private Map<String, List<String>> types;
     private Map<String, byte[]> content;
     private JsonObject cachedIndex;
+    private JsonObject cachedOidIndex;
     private File folder;
 
     public NpmPackageFolder(String folderName) {
@@ -366,17 +406,56 @@ public class NpmPackage {
         }
       }
     }
-    public JsonObject oidIndex() throws IOException {
-      if (folder == null) {
-        return null;
-      } else {
-        File ij = ManagedFileAccess.file(fn(".oids.json"));
-        if (ij.exists()) {
-          return JsonParser.parseObject(ij);
-        } else {
-          return null;
+    /**
+     * The OIDs of the resources in this folder (see NpmPackageIndexBuilder.buildOids()). This is read from the
+     * .oids.json in the folder. If there isn't one, or it's not the current version, or it can't be read, it's built
+     * from the files in the folder, and saved there for next time, if it can be
+     */
+    public synchronized JsonObject oidIndex() throws IOException {
+      if (cachedOidIndex != null) {
+        return cachedOidIndex;
+      }
+      JsonObject res = null;
+      try {
+        byte[] cnt = null;
+        if (folder != null) {
+          File ij = ManagedFileAccess.file(fn(NpmPackageIndexBuilder.OIDS_FILENAME));
+          if (ij.exists()) {
+            cnt = FileUtilities.fileToBytes(ij);
+          }
+        } else if (content != null) {
+          cnt = content.get(NpmPackageIndexBuilder.OIDS_FILENAME);
+        }
+        if (cnt != null) {
+          res = JsonParser.parseObject(cnt);
+          if (!res.has("oids-version") || !NpmPackageIndexBuilder.CURRENT_OIDS_VERSION.equals(res.asInteger("oids-version"))) {
+            res = null;
+          }
+        }
+      } catch (Exception e) {
+        res = null; // it's built again
+      }
+      if (res == null) {
+        NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
+        indexer.start();
+        for (String file : listFiles()) {
+          indexer.seeFile(file, fetchFile(file));
+        }
+        String json = indexer.buildOids();
+        indexer.build();
+        res = JsonParser.parseObject(json);
+        if (folder != null && folder.exists()) {
+          try {
+            FileUtilities.stringToFile(json, fn(NpmPackageIndexBuilder.OIDS_FILENAME));
+          } catch (Exception e) {
+            // the folder can't be written to; it's built again the next time it's needed
+          }
         }
       }
+      if (!minimalMemory) {
+        cachedOidIndex = res;
+      }
+      return res;
     }
 
 
@@ -1021,7 +1100,7 @@ public class NpmPackage {
   public void indexFolder(String path, NpmPackageFolder folder) throws IOException {
     List<String> remove = new ArrayList<>();
     NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
-    indexer.start(folder.folder != null ? Utilities.path(folder.folder.getAbsolutePath(), ".index.db") : null);
+    indexer.start();
     for (String file : folder.listFiles()) {
       if (!indexer.seeFile(file, folder.fetchFile(file))) {
         remove.add(file);
@@ -1030,6 +1109,7 @@ public class NpmPackage {
     for (String n : remove) {
       folder.removeFile(n);
     }
+    String oidsJson = indexer.buildOids();
     String json = indexer.build();
     
     try {
@@ -1037,6 +1117,7 @@ public class NpmPackage {
         folder.readIndex(JsonParser.parseObject(json), folder.getTypes());
       }
       if (folder.folder != null) {
+        FileUtilities.stringToFile(oidsJson, Utilities.path(folder.folder.getAbsolutePath(), NpmPackageIndexBuilder.OIDS_FILENAME));
         FileUtilities.stringToFile(json, Utilities.path(folder.folder.getAbsolutePath(), ".index.json"));
       }
     } catch (Exception e) {
@@ -1202,9 +1283,10 @@ public class NpmPackage {
     for (NpmPackageFolder folder : folders.values()) {
       JsonObject index = folder.index();
       if (index != null) {
+        JsonObject oidIndex = folder.oidIndex();
         for (JsonObject fi : index.getJsonObjects("files")) {
           if (types.contains(fi.asString("resourceType")) || types.isEmpty()) {
-            res.add(new PackageResourceInformation(folder.folder == null ? "@"+folder.getFolderName() : folder.folder.getAbsolutePath(), fi));
+            res.add(new PackageResourceInformation(folder.folder == null ? "@"+folder.getFolderName() : folder.folder.getAbsolutePath(), fi, oidIndex));
           }
         }
       }
@@ -1626,14 +1708,15 @@ public class NpmPackage {
         FileUtilities.createDirectory(pd.getAbsolutePath());
       }
       NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
-      indexer.start(Utilities.path(dir.getAbsolutePath(), n, ".index.db"));
+      indexer.start();
       for (String s : folder.content.keySet()) {
         byte[] b = folder.content.get(s);
         indexer.seeFile(s, b);
-        if (!s.equals(".index.json") && !s.equals("package.json")) {
+        if (!s.equals(".index.json") && !s.equals(".index.db") && !s.equals(NpmPackageIndexBuilder.OIDS_FILENAME) && !s.equals("package.json")) {
           FileUtilities.bytesToFile(b, Utilities.path(dir.getAbsolutePath(), n, s));
         }
       }
+      FileUtilities.bytesToFile(indexer.buildOids().getBytes(StandardCharsets.UTF_8), Utilities.path(dir.getAbsolutePath(), n, NpmPackageIndexBuilder.OIDS_FILENAME));
       byte[] cnt = indexer.build().getBytes(StandardCharsets.UTF_8);
       FileUtilities.bytesToFile(cnt, Utilities.path(dir.getAbsolutePath(), n, ".index.json"));
     }
@@ -1662,8 +1745,7 @@ public class NpmPackage {
         n = "package/"+n;
       }
       NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
-      String filename = Utilities.path("[tmp]", "tmp-" + UUID.randomUUID() + ".db");
-      indexer.start(filename);
+      indexer.start();
       for (String s : folder.content.keySet()) {
         byte[] b = folder.content.get(s);
         String name = n+"/"+s;
@@ -1671,7 +1753,7 @@ public class NpmPackage {
           log.warn(name+" is null");
         } else {
           indexer.seeFile(s, b);
-          if (!s.equals(".index.json") && !s.equals(".index.db") && !s.equals("package.json")) {
+          if (!s.equals(".index.json") && !s.equals(".index.db") && !s.equals(NpmPackageIndexBuilder.OIDS_FILENAME) && !s.equals("package.json")) {
             TarArchiveEntry entry = new TarArchiveEntry(name);
             entry.setSize(b.length);
             tar.putArchiveEntry(entry);
@@ -1680,22 +1762,18 @@ public class NpmPackage {
           }
         }
       }
-      byte[] cnt = indexer.build().getBytes(StandardCharsets.UTF_8);
-      TarArchiveEntry entry = new TarArchiveEntry(n+"/.index.json");
+      byte[] cnt = indexer.buildOids().getBytes(StandardCharsets.UTF_8);
+      TarArchiveEntry entry = new TarArchiveEntry(n+"/"+NpmPackageIndexBuilder.OIDS_FILENAME);
       entry.setSize(cnt.length);
       tar.putArchiveEntry(entry);
       tar.write(cnt);
       tar.closeArchiveEntry();
-      var file = ManagedFileAccess.file(filename);
-      if (file.exists()) {
-        cnt = FileUtilities.fileToBytes(file);
-        file.delete();
-        entry = new TarArchiveEntry(n+"/.index.db");
-        entry.setSize(cnt.length);
-        tar.putArchiveEntry(entry);
-        tar.write(cnt);
-        tar.closeArchiveEntry();
-      }
+      cnt = indexer.build().getBytes(StandardCharsets.UTF_8);
+      entry = new TarArchiveEntry(n+"/.index.json");
+      entry.setSize(cnt.length);
+      tar.putArchiveEntry(entry);
+      tar.write(cnt);
+      tar.closeArchiveEntry();
     }
     byte[] cnt = FileUtilities.stringToBytes(JsonParser.compose(npm, true));
     TarArchiveEntry entry = new TarArchiveEntry("package/package.json");

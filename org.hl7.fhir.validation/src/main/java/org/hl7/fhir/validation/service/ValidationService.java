@@ -640,6 +640,8 @@ public class ValidationService {
     ValidationEngine validationEngine;
     if (validationEngineParameters.getBaseEngine() != null && hasBaseEngineForKey(validationEngineParameters.getBaseEngine())) {
       validationEngine = new ValidationEngine(getBaseEngine(validationEngineParameters.getBaseEngine()));
+      // a copy of a context isn't sealed (see SimpleWorkerContext.seal()), and nothing more is loaded into this one first
+      validationEngine.prepare();
     } else {
       if (definitions == null) {
         throw new IllegalArgumentException("Cannot create a validator engine (definitions == null)");

@@ -25,6 +25,7 @@ public class PackageResourceLoader extends CanonicalResourceProxy {
   public PackageResourceLoader(NpmPackage.PackageResourceInformation pri, IContextResourceLoaderN loader, PackageInformation pi, IWorkerContext context) {
     super(pri.getResourceType(), pri.getId(), loader == null ? pri.getUrl() : loader.patchUrl(pri.getUrl(), pri.getResourceType()), pri.getVersion(), pri.getSupplements(), pri.getDerivation(), pri.getContent());
     this.filename = pri.getFilename();
+    setOids(pri.getOids(), pri.getOidUri(), pri.getKind());
     this.loader = loader;
     this.packageInformation = pi;
     this.modelContext = context.getModelContext();

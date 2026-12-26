@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.elementmodel;
 
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import lombok.Getter;
 import lombok.Setter;
 import org.apache.commons.lang3.Validate;
@@ -663,7 +664,7 @@ public class Element extends Base implements NamedItem {
   }
 
   private boolean isDataType(Base v) {
-    return v instanceof DataType && property.getContextUtils().getTypeNames().contains(v.fhirType());
+    return v instanceof DataType && StructureDefinitionUtilities.getTypeNames(property.getContext()).contains(v.fhirType());
   }
 
   @Override
@@ -1693,7 +1694,7 @@ public class Element extends Base implements NamedItem {
         
         if (name.startsWith(base)) {
           String type = name.substring(base.length());
-          if (p.getContextUtils().isPrimitiveType(Utilities.uncapitalize(type))) {
+          if (p.getContext().isPrimitiveType(Utilities.uncapitalize(type))) {
             type = Utilities.uncapitalize(type);
           }
           if (p.canBeType(type)) {

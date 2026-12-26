@@ -314,14 +314,14 @@ public class Renderer  {
   }
   
   protected ResourceWrapper wrapNC(DataType type) {
-    return ResourceWrapper.forType(context.getContextUtilities(), type);
+    return ResourceWrapper.forType(context.getWorker(), type);
   }
   
   protected ResourceWrapper wrap(Resource resource) {
-    return ResourceWrapper.forResource(context.getContextUtilities(), resource);
+    return ResourceWrapper.forResource(context.getWorker(), resource);
   }
   protected ResourceWrapper wrapWC(ResourceWrapper resource, DataType type) {
-    return ResourceWrapper.forType(context.getContextUtilities(), resource, type);
+    return ResourceWrapper.forType(context.getWorker(), resource, type);
   }
   
   protected String getTranslatedCode(ResourceWrapper child) {   

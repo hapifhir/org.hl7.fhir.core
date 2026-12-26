@@ -386,4 +386,122 @@ class TypeManagerTests {
     assertEquals(7, names.size());
     assertEquals(List.of(), structures.checkIntegrity());
   }
+
+  // -- the type services (IContextTypeServices) -------------------------------------------------------
+
+  private StructureDefinition named(StructureDefinition sd, String base, boolean isAbstract) {
+    sd.setName(sd.getType());
+    sd.setAbstract(isAbstract);
+    if (base != null) {
+      sd.setBaseDefinition(FHIR + base);
+    }
+    return sd;
+  }
+
+  /** Resource <- DomainResource <- CanonicalResource (an interface) <- CodeSystem; Patient is a DomainResource */
+  private void addResourceTypes() {
+    add(named(resource("Resource"), null, true));
+    add(named(resource("DomainResource"), "Resource", true));
+    add(named(resource("CanonicalResource"), "DomainResource", true));
+    add(named(resource("CodeSystem"), "CanonicalResource", false));
+    add(named(resource("Patient"), "DomainResource", false));
+    add(named(sd("string", FHIR + "string", "string", StructureDefinitionKind.PRIMITIVETYPE, TypeDerivationRule.SPECIALIZATION), null, false));
+    add(named(sd("Coding", FHIR + "Coding", "Coding", StructureDefinitionKind.COMPLEXTYPE, TypeDerivationRule.SPECIALIZATION), null, false));
+    // a profile on Patient says nothing about types
+    add(named(sd("us-patient", "http://example.org/StructureDefinition/us-patient", "Patient", StructureDefinitionKind.RESOURCE, TypeDerivationRule.CONSTRAINT), "Patient", false));
+  }
+
+  @Test
+  void theResourceNamesAreTheResourcesThatAreDefined() {
+    addResourceTypes();
+    assertEquals(List.of("CanonicalResource", "CodeSystem", "DomainResource", "Patient", "Resource"), types.getResourceNames());
+    assertEquals(5, types.getResourceNamesAsSet().size());
+    assertTrue(types.getResourceNamesAsSet().contains("Patient"));
+    assertFalse(types.getResourceNamesAsSet().contains("Coding"));
+    assertThrows(UnsupportedOperationException.class, () -> types.getResourceNames().add("Other"));
+    assertThrows(UnsupportedOperationException.class, () -> types.getResourceNamesAsSet().add("Other"));
+  }
+
+  @Test
+  void theConcreteResourceNamesLeaveOutTheAbstractOnes() {
+    addResourceTypes();
+    assertEquals(List.of("CodeSystem", "Patient"), types.getConcreteResourceNames());
+    assertEquals(2, types.getConcreteResourceNamesAsSet().size());
+    assertTrue(types.getConcreteResourceNamesAsSet().contains("Patient"));
+    assertFalse(types.getConcreteResourceNamesAsSet().contains("DomainResource"));
+    assertThrows(UnsupportedOperationException.class, () -> types.getConcreteResourceNames().add("Other"));
+    assertThrows(UnsupportedOperationException.class, () -> types.getConcreteResourceNamesAsSet().add("Other"));
+    add(named(resource("Encounter"), "DomainResource", false));
+    assertEquals(List.of("CodeSystem", "Encounter", "Patient"), types.getConcreteResourceNames());
+  }
+
+  @Test
+  void aResourceIsAConcreteOneOrAnAbstractOneFromTheSpecification() {
+    addResourceTypes();
+    assertTrue(types.isResource("Patient"));
+    assertTrue(types.isResource("CodeSystem"));
+    assertTrue(types.isResource("DomainResource")); // abstract, but defined in the specification
+    assertFalse(types.isResource("Coding"));
+    assertFalse(types.isResource("string"));
+    assertFalse(types.isResource("us-patient"));
+    assertFalse(types.isResource("Encounter"));
+    assertFalse(types.isResource(null));
+    assertTrue(types.isPrimitiveType("string"));
+    assertTrue(types.isDataType("Coding"));
+  }
+
+  @Test
+  void aResourceIsCanonicalIfItSpecializesCanonicalResourceOrSaysItImplementsIt() {
+    addResourceTypes();
+    assertTrue(types.isCanonicalResource("CodeSystem"));
+    assertFalse(types.isCanonicalResource("Patient"));
+    assertFalse(types.isCanonicalResource("Encounter"));
+    assertFalse(types.isCanonicalResource(null));
+    // R5 and on: it's said with an extension. Directly, or by way of something else that implements it
+    StructureDefinition metadata = named(resource("MetadataResource"), "DomainResource", true);
+    metadata.addExtension(org.hl7.fhir.model.extensions.ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS, new org.hl7.fhir.model.core.UriType(FHIR + "CanonicalResource"));
+    add(metadata);
+    StructureDefinition library = named(resource("Library"), "DomainResource", false);
+    library.addExtension(org.hl7.fhir.model.extensions.ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS, new org.hl7.fhir.model.core.UriType(FHIR + "MetadataResource"));
+    add(library);
+    assertTrue(types.isCanonicalResource("Library"));
+    assertEquals(List.of("CodeSystem", "Library"), types.getCanonicalResourceNames());
+    assertThrows(UnsupportedOperationException.class, () -> types.getCanonicalResourceNames().add("Other"));
+  }
+
+  @Test
+  void theAnswersFollowWhatIsAddedAndDropped() {
+    addResourceTypes();
+    assertFalse(types.isResource("ValueSet"));
+    assertFalse(types.isCanonicalResource("ValueSet"));
+    assertEquals(List.of("CodeSystem"), types.getCanonicalResourceNames());
+    add(named(resource("ValueSet"), "CanonicalResource", false));
+    assertTrue(types.isResource("ValueSet"));
+    assertTrue(types.isCanonicalResource("ValueSet"));
+    assertEquals(List.of("CodeSystem", "ValueSet"), types.getCanonicalResourceNames());
+    assertTrue(types.getResourceNames().contains("ValueSet"));
+    structures.drop("ValueSet");
+    assertFalse(types.isResource("ValueSet"));
+    assertFalse(types.isCanonicalResource("ValueSet"));
+    assertEquals(List.of("CodeSystem"), types.getCanonicalResourceNames());
+    assertFalse(types.getResourceNames().contains("ValueSet"));
+  }
+
+  @Test
+  void beforeR5TheKnownCanonicalResourcesOfTheVersionCountToo() {
+    CanonicalResourceManager<StructureDefinition> r4 = new CanonicalResourceManager<>(false);
+    TypeManager r4Types = new TypeManager(r4, () -> "4.0.1");
+    // in R4 nothing says that ValueSet is a canonical resource: it's a DomainResource, and that's all
+    r4.see(named(resource("DomainResource"), null, true), null);
+    r4.see(named(resource("ValueSet"), "DomainResource", false), null);
+    r4.see(named(resource("Patient"), "DomainResource", false), null);
+    assertTrue(r4Types.isCanonicalResource("ValueSet"));
+    assertFalse(r4Types.isCanonicalResource("Patient"));
+    assertTrue(r4Types.isCanonicalResource("CodeSystem")); // not loaded, but it's on the list
+    assertEquals(List.of("ValueSet"), r4Types.getCanonicalResourceNames());
+    // with no version, there's no list to go by
+    add(named(resource("DomainResource"), null, true));
+    add(named(resource("ValueSet"), "DomainResource", false));
+    assertFalse(types.isCanonicalResource("ValueSet"));
+  }
 }

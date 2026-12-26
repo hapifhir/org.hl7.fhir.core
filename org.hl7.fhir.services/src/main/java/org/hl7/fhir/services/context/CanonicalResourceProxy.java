@@ -1,5 +1,7 @@
 package org.hl7.fhir.services.context;
 
+import java.util.Collections;
+import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CodeSystem;
@@ -22,6 +24,9 @@ public abstract class CanonicalResourceProxy {
   private volatile boolean sealed;
   private PackageInformation sealedPackage; // holding the monitor: the source package to give the resource before freezing it
   private String content;
+  private String kind;
+  private List<String> oids = Collections.emptyList();
+  private String oidUri;
 
   public CanonicalResourceProxy(String type, String id, String url, String version, String supplements, String derivation, String content) {
     super();
@@ -69,6 +74,32 @@ public abstract class CanonicalResourceProxy {
 
   public String getContent() {
     return content;
+  }
+
+  /**
+   * What the index of a package says about the OIDs of the resource, so that it can be found by them without loading
+   * it. Not changed once the proxy is in use
+   *
+   * @param oids the OIDs of the resource - or for a NamingSystem, of what it describes
+   * @param oidUri for a NamingSystem, the URI that the OIDs stand for
+   * @param kind the kind of the resource, if it's a kind of resource that has one (it matters for a NamingSystem)
+   */
+  public void setOids(List<String> oids, String oidUri, String kind) {
+    this.oids = oids == null ? Collections.emptyList() : oids;
+    this.oidUri = oidUri;
+    this.kind = kind;
+  }
+
+  public List<String> getOids() {
+    return oids;
+  }
+
+  public String getOidUri() {
+    return oidUri;
+  }
+
+  public String getKind() {
+    return kind;
   }
 
   public String getDerivation() {

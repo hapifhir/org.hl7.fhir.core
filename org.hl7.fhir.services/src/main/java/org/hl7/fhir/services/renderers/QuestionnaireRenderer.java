@@ -10,7 +10,7 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
@@ -184,7 +184,7 @@ public class QuestionnaireRenderer extends TerminologyRenderer {
         if (v.isPrimitive()) { 
           li.tx(v.primitiveValue()); 
         } else if (v.fhirType().equals("Coding")) { 
-          String link = v.has("system") ? new ContextUtilities(context.getWorker()).getLinkForUrl(context.getLink(KnownLinkType.SPEC, true), v.primitiveValue("system")) : null; 
+          String link = v.has("system") ? StructureDefinitionUtilities.getLinkForUrl(context.getWorker(), v.primitiveValue("system")) : null; 
           if (link == null) { 
             li.tx(v.primitiveValue("system")+"#"+v.primitiveValue("code")); 
           } else { 

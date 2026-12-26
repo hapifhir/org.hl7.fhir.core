@@ -56,7 +56,6 @@ import org.hl7.fhir.standalone.terminology.utilities.TxDefinitionsHasher;
 import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
-import org.hl7.fhir.standalone.utilities.OidIndexBuilder;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
 import org.hl7.fhir.utilities.i18n.I18nBase;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -71,10 +70,6 @@ import org.hl7.fhir.utilities.*;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.*;
 import javax.annotation.Nonnull;
@@ -118,8 +113,8 @@ import javax.annotation.Nonnull;
  */
 @Slf4j
 
-public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager, IOIDServices {
-  private static boolean allowedToIterateTerminologyResources;
+public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager {
+  private static volatile boolean allowedToIterateTerminologyResources;
   // changed only while holding lock, with the analyses (so a store that checks it can't miss a change); volatile, so
   // that getDefinitionsVersion() sees the current value without taking the lock
   private volatile long definitionsVersion = 0;
@@ -182,19 +177,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     @Override
     public byte[] bytes() throws IOException {
       return FileUtilities.streamToBytes(ManagedFileAccess.inStream(name));
-    }
-
-  }
-
-  class OIDSource {
-    private String folder;
-    private Connection db;
-    private String pid;
-
-    protected OIDSource(String folder, String pid) {
-      super();
-      this.folder = folder;
-      this.pid = pid;
     }
 
   }
@@ -297,7 +279,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected CanonicalResourceManager<StructureMap> transforms = new CanonicalResourceManager<StructureMap>(false);
   private CanonicalResourceManager<StructureDefinition> structures = new CanonicalResourceManager<StructureDefinition>(false);
   // thread safe in its own right, and read without the lock (see TypeManager). Volatile because a copy replaces it
-  private volatile TypeManager typeManager = new TypeManager(structures);
+  private volatile TypeManager typeManager = new TypeManager(structures, () -> version);
   private final CanonicalResourceManager<Measure> measures = new CanonicalResourceManager<Measure>(false);
   private final CanonicalResourceManager<Library> libraries = new CanonicalResourceManager<Library>(false);
   private CanonicalResourceManager<ImplementationGuide> guides = new CanonicalResourceManager<ImplementationGuide>(false);
@@ -313,11 +295,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private LanguageSubtagRegistry registry;
 
   private UcumService ucumService;
-  protected Map<String, IByteProvider> binaries = new HashMap<String, IByteProvider>();
-  protected Map<String, Set<IOIDServices.OIDDefinition>> oidCacheManual = new HashMap<>();
-  protected List<OIDSource> oidSources = new ArrayList<>();
+  // the binaries of the packages that are loaded, and what else has been added, by name. Guarded by itself: see
+  // addBinary(), and the get/has methods
+  private final Map<String, IByteProvider> binaries = new HashMap<String, IByteProvider>();
+  // what the context knows about OIDs. It has its own lock (see OIDServices)
+  protected final OIDServices oidServices = new OIDServices();
 
-  protected Map<String, Map<String, ValidationResult>> validationCache = new HashMap<String, Map<String, ValidationResult>>();
   protected String name;
   @Setter
   @Getter
@@ -337,11 +320,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   @Getter
   protected final TerminologyClientManager terminologyClientManager;
   protected AtomicReference<Parameters> expansionParameters = new AtomicReference<>(null);
-  private Map<String, PackageInformation> packages = new HashMap<>();
+  // read without the context's lock (see populatePVList), and never handed out
+  private final Map<String, PackageInformation> packages = new java.util.concurrent.ConcurrentHashMap<>();
 
   @Getter
   protected TerminologyCache txCache;
-  private TxDefinitionsHasher definitionsHasher;
+  private volatile TxDefinitionsHasher definitionsHasher; // made when the context is sealed, or on first use before that
   protected TimeTracker clock;
   private boolean tlogging = true;
   private IWorkerContextManager.ICanonicalResourceLocator locator;
@@ -374,7 +358,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.valueSets = valueSets;
     this.maps = maps;
     this.structures = profiles;
-    this.typeManager = new TypeManager(structures);
+    this.typeManager = new TypeManager(structures, () -> version);
     this.guides = guides;
     clock = new TimeTracker();
     initLang();
@@ -403,7 +387,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       maps.copy(other.maps);
       transforms.copy(other.transforms);
       structures.copy(other.structures);
-      typeManager = new TypeManager(structures);
+      typeManager = new TypeManager(structures, () -> version);
       // Snapshot generation is not thread safe, so before this copy of can be used by another thread, we create all the
       // necessary snapshots. This prevent asynchronous snapshot generation for the shared structure definitions.
       for (String typeName : typeManager.getTypeNames()) {
@@ -439,10 +423,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       supportedCodeSystems.putAll(other.supportedCodeSystems);
       codeSystemsUsed.addAll(other.getCodeSystemsUsed());
       ucumService = other.ucumService;
-      binaries.putAll(other.binaries);
-      oidSources.addAll(other.oidSources);
-      oidCacheManual.putAll(other.oidCacheManual);
-      validationCache.putAll(other.validationCache);
+      addBinaries(other);
+      oidServices.copyFrom(other.oidServices);
       tlogging = other.tlogging;
       locator = other.locator;
       userAgent = other.userAgent;
@@ -497,6 +479,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       boolean added = registerResource(r, packageInfo);
       if (added) {
         registerInAllResourceIndex(r, packageInfo);
+        oidServices.seeProxy(r, packageInfo == null ? null : packageInfo.getVID());
       }
     }
   }
@@ -622,40 +605,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         logger.logDebugMessage(ILoggingService.LogCategory.PROGRESS, "Ignore " + r.fhirType() + "/" + r.getId() + " from package " + packageInfo.toString());
       }
 
-      if (r instanceof CodeSystem || r instanceof NamingSystem) {
-        String url = null;
-        Set<String> oids = new HashSet<String>();
-        if (r instanceof CodeSystem) {
-          CodeSystem cs = (CodeSystem) r;
-          url = cs.getUrl();
-          for (Identifier id : cs.getIdentifierList()) {
-            if (id.hasValue() && id.getValue().startsWith("urn:oid:")) {
-              oids.add(id.getValue().substring(8));
-            }
-          }
-        }
-        if (r instanceof NamingSystem) {
-          NamingSystem ns = ((NamingSystem) r);
-          if (ns.getKind() == NamingSystemType.CODESYSTEM) {
-            for (NamingSystemUniqueIdComponent id : ns.getUniqueIdList()) {
-              if (id.getType() == NamingSystemIdentifierType.URI) {
-                url = id.getValue();
-              }
-              if (id.getType() == NamingSystemIdentifierType.OID) {
-                oids.add(id.getValue());
-              }
-            }
-          }
-        }
-        if (url != null) {
-          for (String s : oids) {
-            if (!oidCacheManual.containsKey(s)) {
-              oidCacheManual.put(s, new HashSet<>());
-            }
-            oidCacheManual.get(s).add(new IOIDServices.OIDDefinition(r.fhirType(), s, url, ((CanonicalResource) r).getVersion(), null, null));
-          }
-        }
-      }
+      oidServices.seeResource(r, packageInfo == null ? null : packageInfo.getVID());
 
       if (r instanceof CanonicalResource) {
         CanonicalResource m = (CanonicalResource) r;
@@ -713,7 +663,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       if (sealed && !r.isFrozen()) {
         // one that no manager holds (the managers freeze their own): before the lock is released, and anyone can get it
-        ResourceFreezer.freeze(r);
+        ResourceFreezer.freeze(r, getModelContext());
       }
     }
   }
@@ -847,6 +797,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (sealed) {
       return;
     }
+    // what is otherwise made on first use is made now, while this is still the one thread
+    definitionsHasher();
+    prepareForSealing();
     // not holding the lock: generating a snapshot fetches other definitions, and this is still the one thread
     int notGenerated = 0;
     for (StructureDefinition sd : listStructures()) {
@@ -869,15 +822,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     synchronized (lock) {
       sealed = true; // first: what's added from here on is frozen as it's added
       for (CanonicalResourceManager<?> m : allManagers()) {
-        m.seal();
+        m.seal(getModelContext());
       }
       // and the ones that no manager holds
       for (List<ResourceProxy> list : allResourcesByUrl.values()) {
         for (ResourceProxy r : list) {
-          ResourceFreezer.freeze(r.resource);
+          ResourceFreezer.freeze(r.resource, getModelContext());
         }
       }
     }
+  }
+
+  /**
+   * Called at the start of seal(), on the one thread that is using the context: the place for a subclass to make
+   * anything that it otherwise makes on first use
+   */
+  protected void prepareForSealing() {
+    // nothing here
   }
 
   /**
@@ -1163,7 +1124,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     }
   }
 
-  /** made on first use, for the same reasons as txRequests() */
+  /**
+   * Made when the context is sealed (see seal()), so that the threads that share it from then on all find it there.
+   * Before that it's made on first use, for the same reasons as txRequests(), and there's only the one thread
+   */
   private TxDefinitionsHasher definitionsHasher() {
     TxDefinitionsHasher h = definitionsHasher;
     if (h == null) {
@@ -3006,47 +2970,30 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
 
-  private List<String> cachedResourceNames = null;
-  private Set<String> cachedResourceNameSet = null;
+  /**
+   * What answers questions about the types that the context knows. Thread safe (see TypeManager)
+   */
+  @Override
+  public IContextTypeServices typeServices() {
+    return typeManager;
+  }
 
   public List<String> getResourceNames(FhirPublication fhirVersion) {
     return getResourceNames();
   }
 
+  @Override
   public List<String> getResourceNames() {
-    synchronized (lock) {
-      if (cachedResourceNames == null) {
-        cachedResourceNames = generateResourceNames();
-      }
-      return cachedResourceNames;
-    }
-  }
-
-  public List<String> generateResourceNames() {
-    Set<String> result = new HashSet<String>();
-    for (StructureDefinition sd : listStructures()) {
-      if (sd.getKind() == StructureDefinition.StructureDefinitionKind.RESOURCE && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION && !sd.hasUserData(UserDataNames.loader_urls_patched))
-        result.add(sd.getName());
-    }
-    return Utilities.sorted(result);
+    return typeManager.getResourceNames();
   }
 
   public Set<String> getResourceNamesAsSet(FhirPublication fhirVersion) {
     return getResourceNamesAsSet();
   }
 
-  /**
-   * Thread safe: built and read under the lock, and the set handed out is never changed (it's
-   * unmodifiable, and replaced, not changed, when the definitions change)
-   */
   @Override
   public Set<String> getResourceNamesAsSet() {
-    synchronized (lock) {
-      if (cachedResourceNameSet == null) {
-        cachedResourceNameSet = Collections.unmodifiableSet(new HashSet<String>(getResourceNames()));
-      }
-      return cachedResourceNameSet;
-    }
+    return typeManager.getResourceNamesAsSet();
   }
 
   @Override
@@ -3862,6 +3809,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // there might be more than one resource with this id (different versions), and they can have different urls
       if (id != null) {
         unindex(fhirType, id);
+        oidServices.drop(fhirType, id);
       }
 
       if (fhirType.equals("StructureDefinition")) {
@@ -4099,19 +4047,59 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return res;
   }
 
+  /**
+   * Adds a binary, or replaces the one that has the name. Thread safe
+   */
+  protected void addBinary(String name, IByteProvider provider) {
+    synchronized (binaries) {
+      binaries.put(name, provider);
+    }
+  }
+
+  /**
+   * Adds all the binaries that another context has
+   */
+  protected void addBinaries(BaseWorkerContext other) {
+    Map<String, IByteProvider> copy;
+    synchronized (other.binaries) {
+      copy = new HashMap<>(other.binaries);
+    }
+    synchronized (binaries) {
+      binaries.putAll(copy);
+    }
+  }
+
+  /**
+   * Thread safe
+   *
+   * @return the names of the binaries, as they are now: a copy, that can't be changed and doesn't change
+   */
   @Override
   public Set<String> getBinaryKeysAsSet() {
-    return binaries.keySet();
+    synchronized (binaries) {
+      return Collections.unmodifiableSet(new HashSet<>(binaries.keySet()));
+    }
   }
 
+  /**
+   * Thread safe
+   */
   @Override
   public boolean hasBinaryKey(String binaryKey) {
-    return binaries.containsKey(binaryKey);
+    synchronized (binaries) {
+      return binaries.containsKey(binaryKey);
+    }
   }
 
+  /**
+   * Thread safe. The content is read without holding up anything else that wants a binary
+   */
   @Override
   public byte[] getBinaryForKey(String binaryKey) {
-    IByteProvider bp = binaries.get(binaryKey);
+    IByteProvider bp;
+    synchronized (binaries) {
+      bp = binaries.get(binaryKey);
+    }
     try {
       return bp == null ? null : bp.bytes();
     } catch (Exception e) {
@@ -4250,82 +4238,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.cachingAllowed = cachingAllowed;
   }
 
-  @Override
-  public IOIDServices.OIDSummary urlsForOid(String oid, String resourceType) {
-    IOIDServices.OIDSummary set = urlsForOid(oid, resourceType, true);
-    if (set.getDefinitions().size() > 1) {
-      set = urlsForOid(oid, resourceType, false);
-    }
-    return set;
-  }
-
-  public IOIDServices.OIDSummary urlsForOid(String oid, String resourceType, boolean retired) {
-    IOIDServices.OIDSummary summary = new IOIDServices.OIDSummary();
-    if (oid != null) {
-      if (oidCacheManual.containsKey(oid)) {
-        summary.addOIDs(oidCacheManual.get(oid));
-      }
-      for (OIDSource os : oidSources) {
-        if (os.db == null) {
-          os.db = connectToOidSource(os.folder);
-        }
-        if (os.db != null) {
-          try {
-            PreparedStatement psql = resourceType == null ?
-              os.db.prepareStatement("Select TYPE, URL, VERSION, Status from OIDMap where OID = ?") :
-              os.db.prepareStatement("Select TYPE, URL, VERSION, Status from OIDMap where TYPE = '" + resourceType + "' and OID = ?");
-            psql.setString(1, oid);
-            ResultSet rs = psql.executeQuery();
-            while (rs.next()) {
-              if (retired || !"retired".equals(rs.getString(4))) {
-                String rt = rs.getString(1);
-                String url = rs.getString(2);
-                String version = rs.getString(3);
-                String status = rs.getString(4);
-                summary.addOID(new IOIDServices.OIDDefinition(rt, oid, url, version, os.pid, status));
-              }
-            }
-          } catch (Exception e) {
-            // nothing, there would alreagy have been an error
-            //          e.printStackTrace();
-          }
-        }
-      }
-
-      switch (oid) {
-        case "2.16.840.1.113883.6.1":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.1", "http://loinc.org", null, null, null));
-          break;
-        case "2.16.840.1.113883.6.8":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.8", "http://unitsofmeasure.org", null, null, null));
-          break;
-        case "2.16.840.1.113883.6.96":
-          summary.addOID(new IOIDServices.OIDDefinition("CodeSystem", "2.16.840.1.113883.6.96", "http://snomed.info/sct", null, null, null));
-          break;
-        default:
-      }
-    }
-    summary.sort();
-    return summary;
-  }
-
-  private Connection connectToOidSource(String folder) {
-    try {
-      File ff = ManagedFileAccess.file(folder);
-      File of = ManagedFileAccess.file(Utilities.path(ff.getAbsolutePath(), ".oid-map-2.db"));
-      if (!of.exists()) {
-        OidIndexBuilder oidBuilder = new OidIndexBuilder(ff, of);
-        oidBuilder.build();
-      }
-      return DriverManager.getConnection("jdbc:sqlite:" + of.getAbsolutePath());
-    } catch (Exception e) {
-      return null;
-    }
-  }
-
-
   public void unload() {
 
+    oidServices.clear();
     codeSystems.unload();
     valueSets.unload();
     maps.unload();
@@ -4349,8 +4264,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     requirements.unload();
     systems.unload();
 
-    binaries.clear();
-    validationCache.clear();
+    synchronized (binaries) {
+      binaries.clear();
+    }
     txCache.unload();
     // release any server-side terminology caches we started (best-effort)
     if (terminologyClientManager != null) {
@@ -4373,7 +4289,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       cacheResource(r);
       // frozen before the lock is released, since then any thread can get it. Not before it is registered: that gives it
       // an id if it hasn't got one
-      ResourceFreezer.freeze(r);
+      ResourceFreezer.freeze(r, getModelContext());
       return r;
     }
   }
@@ -4687,8 +4603,40 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     BaseWorkerContext.allowedToIterateTerminologyResources = allowedToIterateTerminologyResources;
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). The context doesn't have one any more
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getCutils() {
+    return new ContextUtilities(this);
+  }
+
+  /**
+   * @deprecated the suppressed mappings are a setting of the snapshot generator: see setSnapshotGenerator() and
+   *   SnapshotGenerator. This replaces the generator with one that has them, if the generator is a SnapshotGenerator
+   */
+  @Deprecated
+  public void setSuppressedMappings(List<String> suppressedMappings) {
+    ISnapshotGenerator generator = getSnapshotGenerator();
+    if (generator instanceof SnapshotGenerator) {
+      SnapshotGenerator sg = (SnapshotGenerator) generator;
+      setSnapshotGenerator(new SnapshotGenerator(suppressedMappings, sg.getLocalFileNames(), sg.getTargetPageSets()));
+    }
+  }
+
+  /**
+   * @deprecated see setSuppressedMappings()
+   */
+  @Deprecated
+  public List<String> getSuppressedMappings() {
+    ISnapshotGenerator generator = getSnapshotGenerator();
+    return generator instanceof SnapshotGenerator ? ((SnapshotGenerator) generator).getSuppressedMappings() : new ArrayList<>();
+  }
+
+  @Override
   public IOIDServices oidServices() {
-    return this;
+    return oidServices;
   }
 
   public IWorkerContextManager getManager() {
@@ -4703,8 +4651,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     synchronized (lock) {
       definitionsVersion++;
       analyses.clear();
-      cachedResourceNames = null;
-      cachedResourceNameSet = null;
     }
   }
 

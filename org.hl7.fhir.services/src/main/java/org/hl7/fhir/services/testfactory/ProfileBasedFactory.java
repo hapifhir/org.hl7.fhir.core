@@ -1,5 +1,6 @@
 package org.hl7.fhir.services.testfactory;
 
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
@@ -216,7 +217,7 @@ public class ProfileBasedFactory {
 
   private boolean isNonAbstractType(PEDefinition pe) {
     for (PEType t : pe.types()) {
-      if (!pe.getBuilder().getContextUtilities().isAbstractType(t.getType()) || Utilities.existsInList(t.getType(), "BackboneElement", "BackboneType")) {
+      if (!StructureDefinitionUtilities.isAbstractType(pe.getBuilder().getContext(), t.getType()) || Utilities.existsInList(t.getType(), "BackboneElement", "BackboneType")) {
         return true;
       }
     }

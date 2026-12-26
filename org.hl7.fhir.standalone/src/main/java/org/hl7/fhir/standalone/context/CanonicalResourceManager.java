@@ -2,6 +2,7 @@ package org.hl7.fhir.standalone.context;
 
 import lombok.Getter;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
@@ -10,10 +11,10 @@ import org.hl7.fhir.utilities.NaturalOrderComparator;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 
-import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
+import java.util.*;
 
 /**
  * This manages a cached list of resources, and provides high speed access by URL / URL+version, and assumes that patch version doesn't matter for access
@@ -163,7 +164,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
             // sealed is read holding the monitor, and seal() takes the monitor after setting it: so either this
             // freezes the resource, or seal() does once this has published it. Either way, before seal() returns
             if (sealed && !res.isFrozen()) {
-              ResourceFreezer.freeze(res);
+              ResourceFreezer.freeze(res, modelContext);
             }
             resource = res;
           }
@@ -272,7 +273,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
             res.setSourcePackage(packageInfo);
           }
           if (sealed && !res.isFrozen()) {
-            ResourceFreezer.freeze(res);
+            ResourceFreezer.freeze(res, modelContext);
           }
         }
       }
@@ -288,7 +289,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
           r.setSourcePackage(packageInfo);
         }
         if (sealed && !r.isFrozen()) {
-          ResourceFreezer.freeze(r);
+          ResourceFreezer.freeze(r, modelContext);
         }
         cameWithSnapshot = r instanceof StructureDefinition && ((StructureDefinition) r).hasSnapshot();
         resource = r;
@@ -307,7 +308,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         }
         T1 res = resource;
         if (res != null && !res.isFrozen()) {
-          ResourceFreezer.freeze(res);
+          ResourceFreezer.freeze(res, modelContext);
         }
       }
     }
@@ -325,6 +326,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   // guards everything below. Never held while a resource is loaded (see CachedCanonicalResource.getResource())
   private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
   private volatile boolean sealed;
+  private volatile IModelContext modelContext; // what a resource with no model context is given before it's frozen: see seal()
   private volatile ChangeListener<CachedCanonicalResource<T>> changeListener;
   // the entries added and dropped since the write lock was taken, for the listener (see unlockWrite())
   private List<CachedCanonicalResource<T>> pendingAdds = new ArrayList<>();
@@ -456,9 +458,22 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
    * the resources first. There's no unsealing
    */
   public void seal() {
+    seal(null);
+  }
+
+  /**
+   * As seal(). A resource that has no model context is given this one before it's frozen (see ResourceFreezer): one
+   * that was built in code, and added here directly, may have none
+   *
+   * @param modelContext the model context of the context that this is the manager for (may be null)
+   */
+  public void seal(IModelContext modelContext) {
     List<CachedCanonicalResource<T>> entries;
     lock.writeLock().lock();
     try {
+      if (modelContext != null) {
+        this.modelContext = modelContext;
+      }
       sealed = true; // anything added from here on is sealed as it's added
       entries = everyEntry();
     } finally {

@@ -5,7 +5,6 @@ import lombok.Setter;
 import lombok.With;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.fhir.ucum.UcumEssenceService;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.convertors.txClient.TerminologyClientFactory;
@@ -88,7 +87,6 @@ import org.hl7.fhir.utilities.logging.ILoggingService;
 import org.hl7.fhir.utilities.npm.CommonPackages;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
-import org.hl7.fhir.utilities.npm.NpmPackageIndexBuilder;
 import org.hl7.fhir.utilities.npm.RegistryAnswerCache;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -251,7 +249,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Nonnull
   private final InstanceValidatorParameters defaultInstanceValidatorParameters;
 
-  private ContextUtilities cu = null;
 
   /** the default for the most resources that fetch() keeps converted to the element model */
   public static final int DEFAULT_FETCH_CACHE_MAX_SIZE = 100;
@@ -430,7 +427,6 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
 
     public ValidationEngine fromNothing() throws IOException {
-      NpmPackageIndexBuilder.setExtensionFactory(new SQLiteINpmPackageIndexBuilderDBImpl.SQLiteINpmPackageIndexBuilderDBImplFactory());
       ValidationEngine engine = new ValidationEngine(defaultInstanceValidatorParameters);
       SimpleWorkerContext.SimpleWorkerContextBuilder contextBuilder = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).withLoggingService(loggingService);
       if (terminologyCachePath != null)
@@ -903,7 +899,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         }
       }
     } else {
-      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), res));
+      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), res));
     }
   }
 
@@ -1699,10 +1695,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       return false; // todo... how to access settings from here?
     }
     if (url.contains("*") && !url.contains("?")) {
-      if (cu == null) {
-        cu = new ContextUtilities(context);
-      }
-      List<StructureMap> maps = cu.listMaps(url);
+      List<StructureMap> maps = StructureMapTools.listMaps(context, url);
       if (!maps.isEmpty()) {
         return true;
       }

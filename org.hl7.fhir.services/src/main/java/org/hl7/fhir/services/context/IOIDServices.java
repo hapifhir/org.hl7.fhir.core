@@ -53,7 +53,7 @@ public interface IOIDServices {
       return packageSrc;
     }
     public String summary() {
-      return url+(version == null ? "" : "|"+version)+(packageSrc != null ? "("+packageSrc+")" : "");
+      return url+(version == null || version.isEmpty() ? "" : "|"+version)+(packageSrc != null ? "("+packageSrc+")" : "");
     }
     public boolean matches(OIDDefinition t) {
       return url.equals(t.url) && version.equals(t.version);
@@ -128,6 +128,31 @@ public interface IOIDServices {
     }
   }
 
+  /**
+   * @param oid the OID (without urn:oid:)
+   * @param resourceType the type of resource that's wanted (e.g. CodeSystem), or null for any
+   * @return the resources that the context knows to have that OID
+   */
   public OIDSummary urlsForOid(String oid, String resourceType);
+
+  /**
+   * @return the url of the code system with this OID, if the context knows of one: the only one, or if there's more
+   *   than one, the best of them (see OIDSummary.chooseBestUrl()). null if the context has no OID services, or
+   *   doesn't know the OID
+   */
+  public static String codeSystemForOid(IWorkerContext context, String oid) {
+    IOIDServices svc = context == null || oid == null ? null : context.oidServices();
+    if (svc == null) {
+      return null;
+    }
+    OIDSummary summary = svc.urlsForOid(oid, "CodeSystem");
+    if (summary.urlCount() == 0) {
+      return null;
+    } else if (summary.urlCount() == 1) {
+      return summary.getUrl();
+    } else {
+      return summary.chooseBestUrl();
+    }
+  }
 
 }

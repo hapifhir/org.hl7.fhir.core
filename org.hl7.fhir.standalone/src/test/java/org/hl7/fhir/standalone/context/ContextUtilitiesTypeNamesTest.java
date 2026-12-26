@@ -1,5 +1,7 @@
 package org.hl7.fhir.standalone.context;
 
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.Enumerations.FHIRVersion;
@@ -81,8 +83,8 @@ class ContextUtilitiesTypeNamesTest {
   static Stream<Arguments> lookups() {
     // the ContextUtilities type name lookups, and whether the names are limited to the context's FHIR version
     return Stream.of(
-      Arguments.of("services getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNames(), false),
-      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> new org.hl7.fhir.services.context.ContextUtilities(c).getTypeNameSet(), true));
+      Arguments.of("services getTypeNames", (Function<SimpleWorkerContext, Collection<String>>) c -> StructureDefinitionUtilities.getTypeNames(c), false),
+      Arguments.of("services getTypeNameSet", (Function<SimpleWorkerContext, Collection<String>>) c -> StructureDefinitionUtilities.getTypeNameSet(c), true));
   }
 
   @ParameterizedTest(name = "{0}")

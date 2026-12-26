@@ -153,7 +153,7 @@ public class LanguageUtils {
   private String pathForElement(String path, String type) {
     // special case support for metadata elements prior to R5:
     if (crlist == null) {
-      crlist = new ContextUtilities(context).getCanonicalResourceNames();
+      crlist = context.typeServices().getCanonicalResourceNames();
     }
     if (crlist.contains(type)) {
       String fp = path.replace(type+".", "CanonicalResource.");

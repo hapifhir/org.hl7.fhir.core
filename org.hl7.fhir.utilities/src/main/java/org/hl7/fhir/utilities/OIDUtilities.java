@@ -134,42 +134,39 @@ public class OIDUtilities {
   2.16.840.1.113883.6.69 - NDC
    */
 
+  private static final Map<String, String> KNOWN_CODE_SYSTEM_OIDS = buildKnownCodeSystemOids();
+
+  private static Map<String, String> buildKnownCodeSystemOids() {
+    Map<String, String> map = new java.util.LinkedHashMap<>();
+    map.put("2.16.840.1.113883.6.96", "http://snomed.info/sct");
+    map.put("2.16.840.1.113883.6.1", "http://loinc.org");
+    map.put("2.16.840.1.113883.6.8", "http://unitsofmeasure.org");
+    map.put("2.16.840.1.113883.6.3", "http://hl7.org/fhir/sid/icd-10");
+    map.put("2.16.840.1.113883.6.42", "http://hl7.org/fhir/sid/icd-9");
+    map.put("2.16.840.1.113883.6.104", "http://hl7.org/fhir/sid/icd-9-cm");
+    map.put("2.16.840.1.113883.6.103", "http://hl7.org/fhir/sid/icd-9-cm");
+    map.put("2.16.840.1.113883.6.73", "http://www.whocc.no/atc");
+    map.put("2.16.840.1.113883.3.26.1.1", "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl");
+    map.put("2.16.840.1.113883.3.26.1.1.1", "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl");
+    map.put("2.16.840.1.113883.6.88", "http://www.nlm.nih.gov/research/umls/rxnorm");
+    map.put("2.16.840.1.113883.6.59", "http://hl7.org/fhir/sid/cvx");
+    map.put("2.16.840.1.113883.12.292", "http://hl7.org/fhir/sid/cvx");
+    map.put("2.16.840.1.113883.6.12", "http://www.ama-assn.org/go/cpt");
+    return Collections.unmodifiableMap(map);
+  }
+
+  /**
+   * @return the OIDs of the code systems that are known whatever is loaded, and the URIs they are known by in FHIR
+   */
+  public static Map<String, String> knownCodeSystemOids() {
+    return KNOWN_CODE_SYSTEM_OIDS;
+  }
+
   public static String getUriForOid(String r) {
     if (r == null) {
       return null;
     }
-    if (r.equals("2.16.840.1.113883.6.96"))
-      return "http://snomed.info/sct";
-    if (r.equals("2.16.840.1.113883.6.1"))
-      return "http://loinc.org";
-    if (r.equals("2.16.840.1.113883.6.8"))
-      return "http://unitsofmeasure.org";
-    if (r.equals("2.16.840.1.113883.6.3"))
-      return "http://hl7.org/fhir/sid/icd-10";
-    if (r.equals("2.16.840.1.113883.6.42"))
-      return "http://hl7.org/fhir/sid/icd-9";
-    if (r.equals("2.16.840.1.113883.6.104"))
-      return "http://hl7.org/fhir/sid/icd-9-cm";
-    if (r.equals("2.16.840.1.113883.6.103"))
-      return "http://hl7.org/fhir/sid/icd-9-cm";
-    if (r.equals("2.16.840.1.113883.6.73"))
-      return "http://www.whocc.no/atc";
-    if (r.equals("2.16.840.1.113883.3.26.1.1"))
-      return "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl";
-    if (r.equals("2.16.840.1.113883.3.26.1.1.1"))
-      return "http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus.owl";
-    if (r.equals("2.16.840.1.113883.6.88"))
-      return "http://www.nlm.nih.gov/research/umls/rxnorm";
-
-    if (r.equals("2.16.840.1.113883.6.59"))
-      return "http://hl7.org/fhir/sid/cvx";
-    if (r.equals("2.16.840.1.113883.12.292"))
-      return "http://hl7.org/fhir/sid/cvx";
-
-    if (r.equals("2.16.840.1.113883.6.12"))
-      return "http://www.ama-assn.org/go/cpt";
-
-    return null;
+    return KNOWN_CODE_SYSTEM_OIDS.get(r);
   }
 
   public static String oidTail(String id) {

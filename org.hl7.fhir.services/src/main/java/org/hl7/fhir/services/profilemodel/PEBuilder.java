@@ -28,6 +28,7 @@ package org.hl7.fhir.services.profilemodel;
   POSSIBILITY OF SUCH DAMAGE.
   */
 
+import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.Enumerations.BindingStrength;
@@ -38,7 +39,6 @@ import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
@@ -109,7 +109,6 @@ public class PEBuilder {
 
   private IWorkerContext context;
   private ProfileUtilities pu;
-  private ContextUtilities cu;
   private PEElementPropertiesPolicy elementProps;
   private boolean fixedPropsDefault;
   private FHIRPathEngine fpe;
@@ -124,7 +123,6 @@ public class PEBuilder {
     this.elementProps = elementProps;
     this.fixedPropsDefault = fixedPropsDefault;
     pu = new ProfileUtilities(context, null, null);
-    cu = new ContextUtilities(context);
     fpe = new FHIRPathEngine(context, pu);
   }
   
@@ -543,6 +541,15 @@ public class PEBuilder {
     return new PEInstance(this, defn, resource, resource, defn.name());
   }
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getContext()
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getContextUtilities() {
+    return new ContextUtilities(context);
+  }
+
   public IWorkerContext getContext() {
     return context;
   }
@@ -670,10 +677,7 @@ public class PEBuilder {
   }
 
   public boolean isResource(String name) {
-    return cu.isResource(name);
+    return context.typeServices().isResource(name);
   }
 
-  public ContextUtilities getContextUtilities() {
-    return cu;
-  }
 }

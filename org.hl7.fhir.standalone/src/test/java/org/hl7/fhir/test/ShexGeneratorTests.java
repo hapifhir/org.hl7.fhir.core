@@ -13,7 +13,7 @@ import org.hl7.fhir.services.conformance.ShExGeneratorBase;
 import org.hl7.fhir.services.conformance.ShExGeneratorConfig;
 import org.hl7.fhir.services.conformance.ShExGeneratorR6;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -377,7 +377,7 @@ public class ShexGeneratorTests {
 
   private List<StructureDefinition> getCompleteModelStructures(IWorkerContext workerContext) {
     List<StructureDefinition> list = new ArrayList<StructureDefinition>();
-    for (StructureDefinition sd : new ContextUtilities(workerContext).allStructures()) {
+    for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(workerContext)) {
       if (sd.getKind() == StructureDefinition.StructureDefinitionKind.LOGICAL)
         // Skip logical models
         continue;

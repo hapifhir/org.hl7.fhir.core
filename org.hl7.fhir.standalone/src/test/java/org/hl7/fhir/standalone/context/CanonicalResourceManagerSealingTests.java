@@ -418,4 +418,40 @@ class CanonicalResourceManagerSealingTests {
     assertEquals(1, e.getFetchCount());
     assertEquals(1, proxy.loads.get());
   }
+
+  /** a value set built in code: nothing has given it a model context */
+  private static org.hl7.fhir.model.core.ValueSet builtInCode(String id) {
+    org.hl7.fhir.model.core.ValueSet vs = new org.hl7.fhir.model.core.ValueSet();
+    vs.setId(id);
+    vs.setUrl("http://example.org/ValueSet/" + id);
+    vs.setVersion("1.0.0");
+    vs.getCompose().addInclude().setSystem("http://example.org/CodeSystem/x").addConcept().setCode("a");
+    return vs;
+  }
+
+  @Test
+  void aResourceWithNoModelContextIsGivenOneBeforeItIsFrozen() throws Exception {
+    org.hl7.fhir.model.IModelContext mc = org.hl7.fhir.model.ModelContext.fullCoreContext();
+    CanonicalResourceManager<org.hl7.fhir.model.core.ValueSet> manager = new CanonicalResourceManager<>(false);
+    org.hl7.fhir.model.core.ValueSet before = builtInCode("built-before");
+    assertNull(before.getModelContext());
+    manager.see(before, null);
+    manager.seal(mc);
+    assertTrue(before.isFrozen());
+    assertSame(mc, before.getModelContext());
+    assertSame(mc, before.getCompose().getModelContext());
+    // so it can be composed - which is what a terminology cache does to it, and would be a change to it otherwise
+    assertTrue(new org.hl7.fhir.model.core.formats.JsonParser(mc).composeString(before).contains("built-before"));
+    // and a new value set can share what it has
+    org.hl7.fhir.model.core.ValueSet wrapper = new org.hl7.fhir.model.core.ValueSet(before.getModelContext());
+    wrapper.setCompose(before.getCompose());
+    assertTrue(new org.hl7.fhir.model.core.formats.JsonParser(mc).composeString(wrapper).contains("http://example.org/CodeSystem/x"));
+
+    // the same for one that's added once the manager is sealed
+    org.hl7.fhir.model.core.ValueSet after = builtInCode("built-after");
+    manager.see(after, null);
+    assertTrue(after.isFrozen());
+    assertSame(mc, after.getModelContext());
+    assertTrue(new org.hl7.fhir.model.core.formats.JsonParser(mc).composeString(after).contains("built-after"));
+  }
 }

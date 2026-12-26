@@ -22,7 +22,7 @@ import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.CollectionStatus;
@@ -129,7 +129,6 @@ public class FHIRPathEngine {
     private Map<String, String> fhirTypeNamesByLowerCase = new HashMap<>();
     /** every specialization in the context, for finding a type's descendants (see addTypeAndDescendents) */
     private List<StructureDefinition> specializations;
-    private ContextUtilities cu;
     /** for each type, the types it is or specialises, as is() finds them (see typeAncestors) */
     private Map<String, Set<String>> ancestors = new java.util.concurrent.ConcurrentHashMap<>();
     /** the same, but not going past a primitive type, as as() and ofType() find them */
@@ -435,7 +434,6 @@ public class FHIRPathEngine {
           a.primitiveTypes.add(sd.getName());
         }
       }
-      a.cu = new ContextUtilities(worker);
       if (canStore) {
         // shared by every engine on this context, so worth building it all now; otherwise (the analysis is this
         // engine's alone) each type is worked out when it is first asked about (typeAncestors)
@@ -727,7 +725,7 @@ public class FHIRPathEngine {
       if (Utilities.isAbsoluteUrl(resourceType)) {
         ctxt = resourceType; //.substring(0, resourceType.lastIndexOf("/")+1)+ctxt;
       }
-      StructureDefinition sd = analysis.cu.findType(ctxt);
+      StructureDefinition sd = StructureDefinitionUtilities.findType(worker, ctxt);
       if (sd == null) {
         throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, context);
       }
@@ -806,7 +804,7 @@ public class FHIRPathEngine {
         } else {
           ctxt = t.substring(0, t.indexOf('.'));
         }
-        StructureDefinition sd = analysis.cu.findType(ctxt);
+        StructureDefinition sd = StructureDefinitionUtilities.findType(worker, ctxt);
         if (sd == null) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_UNKNOWN_CONTEXT, t);
         }
@@ -8658,7 +8656,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
                 for (TypeRefComponent t : ed.getTypeList()) {
                   if (t.hasCode() && t.getCodeElement().hasValue()) {
                     String tn = null;
-                    if (Utilities.existsInList(t.getCode(), "Element", "BackboneElement", "Base") || analysis.cu.isAbstractType(t.getCode())) {
+                    if (Utilities.existsInList(t.getCode(), "Element", "BackboneElement", "Base") || StructureDefinitionUtilities.isAbstractType(worker, t.getCode())) {
                       tn = sdi.getType()+"#"+ed.getPath();
                     } else {
                       tn = t.getCode();

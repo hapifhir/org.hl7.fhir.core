@@ -60,7 +60,7 @@ import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -547,7 +547,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         return null;
       }
-      return context.findTxResource(ValueSet.class, cu.pinValueSet(url), VersionResolutionRules.defaultRule());
+      return context.findTxResource(ValueSet.class, ValueSetUtilities.pinValueSet(url, context.getExpansionParameters()), VersionResolutionRules.defaultRule());
     }
 
     @Override
@@ -2154,7 +2154,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               res.setCode(list.get(0).primitiveValue());
             } else if ("Coding.system[fmt:OID]".equals(m)) {
               String oid = list.get(0).primitiveValue();
-              String url = new ContextUtilities(context).oid2Uri(oid);
+              String url = IOIDServices.codeSystemForOid(context, oid);
               if (url != null) {
                 res.setSystem(url);
               } else {
@@ -4244,7 +4244,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (path.contains(".")) {
           String type = path.substring(0, path.indexOf('.'));
           String tail = path.substring(path.indexOf('.')+1);
-          if ("url".equals(tail) && cu.isCanonicalResource(type)) {
+          if ("url".equals(tail) && context.typeServices().isCanonicalResource(type)) {
             return true;
           }
         }
@@ -4266,7 +4266,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     return
       Utilities.existsInList(p[0], "CanonicalResource", "MetadataResource") ||
-      cu.isCanonicalResource(p[0]);
+      context.typeServices().isCanonicalResource(p[0]);
   }
 
   private boolean isDefinitionURL(String url) {
@@ -7171,7 +7171,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     long t = System.nanoTime();
     try {
-      if (cu.isCanonicalResource(element.getType())) {
+      if (context.typeServices().isCanonicalResource(element.getType())) {
         Base base = element.getExtensionValue(ExtensionDefinitions.EXT_STANDARDS_STATUS);
         String standardsStatus = base != null && base.isPrimitive() ? base.primitiveValue() : null;
         String status = element.getNamedChildValue("status", false);
@@ -7759,7 +7759,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       List<Element> templates = element.getChildren("templateId");
       for (Element t : templates) {
         String tid = t.hasChild("extension", false) ? "urn:hl7ii:"+t.getChildValue("root")+ ":"+t.getChildValue("extension") : "urn:oid:"+t.getChildValue("root");
-        StructureDefinition sd = cu.fetchProfileByIdentifier(tid);
+        StructureDefinition sd = StructureDefinitionUtilities.fetchProfileByIdentifier(this.context, tid);
         if (sd == null) {
           hint(valContext.getFrame(), errors, "2023-10-20", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, t.hasChild("extension", false) ? I18nConstants.CDA_UNKNOWN_TEMPLATE_EXT : I18nConstants.CDA_UNKNOWN_TEMPLATE, t.getChildValue("root"), t.getChildValue("extension"));
         } else {
