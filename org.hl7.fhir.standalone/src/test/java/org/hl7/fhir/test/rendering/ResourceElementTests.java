@@ -6,7 +6,6 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ValidatedFragment;
@@ -27,7 +26,7 @@ public class ResourceElementTests {
   public void testDirectBundleXml() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     Resource res = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).parse(TestingUtilities.loadTestResource("r6", "bundle-resource-element-test.xml"));
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res);
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res);
     checkTree(re); 
   }
 
@@ -35,7 +34,7 @@ public class ResourceElementTests {
   public void testIndirectBundleXml() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     List<ValidatedFragment> res = Manager.parse(worker, TestingUtilities.loadTestResourceStream("r6", "bundle-resource-element-test.xml"), FhirFormat.XML);
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res.get(0).getElement());
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res.get(0).getElement());
     checkTree(re);
   }
 
@@ -44,7 +43,7 @@ public class ResourceElementTests {
   public void testDirectBundleJson() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     Resource res = new JsonParser(TestingUtilities.getSharedWorkerContext().getModelContext()).parse(TestingUtilities.loadTestResource("r6", "bundle-resource-element-test.json"));
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res);
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res);
     checkTree(re);
   }
 
@@ -52,7 +51,7 @@ public class ResourceElementTests {
   public void testIndirectBundleJson() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     List<ValidatedFragment> res = Manager.parse(worker, TestingUtilities.loadTestResourceStream("r6", "bundle-resource-element-test.json"), FhirFormat.JSON);
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res.get(0).getElement());
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res.get(0).getElement());
     checkTree(re);
   }
 
@@ -60,7 +59,7 @@ public class ResourceElementTests {
   public void testDirectObservationXml() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     Resource res = new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).parse(TestingUtilities.loadTestResource("r6", "obs-resource-element-test.xml"));
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res);
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res);
     checkObservation(re, false, "Observation"); 
   }
 
@@ -68,7 +67,7 @@ public class ResourceElementTests {
   public void testIndirectObservationXml() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     List<ValidatedFragment> res = Manager.parse(worker, TestingUtilities.loadTestResourceStream("r6", "obs-resource-element-test.xml"), FhirFormat.XML);
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res.get(0).getElement());
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res.get(0).getElement());
     checkObservation(re, false, "Observation");
   }
 
@@ -77,7 +76,7 @@ public class ResourceElementTests {
   public void testDirectObservationJson() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     Resource res = new JsonParser(TestingUtilities.getSharedWorkerContext().getModelContext()).parse(TestingUtilities.loadTestResource("r6", "obs-resource-element-test.json"));
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res);
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res);
     checkObservation(re, false, "Observation");   
   }
 
@@ -85,7 +84,7 @@ public class ResourceElementTests {
   public void testIndirectObservationJson() throws FHIRFormatError, IOException {
     IWorkerContext worker = TestingUtilities.getSharedWorkerContext();
     List<ValidatedFragment> res = Manager.parse(worker, TestingUtilities.loadTestResourceStream("r6", "obs-resource-element-test.json"), FhirFormat.JSON);
-    ResourceWrapper re = ResourceWrapper.forResource(new ContextUtilities(worker), res.get(0).getElement());
+    ResourceWrapper re = ResourceWrapper.forResource(worker, res.get(0).getElement());
     checkObservation(re, false, "Observation");
   }
 

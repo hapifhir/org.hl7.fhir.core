@@ -353,7 +353,8 @@ public class CodeSystem43_N {
       tgt.setDescriptionElement(String43_N.convertString(src.getDescriptionElement()));
     for (Enumeration<Enumerations.FilterOperator> t : src.getOperatorList()) {
       if (t.getValue() == null || isR4FilterOperator(t.getValue())) {
-        tgt.getOperator().add(convertFilterOperator(t));
+        if (!t.isEmpty())
+          tgt.getOperator().add(convertFilterOperator(t));
       } else if (t.getValue() == Enumerations.FilterOperator.CHILDOF || t.getValue() == Enumerations.FilterOperator.DESCENDENTLEAF) {
         // this operator doesn't exist in R4 but was introduced in R5: park it on the 5.0 
         // inter-version extension, and the resource-level converter marks the resource with 

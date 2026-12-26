@@ -10645,3 +10645,112 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "387517004",
+  "display" : "Paracetamol"
+}, "url": "http://example.org/Questionnaire/answerconstraint-example#test-medication-vs", "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-8033234672355533277"}####
+v: {
+  "display" : "Acetaminophen",
+  "code" : "387517004",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Analysing http://example.org/Questionnaire/answerconstraint-example#test-medication-vs for validation purposes\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Prepare include[0]: \"(http://snomed.info/sct)(387517004,387458008)\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Validate \"[http://snomed.info/sct#387517004 (\"Paracetamol\")]\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Check \"http://snomed.info/sct#387517004\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: check code in (http://snomed.info/sct)(387517004,387458008) at Coding\n2ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Code \"387517004\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "387207008",
+  "display" : "Ibuprofen"
+}, "url": "http://example.org/Questionnaire/answerconstraint-example#test-medication-vs", "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-8033234672355533277"}####
+v: {
+  "display" : "Ibuprofen",
+  "code" : "387207008",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "severity" : "error",
+  "error" : "The provided code 'http://snomed.info/sct#387207008 ('Ibuprofen')' is not in the value set 'http://example.org/Questionnaire/answerconstraint-example#test-medication-vs'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Analysing http://example.org/Questionnaire/answerconstraint-example#test-medication-vs for validation purposes\n0ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n0ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Prepare include[0]: \"(http://snomed.info/sct)(387517004,387458008)\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Validate \"[http://snomed.info/sct#387207008 (\"Ibuprofen\")]\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: Check \"http://snomed.info/sct#387207008\"\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://example.org/Questionnaire/answerconstraint-example#test-medication-vs: check code in (http://snomed.info/sct)(387517004,387458008) at Coding",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://snomed.info/sct#387207008 ('Ibuprofen')' is not in the value set 'http://example.org/Questionnaire/answerconstraint-example#test-medication-vs'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "coding" : [{
+    "system" : "http://snomed.info/sct",
+    "code" : "7771000",
+    "display" : "Left"
+  }]
+}, "url": "http://hl7.org/fhir/ValueSet/structure-laterality-vs", "version": "5.3.0-ballot", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://hl7.org/fhir/StructureDefinition/observation-structureLaterality|5.3.0-ballot]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "7302549927290348634"}####
+v: {
+  "display" : "Left",
+  "code" : "7771000",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Analysing http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot for validation purposes\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Prepare include[0]: \"(http://snomed.info/sct)(51440002,399488007,24028007,7771000)\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Validate \"[http://snomed.info/sct#7771000 (\"Left\")]\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Check \"http://snomed.info/sct#7771000\"\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: check code in (http://snomed.info/sct)(51440002,399488007,24028007,7771000) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/structure-laterality-vs|5.3.0-ballot: Code \"7771000\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

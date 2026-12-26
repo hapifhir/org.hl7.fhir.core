@@ -346,7 +346,8 @@ public class StructureMap50_N {
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListMode> t : src.getListMode())
-      tgt.getListModeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
+      if (!t.isEmpty())
+        tgt.getListModeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())
@@ -368,7 +369,8 @@ public class StructureMap50_N {
     if (src.hasVariable())
       tgt.setVariableElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getVariableElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS> t : src.getListModeList())
-      tgt.getListMode().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
+      if (!t.isEmpty())
+        tgt.getListMode().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertStructureMapTargetListMode(t), src.fhirType(), "listMode"));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Id50_N.convertId(src.getListRuleIdElement()));
     if (src.hasTransform())

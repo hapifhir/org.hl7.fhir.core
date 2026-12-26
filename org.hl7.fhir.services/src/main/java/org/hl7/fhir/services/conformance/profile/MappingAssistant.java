@@ -170,7 +170,7 @@ public class MappingAssistant {
     
     // trim anything
     for (ElementDefinitionMappingComponent m : base.getMappingList()) {
-      if (m.hasMap()) {
+      if (m.hasMap() && !m.isFrozen() && !m.getMap().equals(m.getMap().trim())) {
         m.setMap(m.getMap().trim());
       }
     }
@@ -229,7 +229,14 @@ public class MappingAssistant {
             }
           }
           if (!found) {
-            destination.add(s.setIdentity(name));
+            // The mapping can belong to the definition that is being derived from (an inherited element shares what
+            // it wasn't given a copy of), which is shared, and frozen if the context is sealed: then it's a copy that
+            // goes into the snapshot
+            ElementDefinitionMappingComponent m = s.isFrozen() ? s.copy(Base.COPY_DATA) : s;
+            if (!java.util.Objects.equals(name, m.getIdentity())) {
+              m.setIdentity(name);
+            }
+            destination.add(m);
           }
         }
       }

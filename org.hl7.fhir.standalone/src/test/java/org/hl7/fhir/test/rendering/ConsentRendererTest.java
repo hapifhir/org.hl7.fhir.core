@@ -49,7 +49,7 @@ public class ConsentRendererTest {
     rc.setProfileUtilities(new ProfileUtilities(rc.getContext(), null, new NarrativeGenerationTests.TestProfileKnowledgeProvider(rc.getContext())));
     rc.setTesting(true);
 
-    XhtmlNode x = new RendererFactory().factory(consent, rc).buildNarrative(ResourceWrapper.forResource(rc.getContextUtilities(), consent));
+    XhtmlNode x = new RendererFactory().factory(consent, rc).buildNarrative(ResourceWrapper.forResource(rc.getWorker(), consent));
     String html = new XhtmlComposer(false, true).compose(x);
 
     assertFalse(html.contains("<title"), "Narrative XHTML must not contain a <title> element (violates txt-1 constraint), but found one in: " + html);
@@ -74,7 +74,7 @@ public class ConsentRendererTest {
     rc.setProfileUtilities(new ProfileUtilities(rc.getContext(), null, new NarrativeGenerationTests.TestProfileKnowledgeProvider(rc.getContext())));
     rc.setTesting(true);
 
-    XhtmlNode x = new RendererFactory().factory(consent, rc).buildNarrative(ResourceWrapper.forResource(rc.getContextUtilities(), consent));
+    XhtmlNode x = new RendererFactory().factory(consent, rc).buildNarrative(ResourceWrapper.forResource(rc.getWorker(), consent));
     String html = new XhtmlComposer(false, true).compose(x);
 
     assertFalse(html.contains("QuestionnaireRoot"), "Consent narrative should not reference QuestionnaireRoot, but found it in: " + html);

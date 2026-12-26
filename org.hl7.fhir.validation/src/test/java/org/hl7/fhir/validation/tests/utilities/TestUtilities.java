@@ -17,6 +17,11 @@ import org.hl7.fhir.validation.service.model.InstanceValidatorParameters;
 import java.nio.file.Paths;
 import java.util.Locale;
 
+/**
+ * The engines that these methods return are prepared (see ValidationEngine.prepare()): the context is sealed, as it is
+ * in the validator proper, so what a test loads afterwards goes into a sealed context, and anything that tries to
+ * change a definition in the context fails
+ */
 public class TestUtilities {
 
   public static boolean silent = false;
@@ -44,6 +49,7 @@ public class TestUtilities {
     ctxt.setPackageManager(new FilesystemPackageCacheManager.Builder().build());
     ctxt.setLoaderFactory(validationEngine.getIgLoader());
 
+    validationEngine.prepare();
     return validationEngine;
   }
 
@@ -61,6 +67,7 @@ public class TestUtilities {
       .fromSource(src);
     validationEngine.setLanguage("en-US");
     validationEngine.setLocale(Locale.US);
+    validationEngine.prepare();
     return validationEngine;
   }
 
@@ -95,6 +102,7 @@ public class TestUtilities {
     validationEngine.setLanguage("en-US");
     validationEngine.setLocale(Locale.US);
     validationEngine.setPolicyAdvisor(new BasePolicyAdvisorForFullValidation(ReferenceValidationPolicy.IGNORE, null));
+    validationEngine.prepare();
     return validationEngine;
   }
 

@@ -1,0 +1,20 @@
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://fhir.de/CodeSystem/identifier-type-de-basis",
+  "code" : "KVZ10"
+}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
+  "resourceType" : "Parameters"
+}}####
+v: {
+  "display" : "Krankenversichertennummer",
+  "code" : "KVZ10",
+  "system" : "http://fhir.de/CodeSystem/identifier-type-de-basis",
+  "version" : "1.6.0",
+  "server" : "https://tx-dev.fhir.org/r5",
+  "diagnostics" : "0ms tx-op\n575ms Using https://tx.fhir.de/fhir for http://fhir.de/CodeSystem/identifier-type-de-basis|1.6.0\n576ms http://fhir.de/CodeSystem/identifier-type-de-basis/vs|1.6.0: Validate \"[http://fhir.de/CodeSystem/identifier-type-de-basis#KVZ10 (\"undefined\")]\"\n576ms http://fhir.de/CodeSystem/identifier-type-de-basis/vs|1.6.0: Check \"http://fhir.de/CodeSystem/identifier-type-de-basis#KVZ10\"\n576ms http://fhir.de/CodeSystem/identifier-type-de-basis/vs|1.6.0: CodeSystem found: http://fhir.de/CodeSystem/identifier-type-de-basis|1.6.0 for http://fhir.de/CodeSystem/identifier-type-de-basis|1.6.0\n576ms http://fhir.de/CodeSystem/identifier-type-de-basis/vs|1.6.0: check code in (http://fhir.de/CodeSystem/identifier-type-de-basis) at Coding\n707ms http://fhir.de/CodeSystem/identifier-type-de-basis/vs|1.6.0: Code \"KVZ10\" found in http://fhir.de/CodeSystem/identifier-type-de-basis|1.6.0",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------

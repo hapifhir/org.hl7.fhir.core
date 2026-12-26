@@ -133,7 +133,8 @@ public class DeviceDefinition50_N {
         c.setQuantity(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) t.getExtensionByUrl("quantity").getValue()));
     }
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.DeviceDefinition.DeviceProductionIdentifierInUDI> t : src.getProductionIdentifierInUDI())
-      tgt.getProductionIdentifierInUDIList().add(convertIdentifierInUDI(t));
+      if (!t.isEmpty())
+        tgt.getProductionIdentifierInUDIList().add(convertIdentifierInUDI(t));
     if (src.hasGuideline())
       tgt.setGuideline(convertDeviceDefinitionGuidelineComponent(src.getGuideline()));
     if (src.hasCorrectiveAction())
@@ -238,7 +239,8 @@ public class DeviceDefinition50_N {
       tgt.addExtension(ext);
     }
     for (org.hl7.fhir.model.core.CodeableConcept t : src.getProductionIdentifierInUDIList())
-      tgt.getProductionIdentifierInUDI().add(convertIdentifierInUDI(t));
+      if (!t.isEmpty())
+        tgt.getProductionIdentifierInUDI().add(convertIdentifierInUDI(t));
     if (src.hasGuideline())
       tgt.setGuideline(convertDeviceDefinitionGuidelineComponent(src.getGuideline()));
     if (src.hasCorrectiveAction())

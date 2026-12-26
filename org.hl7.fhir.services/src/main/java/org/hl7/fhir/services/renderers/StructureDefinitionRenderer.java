@@ -8,9 +8,6 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.Enumeration;
-import org.hl7.fhir.model.*;
-import org.hl7.fhir.model.core.*;
-import org.hl7.fhir.model.core.ElementDefinition.*;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionMappingComponent;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
@@ -18,10 +15,13 @@ import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.model.utilities.formats.IParser;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.model.*;
+import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.model.core.ElementDefinition.*;
+import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.services.comparison.VersionComparisonAnnotation;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
@@ -45,6 +45,7 @@ import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.json.JsonException;
@@ -311,7 +312,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       if (value.hasUserData(UserDataNames.render_link)) { 
         f = f.ah(context.prefixLocalHref(value.getUserString(UserDataNames.render_link))); 
       }
-      ResourceWrapper v = ResourceWrapper.forType(renderer.context.getContextUtilities(), value);
+      ResourceWrapper v = ResourceWrapper.forType(renderer.context.getWorker(), value);
       renderer.renderDataType(status, f, v);
     }
  
@@ -701,7 +702,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
             }
           }
           if (!matched) {
-            for (StructureDefinition sd : context.getContextUtilities().allStructures()) {
+            for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(context.getWorker())) {
               if (includeSDForMap(sd, false)) {
                 String url2 = sd.getUrl();
                 if (url2.equals(grp.getTarget()) && !items.contains(sd)) {
@@ -717,7 +718,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
     }
 
     // now look for reverse mappings but only to things we haven't already got forward mappings too
-    List<StructureDefinition> structures = new ArrayList<>(context.getContextUtilities().allStructures());
+    List<StructureDefinition> structures = new ArrayList<>(StructureDefinitionUtilities.allStructures(context.getWorker()));
     for (StructureDefinition src : structures) {
       if (includeSDForMap(src, true)) {
         for (StructureDefinitionMappingComponent map : src.getMappingList()) {
@@ -743,7 +744,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
             }
           }
           if (!matched) {
-            for (StructureDefinition sd : context.getContextUtilities().allStructures()) {
+            for (StructureDefinition sd : StructureDefinitionUtilities.allStructures(context.getWorker())) {
               if (includeSDForMap(sd, false)) {
                 String url2 = sd.getUrl();
                 if (url2.equals(grp.getSource()) && !items.contains(sd)) {
@@ -4379,8 +4380,12 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
       for (ElementDefinition e : sd.getSnapshot().getElementList()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
-        sdCache.put(e.getId(), e); 
+        // The links are rewritten in a copy of the element, and it's the copy that is compared against. The element
+        // itself belongs to a definition that is shared - with everything else that renders or validates against it,
+        // perhaps on another thread - and is frozen, if the context is sealed
+        ElementDefinition copy = e.copy(Base.COPY_DATA);
+        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, copy, sd, false); 
+        sdCache.put(copy.getId(), copy); 
       } 
     } 
     return sdCache.get(id); 
@@ -5647,7 +5652,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
         x.tx(". "); 
         x.tx(context.formatPhrase(RenderingI18nContext.SDR_CONCEPT_DOMAIN));  
         x.tx(": ");  
-        renderCoding(new RenderingStatus(), x, ResourceWrapper.forType(context.getContextUtilities(), binding.getExtensionByUrl(ExtensionDefinitions.EXT_CONCEPT_DOMAIN).getValue()));  
+        renderCoding(new RenderingStatus(), x, ResourceWrapper.forType(context.getWorker(), binding.getExtensionByUrl(ExtensionDefinitions.EXT_CONCEPT_DOMAIN).getValue()));  
       }
  
       if (abr.hasBindings()) { 
@@ -6105,7 +6110,7 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
 
   private boolean isLeaf(ElementDefinition element) {
     for (TypeRefComponent t : element.getTypeList()) {
-      if (context.getContextUtilities().isDatatype(t.getWorkingCode()) && !Utilities.existsInList(t.getWorkingCode(), "Element", "BackboneElement")) {
+      if (StructureDefinitionUtilities.isDatatype(context.getWorker(), t.getWorkingCode()) && !Utilities.existsInList(t.getWorkingCode(), "Element", "BackboneElement")) {
         return true;
       }
       StructureDefinition sd = context.getContext().fetchTypeDefinition(t.getWorkingCode());

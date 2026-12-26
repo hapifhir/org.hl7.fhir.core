@@ -298,4 +298,23 @@ class ValidationEngineFetchTests {
     Manager.compose(engine.getContext(), element, out, FhirFormat.JSON, OutputStyle.PRETTY, null);
     return out.toString(StandardCharsets.UTF_8);
   }
+
+  /**
+   * A copy of an engine works on its own context: what loads for it and evaluates for it isn't the original's
+   */
+  @Test
+  void testACopyHasItsOwnLoaderAndFHIRPathEngine() throws Exception {
+    ValidationEngine copy = new ValidationEngine(engine);
+    assertNotSame(engine.getContext(), copy.getContext());
+    assertNotNull(copy.getIgLoader());
+    assertNotSame(engine.getIgLoader(), copy.getIgLoader());
+    assertSame(copy.getContext(), copy.getIgLoader().getContext());
+    assertSame(engine.getContext(), engine.getIgLoader().getContext());
+    assertEquals(engine.getIgLoader().getVersion(), copy.getIgLoader().getVersion());
+    assertNotNull(copy.getFhirPathEngine());
+    assertNotSame(engine.getFhirPathEngine(), copy.getFhirPathEngine());
+    if (engine.getContext().getLoaderFactory() == engine.getIgLoader()) {
+      assertSame(copy.getIgLoader(), copy.getContext().getLoaderFactory());
+    }
+  }
 }

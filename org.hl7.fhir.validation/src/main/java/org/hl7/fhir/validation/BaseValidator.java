@@ -15,8 +15,9 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
@@ -175,6 +176,17 @@ public class BaseValidator {
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
    *   is also never rebuilt if the definition is changed later. Its users (SnapshotGenerationPreProcessor) are on the
    *   future list anyway
+   * - The policy advisor is shared, and it can be changed. A copy of a ValidationEngine has the same fetcher,
+   *   policy advisor and locator objects as the engine it was copied from (the copy constructor copies the
+   *   references), so every engine made from one base engine calls the same objects, from whatever threads those
+   *   engines run on. The usual one, StandAloneValidatorFetcher, is all three, and it is not safe for that: it keeps
+   *   plain HashMaps (urlList, pidList, pidMap, knownFiles) that it fills as it's asked, its policy advisor and
+   *   resolution context can be set at any time, and it holds the context and the installer of the engine it was
+   *   made for - so a package that it loads while a copy is validating goes into that engine's context, not the
+   *   copy's. The interface itself (IValidationPolicyAdvisor) says nothing about whether an implementation may be
+   *   changed while it's in use, or called from more than one thread. Either the advisor that an engine hands to its
+   *   validators can't be changed once the engine is prepared, and each copy has its own fetcher, or the contract
+   *   says that an implementation has to look after itself
    *
    * To be decided:
    * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
@@ -281,12 +293,10 @@ public class BaseValidator {
   protected IValidatorResourceFetcher fetcher; // code
   protected IValidationPolicyAdvisor policyAdvisor; // code
 
-  protected ContextUtilities cu; // code
 
   public BaseValidator(IWorkerContext context, @Nullable XVerExtensionManager xverManager) {
     super();
     this.context = context;
-    cu = new ContextUtilities(context);
     if (xverManager == null) {
       this.xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
     } else {
@@ -327,7 +337,6 @@ public class BaseValidator {
     super();
     this.parent = parent;
     this.context = parent.context;
-    this.cu = parent.cu;
     this.xverManager = parent.xverManager;
     this.urlRegex = parent.urlRegex;
     this.urlPattern = parent.urlPattern;
@@ -1177,7 +1186,7 @@ public class BaseValidator {
         }
         return null;
       } else {
-        reference = cu.pinValueSet(reference);
+        reference = ValueSetUtilities.pinValueSet(reference, context.getExpansionParameters());
         long t = System.nanoTime();
         ValueSet fr = context.findTxResource(ValueSet.class, reference, ExtensionUtilities.getVersionResolutionRules(refCtxt), null, src);
         if (fr == null) {
@@ -1266,7 +1275,7 @@ public class BaseValidator {
         boolean refMatchesUrl = urlPattern.matcher(ref).matches();
         if (!ok && refMatchesUrl) {
           String tt = extractResourceType(ref);
-          ok = cu.isCanonicalResource(tt);
+          ok = context.typeServices().isCanonicalResource(tt);
         }
         if (!ok && stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
           source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
@@ -1762,7 +1771,7 @@ public class BaseValidator {
           return null;
         case Valid:
           StructureDefinition defn = xverDefn(url);
-          new ContextUtilities(context).generateSnapshot(defn);
+          SnapshotGenerator.generate(context, defn);
           context.getManager().cacheResource(defn);
           return defn;
         default:
@@ -1795,7 +1804,7 @@ public class BaseValidator {
           break;
         case Valid:
           StructureDefinition ex = xverDefn(url);
-          new ContextUtilities(context).generateSnapshot(ex);
+          SnapshotGenerator.generate(context, ex);
           context.getManager().cacheResource(ex);
           return ex;
         default:

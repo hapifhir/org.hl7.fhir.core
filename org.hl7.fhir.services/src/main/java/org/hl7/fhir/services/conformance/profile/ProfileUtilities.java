@@ -53,7 +53,6 @@ import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionComponent;
 import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.services.conformance.ElementRedirection;
 import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeModeOption;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.elementmodel.Property;
@@ -744,6 +743,10 @@ public class ProfileUtilities {
     if (derived == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_DERIVED_STRUCTURE_PROVIDED));
     }
+    if (derived.isFrozen()) {
+      // it would fail on the first change to it, with an error that doesn't say what was being done
+      throw new DefinitionException("A snapshot can't be generated for the profile " + derived.getVersionedUrl() + ", because it is frozen (it has been loaded into a sealed context without a snapshot)");
+    }
     checkNotGenerating(base, "Base for generating a snapshot for the profile "+derived.getUrl());
     checkNotGenerating(derived, "Focus for generating a snapshot");
 
@@ -760,6 +763,11 @@ public class ProfileUtilities {
       throw new DefinitionException(context.formatMessage(I18nConstants.BASE__DERIVED_PROFILES_HAVE_DIFFERENT_TYPES____VS___, base.getUrl(), base.getType(), derived.getUrl(), derived.getType()));
     }
     if (!base.hasSnapshot()) {
+      if (base.isFrozen()) {
+        // it was frozen without a snapshot (it couldn't be generated when the context was sealed, or when the profile
+        // was added to a sealed context), and it can't be given one now
+        throw new DefinitionException(context.formatMessage(I18nConstants.ATTEMPT_TO_USE_A_SNAPSHOT_ON_PROFILE__AS__BEFORE_IT_IS_GENERATED, base.getUrl(), "the base of "+derived.getUrl()));
+      }
       StructureDefinition sdb = findProfile(base.getBaseDefinitionElement(), base);
       if (sdb == null)
         throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_FIND_BASE__FOR_, base.getBaseDefinition(), base.getUrl()));
@@ -4797,7 +4805,7 @@ public class ProfileUtilities {
       if (xver.status(u) == XVerExtensionManager.XVerExtensionStatus.Valid) {
         sd = xver.getDefinition(u);
         if (sd != null && !sd.hasSnapshot()) {
-          new ContextUtilities(getContext()).generateSnapshot(sd);
+          SnapshotGenerator.generate(getContext(), sd);
         }
       }
     }

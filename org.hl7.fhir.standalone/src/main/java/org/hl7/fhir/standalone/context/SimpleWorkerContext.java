@@ -85,7 +85,8 @@ import java.util.*;
  * It loads from the validation package (validation-min.xml.zip), and has a 
  * very light client to connect to an open unauthenticated terminology service
  *
- * Not thread safe, and not meant to be - see BaseWorkerContext, and "Thread Safety" in the README.
+ * Meant to be thread safe once it is sealed, but not yet safe to rely on - see BaseWorkerContext, and "Thread Safety"
+ * in the README.
  */
 
 @Slf4j
@@ -121,19 +122,21 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     boolean isOkToLoad(String resourceType);
   }
 
-	private Questionnaire questionnaire;
   private String revision;
   private String date;
   private boolean progress;
 
-  @Getter private final List<String> loadedPackages = new ArrayList<>();
+  private final List<String> loadedPackages = new ArrayList<>(); // id#version. Guarded by itself: packages are loaded into a sealed context too
+  // The packages that are being loaded now (id#version), and the thread that is loading each. Guarded by loadedPackages,
+  // which is also what a thread that wants one of them waits on (see startLoadingPackage())
+  private final Map<String, Thread> loadingPackages = new HashMap<>();
   private boolean canNoTS;
-  private XVerExtensionManager xverManager;
+  private volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean allowLazyLoading = true;
   private IPackageCacheManager packageCacheManager;
-  @Getter @Setter private ILoaderFactory loaderFactory;
+  @Getter private ILoaderFactory loaderFactory;
   @Getter PackageLoadController packageLoadController;
-  @Getter @Setter private IValidatorFactory validatorFactory;
+  @Getter private IValidatorFactory validatorFactory;
 
   private SimpleWorkerContext(IModelContext context) throws IOException, FHIRException {
     super(context);
@@ -155,6 +158,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     copy(other);
   }
 
+  @Override
+  protected BaseWorkerContext newStagingCopy() throws IOException, FHIRException {
+    return new SimpleWorkerContext(this);
+  }
+
   private SimpleWorkerContext(SimpleWorkerContext other, Locale locale) throws IOException, FHIRException {
     super(other.modelContext, locale);
     copy(other);
@@ -162,16 +170,15 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   
   protected void copy(SimpleWorkerContext other) {
     super.copy(other);
-    binaries.putAll(other.binaries);
+    addBinaries(other);
     version = other.version;
     revision = other.revision;
     date = other.date;
     progress = other.progress;
-    loadedPackages.addAll(other.loadedPackages);
+    loadedPackages.addAll(other.getLoadedPackages());
     canNoTS = other.canNoTS;
-    xverManager = other.xverManager;
+    // not the other's cross-version extension manager: that one works on the other context. This gets its own
     allowLazyLoading = other.allowLazyLoading;
-    questionnaire = other.questionnaire;
     packageCacheManager = other.packageCacheManager;
     loaderFactory = other.loaderFactory;
     packageLoadController = other.packageLoadController.copy();
@@ -358,7 +365,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     else if (name.equals("version.info"))
       readVersionInfo(stream);
     else
-      binaries.put(name, new BytesProvider(FileUtilities.streamToBytesNoClose(stream)));
+      addBinary(name, new BytesProvider(FileUtilities.streamToBytesNoClose(stream)));
     return null;
   }
 
@@ -368,6 +375,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
    * FhirSettings.getTxEcosystem() - or null to use the one server for everything
    */
   public void connectToTSServer(ITerminologyClientFactoryN factory, org.hl7.fhir.services.client.ITerminologyClientN client, String ecosystemUrl) {
+    checkNotSealed("terminology server");
     terminologyClientManager.setFactory(factory);
     if (txLog == null) {
       txLog = client.getLogger();
@@ -397,6 +405,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
    * FhirSettings.getTxEcosystem() - or null to use the one server for everything
    */
   public void connectToTSServer(ITerminologyClientFactoryN factory, String address, String software, String log, String ecosystemUrl) {
+    checkNotSealed("terminology server");
     try {
       terminologyClientManager.setFactory(factory);
       if (log != null) {
@@ -549,7 +558,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     int t = 0;
 
     for (String e : pi.dependencies()) {
-      if (!loadedPackages.contains(e) && !VersionUtilities.isCorePackage(e)) {
+      if (!isPackageLoaded(e) && !VersionUtilities.isCorePackage(e)) {
         NpmPackage npm = pcm.loadPackage(e);
         if (!VersionUtilities.versionMatches(version, npm.fhirVersion())) {
           log.info(formatMessage(I18nConstants.PACKAGE_VERSION_MISMATCH, e, version, npm.fhirVersion(), path));
@@ -562,29 +571,65 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public int loadFromPackageInt(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
-    int t = 0;
     if (progress) {
       log.info("Load Package "+pi.name()+"#"+pi.version()+ (isMaster ? " (Master)" : ""));
     }
-    if (loadedPackages.contains(pi.id()+"#"+pi.version())) {
+    String idAndVer = pi.id()+"#"+pi.version();
+    if (!startLoadingPackage(idAndVer)) {
       return 0;
     }
-    
-    loadedPackages.add(pi.id()+"#"+pi.version());
+    try {
+      return loadStartedPackage(pi, loader, types, isMaster);
+    } finally {
+      finishedLoadingPackage(idAndVer);
+    }
+  }
+
+  private int loadStartedPackage(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
+    int t = 0;
     if (packageTracker != null) {
       packageTracker.packageLoaded(pi.id(), pi.version());
     }
     
-    String of = pi.getFolders().get("package").getFolderPath();
-    if (of != null) {
-      oidSources.add(new OIDSource(of, pi.vid()));
-    }
     
     if ((types == null || types.size() == 0) &&  loader != null) {
       types = loader.getTypes();
     }
-    boolean hasIG = false;
     PackageInformation pii = new PackageInformation(pi, isMaster);
+    if (isSealed()) {
+      // The context is sealed, so what's in the package is frozen as it goes in - and a profile has to have its snapshot
+      // by then, which it may only be able to get from another profile in the package. The package's resources are got
+      // ready together before any of them is added: see addAsSet()
+      final Set<String> typesToLoad = types;
+      final int[] count = new int[1];
+      addAsSet(context -> count[0] = ((SimpleWorkerContext) context).loadPackageResources(pi, loader, typesToLoad, pii));
+      t = count[0];
+    } else {
+      t = loadPackageResources(pi, loader, types, pii);
+    }
+	  for (String s : pi.list("other")) {
+	    addBinary(s, new BytesFromPackageProvider(pi, s));
+	  }
+	  if (version == null) {
+	    version = pi.version();
+	    if (version.equals("current")) {
+	      version = "5.0.0";
+	    }
+	  }
+	  if (loader != null && terminologyClientManager.getFactory() == null) {
+	    terminologyClientManager.setFactory(loader.txFactory());
+	  }
+	  return t;
+	}
+
+  /**
+   * Registers the resources in a package (and that's all: what else loading a package does is in loadFromPackageInt())
+   *
+   * @return how many there were
+   */
+  private int loadPackageResources(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, PackageInformation pii) throws IOException, FHIRException {
+    int t = 0;
+    boolean hasIG = false;
     if (VersionUtilities.isR2Ver(pi.fhirVersion()) || !pi.canLazyLoad() || !allowLazyLoading) {
       // can't lazy load R2 because of valueset/codesystem implementation
       if (types == null || types.size() == 0) {
@@ -641,20 +686,8 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         // log.warn("Problem constructing IG for "+pi.vid()+": "+e.getMessage());
       }
     }
-	  for (String s : pi.list("other")) {
-	    binaries.put(s, new BytesFromPackageProvider(pi, s));
-	  }
-	  if (version == null) {
-	    version = pi.version();
-	    if (version.equals("current")) {
-	      version = "5.0.0";
-	    }
-	  }
-	  if (loader != null && terminologyClientManager.getFactory() == null) {
-	    terminologyClientManager.setFactory(loader.txFactory());
-	  }
-	  return t;
-	}
+    return t;
+  }
 
   private CanonicalResourceProxy makeIgResource(NpmPackage pi) {
     ImplementationGuide ig = new ImplementationGuide();
@@ -707,7 +740,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   @SuppressFBWarnings(value = "REGEX_IMPLICIT_STRING_USAGE", justification = "simple character class split; safe")
   private void readVersionInfo(InputStream stream) throws IOException, DefinitionException {
     byte[] bytes = IOUtils.toByteArray(stream);
-    binaries.put("version.info", new BytesProvider(bytes));
+    addBinary("version.info", new BytesProvider(bytes));
 
     //simple character class split; safe
     String[] vi = new String(bytes).split("\\r?\\n");
@@ -725,26 +758,33 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         date = s.substring(5);
     }
   }
- 
-  public Questionnaire getQuestionnaire() {
-    return questionnaire;
-  }
 
-  public void setQuestionnaire(Questionnaire questionnaire) {
-    this.questionnaire = questionnaire;
-  }
 
- 
-
+  /**
+   * Adds every file in the folder as a binary. This is part of setting the context up: it can't be done once the
+   * context is sealed
+   */
   public void loadBinariesFromFolder(String folder) throws IOException {
+    checkNotSealedForBinaries();
     for (String n : ManagedFileAccess.file(folder).list()) {
-      binaries.put(n, new BytesFromFileProvider(Utilities.path(folder, n)));
+      addBinary(n, new BytesFromFileProvider(Utilities.path(folder, n)));
     }
   }
   
+  /**
+   * Adds every file in the 'other' folder of the package as a binary. This is part of setting the context up: it can't
+   * be done once the context is sealed (loading a package adds its binaries, and that can be done at any time)
+   */
   public void loadBinariesFromFolder(NpmPackage pi) throws IOException {
+    checkNotSealedForBinaries();
     for (String n : pi.list("other")) {
-      binaries.put(n, new BytesFromPackageProvider(pi, n));
+      addBinary(n, new BytesFromPackageProvider(pi, n));
+    }
+  }
+
+  private void checkNotSealedForBinaries() {
+    if (isSealed()) {
+      throw new IllegalStateException("Binaries can't be loaded from a folder once the context is sealed");
     }
   }
   
@@ -804,7 +844,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     if (r instanceof StructureDefinition) {
       StructureDefinition p = (StructureDefinition)r;
       try {
-        cutils.generateSnapshot(p);
+        fillOutSnapshot(p);
       } catch (Exception e) {
         // not sure what to do in this case?
         log.error("Unable to generate snapshot @3 for "+uri+": "+e.getMessage());
@@ -839,10 +879,12 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public void setProgress(boolean progress) {
+    checkNotSealed("progress");
     this.progress = progress;
   }
 
   public void setClock(TimeTracker tt) {
+    checkNotSealed("clock");
     clock = tt;
   }
 
@@ -851,14 +893,130 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public void setCanNoTS(boolean canNoTS) {
+    checkNotSealed("canNoTS");
     this.canNoTS = canNoTS;
   }
 
+  /**
+   * Made when the context is sealed (see prepareForSealing()), so that the threads that share it from then on all
+   * find it there. Before that it's made on first use, and there's only the one thread
+   */
   public XVerExtensionManager getXVer() {
-    if (xverManager == null) {
-      xverManager = XVerExtensionManagerFactory.createExtensionManager(this);
+    XVerExtensionManager x = xverManager;
+    if (x == null) {
+      x = XVerExtensionManagerFactory.createExtensionManager(this);
+      xverManager = x;
     }
-   return xverManager;
+    return x;
+  }
+
+  @Override
+  protected void prepareForSealing() {
+    super.prepareForSealing();
+    getXVer();
+  }
+
+  /**
+   * @return the packages that have been loaded (id#version), as they are now: a copy, that can't be changed, and
+   *   that doesn't change when another package is loaded.
+   *
+   *   A package that another thread is still loading isn't in the list: what's in it can't be used yet. Asking for it
+   *   to be loaded waits until it has been (see loadFromPackageInt()). The packages that the calling thread itself is
+   *   loading are in the list, as they always have been
+   */
+  @Override
+  public List<String> getLoadedPackages() {
+    synchronized (loadedPackages) {
+      List<String> list = new ArrayList<>(loadedPackages);
+      Thread me = Thread.currentThread();
+      for (Map.Entry<String, Thread> e : loadingPackages.entrySet()) {
+        if (e.getValue() == me) {
+          list.add(e.getKey());
+        }
+      }
+      return List.copyOf(list);
+    }
+  }
+
+  /**
+   * @return whether the package has been loaded, or the calling thread is loading it (see getLoadedPackages())
+   */
+  private boolean isPackageLoaded(String idAndVer) {
+    synchronized (loadedPackages) {
+      return loadedPackages.contains(idAndVer) || loadingPackages.get(idAndVer) == Thread.currentThread();
+    }
+  }
+
+  /**
+   * Notes a package as loaded, without loading anything, for a host that has put what's in the package into the
+   * context itself.
+   *
+   * @return false if the package was already loaded, or is being loaded - checked and noted in one step, so that two
+   *   threads don't both go ahead
+   */
+  public boolean markPackageLoaded(String idAndVer) {
+    synchronized (loadedPackages) {
+      if (loadedPackages.contains(idAndVer) || loadingPackages.containsKey(idAndVer)) {
+        return false;
+      }
+      loadedPackages.add(idAndVer);
+      return true;
+    }
+  }
+
+  /**
+   * Claims a package for the calling thread to load. Whoever gets true loads the package, and then must call
+   * finishedLoadingPackage(), whether or not loading worked.
+   *
+   * If another thread is loading the package, this waits until it has finished: loading a package is a lot of work,
+   * and it's not done twice. The wait is not for the context's lock, and it can't be made by a thread that holds the
+   * context's lock: the thread that is loading the package needs that lock to finish.
+   *
+   * @return false if there's nothing to do: the package has been loaded (perhaps by another thread, just now), or the
+   *   calling thread is already loading it
+   */
+  private boolean startLoadingPackage(String idAndVer) {
+    synchronized (loadedPackages) {
+      while (true) {
+        if (loadedPackages.contains(idAndVer)) {
+          return false;
+        }
+        Thread loading = loadingPackages.get(idAndVer);
+        if (loading == null) {
+          loadingPackages.put(idAndVer, Thread.currentThread());
+          return true;
+        }
+        if (loading == Thread.currentThread()) {
+          return false;
+        }
+        if (holdsContextLock()) {
+          throw new IllegalStateException("The package "+idAndVer+" is being loaded by another thread, and this thread can't wait for it, because it holds the context's lock");
+        }
+        try {
+          loadedPackages.wait();
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new FHIRException("Interrupted while waiting for the package "+idAndVer+" to be loaded");
+        }
+      }
+    }
+  }
+
+  /**
+   * The calling thread has finished loading a package that it claimed with startLoadingPackage(). The package counts
+   * as loaded from now, and the threads that are waiting for it carry on.
+   *
+   * That's so even if loading failed: some of the package may be in the context, and loading it again would add
+   * that again. It was the same when a package was noted as loaded before it was loaded
+   */
+  private void finishedLoadingPackage(String idAndVer) {
+    synchronized (loadedPackages) {
+      loadingPackages.remove(idAndVer);
+      if (!loadedPackages.contains(idAndVer)) {
+        loadedPackages.add(idAndVer);
+      }
+      loadedPackages.notifyAll();
+    }
   }
 
   @Override
@@ -868,6 +1026,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   @Override
   public void setPackageManager(IPackageCacheManager packageCacheManager) {
+    checkNotSealed("packageManager");
     this.packageCacheManager = packageCacheManager;
   }
 
@@ -878,25 +1037,25 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   @Override
   public boolean hasPackage(String id, String ver) {
     if (ver == null) {
-      for (String p : loadedPackages) {
+      for (String p : getLoadedPackages()) {
         if (p.startsWith(id+"#")) {
           return true;
         }
       }
       return false;
     } else {    
-      return loadedPackages.contains(id+"#"+ver);
+      return isPackageLoaded(id+"#"+ver);
     }
   }
 
   public boolean hasPackage(String idAndver) {
-    if (loadedPackages.contains(idAndver)) {
+    if (isPackageLoaded(idAndver)) {
       return true;
     }
     // not clear whether the same logic should apply to other cross-version packages?
     if (idAndver.startsWith("hl7.fhir.uv.extensions")) {
       String v = idAndver.substring(idAndver.lastIndexOf("#")+1);
-      for (String s : loadedPackages) {
+      for (String s : getLoadedPackages()) {
         String v2 = s.substring(s.lastIndexOf("#")+1);
         if (s.startsWith("hl7.fhir.uv.extensions.") && VersionUtilities.isSemVerWithWildcards(v) && VersionUtilities.isSemVer(v2,true) && VersionUtilities.versionMatches(v, v2)) {
           return true;
@@ -921,12 +1080,23 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return allowLazyLoading;
   }
 
+  public void setLoaderFactory(ILoaderFactory loaderFactory) {
+    checkNotSealed("loaderFactory");
+    this.loaderFactory = loaderFactory;
+  }
+
+  public void setValidatorFactory(IValidatorFactory validatorFactory) {
+    checkNotSealed("validatorFactory");
+    this.validatorFactory = validatorFactory;
+  }
+
   public void setAllowLazyLoading(boolean allowLazyLoading) {
+    checkNotSealed("allowLazyLoading");
     this.allowLazyLoading = allowLazyLoading;
   }
 
   public String loadedPackageSummary() {
-     return loadedPackages.toString();
+     return getLoadedPackages().toString();
   }
 
   @Override

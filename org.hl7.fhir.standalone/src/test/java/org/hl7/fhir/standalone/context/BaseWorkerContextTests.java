@@ -872,6 +872,27 @@ public class BaseWorkerContextTests {
     Mockito.verify(terminologyCache).cacheExpansion(cacheToken, actualExpansionResult, true);
   }
 
+  @Test
+  void unloadKeepsTheDefinitions() {
+    String url = "http://example.org/cs/unload";
+    CodeSystem cs = codeSystem(url, "1.0.0", "a");
+    String otherUrl = "http://example.org/ActivityDefinition/unload";
+    ActivityDefinition other = new ActivityDefinition(); // a resource of a type that no manager holds
+    other.setId("a1");
+    other.setUrl(otherUrl);
+    context.cacheResource(cs);
+    context.cacheResource(other);
+    assertEquals(1, context.fetchResourceVersions(Resource.class, url).size());
+    assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
+
+    context.unload();
+    // the definitions can still be fetched: from the managers, and from the index across them
+    assertEquals(1, context.fetchResourceVersions(Resource.class, url).size());
+    assertSame(cs, context.fetchResource(CodeSystem.class, url));
+    assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
+    assertFalse(context.fetchResourcesByType(CodeSystem.class).isEmpty());
+  }
+
   private static CodeSystem codeSystem(String url, String display) {
     CodeSystem cs = new CodeSystem();
     cs.setId(Integer.toHexString(url.hashCode()));

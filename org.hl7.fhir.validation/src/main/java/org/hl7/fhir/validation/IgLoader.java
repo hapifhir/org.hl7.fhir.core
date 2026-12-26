@@ -566,10 +566,10 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       if (s.endsWith(".x") && s.length() > 2) {
         String packageMajorMinor = s.substring(0, s.length() - 2);
         boolean found = false;
-        for (int i = 0; i < getContext().getLoadedPackages().size() && !found; ++i) {
-          String loadedPackage = getContext().getLoadedPackages().get(i);
+        for (String loadedPackage : getContext().getLoadedPackages()) {
           if (loadedPackage.startsWith(packageMajorMinor)) {
             found = true;
+            break;
           }
         }
         if (found)

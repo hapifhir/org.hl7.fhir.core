@@ -197,7 +197,8 @@ public class OperationDefinition10_50 {
         // R5 renamed Any to Resource
         tgt.setType(Enumerations.FHIRTypes.fromCode("Any".equals(src.getType()) ? "Resource" : src.getType()));
     }
-    tgt.addTargetProfile(src.getProfile().getReference());
+    if (src.hasProfile() && src.getProfile().hasReference())
+      tgt.addTargetProfile(src.getProfile().getReference());
     if (src.hasBinding())
       tgt.setBinding(convertOperationDefinitionParameterBindingComponent(src.getBinding()));
     for (org.hl7.fhir.dstu2.model.OperationDefinition.OperationDefinitionParameterComponent t : src.getPart())

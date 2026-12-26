@@ -6,7 +6,9 @@ import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
 import org.slf4j.event.Level;
 
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -15,13 +17,19 @@ public class Slf4JLoggingService implements org.hl7.fhir.utilities.logging.ILogg
 
   private final Logger logger;
 
-  static final Map<LogCategory, Marker> markers = new HashMap<>();
+  // filled once, when the class is loaded, and not changed after that: it's read from any thread
+  static final Map<LogCategory, Marker> markers = buildMarkers();
+
+  private static Map<LogCategory, Marker> buildMarkers() {
+    Map<LogCategory, Marker> res = new EnumMap<>(LogCategory.class);
+    for (LogCategory c : LogCategory.values()) {
+      res.put(c, MarkerFactory.getMarker(c.name().toLowerCase(Locale.ROOT)));
+    }
+    return Collections.unmodifiableMap(res);
+  }
 
   private static Marker getMarker(LogCategory category) {
-    return markers.computeIfAbsent(category, c -> {
-      String markerName = c.name().toLowerCase();
-      return MarkerFactory.getMarker(markerName);
-    });
+    return markers.get(category);
   }
 
   @Override
@@ -31,7 +39,7 @@ public class Slf4JLoggingService implements org.hl7.fhir.utilities.logging.ILogg
 
   @Override
   public void logDebugMessage(LogCategory category, String message) {
-    logger.makeLoggingEventBuilder(Level.DEBUG)
+    logger.atLevel(Level.DEBUG)
       .addMarker(getMarker(category))
       .setMessage(message)
       .log();

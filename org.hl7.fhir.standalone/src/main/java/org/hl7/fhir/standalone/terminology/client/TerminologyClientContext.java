@@ -116,7 +116,7 @@ public class TerminologyClientContext {
   // The server's cache - its id, what it holds, and the rules for using it - is the client's: kept by the client's
   // coordinator, shared with every other context on the same client (see ServerCacheCoordinator)
   private final ServerCacheCoordinator coordinator;
-  // Whether this context started the cache, or tried to (and so ends it at shutdown), as opposed to using one another context on
+  // Whether this context started the cache, or tried to (and so ends it when its last holder releases it), as opposed to using one another context on
   // the client started, or one the client was given. Guarded by this object's lock
   private boolean startedCache;
   private final boolean useRecordedMetadata;
@@ -124,15 +124,15 @@ public class TerminologyClientContext {
   // created if it started from recorded metadata (see connect())
   private volatile boolean connected;
   private final Object connectLock = new Object(); // held while connecting; the other requests wait
-  // Lifecycle: set once by shutdown(), never cleared. After shutdown the context
-  // must not be used for further requests (see shutdown()).
+  // Lifecycle: set once, when the last holder calls release(), and never cleared. After that the context
+  // must not be used for further requests (see release()).
   private volatile boolean isShutdown; // written under this object's lock; read by usingCache() and getCacheId() without it
   // How many TerminologyClientManagers currently hold this context. One context
   // object can be in several managers at once, because TerminologyClientManager.copy
   // shares the server list by reference rather than rebuilding it - so a worker
   // context built by copying another shares its servers, and its caches, with the
   // original. The server-side cache belongs to all of them jointly, so it is only
-  // released when the LAST holder lets go (see shutdown()); whichever manager is
+  // released when the LAST holder lets go (see release()); whichever manager is
   // torn down first must not pull the cache out from under the others.
   private int holders = 1;
   private final ILoggingService logger;
@@ -203,7 +203,7 @@ public class TerminologyClientContext {
         }
       }
       if (late && started) {
-        // the context was shut down while it was connecting, so shutdown() didn't end this cache
+        // the context was shut down while it was connecting, so release() didn't end this cache
         coordinator.end(client);
       }
       connected = true;
@@ -436,10 +436,10 @@ public class TerminologyClientContext {
 
   /**
    * Take an additional hold on this context, because another manager is about to
-   * start using it (see TerminologyClientManager.copy). Balanced by one shutdown().
+   * start using it (see TerminologyClientManager.copy). Balanced by one release().
    *
    * Called by TerminologyClientManager only; a caller that retains without ever
-   * shutting down simply leaves the cache to the server's idle timeout, which is
+   * releasing simply leaves the cache to the server's idle timeout, which is
    * the safe direction to fail in.
    */
   synchronized public void retain() {
@@ -474,10 +474,10 @@ public class TerminologyClientContext {
    * Idempotent once fully shut down, because this is reached from best-effort
    * teardown paths (e.g. BaseWorkerContext.unload()) that must be safe to run more
    * than once - though each MANAGER must call it exactly once, or the count is wrong;
-   * TerminologyClientManager.shutdown() guards that. After the final shutdown the
+   * TerminologyClientManager.shutdown() guards that. After the final release the
    * context must not be used for further requests.
    */
-  public void shutdown() {
+  public void release() {
     synchronized (this) {
       if (isShutdown) {
         return;

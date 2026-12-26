@@ -70,7 +70,8 @@ public class CapabilityStatement50_N {
     for (org.hl7.fhir.r5.model.CodeType t : src.getFormat())
       tgt.getFormatList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.r5.model.CodeType t : src.getPatchFormat())
-      tgt.getPatchFormatList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepUnknownR5Code(t, convertPatchMimeTypes(t), src.fhirType(), "patchFormat"));
+      if (!t.isEmpty())
+        tgt.getPatchFormatList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.keepUnknownR5Code(t, convertPatchMimeTypes(t), src.fhirType(), "patchFormat"));
     for (org.hl7.fhir.r5.model.CodeType t : src.getAcceptLanguage())
       tgt.getAcceptLanguageList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.r5.model.CanonicalType t : src.getImplementationGuide())
@@ -142,7 +143,8 @@ public class CapabilityStatement50_N {
     for (org.hl7.fhir.model.core.CodeType t : src.getFormatList())
       tgt.getFormat().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList())
-      tgt.getPatchFormat().add(restorePatchFormat(convertPatchMimeTypes(t), src.fhirType()));
+      if (!t.isEmpty())
+        tgt.getPatchFormat().add(restorePatchFormat(convertPatchMimeTypes(t), src.fhirType()));
     for (org.hl7.fhir.model.core.CodeType t : src.getAcceptLanguageList())
       tgt.getAcceptLanguage().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.model.core.CanonicalType t : src.getImplementationGuideList())
@@ -330,7 +332,8 @@ public class CapabilityStatement50_N {
     if (src.hasConditionalDelete())
       tgt.setConditionalDeleteElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CapabilityStatement.ReferenceHandlingPolicy> t : src.getReferencePolicy())
-      tgt.getReferencePolicyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
+      if (!t.isEmpty())
+        tgt.getReferencePolicyList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
     for (org.hl7.fhir.r5.model.StringType t : src.getSearchInclude())
       tgt.getSearchIncludeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.r5.model.StringType t : src.getSearchRevInclude())
@@ -376,7 +379,8 @@ public class CapabilityStatement50_N {
     if (src.hasConditionalDelete())
       tgt.setConditionalDeleteElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CapabilityStatement.ReferenceHandlingPolicy> t : src.getReferencePolicyList())
-      tgt.getReferencePolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
+      if (!t.isEmpty())
+        tgt.getReferencePolicy().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertReferenceHandlingPolicy(t), src.fhirType(), "referencePolicy"));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchIncludeList())
       tgt.getSearchInclude().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchRevIncludeList())

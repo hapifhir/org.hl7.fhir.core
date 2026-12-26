@@ -4336,10 +4336,19 @@ public class StructureDefinitionRenderer extends ResourceRenderer {
       sdCache = new HashMap<String, ElementDefinition>(); 
       sdMapCache.put(url, sdCache); 
       String webroot = sd.getUserString(UserDataNames.render_webroot); 
-      for (ElementDefinition e : sd.getSnapshot().getElement()) { 
-        context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, e, sd, false); 
-        sdCache.put(e.getId(), e); 
-      } 
+      // The links are rewritten in a copy of each element, and it's the copy that is compared against. The element
+      // itself belongs to a definition that is shared with everything else that renders or validates against it
+      boolean oldCopyUserData = Base.isCopyUserData();
+      Base.setCopyUserData(true);
+      try {
+        for (ElementDefinition e : sd.getSnapshot().getElement()) { 
+          ElementDefinition copy = e.copy();
+          context.getProfileUtilities().updateURLs(sd.getUrl(), webroot, copy, sd, false); 
+          sdCache.put(copy.getId(), copy); 
+        } 
+      } finally {
+        Base.setCopyUserData(oldCopyUserData);
+      }
     } 
     return sdCache.get(id); 
   } 

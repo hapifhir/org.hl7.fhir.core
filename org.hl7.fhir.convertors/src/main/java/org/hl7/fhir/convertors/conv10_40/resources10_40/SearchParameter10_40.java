@@ -74,7 +74,8 @@ public class SearchParameter10_40 {
       tgt.setPurpose(src.getRequirements());
     if (src.hasCodeElement())
       tgt.setCodeElement(Code10_40.convertCode(src.getCodeElement()));
-    tgt.addBase(src.getBase());
+    if (src.hasBase())
+      tgt.addBase(src.getBase());
     if (src.hasType())
       tgt.setTypeElement(Enumerations10_40.convertSearchParamType(src.getTypeElement()));
     if (src.hasDescription())

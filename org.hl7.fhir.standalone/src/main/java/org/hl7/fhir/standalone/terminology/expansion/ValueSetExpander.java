@@ -1515,7 +1515,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
   private ValueSet importValueSet(WorkingContext wc, String value, Element valueCtxt, ValueSetExpansionComponent exp, Parameters expParams, boolean noInactive, ValueSet valueSet) throws OperationIsTooCostly, TerminologyServiceException, FileNotFoundException, IOException, FHIRFormatError {
     if (value == null)
       throw fail(I18nConstants.VS_EXP_IMPORT_NULL);
-    String url = getCu().pinValueSet(value, expParams);
+    String url = ValueSetUtilities.pinValueSet(value, expParams);
     ValueSet vs = context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRulesBase(valueCtxt), null, valueSet);
     if (vs == null) {
       boolean pinned = !url.equals(value);
@@ -1609,7 +1609,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
   private ValueSet importValueSetForExclude(WorkingContext wc, String value, Element valueCtxt, ValueSetExpansionComponent exp, Parameters expParams, boolean noInactive, ValueSet valueSet) throws OperationIsTooCostly, TerminologyServiceException, FileNotFoundException, IOException, FHIRFormatError {
     if (value == null)
       throw fail(I18nConstants.VS_EXP_IMPORT_NULL_X);
-    String url = getCu().pinValueSet(value, expParams);
+    String url = ValueSetUtilities.pinValueSet(value, expParams);
     ValueSet vs = context.findTxResource(ValueSet.class, url, ExtensionUtilities.getVersionResolutionRules(valueCtxt),null, valueSet);
     if (vs == null) {
       boolean pinned = !url.equals(value);

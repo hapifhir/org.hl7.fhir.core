@@ -75,9 +75,11 @@ The R6 modules are divided along a threading contract, and this is part of why t
   utilities and renderers that work on them, may be shared between threads. So anything cached on a resource -
   including anything put in `userData` - has to be published safely, and derived state must not be accumulated
   into a shared mutable collection.
-* **org.hl7.fhir.standalone** is not thread safe, and is not meant to be. The worker context, the canonical
-  resource manager and the terminology services in it assume a single thread, and do things such as loading a
-  resource lazily and deriving from it on first use.
+* **org.hl7.fhir.standalone** is meant to be thread safe once its worker context is sealed
+  (`BaseWorkerContext.seal()`): a sealed context freezes everything it hands out. That work is not finished, and
+  it is not yet safe to rely on: for now, treat the worker context, the canonical resource manager and the
+  terminology services in it as for a single thread. A context that isn't sealed assumes a single thread, and does
+  things such as loading a resource lazily and deriving from it on first use.
 
 One precondition goes with this: snapshots must be generated before multi-threaded use begins. Snapshot
 generation writes derived state onto the definitions it processes, so it is not safe to generate a snapshot

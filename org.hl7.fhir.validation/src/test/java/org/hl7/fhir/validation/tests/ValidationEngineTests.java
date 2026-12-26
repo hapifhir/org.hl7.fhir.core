@@ -414,10 +414,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -438,10 +440,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -464,10 +468,12 @@ public class ValidationEngineTests {
     String folder = setupFolder();
     try {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       fetcher.setResolutionContext("file:"+folder);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -488,10 +494,12 @@ public class ValidationEngineTests {
   @Test
   public void testResolveAbsoluteValid() throws Exception {
     ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1", new InstanceValidatorParameters().setShowMessagesFromReferences(true)));
+    ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
     StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
     ve.setFetcher(fetcher);
     ve.getContext().setLocator(fetcher);
     ve.setPolicyAdvisor(fetcher);
+    ve.prepare();
 
     fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
     ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
@@ -508,10 +516,12 @@ public class ValidationEngineTests {
   @Test
   public void testResolveAbsoluteInvalid() throws Exception {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));
@@ -527,10 +537,12 @@ public class ValidationEngineTests {
   @Test
   void testResolveAbsoluteError() throws Exception {
       ValidationEngine ve = track(TestUtilities.getValidationEngine("hl7.fhir.r4.core#4.0.1", DEF_TX, FhirPublication.R4, "4.0.1"));
+      ve = track(new ValidationEngine(ve)); // the engine is sealed, and takes no new locator. A copy of it does, until it is sealed too
       StandAloneValidatorFetcher fetcher = new StandAloneValidatorFetcher(ve.getPcm(), ve.getContext(), ve);
       ve.setFetcher(fetcher);
       ve.getContext().setLocator(fetcher);
       ve.setPolicyAdvisor(fetcher);
+      ve.prepare();
       fetcher.setReferencePolicy(ReferenceValidationPolicy.CHECK_VALID);
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Observation.json")));
       ve.seeResource(new JsonParser(ve.getContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("validator", "resolution", "StructureDefinition-Patient.json")));

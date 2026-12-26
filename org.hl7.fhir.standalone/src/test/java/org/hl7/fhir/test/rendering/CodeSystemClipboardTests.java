@@ -46,7 +46,7 @@ class CodeSystemClipboardTests {
     rc.setTimeZoneId(ZoneId.of("Australia/Sydney"));
     rc.setTesting(true);
     rc.setCopyButton(true);
-    return new RendererFactory().factory(cs, rc).buildNarrative(ResourceWrapper.forResource(rc.getContextUtilities(), cs));
+    return new RendererFactory().factory(cs, rc).buildNarrative(ResourceWrapper.forResource(rc.getWorker(), cs));
   }
 
   private static XhtmlNode find(XhtmlNode x, String attribute) {
