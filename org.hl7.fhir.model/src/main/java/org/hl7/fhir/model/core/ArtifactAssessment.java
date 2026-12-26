@@ -194,6 +194,8 @@ public class ArtifactAssessment extends DomainResource {
         throw new FHIRException("Unknown ArtifactAssessmentDisposition code '"+codeString+"'");
         }
     public String toCode(ArtifactAssessmentDisposition code) {
+      if (code == ArtifactAssessmentDisposition.NULL)
+        return null;
       if (code == ArtifactAssessmentDisposition.UNRESOLVED)
         return "unresolved";
       if (code == ArtifactAssessmentDisposition.NOTPERSUASIVE)
@@ -415,6 +417,8 @@ public class ArtifactAssessment extends DomainResource {
         throw new FHIRException("Unknown ArtifactAssessmentWorkflowStatus code '"+codeString+"'");
         }
     public String toCode(ArtifactAssessmentWorkflowStatus code) {
+      if (code == ArtifactAssessmentWorkflowStatus.NULL)
+        return null;
       if (code == ArtifactAssessmentWorkflowStatus.SUBMITTED)
         return "submitted";
       if (code == ArtifactAssessmentWorkflowStatus.TRIAGED)

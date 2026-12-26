@@ -250,6 +250,8 @@ public class MedicationDispense extends DomainResource {
         throw new FHIRException("Unknown MedicationDispenseStatusCodes code '"+codeString+"'");
         }
     public String toCode(MedicationDispenseStatusCodes code) {
+      if (code == MedicationDispenseStatusCodes.NULL)
+        return null;
       if (code == MedicationDispenseStatusCodes.PREPARATION)
         return "preparation";
       if (code == MedicationDispenseStatusCodes.INPROGRESS)

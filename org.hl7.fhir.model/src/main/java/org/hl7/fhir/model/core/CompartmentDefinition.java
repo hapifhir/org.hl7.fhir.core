@@ -227,6 +227,8 @@ public class CompartmentDefinition extends CanonicalResource {
         throw new FHIRException("Unknown CompartmentType code '"+codeString+"'");
         }
     public String toCode(CompartmentType code) {
+      if (code == CompartmentType.NULL)
+        return null;
       if (code == CompartmentType.PATIENT)
         return "Patient";
       if (code == CompartmentType.ENCOUNTER)
@@ -3200,6 +3202,8 @@ public class CompartmentDefinition extends CanonicalResource {
         throw new FHIRException("Unknown ExtendedResourceTypes code '"+codeString+"'");
         }
     public String toCode(ExtendedResourceTypes code) {
+      if (code == ExtendedResourceTypes.NULL)
+        return null;
       if (code == ExtendedResourceTypes.ACCOUNT)
         return "Account";
       if (code == ExtendedResourceTypes.ACTIVITYDEFINITION)

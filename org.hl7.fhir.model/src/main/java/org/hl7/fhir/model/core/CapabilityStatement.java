@@ -167,6 +167,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown ConditionalDeleteStatus code '"+codeString+"'");
         }
     public String toCode(ConditionalDeleteStatus code) {
+      if (code == ConditionalDeleteStatus.NULL)
+        return null;
       if (code == ConditionalDeleteStatus.NOTSUPPORTED)
         return "not-supported";
       if (code == ConditionalDeleteStatus.SINGLE)
@@ -300,6 +302,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown ConditionalReadStatus code '"+codeString+"'");
         }
     public String toCode(ConditionalReadStatus code) {
+      if (code == ConditionalReadStatus.NULL)
+        return null;
       if (code == ConditionalReadStatus.NOTSUPPORTED)
         return "not-supported";
       if (code == ConditionalReadStatus.MODIFIEDSINCE)
@@ -407,6 +411,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown DocumentMode code '"+codeString+"'");
         }
     public String toCode(DocumentMode code) {
+      if (code == DocumentMode.NULL)
+        return null;
       if (code == DocumentMode.PRODUCER)
         return "producer";
       if (code == DocumentMode.CONSUMER)
@@ -510,6 +516,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown EventCapabilityMode code '"+codeString+"'");
         }
     public String toCode(EventCapabilityMode code) {
+      if (code == EventCapabilityMode.NULL)
+        return null;
       if (code == EventCapabilityMode.SENDER)
         return "sender";
       if (code == EventCapabilityMode.RECEIVER)
@@ -655,6 +663,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown PatchMimeTypes code '"+codeString+"'");
         }
     public String toCode(PatchMimeTypes code) {
+      if (code == PatchMimeTypes.NULL)
+        return null;
       if (code == PatchMimeTypes.APPLICATION_FHIRXML)
         return "application/fhir+xml";
       if (code == PatchMimeTypes.APPLICATION_FHIRJSON)
@@ -806,6 +816,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown ReferenceHandlingPolicy code '"+codeString+"'");
         }
     public String toCode(ReferenceHandlingPolicy code) {
+      if (code == ReferenceHandlingPolicy.NULL)
+        return null;
       if (code == ReferenceHandlingPolicy.LITERAL)
         return "literal";
       if (code == ReferenceHandlingPolicy.LOGICAL)
@@ -929,6 +941,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown ResourceVersionPolicy code '"+codeString+"'");
         }
     public String toCode(ResourceVersionPolicy code) {
+      if (code == ResourceVersionPolicy.NULL)
+        return null;
       if (code == ResourceVersionPolicy.NOVERSION)
         return "no-version";
       if (code == ResourceVersionPolicy.VERSIONED)
@@ -1034,6 +1048,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown RestfulCapabilityMode code '"+codeString+"'");
         }
     public String toCode(RestfulCapabilityMode code) {
+      if (code == RestfulCapabilityMode.NULL)
+        return null;
       if (code == RestfulCapabilityMode.CLIENT)
         return "client";
       if (code == RestfulCapabilityMode.SERVER)
@@ -1165,6 +1181,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown SystemRestfulInteraction code '"+codeString+"'");
         }
     public String toCode(SystemRestfulInteraction code) {
+      if (code == SystemRestfulInteraction.NULL)
+        return null;
       if (code == SystemRestfulInteraction.TRANSACTION)
         return "transaction";
       if (code == SystemRestfulInteraction.BATCH)
@@ -1468,6 +1486,8 @@ public class CapabilityStatement extends CanonicalResource implements IBaseConfo
         throw new FHIRException("Unknown TypeRestfulInteraction code '"+codeString+"'");
         }
     public String toCode(TypeRestfulInteraction code) {
+      if (code == TypeRestfulInteraction.NULL)
+        return null;
       if (code == TypeRestfulInteraction.READ)
         return "read";
       if (code == TypeRestfulInteraction.VREAD)

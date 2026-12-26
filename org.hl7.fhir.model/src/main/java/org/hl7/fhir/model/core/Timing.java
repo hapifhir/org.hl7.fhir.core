@@ -501,6 +501,8 @@ public class Timing extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown EventTiming code '"+codeString+"'");
         }
     public String toCode(EventTiming code) {
+      if (code == EventTiming.NULL)
+        return null;
       if (code == EventTiming.MORN)
         return "MORN";
       if (code == EventTiming.MORN_EARLY)
@@ -724,6 +726,8 @@ public class Timing extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown UnitsOfTime code '"+codeString+"'");
         }
     public String toCode(UnitsOfTime code) {
+      if (code == UnitsOfTime.NULL)
+        return null;
       if (code == UnitsOfTime.S)
         return "s";
       if (code == UnitsOfTime.MIN)

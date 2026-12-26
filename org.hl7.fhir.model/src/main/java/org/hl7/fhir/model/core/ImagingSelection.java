@@ -209,6 +209,8 @@ public class ImagingSelection extends DomainResource {
         throw new FHIRException("Unknown ImagingSelection2DGraphicType code '"+codeString+"'");
         }
     public String toCode(ImagingSelection2DGraphicType code) {
+      if (code == ImagingSelection2DGraphicType.NULL)
+        return null;
       if (code == ImagingSelection2DGraphicType.POINT)
         return "point";
       if (code == ImagingSelection2DGraphicType.POLYLINE)
@@ -390,6 +392,8 @@ public class ImagingSelection extends DomainResource {
         throw new FHIRException("Unknown ImagingSelection3DGraphicType code '"+codeString+"'");
         }
     public String toCode(ImagingSelection3DGraphicType code) {
+      if (code == ImagingSelection3DGraphicType.NULL)
+        return null;
       if (code == ImagingSelection3DGraphicType.POINT)
         return "point";
       if (code == ImagingSelection3DGraphicType.MULTIPOINT)
@@ -531,6 +535,8 @@ public class ImagingSelection extends DomainResource {
         throw new FHIRException("Unknown ImagingSelectionStatus code '"+codeString+"'");
         }
     public String toCode(ImagingSelectionStatus code) {
+      if (code == ImagingSelectionStatus.NULL)
+        return null;
       if (code == ImagingSelectionStatus.AVAILABLE)
         return "available";
       if (code == ImagingSelectionStatus.ENTEREDINERROR)

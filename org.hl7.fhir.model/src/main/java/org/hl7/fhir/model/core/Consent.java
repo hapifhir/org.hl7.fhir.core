@@ -180,6 +180,8 @@ public class Consent extends DomainResource {
         throw new FHIRException("Unknown ConsentDataMeaning code '"+codeString+"'");
         }
     public String toCode(ConsentDataMeaning code) {
+      if (code == ConsentDataMeaning.NULL)
+        return null;
       if (code == ConsentDataMeaning.INSTANCE)
         return "instance";
       if (code == ConsentDataMeaning.RELATED)
@@ -287,6 +289,8 @@ public class Consent extends DomainResource {
         throw new FHIRException("Unknown ConsentProvisionType code '"+codeString+"'");
         }
     public String toCode(ConsentProvisionType code) {
+      if (code == ConsentProvisionType.NULL)
+        return null;
       if (code == ConsentProvisionType.DENY)
         return "deny";
       if (code == ConsentProvisionType.PERMIT)
@@ -446,6 +450,8 @@ public class Consent extends DomainResource {
         throw new FHIRException("Unknown ConsentState code '"+codeString+"'");
         }
     public String toCode(ConsentState code) {
+      if (code == ConsentState.NULL)
+        return null;
       if (code == ConsentState.DRAFT)
         return "draft";
       if (code == ConsentState.ACTIVE)

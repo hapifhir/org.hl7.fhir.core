@@ -194,6 +194,8 @@ public class DetectedIssue extends DomainResource {
         throw new FHIRException("Unknown DetectedIssueStatus code '"+codeString+"'");
         }
     public String toCode(DetectedIssueStatus code) {
+      if (code == DetectedIssueStatus.NULL)
+        return null;
       if (code == DetectedIssueStatus.PRELIMINARY)
         return "preliminary";
       if (code == DetectedIssueStatus.FINAL)

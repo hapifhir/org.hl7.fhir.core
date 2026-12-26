@@ -180,6 +180,8 @@ public class Encounter extends DomainResource {
         throw new FHIRException("Unknown EncounterLocationStatus code '"+codeString+"'");
         }
     public String toCode(EncounterLocationStatus code) {
+      if (code == EncounterLocationStatus.NULL)
+        return null;
       if (code == EncounterLocationStatus.PLANNED)
         return "planned";
       if (code == EncounterLocationStatus.ACTIVE)
@@ -385,6 +387,8 @@ public class Encounter extends DomainResource {
         throw new FHIRException("Unknown EncounterStatus code '"+codeString+"'");
         }
     public String toCode(EncounterStatus code) {
+      if (code == EncounterStatus.NULL)
+        return null;
       if (code == EncounterStatus.PLANNED)
         return "planned";
       if (code == EncounterStatus.INPROGRESS)

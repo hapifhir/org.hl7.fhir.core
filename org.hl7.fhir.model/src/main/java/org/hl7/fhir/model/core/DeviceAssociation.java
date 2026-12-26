@@ -180,6 +180,8 @@ public class DeviceAssociation extends DomainResource {
         throw new FHIRException("Unknown DeviceAssociationStatusCodes code '"+codeString+"'");
         }
     public String toCode(DeviceAssociationStatusCodes code) {
+      if (code == DeviceAssociationStatusCodes.NULL)
+        return null;
       if (code == DeviceAssociationStatusCodes.ACTIVE)
         return "active";
       if (code == DeviceAssociationStatusCodes.INACTIVE)

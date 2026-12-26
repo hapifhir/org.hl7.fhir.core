@@ -248,6 +248,8 @@ public class TriggerDefinition extends DataType implements ICompositeType {
         throw new FHIRException("Unknown TriggerType code '"+codeString+"'");
         }
     public String toCode(TriggerType code) {
+      if (code == TriggerType.NULL)
+        return null;
       if (code == TriggerType.NAMEDEVENT)
         return "named-event";
       if (code == TriggerType.PERIODIC)

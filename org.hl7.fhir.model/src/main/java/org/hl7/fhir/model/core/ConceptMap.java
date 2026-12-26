@@ -194,6 +194,8 @@ public class ConceptMap extends MetadataResource {
         throw new FHIRException("Unknown ConceptMapAttributeType code '"+codeString+"'");
         }
     public String toCode(ConceptMapAttributeType code) {
+      if (code == ConceptMapAttributeType.NULL)
+        return null;
       if (code == ConceptMapAttributeType.CODE)
         return "code";
       if (code == ConceptMapAttributeType.CODING)
@@ -317,6 +319,8 @@ public class ConceptMap extends MetadataResource {
         throw new FHIRException("Unknown ConceptMapGroupUnmappedMode code '"+codeString+"'");
         }
     public String toCode(ConceptMapGroupUnmappedMode code) {
+      if (code == ConceptMapGroupUnmappedMode.NULL)
+        return null;
       if (code == ConceptMapGroupUnmappedMode.USESOURCECODE)
         return "use-source-code";
       if (code == ConceptMapGroupUnmappedMode.FIXED)
@@ -492,6 +496,8 @@ public class ConceptMap extends MetadataResource {
         throw new FHIRException("Unknown ConceptMapPropertyType code '"+codeString+"'");
         }
     public String toCode(ConceptMapPropertyType code) {
+      if (code == ConceptMapPropertyType.NULL)
+        return null;
       if (code == ConceptMapPropertyType.CODING)
         return "Coding";
       if (code == ConceptMapPropertyType.STRING)

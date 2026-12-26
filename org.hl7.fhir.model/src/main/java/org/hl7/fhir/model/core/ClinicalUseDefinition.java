@@ -194,6 +194,8 @@ public class ClinicalUseDefinition extends DomainResource {
         throw new FHIRException("Unknown ClinicalUseDefinitionType code '"+codeString+"'");
         }
     public String toCode(ClinicalUseDefinitionType code) {
+      if (code == ClinicalUseDefinitionType.NULL)
+        return null;
       if (code == ClinicalUseDefinitionType.INDICATION)
         return "indication";
       if (code == ClinicalUseDefinitionType.CONTRAINDICATION)

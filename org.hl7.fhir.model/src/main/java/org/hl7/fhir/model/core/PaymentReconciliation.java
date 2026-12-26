@@ -166,6 +166,8 @@ public class PaymentReconciliation extends DomainResource {
         throw new FHIRException("Unknown NoteType code '"+codeString+"'");
         }
     public String toCode(NoteType code) {
+      if (code == NoteType.NULL)
+        return null;
       if (code == NoteType.DISPLAY)
         return "display";
       if (code == NoteType.PRINT)
@@ -299,6 +301,8 @@ public class PaymentReconciliation extends DomainResource {
         throw new FHIRException("Unknown PaymentOutcome code '"+codeString+"'");
         }
     public String toCode(PaymentOutcome code) {
+      if (code == PaymentOutcome.NULL)
+        return null;
       if (code == PaymentOutcome.QUEUED)
         return "queued";
       if (code == PaymentOutcome.COMPLETE)

@@ -25,7 +25,7 @@ public class ElementDefinition10_40 {
     org.hl7.fhir.r4.model.ElementDefinition tgt = new org.hl7.fhir.r4.model.ElementDefinition();
     ConversionContext10_40.INSTANCE.getVersionConvertor_10_40().copyElement(src, tgt);
     if (src.hasPathElement()) tgt.setPathElement(String10_40.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition10_40::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition10_40::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasName()) {
       if (slicePaths.contains(src.getPath())) tgt.setSliceNameElement(String10_40.convertString(src.getNameElement()));
       if (src.hasNameElement()) tgt.setIdElement(String10_40.convertString(src.getNameElement()));
@@ -82,7 +82,7 @@ public class ElementDefinition10_40 {
     org.hl7.fhir.dstu2.model.ElementDefinition tgt = new org.hl7.fhir.dstu2.model.ElementDefinition();
     ConversionContext10_40.INSTANCE.getVersionConvertor_10_40().copyElement(src, tgt);
     if (src.hasPathElement()) tgt.setPathElement(String10_40.convertString(src.getPathElement()));
-    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition10_40::convertPropertyRepresentation).collect(Collectors.toList()));
+    tgt.setRepresentation(src.getRepresentation().stream().map(ElementDefinition10_40::convertPropertyRepresentation).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasSliceName()) tgt.setNameElement(String10_40.convertString(src.getSliceNameElement()));
     else tgt.setNameElement(String10_40.convertString(src.getIdElement()));
     if (src.hasLabelElement()) tgt.setLabelElement(String10_40.convertString(src.getLabelElement()));

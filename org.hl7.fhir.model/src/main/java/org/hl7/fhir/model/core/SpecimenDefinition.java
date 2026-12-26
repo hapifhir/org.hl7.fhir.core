@@ -152,6 +152,8 @@ public class SpecimenDefinition extends DomainResource {
         throw new FHIRException("Unknown SpecimenContainedPreference code '"+codeString+"'");
         }
     public String toCode(SpecimenContainedPreference code) {
+      if (code == SpecimenContainedPreference.NULL)
+        return null;
       if (code == SpecimenContainedPreference.PREFERRED)
         return "preferred";
       if (code == SpecimenContainedPreference.ALTERNATE)

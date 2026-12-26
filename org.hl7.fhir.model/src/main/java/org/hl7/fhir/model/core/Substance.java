@@ -166,6 +166,8 @@ public class Substance extends DomainResource {
         throw new FHIRException("Unknown FHIRSubstanceStatus code '"+codeString+"'");
         }
     public String toCode(FHIRSubstanceStatus code) {
+      if (code == FHIRSubstanceStatus.NULL)
+        return null;
       if (code == FHIRSubstanceStatus.ACTIVE)
         return "active";
       if (code == FHIRSubstanceStatus.INACTIVE)

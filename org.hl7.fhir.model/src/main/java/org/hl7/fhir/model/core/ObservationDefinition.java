@@ -278,6 +278,8 @@ public class ObservationDefinition extends DomainResource {
         throw new FHIRException("Unknown ObservationDataType code '"+codeString+"'");
         }
     public String toCode(ObservationDataType code) {
+      if (code == ObservationDataType.NULL)
+        return null;
       if (code == ObservationDataType.QUANTITY)
         return "Quantity";
       if (code == ObservationDataType.CODEABLECONCEPT)
@@ -413,6 +415,8 @@ public class ObservationDefinition extends DomainResource {
         throw new FHIRException("Unknown ObservationRangeCategory code '"+codeString+"'");
         }
     public String toCode(ObservationRangeCategory code) {
+      if (code == ObservationRangeCategory.NULL)
+        return null;
       if (code == ObservationRangeCategory.REFERENCE)
         return "reference";
       if (code == ObservationRangeCategory.CRITICAL)

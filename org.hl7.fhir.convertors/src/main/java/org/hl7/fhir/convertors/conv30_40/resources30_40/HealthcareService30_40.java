@@ -136,6 +136,7 @@ public class HealthcareService30_40 {
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyBackboneElement(src,tgt);
     tgt.setDaysOfWeek(src.getDaysOfWeek().stream()
       .map(HealthcareService30_40::convertDaysOfWeek)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasAllDay())
       tgt.setAllDayElement(Boolean30_40.convertBoolean(src.getAllDayElement()));
@@ -153,6 +154,7 @@ public class HealthcareService30_40 {
     ConversionContext30_40.INSTANCE.getVersionConvertor_30_40().copyBackboneElement(src,tgt);
     tgt.setDaysOfWeek(src.getDaysOfWeek().stream()
       .map(HealthcareService30_40::convertDaysOfWeek)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasAllDay())
       tgt.setAllDayElement(Boolean30_40.convertBoolean(src.getAllDayElement()));

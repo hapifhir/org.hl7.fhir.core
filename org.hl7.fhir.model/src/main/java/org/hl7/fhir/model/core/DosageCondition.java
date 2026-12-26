@@ -276,6 +276,8 @@ public class DosageCondition extends BackboneType implements ICompositeType {
         throw new FHIRException("Unknown ComparisonOperationVS code '"+codeString+"'");
         }
     public String toCode(ComparisonOperationVS code) {
+      if (code == ComparisonOperationVS.NULL)
+        return null;
       if (code == ComparisonOperationVS.EQ)
         return "eq";
       if (code == ComparisonOperationVS.NE)

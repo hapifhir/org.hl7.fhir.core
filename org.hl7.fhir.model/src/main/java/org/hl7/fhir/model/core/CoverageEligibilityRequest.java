@@ -180,6 +180,8 @@ public class CoverageEligibilityRequest extends DomainResource {
         throw new FHIRException("Unknown EligibilityRequestPurpose code '"+codeString+"'");
         }
     public String toCode(EligibilityRequestPurpose code) {
+      if (code == EligibilityRequestPurpose.NULL)
+        return null;
       if (code == EligibilityRequestPurpose.AUTHREQUIREMENTS)
         return "auth-requirements";
       if (code == EligibilityRequestPurpose.BENEFITS)

@@ -236,6 +236,8 @@ public class Endpoint extends DomainResource {
         throw new FHIRException("Unknown EndpointStatus code '"+codeString+"'");
         }
     public String toCode(EndpointStatus code) {
+      if (code == EndpointStatus.NULL)
+        return null;
       if (code == EndpointStatus.ACTIVE)
         return "active";
       if (code == EndpointStatus.LIMITED)

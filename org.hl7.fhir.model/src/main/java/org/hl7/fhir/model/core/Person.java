@@ -180,6 +180,8 @@ public class Person extends DomainResource {
         throw new FHIRException("Unknown IdentityAssuranceLevel code '"+codeString+"'");
         }
     public String toCode(IdentityAssuranceLevel code) {
+      if (code == IdentityAssuranceLevel.NULL)
+        return null;
       if (code == IdentityAssuranceLevel.LEVEL1)
         return "level1";
       if (code == IdentityAssuranceLevel.LEVEL2)
