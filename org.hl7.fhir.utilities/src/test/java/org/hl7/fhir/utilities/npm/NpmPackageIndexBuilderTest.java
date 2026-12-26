@@ -108,7 +108,7 @@ class NpmPackageIndexBuilderTest {
     builder.seeFile(name, json.getBytes(StandardCharsets.UTF_8));
     JsonObject oids = JsonParser.parseObject(builder.buildOids());
     builder.build();
-    assertEquals(2, oids.getJsonNumber("oids-version").getInteger());
+    assertEquals(NpmPackageIndexBuilder.CURRENT_OIDS_VERSION, oids.getJsonNumber("oids-version").getInteger());
     return oids;
   }
 
@@ -118,26 +118,59 @@ class NpmPackageIndexBuilderTest {
     JsonObject oids = oidsFor("CodeSystem-x.json", "{\"resourceType\":\"CodeSystem\",\"id\":\"x\",\"url\":\"http://example.org/CodeSystem/x\",\"identifier\":["
       + "{\"system\":\"urn:ietf:rfc:3986\",\"value\":\"urn:oid:1.2.3.4\",\"period\":{\"start\":\"2020\"}},{\"system\":\"http://example.org/ids\",\"value\":\"not-an-oid\"},"
       + "{\"value\":\"urn:oid:1.2.3.5\"},{\"value\":\"urn:oid:1.2.3.4\"}],\"version\":\"1.0.0\",\"status\":\"active\",\"concept\":[{\"code\":\"a\",\"identifier\":[{\"value\":\"urn:oid:9.9.9\"}]}]}");
-    assertEquals("{\"oids-version\":2,\"files\":{\"CodeSystem-x.json\":[\"1.2.3.4\",\"1.2.3.5\"]},\"uris\":{}}", JsonParser.compose(oids, false));
+    assertEquals("{\"oids-version\":3,\"files\":{\"CodeSystem-x.json\":[\"1.2.3.4\",\"1.2.3.5\"]},\"uris\":{}}", JsonParser.compose(oids, false));
+  }
+
+  // In STU3 and 2016May, CodeSystem.identifier is 0..1: a single object, not an array. Shape taken from
+  // hl7.fhir.r3.core's CodeSystem-v3-ManagedParticipationStatus
+  @Test
+  void testOidsFromASingleIdentifier() throws Exception {
+    JsonObject oids = oidsFor("CodeSystem-v3-ManagedParticipationStatus.json", "{\"resourceType\":\"CodeSystem\",\"id\":\"v3-ManagedParticipationStatus\","
+      + "\"url\":\"http://hl7.org/fhir/v3/ManagedParticipationStatus\",\"identifier\":{\"system\":\"urn:ietf:rfc:3986\",\"value\":\"urn:oid:2.16.840.1.113883.5.1062\","
+      + "\"period\":{\"start\":\"2016\"},\"assigner\":{\"identifier\":{\"value\":\"urn:oid:9.9.9\"}}},\"version\":\"2016-11-11\",\"status\":\"active\","
+      + "\"content\":\"complete\",\"concept\":[{\"code\":\"normal\"}]}");
+    assertEquals("{\"oids-version\":3,\"files\":{\"CodeSystem-v3-ManagedParticipationStatus.json\":[\"2.16.840.1.113883.5.1062\"]},\"uris\":{}}", JsonParser.compose(oids, false));
+  }
+
+  @Test
+  void testAFileSeenAgainReplacesItsOids() throws Exception {
+    final var builder = new NpmPackageIndexBuilder();
+    builder.start();
+    builder.seeFile("ValueSet-y.json", "{\"resourceType\":\"ValueSet\",\"id\":\"y\",\"url\":\"urn:oid:2.3.4\"}".getBytes(StandardCharsets.UTF_8));
+    builder.seeFile("ValueSet-z.json", "{\"resourceType\":\"ValueSet\",\"id\":\"z\",\"url\":\"urn:oid:2.3.5\"}".getBytes(StandardCharsets.UTF_8));
+    builder.seeFile("ValueSet-y.json", "{\"resourceType\":\"ValueSet\",\"id\":\"y\",\"url\":\"urn:oid:2.3.6\"}".getBytes(StandardCharsets.UTF_8));
+    builder.seeFile("ValueSet-z.json", "{\"resourceType\":\"ValueSet\",\"id\":\"z\",\"url\":\"http://example.org/z\"}".getBytes(StandardCharsets.UTF_8));
+    assertEquals("{\"oids-version\":3,\"files\":{\"ValueSet-y.json\":[\"2.3.6\"]},\"uris\":{}}", JsonParser.compose(JsonParser.parseObject(builder.buildOids()), false));
+  }
+
+  @Test
+  void testBuildOidsBeforeAndAfterBuild() throws Exception {
+    final var builder = new NpmPackageIndexBuilder();
+    builder.start();
+    builder.seeFile("ValueSet-y.json", "{\"resourceType\":\"ValueSet\",\"id\":\"y\",\"url\":\"urn:oid:2.3.4\"}".getBytes(StandardCharsets.UTF_8));
+    String before = builder.buildOids();
+    builder.build();
+    assertEquals(before, builder.buildOids());
+    assertEquals("{\"oids-version\":3,\"files\":{\"ValueSet-y.json\":[\"2.3.4\"]},\"uris\":{}}", JsonParser.compose(JsonParser.parseObject(before), false));
   }
 
   @Test
   void testOidsFromAUrlThatIsAnOid() throws Exception {
     JsonObject oids = oidsFor("ValueSet-y.json", "{\"resourceType\":\"ValueSet\",\"id\":\"y\",\"url\":\"urn:oid:2.3.4\",\"status\":\"retired\"}");
-    assertEquals("{\"oids-version\":2,\"files\":{\"ValueSet-y.json\":[\"2.3.4\"]},\"uris\":{}}", JsonParser.compose(oids, false));
+    assertEquals("{\"oids-version\":3,\"files\":{\"ValueSet-y.json\":[\"2.3.4\"]},\"uris\":{}}", JsonParser.compose(oids, false));
   }
 
   @Test
   void testOidsFromANamingSystemLeadToItsUri() throws Exception {
     JsonObject oids = oidsFor("NamingSystem-z.json", "{\"resourceType\":\"NamingSystem\",\"id\":\"z\",\"url\":\"http://example.org/NamingSystem/z\",\"kind\":\"codesystem\",\"status\":\"active\",\"uniqueId\":["
       + "{\"type\":\"uri\",\"value\":\"http://example.org/other\"},{\"type\":\"oid\",\"value\":\"3.4.5\"},{\"type\":\"uri\",\"value\":\"http://example.org/z\",\"preferred\":true},{\"type\":\"other\",\"value\":\"zed\"}]}");
-    assertEquals("{\"oids-version\":2,\"files\":{\"NamingSystem-z.json\":[\"3.4.5\"]},\"uris\":{\"NamingSystem-z.json\":\"http://example.org/z\"}}", JsonParser.compose(oids, false));
+    assertEquals("{\"oids-version\":3,\"files\":{\"NamingSystem-z.json\":[\"3.4.5\"]},\"uris\":{\"NamingSystem-z.json\":\"http://example.org/z\"}}", JsonParser.compose(oids, false));
   }
 
   @Test
   void testNoOidsNoEntry() throws Exception {
     // no OIDs; a naming system with an OID and nothing that it stands for; and something that isn't a resource
-    String none = "{\"oids-version\":2,\"files\":{},\"uris\":{}}";
+    String none = "{\"oids-version\":3,\"files\":{},\"uris\":{}}";
     assertEquals(none, JsonParser.compose(oidsFor("CodeSystem-a.json", "{\"resourceType\":\"CodeSystem\",\"id\":\"a\",\"url\":\"http://example.org/CodeSystem/a\",\"identifier\":[{\"value\":\"abc\"}]}"), false));
     assertEquals(none, JsonParser.compose(oidsFor("NamingSystem-b.json", "{\"resourceType\":\"NamingSystem\",\"id\":\"b\",\"kind\":\"identifier\",\"uniqueId\":[{\"type\":\"oid\",\"value\":\"3.4.6\"}]}"), false));
     assertEquals(none, JsonParser.compose(oidsFor("other.json", "{\"identifier\":[{\"value\":\"urn:oid:1.2.3\"}],\"url\":\"http://example.org/x\"}"), false));

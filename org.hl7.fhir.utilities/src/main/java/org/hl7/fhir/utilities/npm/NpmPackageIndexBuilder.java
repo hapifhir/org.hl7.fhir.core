@@ -35,7 +35,7 @@ public class NpmPackageIndexBuilder {
   private static final List<String> INDEXED_PROPERTIES = List.of("resourceType", "id", "url", "version", "kind", "type", "supplements", "content", "valueSet", "derivation");
 
   public static final Integer CURRENT_INDEX_VERSION = 2;
-  public static final Integer CURRENT_OIDS_VERSION = 2;
+  public static final Integer CURRENT_OIDS_VERSION = 3;
   public static final String OIDS_FILENAME = ".oids.json";
   private static final String OID_PREFIX = "urn:oid:";
   private JsonObject index;
@@ -86,6 +86,12 @@ public class NpmPackageIndexBuilder {
                 identifiers.add(id.get("value"));
               }
             }
+          } else if (value == JsonToken.START_OBJECT && "identifier".equals(fieldName)) {
+            // in DSTU2, 2016May and STU3, some resources (e.g. CodeSystem) have a single identifier, not a list of them
+            Map<String, String> id = readObject(parser);
+            if (id.containsKey("value")) {
+              identifiers.add(id.get("value"));
+            }
           } else if (value == JsonToken.START_ARRAY && "uniqueId".equals(fieldName)) {
             uniqueIds.addAll(readObjects(parser));
           } else if (value == JsonToken.START_OBJECT || value == JsonToken.START_ARRAY) {
@@ -129,23 +135,31 @@ public class NpmPackageIndexBuilder {
     JsonToken t = parser.nextToken();
     while (t != null && t != JsonToken.END_ARRAY) {
       if (t == JsonToken.START_OBJECT) {
-        Map<String, String> obj = new HashMap<>();
-        while (parser.nextToken() == JsonToken.FIELD_NAME) {
-          String n = parser.currentName();
-          JsonToken v = parser.nextToken();
-          if (v == JsonToken.START_OBJECT || v == JsonToken.START_ARRAY) {
-            parser.skipChildren();
-          } else if (v != JsonToken.VALUE_NULL && !obj.containsKey(n)) {
-            obj.put(n, parser.getText());
-          }
-        }
-        res.add(obj);
+        res.add(readObject(parser));
       } else if (t == JsonToken.START_ARRAY) {
         parser.skipChildren();
       }
       t = parser.nextToken();
     }
     return res;
+  }
+
+  /**
+   * Reads the object that the parser is at the start of, for its primitive properties (what's inside its complex
+   * properties is skipped)
+   */
+  private Map<String, String> readObject(com.fasterxml.jackson.core.JsonParser parser) throws IOException {
+    Map<String, String> obj = new HashMap<>();
+    while (parser.nextToken() == JsonToken.FIELD_NAME) {
+      String n = parser.currentName();
+      JsonToken v = parser.nextToken();
+      if (v == JsonToken.START_OBJECT || v == JsonToken.START_ARRAY) {
+        parser.skipChildren();
+      } else if (v != JsonToken.VALUE_NULL && !obj.containsKey(n)) {
+        obj.put(n, parser.getText());
+      }
+    }
+    return obj;
   }
 
   /**
@@ -157,6 +171,9 @@ public class NpmPackageIndexBuilder {
    * recorded as well (and a naming system that has no URI has nothing to say)
    */
   private void seeOids(String name, Map<String, String> values, List<String> identifiers, List<Map<String, String>> uniqueIds) {
+    // a file that is seen again replaces what was seen for it before, whether or not it has OIDs this time
+    oidFiles.remove(name);
+    oidUris.remove(name);
     String url = values.get("url");
     String uri = null;
     List<String> oids = new ArrayList<>();
@@ -208,7 +225,7 @@ public class NpmPackageIndexBuilder {
    *   <li>files: for each file that has OIDs, the OIDs (filename : [oid, ...])</li>
    *   <li>uris: for each of those that is a NamingSystem, the URI that its OIDs stand for (filename : uri)</li>
    * </ul>
-   * Call this before build()
+   * This can be called before or after build(), and more than once
    */
   public String buildOids() {
     JsonObject oids = new JsonObject();
@@ -222,8 +239,7 @@ public class NpmPackageIndexBuilder {
     String res = JsonParser.compose(index, true);
     index = null;
     files = null;
-    oidFiles = null;
-    oidUris = null;
+    // the OIDs are kept until start() is called again, so that buildOids() works after build() too
     return res;
   }
   

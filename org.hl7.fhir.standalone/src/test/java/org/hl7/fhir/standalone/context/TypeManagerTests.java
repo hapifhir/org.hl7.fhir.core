@@ -268,14 +268,13 @@ class TypeManagerTests {
   }
 
   @Test
-  void unloadIsTheEnd() {
+  void unloadKeepsTheTypes() {
     add(resource("Patient"));
     add(sd("xstring", FHIR + "xstring", "xstring", StructureDefinitionKind.PRIMITIVETYPE, TypeDerivationRule.SPECIALIZATION));
     types.unload();
-    assertNull(types.fetchTypeDefinition("Patient"));
-    assertFalse(types.isPrimitive("xstring"));
-    assertFalse(types.getTypeNames().iterator().hasNext());
-    assertEquals(0, structures.size());
+    assertNotNull(types.fetchTypeDefinition("Patient"));
+    assertTrue(types.isPrimitive("xstring"));
+    assertEquals(2, structures.size());
   }
 
   @Test

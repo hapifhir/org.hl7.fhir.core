@@ -10,6 +10,7 @@ import org.hl7.fhir.services.conformance.profile.ProfileUtilities.TargetPageSet;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.context.IWorkerContextManager;
 import org.hl7.fhir.services.context.IWorkerContextManager.ISnapshotGenerator;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
@@ -115,8 +116,7 @@ public class SnapshotGenerator implements ISnapshotGenerator {
       pu.setSuppressedMappings(suppressedMappings);
       pu.setLocalFileNames(localFileNames);
       pu.getTargetPageSets().addAll(targetPageSets);
-      // one for each snapshot: it reads its lists from the context as it needs them, and it isn't thread safe
-      pu.setXver(XVerExtensionManagerFactory.createExtensionManager(context));
+      pu.setXver(xverFor(context));
       if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
         pu.sortDifferential(sd, p, p.getUrl(), errors, true);
       }
@@ -147,5 +147,23 @@ public class SnapshotGenerator implements ISnapshotGenerator {
       p.setUserData(UserDataNames.SNAPSHOT_regeneration_tracker, "yes");
     }
     return needs;
+  }
+
+  /**
+   * The cross-version extension manager for a context. It parses the cross-version path lists it's asked about, so one
+   * is kept with the context (as a stored analysis, where the context can store one) and used for every snapshot,
+   * not made again for each. It can be shared between threads
+   */
+  private static XVerExtensionManager xverFor(IWorkerContext context) {
+    if (!context.canStoreAnalysis()) {
+      return XVerExtensionManagerFactory.createExtensionManager(context);
+    }
+    Object stored = context.retrieveAnalysis(XVerExtensionManager.class);
+    if (stored instanceof XVerExtensionManager) {
+      return (XVerExtensionManager) stored;
+    }
+    XVerExtensionManager xver = XVerExtensionManagerFactory.createExtensionManager(context);
+    context.storeAnalysis(XVerExtensionManager.class, xver);
+    return xver;
   }
 }

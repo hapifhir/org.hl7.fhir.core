@@ -214,7 +214,7 @@ public class TerminologyClientContextTests {
   }
 
   @Test
-  public void shutdown_releasesOwnedCache() throws IOException {
+  public void release_endsOwnedCache() throws IOException {
     ITerminologyClientN client = baseMock(capabilityStatement(true));
     when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), argThat(sealedFalseBody()))).thenReturn(cacheIdResponse(CACHE_ID));
     when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), isNull())).thenReturn(new Parameters());
@@ -223,15 +223,15 @@ public class TerminologyClientContextTests {
     TerminologyClientContext ctx = new TerminologyClientContext(client, null, true, logger);
     assertEquals(CACHE_ID, ctx.getCacheId());
 
-    ctx.shutdown();
+    ctx.release();
 
     verify(client).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), isNull());
-    assertNull(ctx.getCacheId(), "no cache-id should be reported after shutdown");
+    assertNull(ctx.getCacheId(), "no cache-id should be reported after release");
     assertFalse(ctx.usingCache());
   }
 
   @Test
-  public void shutdown_isIdempotent_releasesOnlyOnce() throws IOException {
+  public void release_isIdempotent_endsOnlyOnce() throws IOException {
     ITerminologyClientN client = baseMock(capabilityStatement(true));
     when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.START_CACHE), argThat(sealedFalseBody()))).thenReturn(cacheIdResponse(CACHE_ID));
     when(client.cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), isNull())).thenReturn(new Parameters());
@@ -239,8 +239,8 @@ public class TerminologyClientContextTests {
 
     TerminologyClientContext ctx = new TerminologyClientContext(client, null, true, logger);
 
-    ctx.shutdown();
-    ctx.shutdown(); // reached from best-effort teardown paths; must be a safe no-op
+    ctx.release();
+    ctx.release(); // reached from best-effort teardown paths; must be a safe no-op
 
     verify(client, times(1)).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), isNull());
     assertNull(ctx.getCacheId());
@@ -248,12 +248,12 @@ public class TerminologyClientContextTests {
   }
 
   @Test
-  public void shutdown_noActiveCache_isNoOp() throws IOException {
+  public void release_noActiveCache_isNoOp() throws IOException {
     ITerminologyClientN client = baseMock(capabilityStatement(false)); // no cache started
     ILoggingService logger = mock(ILoggingService.class);
     TerminologyClientContext ctx = new TerminologyClientContext(client, null, true, logger);
 
-    ctx.shutdown();
+    ctx.release();
 
     verify(client, never()).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
   }
@@ -291,11 +291,11 @@ public class TerminologyClientContextTests {
     TerminologyClientContext ctx = new TerminologyClientContext(client, null, false, logger);
     assertEquals(CACHE_ID, ctx.getCacheId());
 
-    ctx.shutdown();
+    ctx.release();
 
     // the owning context may still be using the cache; the adopter must not end it
     verify(client, never()).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), any());
-    assertNull(ctx.getCacheId(), "the adopter no longer reports the cache after shutdown");
+    assertNull(ctx.getCacheId(), "the adopter no longer reports the cache after release");
     assertFalse(ctx.usingCache());
   }
 
@@ -415,7 +415,7 @@ public class TerminologyClientContextTests {
     ctx.retain(); // a copy of an already-torn-down manager
     assertEquals(0, ctx.getHolderCount(), "a released context has nothing left to hold");
 
-    ctx.shutdown();
+    ctx.release();
     verify(client, times(1)).cacheControl(eq(ITerminologyClientN.CacheControlMode.END_CACHE), isNull());
   }
 

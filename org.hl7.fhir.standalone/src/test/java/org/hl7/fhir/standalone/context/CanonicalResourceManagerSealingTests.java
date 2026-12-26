@@ -364,7 +364,27 @@ class CanonicalResourceManagerSealingTests {
   // -- unload ------------------------------------------------------------------------------------------------------
 
   @Test
-  void unloadIsTheEndOfTheManager() {
+  void unloadKeepsEverything() {
+    CanonicalResourceManager<CodeSystem> m = new CanonicalResourceManager<>(false);
+    PackageInformation pi = pkg("example.pkg");
+    ManagerTestProxy proxy = new ManagerTestProxy(cs("a1", URL, "1.0.0"));
+    m.register(proxy, pi);
+    add(m, cs("a2", URL, "2.0.0"), pi, false);
+    add(m, supplement("s1"), pi, true);
+    CodeSystem held = m.get(URL, "1.0.0");
+
+    m.unload();
+    // whoever owns the manager can still be asked for what it holds
+    assertEquals(3, m.size());
+    assertSame(held, m.get(URL, "1.0.0"));
+    assertEquals("2.0.0", m.get(URL).getVersion());
+    assertEquals(1, m.getSupplements(URL).size());
+    assertEquals(1, proxy.loads.get());
+    assertEquals(List.of(), m.checkIntegrity());
+  }
+
+  @Test
+  void clearEmptiesTheManager() {
     CanonicalResourceManager<CodeSystem> m = new CanonicalResourceManager<>(false);
     PackageInformation pi = pkg("example.pkg");
     ManagerTestProxy proxy = new ManagerTestProxy(cs("a1", URL, "1.0.0"));
@@ -375,7 +395,7 @@ class CanonicalResourceManagerSealingTests {
     CanonicalResourceManager<CodeSystem> copy = new CanonicalResourceManager<>(false);
     copy.copy(m);
 
-    m.unload();
+    m.clear();
     // it holds nothing, whether it was given or to be loaded, and nothing is loaded again
     assertEquals(0, m.size());
     assertTrue(m.entries().isEmpty());

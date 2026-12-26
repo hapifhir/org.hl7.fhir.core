@@ -168,6 +168,24 @@ class SealedContextTests {
   }
 
   @Test
+  void aContainedResourceUrlIncludesTheVersionOfItsContainer() {
+    // two versions of a container can each contain a different resource with the same id
+    ValueSet[] contained = new ValueSet[2];
+    for (int i = 0; i < 2; i++) {
+      org.hl7.fhir.model.core.Questionnaire q = new org.hl7.fhir.model.core.Questionnaire();
+      q.setId("versioned-" + i);
+      q.setUrl("http://example.org/Questionnaire/versioned");
+      q.setVersion((i + 1) + ".0.0");
+      contained[i] = new ValueSet();
+      contained[i].setId("options");
+      q.addContained(contained[i]);
+      context.cacheResource(q);
+    }
+    assertEquals("http://example.org/Questionnaire/versioned-1.0.0#options", contained[0].getUrl());
+    assertEquals("http://example.org/Questionnaire/versioned-2.0.0#options", contained[1].getUrl());
+  }
+
+  @Test
   @Order(6)
   void aSetOfResourcesAddedToASealedContextCanBeInAnyOrder() {
     // each is based on the next, so none of them can get its snapshot until the last has been seen

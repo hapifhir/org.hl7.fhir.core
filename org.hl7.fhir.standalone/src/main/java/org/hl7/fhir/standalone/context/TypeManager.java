@@ -484,11 +484,11 @@ public class TypeManager implements IContextTypeServices {
   }
 
   /**
-   * Lets go of everything, with the manager: the end of its use (see CanonicalResourceManager.unload())
+   * Called when the context unloads. Like the manager it indexes (see CanonicalResourceManager.unload()), it lets go
+   * of nothing: the types can still be found
    */
   public synchronized void unload() {
     structures.unload();
-    state = State.EMPTY;
   }
 
 }

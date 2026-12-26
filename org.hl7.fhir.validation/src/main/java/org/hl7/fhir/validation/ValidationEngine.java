@@ -327,6 +327,9 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         context.setLoaderFactory(igLoader); // the copy of the context has the other engine's loader as its factory
       }
     }
+    if (other.context.getPackageTracker() == other) {
+      context.setPackageTracker(this); // what this engine has resolved depends on what its own context loads
+    }
     displayWarnings = other.displayWarnings;
     registryAnswerCache = other.registryAnswerCache;
     defaultInstanceValidatorParameters = new InstanceValidatorParameters(other.defaultInstanceValidatorParameters);

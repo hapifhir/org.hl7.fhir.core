@@ -640,7 +640,11 @@ public class ValidationService {
     ValidationEngine validationEngine;
     if (validationEngineParameters.getBaseEngine() != null && hasBaseEngineForKey(validationEngineParameters.getBaseEngine())) {
       validationEngine = new ValidationEngine(getBaseEngine(validationEngineParameters.getBaseEngine()));
-      // a copy of a context isn't sealed (see SimpleWorkerContext.seal()), and nothing more is loaded into this one first
+      // A copy of a context isn't sealed (see SimpleWorkerContext.seal()), and nothing more is loaded into this one first.
+      // The language and locale that were asked for go on before it's sealed: they can't be changed afterwards, and
+      // the copy starts with the base engine's
+      validationEngine.setLanguage(validationEngineParameters.getLang());
+      validationEngine.setLocale(validationEngineParameters.getLocale());
       validationEngine.prepare();
     } else {
       if (definitions == null) {

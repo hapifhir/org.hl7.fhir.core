@@ -3,6 +3,7 @@ package org.hl7.fhir.standalone.context;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
+import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -10,11 +11,15 @@ import org.junit.jupiter.api.Timeout;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CyclicBarrier;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -52,6 +57,71 @@ class ContextLoadedPackagesTests {
   @Test
   void aCopyOfTheContextHasTheLoadedPackages() throws Exception {
     assertEquals(context.getLoadedPackages(), new SimpleWorkerContext(context).getLoadedPackages());
+  }
+
+  // what's in the test package isn't wanted (and it's too old to read): only that the package is loaded
+  private int load(NpmPackage npm) throws Exception {
+    return context.loadFromPackageInt(npm, null, java.util.Set.of("NoSuchType"), false);
+  }
+
+  @Test
+  void aThreadThatWantsAPackageThatIsBeingLoadedWaitsForIt() throws Exception {
+    NpmPackage npm = NpmPackage.fromPackage(TestingUtilities.loadTestResourceStream("npm", "test.format.new.tgz"));
+    String id = npm.id() + "#" + npm.version();
+    CountDownLatch loading = new CountDownLatch(1);
+    CountDownLatch carryOn = new CountDownLatch(1);
+    AtomicInteger loads = new AtomicInteger();
+    AtomicBoolean loadedForTheLoader = new AtomicBoolean();
+    // the tracker is told while the package is being loaded: it holds the loading thread there
+    context.setPackageTracker((pid, version) -> {
+      loads.incrementAndGet();
+      loadedForTheLoader.set(context.getLoadedPackages().contains(id) && context.hasPackage(id));
+      loading.countDown();
+      try {
+        carryOn.await();
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+    });
+    context.seal();
+    ExecutorService pool = Executors.newFixedThreadPool(2);
+    try {
+      Future<Integer> first = pool.submit(() -> load(npm));
+      assertTrue(loading.await(30, TimeUnit.SECONDS));
+      // to the thread that is loading it, it's loaded, as it always was. To anyone else, not yet
+      assertTrue(loadedForTheLoader.get());
+      assertFalse(context.getLoadedPackages().contains(id));
+      assertFalse(context.hasPackage(id));
+      Future<Integer> second = pool.submit(() -> load(npm));
+      assertThrows(TimeoutException.class, () -> second.get(500, TimeUnit.MILLISECONDS));
+      carryOn.countDown();
+      first.get(30, TimeUnit.SECONDS);
+      // the one that waited has nothing to do, and finds the package there
+      assertEquals(0, second.get(30, TimeUnit.SECONDS));
+      assertEquals(1, loads.get());
+      assertTrue(context.getLoadedPackages().contains(id));
+      assertTrue(context.hasPackage(id));
+      assertEquals(0, load(npm));
+    } finally {
+      carryOn.countDown();
+      pool.shutdownNow();
+    }
+  }
+
+  @Test
+  void aPackageThatFailsToLoadStillCountsAsLoaded() throws Exception {
+    NpmPackage npm = NpmPackage.fromPackage(TestingUtilities.loadTestResourceStream("npm", "test.format.new.tgz"));
+    String id = npm.id() + "#" + npm.version();
+    context.setPackageTracker((pid, version) -> {
+      throw new IllegalStateException("no");
+    });
+    assertThrows(IllegalStateException.class, () -> load(npm));
+    // no one is left waiting for it, and it isn't loaded a second time
+    assertTrue(context.hasPackage(id));
+    assertEquals(0, load(npm));
+    assertFalse(context.markPackageLoaded(id));
+    assertTrue(context.markPackageLoaded("other.package#1.0.0"));
+    assertTrue(context.hasPackage("other.package#1.0.0"));
   }
 
   @Test

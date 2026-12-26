@@ -85,7 +85,8 @@ import java.util.*;
  * It loads from the validation package (validation-min.xml.zip), and has a 
  * very light client to connect to an open unauthenticated terminology service
  *
- * Not thread safe, and not meant to be - see BaseWorkerContext, and "Thread Safety" in the README.
+ * Meant to be thread safe once it is sealed, but not yet safe to rely on - see BaseWorkerContext, and "Thread Safety"
+ * in the README.
  */
 
 @Slf4j
@@ -126,6 +127,9 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   private boolean progress;
 
   private final List<String> loadedPackages = new ArrayList<>(); // id#version. Guarded by itself: packages are loaded into a sealed context too
+  // The packages that are being loaded now (id#version), and the thread that is loading each. Guarded by loadedPackages,
+  // which is also what a thread that wants one of them waits on (see startLoadingPackage())
+  private final Map<String, Thread> loadingPackages = new HashMap<>();
   private boolean canNoTS;
   private volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean allowLazyLoading = true;
@@ -173,7 +177,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     progress = other.progress;
     loadedPackages.addAll(other.getLoadedPackages());
     canNoTS = other.canNoTS;
-    xverManager = other.xverManager;
+    // not the other's cross-version extension manager: that one works on the other context. This gets its own
     allowLazyLoading = other.allowLazyLoading;
     packageCacheManager = other.packageCacheManager;
     loaderFactory = other.loaderFactory;
@@ -567,14 +571,22 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   }
 
   public int loadFromPackageInt(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
-    int t = 0;
     if (progress) {
       log.info("Load Package "+pi.name()+"#"+pi.version()+ (isMaster ? " (Master)" : ""));
     }
-    if (!notePackageLoaded(pi.id()+"#"+pi.version())) {
+    String idAndVer = pi.id()+"#"+pi.version();
+    if (!startLoadingPackage(idAndVer)) {
       return 0;
     }
-    
+    try {
+      return loadStartedPackage(pi, loader, types, isMaster);
+    } finally {
+      finishedLoadingPackage(idAndVer);
+    }
+  }
+
+  private int loadStartedPackage(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
+    int t = 0;
     if (packageTracker != null) {
       packageTracker.packageLoaded(pi.id(), pi.version());
     }
@@ -906,32 +918,104 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   /**
    * @return the packages that have been loaded (id#version), as they are now: a copy, that can't be changed, and
-   *   that doesn't change when another package is loaded
+   *   that doesn't change when another package is loaded.
+   *
+   *   A package that another thread is still loading isn't in the list: what's in it can't be used yet. Asking for it
+   *   to be loaded waits until it has been (see loadFromPackageInt()). The packages that the calling thread itself is
+   *   loading are in the list, as they always have been
    */
   @Override
   public List<String> getLoadedPackages() {
     synchronized (loadedPackages) {
-      return List.copyOf(loadedPackages);
-    }
-  }
-
-  private boolean isPackageLoaded(String idAndVer) {
-    synchronized (loadedPackages) {
-      return loadedPackages.contains(idAndVer);
+      List<String> list = new ArrayList<>(loadedPackages);
+      Thread me = Thread.currentThread();
+      for (Map.Entry<String, Thread> e : loadingPackages.entrySet()) {
+        if (e.getValue() == me) {
+          list.add(e.getKey());
+        }
+      }
+      return List.copyOf(list);
     }
   }
 
   /**
-   * @return false if the package was already noted as loaded - checked and noted in one step, so that two threads
-   *   loading the same package don't both go ahead
+   * @return whether the package has been loaded, or the calling thread is loading it (see getLoadedPackages())
    */
-  private boolean notePackageLoaded(String idAndVer) {
+  private boolean isPackageLoaded(String idAndVer) {
     synchronized (loadedPackages) {
-      if (loadedPackages.contains(idAndVer)) {
+      return loadedPackages.contains(idAndVer) || loadingPackages.get(idAndVer) == Thread.currentThread();
+    }
+  }
+
+  /**
+   * Notes a package as loaded, without loading anything, for a host that has put what's in the package into the
+   * context itself.
+   *
+   * @return false if the package was already loaded, or is being loaded - checked and noted in one step, so that two
+   *   threads don't both go ahead
+   */
+  public boolean markPackageLoaded(String idAndVer) {
+    synchronized (loadedPackages) {
+      if (loadedPackages.contains(idAndVer) || loadingPackages.containsKey(idAndVer)) {
         return false;
       }
       loadedPackages.add(idAndVer);
       return true;
+    }
+  }
+
+  /**
+   * Claims a package for the calling thread to load. Whoever gets true loads the package, and then must call
+   * finishedLoadingPackage(), whether or not loading worked.
+   *
+   * If another thread is loading the package, this waits until it has finished: loading a package is a lot of work,
+   * and it's not done twice. The wait is not for the context's lock, and it can't be made by a thread that holds the
+   * context's lock: the thread that is loading the package needs that lock to finish.
+   *
+   * @return false if there's nothing to do: the package has been loaded (perhaps by another thread, just now), or the
+   *   calling thread is already loading it
+   */
+  private boolean startLoadingPackage(String idAndVer) {
+    synchronized (loadedPackages) {
+      while (true) {
+        if (loadedPackages.contains(idAndVer)) {
+          return false;
+        }
+        Thread loading = loadingPackages.get(idAndVer);
+        if (loading == null) {
+          loadingPackages.put(idAndVer, Thread.currentThread());
+          return true;
+        }
+        if (loading == Thread.currentThread()) {
+          return false;
+        }
+        if (holdsContextLock()) {
+          throw new IllegalStateException("The package "+idAndVer+" is being loaded by another thread, and this thread can't wait for it, because it holds the context's lock");
+        }
+        try {
+          loadedPackages.wait();
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new FHIRException("Interrupted while waiting for the package "+idAndVer+" to be loaded");
+        }
+      }
+    }
+  }
+
+  /**
+   * The calling thread has finished loading a package that it claimed with startLoadingPackage(). The package counts
+   * as loaded from now, and the threads that are waiting for it carry on.
+   *
+   * That's so even if loading failed: some of the package may be in the context, and loading it again would add
+   * that again. It was the same when a package was noted as loaded before it was loaded
+   */
+  private void finishedLoadingPackage(String idAndVer) {
+    synchronized (loadedPackages) {
+      loadingPackages.remove(idAndVer);
+      if (!loadedPackages.contains(idAndVer)) {
+        loadedPackages.add(idAndVer);
+      }
+      loadedPackages.notifyAll();
     }
   }
 

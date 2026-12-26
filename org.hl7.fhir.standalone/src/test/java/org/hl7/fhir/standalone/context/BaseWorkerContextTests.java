@@ -873,7 +873,7 @@ public class BaseWorkerContextTests {
   }
 
   @Test
-  void unloadLetsGoOfEverything() {
+  void unloadKeepsTheDefinitions() {
     String url = "http://example.org/cs/unload";
     CodeSystem cs = codeSystem(url, "1.0.0", "a");
     String otherUrl = "http://example.org/ActivityDefinition/unload";
@@ -886,11 +886,11 @@ public class BaseWorkerContextTests {
     assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
 
     context.unload();
-    // nothing is held any more: not by the managers, and not by the index across them
-    assertTrue(context.fetchResourceVersions(Resource.class, url).isEmpty());
-    assertTrue(context.fetchResourceVersions(CodeSystem.class, url).isEmpty());
-    assertTrue(context.fetchResourceVersions(Resource.class, otherUrl).isEmpty());
-    assertTrue(context.fetchResourcesByType(CodeSystem.class).isEmpty());
+    // the definitions can still be fetched: from the managers, and from the index across them
+    assertEquals(1, context.fetchResourceVersions(Resource.class, url).size());
+    assertSame(cs, context.fetchResource(CodeSystem.class, url));
+    assertEquals(1, context.fetchResourceVersions(Resource.class, otherUrl).size());
+    assertFalse(context.fetchResourcesByType(CodeSystem.class).isEmpty());
   }
 
   private static CodeSystem codeSystem(String url, String display) {

@@ -2,7 +2,6 @@ package org.hl7.fhir.standalone.context;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
@@ -102,10 +101,12 @@ import javax.annotation.Nonnull;
 /**
  * Base implementation of IWorkerContext.
  *
- * Not thread safe, and not meant to be: like everything in org.hl7.fhir.standalone, this assumes a
- * single thread. It loads resources lazily and derives state from them on first use. See "Thread Safety"
- * in the README. Don't add synchronization to new code here - the existing {@code lock} is historical,
- * and isn't a promise that the context can be shared between threads.
+ * Meant to be thread safe once it is sealed (see seal()): from then on everything it hands out is frozen, and its
+ * own state is guarded ({@code lock}, and the locks of the managers), so that it can be used from more than one
+ * thread at once. That work is not finished, and it is NOT yet safe to rely on: for now, treat a context as for a
+ * single thread, sealed or not. A context that isn't sealed assumes a single thread: it loads resources lazily and
+ * derives state from them on first use. See "Thread Safety" in the README. New code here has to keep to the
+ * sealing rules: what it hands out from a sealed context is frozen, and shared state is guarded.
  */
 @Slf4j
 
@@ -192,6 +193,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       super();
       this.proxy = proxy;
     }
+
+    private PackageInformation packageInfo; // the package it was registered as coming from: for sealing a proxy that no manager holds
 
     public Resource getResource() {
       return resource != null ? resource : proxy.getResource();
@@ -386,8 +389,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       valueSets.copy(other.valueSets);
       maps.copy(other.maps);
       transforms.copy(other.transforms);
-      structures.copy(other.structures);
-      typeManager = new TypeManager(structures, () -> version);
+      structures.copy(other.structures); // the type manager hears of what's copied from the manager, and indexes it
+      // the generator first: it's what the snapshots below are generated with (or not, if the source has none)
+      snapshotGenerator = other.snapshotGenerator;
       // Snapshot generation is not thread safe, so before this copy of can be used by another thread, we create all the
       // necessary snapshots. This prevent asynchronous snapshot generation for the shared structure definitions.
       for (String typeName : typeManager.getTypeNames()) {
@@ -434,7 +438,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         terminologyClientManager.setExpansionParameters(expansionParameters.get());
       }
       cachingAllowed = other.cachingAllowed;
-      snapshotGenerator = other.snapshotGenerator;
       // the package information is needed to resolve canonicals with the dependencies of the package of the
       // referencing resource (see populatePVList), without it the copy falls back to the latest version
       packages.putAll(other.packages);
@@ -453,6 +456,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   // the package hacker has seen it
   private void registerFixedResourceFromPackage(CanonicalResourceProxy r, PackageInformation packageInfo) throws FHIRException {
+    // Not holding the lock: generating a snapshot can ask a terminology server, and no one else should wait on the lock
+    // for that. The definition isn't registered yet, so no one else has it
+    boolean readied = sealed && "StructureDefinition".equals(r.getType()) && readyBeforeFreezing((StructureDefinition) r.getResource());
     synchronized (lock) {
       if (setMembers != null) {
         setMembers.add(new SetMember(r, null, packageInfo));
@@ -476,7 +482,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         throw new DefinitionException(formatMessage(I18nConstants.DUPLICATE_RESOURCE_, url, r.getVersion(), ex.getVersion(),
           ex.fhirType()));
       }
-      boolean added = registerResource(r, packageInfo);
+      boolean added = registerResource(r, packageInfo, readied);
       if (added) {
         registerInAllResourceIndex(r, packageInfo);
         oidServices.seeProxy(r, packageInfo == null ? null : packageInfo.getVID());
@@ -494,7 +500,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * whatever its url.
    *
    * allResourcesByUrl keeps the earlier entries for a url, because they are usually other versions of the resource that
-   * are still loaded (the canonical resource managers keep them too, and fetchResourceVersions() lists them). It has
+   * are still loaded (the canonical resource managers keep other versions too, and fetchResourceVersions() lists them).
+   * It also keeps an entry that a manager has let go of: a manager has one resource for a url and version from one
+   * place, and the same url and version given again takes the earlier one's place there, whatever its id. It has
    * the most recently added entry first, so an earlier entry never hides a later one. dropResource() removes every
    * entry with the type and id, whatever its url.
    * This relies on an entry's url not changing after it's added: the urls that are changed (by PackageHacker) are
@@ -506,6 +514,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (id != null && !allResourceTypeIds.add(type + "/" + id) && packageInfo != null && packageInfo.isExamplesPackage()) {
       return false;
     }
+    r.packageInfo = packageInfo;
     String url = r.getUrl();
     if (url != null) {
       allResourcesByUrl.computeIfAbsent(url, k -> new ArrayList<>()).add(0, r);
@@ -540,16 +549,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return list == null ? Collections.emptyList() : list;
   }
 
-  private boolean registerResource(CanonicalResourceProxy r, PackageInformation packageInfo) {
+  // readied: readyBeforeFreezing() has been done for it already
+  private boolean registerResource(CanonicalResourceProxy r, PackageInformation packageInfo, boolean readied) {
     switch (r.getType()) {
       case "StructureDefinition":
-        if ("1.4.0".equals(version)) {
-          StructureDefinition sd = (StructureDefinition) r.getResource();
-          fixOldSD(sd);
-        }
-        if (sealed) {
-          // it can't be given a snapshot once it's registered, so it's loaded now, to give it one
-          generateSnapshotBeforeFreezing((StructureDefinition) r.getResource());
+        if (!readied) {
+          if ("1.4.0".equals(version)) {
+            StructureDefinition sd = (StructureDefinition) r.getResource();
+            fixOldSD(sd);
+          }
+          if (sealed) {
+            // it can't be given a snapshot once it's registered, so it's loaded now, to give it one
+            generateSnapshotBeforeFreezing((StructureDefinition) r.getResource());
+          }
         }
         return structures.register(r, packageInfo); // the type manager hears of it from the manager
       case "ValueSet":
@@ -592,7 +604,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (r.getModelContext() == null) {
       r.setModelContext(getModelContext());
     }
+    // Not holding the lock: generating a snapshot can ask a terminology server, and no one else should wait on the lock
+    // for that. The definition isn't registered yet, so no one else has it
+    boolean readied = sealed && r instanceof StructureDefinition && readyBeforeFreezing((StructureDefinition) r);
     synchronized (lock) {
+     try {
       if (setMembers != null) {
         setMembers.add(new SetMember(null, r, packageInfo));
       }
@@ -621,11 +637,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         if (r instanceof StructureDefinition) {
           StructureDefinition sd = (StructureDefinition) m;
-          if ("1.4.0".equals(version)) {
-            fixOldSD(sd);
-          }
-          if (sealed) {
-            generateSnapshotBeforeFreezing(sd);
+          if (!readied) {
+            if ("1.4.0".equals(version)) {
+              fixOldSD(sd);
+            }
+            if (sealed) {
+              generateSnapshotBeforeFreezing(sd);
+            }
           }
           structures.see(sd, packageInfo); // the type manager hears of it from the manager
         } else if (r instanceof ValueSet) {
@@ -661,10 +679,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           actors.see((ActorDefinition) m, packageInfo);
         }
       }
+     } finally {
       if (sealed && !r.isFrozen()) {
-        // one that no manager holds (the managers freeze their own): before the lock is released, and anyone can get it
+        // one that no manager holds (the managers freeze their own): before the lock is released, and anyone can get it.
+        // Whichever way this is left: one that turns out to be a duplicate is in allResourcesByUrl by then
         ResourceFreezer.freeze(r, getModelContext());
       }
+     }
     }
   }
 
@@ -694,6 +715,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * @return a copy of this context that a set of things can be got ready in (see addAsSet()), or null if this kind of
    *   context can't be copied. A copy of a sealed context is not sealed
    */
+  /**
+   * @return whether the calling thread holds the context's lock. A thread that does can't wait for another thread
+   *   that is adding to the context, because adding takes the lock
+   */
+  protected boolean holdsContextLock() {
+    return Thread.holdsLock(lock);
+  }
+
   protected BaseWorkerContext newStagingCopy() throws IOException, FHIRException {
     return null;
   }
@@ -717,19 +746,28 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       loader.loadInto(this); // the best that can be done: one at a time, each getting its snapshot from what's there
       return;
     }
-    List<SetMember> members = new ArrayList<>();
-    staging.setMembers = members;
-    loader.loadInto(staging);
-    staging.setMembers = null;
-    staging.seal();
-    synchronized (lock) {
-      for (SetMember m : members) {
-        if (m.proxy != null) {
-          registerFixedResourceFromPackage(m.proxy, m.packageInfo);
-        } else {
-          cacheResourceFromPackage(m.resource, m.packageInfo);
+    try {
+      List<SetMember> members = new ArrayList<>();
+      staging.setMembers = members;
+      loader.loadInto(staging);
+      staging.setMembers = null;
+      staging.seal();
+      synchronized (lock) {
+        for (SetMember m : members) {
+          if (m.proxy != null) {
+            registerFixedResourceFromPackage(m.proxy, m.packageInfo);
+          } else {
+            cacheResourceFromPackage(m.resource, m.packageInfo);
+          }
         }
       }
+    } finally {
+      // The staging copy has its own terminology client manager, but that manager shares this context's terminology
+      // server connections, and each connection counts the managers using it (TerminologyClientManager.copy() adds one).
+      // The copy is finished with, so take its manager off that count: otherwise the count never gets back to zero, and
+      // the server-side cache is never ended when this context is unloaded.
+      // Not staging.unload(): that would also empty the terminology cache, which the copy shares with this context
+      staging.terminologyClientManager.shutdown();
     }
   }
 
@@ -828,7 +866,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // and the ones that no manager holds
       for (List<ResourceProxy> list : allResourcesByUrl.values()) {
         for (ResourceProxy r : list) {
-          ResourceFreezer.freeze(r.resource, getModelContext());
+          if (r.resource != null) {
+            ResourceFreezer.freeze(r.resource, getModelContext());
+          } else if (r.proxy != null && !r.proxy.isSealed()) {
+            // a manager seals the proxies it holds. One that a manager let go of (a later one took its place) is still
+            // here, and fetchResourceVersions() hands it out
+            r.proxy.seal(r.packageInfo, getModelContext());
+          }
         }
       }
     }
@@ -868,16 +912,31 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * If the snapshot can't be generated - what it's based on isn't there, or the definition is wrong - that's logged, and
    * it goes in without one, as it does when the context is sealed (see seal()). Then it never gets one
    */
+  /**
+   * What has to be done to a definition before it goes into a sealed context, done before the lock is taken
+   *
+   * @return true, always: it's been done
+   */
+  private boolean readyBeforeFreezing(StructureDefinition sd) {
+    if ("1.4.0".equals(version)) {
+      fixOldSD(sd);
+    }
+    generateSnapshotBeforeFreezing(sd);
+    return true;
+  }
+
+  /**
+   * The same as seal() does for each definition: the generator is asked whether or not there's a snapshot already (it
+   * decides whether one is needed), and if it reports an error, whatever snapshot the definition has is kept - the
+   * generator takes away one that it only half built itself
+   */
   private void generateSnapshotBeforeFreezing(StructureDefinition sd) {
-    if (!sd.hasSnapshot() && !sd.isFrozen()) {
+    if (!sd.isFrozen()) {
       try {
         fillOutSnapshot(sd);
       } catch (Exception e) {
         log.error("Unable to generate snapshot @sealed for " + sd.getVersionedUrl() + ": " + e.getMessage());
         logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
-        if (!sd.isFrozen() && sd.hasSnapshot()) {
-          sd.setSnapshot(null); // what's there is only part of one
-        }
       }
     }
   }
@@ -4262,20 +4321,19 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.cachingAllowed = cachingAllowed;
   }
 
+  /**
+   * Lets go of what the context holds for terminology (the terminology cache, and the caches on the terminology
+   * servers) and the binaries. The definitions stay: they can still be fetched afterwards, but nothing that needs
+   * terminology can be done
+   */
   public void unload() {
 
-    oidServices.clear();
     codeSystems.unload();
     valueSets.unload();
     maps.unload();
     transforms.unload();
     structures.unload();
-    synchronized (lock) {
-      typeManager.unload();
-      // this holds every resource too (the same proxies the managers had), so nothing is freed while it does
-      allResourcesByUrl.clear();
-      allResourceTypeIds.clear();
-    }
+    typeManager.unload();
     measures.unload();
     libraries.unload();
     guides.unload();
@@ -4522,6 +4580,12 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (!Objects.equals(current, locale)) {
         throw new IllegalStateException("The locale of a context can't be changed once it's sealed (it is " + current + ", and can't be set to " + locale + ")");
       }
+      // The locale is what it was, but the expansion parameters may not be: they can be replaced once the context is
+      // sealed (see setExpansionParameters()), and what replaces them hasn't been given the display language. Whoever
+      // sets the locale again after that (the validation engine does, for each validator) puts it back
+      if (current != null && displayLanguageIsMissing(current.toLanguageTag())) {
+        addDisplayLanguageToExpansionParameters(current.toLanguageTag());
+      }
       return;
     }
     super.setLocale(locale);
@@ -4532,7 +4596,36 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if ("und".equals(languageTag)) {
       throw new FHIRException("The locale " + locale.toString() + " is not valid");
     }
+    addDisplayLanguageToExpansionParameters(languageTag);
+  }
 
+  /**
+   * @return whether addDisplayLanguageToExpansionParameters() would change the expansion parameters: so that it's only
+   *   done (the parameters copied, and the terminology clients told) when there's something to do
+   */
+  private boolean displayLanguageIsMissing(String languageTag) {
+    Parameters p = expansionParameters.get();
+    if (p == null) {
+      return false;
+    }
+    for (ParametersParameterComponent pp : p.getParameterList()) {
+      if ("displayLanguage".equals(pp.getName())) {
+        // one that was set by the user is left alone
+        return pp.hasUserData(UserDataNames.auto_added_parameter) && !(pp.hasValue() && languageTag.equals(pp.getValue().primitiveValue()));
+      }
+    }
+    for (ParametersParameterComponent pp : p.getParameterList()) {
+      if ("defaultDisplayLanguage".equals(pp.getName())) {
+        return !(pp.hasUserData(UserDataNames.auto_added_parameter) && pp.hasValue() && languageTag.equals(pp.getValue().primitiveValue()));
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Gives the expansion parameters the display language of the context's locale, unless the user has set one
+   */
+  private void addDisplayLanguageToExpansionParameters(String languageTag) {
     if (expansionParameters.get() == null) {
       return;
     }

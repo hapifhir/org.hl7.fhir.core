@@ -76,7 +76,8 @@ public class Timing50_N {
     for (org.hl7.fhir.r5.model.TimeType t : src.getTimeOfDay())
       tgt.getTimeOfDayList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Timing.EventTiming> t : src.getWhen())
-      tgt.getWhenList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEventTiming(t), src.fhirType(), "when"));
+      if (!t.isEmpty())
+        tgt.getWhenList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertEventTiming(t), src.fhirType(), "when"));
     if (src.hasOffset())
       tgt.setOffsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;
@@ -118,7 +119,8 @@ public class Timing50_N {
     for (org.hl7.fhir.model.core.TimeType t : src.getTimeOfDayList())
       tgt.getTimeOfDay().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Timing.EventTiming> t : src.getWhenList())
-      tgt.getWhen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEventTiming(t), src.fhirType(), "when"));
+      if (!t.isEmpty())
+        tgt.getWhen().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertEventTiming(t), src.fhirType(), "when"));
     if (src.hasOffset())
       tgt.setOffsetElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.UnsignedInt50_N.convertUnsignedInt(src.getOffsetElement()));
     return tgt;

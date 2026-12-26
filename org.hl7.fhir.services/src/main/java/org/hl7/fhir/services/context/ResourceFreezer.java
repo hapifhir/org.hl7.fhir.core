@@ -58,8 +58,11 @@ public class ResourceFreezer {
    * once it has been found it's used like any other, and that needs a url: it's what is reported about it, and the key
    * for what is cached about it (terminology server responses included).
    *
-   * The url is the container's url with #id: the same every time, so what's cached under it is found again, and it
-   * says where the resource is. Only if the container has no url, or the contained resource no id, is it a UUID.
+   * The url is the container's url, then -version if the container has a version, then #id: the same every time, so
+   * what's cached under it is found again, and it says where the resource is. The version is part of the identity
+   * (two versions of a container can each contain a different resource with the same id), which is why it's joined
+   * with - and not |: this isn't a reference to a version of the container. Only if the container has no url, or the
+   * contained resource no id, is it a UUID.
    *
    * This is done when the container is frozen, for all it contains, and by a context that isn't sealed when it resolves
    * a reference to one: so a contained resource has the same url either way. Does nothing if the contained resource is
@@ -69,9 +72,10 @@ public class ResourceFreezer {
     if (contained.hasUrl() || contained.isFrozen()) {
       return;
     }
-    String base = container instanceof CanonicalResource ? ((CanonicalResource) container).getUrl() : null;
+    CanonicalResource cr = container instanceof CanonicalResource ? (CanonicalResource) container : null;
+    String base = cr == null ? null : cr.getUrl();
     if (base != null && contained.hasId()) {
-      contained.setUrl(base + "#" + contained.getIdBase());
+      contained.setUrl(base + (cr.hasVersion() ? "-" + cr.getVersion() : "") + "#" + contained.getIdBase());
     } else {
       contained.setUrl(UUIDUtilities.makeUuidUrn());
     }

@@ -7039,7 +7039,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, profile.primitiveValue(), e.getMessage());
         }
       }
-      if (sd != null) {
+      // Only if the context doesn't have it already. It has it from the second time on (this is asked for every
+      // resource that claims the profile), and adding it again takes the context's lock and makes it think that its
+      // definitions have changed
+      if (sd != null && context.fetchResource(StructureDefinition.class, sd.getVersionedUrl()) != sd) {
         context.getManager().cacheResource(sd);
       }
     }

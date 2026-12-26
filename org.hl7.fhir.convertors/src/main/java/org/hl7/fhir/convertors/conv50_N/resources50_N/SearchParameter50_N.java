@@ -81,7 +81,8 @@ public class SearchParameter50_N {
       if (!t.isEmpty())
         tgt.getComparatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.SearchModifierCode> t : src.getModifier())
-      tgt.getModifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
+      if (!t.isEmpty())
+        tgt.getModifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.r5.model.StringType t : src.getChain())
       tgt.getChainList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.r5.model.SearchParameter.SearchParameterComponentComponent t : src.getComponent())
@@ -155,7 +156,8 @@ public class SearchParameter50_N {
       if (!t.isEmpty())
         tgt.getComparator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SearchParameter.SearchModifierAllCodes> t : src.getModifierList())
-      tgt.getModifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
+      if (!t.isEmpty())
+        tgt.getModifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.model.core.StringType t : src.getChainList())
       tgt.getChain().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(t));
     for (org.hl7.fhir.model.core.SearchParameter.SearchParameterComponentComponent t : src.getComponentList())

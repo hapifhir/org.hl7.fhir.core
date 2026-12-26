@@ -71,7 +71,8 @@ public class ObservationDefinition50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType> t : src.getPermittedDataType())
-      tgt.getPermittedDataTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
+      if (!t.isEmpty())
+        tgt.getPermittedDataTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
     if (src.hasMultipleResultsAllowed())
       tgt.setMultipleResultsAllowedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleResultsAllowedElement()));
     if (src.hasBodySite())
@@ -158,7 +159,8 @@ public class ObservationDefinition50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType> t : src.getPermittedDataTypeList())
-      tgt.getPermittedDataType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
+      if (!t.isEmpty())
+        tgt.getPermittedDataType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
     if (src.hasMultipleResultsAllowed())
       tgt.setMultipleResultsAllowedElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleResultsAllowedElement()));
     for (org.hl7.fhir.model.core.CodeableReference t : src.getBodyStructureList())
@@ -267,7 +269,8 @@ public class ObservationDefinition50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType> t : src.getPermittedDataType())
-      tgt.getPermittedDataTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
+      if (!t.isEmpty())
+        tgt.getPermittedDataTypeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
     for (org.hl7.fhir.r5.model.Coding t : src.getPermittedUnit())
       tgt.getPermittedUnitList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(t));
     for (org.hl7.fhir.r5.model.ObservationDefinition.ObservationDefinitionQualifiedValueComponent t : src.getQualifiedValue())
@@ -283,7 +286,8 @@ public class ObservationDefinition50_N {
     if (src.hasCode())
       tgt.setCode(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.CodeableConcept50_N.convertCodeableConcept(src.getCode()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType> t : src.getPermittedDataTypeList())
-      tgt.getPermittedDataType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
+      if (!t.isEmpty())
+        tgt.getPermittedDataType().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertObservationDataType(t), src.fhirType(), "permittedDataType"));
     for (org.hl7.fhir.model.core.Coding t : src.getPermittedUnitList())
       tgt.getPermittedUnit().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Coding50_N.convertCoding(t));
     for (org.hl7.fhir.model.core.ObservationDefinition.ObservationDefinitionQualifiedValueComponent t : src.getQualifiedValueList())

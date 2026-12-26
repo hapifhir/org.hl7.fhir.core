@@ -3,6 +3,24 @@ package org.hl7.fhir.services.context;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * The questions that are asked of a context about the types it has definitions for: which names are resources,
+ * primitive types, data types, canonical resources. They are asked very often, so an implementation answers them
+ * from an index, not by going through the definitions.
+ *
+ * <h2>Changes in 7.0.12 (towards a worker context that threads can share)</h2>
+ * <ul>
+ * <li>This interface is new. A context provides it with IWorkerContext.typeServices()</li>
+ * <li>getResourceNames(), getResourceNamesAsSet(), isPrimitiveType() and isDataType() moved here from IWorkerContext,
+ *   where they are deprecated for removal</li>
+ * <li>isResource(), isCanonicalResource() and getCanonicalResourceNames() moved here from ContextUtilities, which is
+ *   deprecated. They are answered from the definitions the context has now: nothing is kept that goes stale when a
+ *   definition is added</li>
+ * <li>getConcreteResourceNames() and getConcreteResourceNamesAsSet() are new</li>
+ * <li>What is returned must not be changed. In a sealed context (see IWorkerContext.isSealed()) all of this is meant
+ *   to be safe to ask from any thread</li>
+ * </ul>
+ */
 public interface IContextTypeServices {
 
   /**

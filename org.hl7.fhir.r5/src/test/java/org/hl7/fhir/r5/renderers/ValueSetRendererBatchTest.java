@@ -18,6 +18,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -84,5 +85,34 @@ class ValueSetRendererBatchTest {
     }
 
     assertEquals(List.of("en", "ru", "uz"), languages);
+  }
+
+  /** with no locale chosen, the locale is whatever the system's is, and the look up mustn't depend on that */
+  @Test
+  void codesAreLookedUpInNoLanguageIfNoLocaleWasChosen() throws Exception {
+    IWorkerContext worker = mock(IWorkerContext.class);
+    List<String> languages = new ArrayList<>();
+    doAnswer(inv -> {
+      languages.add(((ValidationOptions) inv.getArgument(0)).getLanguages().toString());
+      for (CodingValidationRequest t : (List<CodingValidationRequest>) inv.getArgument(1)) {
+        t.setResult(new ValidationResult(t.getCoding().getSystem(), null, new ConceptDefinitionComponent().setCode(t.getCoding().getCode()), null));
+      }
+      return null;
+    }).when(worker).validateCodeBatch(nullable(ValidationOptions.class), anyList(), nullable(ValueSet.class));
+    ValidationOptions options = ValidationOptions.defaults();
+    ConceptSetComponent inc = new ConceptSetComponent().setSystem("http://hl7.org/fhir/sid/icd-10");
+    inc.addConcept().setCode("C1");
+    ValueSet source = new ValueSet();
+    source.setUrl("http://example.org/ValueSet/no-language");
+
+    RenderingContext rc = new RenderingContext(worker, null, null, options, "http://hl7.org/fhir", "", null, ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
+    assertFalse(rc.hasChosenLocale());
+    rc.getLocale(); // asking for it doesn't choose it
+    assertFalse(rc.hasChosenLocale());
+    new ValueSetRenderer(rc).getConceptsForCodes(null, inc, source, 0);
+    // and a copy hasn't chosen one either
+    new ValueSetRenderer(rc.copy(false)).getConceptsForCodes(null, inc, source, 0);
+
+    assertEquals(List.of(options.getLanguages().toString(), options.getLanguages().toString()), languages);
   }
 }

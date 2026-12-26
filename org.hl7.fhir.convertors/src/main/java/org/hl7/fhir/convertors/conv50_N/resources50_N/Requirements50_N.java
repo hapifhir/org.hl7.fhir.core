@@ -163,7 +163,8 @@ public class Requirements50_N {
     if (src.hasLabel())
       tgt.setLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLabelElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Requirements.ConformanceExpectation> t : src.getConformance())
-      tgt.getConformanceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
+      if (!t.isEmpty())
+        tgt.getConformanceList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
     if (src.hasConditionality())
       tgt.setConditionalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalityElement()));
     if (src.hasRequirement())
@@ -200,7 +201,8 @@ public class Requirements50_N {
     if (src.hasLabel())
       tgt.setLabelElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getLabelElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Requirements.ConformanceExpectation> t : src.getConformanceList())
-      tgt.getConformance().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
+      if (!t.isEmpty())
+        tgt.getConformance().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertConformanceExpectation(t), src.fhirType(), "conformance"));
     if (src.hasConditionality())
       tgt.setConditionalityElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getConditionalityElement()));
     if (src.hasRequirement())

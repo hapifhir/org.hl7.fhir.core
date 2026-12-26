@@ -1848,7 +1848,10 @@ public class ValueSetRenderer extends TerminologyRenderer {
 
   /** codes are looked up for their displays, so in the language that is being rendered */
   private ValidationOptions lookupOptions() {
-    return getContext().getTerminologyServiceOptions().withLanguage(context.getLocale().toLanguageTag());
+    ValidationOptions options = getContext().getTerminologyServiceOptions();
+    // only if a locale was chosen for the rendering. Otherwise the locale is the system's default, and the look up
+    // (and what's cached for it) would depend on which system this is running on
+    return context.hasChosenLocale() ? options.withLanguage(context.getLocale().toLanguageTag()) : options;
   }
 
   Map<String, ConceptDefinitionComponent> getConceptsForCodes(CodeSystem e, ConceptSetComponent inc, ValueSet source, int index) {

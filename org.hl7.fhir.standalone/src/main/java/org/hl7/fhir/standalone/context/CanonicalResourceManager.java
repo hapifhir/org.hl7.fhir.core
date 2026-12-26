@@ -85,6 +85,9 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     private final PackageInformation packageInfo;
     private volatile T1 resource;
     private volatile boolean sealed; // once true, the resource is frozen before it is published
+    // The model context of the manager that sealed the entry. An entry is shared with the copies of the manager it was
+    // made in, and it's the one that seals it that says what a resource with no model context is given
+    private volatile IModelContext sealContext;
     private boolean cameWithSnapshot; // holding the monitor. For the structure definition census
     private final AtomicInteger fetchCount = new AtomicInteger();
 
@@ -136,8 +139,21 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       this.supplements = proxy.getSupplements();
       this.derivation = proxy.getDerivation();
       if (sealed) {
-        proxy.seal(packageInfo);
+        proxy.seal(packageInfo, modelContext);
       }
+    }
+
+    private IModelContext freezeContext() {
+      IModelContext mc = sealContext;
+      return mc != null ? mc : modelContext;
+    }
+
+    /**
+     * @return whether the entry was made in this manager. If not, it came with a copy (see copy()), and the manager it
+     *   was made in still has it
+     */
+    private boolean madeIn(CanonicalResourceManager<?> manager) {
+      return CanonicalResourceManager.this == manager;
     }
 
     /**
@@ -164,7 +180,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
             // sealed is read holding the monitor, and seal() takes the monitor after setting it: so either this
             // freezes the resource, or seal() does once this has published it. Either way, before seal() returns
             if (sealed && !res.isFrozen()) {
-              ResourceFreezer.freeze(res, modelContext);
+              ResourceFreezer.freeze(res, freezeContext());
             }
             resource = res;
           }
@@ -273,7 +289,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
             res.setSourcePackage(packageInfo);
           }
           if (sealed && !res.isFrozen()) {
-            ResourceFreezer.freeze(res, modelContext);
+            ResourceFreezer.freeze(res, freezeContext());
           }
         }
       }
@@ -289,7 +305,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
           r.setSourcePackage(packageInfo);
         }
         if (sealed && !r.isFrozen()) {
-          ResourceFreezer.freeze(r, modelContext);
+          ResourceFreezer.freeze(r, freezeContext());
         }
         cameWithSnapshot = r instanceof StructureDefinition && ((StructureDefinition) r).hasSnapshot();
         resource = r;
@@ -299,16 +315,19 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     /**
      * From now on the resource is frozen before it's published, and if it's loaded, it's frozen now
      */
-    private void seal() {
+    private void seal(IModelContext mc) {
+      if (mc != null) {
+        sealContext = mc;
+      }
       sealed = true;
       synchronized (this) {
         // the proxy first, so that its resource is frozen however it is reached (the context has its own way to it)
         if (proxy != null) {
-          proxy.seal(packageInfo);
+          proxy.seal(packageInfo, freezeContext());
         }
         T1 res = resource;
         if (res != null && !res.isFrozen()) {
-          ResourceFreezer.freeze(res, modelContext);
+          ResourceFreezer.freeze(res, freezeContext());
         }
       }
     }
@@ -493,7 +512,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   // else. So seal() returns once every resource that is loaded, or was being loaded, is frozen
   private void sealAll(List<CachedCanonicalResource<T>> entries) {
     for (CachedCanonicalResource<T> cr : entries) {
-      cr.seal();
+      cr.seal(modelContext);
     }
   }
 
@@ -685,7 +704,11 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         cr = null;
       }
     }
-    if (cr != null && sameIndexEntries(cr, r)) {
+    // An entry that is sealed and was made in another manager is shared with it (this is a copy of that manager, or a
+    // copy of a copy): it's what a sealed context is handing out, so it isn't changed. This manager lets go of it, and
+    // gets an entry of its own
+    boolean shared = cr != null && cr.sealed && !cr.madeIn(this);
+    if (cr != null && !shared && sameIndexEntries(cr, r)) {
       // the same resource again: it takes the place of the one that was there
       cr.replace(r);
       if (changeListener != null) {
@@ -1054,6 +1077,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       supplements.get(surl).remove(cr);
     }
     allResources.remove(cr);
+    masterDefinitions.remove(cr.getUrl(), cr); // only if it is this entry: another version may be the master
     List<CachedCanonicalResource<T>> set = listForUrl.get(cr.getUrl());
     if (set != null) { // it really should be
       boolean last = set.indexOf(cr) == set.size()-1;
@@ -1630,11 +1654,12 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   /**
-   * Lets go of everything, to free the memory it uses, when whoever owns the manager has finished with it. This is the
-   * end of the manager's use, not a pause: nothing is loaded again, and afterwards it holds nothing
+   * Called when whoever owns the manager unloads (see BaseWorkerContext.unload()). The manager lets go of nothing:
+   * everything it holds stays registered and can still be found, so that the owner can go on being asked for
+   * definitions after it has unloaded (the IG publisher does that). To empty the manager, use clear()
    */
   public void unload() {
-    clear();
+    // nothing: see above
   }
 
   /**

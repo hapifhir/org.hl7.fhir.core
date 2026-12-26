@@ -743,6 +743,10 @@ public class ProfileUtilities {
     if (derived == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_DERIVED_STRUCTURE_PROVIDED));
     }
+    if (derived.isFrozen()) {
+      // it would fail on the first change to it, with an error that doesn't say what was being done
+      throw new DefinitionException("A snapshot can't be generated for the profile " + derived.getVersionedUrl() + ", because it is frozen (it has been loaded into a sealed context without a snapshot)");
+    }
     checkNotGenerating(base, "Base for generating a snapshot for the profile "+derived.getUrl());
     checkNotGenerating(derived, "Focus for generating a snapshot");
 

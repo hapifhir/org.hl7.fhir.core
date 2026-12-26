@@ -413,7 +413,7 @@ class CanonicalResourceManagerConcurrencyTests {
   }
 
   @RepeatedTest(10)
-  void unloadingWhileOthersReadIsSafe() throws Exception {
+  void clearingWhileOthersReadIsSafe() throws Exception {
     CanonicalResourceManager<CodeSystem> m = new CanonicalResourceManager<>(false);
     m.seal();
     final int count = 40;
@@ -422,7 +422,7 @@ class CanonicalResourceManagerConcurrencyTests {
     }
     List<Callable<Void>> tasks = new ArrayList<>();
     tasks.add(() -> {
-      m.unload();
+      m.clear();
       return null;
     });
     for (int t = 0; t < THREADS - 1; t++) {

@@ -409,7 +409,7 @@ public class RenderingContext extends RenderingI18nContext {
   }
   
   public RenderingContext copy(boolean copyAnchors) {
-    RenderingContext res = new RenderingContext(worker, rendererFactory, pi, markdown, terminologyServiceOptions, getLink(KnownLinkType.SPEC, false), localPrefix, getLocale(), mode, rules);
+    RenderingContext res = new RenderingContext(worker, rendererFactory, pi, markdown, terminologyServiceOptions, getLink(KnownLinkType.SPEC, false), localPrefix, hasChosenLocale() ? getLocale() : null, mode, rules);
 
     res.resolver = resolver;
     res.templateProvider = templateProvider;

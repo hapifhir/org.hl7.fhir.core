@@ -389,6 +389,7 @@ public class NpmPackage {
       } else {
         content.remove(n);
       }
+      clearOidIndex();
       changedByLoader = true;      
     }
 
@@ -407,57 +408,70 @@ public class NpmPackage {
       }
     }
     /**
-     * The OIDs of the resources in this folder (see NpmPackageIndexBuilder.buildOids()). This is read from the
-     * .oids.json in the folder. If there isn't one, or it's not the current version, or it can't be read, it's built
-     * from the files in the folder, and saved there for next time, if it can be
+     * The OIDs of the resources in this folder (see NpmPackageIndexBuilder.buildOids()). For a folder on disk, this is
+     * read from the .oids.json in the folder. If there isn't one, or it's not the current version, or it can't be read,
+     * it's built from the files in the folder, and saved there for next time, if it can be.
+     *
+     * For a folder in memory (a package read from a .tgz), it's always built from the files: like the .index.json, the
+     * .oids.json that came in the package is not trusted to describe them
      */
     public synchronized JsonObject oidIndex() throws IOException {
       if (cachedOidIndex != null) {
         return cachedOidIndex;
       }
       JsonObject res = null;
-      try {
-        byte[] cnt = null;
-        if (folder != null) {
+      if (folder != null) {
+        try {
           File ij = ManagedFileAccess.file(fn(NpmPackageIndexBuilder.OIDS_FILENAME));
           if (ij.exists()) {
-            cnt = FileUtilities.fileToBytes(ij);
+            res = JsonParser.parseObject(FileUtilities.fileToBytes(ij));
+            if (!res.has("oids-version") || !NpmPackageIndexBuilder.CURRENT_OIDS_VERSION.equals(res.asInteger("oids-version"))) {
+              res = null;
+            }
           }
-        } else if (content != null) {
-          cnt = content.get(NpmPackageIndexBuilder.OIDS_FILENAME);
+        } catch (Exception e) {
+          res = null; // it's built again
         }
-        if (cnt != null) {
-          res = JsonParser.parseObject(cnt);
-          if (!res.has("oids-version") || !NpmPackageIndexBuilder.CURRENT_OIDS_VERSION.equals(res.asInteger("oids-version"))) {
-            res = null;
-          }
-        }
-      } catch (Exception e) {
-        res = null; // it's built again
       }
+      boolean saved = res != null;
       if (res == null) {
         NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
         indexer.start();
         for (String file : listFiles()) {
-          indexer.seeFile(file, fetchFile(file));
+          // only the .json files are indexed, so nothing else is read
+          if (file.endsWith(".json")) {
+            indexer.seeFile(file, fetchFile(file));
+          }
         }
         String json = indexer.buildOids();
-        indexer.build();
         res = JsonParser.parseObject(json);
         if (folder != null && folder.exists()) {
           try {
             FileUtilities.stringToFile(json, fn(NpmPackageIndexBuilder.OIDS_FILENAME));
+            saved = true;
           } catch (Exception e) {
-            // the folder can't be written to; it's built again the next time it's needed
+            log.warn("Unable to save the OID index "+folder.getAbsolutePath()+File.separator+NpmPackageIndexBuilder.OIDS_FILENAME+": "+e.getMessage());
           }
         }
       }
-      if (!minimalMemory) {
+      // an index that isn't in the folder is kept even in minimal memory mode: otherwise every file in the folder
+      // would be read again (and the failure to save it logged again) each time it's asked for
+      if (!minimalMemory || !saved) {
         cachedOidIndex = res;
       }
       return res;
     }
 
+    private synchronized void setOidIndex(JsonObject oidIndex) {
+      cachedOidIndex = oidIndex;
+    }
+
+    /**
+     * The files in the folder have changed, so the OID index is read or built again the next time it's needed
+     */
+    private synchronized void clearOidIndex() {
+      cachedOidIndex = null;
+    }
 
       /**
        * The resource with the given type and id, or null if it's not in this folder. Also null if there's 
@@ -1059,6 +1073,7 @@ public class NpmPackage {
       folders.put(dir, index);
     }
     index.content.put(n, data);
+    index.clearOidIndex();
   }
 
   public boolean isIndexed() throws IOException {
@@ -1115,6 +1130,7 @@ public class NpmPackage {
     try {
       if (!minimalMemory) {
         folder.readIndex(JsonParser.parseObject(json), folder.getTypes());
+        folder.setOidIndex(JsonParser.parseObject(oidsJson));
       }
       if (folder.folder != null) {
         FileUtilities.stringToFile(oidsJson, Utilities.path(folder.folder.getAbsolutePath(), NpmPackageIndexBuilder.OIDS_FILENAME));
@@ -1873,6 +1889,7 @@ public class NpmPackage {
     NpmPackageFolder folder = folders.get(folderName);
     folder.content.clear();
     folder.types.clear();    
+    folder.clearOidIndex();
   }
 
   public void deleteFolder(String folderName) {
@@ -1887,6 +1904,7 @@ public class NpmPackage {
     }
     NpmPackageFolder folder = folders.get(folderName);
     folder.content.put(name, cnt);
+    folder.clearOidIndex();
     if (!folder.types.containsKey(type))
       folder.types.put(type, new ArrayList<>());
     folder.types.get(type).add(name);

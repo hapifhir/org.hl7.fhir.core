@@ -340,7 +340,7 @@ class TerminologyClientRecordedMetadataTests {
     try {
       Future<String> request = threads.submit(() -> search(ctx, client));
       starting.await();
-      ctx.shutdown();
+      ctx.release();
       answer.countDown();
       request.get();
     } finally {
@@ -366,7 +366,7 @@ class TerminologyClientRecordedMetadataTests {
   void shutDownBeforeARequest_doesNotContactTheServer() throws IOException {
     record();
     ITerminologyClientN client = client();
-    context(client, true).shutdown();
+    context(client, true).release();
 
     verify(client, never()).getCapabilitiesStatement();
     verify(client, never()).cacheControl(any(), any());

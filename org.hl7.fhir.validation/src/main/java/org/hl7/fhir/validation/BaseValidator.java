@@ -176,6 +176,17 @@ public class BaseValidator {
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
    *   is also never rebuilt if the definition is changed later. Its users (SnapshotGenerationPreProcessor) are on the
    *   future list anyway
+   * - The policy advisor is shared, and it can be changed. A copy of a ValidationEngine has the same fetcher,
+   *   policy advisor and locator objects as the engine it was copied from (the copy constructor copies the
+   *   references), so every engine made from one base engine calls the same objects, from whatever threads those
+   *   engines run on. The usual one, StandAloneValidatorFetcher, is all three, and it is not safe for that: it keeps
+   *   plain HashMaps (urlList, pidList, pidMap, knownFiles) that it fills as it's asked, its policy advisor and
+   *   resolution context can be set at any time, and it holds the context and the installer of the engine it was
+   *   made for - so a package that it loads while a copy is validating goes into that engine's context, not the
+   *   copy's. The interface itself (IValidationPolicyAdvisor) says nothing about whether an implementation may be
+   *   changed while it's in use, or called from more than one thread. Either the advisor that an engine hands to its
+   *   validators can't be changed once the engine is prepared, and each copy has its own fetcher, or the contract
+   *   says that an implementation has to look after itself
    *
    * To be decided:
    * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher

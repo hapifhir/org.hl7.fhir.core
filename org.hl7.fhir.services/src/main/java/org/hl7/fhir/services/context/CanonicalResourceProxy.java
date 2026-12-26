@@ -1,6 +1,7 @@
 package org.hl7.fhir.services.context;
 
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CodeSystem;
 import org.hl7.fhir.model.core.DomainResource;
@@ -24,6 +25,7 @@ public abstract class CanonicalResourceProxy {
   // once sealed, the resource is frozen before it's published. Volatile: read by getResource() before it takes the monitor
   private volatile boolean sealed;
   private PackageInformation sealedPackage; // holding the monitor: the source package to give the resource before freezing it
+  private IModelContext sealedModelContext; // holding the monitor: the model context to give a resource that has none, before freezing it
   private String content;
   private String kind;
   private List<String> oids = Collections.emptyList();
@@ -156,8 +158,22 @@ public abstract class CanonicalResourceProxy {
    * @param sourcePackage the package the resource is registered as coming from (may be null)
    */
   public void seal(PackageInformation sourcePackage) {
+    seal(sourcePackage, null);
+  }
+
+  /**
+   * As seal(sourcePackage). A resource that has no model context is given this one before it's frozen (see
+   * ResourceFreezer): one that a loader builds in code (an implementation guide made up for a package that has none,
+   * a resource wrapped in a Basic) may have none
+   *
+   * @param modelContext the model context of the context the proxy is registered in (may be null)
+   */
+  public void seal(PackageInformation sourcePackage, IModelContext modelContext) {
     synchronized (this) {
       sealedPackage = sourcePackage;
+      if (modelContext != null) {
+        sealedModelContext = modelContext;
+      }
       sealed = true;
       if (resource != null) {
         freeze(resource);
@@ -175,7 +191,7 @@ public abstract class CanonicalResourceProxy {
       if (res.getSourcePackage() != sealedPackage) {
         res.setSourcePackage(sealedPackage);
       }
-      ResourceFreezer.freeze(res);
+      ResourceFreezer.freeze(res, sealedModelContext);
     }
   }
 
