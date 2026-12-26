@@ -12,6 +12,7 @@ import org.hl7.fhir.r5.terminologies.utilities.ValidationResult;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -56,5 +57,32 @@ class ValueSetRendererBatchTest {
     assertEquals(1500, results.size());
     assertEquals("Display of C1499", results.get("C1499").getDisplay());
     verify(worker, times(2)).validateCodeBatch(nullable(ValidationOptions.class), anyList(), nullable(ValueSet.class));
+  }
+
+  /** the first 1000 codes come from an expansion in the language that is being rendered, and so do the others */
+  @Test
+  void codesAreLookedUpInTheLanguageThatIsBeingRendered() throws Exception {
+    IWorkerContext worker = mock(IWorkerContext.class);
+    List<String> languages = new ArrayList<>();
+    doAnswer(inv -> {
+      languages.add(((ValidationOptions) inv.getArgument(0)).getLanguages().toString());
+      for (CodingValidationRequest t : (List<CodingValidationRequest>) inv.getArgument(1)) {
+        t.setResult(new ValidationResult(t.getCoding().getSystem(), null, new ConceptDefinitionComponent().setCode(t.getCoding().getCode()), null));
+      }
+      return null;
+    }).when(worker).validateCodeBatch(nullable(ValidationOptions.class), anyList(), nullable(ValueSet.class));
+    // as the IG publisher sets it up: the default options, and a context for each language
+    ValidationOptions options = ValidationOptions.defaults();
+    ConceptSetComponent inc = new ConceptSetComponent().setSystem("http://hl7.org/fhir/sid/icd-10");
+    inc.addConcept().setCode("C1");
+    ValueSet source = new ValueSet();
+    source.setUrl("http://example.org/ValueSet/languages");
+
+    for (String lang : new String[] {"en", "ru", "uz"}) {
+      RenderingContext rc = new RenderingContext(worker, null, null, options, "http://hl7.org/fhir", "", Locale.forLanguageTag(lang), ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
+      new ValueSetRenderer(rc).getConceptsForCodes(null, inc, source, 0);
+    }
+
+    assertEquals(List.of("en", "ru", "uz"), languages);
   }
 }

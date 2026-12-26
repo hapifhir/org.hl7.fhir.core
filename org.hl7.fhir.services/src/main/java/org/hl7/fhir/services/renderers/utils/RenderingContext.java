@@ -315,7 +315,6 @@ public class RenderingContext extends RenderingI18nContext {
   private List<String> codeSystemPropList = new ArrayList<>();
 
   private ProfileUtilities profileUtilitiesR;
-  private ContextUtilities contextUtilities;
   private String definitionsTarget;
   private String destDir;
   private boolean inlineGraphics;
@@ -426,7 +425,6 @@ public class RenderingContext extends RenderingI18nContext {
     res.codeSystemPropList.addAll(codeSystemPropList);
 
     res.profileUtilitiesR = profileUtilitiesR;
-    res.contextUtilities = contextUtilities;
     res.definitionsTarget = definitionsTarget;
     res.destDir = destDir;
     res.scenarioMode = scenarioMode;
@@ -506,6 +504,15 @@ public class RenderingContext extends RenderingI18nContext {
 
   public IWorkerContext getWorker() {
     return worker;
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getWorker(), and what ContextUtilities says to use
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getContextUtilities() {
+    return new ContextUtilities(worker);
   }
 
   public boolean isCanonicalUrlsAsLinks() {
@@ -1114,12 +1121,6 @@ public class RenderingContext extends RenderingI18nContext {
     return this;
   }
   
-  public ContextUtilities getContextUtilities() {
-    if (contextUtilities == null) {
-      contextUtilities = new ContextUtilities(worker);
-    }
-    return contextUtilities;
-  }
 
   public int getBase64Limit() {
     return base64Limit;

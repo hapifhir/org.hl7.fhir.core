@@ -12,11 +12,10 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.core.ExampleScenario.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
-import org.hl7.fhir.services.renderers.utils.RenderingContext.KnownLinkType;
 import org.hl7.fhir.services.renderers.utils.Resolver;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
 import org.hl7.fhir.utilities.xhtml.XhtmlDocument;
@@ -496,7 +495,7 @@ public class ExampleScenarioRenderer extends TerminologyRenderer {
         XhtmlNode n = row.td().colspan(6);
         n.an(context.prefixAnchor(prefixes.get(step)));
         n.tx(context.formatPhrase(RenderingI18nContext.EX_SCEN_OTH));
-        String link = new ContextUtilities(context.getWorker()).getLinkForUrl(context.getLink(KnownLinkType.SPEC, true), step.getWorkflow());
+        String link = StructureDefinitionUtilities.getLinkForUrl(context.getWorker(), step.getWorkflow());
         String title = "Unknown title";
         if (step.getWorkflowElement().hasExtension(ExtensionDefinitions.EXT_DISPLAY_NAME)) {
           title = step.getWorkflowElement().getExtensionString(ExtensionDefinitions.EXT_DISPLAY_NAME);

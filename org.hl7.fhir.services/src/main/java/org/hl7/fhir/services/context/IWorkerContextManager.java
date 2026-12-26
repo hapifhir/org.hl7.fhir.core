@@ -4,6 +4,7 @@ import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.PackageInformation;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Resource;
+import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.utilities.npm.BasePackageCacheManager;
 import org.hl7.fhir.utilities.npm.IPackageCacheManager;
@@ -23,6 +24,21 @@ public interface IWorkerContextManager {
   interface ICanonicalResourceLocator {
     void findResource(Object caller, String url, VersionResolutionRules rules); // if it can be found, put it in the context
   }
+
+  /**
+   * Generating snapshots requires some infrastructure provided by the application.
+   *
+   * the host application can provide a factory that generates snapshots on request,
+   * for if profile snapshots are generated lazily.
+   *
+   * Note that only simplifier published projects come without snapshots
+   *
+   */
+  interface ISnapshotGenerator {
+    void generateSnapshot(IWorkerContext context, StructureDefinition profile);
+  }
+  ISnapshotGenerator getSnapshotGenerator();
+  void setSnapshotGenerator(ISnapshotGenerator generator);
 
   IPackageCacheManager packageManager();
 
@@ -58,6 +74,19 @@ public interface IWorkerContextManager {
    * @throws FHIRException
    */
   public void cacheResource(Resource res) throws FHIRException;
+
+  /**
+   * cache a set of resources that may depend on each other - a profile and the profile it is based on, say - in
+   * any order.
+   *
+   * In a context that isn't sealed (see IWorkerContext.isSealed()) this is the same as calling cacheResource for
+   * each. In a sealed context a resource is frozen as it's added, so a profile has to have its snapshot by then: the
+   * set is got ready together, so that a snapshot can be generated from a profile that comes later in the set
+   *
+   * @param resources
+   * @throws FHIRException
+   */
+  public void cacheResources(java.util.Collection<? extends Resource> resources) throws FHIRException;
 
 
   /**

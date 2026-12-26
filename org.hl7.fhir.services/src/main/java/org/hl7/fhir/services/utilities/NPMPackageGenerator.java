@@ -126,7 +126,6 @@ public class NPMPackageGenerator {
   private JsonObject packageManifest;
   private NpmPackageIndexBuilder indexer;
   private String igVersion;
-  private String indexdb;
 
 
   public NPMPackageGenerator(String pid, String destFile, String canonical, String url, PackageType kind, ImplementationGuide ig, Date date, Map<String, String> relatedIgs, boolean notForPublication) throws FHIRException, IOException {
@@ -362,9 +361,8 @@ public class NPMPackageGenerator {
     bufferedOutputStream = new BufferedOutputStream(OutputStream);
     gzipOutputStream = new GzipCompressorOutputStream(bufferedOutputStream);
     tar = new TarArchiveOutputStream(gzipOutputStream);
-    indexdb = Utilities.path("[tmp]", "tmp-"+UUID.randomUUID().toString()+".db");
     indexer = new NpmPackageIndexBuilder();
-    indexer.start(indexdb);
+    indexer.start();
   }
 
   /**
@@ -484,13 +482,10 @@ public class NPMPackageGenerator {
   }
 
   private void buildIndexJson() throws IOException {
+    byte[] oids = FileUtilities.stringToBytes(indexer.buildOids());
     byte[] content = FileUtilities.stringToBytes(indexer.build());
+    addFile(Category.RESOURCE, NpmPackageIndexBuilder.OIDS_FILENAME, oids);
     addFile(Category.RESOURCE, ".index.json", content);
-    if (ManagedFileAccess.file(indexdb).exists()) {
-      content = FileUtilities.fileToBytes(indexdb);
-      ManagedFileAccess.file(indexdb).delete();
-      addFile(Category.RESOURCE, ".index.db", content);
-    }
   }
 
   public String filename() {

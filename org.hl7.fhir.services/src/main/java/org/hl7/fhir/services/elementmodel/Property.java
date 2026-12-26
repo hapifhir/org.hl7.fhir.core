@@ -60,7 +60,6 @@ public class Property {
 	private ElementDefinition definition;
 	private StructureDefinition structure;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities utils;
   private TypeRefComponent type;
 
   // Derived metadata, cached on first use. These are pure functions of definition (and, for
@@ -86,21 +85,19 @@ public class Property {
   private static final Object NULL_TYPE = new Object();
   private volatile Object cachedTypeName; // null: not cached yet
 
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils) {
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities) {
 		this.context = context;
 		this.definition = definition;
 		this.structure = structure;
-		this.utils = utils;
     this.profileUtilities = profileUtilities;
 	}
 
 
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils, String type) {
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, String type) {
     this.context = context;
     this.definition = definition;
     this.structure = structure;
     this.profileUtilities = profileUtilities;
-    this.utils = utils;
     for (TypeRefComponent tr : definition.getTypeList()) {
       if (tr.getWorkingCode().equals(type)) {
         this.type = tr;
@@ -108,8 +105,24 @@ public class Property {
     }
   }
   
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use the constructor without it: it's not used
+   */
+  @Deprecated
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils) {
+    this(context, definition, structure, profileUtilities);
+  }
+
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use the constructor without it: it's not used
+   */
+  @Deprecated
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils, String type) {
+    this(context, definition, structure, profileUtilities, type);
+  }
+
 	public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure) {
-    this(context, definition, structure, new ProfileUtilities(context, null, null), new ContextUtilities(context));
+    this(context, definition, structure, new ProfileUtilities(context, null, null));
 	}
 
 	public String getName() {
@@ -391,10 +404,10 @@ public class Property {
 	public boolean isResource() {
 	  if (type != null) {
 	    String tc = type.getCode();
-      return (("Resource".equals(tc) || "DomainResource".equals(tc)) || utils.isResource(tc));
+      return (("Resource".equals(tc) || "DomainResource".equals(tc)) || context.typeServices().isResource(tc));
 	  } else if (definition.getTypeList().size() > 0) {
       String tc = definition.getTypeList().get(0).getCode();
-      return definition.getTypeList().size() == 1 && (("Resource".equals(tc) || "DomainResource".equals(tc)) ||  utils.isResource(tc));
+      return definition.getTypeList().size() == 1 && (("Resource".equals(tc) || "DomainResource".equals(tc)) ||  context.typeServices().isResource(tc));
     }
 	  else {
 	    return !definition.getPath().contains(".") && structure != null && structure.getKind() == StructureDefinitionKind.RESOURCE;
@@ -580,7 +593,7 @@ public class Property {
     }
     List<Property> properties = new ArrayList<Property>();
     for (ElementDefinition child : children.getList()) {
-      properties.add(new Property(context, child, sd, this.profileUtilities, this.utils));
+      properties.add(new Property(context, child, sd, this.profileUtilities));
     }
     profileUtilities.getCachedPropertyList().put(cacheKey, properties);
     return properties;
@@ -644,7 +657,7 @@ public class Property {
     }
     List<Property> properties = new ArrayList<Property>();
     for (ElementDefinition child : children.getList()) {
-      properties.add(new Property(context, child, sd, this.profileUtilities, this.utils));
+      properties.add(new Property(context, child, sd, this.profileUtilities));
     }
     return properties;
   }
@@ -769,11 +782,17 @@ public class Property {
   }
 
 
+  /**
+   * @deprecated ContextUtilities is deprecated (see why there). Use getContext()
+   * @return a new one each time
+   */
+  @Deprecated
+  public ContextUtilities getContextUtils() {
+    return new ContextUtilities(context);
+  }
+
   public ProfileUtilities getUtils() {
     return profileUtilities;
-  }
-  public ContextUtilities getContextUtils() {
-    return utils;
   }
 
   public boolean isJsonPrimitiveChoice() {
@@ -813,7 +832,7 @@ public class Property {
 
   private String pathForElement(String type, String path) {
     // special case support for metadata elements prior to R5:
-    if (utils.getCanonicalResourceNames().contains(type)) {
+    if (context.typeServices().isCanonicalResource(type)) {
       String fp = path.replace(type+".", "CanonicalResource.");
       if (Utilities.existsInList(fp,
          "CanonicalResource.url", "CanonicalResource.identifier", "CanonicalResource.version", "CanonicalResource.name", 

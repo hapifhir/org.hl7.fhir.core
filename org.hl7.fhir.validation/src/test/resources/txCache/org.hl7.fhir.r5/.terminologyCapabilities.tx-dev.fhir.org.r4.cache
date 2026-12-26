@@ -1,6 +1,13 @@
 {
   "resourceType" : "TerminologyCapabilities",
   "id" : "FhirServer",
+  "extension" : [{
+    "extension" : [{
+      "url" : "translation",
+      "valueBoolean" : false
+    }],
+    "url" : "http://hl7.org/fhir/5.0/StructureDefinition/extension-TerminologyCapabilities.closure"
+  }],
   "url" : "https://tx-dev.fhir.org/r4/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",

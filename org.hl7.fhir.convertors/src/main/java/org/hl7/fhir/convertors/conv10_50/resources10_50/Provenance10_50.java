@@ -136,7 +136,8 @@ public class Provenance10_50 {
       tgt.setRoleElement(convertProvenanceEntityRole(src.getRoleElement()));
     if (src.hasReference())
       tgt.getWhat().setReference(src.getReference());
-    tgt.addAgent(convertProvenanceAgentComponent(src.getAgent()));
+    if (src.hasAgent())
+      tgt.addAgent(convertProvenanceAgentComponent(src.getAgent()));
     return tgt;
   }
 

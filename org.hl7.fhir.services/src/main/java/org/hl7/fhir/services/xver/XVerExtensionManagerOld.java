@@ -15,13 +15,13 @@ import org.hl7.fhir.utilities.npm.PackageHacker;
 
 import java.io.IOException;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 
 
 public class XVerExtensionManagerOld extends XVerExtensionManager {
 
-  private Map<String, JsonObject> lists = new HashMap<>();
+  // filled on first use of each version, by whichever thread gets there first: the context's manager is shared
+  private final Map<String, JsonObject> lists = new java.util.concurrent.ConcurrentHashMap<>();
 
   public XVerExtensionManagerOld(IWorkerContext context) {
     super(context);

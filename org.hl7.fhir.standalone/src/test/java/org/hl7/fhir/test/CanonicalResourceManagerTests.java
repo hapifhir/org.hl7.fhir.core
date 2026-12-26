@@ -20,13 +20,22 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 @Slf4j
 public class CanonicalResourceManagerTests {
+
+  /**
+   * every manager the tests use comes from here, so that a subclass can run them all against a manager set up
+   * another way (CanonicalResourceManagerSealedTests: sealed)
+   */
+  protected <R extends CanonicalResource> CanonicalResourceManager<R> newManager(boolean enforceUniqueId) {
+    return new CanonicalResourceManager<>(enforceUniqueId);
+  }
 
   public class DeferredLoadTestResource extends CanonicalResourceProxy {
     private final CanonicalResource resource;
@@ -57,7 +66,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleNoVersion() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -91,7 +100,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersion() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -111,7 +120,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersionNotSemVer() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -129,7 +138,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithDuplicateIds1() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -209,7 +218,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithDuplicateIds2() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -272,7 +281,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersions1() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -344,7 +353,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersions2() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -416,7 +425,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testUTG1() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("234");
     vs1.setUrl("https://terminology.hl7.org/ValueSet/234");
@@ -446,7 +455,7 @@ public class CanonicalResourceManagerTests {
   @ParameterizedTest
   @ValueSource(strings = { "hl7.terminology.r4", "hl7.terminology" })
   void testUTG2(String thoPackageId) {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("234");
     vs1.setUrl("https://terminology.hl7.org/ValueSet/234");
@@ -473,7 +482,7 @@ public class CanonicalResourceManagerTests {
   
   @Test
   public void testSingleNoVersionDeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -508,7 +517,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersionDeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -529,7 +538,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersionNotSemVerDeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/234");
@@ -548,7 +557,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithDuplicateIds1DeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -630,7 +639,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithDuplicateIds2DeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -695,7 +704,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersions1DeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -769,7 +778,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSingleWithVersions2DeferredLoad() {
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(true);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -844,7 +853,7 @@ public class CanonicalResourceManagerTests {
   @Test
   public void testPackageSpecificResolution1() {
     // we add 2 canonicals to the cache with the same identification, but different package information
-    CanonicalResourceManager<ValueSet> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<ValueSet> mrm = newManager(false);
     ValueSet vs1 = new ValueSet();
     vs1.setId("2345");
     vs1.setUrl("https://url/ValueSet/234");
@@ -885,7 +894,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSupplements() {
-    CanonicalResourceManager<CodeSystem> mrm = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<CodeSystem> mrm = newManager(true);
     CodeSystem csb1 = new CodeSystem();
     csb1.setId("2345");
     csb1.setUrl("https://url/CodeSystem/234");
@@ -970,7 +979,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverVersionComparison_HigherVersionWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
 
     registerResources(csm,
       makeCodeSystem("1", "2.0.1"), defaultPackage(),
@@ -982,7 +991,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverVersionComparison_LowerVersionLoses() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
 
     registerResources(csm,
       makeCodeSystem("1", "2.1.0"), defaultPackage(),
@@ -993,7 +1002,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testDateVersionComparison() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2023-01-01"), defaultPackage(),
         makeCodeSystem("2", "2023-06-15"), defaultPackage());
@@ -1003,7 +1012,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testIntegerVersionComparison() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "5"), defaultPackage(),
         makeCodeSystem("2", "10"), defaultPackage());
@@ -1012,7 +1021,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testVersionedVsUnversioned_VersionedWins1() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", null), defaultPackage());
@@ -1022,7 +1031,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testVersionedVsUnversioned_VersionedWins2() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("2", null), defaultPackage(), 
         makeCodeSystem("1", "2.0.1"), defaultPackage());
@@ -1032,7 +1041,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPackageVersionedVsUnversioned_VersionedLoses1() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), makePackageInfo("hl7.fhir.core", null, "2023-01-01"));
@@ -1041,7 +1050,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPackageVersionedVsUnversioned_VersionedLoses2() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("2", "2.0.1"), makePackageInfo("hl7.fhir.core", null, "2023-01-01"),
         makeCodeSystem("1", "2.0.1"), defaultPackage());
@@ -1051,7 +1060,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPackageVersionedVsNP_VersionedLoses1() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), null);
@@ -1061,7 +1070,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPackageVersionedVsNP_VersionedLoses2() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("2", "2.0.1"), null,
         makeCodeSystem("1", "2.0.1"), defaultPackage());
@@ -1071,7 +1080,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testBothUnversioned_MostRecentWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", null), defaultPackage(),
         makeCodeSystem("2", null), defaultPackage());
@@ -1085,7 +1094,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameVersion_PackagedVsUnpackaged_PackagedWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), null);
@@ -1095,7 +1104,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameVersion_BothUnpackaged_MostRecentWins() {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), null,
         makeCodeSystem("2", "2.0.1"), null);
@@ -1105,7 +1114,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameVersion_DifferentPackageIds_MoreRecentDateWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), laterPackage());
@@ -1116,7 +1125,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameVersion_SamePackageId_HigherPackageVersionWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), makePackageInfo("hl7.fhir.core", "2.0.0", "2023-01-01")); // Higher package version;
@@ -1126,7 +1135,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameVersion_SamePackage_MostRecentWins() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), defaultPackage());
@@ -1140,7 +1149,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testComplexScenario_MultipleVersionsAndPackages() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "1.0.0"),  makePackageInfo("hl7.fhir.core", "2.0.0", "2023-06-01"),
         makeCodeSystem("2", "2.0.0"), defaultPackage());
@@ -1150,7 +1159,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testNaturalOrderVersioning() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "v1.2"), defaultPackage(),
         makeCodeSystem("2", "v1.10"), defaultPackage());
@@ -1160,7 +1169,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testMajorMinorVersionRetrieval() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.5"), defaultPackage());
@@ -1177,7 +1186,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverDepth_2_1_Then_2_1_0() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.0"), defaultPackage());
@@ -1189,7 +1198,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverDepth_2_1_0_Then_2_1() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0"), defaultPackage(),
         makeCodeSystem("2", "2.1"), defaultPackage());
@@ -1202,7 +1211,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverDepth_2_1_0_Then_2_1_0_alpha() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-alpha"), defaultPackage());
@@ -1215,7 +1224,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverDepth_2_1_0_alpha_Then_2_1_0() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0-alpha"), defaultPackage(),
         makeCodeSystem("2", "2.1.0"), defaultPackage());
@@ -1229,7 +1238,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSemverDepth_2_1_Then_2_1_0_alpha() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-alpha"), defaultPackage());
@@ -1241,7 +1250,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPrereleaseOrdering_alpha_vs_beta() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0-alpha"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-beta"), defaultPackage());
@@ -1253,7 +1262,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPrereleaseOrdering_beta_vs_alpha() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0-beta"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-alpha"), defaultPackage());
@@ -1265,7 +1274,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPrereleaseNumericOrdering() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0-alpha.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-alpha.2"), defaultPackage());
@@ -1279,7 +1288,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testComplexPrereleaseOrdering() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0-alpha.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.0-alpha.beta"), defaultPackage());
@@ -1293,7 +1302,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPartialVersionMatching_Multiple_Patch_Versions() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.1"), defaultPackage(),
         makeCodeSystem("2", "2.1.2"), defaultPackage(),
@@ -1310,7 +1319,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testPartialVersionMatching_With_Prerelease() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.1.0"), defaultPackage(),
         makeCodeSystem("2", "2.1.1-alpha"), defaultPackage(),
@@ -1328,7 +1337,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testMixedDepthVersioning_Complex() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
       makeCodeSystem("1", "2"), defaultPackage(),
       makeCodeSystem("2", "2.0"), defaultPackage(),
@@ -1348,7 +1357,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testAlphanumericVersions() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
       makeCodeSystem("1", "1.0-alpha"), defaultPackage(),
       makeCodeSystem("2", "1.0-beta"), defaultPackage());
@@ -1358,7 +1367,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   public void testSameDateDifferentTime() throws ParseException {
-    CanonicalResourceManager<CodeSystem> csm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> csm = newManager(false);
     registerResources(csm,
         makeCodeSystem("1", "2.0.1"), defaultPackage(),
         makeCodeSystem("2", "2.0.1"), defaultPackage());
@@ -1370,42 +1379,52 @@ public class CanonicalResourceManagerTests {
       Multithread Test
      */
   @Test
-  // This timeout value was evaluated based on an observed time of 2182 ms for a single run, with a tolerance of 20%.
-  @Timeout(value = 2600, unit = TimeUnit.MILLISECONDS)
-  void testCachedCanonicalResourceGetWithMultiThread() {
-    long testStart = System.currentTimeMillis();
+  @Timeout(value = 30, unit = TimeUnit.SECONDS)
+  void testCachedCanonicalResourceGetWithMultiThread() throws Exception {
     //Create a single resource and then try to get it with multiple threads.
-    CanonicalResourceManager<ValueSet> resourceManager = new CanonicalResourceManager<>(true, false);
+    CanonicalResourceManager<ValueSet> resourceManager = newManager(true);
     ValueSet vs = new ValueSet();
     vs.setId("2345");
     vs.setUrl("https://url/ValueSet/2345");
 
-    // no version
-    DeferredLoadTestResource testResource = spy(new DeferredLoadTestResource(vs, 1000));
+    // no version. The loader waits until every thread is on its way in, so that they all arrive while it's loading
+    final int threadTotal = 20;
+    CountDownLatch allStarted = new CountDownLatch(threadTotal);
+    AtomicInteger loads = new AtomicInteger();
+    CanonicalResourceProxy testResource = new DeferredLoadTestResource(vs) {
+      @Override
+      public CanonicalResource loadResource() {
+        loads.incrementAndGet();
+        try {
+          allStarted.await(10, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+        }
+        return super.loadResource();
+      }
+    };
     resourceManager.register(testResource, null);
 
-    final int threadTotal = 20;
     List<Thread> threads = new ArrayList<>();
-
+    List<ValueSet> results = java.util.Collections.synchronizedList(new ArrayList<>());
     for (int i = 0; i < threadTotal; i++) {
       Thread t = new Thread(() -> {
-        ValueSet actualValueSet = resourceManager.get("https://url/ValueSet/2345");
-        assertThat(actualValueSet).isNotNull();
+        allStarted.countDown();
+        results.add(resourceManager.get("https://url/ValueSet/2345"));
       });
       t.start();
       threads.add(t);
     }
-    threads.forEach(t -> {
-      try {
-        t.join();
-      } catch (InterruptedException e) {
-        e.printStackTrace();
-      }
-    });
+    for (Thread t : threads) {
+      t.join();
+    }
 
     //Check that loadResource, which can be an expensive operation, is only called once
-    verify(testResource, times(1)).loadResource();
-    System.out.println("Total test time: " + (System.currentTimeMillis() - testStart));
+    Assertions.assertEquals(1, loads.get());
+    Assertions.assertEquals(threadTotal, results.size());
+    for (ValueSet r : results) {
+      Assertions.assertSame(vs, r);
+    }
   }
 
 
@@ -1413,25 +1432,20 @@ public class CanonicalResourceManagerTests {
   private void registerResources(CanonicalResourceManager<CodeSystem> csm, CodeSystem cs1, PackageInformation pi1,
                                  CodeSystem cs2, PackageInformation pi2) {
     CanonicalResourceProxy cp1 = new DeferredLoadTestResource(cs1);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc1 = csm.new CachedCanonicalResource<CodeSystem>(cp1, pi1);
-    csm.see(cc1);
+    csm.register(cp1, pi1);
     CanonicalResourceProxy cp2 = new DeferredLoadTestResource(cs2);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc2 = csm.new CachedCanonicalResource<CodeSystem>(cp2, pi2);
-    csm.see(cc2);
+    csm.register(cp2, pi2);
   }
 
   private void registerResources(CanonicalResourceManager<CodeSystem> csm, CodeSystem cs1, PackageInformation pi1,
                                  CodeSystem cs2, PackageInformation pi2,
                                  CodeSystem cs3, PackageInformation pi3) {
     CanonicalResourceProxy cp1 = new DeferredLoadTestResource(cs1);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc1 = csm.new CachedCanonicalResource<CodeSystem>(cp1, pi1);
-    csm.see(cc1);
+    csm.register(cp1, pi1);
     CanonicalResourceProxy cp2 = new DeferredLoadTestResource(cs2);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc2 = csm.new CachedCanonicalResource<CodeSystem>(cp2, pi2);
-    csm.see(cc2);
+    csm.register(cp2, pi2);
     CanonicalResourceProxy cp3 = new DeferredLoadTestResource(cs3);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc3 = csm.new CachedCanonicalResource<CodeSystem>(cp3, pi3);
-    csm.see(cc3);
+    csm.register(cp3, pi3);
   }
 
   private void registerResources(CanonicalResourceManager<CodeSystem> csm, CodeSystem cs1, PackageInformation pi1,
@@ -1439,17 +1453,13 @@ public class CanonicalResourceManagerTests {
                                  CodeSystem cs3, PackageInformation pi3,
                                  CodeSystem cs4, PackageInformation pi4) {
     CanonicalResourceProxy cp1 = new DeferredLoadTestResource(cs1);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc1 = csm.new CachedCanonicalResource<CodeSystem>(cp1, pi1);
-    csm.see(cc1);
+    csm.register(cp1, pi1);
     CanonicalResourceProxy cp2 = new DeferredLoadTestResource(cs2);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc2 = csm.new CachedCanonicalResource<CodeSystem>(cp2, pi2);
-    csm.see(cc2);
+    csm.register(cp2, pi2);
     CanonicalResourceProxy cp3 = new DeferredLoadTestResource(cs3);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc3 = csm.new CachedCanonicalResource<CodeSystem>(cp3, pi3);
-    csm.see(cc3);
+    csm.register(cp3, pi3);
     CanonicalResourceProxy cp4 = new DeferredLoadTestResource(cs4);
-    CanonicalResourceManager<CodeSystem>.CachedCanonicalResource<CodeSystem> cc4 = csm.new CachedCanonicalResource<CodeSystem>(cp4, pi4);
-    csm.see(cc4);
+    csm.register(cp4, pi4);
   }
 
   private void checkResponseResource(CanonicalResourceManager<CodeSystem> csm, String version, String winner) {
@@ -1507,7 +1517,7 @@ public class CanonicalResourceManagerTests {
     cs5.setUrl("http://hl7.org/fhir/encounter-status");
     cs5.setVersion("5.0.0");
 
-    CanonicalResourceManager<CodeSystem> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> mrm = newManager(false);
     mrm.see(cs4, core);
     mrm.see(cs5, xver);
 
@@ -1516,7 +1526,7 @@ public class CanonicalResourceManagerTests {
     Assertions.assertEquals("4.0.1", mrm.getByPackage("http://hl7.org/fhir/encounter-status", null, List.of()).getVersion());
     Assertions.assertEquals("5.0.0", mrm.getByPackage("http://hl7.org/fhir/encounter-status", null, List.of(xver.getVID())).getVersion());
 
-    CanonicalResourceManager<CodeSystem> copy = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> copy = newManager(false);
     copy.copy(mrm);
 
     Assertions.assertEquals(2, copy.size());
@@ -1532,7 +1542,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   void droppingOneVersionUpdatesIdIndexAndPreservesOtherVersions() {
-    CanonicalResourceManager<CodeSystem> manager = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> manager = newManager(false);
     String url = "http://standardterms.edqm.eu";
     CodeSystem local = new CodeSystem().setUrl(url).setVersion("1.0");
     local.setId("edqm");
@@ -1540,7 +1550,7 @@ public class CanonicalResourceManagerTests {
     external.setId("edqm");
     manager.see(local, null);
     manager.see(external, null);
-    var entry = manager.getCachedList().stream().filter(e -> e.getResource() == external).findFirst().orElseThrow();
+    var entry = manager.entries().stream().filter(e -> e.getResource() == external).findFirst().orElseThrow();
     manager.drop(entry);
     Assertions.assertSame(local, manager.get("edqm"));
     Assertions.assertSame(local, manager.get(url, "1.0"));
@@ -1576,8 +1586,8 @@ public class CanonicalResourceManagerTests {
     return new PackageInformation("hl7.terminology.r4", "6.0.2", "4.0.1", new Date());
   }
 
-  private static CanonicalResourceManager<CodeSystem> thoTestManager(boolean coreFirst, CodeSystem core, CodeSystem tho) {
-    CanonicalResourceManager<CodeSystem> mrm = new CanonicalResourceManager<>(false, false);
+  private CanonicalResourceManager<CodeSystem> thoTestManager(boolean coreFirst, CodeSystem core, CodeSystem tho) {
+    CanonicalResourceManager<CodeSystem> mrm = newManager(false);
     if (coreFirst) {
       mrm.see(core, corePackage());
       mrm.see(tho, thoPackage());
@@ -1681,7 +1691,7 @@ public class CanonicalResourceManagerTests {
 
   @Test
   void testUTGNonCorePackagesUnaffected() {
-    CanonicalResourceManager<CodeSystem> mrm = new CanonicalResourceManager<>(false, false);
+    CanonicalResourceManager<CodeSystem> mrm = newManager(false);
     mrm.see(thoTestCS(SELFPAY, "4.0.1", "other"), new PackageInformation("some.other.package", "1.0.0", "4.0.1", new Date()));
     mrm.see(thoTestCS(SELFPAY, "1.0.1", "tho"), thoPackage());
     // normal version precedence: 4.0.1 stays the default, and both stay listed

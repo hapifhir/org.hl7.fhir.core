@@ -51,7 +51,8 @@ public class CoverageEligibilityResponse43_N {
     if (src.hasExtension(STATUS_REASON_EXTENSION_URL))
       tgt.setStatusReasonElement(org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N.convertString((org.hl7.fhir.r4b.model.StringType) src.getExtensionByUrl(STATUS_REASON_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r4b.model.Enumeration<org.hl7.fhir.r4b.model.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurpose())
-      tgt.getPurposeList().add(convertEligibilityResponsePurpose(t));
+      if (!t.isEmpty())
+        tgt.getPurposeList().add(convertEligibilityResponsePurpose(t));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N.convertReference(src.getPatient()));
     // R4B has no event
@@ -93,7 +94,8 @@ public class CoverageEligibilityResponse43_N {
     if (src.hasStatusReason())
       tgt.addExtension(STATUS_REASON_EXTENSION_URL, org.hl7.fhir.convertors.conv43_N.datatypes43_N.primitive43_N.String43_N.convertString(src.getStatusReasonElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurpose> t : src.getPurposeList())
-      tgt.getPurpose().add(convertEligibilityResponsePurpose(t));
+      if (!t.isEmpty())
+        tgt.getPurpose().add(convertEligibilityResponsePurpose(t));
     if (src.hasPatient())
       tgt.setPatient(org.hl7.fhir.convertors.conv43_N.datatypes43_N.special43_N.Reference43_N.convertReference(src.getPatient()));
     CrossVersionElements43_N.elementsToExtensions(src, tgt.getExtension(), "5.0", "event");

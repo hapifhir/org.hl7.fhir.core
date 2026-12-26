@@ -16,13 +16,13 @@ import org.hl7.fhir.model.utilities.ConceptMapUtilities;
 import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ElementModelUtilities;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.fml.ResolvedGroup;
+import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -317,14 +317,12 @@ public class StructureMapValidator extends BaseValidator {
 
   private FHIRPathEngine fpe;
   private ProfileUtilities profileUtilities;
-  private ContextUtilities cu;
   private List<StructureMap> imports = new ArrayList<>();
 
   public StructureMapValidator(BaseValidator parent, FHIRPathEngine fpe, ProfileUtilities profileUtilities) {
     super(parent);
     this.fpe = fpe;
     this.profileUtilities = profileUtilities;
-    this.cu = new ContextUtilities(context);
   }
   
   public boolean isAbstractType(List<TypeRefComponent> list) {
@@ -452,7 +450,7 @@ public class StructureMapValidator extends BaseValidator {
       imports.add(map);
       ok = true;
     } else if (url.contains("*")) {
-      List<StructureMap> maps = cu.listMaps(url);
+      List<StructureMap> maps = StructureMapTools.listMaps(context, url);
       ok = !maps.isEmpty();
       imports.addAll(maps);
     }

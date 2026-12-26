@@ -737,7 +737,7 @@ public abstract class ResourceRenderer extends DataRenderer {
       String v = uri.primitiveValue();
       boolean local = false;
 
-      if (context.getContextUtilities().isResource(v)) {
+      if (context.getWorker().typeServices().isResource(v)) {
         v = "http://hl7.org/fhir/StructureDefinition/"+v;
         local = true;
       }

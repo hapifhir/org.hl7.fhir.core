@@ -31,7 +31,7 @@ public class Slf4JLoggingService implements org.hl7.fhir.utilities.logging.ILogg
 
   @Override
   public void logDebugMessage(LogCategory category, String message) {
-    logger.makeLoggingEventBuilder(Level.DEBUG)
+    logger.atLevel(Level.DEBUG)
       .addMarker(getMarker(category))
       .setMessage(message)
       .log();

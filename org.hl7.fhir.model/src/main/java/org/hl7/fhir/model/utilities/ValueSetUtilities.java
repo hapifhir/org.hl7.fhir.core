@@ -554,4 +554,27 @@ public class ValueSetUtilities extends TerminologyUtilities {
       return s1.equals(s2);
     }
   }
+
+  /**
+   * A reference to a value set that doesn't say which version is pinned to the version that the expansion parameters
+   * give for it (their default-valueset-version parameters), if they give one
+   *
+   * @param valueSet the canonical of the value set, with or without a version
+   * @param expParams the expansion parameters in use
+   * @return the canonical with the version from the parameters, or as it was given
+   */
+  public static String pinValueSet(String valueSet, Parameters expParams) {
+    if (valueSet.contains("|") || expParams == null) {
+      return valueSet;
+    }
+    for (ParametersParameterComponent p : expParams.getParameterList()) {
+      if ("default-valueset-version".equals(p.getName())) {
+        String s = p.getValue().primitiveValue();
+        if (s.startsWith(valueSet + "|")) {
+          return s;
+        }
+      }
+    }
+    return valueSet;
+  }
 }

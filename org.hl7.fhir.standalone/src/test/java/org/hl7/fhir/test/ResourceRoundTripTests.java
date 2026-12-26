@@ -37,7 +37,7 @@ public class ResourceRoundTripTests {
     assertDoesNotThrow(() -> {
       DomainResource res = (DomainResource) new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).parse(TestingUtilities.loadTestResourceStream("r5", "unicode.xml"));
       RenderingContext rc = new RenderingContext(TestingUtilities.getSharedWorkerContext(), new RendererFactory(), null, null, "http://hl7.org/fhir", "", null, ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
-      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), res));
+      new RendererFactory().factory(res, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), res));
       IOUtils.copy(TestingUtilities.loadTestResourceStream("r5", "unicode.xml"), ManagedFileAccess.outStream(TestingUtilities.tempFile("gen", "unicode.xml")));
       new XmlParser(TestingUtilities.getSharedWorkerContext().getModelContext()).setOutputStyle(OutputStyle.PRETTY).composeFile(TestingUtilities.tempFile("gen", "unicode.out.xml"), res);
     });

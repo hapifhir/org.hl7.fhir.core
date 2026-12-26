@@ -314,7 +314,7 @@ public class NarrativeGenerationXTests {
     }
     org.hl7.fhir.services.elementmodel.Element source = p.parseSingle(s, null);
     
-    XhtmlNode x = new RendererFactory().factory(source.fhirType(), rc).buildNarrative(ResourceWrapper.forResource(rc.getContextUtilities(), source));
+    XhtmlNode x = new RendererFactory().factory(source.fhirType(), rc).buildNarrative(ResourceWrapper.forResource(rc.getWorker(), source));
     String expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("rX", "narrative", "output", test.getId() + ".html"));
     String actual = HEADER+new XhtmlComposer(true, test.pretty).compose(x)+FOOTER;
     String expectedFileName = CompareUtilities.tempFile("narrative", test.getId() + ".expected.html");
@@ -324,7 +324,7 @@ public class NarrativeGenerationXTests {
     String msg = new CompareUtilities().checkXMLIsSame(id, expectedFileName, actualFileName);
     Assertions.assertTrue(msg == null, "Output does not match expected: "+msg);
 
-    String disp = new RendererFactory().factory(source.fhirType(), rc).buildSummary(ResourceWrapper.forResource(rc.getContextUtilities(), source));
+    String disp = new RendererFactory().factory(source.fhirType(), rc).buildSummary(ResourceWrapper.forResource(rc.getWorker(), source));
     expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("rX", "narrative", "output", test.getId() + ".txt"));
     actual = disp;
     expectedFileName = CompareUtilities.tempFile("narrative", test.getId() + ".expected.txt");
@@ -337,7 +337,7 @@ public class NarrativeGenerationXTests {
     //    
 //    if (test.isMeta()) {
 //      org.hl7.fhir.services.elementmodel.Element e = Manager.parseSingle(context, TestingUtilities.loadTestResourceStream("r5", "narrative", test.getId() + ".xml"), FhirFormat.XML);
-//      x = RendererFactory.factory(source, rc).build(ResourceElement.forResource(rc.getContextUtilities(), rc.getProfileUtilities(), e));
+//      x = RendererFactory.factory(source, rc).build(ResourceElement.forResource(rc.getWorker(), rc.getProfileUtilities(), e));
 //
 //      expected = FileUtilities.streamToString(TestingUtilities.loadTestResourceStream("r5", "narrative", "output", test.getId() + "-meta.html"));
 //      actual = HEADER+new XhtmlComposer(true, true).compose(x)+FOOTER;

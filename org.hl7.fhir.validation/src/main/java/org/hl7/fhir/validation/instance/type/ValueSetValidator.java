@@ -15,6 +15,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.ExpressionNode.Kind;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.terminology.*;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -531,7 +532,7 @@ public class ValueSetValidator extends BaseValidator {
         }
       } else {
         if (system.startsWith("urn:oid:")) {
-          List<CodeSystem> csl = cu.fetchByIdentifier(CodeSystem.class, system);
+          List<CodeSystem> csl = StructureDefinitionUtilities.fetchByIdentifier(context, CodeSystem.class, system);
           if (!csl.isEmpty()) {
             if (csl.size() == 1) {
               ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.INVALID, stack, csl.isEmpty(), I18nConstants.VALUESET_INCLUDE_WRONG_CS_OID, system, csl.get(0).getUrl()) && ok;

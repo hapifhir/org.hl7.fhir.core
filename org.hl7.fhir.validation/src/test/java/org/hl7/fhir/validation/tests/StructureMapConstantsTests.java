@@ -246,7 +246,7 @@ group ConstantsGroup(source src : Patient, target tgt : Patient) {
     RendererFactory rendererFactory = new RendererFactory();
     RenderingContext rc = new RenderingContext(context, rendererFactory, null, null, "http://hl7.org/fhir", "", null,
         ResourceRendererMode.TECHNICAL, GenerationRules.VALID_RESOURCE);
-    ResourceWrapper wrapper = ResourceWrapper.forResource(rc.getContextUtilities(), map);
+    ResourceWrapper wrapper = ResourceWrapper.forResource(rc.getWorker(), map);
 
     ResourceRenderer renderer = rendererFactory.factory(wrapper, rc);
     XhtmlNode narrative = renderer.buildNarrative(wrapper);

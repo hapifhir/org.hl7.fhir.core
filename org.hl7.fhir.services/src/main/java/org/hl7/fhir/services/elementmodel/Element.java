@@ -13,6 +13,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.ElementDecoration.DecorationType;
 import org.hl7.fhir.utilities.NamedItemList.NamedItem;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -663,7 +664,7 @@ public class Element extends Base implements NamedItem {
   }
 
   private boolean isDataType(Base v) {
-    return v instanceof DataType && property.getContextUtils().getTypeNames().contains(v.fhirType());
+    return v instanceof DataType && StructureDefinitionUtilities.getTypeNames(property.getContext()).contains(v.fhirType());
   }
 
   @Override
@@ -1693,7 +1694,7 @@ public class Element extends Base implements NamedItem {
         
         if (name.startsWith(base)) {
           String type = name.substring(base.length());
-          if (p.getContextUtils().isPrimitiveType(Utilities.uncapitalize(type))) {
+          if (p.getContext().isPrimitiveType(Utilities.uncapitalize(type))) {
             type = Utilities.uncapitalize(type);
           }
           if (p.canBeType(type)) {

@@ -48,7 +48,7 @@ import org.hl7.fhir.model.fml.StructureMap.StructureMapInputModeVS;
 import org.hl7.fhir.model.utilities.StructureMapUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -88,6 +88,23 @@ import java.util.*;
 
 @Slf4j
 public class StructureMapTools {
+
+  /**
+   * @param url a canonical with a * in it, that stands for any text
+   * @return the maps in the context whose url matches
+   */
+  public static List<StructureMap> listMaps(IWorkerContext context, String url) {
+    List<StructureMap> res = new ArrayList<>();
+    String start = url.substring(0, url.indexOf("*"));
+    String end = url.substring(url.indexOf("*") + 1);
+    for (StructureMap map : context.fetchResourcesByType(StructureMap.class)) {
+      String u = map.getUrl();
+      if (u.startsWith(start) && u.endsWith(end)) {
+        res.add(map);
+      }
+    }
+    return res;
+  }
 
   public static final String MAP_WHERE_CHECK = "map.where.check";
   public static final String MAP_WHERE_LOG = "map.where.log";
@@ -2242,7 +2259,7 @@ public class StructureMapTools {
 
     String su = conceptMapUrl;
     if (conceptMapUrl.equals("http://hl7.org/fhir/ConceptMap/special-oid2uri")) {
-      String uri = new ContextUtilities(worker).oid2Uri(src.getCode());
+      String uri = IOIDServices.codeSystemForOid(worker, src.getCode());
       if (uri == null)
         uri = "urn:oid:" + src.getCode();
       if ("uri".equals(fieldToReturn))

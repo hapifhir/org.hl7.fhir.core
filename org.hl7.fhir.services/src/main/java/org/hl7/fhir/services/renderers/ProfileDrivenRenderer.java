@@ -12,10 +12,11 @@ import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper.NamedResourceWrapperList;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.xver.XVerExtensionManager.XVerExtensionStatus;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
@@ -64,19 +65,18 @@ public class ProfileDrivenRenderer extends ResourceRenderer {
       return "unknown resource type " +res.fhirType();
     else {
       List<ResourceWrapper> children = res.children();
-      ContextUtilities cu = res.getContextUtilities();
       for (ResourceWrapper p : children) {
-        if (p.name().equals("title") && cu.isDatatype(p.fhirType()) && !p.isEmpty()) {
+        if (p.name().equals("title") && StructureDefinitionUtilities.isDatatype(context.getWorker(), p.fhirType()) && !p.isEmpty()) {
           return res.fhirType()+" "+ displayDataType(p);
         }
       }
       for (ResourceWrapper p : children) {
-        if (p.name().equals("name") && cu.isDatatype(p.fhirType()) && !p.isEmpty()) {
+        if (p.name().equals("name") && StructureDefinitionUtilities.isDatatype(context.getWorker(), p.fhirType()) && !p.isEmpty()) {
           return res.fhirType()+" "+ displayDataType(p);
         }
       }
       for (ResourceWrapper p : children) {
-        if (p.name().equals("code") && cu.isDatatype(p.fhirType()) && !p.isEmpty()) {
+        if (p.name().equals("code") && StructureDefinitionUtilities.isDatatype(context.getWorker(), p.fhirType()) && !p.isEmpty()) {
           return res.fhirType()+" "+ displayDataType(p);
         }
       }
@@ -577,7 +577,7 @@ public class ProfileDrivenRenderer extends ResourceRenderer {
               }
               if (xverManager.matchingUrl(url) && xverManager.status(url) == XVerExtensionStatus.Valid) {
                 ed = xverManager.getDefinition(url);
-                new ContextUtilities(getContext().getWorker()).generateSnapshot(ed);
+                SnapshotGenerator.generate(getContext().getWorker(), ed);
                 getContext().getWorker().getManager().cacheResource(ed);
               } 
             }

@@ -27,6 +27,7 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine.IssueMessage;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.services.utilities.DefinitionNavigator;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
@@ -1445,7 +1446,7 @@ public class StructureDefinitionValidator extends BaseValidator {
         }
       }
     }
-    for (StructureDefinition sd : cu.allBaseStructures()) {
+    for (StructureDefinition sd : StructureDefinitionUtilities.allBaseStructures(context)) {
       for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
         for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {
           if (key.equals(inv.getKey())) {
@@ -2153,7 +2154,7 @@ public class StructureDefinitionValidator extends BaseValidator {
         if (t == null) {
           ok = rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stack.getLiteralPath(), false, I18nConstants.SD_ED_TYPE_PROFILE_NOTYPE, p) && ok;
         } else {
-          ok = rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stack.getLiteralPath(), Utilities.existsInList(t.getType(), "Resource", "CanonicalResource") || cu.isCanonicalResource(t.getType()), I18nConstants.SD_ED_TYPE_PROFILE_WRONG_TARGET, p, t, code, path, "Canonical Resource") && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, stack.getLiteralPath(), Utilities.existsInList(t.getType(), "Resource", "CanonicalResource") || context.typeServices().isCanonicalResource(t.getType()), I18nConstants.SD_ED_TYPE_PROFILE_WRONG_TARGET, p, t, code, path, "Canonical Resource") && ok;
         }  
       }
     } else {

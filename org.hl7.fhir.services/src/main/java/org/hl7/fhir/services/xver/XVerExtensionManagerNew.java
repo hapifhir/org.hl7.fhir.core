@@ -10,14 +10,14 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.json.parser.JsonParser;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.Map;
 
 
 public class XVerExtensionManagerNew extends XVerExtensionManager {
 
   public static final String XVER_VERSION_RELEASE = "0.1.0";
-  private Map<String, JsonObject> lists = new HashMap<>();
+  // filled on first use of each version, by whichever thread gets there first: the context's manager is shared
+  private final Map<String, JsonObject> lists = new java.util.concurrent.ConcurrentHashMap<>();
 
   public XVerExtensionManagerNew(IWorkerContext context) {
     super(context);

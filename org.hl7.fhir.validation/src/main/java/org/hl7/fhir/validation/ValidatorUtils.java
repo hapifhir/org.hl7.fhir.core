@@ -155,7 +155,7 @@ public class ValidatorUtils {
     }
     ExtensionUtilities.addStringExtension(op, ExtensionDefinitions.EXT_VALIDATOR_VERSION, getValidatorVersionDescription());
     RenderingContext rc = new RenderingContext(context, new RendererFactory(), null, null, "http://hl7.org/fhir", "", context.getLocale(), RenderingContext.ResourceRendererMode.END_USER, GenerationRules.VALID_RESOURCE);
-    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getContextUtilities(), op));
+    new RendererFactory().factory(op, rc).renderResource(ResourceWrapper.forResource(rc.getWorker(), op));
     return op;
   }
 

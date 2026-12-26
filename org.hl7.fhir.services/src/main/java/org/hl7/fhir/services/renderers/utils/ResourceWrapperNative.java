@@ -2,6 +2,7 @@ package org.hl7.fhir.services.renderers.utils;
 
 import org.hl7.fhir.model.*;
 import org.hl7.fhir.model.core.*;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.xhtml.NodeType;
 import org.hl7.fhir.utilities.xhtml.XhtmlNode;
@@ -24,7 +25,7 @@ public class ResourceWrapperNative extends ResourceWrapper {
   
   private ResourceWrapper makeChild(String name, int index, ElementKind kind, Base element) {
     ResourceWrapperNative self = new ResourceWrapperNative();
-    self.contextUtils = this.contextUtils;
+    self.worker = this.worker;
     self.parent = this;
     self.name = name;
     self.index = index;
@@ -79,7 +80,7 @@ public class ResourceWrapperNative extends ResourceWrapper {
   private ElementKind determineModelKind(Property p, Base v) {
     if (v.isPrimitive()) {
       return ElementKind.PrimitiveType;
-    } else if (contextUtils.isDatatype(v.fhirType())) {
+    } else if (StructureDefinitionUtilities.isDatatype(worker, v.fhirType())) {
       return ElementKind.DataType;
     } else if (!v.isResource()) {
       return ElementKind.BackboneElement;

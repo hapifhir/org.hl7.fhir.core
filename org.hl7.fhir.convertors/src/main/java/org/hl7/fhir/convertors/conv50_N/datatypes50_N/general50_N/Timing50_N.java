@@ -71,7 +71,8 @@ public class Timing50_N {
     if (src.hasExtension(END_OFFSET_EXTENSION_URL))
       tgt.setEndOffset(org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity((org.hl7.fhir.r5.model.Quantity) src.getExtensionByUrl(END_OFFSET_EXTENSION_URL).getValue()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.DaysOfWeek> t : src.getDayOfWeek())
-      tgt.getDayOfWeekList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
+      if (!t.isEmpty())
+        tgt.getDayOfWeekList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
     for (org.hl7.fhir.r5.model.TimeType t : src.getTimeOfDay())
       tgt.getTimeOfDayList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Timing.EventTiming> t : src.getWhen())
@@ -112,7 +113,8 @@ public class Timing50_N {
     if (src.hasEndOffset())
       tgt.addExtension(END_OFFSET_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.general50_N.Quantity50_N.convertQuantity(src.getEndOffset()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.DaysOfWeek> t : src.getDayOfWeekList())
-      tgt.getDayOfWeek().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
+      if (!t.isEmpty())
+        tgt.getDayOfWeek().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertDaysOfWeek(t));
     for (org.hl7.fhir.model.core.TimeType t : src.getTimeOfDayList())
       tgt.getTimeOfDay().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Time50_N.convertTime(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Timing.EventTiming> t : src.getWhenList())

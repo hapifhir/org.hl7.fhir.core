@@ -220,7 +220,8 @@ public interface IWorkerContext {
   /**
    * Returns the binary for the key
    * @param binaryKey
-   * @return
+   * @return the content, or null if there is none. It is READ ONLY: this may be the context's own array, not a copy,
+   *   and every other user of the context gets the same one
    */
   public byte[] getBinaryForKey(String binaryKey);
 
@@ -256,17 +257,41 @@ public interface IWorkerContext {
 
   //region Type Management Services
 
+  public IContextTypeServices typeServices();
+
   /**
+   * moved to IContextTypeServices
    * @return a list of the resource names defined for this version (sorted alphabetically)
    */
+  @Deprecated(forRemoval = true)
   public List<String> getResourceNames();
 
   /**
+   * moved to IContextTypeServices
    * Thread safe: implementations must allow this to be called from any thread
    * 
    * @return a set of the resource names defined for this version (don't change it)
    */
+  @Deprecated(forRemoval = true)
   public Set<String> getResourceNamesAsSet();
+
+  /**
+   * moved to IContextTypeServices
+   * return whether type is primitive type. This is called a lot, and needs a high performance implementation
+   * @param type
+   * @return
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isPrimitiveType(String type);
+
+  /**
+   * moved to IContextTypeServices
+   * return whether type is data type. This is called a lot, and needs a high performance implementation
+   * @param type
+   * @return
+   */
+  @Deprecated(forRemoval = true)
+  public boolean isDataType(String type);
 
   /**
    * This is a short cut for fetchResource(StructureDefinition.class, ...)
@@ -299,20 +324,6 @@ public interface IWorkerContext {
    * @return
    */
   public List<StructureDefinition> fetchTypeDefinitions(String typeName);
-
-  /**
-   * return whether type is primitive type. This is called a lot, and needs a high performance implementation
-   * @param type
-   * @return
-   */
-  public boolean isPrimitiveType(String type);
-
-  /**
-   * return whether type is data type. This is called a lot, and needs a high performance implementation
-   * @param type
-   * @return
-   */
-  public boolean isDataType(String type);
 
   //endregion
 
@@ -495,29 +506,6 @@ public interface IWorkerContext {
   @Deprecated(since="2026-03-10") default public <T extends Resource> T fetchResourceRaw(Class<T> class_, String uri) {
     return fetchResourceRaw(class_, uri, VersionResolutionRules.defaultRule());
   }
-
-  /**
-   * Fetch (load if necessary) an identified resource. The most common use of this is to access the
-   * standard conformance resources that are part of the standard - structure
-   * definitions, value sets, concept maps, etc.
-   *
-   * This is the non-generic version, but the functionality is otherwise the same
-   *
-   * The URI can have one of 3 formats:
-   *  - a full URL e.g. http://acme.org/fhir/ValueSet/[id]
-   *  - a relative URL e.g. ValueSet/[id]
-   *  - a logical id e.g. [id]
-   *
-   * It's an error if the second form doesn't agree with class_. It's an
-   * error if class_ is null for the last form
-   *
-   * class can be Resource, DomainResource or CanonicalResource, which means resource of all kinds
-   *
-   * @param type the type of resource
-   * @param uri the URL of the resource, optionally with a |version suffix
-   * @return the resource if known (or null)
-   */
-  public Resource fetchResourceById(String type, String uri);
 
   /**
    * Fetch all the resources of a particular type. if class == (null | Resource | DomainResource | CanonicalResource) return everything
@@ -1047,6 +1035,17 @@ public interface IWorkerContext {
   @Deprecated
   public IWorkerContext setPackageTracker(IWorkerContextManager.IPackageLoadingTracker packageTracker);
 
+
+  /**
+   * Whether the context is sealed: everything it hands out is frozen (see Base), so the context and what comes from it
+   * can be used from more than one thread at once. A context that isn't sealed is for a single thread.
+   *
+   * There's no default, deliberately: an implementation has to say, and to say true it has to have made sure of it -
+   * every snapshot that is needed has been generated, every resource is frozen before anyone can see it, and anything
+   * added later arrives the same way. Nothing that uses a context insists that it is sealed; but something that would
+   * do part of its work on another thread should only do that if it is
+   */
+  public boolean isSealed();
 
   @Deprecated
   public boolean isForPublication();

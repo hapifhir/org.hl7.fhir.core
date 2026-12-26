@@ -60,7 +60,6 @@ import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -80,6 +79,7 @@ import org.hl7.fhir.services.sql.Validator;
 import org.hl7.fhir.services.sql.Validator.TrueFalseOrUnknown;
 import org.hl7.fhir.services.terminology.SystemSupportInformation;
 import org.hl7.fhir.services.terminology.ValidationResult;
+import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
 import org.hl7.fhir.services.validation.*;
 import org.hl7.fhir.services.validation.constants.*;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
@@ -547,7 +547,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         return null;
       }
-      return context.findTxResource(ValueSet.class, cu.pinValueSet(url), VersionResolutionRules.defaultRule());
+      return context.findTxResource(ValueSet.class, ValueSetUtilities.pinValueSet(url, context.getExpansionParameters()), VersionResolutionRules.defaultRule());
     }
 
     @Override
@@ -2154,7 +2154,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               res.setCode(list.get(0).primitiveValue());
             } else if ("Coding.system[fmt:OID]".equals(m)) {
               String oid = list.get(0).primitiveValue();
-              String url = new ContextUtilities(context).oid2Uri(oid);
+              String url = IOIDServices.codeSystemForOid(context, oid);
               if (url != null) {
                 res.setSystem(url);
               } else {
@@ -2986,12 +2986,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private List<StructureDefinitionContextComponent> fixContexts(String extUrl, List<StructureDefinitionContextComponent> list) {
+    // the contexts are adjusted in copies, and it's the copies that are returned: the definition is shared with every
+    // other validation, and frozen, if the context is sealed
     List<StructureDefinitionContextComponent> res = new ArrayList<>();
     for (StructureDefinitionContextComponent ctxt : list) {
       res.add(ctxt.copy(Base.COPY_NOTHING));
     }
     if (ExtensionDefinitions.EXT_FHIR_TYPE.equals(extUrl)) {
-      list.get(0).setExpression("ElementDefinition.type");
+      res.get(0).setExpression("ElementDefinition.type");
     }
     // the history of this is a mess - see https://jira.hl7.org/browse/FHIR-13328
     // we in practice we will support it in either place, but the specification says on ElementDefinition, not on ElementDefinition.type
@@ -3000,17 +3002,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       StructureDefinitionContextComponent e = new StructureDefinitionContextComponent();
       e.setExpression("ElementDefinition.type");
       e.setType(ExtensionContextType.ELEMENT);
-      list.add(e);
+      res.add(e);
     }
     if ("http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version".equals(extUrl)) {
-      list.get(0).setExpression("Element"); // well, it can't be used anywhere but the list of places it can be used is quite long
+      res.get(0).setExpression("Element"); // well, it can't be used anywhere but the list of places it can be used is quite long
     }
     if (!VersionUtilities.isThisOrLater("4.6", context.getFHIRVersion(), VersionUtilities.VersionPrecision.MINOR)) {
       if (Utilities.existsInList(extUrl, "http://hl7.org/fhir/StructureDefinition/capabilitystatement-expectation", "http://hl7.org/fhir/StructureDefinition/capabilitystatement-prohibited")) {
-        list.get(0).setExpression("Element"); // well, they can't be used anywhere but the list of places they can be used is quite long        
+        res.get(0).setExpression("Element"); // well, they can't be used anywhere but the list of places they can be used is quite long        
       }
     }
-    return list;
+    return res;
   }
 
   private String stripIndexes(String path) {
@@ -4242,7 +4244,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (path.contains(".")) {
           String type = path.substring(0, path.indexOf('.'));
           String tail = path.substring(path.indexOf('.')+1);
-          if ("url".equals(tail) && cu.isCanonicalResource(type)) {
+          if ("url".equals(tail) && context.typeServices().isCanonicalResource(type)) {
             return true;
           }
         }
@@ -4264,7 +4266,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     return
       Utilities.existsInList(p[0], "CanonicalResource", "MetadataResource") ||
-      cu.isCanonicalResource(p[0]);
+      context.typeServices().isCanonicalResource(p[0]);
   }
 
   private boolean isDefinitionURL(String url) {
@@ -7169,7 +7171,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     long t = System.nanoTime();
     try {
-      if (cu.isCanonicalResource(element.getType())) {
+      if (context.typeServices().isCanonicalResource(element.getType())) {
         Base base = element.getExtensionValue(ExtensionDefinitions.EXT_STANDARDS_STATUS);
         String standardsStatus = base != null && base.isPrimitive() ? base.primitiveValue() : null;
         String status = element.getNamedChildValue("status", false);
@@ -7757,7 +7759,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       List<Element> templates = element.getChildren("templateId");
       for (Element t : templates) {
         String tid = t.hasChild("extension", false) ? "urn:hl7ii:"+t.getChildValue("root")+ ":"+t.getChildValue("extension") : "urn:oid:"+t.getChildValue("root");
-        StructureDefinition sd = cu.fetchProfileByIdentifier(tid);
+        StructureDefinition sd = StructureDefinitionUtilities.fetchProfileByIdentifier(this.context, tid);
         if (sd == null) {
           hint(valContext.getFrame(), errors, "2023-10-20", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(), false, t.hasChild("extension", false) ? I18nConstants.CDA_UNKNOWN_TEMPLATE_EXT : I18nConstants.CDA_UNKNOWN_TEMPLATE, t.getChildValue("root"), t.getChildValue("extension"));
         } else {

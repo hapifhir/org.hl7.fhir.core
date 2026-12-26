@@ -1,24 +1,40 @@
 package org.hl7.fhir.standalone.context;
 
 import lombok.Getter;
-import lombok.Setter;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.model.IModelContext;
 import org.hl7.fhir.model.core.Enumerations.CodeSystemContentMode;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
+import org.hl7.fhir.services.context.ResourceFreezer;
 import org.hl7.fhir.utilities.NaturalOrderComparator;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
+import java.util.function.Supplier;
 import java.util.*;
 
 /**
  * This manages a cached list of resources, and provides high speed access by URL / URL+version, and assumes that patch version doesn't matter for access
  * note, though, that not all resources have semver versions
  *
- * Not thread safe, and not meant to be: resources are loaded from their proxies lazily, on first use,
- * and nothing guards that against other threads. See "Thread Safety" in the README. Don't add
- * synchronization to new code here.
+ * <h2>Threads</h2>
+ * The manager is thread safe: the indexes are guarded by a read/write lock, and a resource that was registered as a
+ * proxy is loaded once, by whichever thread asks for it first, outside that lock - so one thread parsing a file doesn't
+ * hold up the others' look ups. That only makes the manager safe. Whether the resources it hands out can be shared
+ * between threads depends on whether they are frozen (see Base), and that is what sealing is for:
+ * <ul>
+ * <li><b>Not sealed</b> (how a manager starts): resources are handed out as they were given, or loaded. They can be
+ *   changed, so use from a single thread. This is how the build tools use a manager, as a plain collection.</li>
+ * <li><b>Sealed</b> (seal(); there's no going back): every resource the manager hands out is frozen. The ones already
+ *   loaded are frozen by seal(), a proxy's resource is frozen when it is loaded, before any thread can see it, and a
+ *   resource given to see() is frozen before it is added. So anything that has to be done to a resource - fixing it,
+ *   generating its snapshot - has to be done before it gets here.</li>
+ * </ul>
+ * A proxy's loader may look another resource up in the manager it is loading for, but not in a circle: two loaders
+ * that need each other's resource wait for each other for ever.
  *
  * @author graha
  *
@@ -44,96 +60,255 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
   }
 
+  /**
+   * One registered resource: what the indexes need to know about it (which never changes, and never needs the resource
+   * itself), and the resource, which for one registered as a proxy is loaded when it is first asked for.
+   *
+   * Thread safe. The resource is published through a volatile field once it's ready (and frozen, if sealed), and loaded
+   * holding this entry's monitor, so it's loaded once
+   */
   public class CachedCanonicalResource<T1 extends CanonicalResource> {
-    @Setter
+    // written holding the manager's write lock, read holding either of its locks
     @Getter
-    int loadingOrder = 0;
-    private T1 resource;
-    private CanonicalResourceProxy proxy;
+    private int loadingOrder = 0;
     @Getter
-    private PackageInformation packageInfo;
+    private final String type;
+    private final String url;
+    private final String id;
+    private final String version;
+    private final boolean hasVersion;
+    private final String content;
+    private final String supplements;
+    private final String derivation;
+    private final CanonicalResourceProxy proxy; // null if the resource was given directly
+    @Getter
+    private final PackageInformation packageInfo;
+    private volatile T1 resource;
+    private volatile boolean sealed; // once true, the resource is frozen before it is published
+    private boolean cameWithSnapshot; // holding the monitor. For the structure definition census
+    private final AtomicInteger fetchCount = new AtomicInteger();
 
-    public CachedCanonicalResource(T1 resource, PackageInformation packageInfo) {
+    private CachedCanonicalResource(T1 resource, PackageInformation packageInfo, boolean sealed) {
       super();
       if (resource == null) {
         throw new NullPointerException("Canonical resource cannot be null");
       }
-      this.resource = resource;
+      this.proxy = null;
       this.packageInfo = packageInfo;
+      this.sealed = sealed;
+      this.type = resource.fhirType();
+      this.url = resource.getUrl();
+      this.id = resource.getId();
+      this.version = resource.getVersion();
+      this.hasVersion = resource.hasVersion();
+      if (resource instanceof CodeSystem) {
+        CodeSystemContentMode cnt = ((CodeSystem) resource).getContent();
+        this.content = cnt == null ? null : cnt.toCode();
+        this.supplements = ((CodeSystem) resource).getSupplements();
+      } else {
+        this.content = null;
+        this.supplements = null;
+      }
+      if (resource instanceof StructureDefinition) {
+        StructureDefinition sd = (StructureDefinition) resource;
+        this.derivation = sd.hasDerivation() ? sd.getDerivation().toCode() : null;
+        this.cameWithSnapshot = sd.hasSnapshot();
+      } else {
+        this.derivation = null;
+      }
+      this.resource = resource;
     }
 
-    public CachedCanonicalResource(CanonicalResourceProxy proxy, PackageInformation packageInfo) {
+    private CachedCanonicalResource(CanonicalResourceProxy proxy, PackageInformation packageInfo, boolean sealed) {
       super();
       if (proxy == null) {
         throw new NullPointerException("Canonical resource proxy cannot be null");
       }
       this.proxy = proxy;
       this.packageInfo = packageInfo;
+      this.sealed = sealed;
+      this.type = proxy.getType();
+      this.url = proxy.getUrl();
+      this.id = proxy.getId();
+      this.version = proxy.getVersion();
+      this.hasVersion = proxy.getVersion() != null;
+      this.content = proxy.getContent();
+      this.supplements = proxy.getSupplements();
+      this.derivation = proxy.getDerivation();
+      if (sealed) {
+        proxy.seal(packageInfo);
+      }
     }
 
+    /**
+     * The resource, loading it if it was registered as a proxy and hasn't been loaded yet.
+     * Frozen, if the manager is sealed.
+     *
+     * Don't call this holding the manager's lock: loading reads and parses a file
+     */
+    @SuppressWarnings("unchecked")
     public T1 getResource() {
-      synchronized (this) {
-        if (resource == null) {
-          T1 res = (T1) proxy.getResource();
+      T1 res = resource;
+      if (res == null) {
+        synchronized (this) {
+          res = resource;
           if (res == null) {
-            throw new Error("Proxy loading a resource from " + packageInfo + " failed and returned null");
+            res = (T1) proxy.getResource();
+            if (res == null) {
+              throw new Error("Proxy loading a resource from " + packageInfo + " failed and returned null");
+            }
+            if (res.getSourcePackage() != packageInfo) {
+              res.setSourcePackage(packageInfo);
+            }
+            cameWithSnapshot = proxy.isLoadedWithSnapshot();
+            // sealed is read holding the monitor, and seal() takes the monitor after setting it: so either this
+            // freezes the resource, or seal() does once this has published it. Either way, before seal() returns
+            if (sealed && !res.isFrozen()) {
+              ResourceFreezer.freeze(res, modelContext);
+            }
+            resource = res;
           }
-          resource = res;
-          resource.setSourcePackage(packageInfo);
-          proxy = null;
         }
       }
-      return resource;
+      return res;
+    }
+
+    /**
+     * the resource, as the answer to a look up by url: counted, for the structure definition census
+     */
+    T1 fetch() {
+      fetchCount.incrementAndGet();
+      return getResource();
+    }
+
+    /**
+     * @return the resource if it has been loaded, or null. Doesn't load it
+     */
+    public T1 getResourceIfLoaded() {
+      T1 res = resource;
+      if (res != null) {
+        return res;
+      }
+      synchronized (this) {
+        if (resource != null) {
+          return resource;
+        }
+        // through getResource(), so that it's adopted (and frozen, if sealed) like any other
+        return proxy != null && proxy.isLoaded() ? getResource() : null;
+      }
+    }
+
+    /**
+     * @return whether the resource is in memory. Doesn't load it
+     */
+    public boolean isLoaded() {
+      return getResourceIfLoaded() != null;
+    }
+
+    /**
+     * @return whether this was registered as a proxy, to be loaded when it's needed
+     */
+    public boolean isDeferred() {
+      return proxy != null;
+    }
+
+    /**
+     * @return whether this is a StructureDefinition that had a snapshot when it was loaded (or when it was registered,
+     *   if it wasn't registered as a proxy). False if it isn't loaded
+     */
+    public boolean isCameWithSnapshot() {
+      synchronized (this) {
+        return resource != null ? cameWithSnapshot : proxy != null && proxy.isLoadedWithSnapshot();
+      }
+    }
+
+    /**
+     * @return how often this has been the answer to a look up by url
+     */
+    public int getFetchCount() {
+      return fetchCount.get();
     }
 
     public String getUrl() {
-      return resource != null ? resource.getUrl() : proxy.getUrl();
+      return url;
     }
     public String getId() {
-      return resource != null ? resource.getId() : proxy.getId();
+      return id;
     }
     public String getVersion() {
-      return resource != null ? resource.getVersion() : proxy.getVersion();
+      return version;
     }
     public boolean hasVersion() {
-      return resource != null ? resource.hasVersion() : proxy.getVersion() != null;
+      return hasVersion;
     }
     public String getContent() {
-      if (this.resource instanceof CodeSystem) {
-        CodeSystemContentMode cnt = ((CodeSystem) resource).getContent();
-        return cnt == null ? null : cnt.toCode();
-      } else if (proxy != null) {
-        return proxy.getContent();
-      } else {
-        return null;
-      }
+      return content;
     }
 
     @Override
     public String toString() {
-      return resource != null ? resource.fhirType()+"/"+resource.getId()+"["+resource.getUrl()+"|"+resource.getVersion()+"]" : proxy.toString();
+      return type+"/"+id+"["+url+"|"+version+"]";
     }
 
     public String supplements() {
-      if (resource == null) {
-        return proxy.getSupplements();
-      } else {
-        return resource instanceof CodeSystem ? ((CodeSystem) resource).getSupplements() : null;
-      }
+      return supplements;
     }
 
-    public Object getDerivation() {
-      if (resource == null) {
-        return proxy.getDerivation();
-      } else {
-        return resource instanceof StructureDefinition ? ((StructureDefinition) resource).getDerivationElement().primitiveValue() : null;
-      }
+    public String getDerivation() {
+      return derivation;
     }
 
-    public void unload() {
+    /**
+     * Gets a resource that was given directly ready to be added: its source package is set, and it's frozen if the
+     * manager is sealed. Throws if that can't be done, and then nothing has changed
+     */
+    private void prepare() {
       synchronized (this) {
+        T1 res = resource;
+        if (res != null) {
+          if (packageInfo != null && res.getSourcePackage() != packageInfo) {
+            if (res.isFrozen()) {
+              throw new IllegalStateException("Cannot register a frozen resource as part of a package ("+packageInfo.getVID()+"), because its source package can't be set: "+url);
+            }
+            res.setSourcePackage(packageInfo);
+          }
+          if (sealed && !res.isFrozen()) {
+            ResourceFreezer.freeze(res, modelContext);
+          }
+        }
+      }
+    }
+
+    /**
+     * The same resource (by url and version, from the same package) has been given again: it takes the place of the
+     * one that was here. What the indexes know doesn't change, so the caller has checked that it's the same
+     */
+    private void replace(T1 r) {
+      synchronized (this) {
+        if (packageInfo != null && r.getSourcePackage() != packageInfo && !r.isFrozen()) {
+          r.setSourcePackage(packageInfo);
+        }
+        if (sealed && !r.isFrozen()) {
+          ResourceFreezer.freeze(r, modelContext);
+        }
+        cameWithSnapshot = r instanceof StructureDefinition && ((StructureDefinition) r).hasSnapshot();
+        resource = r;
+      }
+    }
+
+    /**
+     * From now on the resource is frozen before it's published, and if it's loaded, it's frozen now
+     */
+    private void seal() {
+      sealed = true;
+      synchronized (this) {
+        // the proxy first, so that its resource is frozen however it is reached (the context has its own way to it)
         if (proxy != null) {
-          resource = null;
+          proxy.seal(packageInfo);
+        }
+        T1 res = resource;
+        if (res != null && !res.isFrozen()) {
+          ResourceFreezer.freeze(res, modelContext);
         }
       }
     }
@@ -147,8 +322,15 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
   }
 
-  private boolean minimalMemory;
-  private boolean enforceUniqueId;
+  private final boolean enforceUniqueId;
+  // guards everything below. Never held while a resource is loaded (see CachedCanonicalResource.getResource())
+  private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
+  private volatile boolean sealed;
+  private volatile IModelContext modelContext; // what a resource with no model context is given before it's frozen: see seal()
+  private volatile ChangeListener<CachedCanonicalResource<T>> changeListener;
+  // the entries added and dropped since the write lock was taken, for the listener (see unlockWrite())
+  private List<CachedCanonicalResource<T>> pendingAdds = new ArrayList<>();
+  private List<CachedCanonicalResource<T>> pendingDrops = new ArrayList<>();
   private Set<CachedCanonicalResource<T>> allResources = new HashSet<>();
   private Map<String, List<CachedCanonicalResource<T>>> listForId;
   private Map<String, List<CachedCanonicalResource<T>>> listForUrl;
@@ -157,8 +339,8 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   private Map<String, List<CachedCanonicalResource<T>>> supplements; // general index based on CodeSystem.supplements
   // whether any supplement with the url of the code system it supplements has been added: nearly always false, and
   // then there is nothing to look for (see getSupplementWithCodeSystemUrl)
-  private boolean hasSupplementsWithCodeSystemUrl;
-  private String version; // for debugging purposes
+  private volatile boolean hasSupplementsWithCodeSystemUrl;
+  private volatile String version; // for debugging purposes
 
   // Core package resources that an hl7.terminology package also provides (see see()). hl7.terminology's
   // copy is what a reference with no version gets, so these are not in any of the indexes above - but a
@@ -167,10 +349,9 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   private Map<String, CachedCanonicalResource<T>> pinnedOnly = new HashMap<>();
 
 
-  public CanonicalResourceManager(boolean enforceUniqueId, boolean minimalMemory) {
+  public CanonicalResourceManager(boolean enforceUniqueId) {
     super();
     this.enforceUniqueId = enforceUniqueId;
-    this.minimalMemory = minimalMemory;
     allResources = new HashSet<>();
     listForId = new HashMap<>();
     masterDefinitions = new HashMap<>();
@@ -189,74 +370,363 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     this.version = version;
   }
 
-
-  public void copy(CanonicalResourceManager<T> source) {
-    allResources.clear();
-    indexedResources.clear();
-    listForUrl.clear();
-    listForId.clear();
-    masterDefinitions.clear();
-    supplements.clear();
-    allResources.addAll(source.allResources);
-    indexedResources.putAll(source.indexedResources);
-    for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.listForUrl.entrySet()) {
-      listForUrl.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-    }
-    for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.listForId.entrySet()) {
-      listForId.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-    }
-    // the master definitions decide which version of an unversioned canonical is used when the referencing
-    // resource has no package (see getByPackage), without them the copy falls back to the latest version
-    masterDefinitions.putAll(source.masterDefinitions);
-    for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.supplements.entrySet()) {
-      supplements.put(entry.getKey(), new ArrayList<>(entry.getValue()));
-    }
-    pinnedOnly.clear();
-    pinnedOnly.putAll(source.pinnedOnly);
-    hasSupplementsWithCodeSystemUrl = source.hasSupplementsWithCodeSystemUrl;
+  /**
+   * Hears of every change to what the manager holds, for a caller that keeps an index of its own in step with it
+   * (the TypeManager)
+   */
+  public interface ChangeListener<E> {
+    /**
+     * Called by the thread that made the change, after the change, and not holding the manager's lock: so it can use
+     * the manager, and until it has been called, its own index is a moment behind.
+     *
+     * Everything that one call on the manager did comes in one call here: a resource that took the place of another
+     * comes as one dropped and one added.
+     *
+     * @param added the entries that have been added, and the entries whose resource has been replaced by another that
+     *   is indexed the same way (see see()), in the order they were added
+     * @param dropped the entries that have left, however they went: dropped by id or by entry, replaced by a resource
+     *   that is indexed differently, displaced by another package's resource (hl7.terminology's, for a core resource),
+     *   or cleared out
+     */
+    void changed(List<E> added, List<E> dropped);
   }
 
+  /**
+   * Asks to be told of every change to what the manager holds (see ChangeListener). There is one listener: setting
+   * another replaces it. It isn't told of what is already there
+   */
+  public void setChangeListener(ChangeListener<CachedCanonicalResource<T>> listener) {
+    lock.writeLock().lock();
+    try {
+      this.changeListener = listener;
+    } finally {
+      unlockWrite();
+    }
+  }
+
+  /**
+   * Releases the write lock, and if that was the last hold on it, tells the listener what changed while it was held
+   */
+  private void unlockWrite() {
+    List<CachedCanonicalResource<T>> added = null;
+    List<CachedCanonicalResource<T>> dropped = null;
+    if (lock.getWriteHoldCount() == 1 && (!pendingAdds.isEmpty() || !pendingDrops.isEmpty())) {
+      added = pendingAdds;
+      dropped = pendingDrops;
+      pendingAdds = new ArrayList<>();
+      pendingDrops = new ArrayList<>();
+      // what was added and dropped again in the same step never happened, as far as anyone else can tell
+      added.removeIf(cr -> !allResources.contains(cr));
+      dropped.removeIf(cr -> allResources.contains(cr));
+    }
+    lock.writeLock().unlock();
+    tellChanged(added, dropped);
+  }
+
+  // not holding the lock
+  private void tellChanged(List<CachedCanonicalResource<T>> added, List<CachedCanonicalResource<T>> dropped) {
+    ChangeListener<CachedCanonicalResource<T>> listener = changeListener;
+    if (listener != null && added != null && dropped != null && (!added.isEmpty() || !dropped.isEmpty())) {
+      listener.changed(added, dropped);
+    }
+  }
+
+  private <R> R read(Supplier<R> reader) {
+    lock.readLock().lock();
+    try {
+      return reader.get();
+    } finally {
+      lock.readLock().unlock();
+    }
+  }
+
+  private List<T> load(List<CachedCanonicalResource<T>> entries) {
+    List<T> res = new ArrayList<>(entries.size());
+    for (CachedCanonicalResource<T> t : entries) {
+      res.add(t.getResource());
+    }
+    return res;
+  }
+
+  private T fetch(CachedCanonicalResource<T> cr) {
+    return cr == null ? null : cr.fetch();
+  }
+
+  /**
+   * Seals the manager: from now on every resource it hands out is frozen. The ones that are loaded are frozen now, the
+   * others when they are loaded, and anything added from now on before it is added. So do whatever has to be done to
+   * the resources first. There's no unsealing
+   */
+  public void seal() {
+    seal(null);
+  }
+
+  /**
+   * As seal(). A resource that has no model context is given this one before it's frozen (see ResourceFreezer): one
+   * that was built in code, and added here directly, may have none
+   *
+   * @param modelContext the model context of the context that this is the manager for (may be null)
+   */
+  public void seal(IModelContext modelContext) {
+    List<CachedCanonicalResource<T>> entries;
+    lock.writeLock().lock();
+    try {
+      if (modelContext != null) {
+        this.modelContext = modelContext;
+      }
+      sealed = true; // anything added from here on is sealed as it's added
+      entries = everyEntry();
+    } finally {
+      unlockWrite();
+    }
+    sealAll(entries);
+  }
+
+  // holding a lock
+  private List<CachedCanonicalResource<T>> everyEntry() {
+    List<CachedCanonicalResource<T>> entries = new ArrayList<>(allResources);
+    entries.addAll(new HashSet<>(pinnedOnly.values()));
+    return entries;
+  }
+
+  // Not holding the lock: sealing an entry waits for a load of it that's under way, and that mustn't hold up everyone
+  // else. So seal() returns once every resource that is loaded, or was being loaded, is frozen
+  private void sealAll(List<CachedCanonicalResource<T>> entries) {
+    for (CachedCanonicalResource<T> cr : entries) {
+      cr.seal();
+    }
+  }
+
+  public boolean isSealed() {
+    return sealed;
+  }
+
+  /**
+   * Makes this manager hold what the source holds. The resources themselves are shared between the two, so if either
+   * is sealed (now or later), the resources they share are frozen.
+   *
+   * But being sealed isn't copied. A copy of a sealed manager is not sealed: what it shares with the source is frozen,
+   * and what is added to it is its own, and can be worked on until it is sealed itself. That's how to add to what a
+   * sealed manager holds without the additions having to arrive ready: copy it, add to the copy, and seal the copy
+   */
+  public void copy(CanonicalResourceManager<T> source) {
+    List<CachedCanonicalResource<T>> toSeal = null;
+    List<CachedCanonicalResource<T>> added = null;
+    List<CachedCanonicalResource<T>> dropped = null;
+    source.lock.readLock().lock();
+    try {
+      lock.writeLock().lock();
+      try {
+        // what was here and isn't in the source has been dropped, and what's in the source and wasn't here has been added
+        Set<CachedCanonicalResource<T>> before = changeListener == null ? null : new HashSet<>(allResources);
+        allResources.clear();
+        indexedResources.clear();
+        listForUrl.clear();
+        listForId.clear();
+        masterDefinitions.clear();
+        supplements.clear();
+        allResources.addAll(source.allResources);
+        indexedResources.putAll(source.indexedResources);
+        for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.listForUrl.entrySet()) {
+          listForUrl.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.listForId.entrySet()) {
+          listForId.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        // the master definitions decide which version of an unversioned canonical is used when the referencing
+        // resource has no package (see getByPackage), without them the copy falls back to the latest version
+        masterDefinitions.putAll(source.masterDefinitions);
+        for (Map.Entry<String, List<CachedCanonicalResource<T>>> entry : source.supplements.entrySet()) {
+          supplements.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+        }
+        pinnedOnly.clear();
+        pinnedOnly.putAll(source.pinnedOnly);
+        hasSupplementsWithCodeSystemUrl = source.hasSupplementsWithCodeSystemUrl;
+        loadCount = Math.max(loadCount, source.loadCount);
+        if (sealed) {
+          toSeal = everyEntry(); // this one is sealed already, so what it has taken on is too
+        }
+        if (before != null) {
+          added = new ArrayList<>(allResources);
+          added.removeAll(before);
+          before.removeAll(allResources);
+          dropped = new ArrayList<>(before);
+        }
+      } finally {
+        lock.writeLock().unlock(); // not unlockWrite(): the source's lock is still held
+      }
+    } finally {
+      source.lock.readLock().unlock();
+    }
+    if (toSeal != null) {
+      sealAll(toSeal);
+    }
+    tellChanged(added, dropped);
+  }
+
+  /**
+   * Registers a resource that will be loaded when it is first needed
+   *
+   * @return whether it was added (some are ignored: see the exit conditions in see())
+   */
   public boolean register(CanonicalResourceProxy canonicalResourceProxy, PackageInformation packageInfo) {
     if (!canonicalResourceProxy.hasId()) {
       throw new FHIRException("An id is required for a deferred load resource");
     }
-    CachedCanonicalResource<T> cachedCanonicalResource = new CachedCanonicalResource<T>(canonicalResourceProxy, packageInfo);
-    return see(cachedCanonicalResource);
+    lock.writeLock().lock();
+    try {
+      return see(new CachedCanonicalResource<T>(canonicalResourceProxy, packageInfo, sealed));
+    } finally {
+      unlockWrite();
+    }
   }
 
+  /**
+   * Registers a set of resources (a package, usually) in one step: another thread sees none of them, or all of them
+   *
+   * @return the ones that were added
+   */
+  public List<CanonicalResourceProxy> registerAll(Collection<? extends CanonicalResourceProxy> proxies, PackageInformation packageInfo) {
+    for (CanonicalResourceProxy p : proxies) {
+      if (!p.hasId()) {
+        throw new FHIRException("An id is required for a deferred load resource");
+      }
+    }
+    List<CanonicalResourceProxy> added = new ArrayList<>();
+    lock.writeLock().lock();
+    try {
+      for (CanonicalResourceProxy p : proxies) {
+        if (see(new CachedCanonicalResource<T>(p, packageInfo, sealed))) {
+          added.add(p);
+        }
+      }
+    } finally {
+      unlockWrite();
+    }
+    return added;
+  }
+
+  /**
+   * Adds a resource. If the manager is sealed, the resource is frozen before it is added, so it has to be ready: a
+   * structure definition that needs a snapshot has it, and so on. A resource that's already frozen can't be given an
+   * id, or the package it is from, so it has to have them already
+   */
   public void see(T r, PackageInformation packgeInfo) {
     if (r != null) {
-      if (r instanceof CodeSystem) {
-        noteSupplementWithCodeSystemUrl(r.getUrl(), ((CodeSystem) r).getSupplements());
-      }
-      if (!r.hasId()) {
-        if (r.isFrozen()) {
-          throw new IllegalStateException("Cannot register a frozen resource that does not have an ID");
-        } else {
-          r.setId(UUID.randomUUID().toString());
-        }
-      }
-      if (packgeInfo != null) {
-        CachedCanonicalResource<T> cr = indexedResources.get(packgeInfo.getVID()+":"+ r.getUrl() + "|" + r.getVersion());
-        if (cr != null && cr.getPackageInfo() != null && cr.getPackageInfo().getVID().equals(packgeInfo.getVID())) {
-          cr.resource = r;
-        } else {
-          cr = new CachedCanonicalResource<T>(r, packgeInfo);
-          see(cr);
-        }
-      } else {
-        CachedCanonicalResource<T> cr = indexedResources.get(r.getUrl() + "|" + r.getVersion());
-        if (cr != null && cr.getPackageInfo() == null) {
-          cr.resource = r;
-        } else {
-          cr = new CachedCanonicalResource<T>(r, packgeInfo);
-          see(cr);
-        }
+      lock.writeLock().lock();
+      try {
+        checkCanAdd(r, packgeInfo);
+        seeResource(r, packgeInfo);
+      } finally {
+        unlockWrite();
       }
     }
   }
 
-  public boolean see(CachedCanonicalResource<T> cr) {
+  /**
+   * Adds a set of resources in one step: another thread sees none of them, or all of them. And if any of them can't be
+   * added (see see()), none of them are
+   */
+  public void seeAll(Collection<? extends T> resources, PackageInformation packageInfo) {
+    lock.writeLock().lock();
+    try {
+      for (T r : resources) {
+        if (r == null) {
+          throw new NullPointerException("Canonical resource cannot be null");
+        }
+        checkCanAdd(r, packageInfo);
+      }
+      for (T r : resources) {
+        seeResource(r, packageInfo);
+      }
+    } finally {
+      unlockWrite();
+    }
+  }
+
+  private void checkCanAdd(T r, PackageInformation packageInfo) {
+    if (r.isFrozen()) {
+      if (!r.hasId()) {
+        throw new IllegalStateException("Cannot register a frozen resource that does not have an ID");
+      }
+      if (packageInfo != null && r.getSourcePackage() != packageInfo) {
+        throw new IllegalStateException("Cannot register a frozen resource as part of a package ("+packageInfo.getVID()+"), because its source package can't be set: "+r.getUrl());
+      }
+    }
+  }
+
+  // holding the write lock, and checkCanAdd(r) has passed
+  private void seeResource(T r, PackageInformation packgeInfo) {
+    if (r instanceof CodeSystem) {
+      noteSupplementWithCodeSystemUrl(r.getUrl(), ((CodeSystem) r).getSupplements());
+    }
+    if (!r.hasId()) {
+      r.setId(UUID.randomUUID().toString());
+    }
+    CachedCanonicalResource<T> cr;
+    // a resource with no version is indexed as url|#0 (see see(CachedCanonicalResource))
+    String v = r.hasVersion() ? r.getVersion() : "#0";
+    if (packgeInfo != null) {
+      if (r.hasVersion()) {
+        cr = indexedResources.get(packgeInfo.getVID()+":"+ r.getUrl() + "|" + v);
+      } else {
+        // within a package there's no url|#0: the package's latest for the url is the one, if it has no version either
+        cr = indexedResources.get(packgeInfo.getVID()+":"+ r.getUrl());
+        if (cr != null && cr.hasVersion()) {
+          cr = null;
+        }
+      }
+      if (cr != null && (cr.getPackageInfo() == null || !cr.getPackageInfo().getVID().equals(packgeInfo.getVID()))) {
+        cr = null;
+      }
+    } else {
+      cr = indexedResources.get(r.getUrl() + "|" + v);
+      if (cr != null && cr.getPackageInfo() != null) {
+        cr = null;
+      }
+    }
+    if (cr != null && sameIndexEntries(cr, r)) {
+      // the same resource again: it takes the place of the one that was there
+      cr.replace(r);
+      if (changeListener != null) {
+        pendingAdds.add(cr); // the same entry, but what its resource says may not be
+      }
+    } else {
+      if (cr != null) {
+        // the same url and version from the same place, but it's indexed differently (another id, say): out with the old
+        drop(cr);
+      }
+      see(new CachedCanonicalResource<T>(r, packgeInfo, sealed));
+    }
+  }
+
+  // whether a resource would be indexed exactly as the entry is, so that it can just take the place of the entry's
+  private boolean sameIndexEntries(CachedCanonicalResource<T> cr, T r) {
+    if (!Objects.equals(cr.getId(), r.getId()) || !Objects.equals(cr.getUrl(), r.getUrl()) || !Objects.equals(cr.getVersion(), r.getVersion())) {
+      return false;
+    }
+    if (r instanceof CodeSystem) {
+      CodeSystemContentMode cnt = ((CodeSystem) r).getContent();
+      return Objects.equals(cr.supplements(), ((CodeSystem) r).getSupplements()) && Objects.equals(cr.getContent(), cnt == null ? null : cnt.toCode());
+    }
+    if (r instanceof StructureDefinition) {
+      StructureDefinition sd = (StructureDefinition) r;
+      return Objects.equals(cr.getDerivation(), sd.hasDerivation() ? sd.getDerivation().toCode() : null);
+    }
+    return true;
+  }
+
+  // holding the write lock
+  private boolean see(CachedCanonicalResource<T> cr) {
+    boolean added = index(cr);
+    if (added && changeListener != null) {
+      pendingAdds.add(cr);
+    }
+    return added;
+  }
+
+  // holding the write lock
+  private boolean index(CachedCanonicalResource<T> cr) {
     // -- 1. exit conditions -----------------------------------------------------------------------------
 
     // ignore erroneous code systems found in THO
@@ -271,12 +741,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
 
     // -- 2. preparation -----------------------------------------------------------------------------
-    if (cr.resource != null && cr.getPackageInfo() != null) {
-      if (cr.resource.isFrozen()) {
-        throw new IllegalStateException("Cannot register a frozen resource as part of a package ("+cr.getPackageInfo().getVID()+"), because its source package can't be set: "+cr.getUrl());
-      }
-      cr.resource.setSourcePackage(cr.getPackageInfo());
-    }
+    cr.prepare();
 
     // a core package resource whose url hl7.terminology already provides is only for a reference that
     // names its version (see the special case logic for UTG below, for the other load order)
@@ -327,8 +792,8 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
     allResources.add(cr);
     if (cr.getPackageInfo() != null && cr.getPackageInfo().isMaster() && cr.getUrl() != null) {
-      String type = cr.proxy != null ? cr.proxy.getType() : cr.getResource().fhirType();
-      String deriv = cr.proxy != null ? cr.proxy.getDerivation() : cr.getResource() instanceof StructureDefinition ? ((StructureDefinition) cr.getResource()).getDerivationElement().primitiveValue() : null;
+      String type = cr.getType();
+      String deriv = cr.getDerivation();
       if ((Utilities.existsInList(type, "CodeSystem", "ValueSet") ||
             "StructureDefinition".equals(type) && "specialization".equals(deriv)) && !cr.getUrl().startsWith("http://terminology.hl7.org")) {
         masterDefinitions.put(cr.getUrl(), cr);
@@ -343,7 +808,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     // url-less resources loaded. That is why an hl7.terminology.r4 package cost ~20x its r5 twin: R4
     // NamingSystem has no url element (it arrived in R5), and each THO r4 package carries ~617 of them
     if (cr.getUrl() == null) {
-      cr.setLoadingOrder(++loadCount);
+      cr.loadingOrder = ++loadCount;
       return true;
     }
 
@@ -405,7 +870,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         }
       }
     }
-    cr.setLoadingOrder(++loadCount);
+    cr.loadingOrder = ++loadCount;
     return true;
   }
 
@@ -557,7 +1022,23 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
 
+  /**
+   * Removes one entry (see entries()): for removing one of several resources that share an id, which drop(id) can't do
+   */
   public void drop(CachedCanonicalResource<T> cr) {
+    lock.writeLock().lock();
+    try {
+      dropEntry(cr);
+    } finally {
+      unlockWrite();
+    }
+  }
+
+  // holding the write lock
+  private void dropEntry(CachedCanonicalResource<T> cr) {
+    if (changeListener != null && allResources.contains(cr)) {
+      pendingDrops.add(cr);
+    }
     while (indexedResources.values().remove(cr));
     List<CachedCanonicalResource<T>> byId = listForId.get(cr.getId());
     if (byId != null) {
@@ -598,6 +1079,16 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public void drop(String id) {
+    lock.writeLock().lock();
+    try {
+      dropById(id);
+    } finally {
+      unlockWrite();
+    }
+  }
+
+  // holding the write lock
+  private void dropById(String id) {
     pinnedOnly.values().removeIf(cr -> id.equals(cr.getId()));
     if (enforceUniqueId) {
       CachedCanonicalResource<T> cr = indexedResources.get(id);
@@ -741,28 +1232,24 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
 
   public boolean has(String url) {
-    return indexedResources.containsKey(url);
+    return read(() -> indexedResources.containsKey(url));
   }
 
   public boolean has(String system, String version) {
     // shares resolve() with get() so the two can't disagree about which versions resolve (e.g. the
     // major.minor fallback, which only applies to unlabelled semver versions), but doesn't load the resource
-    return resolve(system, version) != null;
+    return read(() -> resolve(system, version) != null);
   }
 
   public T get(String url) {
-    CachedCanonicalResource<T> cr = masterDefinitions.get(url);
-    if (cr != null) {
-      return cr.getResource();
-    }
-    return indexedResources.containsKey(url) ? indexedResources.get(url).getResource() : null;
+    return fetch(read(() -> resolve(url, null)));
   }
 
   public T get(String system, String version) {
-    CachedCanonicalResource<T> cr = resolve(system, version);
-    return cr == null ? null : cr.getResource();
+    return fetch(read(() -> resolve(system, version)));
   }
 
+  // holding a lock
   private CachedCanonicalResource<T> resolve(String system, String version) {
 
     if (version == null) {
@@ -803,12 +1290,13 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public List<T> getForUrl(String url) {
+    List<CachedCanonicalResource<T>> entries = read(() -> {
+      List<CachedCanonicalResource<T>> list = listForUrl.get(url);
+      return list == null ? new ArrayList<CachedCanonicalResource<T>>() : new ArrayList<>(list);
+    });
     List<T> res = new ArrayList<>();
-    List<CachedCanonicalResource<T>> list = listForUrl.get(url);
-    if (list != null) {
-      for (CachedCanonicalResource<T> t : list) {
-        res.add(t.getResource());
-      }
+    for (CachedCanonicalResource<T> t : entries) {
+      res.add(t.fetch());
     }
     return res;
   }
@@ -825,44 +1313,54 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
    * @return
    */
   public T getByPackage(String url, List<String> pvlist) {
+    return fetch(read(() -> resolveByPackage(url, pvlist)));
+  }
+
+  public T getByPackage(String system, String version, List<String> pvlist) {
+    return fetch(read(() -> resolveByPackage(system, version, pvlist)));
+  }
+
+  // holding a lock
+  private CachedCanonicalResource<T> resolveByPackage(String url, List<String> pvlist) {
     for (String pv : pvlist) {
       if (indexedResources.containsKey(pv+":"+url)) {
-        return indexedResources.get(pv+":"+url).getResource();
+        return indexedResources.get(pv+":"+url);
       }
     }
     CachedCanonicalResource<T> cr = masterDefinitions.get(url);
     if (cr != null) {
-      return cr.getResource();
+      return cr;
     }
-    return indexedResources.containsKey(url) ? indexedResources.get(url).getResource() : null;
+    return indexedResources.get(url);
   }
 
-  public T getByPackage(String system, String version, List<String> pvlist) {
+  // holding a lock
+  private CachedCanonicalResource<T> resolveByPackage(String system, String version, List<String> pvlist) {
 
     if (version == null) {
-      return getByPackage(system, pvlist);
+      return resolveByPackage(system, pvlist);
     } else {
       for (String pv : pvlist) {
         if (indexedResources.containsKey(pv+":"+system+"|"+version))
-          return indexedResources.get(pv+":"+system+"|"+version).getResource();
+          return indexedResources.get(pv+":"+system+"|"+version);
       }
       String mm = VersionUtilities.getMajMin(version);
       if (mm != null && indexedResources.containsKey(system+"|"+mm))
         for (String pv : pvlist) {
           if (indexedResources.containsKey(pv+":"+system+"|"+mm))
-            return indexedResources.get(pv+":"+system+"|"+mm).getResource();
+            return indexedResources.get(pv+":"+system+"|"+mm);
         }
 
       if (indexedResources.containsKey(system+"|"+version))
-        return indexedResources.get(system+"|"+version).getResource();
+        return indexedResources.get(system+"|"+version);
       CachedCanonicalResource<T> pinned = getPinned(system, version);
       if (pinned != null)
-        return pinned.getResource();
+        return pinned;
       if (mm != null && indexedResources.containsKey(system+"|"+mm))
-        return indexedResources.get(system+"|"+mm).getResource();
+        return indexedResources.get(system+"|"+mm);
       pinned = getPinnedMajMin(system, version);
       if (pinned != null)
-        return pinned.getResource();
+        return pinned;
       else {
         List<CachedCanonicalResource<T>> list = listForUrl.get(system);
         if (list != null) {
@@ -876,7 +1374,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
             if (matches.size() > 1) {
               Collections.sort(matches, new MetadataResourceVersionComparator<CachedCanonicalResource<T>>());
             }
-            return matches.get(matches.size() - 1).getResource();
+            return matches.get(matches.size() - 1);
           }
         }
         return null;
@@ -885,127 +1383,67 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
   }
 
-
-
   /**
-   * exists() and existsByPackage() mirror the resolution order of get() and getByPackage() exactly, but
-   * answer whether a resource is registered without resolving it. get() ends in
+   * exists() and existsByPackage() answer whether get() and getByPackage() would find a resource, without loading
+   * it: they share the resolution with them, so they can't disagree. get() ends in
    * CachedCanonicalResource.getResource(), which for a lazily loaded resource reads, parses and
    * version-converts the file - far more work than an existence check needs, and the reason that loading a
-   * package whose urls were already registered cost so much. Any change to the order in get() or
-   * getByPackage() has to be mirrored here.
+   * package whose urls were already registered cost so much.
    */
   public boolean exists(String url) {
-    return masterDefinitions.containsKey(url) || indexedResources.containsKey(url);
+    return read(() -> resolve(url, null) != null);
   }
 
   public boolean exists(String system, String version) {
-    if (version == null) {
-      return exists(system);
-    } else {
-      if (indexedResources.containsKey(system+"|"+version) || getPinned(system, version) != null) {
-        return true;
-      }
-      if (VersionUtilities.isSemVer(version, true) && !Utilities.containsInList(version, "+", "-")) {
-        String mm = VersionUtilities.getMajMin(version);
-        if (mm != null && indexedResources.containsKey(system + "|" + mm)) {
-          return true;
-        }
-        if (getPinnedMajMin(system, version) != null) {
-          return true;
-        }
-      }
-      if (VersionUtilities.isSemVerWithWildcards(version)) {
-        for (CachedCanonicalResource<T> t : allResources) {
-          if (system.equals(t.getUrl()) && t.getVersion() != null && VersionUtilities.versionMatches(version, t.getVersion())) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
+    return read(() -> resolve(system, version) != null);
   }
 
   public boolean existsByPackage(String url, List<String> pvlist) {
-    for (String pv : pvlist) {
-      if (indexedResources.containsKey(pv+":"+url)) {
-        return true;
-      }
-    }
-    return masterDefinitions.containsKey(url) || indexedResources.containsKey(url);
+    return read(() -> resolveByPackage(url, pvlist) != null);
   }
 
   public boolean existsByPackage(String system, String version, List<String> pvlist) {
-    if (version == null) {
-      return existsByPackage(system, pvlist);
-    } else {
-      for (String pv : pvlist) {
-        if (indexedResources.containsKey(pv+":"+system+"|"+version)) {
-          return true;
-        }
-      }
-      String mm = VersionUtilities.getMajMin(version);
-      if (mm != null && indexedResources.containsKey(system+"|"+mm)) {
-        for (String pv : pvlist) {
-          if (indexedResources.containsKey(pv+":"+system+"|"+mm)) {
-            return true;
-          }
-        }
-      }
-      if (indexedResources.containsKey(system+"|"+version) || getPinned(system, version) != null) {
-        return true;
-      }
-      if (mm != null && indexedResources.containsKey(system+"|"+mm)) {
-        return true;
-      }
-      if (getPinnedMajMin(system, version) != null) {
-        return true;
-      }
-      List<CachedCanonicalResource<T>> list = listForUrl.get(system);
-      if (list != null) {
-        for (CachedCanonicalResource<T> t : list) {
-          if (VersionUtilities.isSemVerWithWildcards(version) && VersionUtilities.isSemVer(t.getVersion(), true) && VersionUtilities.versionMatches(version, t.getVersion())) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
+    return read(() -> resolveByPackage(system, version, pvlist) != null);
   }
 
   public PackageInformation getPackageInfo(String system, String version) {
-    if (version == null) {
-      return indexedResources.containsKey(system) ? indexedResources.get(system).getPackageInfo() : null;
-    } else {
-      if (indexedResources.containsKey(system+"|"+version))
-        return indexedResources.get(system+"|"+version).getPackageInfo();
-      CachedCanonicalResource<T> pinned = getPinned(system, version);
-      if (pinned != null)
-        return pinned.getPackageInfo();
-      String mm = VersionUtilities.getMajMin(version);
-      if (mm != null && indexedResources.containsKey(system+"|"+mm))
-        return indexedResources.get(system+"|"+mm).getPackageInfo();
-      pinned = getPinnedMajMin(system, version);
-      if (pinned != null)
-        return pinned.getPackageInfo();
-      else
-        return null;
-    }
+    return read(() -> {
+      if (version == null) {
+        return indexedResources.containsKey(system) ? indexedResources.get(system).getPackageInfo() : null;
+      } else {
+        if (indexedResources.containsKey(system+"|"+version))
+          return indexedResources.get(system+"|"+version).getPackageInfo();
+        CachedCanonicalResource<T> pinned = getPinned(system, version);
+        if (pinned != null)
+          return pinned.getPackageInfo();
+        String mm = VersionUtilities.getMajMin(version);
+        if (mm != null && indexedResources.containsKey(system+"|"+mm))
+          return indexedResources.get(system+"|"+mm).getPackageInfo();
+        pinned = getPinnedMajMin(system, version);
+        if (pinned != null)
+          return pinned.getPackageInfo();
+        else
+          return null;
+      }
+    });
   }
 
 
 
 
   public int size() {
-    return allResources.size();
+    return read(() -> allResources.size());
   }
 
-
+  /**
+   * @return every entry, as it is now: for working with what's registered without loading it
+   */
+  public List<CachedCanonicalResource<T>> entries() {
+    return read(() -> new ArrayList<>(allResources));
+  }
 
   public void listAll(List<T> result) {
-    for (CachedCanonicalResource<T>  t : allResources) {
-      result.add(t.getResource());
-    }
+    result.addAll(load(entries()));
   }
 
   /**
@@ -1039,26 +1477,31 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
    *   this url (without a version), or null if there isn't one
    */
   public String getSupplementWithCodeSystemUrl(String url) {
-    List<CachedCanonicalResource<T>> list = hasSupplementsWithCodeSystemUrl ? listForUrl.get(url) : null;
-    if (list != null) {
-      for (CachedCanonicalResource<T> t : list) {
-        if (isSupplementWithCodeSystemUrl(url, t.supplements())) {
-          return t.hasVersion() ? url + "|" + t.getVersion() : url;
+    if (!hasSupplementsWithCodeSystemUrl) {
+      return null;
+    }
+    return read(() -> {
+      List<CachedCanonicalResource<T>> list = listForUrl.get(url);
+      if (list != null) {
+        for (CachedCanonicalResource<T> t : list) {
+          if (isSupplementWithCodeSystemUrl(url, t.supplements())) {
+            return t.hasVersion() ? url + "|" + t.getVersion() : url;
+          }
         }
       }
-    }
-    return null;
+      return null;
+    });
   }
 
   /** every supplement, whatever it supplements */
   public List<T> getAllSupplements() {
-    List<T> res = new ArrayList<>();
-    for (List<CachedCanonicalResource<T>> list : supplements.values()) {
-      for (CachedCanonicalResource<T> t : list) {
-        res.add(t.getResource());
+    return load(read(() -> {
+      List<CachedCanonicalResource<T>> res = new ArrayList<>();
+      for (List<CachedCanonicalResource<T>> list : supplements.values()) {
+        res.addAll(list);
       }
-    }
-    return res;
+      return res;
+    }));
   }
 
   public List<T> getSupplements(T cr) {
@@ -1083,15 +1526,20 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public List<T> getSupplements(String url, String version, List<String> pvlist) {
+    return load(read(() -> findSupplements(url, version, pvlist)));
+  }
+
+  // holding a lock
+  private List<CachedCanonicalResource<T>> findSupplements(String url, String version, List<String> pvlist) {
     boolean possibleMatches = false;
-    List<T> res = new ArrayList<>();
+    List<CachedCanonicalResource<T>> res = new ArrayList<>();
     if (version != null) {
       List<CachedCanonicalResource<T>> list = supplements.get(url+"|"+version);
       if (list != null) {
         for (CachedCanonicalResource<T> t : list) {
           possibleMatches = true;
           if (pvlist == null || pvlist.contains(t.getPackageInfo().getVID())) {
-            res.add(t.getResource());
+            res.add(t);
           }
         }
       }
@@ -1101,51 +1549,64 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       for (CachedCanonicalResource<T> t : list) {
         possibleMatches = true;
         if (pvlist == null || t.getPackageInfo() == null || pvlist.contains(t.getPackageInfo().getVID())) {
-          res.add(t.getResource());
+          res.add(t);
         }
       }
     }
     if (res.isEmpty() && pvlist != null && possibleMatches) {
-      return getSupplements(url, version, null);
+      return findSupplements(url, version, null);
     } else {
       return res;
     }
   }
 
+  /**
+   * Empties the manager. It stays sealed, if it was
+   */
   public void clear() {
-    allResources.clear();
-    indexedResources.clear();
-    pinnedOnly.clear();
-    hasSupplementsWithCodeSystemUrl = false;
-
-  }
-
-  public Set<CachedCanonicalResource<T>> getCachedList() {
-    return allResources;
+    lock.writeLock().lock();
+    try {
+      if (changeListener != null) {
+        pendingDrops.addAll(allResources);
+      }
+      allResources.clear();
+      indexedResources.clear();
+      listForId.clear();
+      listForUrl.clear();
+      masterDefinitions.clear();
+      supplements.clear();
+      pinnedOnly.clear();
+      hasSupplementsWithCodeSystemUrl = false;
+    } finally {
+      unlockWrite();
+    }
   }
 
   public List<T> getList() {
-    List<T> res = new ArrayList<>();
-    for (CachedCanonicalResource<T> t : allResources) {
-      res.add(t.getResource());
-    }
-    return res;
+    return load(entries());
   }
 
   public List<T> getVersionList(String url) {
-    List<T> res = new ArrayList<>();
-    for (CachedCanonicalResource<T> t : allResources) {
-      if (url.equals(t.getUrl())) {
-        if (!res.contains(t.getResource())) {
-          res.add(t.getResource());
+    List<CachedCanonicalResource<T>> entries = read(() -> {
+      List<CachedCanonicalResource<T>> list = new ArrayList<>();
+      for (CachedCanonicalResource<T> t : allResources) {
+        if (url.equals(t.getUrl())) {
+          list.add(t);
         }
-
       }
-    }
-    // the core versions that are only there for a reference that names them are still versions of the url
-    for (CachedCanonicalResource<T> t : new HashSet<>(pinnedOnly.values())) {
-      if (url.equals(t.getUrl()) && !res.contains(t.getResource())) {
-        res.add(t.getResource());
+      // the core versions that are only there for a reference that names them are still versions of the url
+      for (CachedCanonicalResource<T> t : new HashSet<>(pinnedOnly.values())) {
+        if (url.equals(t.getUrl())) {
+          list.add(t);
+        }
+      }
+      return list;
+    });
+    List<T> res = new ArrayList<>();
+    for (CachedCanonicalResource<T> t : entries) {
+      T r = t.getResource();
+      if (!res.contains(r)) {
+        res.add(r);
       }
     }
     return res;
@@ -1157,23 +1618,112 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     return res;
   }
 
+  /**
+   * @return every key a resource can be found by, as they are now (a copy)
+   */
   public Set<String> keys() {
-    return indexedResources.keySet();
+    return read(() -> new HashSet<>(indexedResources.keySet()));
   }
 
   public boolean isEnforceUniqueId() {
     return enforceUniqueId;
   }
 
-
+  /**
+   * Lets go of everything, to free the memory it uses, when whoever owns the manager has finished with it. This is the
+   * end of the manager's use, not a pause: nothing is loaded again, and afterwards it holds nothing
+   */
   public void unload() {
-    for (CachedCanonicalResource<T> t : allResources) {
-      t.unload();
-    }
-    for (CachedCanonicalResource<T> t : pinnedOnly.values()) {
-      t.unload();
-    }
+    clear();
+  }
 
+  /**
+   * Checks that the indexes agree with each other. For the tests
+   *
+   * @return what's wrong, or an empty list
+   */
+  List<String> checkIntegrity() {
+    return read(() -> {
+      List<String> issues = new ArrayList<>();
+      for (Map.Entry<String, CachedCanonicalResource<T>> e : indexedResources.entrySet()) {
+        if (!allResources.contains(e.getValue())) {
+          issues.add("indexedResources[" + e.getKey() + "] = " + e.getValue() + ", which is not registered");
+        }
+      }
+      for (Map.Entry<String, CachedCanonicalResource<T>> e : masterDefinitions.entrySet()) {
+        if (!allResources.contains(e.getValue())) {
+          issues.add("masterDefinitions[" + e.getKey() + "] = " + e.getValue() + ", which is not registered");
+        }
+      }
+      MetadataResourceVersionComparator<CachedCanonicalResource<T>> comparator = new MetadataResourceVersionComparator<>();
+      int inUrlLists = 0;
+      for (Map.Entry<String, List<CachedCanonicalResource<T>>> e : listForUrl.entrySet()) {
+        List<CachedCanonicalResource<T>> list = e.getValue();
+        if (list.isEmpty()) {
+          issues.add("listForUrl[" + e.getKey() + "] is empty");
+          continue;
+        }
+        inUrlLists += list.size();
+        for (int i = 0; i < list.size(); i++) {
+          CachedCanonicalResource<T> cr = list.get(i);
+          if (!allResources.contains(cr)) {
+            issues.add("listForUrl[" + e.getKey() + "] has " + cr + ", which is not registered");
+          }
+          if (!e.getKey().equals(cr.getUrl())) {
+            issues.add("listForUrl[" + e.getKey() + "] has " + cr + ", which has another url");
+          }
+          if (i > 0 && comparator.compare(list.get(i - 1), cr) > 0) {
+            issues.add("listForUrl[" + e.getKey() + "] is out of order at " + i);
+          }
+        }
+        if (indexedResources.get(e.getKey()) != list.get(list.size() - 1)) {
+          issues.add("indexedResources[" + e.getKey() + "] = " + indexedResources.get(e.getKey()) + ", but the latest is " + list.get(list.size() - 1));
+        }
+      }
+      int withUrl = 0;
+      for (CachedCanonicalResource<T> cr : allResources) {
+        if (cr.getUrl() != null) {
+          withUrl++;
+          List<CachedCanonicalResource<T>> list = listForUrl.get(cr.getUrl());
+          if (list == null || !list.contains(cr)) {
+            issues.add(cr + " is registered, but not in listForUrl");
+          }
+        }
+        if (!enforceUniqueId) {
+          List<CachedCanonicalResource<T>> list = listForId.get(cr.getId());
+          if (list == null || !list.contains(cr)) {
+            issues.add(cr + " is registered, but not in listForId");
+          }
+        }
+        if (!indexedResources.containsKey(cr.getId())) {
+          issues.add(cr + " is registered, but its id is not indexed");
+        }
+        if (cr.supplements() != null) {
+          List<CachedCanonicalResource<T>> list = supplements.get(cr.supplements());
+          if (list == null || !list.contains(cr)) {
+            issues.add(cr + " is registered, but not in supplements");
+          }
+        }
+      }
+      if (withUrl != inUrlLists) {
+        issues.add(withUrl + " registered resources have a url, but listForUrl holds " + inUrlLists);
+      }
+      for (Map.Entry<String, List<CachedCanonicalResource<T>>> e : listForId.entrySet()) {
+        for (CachedCanonicalResource<T> cr : e.getValue()) {
+          if (!allResources.contains(cr)) {
+            issues.add("listForId[" + e.getKey() + "] has " + cr + ", which is not registered");
+          }
+        }
+      }
+      for (Map.Entry<String, List<CachedCanonicalResource<T>>> e : supplements.entrySet()) {
+        for (CachedCanonicalResource<T> cr : e.getValue()) {
+          if (!allResources.contains(cr)) {
+            issues.add("supplements[" + e.getKey() + "] has " + cr + ", which is not registered");
+          }
+        }
+      }
+      return issues;
+    });
   }
 
 

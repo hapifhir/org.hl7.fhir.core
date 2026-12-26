@@ -24,8 +24,8 @@ import org.hl7.fhir.model.utilities.CodingUtilities;
 import org.hl7.fhir.model.utilities.DependencyStatus;
 import org.hl7.fhir.model.utilities.OperationOutcomeUtilities;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
+import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.VersionAlgorithm;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.elementmodel.LanguageUtils;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.standalone.context.BaseWorkerContext;
@@ -723,7 +723,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   private int checkValueSetLoad(ConceptSetComponent inc, ValidationProcessInfo info) {
     int serverCount = 0;
     for (UriType uri : inc.getValueSetList()) {
-      String url = getCu().pinValueSet(uri.getValue(), expansionParameters);
+      String url = ValueSetUtilities.pinValueSet(uri.getValue(), expansionParameters);
       ValueSetValidator vsv = getVs(url, uri, info);
       serverCount += vsv.getServerLoad(info);
     }
@@ -853,7 +853,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       for (CanonicalType uri : inc.getValueSetList()) {
         // looked up here, not through getVs: that reports one that can't be found, when the code is checked against it.
         // As in collectIncludes, an import is resolved from the value set that makes it
-        ValueSet ivs = context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
+        ValueSet ivs = context.findTxResource(ValueSet.class, ValueSetUtilities.pinValueSet(uri.getValue(), expansionParameters),
           ExtensionUtilities.getVersionResolutionRules(uri), null, vs);
         if (ivs != null) {
           addOwnSupplements(ivs, list);
@@ -954,7 +954,11 @@ public class ValueSetValidator extends ValueSetProcessBase {
         res.add(t.getVersion());
       }
     }
-    res.addAll(new ContextUtilities(context).fetchCodeSystemVersions(system));
+    for (CodeSystem cs : context.fetchResourceVersions(CodeSystem.class, system)) {
+      if (cs.hasVersion() && !cs.hasSupplements()) {
+        res.add(cs.getVersion());
+      }
+    }
     return res;
   }
 
@@ -1474,7 +1478,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
       // the imported value sets are looked up here, not through getVs: that reports one that can't be found, when the
       // code is checked against it. As there, an import is resolved from the value set that makes it
       for (UriType uri : inc.getValueSetList()) {
-        collectIncludes(context.findTxResource(ValueSet.class, getCu().pinValueSet(uri.getValue(), expansionParameters),
+        collectIncludes(context.findTxResource(ValueSet.class, ValueSetUtilities.pinValueSet(uri.getValue(), expansionParameters),
           ExtensionUtilities.getVersionResolutionRules(uri), null, vs), includes, visited);
       }
     }
@@ -2002,7 +2006,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
         }
       }
       for (CanonicalType url : inc.getValueSetList()) {
-        ConceptReferencePair cc = getVs(getCu().pinValueSet(url.asStringValue(), expansionParameters), url,null).findValueSetRef(system, code);
+        ConceptReferencePair cc = getVs(ValueSetUtilities.pinValueSet(url.asStringValue(), expansionParameters), url,null).findValueSetRef(system, code);
         if (cc != null) {
           return cc;
         }
@@ -2160,7 +2164,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
   private boolean scanForCodeInValueSetInclude(String code, Set<SystemWithVersion> sys, List<StringWithCodes> problems, int i, ConceptSetComponent vsi) {
     if (vsi.hasValueSet()) {
       for (CanonicalType u : vsi.getValueSetList()) {
-        if (!checkForCodeInValueSet(code, getCu().pinValueSet(u.getValue(), expansionParameters), u, sys, problems)) {
+        if (!checkForCodeInValueSet(code, ValueSetUtilities.pinValueSet(u.getValue(), expansionParameters), u, sys, problems)) {
           return false;
         }
       }
@@ -2730,19 +2734,19 @@ public class ValueSetValidator extends ValueSetProcessBase {
       if (isValueSetUnionImports()) {
         ok = false;
         for (UriType uri : vsi.getValueSetList()) {
-          if (inImport(path, getCu().pinValueSet(uri.getValue(), expansionParameters), system, uri, version, instanceVersion, code, display, info)) {
+          if (inImport(path, ValueSetUtilities.pinValueSet(uri.getValue(), expansionParameters), system, uri, version, instanceVersion, code, display, info)) {
             return true;
           }
         }
       } else {
-        Boolean bok = inImport(path, getCu().pinValueSet(vsi.getValueSetList().get(0).getValue(), expansionParameters), system, vsi.getValueSetList().get(0), version, instanceVersion, code, display, info);
+        Boolean bok = inImport(path, ValueSetUtilities.pinValueSet(vsi.getValueSetList().get(0).getValue(), expansionParameters), system, vsi.getValueSetList().get(0), version, instanceVersion, code, display, info);
         if (bok == null) {
           return bok;
         }
         ok = bok;
         for (int i = 1; i < vsi.getValueSetList().size(); i++) {
           UriType uri = vsi.getValueSetList().get(i);
-          ok = ok && inImport(path, getCu().pinValueSet(uri.getValue(), expansionParameters), system, uri, version, instanceVersion, code, display, info);
+          ok = ok && inImport(path, ValueSetUtilities.pinValueSet(uri.getValue(), expansionParameters), system, uri, version, instanceVersion, code, display, info);
         }
       }
     }

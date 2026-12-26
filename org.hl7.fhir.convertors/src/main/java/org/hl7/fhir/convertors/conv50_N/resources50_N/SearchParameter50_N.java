@@ -60,7 +60,8 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.r5.model.Extension t : src.getExtensionsByUrl(ALIAS_CODE_EXTENSION_URL))
       tgt.getAliasCodeList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode((org.hl7.fhir.r5.model.CodeType) t.getValue()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll> t : src.getBase())
-      tgt.getBaseList().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getBaseList().add(convertResourceType(t));
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
@@ -70,13 +71,15 @@ public class SearchParameter50_N {
     if (src.hasConstraint())
       tgt.setConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getConstraintElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.VersionIndependentResourceTypesAll> t : src.getTarget())
-      tgt.getTargetList().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getTargetList().add(convertResourceType(t));
     if (src.hasMultipleOr())
       tgt.setMultipleOrElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleOrElement()));
     if (src.hasMultipleAnd())
       tgt.setMultipleAndElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleAndElement()));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.SearchComparator> t : src.getComparator())
-      tgt.getComparatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
+      if (!t.isEmpty())
+        tgt.getComparatorList().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Enumerations.SearchModifierCode> t : src.getModifier())
       tgt.getModifierList().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR6Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.r5.model.StringType t : src.getChain())
@@ -131,7 +134,8 @@ public class SearchParameter50_N {
     for (org.hl7.fhir.model.core.CodeType t : src.getAliasCodeList())
       tgt.addExtension(ALIAS_CODE_EXTENSION_URL, org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Code50_N.convertCode(t));
     for (org.hl7.fhir.model.core.UriType t : src.getBaseList())
-      tgt.getBase().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getBase().add(convertResourceType(t));
     if (src.hasType())
       tgt.setTypeElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(src.getTypeElement(), org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchParamType(src.getTypeElement()), src.fhirType(), "type"));
     if (src.hasExpression())
@@ -141,13 +145,15 @@ public class SearchParameter50_N {
     if (src.hasConstraint())
       tgt.setConstraintElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getConstraintElement()));
     for (org.hl7.fhir.model.core.UriType t : src.getTargetList())
-      tgt.getTarget().add(convertResourceType(t));
+      if (!t.isEmpty())
+        tgt.getTarget().add(convertResourceType(t));
     if (src.hasMultipleOr())
       tgt.setMultipleOrElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleOrElement()));
     if (src.hasMultipleAnd())
       tgt.setMultipleAndElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.Boolean50_N.convertBoolean(src.getMultipleAndElement()));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Enumerations.SearchComparator> t : src.getComparatorList())
-      tgt.getComparator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
+      if (!t.isEmpty())
+        tgt.getComparator().add(org.hl7.fhir.convertors.conv50_N.resources50_N.Enumerations50_N.convertSearchComparator(t));
     for (org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SearchParameter.SearchModifierAllCodes> t : src.getModifierList())
       tgt.getModifier().add(org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.toR5Code(t, convertSearchModifierAllCodes(t), src.fhirType(), "modifier"));
     for (org.hl7.fhir.model.core.StringType t : src.getChainList())

@@ -26,7 +26,7 @@ import org.hl7.fhir.model.utilities.SnomedUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -312,6 +312,10 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       saveTerminologyCache();
       dropReusedValidators(); // they belong to the engine that is going
       currentEngine = buildVersionEngine(version, txLog);
+      // The engine that every test of this version starts from is sealed: everything in it is frozen, as it would be in
+      // a server. Each test gets a copy of its context, which isn't sealed (see SimpleWorkerContext.seal()), loads what
+      // the test needs into it, and seals that before it validates: see sealBeforeValidating()
+      currentEngine.prepare();
       currentVersion = version;
     }
     vCurr = CLONE ? new ValidationEngine(currentEngine) : currentEngine;
@@ -446,27 +450,22 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
     if (content.has("packages")) {
       for (JsonElement e : content.getAsJsonArray("packages")) {
-        String n = e.getAsString();
-        logOutput("load package " + n);
-        InputStream cnt = n.endsWith(".tgz") ? TestingUtilities.loadTestResourceStream("validator", n) : null;
-        if (cnt != null) {
-          igLoader.loadPackage(NpmPackage.fromPackage(cnt), true);
-        } else {
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), n, true);
-        }
+        loadTestPackage(e.getAsString());
       }
     }
     if (content.has("crumb-trail")) {
       settings.setCrumbTrails(content.get("crumb-trail").getAsBoolean());
     }
     if (content.has("supporting")) {
+      List<CanonicalResource> supporting = new ArrayList<>();
       for (JsonElement e : content.getAsJsonArray("supporting")) {
         String filename = e.getAsString();
         String contents = TestingUtilities.loadTestResource("validator", filename);
         CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
         logOutput("load resource " + mr.getUrl());
-        val.getContext().getManager().cacheResource(mr);
+        supporting.add(mr);
       }
+      val.getContext().getManager().cacheResources(supporting);
     }
     if (content.has("supporting5")) {
       for (JsonElement e : content.getAsJsonArray("supporting5")) {
@@ -577,6 +576,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       ValidationFrame frame = new ValidationFrame(settings, session, errors);
       // the content is an example (e.g. an example in an IG): what IResourceValidator.setExample says
       frame.setExample(content.has("example") && "true".equals(content.get("example").getAsString()));
+      sealBeforeValidating();
       Element res = val.validate(frame, new ByteArrayInputStream(testCaseContent), fmt);
       logOutput(frame.reportTimes());
       List<String> baseMessages = isMultiMode() ? signatures(errors) : null; // before checkOutcomes gets to them
@@ -618,21 +618,24 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       if (profile.has("packages")) {
         for (JsonElement e : profile.getAsJsonArray("packages")) {
-          logOutput("load package " + e.getAsString());
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), e.getAsString(), true);
+          loadTestPackage(e.getAsString());
         }
       }
       if (profile.has("debug")) {
         settings.setDebug(profile.get("debug").getAsBoolean());
       }
       if (profile.has("supporting")) {
+        // these go into a context that the base validation has sealed, and they can depend on each other, in any order:
+        // they are added as a set
+        List<CanonicalResource> supporting = new ArrayList<>();
         for (JsonElement e : profile.getAsJsonArray("supporting")) {
           String filename = e.getAsString();
           String contents = TestingUtilities.loadTestResource("validator", filename);
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           logOutput("load resource " + mr.getUrl());
-          val.getContext().getManager().cacheResource(mr);
+          supporting.add(mr);
         }
+        val.getContext().getManager().cacheResources(supporting);
       }
       if (content.has("suppress")) {
         for (JsonElement c : content.getAsJsonArray("suppress")) {
@@ -652,6 +655,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       settings.setAssumeValidRestReferences(profile.has("assumeValidRestReferences") ? profile.get("assumeValidRestReferences").getAsBoolean() : false);
       List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
       ValidationFrame profileFrame = new ValidationFrame(settings, session, errorsProfile);
+      sealBeforeValidating();
       val.validate(profileFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(sd));
       logOutput(profileFrame.reportTimes());
       checkOutcomes(errorsProfile, profile, "profile", filename, name, suppress);
@@ -667,7 +671,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
           String contents = TestingUtilities.loadTestResource("validator", filename);
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           if (mr instanceof StructureDefinition) {
-            new ContextUtilities(val.getContext()).generateSnapshot((StructureDefinition) mr);
+            SnapshotGenerator.generate(val.getContext(), (StructureDefinition) mr);
           }
           logOutput("load resource " + mr.getUrl());
           val.getContext().getManager().cacheResource(mr);
@@ -675,8 +679,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       if (logical.has("packages")) {
         for (JsonElement e : logical.getAsJsonArray("packages")) {
-          logOutput("load package " + e.getAsString());
-          igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), e.getAsString(), true);
+          loadTestPackage(e.getAsString());
         }
       }
       List<StructureDefinition> profiles = new ArrayList<>();
@@ -689,6 +692,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         }
       }
       List<ValidationMessage> errorsLogical = new ArrayList<ValidationMessage>();
+      sealBeforeValidating();
       Element le = val.validate(new ValidationFrame(settings, session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
       if (logical.has("expressions")) {
         FHIRPathEngine fp = new FHIRPathEngine(val.getContext());
@@ -700,6 +704,33 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       checkOutcomes(errorsLogical, logical, "logical", "logical", name, suppress);
     }
     logger.verifyHasNoRequests();
+  }
+
+  /**
+   * Loads a package that a test names: id#version (the version is optional), or the name of a .tgz package file in the
+   * validator test folder. The same in every section of a test, whether or not the context has been sealed by then
+   */
+  private void loadTestPackage(String n) throws Exception {
+    logOutput("load package " + n);
+    InputStream cnt = n.endsWith(".tgz") ? TestingUtilities.loadTestResourceStream("validator", n) : null;
+    if (cnt != null) {
+      igLoader.loadPackage(NpmPackage.fromPackage(cnt), true);
+    } else {
+      igLoader.loadIg(vCurr.getIgs(), vCurr.getBinaries(), n, true);
+    }
+  }
+
+  /**
+   * Seals the test's context, if it isn't yet: every validation is against a sealed context, in which everything is
+   * frozen, so anything in the validator that tries to change a definition fails here.
+   *
+   * It's sealed by the first validation the test does, after everything the test said to load for that validation.
+   * What a later section of the test loads (a profile section's packages and supporting resources, after the base
+   * validation) goes into a sealed context, and has to arrive ready: that's the path a server takes for what it
+   * loads on the fly
+   */
+  private void sealBeforeValidating() {
+    vCurr.prepare();
   }
 
   private boolean isMultiMode() {

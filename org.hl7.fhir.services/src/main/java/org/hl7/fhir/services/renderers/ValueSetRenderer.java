@@ -32,6 +32,7 @@ import org.hl7.fhir.utilities.StandardsStatus;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.RenderingI18nContext;
+import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.Row;
 import org.hl7.fhir.utilities.xhtml.HierarchicalTableGenerator.TableModel;
@@ -1647,7 +1648,7 @@ public class ValueSetRenderer extends TerminologyRenderer {
                   }
                 } else if (inc.hasSystem()) {
                   wli.addText(f.getValue());
-                  ValidationResult vr = getContext().getWorker().validateCode(getContext().getTerminologyServiceOptions(), inc.getSystem(), inc.getVersion(), f.getValue(), null);
+                  ValidationResult vr = getContext().getWorker().validateCode(lookupOptions(), inc.getSystem(), inc.getVersion(), f.getValue(), null);
                   if (vr.isOk() && vr.getDisplay() != null) {
                     wli.tx(" ("+vr.getDisplay()+")");
                   }
@@ -1813,6 +1814,11 @@ public class ValueSetRenderer extends TerminologyRenderer {
   }
 
 
+  /** codes are looked up for their displays, so in the language that is being rendered */
+  private ValidationOptions lookupOptions() {
+    return getContext().getTerminologyServiceOptions().withLanguage(context.getLocale().toLanguageTag());
+  }
+
   Map<String, ConceptDefinitionComponent> getConceptsForCodes(CodeSystem e, ConceptSetComponent inc, ValueSet source, int index) {
     if (e == null) {
       e = getFetchedCodeSystem(inc.getSystem(), inc.getVersion(), source);
@@ -1863,13 +1869,14 @@ public class ValueSetRenderer extends TerminologyRenderer {
     }
     if (!context.isNoSlowLookup() && !serverList.isEmpty()) {
       try {
+        ValidationOptions lookupOptions = lookupOptions();
         // todo: split this into 10k batches 
         int i = 0;
         while (serverList.size() > i) { 
           int len = Integer.min(serverList.size() - i, MAX_BATCH_VALIDATION_SIZE);
           List<CodingValidationRequest> list = serverList.subList(i, i+len);
           i += len;
-          getContext().getWorker().validateCodeBatch(getContext().getTerminologyServiceOptions(), list, null);
+          getContext().getWorker().validateCodeBatch(lookupOptions, list, null);
           for (CodingValidationRequest vr : list) {
             ConceptDefinitionComponent v = vr.getResult().asConceptDefinition();
             if (v != null) {
