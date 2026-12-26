@@ -166,6 +166,8 @@ public class Goal extends DomainResource {
         throw new FHIRException("Unknown GoalAcceptStatus code '"+codeString+"'");
         }
     public String toCode(GoalAcceptStatus code) {
+      if (code == GoalAcceptStatus.NULL)
+        return null;
       if (code == GoalAcceptStatus.AGREE)
         return "agree";
       if (code == GoalAcceptStatus.DISAGREE)
@@ -383,6 +385,8 @@ public class Goal extends DomainResource {
         throw new FHIRException("Unknown GoalLifecycleStatus code '"+codeString+"'");
         }
     public String toCode(GoalLifecycleStatus code) {
+      if (code == GoalLifecycleStatus.NULL)
+        return null;
       if (code == GoalLifecycleStatus.PROPOSED)
         return "proposed";
       if (code == GoalLifecycleStatus.PLANNED)

@@ -252,6 +252,8 @@ public class JavaEnumerationsGenerator extends JavaBaseGenerator {
     write("        throw new FHIRException(\"Unknown "+escapeJavaString(name)+" code '\"+codeString+\"'\");\n");
     write("        }\n"); 
     write("    public String toCode("+name+" code) {\n");
+    // NULL is the absence of a code, not a code: it has no string form (the other versions of the model say the same)
+    write("      if (code == "+name+".NULL)\n        return null;\n");
     for (ValueSetExpansionContainsComponent c : vs.getExpansion().getContainsList()) {
 	      String cc = Utilities.camelCase(c.getCode());
 	      cc = makeConst(cc);

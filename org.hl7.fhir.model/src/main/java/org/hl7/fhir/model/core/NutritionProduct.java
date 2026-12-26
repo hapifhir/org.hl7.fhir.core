@@ -166,6 +166,8 @@ public class NutritionProduct extends DomainResource {
         throw new FHIRException("Unknown NutritionProductStatus code '"+codeString+"'");
         }
     public String toCode(NutritionProductStatus code) {
+      if (code == NutritionProductStatus.NULL)
+        return null;
       if (code == NutritionProductStatus.ACTIVE)
         return "active";
       if (code == NutritionProductStatus.INACTIVE)

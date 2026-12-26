@@ -178,6 +178,160 @@ class EmptyListEntries50_NTest {
       .getRest().get(0).getResource().get(0).getReferencePolicy();
   }
 
+  // ---- CoverageEligibilityResponse.purpose
+
+  private static List<?> eligibilityResponsePurposeToR6() {
+    org.hl7.fhir.r5.model.CoverageEligibilityResponse src = new org.hl7.fhir.r5.model.CoverageEligibilityResponse();
+    src.setId("example");
+    org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurposeEnumFactory f = new org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurposeEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurpose>> list = src.getPurpose();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.CoverageEligibilityResponse.EligibilityResponsePurpose.AUTHREQUIREMENTS));
+    return ((org.hl7.fhir.model.core.CoverageEligibilityResponse) VersionConvertorFactory_50_N.convertResource(src)).getPurposeList();
+  }
+
+  private static List<?> eligibilityResponsePurposeToR5() {
+    org.hl7.fhir.model.core.CoverageEligibilityResponse src = new org.hl7.fhir.model.core.CoverageEligibilityResponse();
+    src.setId("example");
+    org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurposeEnumFactory f = new org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurposeEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurpose>> list = src.getPurposeList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.CoverageEligibilityResponse.EligibilityResponsePurpose.AUTHREQUIREMENTS));
+    return ((org.hl7.fhir.r5.model.CoverageEligibilityResponse) VersionConvertorFactory_50_N.convertResource(src)).getPurpose();
+  }
+
+  // ---- ObservationDefinition.permittedDataType
+
+  private static List<?> observationPermittedDataTypeToR6() {
+    org.hl7.fhir.r5.model.ObservationDefinition src = new org.hl7.fhir.r5.model.ObservationDefinition();
+    src.setId("example");
+    org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataTypeEnumFactory f = new org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataTypeEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType>> list = src.getPermittedDataType();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType.QUANTITY));
+    return ((org.hl7.fhir.model.core.ObservationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getPermittedDataTypeList();
+  }
+
+  private static List<?> observationPermittedDataTypeToR5() {
+    org.hl7.fhir.model.core.ObservationDefinition src = new org.hl7.fhir.model.core.ObservationDefinition();
+    src.setId("example");
+    org.hl7.fhir.model.core.ObservationDefinition.ObservationDataTypeEnumFactory f = new org.hl7.fhir.model.core.ObservationDefinition.ObservationDataTypeEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType>> list = src.getPermittedDataTypeList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType.QUANTITY));
+    return ((org.hl7.fhir.r5.model.ObservationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getPermittedDataType();
+  }
+
+  // ---- ObservationDefinition.component.permittedDataType
+
+  private static List<?> observationComponentPermittedDataTypeToR6() {
+    org.hl7.fhir.r5.model.ObservationDefinition src = new org.hl7.fhir.r5.model.ObservationDefinition();
+    src.setId("example");
+    org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataTypeEnumFactory f = new org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataTypeEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType>> list = src.addComponent().getPermittedDataType();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.ObservationDefinition.ObservationDataType.QUANTITY));
+    return ((org.hl7.fhir.model.core.ObservationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getComponentList().get(0).getPermittedDataTypeList();
+  }
+
+  private static List<?> observationComponentPermittedDataTypeToR5() {
+    org.hl7.fhir.model.core.ObservationDefinition src = new org.hl7.fhir.model.core.ObservationDefinition();
+    src.setId("example");
+    org.hl7.fhir.model.core.ObservationDefinition.ObservationDataTypeEnumFactory f = new org.hl7.fhir.model.core.ObservationDefinition.ObservationDataTypeEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType>> list = src.addComponent().getPermittedDataTypeList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.ObservationDefinition.ObservationDataType.QUANTITY));
+    return ((org.hl7.fhir.r5.model.ObservationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getComponent().get(0).getPermittedDataType();
+  }
+
+  // ---- OperationDefinition.parameter.scope
+
+  private static List<?> operationParameterScopeToR6() {
+    org.hl7.fhir.r5.model.OperationDefinition src = new org.hl7.fhir.r5.model.OperationDefinition();
+    src.setId("example");
+    org.hl7.fhir.r5.model.OperationDefinition.OperationParameterScopeEnumFactory f = new org.hl7.fhir.r5.model.OperationDefinition.OperationParameterScopeEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.OperationDefinition.OperationParameterScope>> list = src.addParameter().getScope();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.OperationDefinition.OperationParameterScope.INSTANCE));
+    return ((org.hl7.fhir.model.core.OperationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getParameterList().get(0).getScopeList();
+  }
+
+  private static List<?> operationParameterScopeToR5() {
+    org.hl7.fhir.model.core.OperationDefinition src = new org.hl7.fhir.model.core.OperationDefinition();
+    src.setId("example");
+    org.hl7.fhir.model.core.OperationDefinition.OperationParameterScopeEnumFactory f = new org.hl7.fhir.model.core.OperationDefinition.OperationParameterScopeEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.OperationDefinition.OperationParameterScope>> list = src.addParameter().getScopeList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.OperationDefinition.OperationParameterScope.INSTANCE));
+    return ((org.hl7.fhir.r5.model.OperationDefinition) VersionConvertorFactory_50_N.convertResource(src)).getParameter().get(0).getScope();
+  }
+
+  // ---- Requirements.statement.conformance
+
+  private static List<?> requirementsConformanceToR6() {
+    org.hl7.fhir.r5.model.Requirements src = new org.hl7.fhir.r5.model.Requirements();
+    src.setId("example");
+    org.hl7.fhir.r5.model.Requirements.ConformanceExpectationEnumFactory f = new org.hl7.fhir.r5.model.Requirements.ConformanceExpectationEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.Requirements.ConformanceExpectation>> list = src.addStatement().getConformance();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.Requirements.ConformanceExpectation.SHALL));
+    return ((org.hl7.fhir.model.core.Requirements) VersionConvertorFactory_50_N.convertResource(src)).getStatementList().get(0).getConformanceList();
+  }
+
+  private static List<?> requirementsConformanceToR5() {
+    org.hl7.fhir.model.core.Requirements src = new org.hl7.fhir.model.core.Requirements();
+    src.setId("example");
+    org.hl7.fhir.model.core.Requirements.ConformanceExpectationEnumFactory f = new org.hl7.fhir.model.core.Requirements.ConformanceExpectationEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.Requirements.ConformanceExpectation>> list = src.addStatement().getConformanceList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.Requirements.ConformanceExpectation.SHALL));
+    return ((org.hl7.fhir.r5.model.Requirements) VersionConvertorFactory_50_N.convertResource(src)).getStatement().get(0).getConformance();
+  }
+
+  // ---- StructureMap.group.rule.target.listMode
+
+  private static List<?> structureMapListModeToR6() {
+    org.hl7.fhir.r5.model.StructureMap src = new org.hl7.fhir.r5.model.StructureMap();
+    src.setId("example");
+    org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListModeEnumFactory f = new org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListModeEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListMode>> list = src.addGroup().addRule().addTarget().getListMode();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.StructureMap.StructureMapTargetListMode.FIRST));
+    return ((org.hl7.fhir.model.fml.StructureMap) VersionConvertorFactory_50_N.convertResource(src)).getGroupList().get(0).getRuleList().get(0).getTargetList().get(0).getListModeList();
+  }
+
+  private static List<?> structureMapListModeToR5() {
+    org.hl7.fhir.model.fml.StructureMap src = new org.hl7.fhir.model.fml.StructureMap();
+    src.setId("example");
+    org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVSEnumFactory f = new org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVSEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS>> list = src.addGroup().addRule().addTarget().getListModeList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.fml.StructureMap.StructureMapTargetListModeVS.FIRST));
+    return ((org.hl7.fhir.r5.model.StructureMap) VersionConvertorFactory_50_N.convertResource(src)).getGroup().get(0).getRule().get(0).getTarget().get(0).getListMode();
+  }
+
+  // ---- SubscriptionTopic.resourceTrigger.supportedInteraction
+
+  private static List<?> subscriptionTopicInteractionToR6() {
+    org.hl7.fhir.r5.model.SubscriptionTopic src = new org.hl7.fhir.r5.model.SubscriptionTopic();
+    src.setId("example");
+    org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTriggerEnumFactory f = new org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTriggerEnumFactory();
+    List<org.hl7.fhir.r5.model.Enumeration<org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTrigger>> list = src.addResourceTrigger().getSupportedInteraction();
+    list.add(r5Code(f, null));
+    list.add(r5Code(f, org.hl7.fhir.r5.model.SubscriptionTopic.InteractionTrigger.CREATE));
+    return ((org.hl7.fhir.model.core.SubscriptionTopic) VersionConvertorFactory_50_N.convertResource(src)).getTriggerList().get(0).getSupportedInteractionList();
+  }
+
+  private static List<?> subscriptionTopicInteractionToR5() {
+    org.hl7.fhir.model.core.SubscriptionTopic src = new org.hl7.fhir.model.core.SubscriptionTopic();
+    src.setId("example");
+    org.hl7.fhir.model.core.SubscriptionTopic.InteractionTriggerEnumFactory f = new org.hl7.fhir.model.core.SubscriptionTopic.InteractionTriggerEnumFactory();
+    List<org.hl7.fhir.model.core.Enumeration<org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger>> list = src.addTrigger().getSupportedInteractionList();
+    list.add(r6Code(f, null));
+    list.add(r6Code(f, org.hl7.fhir.model.core.SubscriptionTopic.InteractionTrigger.CREATE));
+    return ((org.hl7.fhir.r5.model.SubscriptionTopic) VersionConvertorFactory_50_N.convertResource(src)).getResourceTrigger().get(0).getSupportedInteraction();
+  }
+
   private static Named<Supplier<List<?>>> named(String name, Supplier<List<?>> conversion) {
     return Named.of(name, conversion);
   }
@@ -197,7 +351,21 @@ class EmptyListEntries50_NTest {
       named("CapabilityStatement.patchFormat R5 -> R6", EmptyListEntries50_NTest::patchFormatToR6),
       named("CapabilityStatement.patchFormat R6 -> R5", EmptyListEntries50_NTest::patchFormatToR5),
       named("CapabilityStatement.rest.resource.referencePolicy R5 -> R6", EmptyListEntries50_NTest::referencePolicyToR6),
-      named("CapabilityStatement.rest.resource.referencePolicy R6 -> R5", EmptyListEntries50_NTest::referencePolicyToR5)
+      named("CapabilityStatement.rest.resource.referencePolicy R6 -> R5", EmptyListEntries50_NTest::referencePolicyToR5),
+      named("CoverageEligibilityResponse.purpose R5 -> R6", EmptyListEntries50_NTest::eligibilityResponsePurposeToR6),
+      named("CoverageEligibilityResponse.purpose R6 -> R5", EmptyListEntries50_NTest::eligibilityResponsePurposeToR5),
+      named("ObservationDefinition.permittedDataType R5 -> R6", EmptyListEntries50_NTest::observationPermittedDataTypeToR6),
+      named("ObservationDefinition.permittedDataType R6 -> R5", EmptyListEntries50_NTest::observationPermittedDataTypeToR5),
+      named("ObservationDefinition.component.permittedDataType R5 -> R6", EmptyListEntries50_NTest::observationComponentPermittedDataTypeToR6),
+      named("ObservationDefinition.component.permittedDataType R6 -> R5", EmptyListEntries50_NTest::observationComponentPermittedDataTypeToR5),
+      named("OperationDefinition.parameter.scope R5 -> R6", EmptyListEntries50_NTest::operationParameterScopeToR6),
+      named("OperationDefinition.parameter.scope R6 -> R5", EmptyListEntries50_NTest::operationParameterScopeToR5),
+      named("Requirements.statement.conformance R5 -> R6", EmptyListEntries50_NTest::requirementsConformanceToR6),
+      named("Requirements.statement.conformance R6 -> R5", EmptyListEntries50_NTest::requirementsConformanceToR5),
+      named("StructureMap.group.rule.target.listMode R5 -> R6", EmptyListEntries50_NTest::structureMapListModeToR6),
+      named("StructureMap.group.rule.target.listMode R6 -> R5", EmptyListEntries50_NTest::structureMapListModeToR5),
+      named("SubscriptionTopic.resourceTrigger.supportedInteraction R5 -> R6", EmptyListEntries50_NTest::subscriptionTopicInteractionToR6),
+      named("SubscriptionTopic.resourceTrigger.supportedInteraction R6 -> R5", EmptyListEntries50_NTest::subscriptionTopicInteractionToR5)
     );
   }
 

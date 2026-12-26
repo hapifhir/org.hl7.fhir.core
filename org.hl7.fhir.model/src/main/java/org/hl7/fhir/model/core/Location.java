@@ -153,6 +153,8 @@ public class Location extends DomainResource {
         throw new FHIRException("Unknown LocationMode code '"+codeString+"'");
         }
     public String toCode(LocationMode code) {
+      if (code == LocationMode.NULL)
+        return null;
       if (code == LocationMode.INSTANCE)
         return "instance";
       if (code == LocationMode.KIND)
@@ -270,6 +272,8 @@ public class Location extends DomainResource {
         throw new FHIRException("Unknown LocationStatus code '"+codeString+"'");
         }
     public String toCode(LocationStatus code) {
+      if (code == LocationStatus.NULL)
+        return null;
       if (code == LocationStatus.ACTIVE)
         return "active";
       if (code == LocationStatus.SUSPENDED)

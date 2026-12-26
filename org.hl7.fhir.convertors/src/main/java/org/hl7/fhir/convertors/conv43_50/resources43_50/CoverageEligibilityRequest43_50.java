@@ -61,6 +61,7 @@ public class CoverageEligibilityRequest43_50 {
       tgt.setPriority(CodeableConcept43_50.convertCodeableConcept(src.getPriority()));
     tgt.setPurpose(src.getPurpose().stream()
       .map(CoverageEligibilityRequest43_50::convertEligibilityRequestPurpose)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasPatient())
       tgt.setPatient(Reference43_50.convertReference(src.getPatient()));
@@ -98,6 +99,7 @@ public class CoverageEligibilityRequest43_50 {
       tgt.setPriority(CodeableConcept43_50.convertCodeableConcept(src.getPriority()));
     tgt.setPurpose(src.getPurpose().stream()
       .map(CoverageEligibilityRequest43_50::convertEligibilityRequestPurpose)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasPatient())
       tgt.setPatient(Reference43_50.convertReference(src.getPatient()));

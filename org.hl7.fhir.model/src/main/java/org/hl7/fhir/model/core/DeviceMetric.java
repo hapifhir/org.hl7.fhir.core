@@ -180,6 +180,8 @@ public class DeviceMetric extends DomainResource {
         throw new FHIRException("Unknown DeviceMetricOperationalStatus code '"+codeString+"'");
         }
     public String toCode(DeviceMetricOperationalStatus code) {
+      if (code == DeviceMetricOperationalStatus.NULL)
+        return null;
       if (code == DeviceMetricOperationalStatus.ON)
         return "on";
       if (code == DeviceMetricOperationalStatus.OFF)
@@ -315,6 +317,8 @@ public class DeviceMetric extends DomainResource {
         throw new FHIRException("Unknown DeviceMetricStatus code '"+codeString+"'");
         }
     public String toCode(DeviceMetricStatus code) {
+      if (code == DeviceMetricStatus.NULL)
+        return null;
       if (code == DeviceMetricStatus.ACTIVE)
         return "active";
       if (code == DeviceMetricStatus.INACTIVE)

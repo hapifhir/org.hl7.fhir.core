@@ -194,6 +194,8 @@ public class Group extends CanonicalResource {
         throw new FHIRException("Unknown GroupCharacteristicCombination code '"+codeString+"'");
         }
     public String toCode(GroupCharacteristicCombination code) {
+      if (code == GroupCharacteristicCombination.NULL)
+        return null;
       if (code == GroupCharacteristicCombination.ALLOF)
         return "all-of";
       if (code == GroupCharacteristicCombination.ANYOF)
@@ -317,6 +319,8 @@ public class Group extends CanonicalResource {
         throw new FHIRException("Unknown GroupMembershipBasis code '"+codeString+"'");
         }
     public String toCode(GroupMembershipBasis code) {
+      if (code == GroupMembershipBasis.NULL)
+        return null;
       if (code == GroupMembershipBasis.DEFINITIONAL)
         return "definitional";
       if (code == GroupMembershipBasis.CONCEPTUAL)
@@ -618,6 +622,8 @@ public class Group extends CanonicalResource {
         throw new FHIRException("Unknown GroupType code '"+codeString+"'");
         }
     public String toCode(GroupType code) {
+      if (code == GroupType.NULL)
+        return null;
       if (code == GroupType.PERSON)
         return "person";
       if (code == GroupType.ANIMAL)

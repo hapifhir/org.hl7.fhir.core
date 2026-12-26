@@ -103,6 +103,7 @@ public class ImplementationGuide40_N {
       tgt.setLicenseElement(convertSPDXLicense(src.getLicenseElement()));
     tgt.setFhirVersionList(src.getFhirVersion().stream()
       .map(Enumerations40_N::convertFHIRVersion)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOn())
       tgt.addDependsOn(convertImplementationGuideDependsOnComponent(t));
@@ -158,6 +159,7 @@ public class ImplementationGuide40_N {
       tgt.setLicenseElement(convertSPDXLicense(src.getLicenseElement()));
     tgt.setFhirVersion(src.getFhirVersionList().stream()
       .map(Enumerations40_N::convertFHIRVersion)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.model.core.ImplementationGuide.ImplementationGuideDependsOnComponent t : src.getDependsOnList())
       tgt.addDependsOn(convertImplementationGuideDependsOnComponent(t));
@@ -376,6 +378,7 @@ public class ImplementationGuide40_N {
       tgt.setReference(Reference40_N.convertReference(src.getReference()));
     tgt.setFhirVersionList(src.getFhirVersion().stream()
       .map(Enumerations40_N::convertFHIRVersion)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasName())
       tgt.setNameElement(String40_N.convertString(src.getNameElement()));
@@ -405,6 +408,7 @@ public class ImplementationGuide40_N {
       tgt.setReference(Reference40_N.convertReference(src.getReference()));
     tgt.setFhirVersion(src.getFhirVersionList().stream()
       .map(Enumerations40_N::convertFHIRVersion)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasName())
       tgt.setNameElement(String40_N.convertString(src.getNameElement()));

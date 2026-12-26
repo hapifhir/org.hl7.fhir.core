@@ -181,6 +181,8 @@ public class Evidence extends MetadataResource {
         throw new FHIRException("Unknown EvidenceVariableRole code '"+codeString+"'");
         }
     public String toCode(EvidenceVariableRole code) {
+      if (code == EvidenceVariableRole.NULL)
+        return null;
       if (code == EvidenceVariableRole.POPULATION)
         return "population";
       if (code == EvidenceVariableRole.EXPOSURE)

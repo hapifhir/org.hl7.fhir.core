@@ -166,6 +166,8 @@ public class ListResource extends DomainResource {
         throw new FHIRException("Unknown ListMode code '"+codeString+"'");
         }
     public String toCode(ListMode code) {
+      if (code == ListMode.NULL)
+        return null;
       if (code == ListMode.WORKING)
         return "working";
       if (code == ListMode.SNAPSHOT)
@@ -285,6 +287,8 @@ public class ListResource extends DomainResource {
         throw new FHIRException("Unknown ListStatus code '"+codeString+"'");
         }
     public String toCode(ListStatus code) {
+      if (code == ListStatus.NULL)
+        return null;
       if (code == ListStatus.CURRENT)
         return "current";
       if (code == ListStatus.RETIRED)

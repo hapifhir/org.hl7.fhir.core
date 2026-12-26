@@ -166,6 +166,8 @@ public class Subscription extends DomainResource {
         throw new FHIRException("Unknown SubscriptionPayloadContent code '"+codeString+"'");
         }
     public String toCode(SubscriptionPayloadContent code) {
+      if (code == SubscriptionPayloadContent.NULL)
+        return null;
       if (code == SubscriptionPayloadContent.EMPTY)
         return "empty";
       if (code == SubscriptionPayloadContent.IDONLY)

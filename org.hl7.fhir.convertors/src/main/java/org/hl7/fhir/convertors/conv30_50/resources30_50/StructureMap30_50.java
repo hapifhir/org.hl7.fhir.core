@@ -314,6 +314,7 @@ public class StructureMap30_50 {
       tgt.setVariableElement(Id30_50.convertId(src.getVariableElement()));
     tgt.setListMode(src.getListMode().stream()
       .map(StructureMap30_50::convertStructureMapTargetListMode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(Id30_50.convertId(src.getListRuleIdElement()));
@@ -338,6 +339,7 @@ public class StructureMap30_50 {
       tgt.setVariableElement(Id30_50.convertId(src.getVariableElement()));
     tgt.setListMode(src.getListMode().stream()
       .map(StructureMap30_50::convertStructureMapTargetListMode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     if (src.hasListRuleId())
       tgt.setListRuleIdElement(Id30_50.convertId(src.getListRuleIdElement()));

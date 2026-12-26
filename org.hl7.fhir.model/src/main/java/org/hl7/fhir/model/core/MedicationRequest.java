@@ -236,6 +236,8 @@ public class MedicationRequest extends DomainResource {
         throw new FHIRException("Unknown MedicationRequestIntent code '"+codeString+"'");
         }
     public String toCode(MedicationRequestIntent code) {
+      if (code == MedicationRequestIntent.NULL)
+        return null;
       if (code == MedicationRequestIntent.PROPOSAL)
         return "proposal";
       if (code == MedicationRequestIntent.PLAN)
@@ -449,6 +451,8 @@ public class MedicationRequest extends DomainResource {
         throw new FHIRException("Unknown MedicationrequestStatus code '"+codeString+"'");
         }
     public String toCode(MedicationrequestStatus code) {
+      if (code == MedicationrequestStatus.NULL)
+        return null;
       if (code == MedicationrequestStatus.ACTIVE)
         return "active";
       if (code == MedicationrequestStatus.ONHOLD)

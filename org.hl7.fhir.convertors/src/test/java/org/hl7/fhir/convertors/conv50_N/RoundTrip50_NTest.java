@@ -66,6 +66,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  *     including that an element a convertor maps itself is listed in CrossVersionElements50_N.HANDLED (one that isn't
  *     comes back twice) and that one listed there is really mapped (one that isn't is lost)</li>
  *   <li>case-[name].json: hand written cases for particular problems</li>
+ *   <li>cleanup-[name].json: hand written sources that have something in them that the convertors are meant to
+ *     drop - an empty entry in a list of codes, say ("purpose" : [null, "benefits"]). These can't come back as they
+ *     started, so for them the first check is not made: the converted and returned files say what is dropped</li>
  * </ul> All of them must be resources the convertors support: the types they don't
  * support are listed in {@link #R5_UNSUPPORTED} and {@link #R6_UNSUPPORTED}, which {@link #testUnsupportedTypes}
  * checks.
@@ -76,6 +79,9 @@ class RoundTrip50_NTest {
 
   /** the system property that says to write missing converted files instead of failing */
   static final String WRITE_PROPERTY = "roundtrip50_N.write";
+
+  /** the prefix of the test cases whose source is not expected to come back from the round trip unchanged */
+  static final String CLEANUP_PREFIX = "cleanup-";
 
   /**
    * The R5 resource types the convertors don't handle. The test cases can't exercise these, so this list is what
@@ -257,6 +263,9 @@ class RoundTrip50_NTest {
    * what came back must be exactly what the source was
    */
   private static Executable roundTrip(Path folder, String name, String returned) throws IOException {
+    if (name.startsWith(CLEANUP_PREFIX)) {
+      return () -> { }; // the source has something in it that is meant to be dropped: see the class documentation
+    }
     String source = new String(Files.readAllBytes(folder.resolve("resource").resolve(name)), StandardCharsets.UTF_8);
     return () -> assertEquals(normalise(source), normalise(returned), name + ": the round trip doesn't return the source");
   }

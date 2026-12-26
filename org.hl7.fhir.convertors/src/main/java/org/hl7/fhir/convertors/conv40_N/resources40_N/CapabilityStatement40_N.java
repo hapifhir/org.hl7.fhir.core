@@ -107,6 +107,8 @@ public class CapabilityStatement40_N {
       tgt.setFhirVersionElement(Enumerations40_N.convertFHIRVersion(src.getFhirVersionElement()));
     for (org.hl7.fhir.r4.model.CodeType t : src.getFormat()) tgt.getFormatList().add(Code40_N.convertCode(t));
     for (org.hl7.fhir.r4.model.CodeType t : src.getPatchFormat()) {
+      if (t.isEmpty())
+        continue;
       var s = new org.hl7.fhir.model.core.Enumeration<>(new org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypesEnumFactory());
       s.setValueAsString(t.getValueAsString());
       ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, s);
@@ -174,6 +176,8 @@ public class CapabilityStatement40_N {
       tgt.setFhirVersionElement(Enumerations40_N.convertFHIRVersion(src.getFhirVersionElement()));
     for (org.hl7.fhir.model.core.CodeType t : src.getFormatList()) tgt.getFormat().add(Code40_N.convertCode(t));
     for (Enumeration<org.hl7.fhir.model.core.CapabilityStatement.PatchMimeTypes> t : src.getPatchFormatList()) {
+      if (t.isEmpty())
+        continue;
       CodeType c = new CodeType(t.getCode());
       ConversionContext40_N.INSTANCE.getVersionConvertor_40_N().copyElement(t, c);
       tgt.getPatchFormat().add(c);
@@ -452,6 +456,7 @@ public class CapabilityStatement40_N {
       tgt.setConditionalDeleteElement(CrossVersionElements40_N.toR6Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     tgt.setReferencePolicyList(src.getReferencePolicy().stream()
       .map(CapabilityStatement40_N::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.StringType t : src.getSearchInclude())
       tgt.getSearchIncludeList().add(String40_N.convertString(t));
@@ -497,6 +502,7 @@ public class CapabilityStatement40_N {
       tgt.setConditionalDeleteElement(CrossVersionElements40_N.toR4Code(src.getConditionalDeleteElement(), convertConditionalDeleteStatus(src.getConditionalDeleteElement()), src.fhirType(), "conditionalDelete"));
     tgt.setReferencePolicy(src.getReferencePolicyList().stream()
       .map(CapabilityStatement40_N::convertReferenceHandlingPolicy)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.model.core.StringType t : src.getSearchIncludeList())
       tgt.getSearchInclude().add(String40_N.convertString(t));

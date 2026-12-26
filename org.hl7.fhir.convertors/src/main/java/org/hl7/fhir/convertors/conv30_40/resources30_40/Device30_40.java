@@ -90,7 +90,7 @@ public class Device30_40 {
     if (src.hasOwner())
       tgt.setOwner(Reference30_40.convertReference(src.getOwner()));
     if (src.hasContact())
-      tgt.setContact(src.getContact().stream().map(ContactPoint30_40::convertContactPoint).collect(Collectors.toList()));
+      tgt.setContact(src.getContact().stream().map(ContactPoint30_40::convertContactPoint).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasLocation())
       tgt.setLocation(Reference30_40.convertReference(src.getLocation()));
     if (src.hasUrl())
@@ -141,7 +141,7 @@ public class Device30_40 {
     if (src.hasOwner())
       tgt.setOwner(Reference30_40.convertReference(src.getOwner()));
     if (src.hasContact())
-      tgt.setContact(src.getContact().stream().map(ContactPoint30_40::convertContactPoint).collect(Collectors.toList()));
+      tgt.setContact(src.getContact().stream().map(ContactPoint30_40::convertContactPoint).filter(java.util.Objects::nonNull).collect(Collectors.toList()));
     if (src.hasLocation())
       tgt.setLocation(Reference30_40.convertReference(src.getLocation()));
     for (org.hl7.fhir.r4.model.ContactPoint t : src.getContact())

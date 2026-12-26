@@ -194,6 +194,8 @@ public class CareTeam extends DomainResource {
         throw new FHIRException("Unknown CareTeamStatus code '"+codeString+"'");
         }
     public String toCode(CareTeamStatus code) {
+      if (code == CareTeamStatus.NULL)
+        return null;
       if (code == CareTeamStatus.PROPOSED)
         return "proposed";
       if (code == CareTeamStatus.ACTIVE)

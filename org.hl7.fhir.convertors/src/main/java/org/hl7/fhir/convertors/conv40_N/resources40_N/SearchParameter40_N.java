@@ -110,9 +110,11 @@ public class SearchParameter40_N {
       tgt.setMultipleAndElement(Boolean40_N.convertBoolean(src.getMultipleAndElement()));
     tgt.setComparatorList(src.getComparator().stream()
       .map(SearchParameter40_N::convertSearchComparator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     tgt.setModifierList(src.getModifier().stream()
       .map(SearchParameter40_N::convertSearchModifierCode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.StringType t : src.getChain()) tgt.getChainList().add(String40_N.convertString(t));
     for (org.hl7.fhir.r4.model.SearchParameter.SearchParameterComponentComponent t : src.getComponent())
@@ -172,9 +174,11 @@ public class SearchParameter40_N {
       tgt.setMultipleAndElement(Boolean40_N.convertBoolean(src.getMultipleAndElement()));
     tgt.setComparator(src.getComparatorList().stream()
       .map(SearchParameter40_N::convertSearchComparator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     tgt.setModifier(src.getModifierList().stream()
       .map(SearchParameter40_N::convertSearchModifierCode)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.model.core.StringType t : src.getChainList()) tgt.getChain().add(String40_N.convertString(t));
     for (org.hl7.fhir.model.core.SearchParameter.SearchParameterComponentComponent t : src.getComponentList())

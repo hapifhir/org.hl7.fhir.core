@@ -278,6 +278,8 @@ public class DiagnosticReport extends DomainResource {
         throw new FHIRException("Unknown DiagnosticReportStatus code '"+codeString+"'");
         }
     public String toCode(DiagnosticReportStatus code) {
+      if (code == DiagnosticReportStatus.NULL)
+        return null;
       if (code == DiagnosticReportStatus.REGISTERED)
         return "registered";
       if (code == DiagnosticReportStatus.PARTIAL)

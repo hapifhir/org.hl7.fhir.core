@@ -152,6 +152,8 @@ public class Questionnaire extends MetadataResource {
         throw new FHIRException("Unknown EnableWhenBehavior code '"+codeString+"'");
         }
     public String toCode(EnableWhenBehavior code) {
+      if (code == EnableWhenBehavior.NULL)
+        return null;
       if (code == EnableWhenBehavior.ALL)
         return "all";
       if (code == EnableWhenBehavior.ANY)
@@ -269,6 +271,8 @@ public class Questionnaire extends MetadataResource {
         throw new FHIRException("Unknown QuestionnaireAnswerConstraint code '"+codeString+"'");
         }
     public String toCode(QuestionnaireAnswerConstraint code) {
+      if (code == QuestionnaireAnswerConstraint.NULL)
+        return null;
       if (code == QuestionnaireAnswerConstraint.OPTIONSONLY)
         return "optionsOnly";
       if (code == QuestionnaireAnswerConstraint.OPTIONSORTYPE)
@@ -374,6 +378,8 @@ public class Questionnaire extends MetadataResource {
         throw new FHIRException("Unknown QuestionnaireItemDisabledDisplay code '"+codeString+"'");
         }
     public String toCode(QuestionnaireItemDisabledDisplay code) {
+      if (code == QuestionnaireItemDisabledDisplay.NULL)
+        return null;
       if (code == QuestionnaireItemDisabledDisplay.HIDDEN)
         return "hidden";
       if (code == QuestionnaireItemDisabledDisplay.PROTECTED)
@@ -547,6 +553,8 @@ public class Questionnaire extends MetadataResource {
         throw new FHIRException("Unknown QuestionnaireItemOperator code '"+codeString+"'");
         }
     public String toCode(QuestionnaireItemOperator code) {
+      if (code == QuestionnaireItemOperator.NULL)
+        return null;
       if (code == QuestionnaireItemOperator.EXISTS)
         return "exists";
       if (code == QuestionnaireItemOperator.EQUAL)
@@ -842,6 +850,8 @@ public class Questionnaire extends MetadataResource {
         throw new FHIRException("Unknown QuestionnaireItemTypeUsable code '"+codeString+"'");
         }
     public String toCode(QuestionnaireItemTypeUsable code) {
+      if (code == QuestionnaireItemTypeUsable.NULL)
+        return null;
       if (code == QuestionnaireItemTypeUsable.GROUP)
         return "group";
       if (code == QuestionnaireItemTypeUsable.DISPLAY)

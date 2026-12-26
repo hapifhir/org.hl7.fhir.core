@@ -328,6 +328,7 @@ public class CodeSystem40_N {
       tgt.setDescriptionElement(String40_N.convertString(src.getDescriptionElement()));
     tgt.setOperatorList(src.getOperator().stream()
       .map(CodeSystem40_N::convertFilterOperator)
+      .filter(java.util.Objects::nonNull)
       .collect(Collectors.toList()));
     for (org.hl7.fhir.r4.model.Extension ex : src.getExtensionsByUrl(VersionConvertorConstants.EXT_CS_FILTER_OPERATOR_R5)) {
       // an operator introduced in R5, parked on this extension by the R6->R4 conversion

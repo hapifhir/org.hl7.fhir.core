@@ -222,6 +222,8 @@ public class MedicationAdministration extends DomainResource {
         throw new FHIRException("Unknown MedicationAdministrationStatusCodes code '"+codeString+"'");
         }
     public String toCode(MedicationAdministrationStatusCodes code) {
+      if (code == MedicationAdministrationStatusCodes.NULL)
+        return null;
       if (code == MedicationAdministrationStatusCodes.INPROGRESS)
         return "in-progress";
       if (code == MedicationAdministrationStatusCodes.NOTDONE)

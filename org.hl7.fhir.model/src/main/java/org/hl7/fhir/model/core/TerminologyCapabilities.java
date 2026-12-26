@@ -166,6 +166,8 @@ public class TerminologyCapabilities extends CanonicalResource {
         throw new FHIRException("Unknown CodeSearchSupport code '"+codeString+"'");
         }
     public String toCode(CodeSearchSupport code) {
+      if (code == CodeSearchSupport.NULL)
+        return null;
       if (code == CodeSearchSupport.INCOMPOSE)
         return "in-compose";
       if (code == CodeSearchSupport.INEXPANSION)
@@ -285,6 +287,8 @@ public class TerminologyCapabilities extends CanonicalResource {
         throw new FHIRException("Unknown GlobalLangPackSupportVS code '"+codeString+"'");
         }
     public String toCode(GlobalLangPackSupportVS code) {
+      if (code == GlobalLangPackSupportVS.NULL)
+        return null;
       if (code == GlobalLangPackSupportVS.NOTSUPPORTED)
         return "not-supported";
       if (code == GlobalLangPackSupportVS.EXPLICIT)

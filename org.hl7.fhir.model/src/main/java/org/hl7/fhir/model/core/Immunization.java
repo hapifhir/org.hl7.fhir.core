@@ -166,6 +166,8 @@ public class Immunization extends DomainResource {
         throw new FHIRException("Unknown ImmunizationStatusCodes code '"+codeString+"'");
         }
     public String toCode(ImmunizationStatusCodes code) {
+      if (code == ImmunizationStatusCodes.NULL)
+        return null;
       if (code == ImmunizationStatusCodes.COMPLETED)
         return "completed";
       if (code == ImmunizationStatusCodes.ENTEREDINERROR)

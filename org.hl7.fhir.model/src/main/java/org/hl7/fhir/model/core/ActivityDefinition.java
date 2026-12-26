@@ -292,6 +292,8 @@ public class ActivityDefinition extends MetadataResource {
         throw new FHIRException("Unknown RequestResourceTypes code '"+codeString+"'");
         }
     public String toCode(RequestResourceTypes code) {
+      if (code == RequestResourceTypes.NULL)
+        return null;
       if (code == RequestResourceTypes.APPOINTMENT)
         return "Appointment";
       if (code == RequestResourceTypes.CAREPLAN)

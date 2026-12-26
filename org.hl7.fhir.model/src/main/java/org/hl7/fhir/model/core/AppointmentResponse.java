@@ -194,6 +194,8 @@ public class AppointmentResponse extends DomainResource {
         throw new FHIRException("Unknown AppointmentResponseStatus code '"+codeString+"'");
         }
     public String toCode(AppointmentResponseStatus code) {
+      if (code == AppointmentResponseStatus.NULL)
+        return null;
       if (code == AppointmentResponseStatus.ACCEPTED)
         return "accepted";
       if (code == AppointmentResponseStatus.DECLINED)

@@ -166,6 +166,8 @@ public class AdverseEvent extends DomainResource {
         throw new FHIRException("Unknown AdverseEventActuality code '"+codeString+"'");
         }
     public String toCode(AdverseEventActuality code) {
+      if (code == AdverseEventActuality.NULL)
+        return null;
       if (code == AdverseEventActuality.ACTUAL)
         return "actual";
       if (code == AdverseEventActuality.POTENTIAL)
@@ -299,6 +301,8 @@ public class AdverseEvent extends DomainResource {
         throw new FHIRException("Unknown AdverseEventStatus code '"+codeString+"'");
         }
     public String toCode(AdverseEventStatus code) {
+      if (code == AdverseEventStatus.NULL)
+        return null;
       if (code == AdverseEventStatus.INPROGRESS)
         return "in-progress";
       if (code == AdverseEventStatus.COMPLETED)

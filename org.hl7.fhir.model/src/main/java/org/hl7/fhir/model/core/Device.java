@@ -180,6 +180,8 @@ public class Device extends DomainResource {
         throw new FHIRException("Unknown FHIRDeviceStatus code '"+codeString+"'");
         }
     public String toCode(FHIRDeviceStatus code) {
+      if (code == FHIRDeviceStatus.NULL)
+        return null;
       if (code == FHIRDeviceStatus.ACTIVE)
         return "active";
       if (code == FHIRDeviceStatus.INACTIVE)
@@ -357,6 +359,8 @@ public class Device extends DomainResource {
         throw new FHIRException("Unknown UDIEntryType code '"+codeString+"'");
         }
     public String toCode(UDIEntryType code) {
+      if (code == UDIEntryType.NULL)
+        return null;
       if (code == UDIEntryType.BARCODE)
         return "barcode";
       if (code == UDIEntryType.RFID)

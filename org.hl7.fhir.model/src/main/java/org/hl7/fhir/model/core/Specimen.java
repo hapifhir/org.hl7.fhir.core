@@ -152,6 +152,8 @@ public class Specimen extends DomainResource {
         throw new FHIRException("Unknown SpecimenCombined code '"+codeString+"'");
         }
     public String toCode(SpecimenCombined code) {
+      if (code == SpecimenCombined.NULL)
+        return null;
       if (code == SpecimenCombined.GROUPED)
         return "grouped";
       if (code == SpecimenCombined.POOLED)
@@ -283,6 +285,8 @@ public class Specimen extends DomainResource {
         throw new FHIRException("Unknown SpecimenStatus code '"+codeString+"'");
         }
     public String toCode(SpecimenStatus code) {
+      if (code == SpecimenStatus.NULL)
+        return null;
       if (code == SpecimenStatus.AVAILABLE)
         return "available";
       if (code == SpecimenStatus.UNAVAILABLE)

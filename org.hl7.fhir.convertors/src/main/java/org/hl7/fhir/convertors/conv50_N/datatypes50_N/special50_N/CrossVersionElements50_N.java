@@ -1098,7 +1098,7 @@ public class CrossVersionElements50_N {
   public static void keepR5IfNotRegenerated(org.hl7.fhir.r5.model.Base src, org.hl7.fhir.r5.model.Base again, String name, List<org.hl7.fhir.model.core.Extension> tgtExtensions) throws FHIRException {
     org.hl7.fhir.r5.model.Property a = r5Child(src, name);
     org.hl7.fhir.r5.model.Property b = r5Child(again, name);
-    if (a != null && b != null && !sameR5(a.getValues(), b.getValues()))
+    if (a != null && b != null && !sameButForEmptyR5(a.getValues(), b.getValues()))
       r5ElementsToExtensions(src, src.fhirType(), tgtExtensions, name);
   }
 
@@ -1138,7 +1138,7 @@ public class CrossVersionElements50_N {
   public static void keepR6IfNotRegenerated(Base src, Base again, String name, List<org.hl7.fhir.r5.model.Extension> tgtExtensions) throws FHIRException {
     Property a = r6Child(src, name);
     Property b = r6Child(again, name);
-    if (a != null && b != null && !sameR6(a.getValues(), b.getValues()))
+    if (a != null && b != null && !sameButForEmptyR6(a.getValues(), b.getValues()))
       elementsToExtensionsForPath(src, src.fhirType(), tgtExtensions, "6.0", name);
   }
 
@@ -1184,6 +1184,74 @@ public class CrossVersionElements50_N {
 
   private static List<Base> notEmptyR6(List<Base> values) {
     return values.stream().filter(v -> v != null && !v.isEmpty()).collect(java.util.stream.Collectors.toList());
+  }
+
+  /**
+   * As sameR5, but an empty element anywhere in either list doesn't count: the convertors drop an empty element (an
+   * entry in a list of codes that has no value, say), so it never comes back, and that isn't a reason to keep the
+   * whole element in an extension
+   */
+  private static boolean sameButForEmptyR5(List<org.hl7.fhir.r5.model.Base> a, List<org.hl7.fhir.r5.model.Base> b) {
+    if (sameR5(a, b))
+      return true;
+    List<org.hl7.fhir.r5.model.Base> va = notEmptyR5(a);
+    List<org.hl7.fhir.r5.model.Base> vb = notEmptyR5(b);
+    if (va.size() != vb.size())
+      return false;
+    for (int i = 0; i < va.size(); i++)
+      if (!sameButForEmptyR5(va.get(i), vb.get(i)))
+        return false;
+    return true;
+  }
+
+  private static boolean sameButForEmptyR5(org.hl7.fhir.r5.model.Base a, org.hl7.fhir.r5.model.Base b) {
+    if (a.equalsDeep(b))
+      return true;
+    if (!a.fhirType().equals(b.fhirType()) || a.isPrimitive() != b.isPrimitive())
+      return false;
+    if (a.isPrimitive() && !java.util.Objects.equals(a.primitiveValue(), b.primitiveValue()))
+      return false;
+    List<org.hl7.fhir.r5.model.Property> pa = a.children();
+    List<org.hl7.fhir.r5.model.Property> pb = b.children();
+    if (pa.size() != pb.size())
+      return false;
+    for (int i = 0; i < pa.size(); i++) {
+      if (!pa.get(i).getName().equals(pb.get(i).getName()) || !sameButForEmptyR5(pa.get(i).getValues(), pb.get(i).getValues()))
+        return false;
+    }
+    return true;
+  }
+
+  /** as sameButForEmptyR5 */
+  private static boolean sameButForEmptyR6(List<Base> a, List<Base> b) {
+    if (sameR6(a, b))
+      return true;
+    List<Base> va = notEmptyR6(a);
+    List<Base> vb = notEmptyR6(b);
+    if (va.size() != vb.size())
+      return false;
+    for (int i = 0; i < va.size(); i++)
+      if (!sameButForEmptyR6(va.get(i), vb.get(i)))
+        return false;
+    return true;
+  }
+
+  private static boolean sameButForEmptyR6(Base a, Base b) {
+    if (a.equalsDeep(b))
+      return true;
+    if (!a.fhirType().equals(b.fhirType()) || a.isPrimitive() != b.isPrimitive())
+      return false;
+    if (a.isPrimitive() && !java.util.Objects.equals(a.primitiveValue(), b.primitiveValue()))
+      return false;
+    List<Property> pa = a.getChildren();
+    List<Property> pb = b.getChildren();
+    if (pa.size() != pb.size())
+      return false;
+    for (int i = 0; i < pa.size(); i++) {
+      if (!pa.get(i).getName().equals(pb.get(i).getName()) || !sameButForEmptyR6(pa.get(i).getValues(), pb.get(i).getValues()))
+        return false;
+    }
+    return true;
   }
 
   // whether a cross-version extension for the element p holds a value p can have. One that doesn't wasn't made by these

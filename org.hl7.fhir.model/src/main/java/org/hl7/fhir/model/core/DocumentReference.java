@@ -180,6 +180,8 @@ public class DocumentReference extends DomainResource {
         throw new FHIRException("Unknown DocumentReferenceStatus code '"+codeString+"'");
         }
     public String toCode(DocumentReferenceStatus code) {
+      if (code == DocumentReferenceStatus.NULL)
+        return null;
       if (code == DocumentReferenceStatus.CURRENT)
         return "current";
       if (code == DocumentReferenceStatus.SUPERSEDED)

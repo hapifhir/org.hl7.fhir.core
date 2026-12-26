@@ -220,6 +220,8 @@ public class ContactPoint extends DataType implements ICompositeType {
         throw new FHIRException("Unknown ContactPointSystem code '"+codeString+"'");
         }
     public String toCode(ContactPointSystem code) {
+      if (code == ContactPointSystem.NULL)
+        return null;
       if (code == ContactPointSystem.PHONE)
         return "phone";
       if (code == ContactPointSystem.FAX)
@@ -375,6 +377,8 @@ public class ContactPoint extends DataType implements ICompositeType {
         throw new FHIRException("Unknown ContactPointUse code '"+codeString+"'");
         }
     public String toCode(ContactPointUse code) {
+      if (code == ContactPointUse.NULL)
+        return null;
       if (code == ContactPointUse.HOME)
         return "home";
       if (code == ContactPointUse.WORK)

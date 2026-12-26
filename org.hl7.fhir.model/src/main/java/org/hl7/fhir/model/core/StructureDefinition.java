@@ -167,6 +167,8 @@ public class StructureDefinition extends CanonicalResource {
         throw new FHIRException("Unknown ExtensionContextType code '"+codeString+"'");
         }
     public String toCode(ExtensionContextType code) {
+      if (code == ExtensionContextType.NULL)
+        return null;
       if (code == ExtensionContextType.FHIRPATH)
         return "fhirpath";
       if (code == ExtensionContextType.ELEMENT)
@@ -300,6 +302,8 @@ public class StructureDefinition extends CanonicalResource {
         throw new FHIRException("Unknown StructureDefinitionKind code '"+codeString+"'");
         }
     public String toCode(StructureDefinitionKind code) {
+      if (code == StructureDefinitionKind.NULL)
+        return null;
       if (code == StructureDefinitionKind.PRIMITIVETYPE)
         return "primitive-type";
       if (code == StructureDefinitionKind.COMPLEXTYPE)
@@ -407,6 +411,8 @@ public class StructureDefinition extends CanonicalResource {
         throw new FHIRException("Unknown TypeDerivationRule code '"+codeString+"'");
         }
     public String toCode(TypeDerivationRule code) {
+      if (code == TypeDerivationRule.NULL)
+        return null;
       if (code == TypeDerivationRule.SPECIALIZATION)
         return "specialization";
       if (code == TypeDerivationRule.CONSTRAINT)

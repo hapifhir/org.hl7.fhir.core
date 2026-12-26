@@ -180,6 +180,8 @@ public class CoverageEligibilityResponse extends DomainResource {
         throw new FHIRException("Unknown EligibilityOutcome code '"+codeString+"'");
         }
     public String toCode(EligibilityOutcome code) {
+      if (code == EligibilityOutcome.NULL)
+        return null;
       if (code == EligibilityOutcome.QUEUED)
         return "queued";
       if (code == EligibilityOutcome.COMPLETE)
@@ -315,6 +317,8 @@ public class CoverageEligibilityResponse extends DomainResource {
         throw new FHIRException("Unknown EligibilityResponsePurpose code '"+codeString+"'");
         }
     public String toCode(EligibilityResponsePurpose code) {
+      if (code == EligibilityResponsePurpose.NULL)
+        return null;
       if (code == EligibilityResponsePurpose.AUTHREQUIREMENTS)
         return "auth-requirements";
       if (code == EligibilityResponsePurpose.BENEFITS)
