@@ -12,6 +12,7 @@ import org.hl7.fhir.model.core.VersionResolutionRules;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.EOperationOutcome;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
@@ -577,7 +578,7 @@ public class ProfileDrivenRenderer extends ResourceRenderer {
               }
               if (xverManager.matchingUrl(url) && xverManager.status(url) == XVerExtensionStatus.Valid) {
                 ed = xverManager.getDefinition(url);
-                new ContextUtilities(getContext().getWorker()).generateSnapshot(ed);
+                SnapshotGenerator.generate(getContext().getWorker(), ed);
                 getContext().getWorker().getManager().cacheResource(ed);
               } 
             }

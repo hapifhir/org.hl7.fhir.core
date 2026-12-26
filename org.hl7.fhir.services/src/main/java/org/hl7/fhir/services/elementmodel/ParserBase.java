@@ -42,6 +42,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -249,18 +250,18 @@ public abstract class ParserBase {
     // and the override comes first, which is non-deterministic (see additional-resources-r5.md).
 	  StructureDefinition base = context.fetchResource(StructureDefinition.class, "http://hl7.org/fhir/StructureDefinition/"+name);
 	  if (base != null) {
-	    contextUtilities.generateSnapshot(base); 
+	    SnapshotGenerator.generate(context, base); 
 	    return base;
 	  }
     for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getTypeName()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        contextUtilities.generateSnapshot(sd); 
+        SnapshotGenerator.generate(context, sd); 
         return sd;
       }
     }
     for (StructureDefinition sd : context.fetchSpecializations()) {
       if (name.equals(sd.getUrl()) && sd.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
-        contextUtilities.generateSnapshot(sd); 
+        SnapshotGenerator.generate(context, sd); 
         return sd;
       }
     }

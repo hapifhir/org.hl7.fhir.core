@@ -32,8 +32,8 @@ import org.hl7.fhir.model.utilities.*;
 import org.hl7.fhir.services.client.EFhirClientException;
 import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.CanonicalResourceProxy;
-import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.*;
 import org.hl7.fhir.services.profilemodel.PEBuilder;
 import org.hl7.fhir.services.profilemodel.PEBuilder.PEElementPropertiesPolicy;
@@ -346,8 +346,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private boolean tlogging = true;
   private IWorkerContextManager.ICanonicalResourceLocator locator;
   protected String userAgent;
-  protected ContextUtilities cutils;
-  private List<String> suppressedMappings;
+  // what fills out the snapshots of the definitions in this context. Copies of the context share it (see SnapshotGenerator)
+  private volatile ISnapshotGenerator snapshotGenerator = new SnapshotGenerator();
 
   protected BaseWorkerContext(IModelContext modelContext) throws FileNotFoundException, IOException, FHIRException {
     this.modelContext = modelContext;
@@ -355,7 +355,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     setValidationMessageLanguage(getLocale());
     clock = new TimeTracker();
     initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
     txCache = new TerminologyCache(this, null, this); // memory only until initTxCache() is called - see TerminologyCache
   }
 
@@ -365,7 +364,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.setLocale(locale);
     clock = new TimeTracker();
     initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
     txCache = new TerminologyCache(this, null, this); // memory only until initTxCache() is called - see TerminologyCache
   }
 
@@ -380,7 +378,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     this.guides = guides;
     clock = new TimeTracker();
     initLang();
-    cutils = new ContextUtilities(this, suppressedMappings);
   }
 
   private void initLang() throws IOException {
@@ -455,8 +452,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         terminologyClientManager.setExpansionParameters(expansionParameters.get());
       }
       cachingAllowed = other.cachingAllowed;
-      suppressedMappings = other.suppressedMappings;
-      cutils.setSuppressedMappings(other.suppressedMappings);
+      snapshotGenerator = other.snapshotGenerator;
       // the package information is needed to resolve canonicals with the dependencies of the package of the
       // referencing resource (see populatePVList), without it the copy falls back to the latest version
       packages.putAll(other.packages);
@@ -852,15 +848,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       return;
     }
     // not holding the lock: generating a snapshot fetches other definitions, and this is still the one thread
+    int notGenerated = 0;
     for (StructureDefinition sd : listStructures()) {
       try {
         if (!sd.isFrozen()) {
-          cutils.generateSnapshot(sd);
+          if (snapshotGenerator != null) {
+            fillOutSnapshot(sd);
+          } else if (!sd.hasSnapshot()) {
+            notGenerated++;
+          }
         }
       } catch (Exception e) {
         log.error("Unable to generate snapshot @seal for " + sd.getVersionedUrl() + ": " + e.getMessage());
         logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
       }
+    }
+    if (notGenerated > 0) {
+      log.warn("The context has no snapshot generator, and has been sealed with " + notGenerated + " structure definitions that have no snapshot");
     }
     synchronized (lock) {
       sealed = true; // first: what's added from here on is frozen as it's added
@@ -895,7 +899,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private void generateSnapshotBeforeFreezing(StructureDefinition sd) {
     if (!sd.hasSnapshot() && !sd.isFrozen()) {
       try {
-        cutils.generateSnapshot(sd);
+        fillOutSnapshot(sd);
       } catch (Exception e) {
         log.error("Unable to generate snapshot @sealed for " + sd.getVersionedUrl() + ": " + e.getMessage());
         logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
@@ -3971,7 +3975,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
         // structureDefinition.setGeneratingSnapshot(true);
         try {
-          cutils.generateSnapshot(structureDefinition);
+          fillOutSnapshot(structureDefinition);
         } finally {
           //structureDefinition.setGeneratingSnapshot(false);
         }
@@ -4124,7 +4128,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       for (StructureDefinition sd : listStructures()) {
         try {
           if (sd.getSnapshot().isEmpty()) {
-            new ContextUtilities(this).generateSnapshot(sd);
+            fillOutSnapshot(sd);
             //          new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "snapshot", tail(sd.getUrl())+".xml")), sd);
           }
         } catch (Exception e) {
@@ -4668,18 +4672,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
 
-  public List<String> getSuppressedMappings() {
-    return suppressedMappings;
-  }
-
-  public void setSuppressedMappings(List<String> suppressedMappings) {
-    this.suppressedMappings = suppressedMappings;
-    this.cutils.setSuppressedMappings(suppressedMappings);
-  }
-
-  public ContextUtilities getCutils() {
-    return cutils;
-  }
 
 
   public String txCacheReport() {
@@ -4753,12 +4745,33 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
 
+  /**
+   * @return what generates the snapshots for the definitions in this context that don't have one. null if nothing does
+   */
   @Override
   public ISnapshotGenerator getSnapshotGenerator() {
-    return null;
+    return snapshotGenerator;
   }
 
+  /**
+   * Provide what generates the snapshots for the definitions in this context that don't have one. A context starts with
+   * a SnapshotGenerator with no settings. The generator is shared with the copies made of this context from here on, so
+   * it must not keep anything between calls, and it must work in the context it's passed
+   *
+   * @param generator the generator, or null, and then no snapshots are generated: definitions have what they came with
+   */
   @Override
-  public void registerSnapshotGenerator(ISnapshotGenerator generator) {  throw new Error("Not supported");
+  public void setSnapshotGenerator(ISnapshotGenerator generator) {
+    this.snapshotGenerator = generator;
+  }
+
+  /**
+   * generate the snapshot for a definition that hasn't got one, if there's something to generate it with
+   */
+  protected void fillOutSnapshot(StructureDefinition sd) {
+    ISnapshotGenerator generator = snapshotGenerator;
+    if (generator != null) {
+      generator.generateSnapshot(this, sd);
+    }
   }
 }

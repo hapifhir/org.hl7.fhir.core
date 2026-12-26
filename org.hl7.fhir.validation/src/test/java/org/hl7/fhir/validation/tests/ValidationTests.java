@@ -26,7 +26,7 @@ import org.hl7.fhir.model.utilities.SnomedUtilities;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
@@ -671,7 +671,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
           String contents = TestingUtilities.loadTestResource("validator", filename);
           CanonicalResource mr = (CanonicalResource) loadResource(filename, contents);
           if (mr instanceof StructureDefinition) {
-            new ContextUtilities(val.getContext()).generateSnapshot((StructureDefinition) mr);
+            SnapshotGenerator.generate(val.getContext(), (StructureDefinition) mr);
           }
           logOutput("load resource " + mr.getUrl());
           val.getContext().getManager().cacheResource(mr);

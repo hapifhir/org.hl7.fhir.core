@@ -38,7 +38,7 @@ public interface IWorkerContextManager {
     void generateSnapshot(IWorkerContext context, StructureDefinition profile);
   }
   ISnapshotGenerator getSnapshotGenerator();
-  void registerSnapshotGenerator(ISnapshotGenerator generator);
+  void setSnapshotGenerator(ISnapshotGenerator generator);
 
   IPackageCacheManager packageManager();
 

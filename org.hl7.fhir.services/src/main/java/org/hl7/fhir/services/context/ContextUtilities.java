@@ -1,10 +1,6 @@
 package org.hl7.fhir.services.context;
 
-import lombok.Getter;
-import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.exception.ExceptionUtils;
-import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.core.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.model.core.CodeSystem.ConceptPropertyComponent;
@@ -20,19 +16,9 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
 import org.hl7.fhir.services.conformance.profile.BindingResolution;
 import org.hl7.fhir.services.conformance.profile.ProfileKnowledgeProvider;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities.TargetPageSet;
-import org.hl7.fhir.services.xver.XVerExtensionManager;
-import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.OIDUtilities;
-import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.logging.ILoggingService;
-import org.hl7.fhir.utilities.validation.ValidationMessage;
-import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
-import org.hl7.fhir.utilities.validation.ValidationMessage.Source;
 
 import java.util.*;
 
@@ -41,32 +27,16 @@ import java.util.*;
 public class ContextUtilities implements ProfileKnowledgeProvider {
 
   private IWorkerContext context;
-  private XVerExtensionManager xverManager;
   private Map<String, String> oidCache = new HashMap<>();
   private List<StructureDefinition> allStructuresList = new ArrayList<StructureDefinition>();
   private List<String> canonicalResourceNames;
   private Map<String, Boolean> canonicalResourceTypes = new java.util.concurrent.ConcurrentHashMap<>();
   private List<String> concreteResourceNames;
   private Set<String> concreteResourceNameSet;
-  @Setter
-  private List<String> suppressedMappings;
-  @Getter
-  @Setter
-  private Set<String> localFileNames;
-
-  @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
-
 
   public ContextUtilities(IWorkerContext context) {
     super();
     this.context = context;
-    this.suppressedMappings = new ArrayList<String>();
-  }
-
-  public ContextUtilities(IWorkerContext context, List<String> suppressedMappings) {
-    super();
-    this.context = context;
-    this.suppressedMappings = suppressedMappings;
   }
 
   @Deprecated
@@ -219,20 +189,15 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   }
 
   /**
-   * @return a list of all structure definitions, with snapshots generated (if possible)
+   * @return a list of all structure definitions, as the context has them. Generating snapshots is the context's
+   *   business (see IWorkerContextManager.getSnapshotGenerator()): a context that's been sealed has generated all the
+   *   ones it can
    */
   public List<StructureDefinition> allStructures() {
     if (allStructuresList.isEmpty()) {
       Set<StructureDefinition> set = new HashSet<StructureDefinition>();
       for (StructureDefinition sd : getStructures()) {
         if (!set.contains(sd)) {
-          try {
-            generateSnapshot(sd);
-            // new XmlParser().setOutputStyle(OutputStyle.PRETTY).compose(ManagedFileAccess.outStream(Utilities.path("[tmp]", "snapshot", tail(sd.getUrl())+".xml")), sd);
-          } catch (Exception e) {
-            log.debug("Unable to generate snapshot @2 for " + tail(sd.getUrl()) + " from " + tail(sd.getBaseDefinition()) + " because " + e.getMessage());
-            context.getLogger().logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
-          }
           allStructuresList.add(sd);
           set.add(sd);
         }
@@ -242,80 +207,10 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
   }
 
   /**
-   * @return a list of all structure definitions, without trying to generate snapshots
+   * @return a list of all structure definitions
    */
   public List<StructureDefinition> getStructures() {
     return context.fetchResourcesByType(StructureDefinition.class);
-  }
-
-  /**
-   * Given a structure definition, generate a snapshot (or regenerate it)
-   *
-   * @param p
-   * @throws DefinitionException
-   * @throws FHIRException
-   */
-  public void generateSnapshot(StructureDefinition p) throws DefinitionException, FHIRException {
-    if (p.isFrozen()) {
-      // it can't be changed, so it has whatever snapshot it's going to have. A context that freezes its definitions
-      // generates their snapshots first (see IWorkerContext.isSealed())
-      return;
-    }
-    if ((!p.hasSnapshot() || isProfileNeedsRegenerate(p))) {
-      if (!p.hasBaseDefinition())
-        throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___HAS_NO_BASE_AND_NO_SNAPSHOT, p.getName(), p.getUrl()));
-      StructureDefinition sd = context.fetchResource(StructureDefinition.class, p.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(p.getBaseDefinitionElement()), null, p);
-      if (sd == null && "http://hl7.org/fhir/StructureDefinition/Base".equals(p.getBaseDefinitionNoVersion())) {
-        sd = ProfileUtilities.makeBaseDefinition(p.getFhirVersion());
-      }
-      if (sd == null) {
-        throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___BASE__COULD_NOT_BE_RESOLVED, p.getName(), p.getUrl(), p.getBaseDefinition()));
-      }
-      List<ValidationMessage> msgs = new ArrayList<ValidationMessage>();
-      List<String> errors = new ArrayList<String>();
-      ProfileUtilities pu = new ProfileUtilities(context, msgs, this);
-      pu.setAutoFixSliceNames(true);
-      pu.setThrowException(false);
-      pu.setForPublication(context.isForPublication());
-      pu.setSuppressedMappings(suppressedMappings);
-      pu.setLocalFileNames(localFileNames);
-      pu.getTargetPageSets().addAll(targetPageSets);
-      if (xverManager == null) {
-        xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
-      }
-      pu.setXver(xverManager);
-      if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
-        pu.sortDifferential(sd, p, p.getUrl(), errors, true);
-      }
-      pu.setDebug(false);
-      for (String err : errors) {
-        msgs.add(new ValidationMessage(Source.ProfileValidator, IssueType.EXCEPTION, p.getWebPath(), "Error sorting Differential: " + err, ValidationMessage.IssueSeverity.ERROR));
-      }
-      pu.generateSnapshot(sd, p, p.getUrl(), sd.getUserString(UserDataNames.render_webroot), p.getName());
-      for (ValidationMessage msg : msgs) {
-        if ((!ProfileUtilities.isSuppressIgnorableExceptions() && msg.getLevel() == ValidationMessage.IssueSeverity.ERROR) || msg.getLevel() == ValidationMessage.IssueSeverity.FATAL) {
-          if (!msg.isIgnorableError()) {
-            throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
-          } else {
-            log.error(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
-          }
-        }
-      }
-      if (!p.hasSnapshot())
-        throw new FHIRException(context.formatMessage(I18nConstants.PROFILE___ERROR_GENERATING_SNAPSHOT, p.getName(), p.getUrl()));
-      pu = null;
-    }
-    p.setGeneratedSnapshot(true);
-  }
-
-
-  // work around the fact that some Implementation guides were published with old snapshot generators that left invalid snapshots behind.
-  private boolean isProfileNeedsRegenerate(StructureDefinition p) {
-    boolean needs = !p.hasUserData(UserDataNames.SNAPSHOT_regeneration_tracker) && Utilities.existsInList(p.getUrl(), "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaireresponse");
-    if (needs) {
-      p.setUserData(UserDataNames.SNAPSHOT_regeneration_tracker, "yes");
-    }
-    return needs;
   }
 
   @Override

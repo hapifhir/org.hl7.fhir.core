@@ -17,6 +17,7 @@ import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.ContextUtilities;
+import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.JsonParser;
@@ -1762,7 +1763,7 @@ public class BaseValidator {
           return null;
         case Valid:
           StructureDefinition defn = xverDefn(url);
-          new ContextUtilities(context).generateSnapshot(defn);
+          SnapshotGenerator.generate(context, defn);
           context.getManager().cacheResource(defn);
           return defn;
         default:
@@ -1795,7 +1796,7 @@ public class BaseValidator {
           break;
         case Valid:
           StructureDefinition ex = xverDefn(url);
-          new ContextUtilities(context).generateSnapshot(ex);
+          SnapshotGenerator.generate(context, ex);
           context.getManager().cacheResource(ex);
           return ex;
         default:

@@ -8,6 +8,8 @@ import org.hl7.fhir.model.core.StructureDefinition.StructureDefinitionKind;
 import org.hl7.fhir.model.core.StructureDefinition.TypeDerivationRule;
 import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.model.core.VersionResolutionRules;
+import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.context.IWorkerContextManager.ISnapshotGenerator;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.junit.jupiter.api.BeforeAll;
@@ -16,6 +18,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -234,5 +237,55 @@ class SealedContextTests {
     context.dropResource("StructureDefinition", "patient-after");
     assertNull(context.fetchResource(StructureDefinition.class, AFTER));
     assertNotNull(context.fetchTypeDefinition("Patient"));
+  }
+
+  @Test
+  @Order(9)
+  void aCopyUsesTheSameSnapshotGenerator() throws Exception {
+    assertNotNull(context.getSnapshotGenerator());
+    SimpleWorkerContext copy = new SimpleWorkerContext(context);
+    assertSame(context.getSnapshotGenerator(), copy.getSnapshotGenerator());
+  }
+
+  @Test
+  @Order(10)
+  void theGeneratorWorksInTheContextThatTheSetIsGotReadyIn() {
+    ISnapshotGenerator original = context.getSnapshotGenerator();
+    List<IWorkerContext> used = new ArrayList<>();
+    context.setSnapshotGenerator((ctxt, sd) -> {
+      used.add(ctxt);
+      original.generateSnapshot(ctxt, sd);
+    });
+    try {
+      // the second is based on the first, which the sealed context doesn't have: only the context they're got ready in does
+      StructureDefinition second = profile("patient-set-2", "http://example.org/StructureDefinition/patient-set-2", "http://example.org/StructureDefinition/patient-set-1");
+      StructureDefinition first = profile("patient-set-1", "http://example.org/StructureDefinition/patient-set-1", PATIENT);
+      context.cacheResources(List.of(second, first));
+      assertTrue(first.hasSnapshot() && first.isFrozen());
+      assertTrue(second.hasSnapshot() && second.isFrozen());
+      assertFalse(used.isEmpty());
+      for (IWorkerContext ctxt : used) {
+        assertNotSame(context, ctxt);
+      }
+    } finally {
+      context.setSnapshotGenerator(original);
+    }
+  }
+
+  @Test
+  @Order(11)
+  void aContextWithNoSnapshotGeneratorLeavesDefinitionsAsTheyCame() throws Exception {
+    SimpleWorkerContext copy = new SimpleWorkerContext(context);
+    copy.setSnapshotGenerator(null);
+    StructureDefinition sd = profile("patient-nogen", "http://example.org/StructureDefinition/patient-nogen", PATIENT);
+    copy.cacheResource(sd);
+    assertSame(sd, copy.fetchResource(StructureDefinition.class, "http://example.org/StructureDefinition/patient-nogen"));
+    assertFalse(sd.hasSnapshot());
+    copy.seal();
+    assertTrue(copy.isSealed());
+    assertTrue(sd.isFrozen());
+    assertFalse(sd.hasSnapshot());
+    // the original still has its generator
+    assertNotNull(context.getSnapshotGenerator());
   }
 }

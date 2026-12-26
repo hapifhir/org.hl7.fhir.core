@@ -738,13 +738,13 @@ public class ProfileUtilities {
    * @throws Exception
    */
   public void generateSnapshot(StructureDefinition base, StructureDefinition derived, String url, String webUrl, String profileName) throws DefinitionException, FHIRException {
-    System.out.println("Generating snapshot for "+derived.getUrl()+" with base "+base.getUrl());
     if (base == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_BASE_PROFILE_PROVIDED));
     }
     if (derived == null) {
       throw new DefinitionException(context.formatMessage(I18nConstants.NO_DERIVED_STRUCTURE_PROVIDED));
     }
+    DebugUtilities.ln("Generating snapshot for "+derived.getUrl()+" with base "+base.getUrl());
     checkNotGenerating(base, "Base for generating a snapshot for the profile "+derived.getUrl());
     checkNotGenerating(derived, "Focus for generating a snapshot");
 
@@ -4803,7 +4803,7 @@ public class ProfileUtilities {
       if (xver.status(u) == XVerExtensionManager.XVerExtensionStatus.Valid) {
         sd = xver.getDefinition(u);
         if (sd != null && !sd.hasSnapshot()) {
-          new ContextUtilities(getContext()).generateSnapshot(sd);
+          SnapshotGenerator.generate(getContext(), sd);
         }
       }
     }
