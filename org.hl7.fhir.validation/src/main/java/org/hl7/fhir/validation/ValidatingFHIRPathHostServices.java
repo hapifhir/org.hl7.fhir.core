@@ -3,6 +3,7 @@ package org.hl7.fhir.validation;
 import org.apache.commons.lang3.NotImplementedException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
+import org.hl7.fhir.model.core.Identifier;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
@@ -26,8 +27,18 @@ import java.util.List;
  */
 public class ValidatingFHIRPathHostServices extends FHIRPathHostServices {
 
+  // both null if resolve() is left to the transformer services
+  private final InstanceValidator validator;
+  private final ValidationFrame frame;
+
   public ValidatingFHIRPathHostServices(StructureMapTools structureMapTools) {
+    this(structureMapTools, null, null);
+  }
+
+  public ValidatingFHIRPathHostServices(StructureMapTools structureMapTools, InstanceValidator validator, ValidationFrame frame) {
     super(structureMapTools);
+    this.validator = validator;
+    this.frame = frame;
   }
 
   /**
@@ -35,6 +46,22 @@ public class ValidatingFHIRPathHostServices extends FHIRPathHostServices {
    */
   public static StructureMapTools attachTo(StructureMapTools tools) {
     return tools.setHostServices(new ValidatingFHIRPathHostServices(tools));
+  }
+
+  /**
+   * give the tools host services that can validate, and resolve references as the validator does. Call
+   * validator.prepareForResolve() on the source of the transform first. Returns the tools
+   */
+  public static StructureMapTools attachTo(StructureMapTools tools, InstanceValidator validator, ValidationFrame frame) {
+    return tools.setHostServices(new ValidatingFHIRPathHostServices(tools, validator, frame));
+  }
+
+  @Override
+  public Base resolveReference(FHIRPathEngine engine, Object appContext, String url, Identifier identifier, Base refContext) throws FHIRException {
+    if (validator == null) {
+      return super.resolveReference(engine, appContext, url, identifier, refContext);
+    }
+    return validator.resolveReference(frame, engine, url, identifier, refContext);
   }
 
   @Override
