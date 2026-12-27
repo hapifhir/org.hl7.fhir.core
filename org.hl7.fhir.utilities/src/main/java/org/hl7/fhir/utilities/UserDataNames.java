@@ -88,7 +88,6 @@ public class UserDataNames {
   public static final String validator_expression_cache = "validator.expression.cache";
   public static final String validator_slice_expression_cache = "slice.expression.cache";
   public static final String validator_bundle_index = "validator.bundle.index";
-  public static final String validation_bundle_error = "bundle.error.noted";
   
   public static final String map_profile = "profile";
   public static final String map_validated = "structuremap.validated";
@@ -122,7 +121,6 @@ public class UserDataNames {
   
   public static final String validator_source_msg = "source.msg";
   public static final String validator_source_vm = "source.vm";
-  public static final String validator_contained_Id = "val.contained.id.session";
 
   
   public static final String PUB_CS_CONVERTED = "conv-vs";
@@ -174,10 +172,5 @@ public class UserDataNames {
   public static final String CACHED_UUID = "CACHED_UUID";
   public static final String EXPANSION = "expansion";
 
-  public static final String VALIDATION_FLAG_BASE64 = "VALIDATION_FLAG_BASE64";
-  public static final String VALIDATION_ATTACHMENT_CONTENT = "VALIDATION_ATTACHMENT_CONTENT";
-  public static final String VALIDATION_XHTML_OUTCOME = "VALIDATION_XHTML_OUTCOME";
-  public static final String VALIDATION_FRAGMENT_INDEX = "VALIDATION_FRAGMENT_INDEX";
-  public static final String VALIDATION_FRAGMENT_INDEX_ID = "VALIDATION_FRAGMENT_INDEX_ID";
   public static final String EXPANSION_PURPOSE = "EXPANSION_PURPOSE";
 }

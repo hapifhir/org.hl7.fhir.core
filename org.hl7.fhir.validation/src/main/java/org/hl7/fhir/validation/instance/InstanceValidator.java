@@ -64,6 +64,8 @@ import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
+import org.hl7.fhir.services.elementmodel.FragmentIndex.FragmentMatch;
+import org.hl7.fhir.validation.ValidationFrame.XhtmlValidationOutcome;
 import org.hl7.fhir.services.elementmodel.ParserBase.ValidationPolicy;
 import org.hl7.fhir.services.elementmodel.*;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
@@ -398,7 +400,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (res != null) {
             return res;
           }
-          element = element.getParentForValidator();  
+          element = element.getParent();  
         }
       }
       Base res = resolveInBundle(url, c.getResource());
@@ -411,11 +413,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (res != null) {
           return res;
         }
-        element = element.getParentForValidator();  
+        element = element.getParent();  
       }
 
       if (externalHostServices != null) {
-        return setParentsBase(externalHostServices.resolveReference(engine, c.getAppContext(), frame, url, identifier, refContext));
+        return externalHostServices.resolveReference(engine, c.getAppContext(), frame, url, identifier, refContext);
       } else if (fetcher != null) {
         // through the fetch cache of the validation, like the reference validation - invariants such as 
         // 'http://.../ConceptMap/x'.resolve() may resolve the same URL many times. Like there, only
@@ -425,7 +427,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           return cached;
         }
         try {
-          Element fetched = setParents(fetcher.fetch(resourceValidator(), c.getAppContext(), url));
+          Element fetched = fetcher.fetch(resourceValidator(), c.getAppContext(), url);
           if (fetched != null) {
             c.getFrame().getSession().getFetchCache().put(url, fetched);
           }
@@ -474,7 +476,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (item instanceof Resource) {
         try {
           Element e = new ObjectConverter(context).convert((Resource) item);
-          setParents(e);
           target = e;
         } catch (IOException e1) {
           throw new FHIRException(e1);
@@ -494,7 +495,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (item instanceof Resource) {
         try {
           Element e = new ObjectConverter(context).convert((Resource) item);
-          setParents(e);
           self.validateResource(new ValidationContext(ctxt.getFrame(), e).setFHIRPathFrame(frame), valerrors, e, e, sd, IdStatus.OPTIONAL, new NodeStack(context, null, e, ctxt.getFrame().getSettings().getValidationLanguage()), null,
               mode, false, false);
         } catch (IOException e1) {
@@ -560,7 +560,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (item instanceof Element) {
         Element element = (Element) item;
         while (element != null && !(element.isResource() && element.getSpecial() != SpecialElement.CONTAINED)) {
-          element = element.getParentForValidator();
+          element = element.getParent();
         }
         if (element != null) {
           return element;
@@ -653,6 +653,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   public InstanceValidator setTracker(IValidationProfileUsageTracker value) {
+    checkNotSealed("profile usage tracker");
     this.tracker = value;
     return this;
   }
@@ -1027,7 +1028,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   protected void clearInternalState(ValidationFrame frame, Element element, List<StructureDefinition> profiles) {
     frame.getSession().getFetchCache().put(element.fhirType() + "/" + element.getIdBase(), element);
-    setParents(element);
     // Start validation time out tracker; set timeout to global setting (default 0 if null)
     frame.getTimeTracker().initializeValidationTimeout(frame.getSettings().getTimeout() == null ? 0 : frame.getSettings().getTimeout().getTimeoutMillis());
   }
@@ -3501,8 +3501,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       if (type.equals("base64Binary")) {
         if (isNotBlank(elementValue)) {
-          boolean bok = true;
-          if (!valContext.getFrame().getExecutionId().equals(e.getUserString(UserDataNames.VALIDATION_FLAG_BASE64))) {
+          Boolean checked = valContext.getFrame().getBase64Checks().get(e);
+          boolean bok;
+          if (checked != null) {
+            bok = checked;
+          } else {
             bok = Base64Util.isValidBase64(elementValue);
             if (!bok) {
               String value = elementValue.length() < 100 ? elementValue : "(snip)";
@@ -3518,7 +3521,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                 warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, wsok, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_BASE64_NO_WS_WARNING);
               }
             }
-            e.setUserData(UserDataNames.VALIDATION_FLAG_BASE64, valContext.getFrame().getExecutionId());
+            valContext.getFrame().getBase64Checks().put(e, bok);
           }
           if (bok && context.hasExtension(ExtensionDefinitions.EXT_MAX_SIZE)) {
             int size = Base64Util.countBase64DecodedBytes(elementValue);
@@ -3832,35 +3835,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return null;
   }
 
-  private static final String ADDITIONAL_RESOURCES_REGISTRY = "https://fhir.github.io/ig-registry/additional-resources.json";
-  private boolean additionalResourcesTried = false;
-  private Set<String> additionalResourceNames = null; // null = registry not (successfully) read; otherwise the approved additional resource names
-  private boolean additionalResourcesWarned = false;
-
-  /**
-   * The approved additional resources from the ig-registry - resource type names that are legal even
-   * though they are not defined in the base specification. Loaded once, lazily; returns null if the
-   * registry could not be read (in which case the caller cannot tell whether an unknown type is a
-   * valid additional resource).
-   */
-  private Set<String> getApprovedAdditionalResourceNames() {
-    if (!additionalResourcesTried) {
-      additionalResourcesTried = true;
-      try {
-        JsonObject json = org.hl7.fhir.utilities.json.parser.JsonParser.parseObjectFromUrl(ADDITIONAL_RESOURCES_REGISTRY);
-        Set<String> names = new HashSet<>();
-        for (JsonObject concept : json.getJsonObjects("concept")) {
-          if (concept.has("code")) {
-            names.add(concept.asString("code"));
-          }
-        }
-        additionalResourceNames = names;
-      } catch (Exception ex) {
-        additionalResourceNames = null;
-      }
-    }
-    return additionalResourceNames;
-  }
+  /** the approved additional resources, for every call on this validator. Thread safe: see AdditionalResourceTracker */
+  private final AdditionalResourceTracker additionalResources = new AdditionalResourceTracker();
 
   private boolean checkTypeValue(ValidationFrame frame, List<ValidationMessage> errors, String path, Element e, Element sd) {
     String v = e.primitiveValue();
@@ -3891,18 +3867,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           return true;
         }
       } else {
-        Set<String> additional = getApprovedAdditionalResourceNames();
-        if (additional != null && additional.contains(v)) {
+        if (additionalResources.isApproved(v)) {
           // v is an approved additional resource (defined in an IG, not the base spec) - not an error
           return true;
         }
-        if (additional == null && !additionalResourcesWarned) {
+        if (!additionalResources.isAvailable() && additionalResources.firstWarning()) {
           // could not read the approved-additional-resources registry, so we cannot verify that v is
           // not a valid additional resource. Warn once; the error below may be a false positive
-          additionalResourcesWarned = true;
-          warning(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_ADDITIONAL_UNCHECKABLE, ADDITIONAL_RESOURCES_REGISTRY);
+          warning(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_ADDITIONAL_UNCHECKABLE, AdditionalResourceTracker.REGISTRY);
         }
-        return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, additionalResourceNames.contains(v), I18nConstants.SD_TYPE_NOT_LOCAL, v);
+        // not approved, as far as anyone can tell
+        return rule(frame, errors, "2022-11-02", IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.SD_TYPE_NOT_LOCAL, v);
       }
     }
   }
@@ -4087,7 +4062,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         return false;
       }
       url = element.getNamedChildValue("url"); 
-      element = element.getParentForValidator();
+      element = element.getParent();
     }
       
     return Utilities.existsInList(url, ExtensionDefinitions.EXT_TEXT_LINK);
@@ -4143,12 +4118,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     if ("Extension.value[x]".equals(context.getBase().getPath())) {
       String ext = null;
-      Element p = element.getParentForValidator();
+      Element p = element.getParent();
       while (!Utilities.isAbsoluteUrl(ext) && p != null) {
         if (p.fhirType().equals("Extension")) {
           ext = p.getNamedChildValue("url");
         }
-        p = p.getParentForValidator();
+        p = p.getParent();
       }
       if (ext == null) {
         return true;
@@ -4365,12 +4340,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       refs.add(path+match.getPath());
     }
     if (count == 0 && checkBundle) {
-      Element e = element.getParentForValidator();
+      Element e = element.getParent();
       while (e != null) {
         if (e.fhirType().equals("Bundle")) {
           count = count + countTargetMatches(frame, e, fragment, false, path+"/..", refs);
         }
-        e = e.getParentForValidator();
+        e = e.getParent();
       }
     }
     return count;
@@ -4411,8 +4386,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * later tells us whether a contained resource is referenced by anything)
    */
   private boolean checkXhtml(ValidationContext valContext, List<ValidationMessage> errors, String path, Element e, XhtmlNode xhtml, NodeStack node, Element resource) {
-    XhtmlValidationOutcome outcome = (XhtmlValidationOutcome) e.getUserData(UserDataNames.VALIDATION_XHTML_OUTCOME);
-    if (outcome == null || !outcome.isFor(valContext.getFrame().getExecutionId(), path)) {
+    XhtmlValidationOutcome outcome = valContext.getFrame().getXhtmlOutcomes().get(e);
+    if (outcome == null || !outcome.isFor(path)) {
       // the same narrative can be checked at more than one path (a resource validated in place and again as the 
       // target of a reference), and the path is in the messages, so a different path means checking it again
       List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
@@ -4422,50 +4397,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       ok = checkImageSources(valContext, messages, e, path, "div", xhtml, resource) && ok;
       Set<String> refs = new HashSet<String>(valContext.getInternalRefs());
       refs.removeAll(refsBefore);
-      outcome = new XhtmlValidationOutcome(valContext.getFrame().getExecutionId(), path, ok, messages, refs);
-      e.setUserData(UserDataNames.VALIDATION_XHTML_OUTCOME, outcome);
+      outcome = new XhtmlValidationOutcome(path, ok, messages, refs);
+      valContext.getFrame().getXhtmlOutcomes().put(e, outcome);
     } else {
       valContext.getInternalRefs().addAll(outcome.getInternalRefs());
     }
     errors.addAll(outcome.getMessages());
     return outcome.isOk();
   }
-
-  /**
-   * What checking a narrative produced, so that it can be replayed instead of repeated - see checkXhtml()
-   */
-  private static class XhtmlValidationOutcome {
-    private final String executionId;
-    private final String path;
-    private final boolean ok;
-    private final List<ValidationMessage> messages;
-    private final Set<String> internalRefs;
-
-    protected XhtmlValidationOutcome(String executionId, String path, boolean ok, List<ValidationMessage> messages, Set<String> internalRefs) {
-      this.executionId = executionId;
-      this.path = path;
-      this.ok = ok;
-      this.messages = List.copyOf(messages);
-      this.internalRefs = Set.copyOf(internalRefs);
-    }
-
-    protected boolean isFor(String executionId, String path) {
-      return this.executionId.equals(executionId) && this.path.equals(path);
-    }
-
-    protected boolean isOk() {
-      return ok;
-    }
-
-    protected List<ValidationMessage> getMessages() {
-      return messages;
-    }
-
-    protected Set<String> getInternalRefs() {
-      return internalRefs;
-    }
-  }
-
 
   private boolean checkPrimitiveBinding(ValidationContext valContext, List<ValidationMessage> errors, String path, String type, ElementDefinition elementContext, Element element, StructureDefinition profile, NodeStack stack) {
     // We ignore bindings that aren't on string, uri or code
@@ -4821,7 +4760,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
 
     // getting the content means decoding all of Attachment.data, or fetching Attachment.url; that is done once 
-    // per session (see AttachmentContent) since this element is validated once per profile. The checks below 
+    // (see AttachmentContent) since this element is validated once per profile. The checks below 
     // still run on every pass, since max comes from the profile
     AttachmentContent content = getAttachmentContent(frame, element, size >= 0 || max >= 0 || hash != null);
     if (content.hasFetchError()) {
@@ -4865,127 +4804,82 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   /**
-   * The facts about an attachment content that the validator checks: how many bytes there are, and their SHA-1 
-   * (only calculated when the attachment carries a hash to compare against). Getting them means decoding all of 
-   * Attachment.data, or fetching Attachment.url over the network, and the same element is validated once per 
-   * profile, so they are calculated once per session and remembered on the element. The content itself is 
-   * deliberately not retained - attachments can be very large.
-   */
-  private static class AttachmentContent {
-    private final String sessionId;
-    private boolean resolved;
-    private boolean hasContent;
-    private long length;
-    private byte[] sha1;
-    private String decodeError;
-    private String fetchError;
-    private String notALink;
-
-    protected AttachmentContent(String sessionId) {
-      this.sessionId = sessionId;
-    }
-
-    protected boolean hasContent() {
-      return hasContent;
-    }
-
-    protected long getLength() {
-      return length;
-    }
-
-    protected byte[] getSha1() {
-      return sha1;
-    }
-
-    protected boolean hasDecodeError() {
-      return decodeError != null;
-    }
-
-    protected String getDecodeError() {
-      return decodeError;
-    }
-
-    protected boolean hasFetchError() {
-      return fetchError != null;
-    }
-
-    protected String getFetchError() {
-      return fetchError;
-    }
-
-    protected boolean hasNotALink() {
-      return notALink != null;
-    }
-
-    protected String getNotALink() {
-      return notALink;
-    }
-  }
-
-  /**
-   * Read the content of an attachment, once per session - see {@link AttachmentContent}
-   *  
-   * @param needed whether one of the checks actually needs the content. Attachment.data is decoded either way, 
-   *   since decoding is how we find out that it is not valid, but Attachment.url is only fetched if the content 
+   * Read the content of an attachment - see {@link AttachmentContent} for what is found, and where it's kept
+   *
+   * @param needed whether one of the checks actually needs the content. Attachment.data is decoded either way,
+   *   since decoding is how we find out that it is not valid, but Attachment.url is only fetched if the content
    *   is needed - a profile validated later may have a maxSize, and then it is fetched at that point
    */
   private AttachmentContent getAttachmentContent(ValidationFrame frame, Element element, boolean needed) {
-    AttachmentContent res = (AttachmentContent) element.getUserData(UserDataNames.VALIDATION_ATTACHMENT_CONTENT);
-    if (res == null || !frame.getSession().getSessionId().equals(res.sessionId)) {
-      res = new AttachmentContent(frame.getSession().getSessionId());
-      element.setUserData(UserDataNames.VALIDATION_ATTACHMENT_CONTENT, res);
-    }
-    if (res.resolved) {
+    AttachmentContent res = frame.getAttachmentContents().get(element);
+    if (res != null) {
       return res;
     }
     boolean wantHash = element.hasChild("hash");
     if (element.hasChild("data", false)) {
+      res = AttachmentContent.none();
       String b64 = element.getChildValue("data");
       // Note: If the value isn't valid, we're not recording an error here, as the test to the
       // child Base64Binary will catch it and we don't want to log it twice
       if (Base64Util.isValidBase64(b64)) {
         try {
-          // this is the one place the whole content is held in memory at once. Decoding it in chunks would 
-          // avoid that, but only the whole-array decoder checks that nothing follows the padding, and it 
-          // words the error differently, so the checking is worth more than the memory here. Whitespace 
+          // this is the one place the whole content is held in memory at once. Decoding it in chunks would
+          // avoid that, but only the whole-array decoder checks that nothing follows the padding, and it
+          // words the error differently, so the checking is worth more than the memory here. Whitespace
           // is ignored (readers should ignore it), so it makes no difference to the size or the hash
-          summariseContent(res, Utilities.decodeBase64(b64, false), wantHash);
+          res = summariseContent(Utilities.decodeBase64(b64, false), wantHash);
         } catch (Exception e) {
-          res.decodeError = e.getMessage();
+          res = AttachmentContent.decodeError(e.getMessage());
         }
       }
-      res.resolved = true;
     } else if (element.hasChild("url", false)) {
       if (!needed) {
-        return res;
+        return AttachmentContent.none(); // not remembered: it may be needed, and fetched, for a later profile
       }
       String url = element.getChildValue("url");
+      boolean web = url.startsWith("http://") || url.startsWith("https://");
+      if (web && fetcher == null) {
+        res = AttachmentContent.fetchError(context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_NO_FETCHER, url));
+      } else if (web || url.startsWith("file:")) {
+        // these are fetched from outside, so the url alone says what the content is, and it's fetched once in the session
+        return fetchAttachmentContent(frame, url);
+      } else if (isDirectlyAccessibleUrl(url)) {
+        res = AttachmentContent.fetchError(context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_UNKNOWN_URL_SCHEME, url));
+      } else {
+        res = AttachmentContent.notALink(url);
+      }
+    } else {
+      res = AttachmentContent.none();
+    }
+    frame.getAttachmentContents().put(element, res);
+    return res;
+  }
+
+  /**
+   * Fetch the content of an attachment from an http:, https: or file: url, once in the session. The hash is always
+   * calculated, since the next attachment with this url may have a hash to check even if this one doesn't
+   */
+  private AttachmentContent fetchAttachmentContent(ValidationFrame frame, String url) {
+    Map<String, AttachmentContent> cache = frame.getSession().getAttachmentContents();
+    AttachmentContent res = cache.get(url);
+    if (res == null) {
       try {
-        if (url.startsWith("http://") || url.startsWith("https://")) {
-          if (fetcher == null) {
-            res.fetchError = context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_NO_FETCHER, url);  
-          } else {
-            byte[] cnt = fetcher.fetchRaw(resourceValidator(), url);
-            if (cnt != null) {
-              summariseContent(res, cnt, wantHash);
-            }
-          }
-        } else if (url.startsWith("file:")) {
+        if (url.startsWith("file:")) {
           try (InputStream stream = ManagedFileAccess.inStream(url.substring(5))) {
-            summariseContent(res, stream, wantHash);
+            res = summariseContent(stream, true);
           }
-        } else if (isDirectlyAccessibleUrl(url)) {
-          res.fetchError = context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_UNKNOWN_URL_SCHEME, url);
         } else {
-          res.notALink = url;
+          byte[] cnt = fetcher.fetchRaw(resourceValidator(), url);
+          res = cnt == null ? AttachmentContent.none() : summariseContent(cnt, true);
         }
       } catch (Exception e) {
         if (STACK_TRACE) e.printStackTrace();
-        res.fetchError = context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_URL_ERROR, url, e.getMessage());
+        res = AttachmentContent.fetchError(context.formatMessage(I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_URL_ERROR, url, e.getMessage()));
       }
-      res.resolved = true;
-    } else {
-      res.resolved = true;
+      AttachmentContent existing = cache.putIfAbsent(url, res);
+      if (existing != null) {
+        res = existing;
+      }
     }
     return res;
   }
@@ -5011,7 +4905,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * Measure the content, and hash it if there's a hash to check it against, reading it in chunks so that a 
    * file attachment is never held in memory in one piece
    */
-  private void summariseContent(AttachmentContent res, InputStream stream, boolean wantHash) throws IOException, NoSuchAlgorithmException {
+  private AttachmentContent summariseContent(InputStream stream, boolean wantHash) throws IOException, NoSuchAlgorithmException {
     MessageDigest sha1 = wantHash ? MessageDigest.getInstance("SHA-1") : null;
     byte[] buffer = new byte[8192];
     long length = 0;
@@ -5023,19 +4917,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
       count = stream.read(buffer);
     }
-    res.hasContent = true;
-    res.length = length;
-    res.sha1 = sha1 == null ? null : sha1.digest();
+    return AttachmentContent.content(length, sha1 == null ? null : sha1.digest());
   }
 
   /**
    * Measure the content, and hash it if there's a hash to check it against. The content is not kept - see 
    * {@link AttachmentContent}
    */
-  private void summariseContent(AttachmentContent res, byte[] content, boolean wantHash) throws NoSuchAlgorithmException {
-    res.hasContent = true;
-    res.length = content.length;
-    res.sha1 = wantHash ? MessageDigest.getInstance("SHA-1").digest(content) : null;
+  private AttachmentContent summariseContent(byte[] content, boolean wantHash) throws NoSuchAlgorithmException {
+    return AttachmentContent.content(content.length, wantHash ? MessageDigest.getInstance("SHA-1").digest(content) : null);
   }
 
   // implementation
@@ -5311,7 +5201,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
               }
               if (ext != null) {
-                setParents(ext);
                 valContext.getFrame().getSession().getFetchCache().put(ref, ext);
               }
             }
@@ -6054,9 +5943,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * (where a signing Provenance is - see the signatures page); null for any other element
    */
   private Element signingProvenanceInBundle(Element source) {
-    Element provenance = source == null ? null : source.getParentForValidator();
-    Element entry = provenance == null ? null : provenance.getParentForValidator();
-    Element bundle = entry == null ? null : entry.getParentForValidator();
+    Element provenance = source == null ? null : source.getParent();
+    Element entry = provenance == null ? null : provenance.getParent();
+    Element bundle = entry == null ? null : entry.getParent();
     if ("target".equals(source == null ? null : source.getName()) && provenance != null && "Provenance".equals(provenance.fhirType())
         && provenance.getSpecial() == SpecialElement.BUNDLE_ENTRY && bundle != null && bundle.getProperty().isResource() && "Bundle".equals(bundle.fhirType())) {
       return provenance;
@@ -6073,7 +5962,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       // and '#' is the container resource, as below
       Element provenance = signingProvenanceInBundle(source);
       if (provenance != null) {
-        Element target = "#".equals(ref) ? provenance : provenance.getParentForValidator().getParentForValidator();
+        Element target = "#".equals(ref) ? provenance : provenance.getParent().getParent();
         ResolvedReference rr = new ResolvedReference();
         rr.setResource(target);
         rr.setFocus(target);
@@ -6120,7 +6009,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (focus.getSpecial() == SpecialElement.BUNDLE_ENTRY || focus.getSpecial() == SpecialElement.PARAMETER) {
           return null; // we don't try to resolve contained references across this boundary
         }
-        focus = focus.getParentForValidator();
+        focus = focus.getParent();
         nstack = nstack.getParent();
         if (focus != null && nstack == null) {
           // we have run off the bottom of the stack, need to fake something
@@ -6137,11 +6026,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       String fullUrl = null; // we're going to try to work this out as we go up
       while (focus != null) {
         // track the stack while we can
-        if (focus.getSpecial() == SpecialElement.BUNDLE_ENTRY && fullUrl == null && focus != null && focus.getParentForValidator() != null && focus.getParentForValidator().getName().equals(ENTRY)) {
-          String type = focus.getParentForValidator().getParentForValidator().getChildValue(TYPE);
-          fullUrl = focus.getParentForValidator().getChildValue(FULL_URL); // we don't try to resolve contained references across this boundary
+        if (focus.getSpecial() == SpecialElement.BUNDLE_ENTRY && fullUrl == null && focus != null && focus.getParent() != null && focus.getParent().getName().equals(ENTRY)) {
+          String type = focus.getParent().getParent().getChildValue(TYPE);
+          fullUrl = focus.getParent().getChildValue(FULL_URL); // we don't try to resolve contained references across this boundary
           if (fullUrl == null) {
-            bh.see(rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, focus.getParentForValidator().line(), focus.getParentForValidator().col(), focus.getParentForValidator().getPath(),
+            bh.see(rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, focus.getParent().line(), focus.getParent().col(), focus.getParent().getPath(),
               Utilities.existsInList(type, "batch-response", "transaction-response") || fullUrl != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOFULLURL));
           }
         }
@@ -6161,7 +6050,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             return rr;
           }
         }
-        if (focus.getSpecial() == SpecialElement.PARAMETER && focus.getParentForValidator() != null) {
+        if (focus.getSpecial() == SpecialElement.PARAMETER && focus.getParent() != null) {
           NodeStack tgt = findInParams(findParameters(focus), ref, stack);
           if (tgt != null) {
             ResolvedReference rr = new ResolvedReference();
@@ -6173,7 +6062,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             return rr;            
           }
         }
-        focus = focus.getParentForValidator();
+        focus = focus.getParent();
       }
       // we can get here if we got called via FHIRPath conformsTo which breaks the stack continuity.
       if (groupingResource != null && BUNDLE.equals(groupingResource.fhirType())) { // it could also be a Parameters resource - that case isn't handled yet
@@ -6204,7 +6093,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if ("Parameters".equals(focus.fhirType())) {
         return focus;
       }
-      focus = focus.getParentForValidator();
+      focus = focus.getParent();
     }
     return null;
   }
@@ -6272,7 +6161,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return frame.getSession().getFetchCache().get(ref);
     } else {
       Element res = fetcher.fetch(resourceValidator(), appContext, ref);
-      setParents(res);
       frame.getSession().getFetchCache().put(ref, res);
       return res;
     }
@@ -6896,7 +6784,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       // this method is reentrant, but also the right place to tell the user what is going on if it's the root. 
       // if we're not at the root, we don't report progress
       pctOwned = true;
-      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), defn.getVersionedUrl(), valContext.getFrame().getSettings().isLogProgress());
+      pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), defn.getVersionedUrl(), valContext.getFrame().getSettings().isLogProgress());
     }
     if (BUNDLE.equals(element.fhirType())) {
       // index the bundle entries as soon as we see the bundle - everything that navigates the bundle uses the index
@@ -6922,7 +6810,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
           stack.resetIds();
           if (pctOwned) {
-            pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+            pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
           }
           ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
           if (pctOwned) {
@@ -6977,7 +6865,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               }
               stack.resetIds();
               if (pctOwned) {
-                pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sd.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+                pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sd.getUrl(), valContext.getFrame().getSettings().isLogProgress());
               }
               ok = startInner(valContext, errors, resource, element, sd, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.MetaProfile), fromContained) && ok;
               if (pctOwned) {
@@ -6994,7 +6882,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                     }
                     stack.resetIds();
                     if (pctOwned) {
-                      pct = new ResourcePercentageLogger(log, resource.countDescendents(), resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+                      pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
                     }
                     ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
                     if (pctOwned) {
@@ -7025,9 +6913,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         sd = (StructureDefinition) cr.getResource();
       }
     } else {
+      boolean fetched = false;
       try {
         sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
-        valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(sd));
+        fetched = true;
       } catch (Exception e) {
         if (STACK_TRACE) { e.printStackTrace(); }
         valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(e.getMessage()));
@@ -7041,11 +6930,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_ERROR, profile.primitiveValue(), e.getMessage());
         }
       }
-      // Only if the context doesn't have it already. It has it from the second time on (this is asked for every
-      // resource that claims the profile), and adding it again takes the context's lock and makes it think that its
-      // definitions have changed
-      if (sd != null && context.fetchResource(StructureDefinition.class, sd.getVersionedUrl()) != sd) {
-        context.getManager().cacheResource(sd);
+      // Only if the context doesn't have it already: another call (with a session of its own) may have fetched it at
+      // the same time, and then the one that got there first is the one that's used, by this call too
+      if (sd != null) {
+        sd = addToContext(sd);
+      }
+      if (fetched) {
+        valContext.getFrame().getSession().getCanonicalLookups().put(url, new CanonicalResourceLookupResult(sd));
       }
     }
     return sd;
@@ -7514,11 +7405,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           }
 
           if (special == SpecialElement.CONTAINED) {
-            if (!valContext.getFrame().getExecutionId().equals(element.getUserData(UserDataNames.validator_contained_Id))) {
-              element.setUserData(UserDataNames.validator_contained_Id, valContext.getFrame().getExecutionId());
+            if (valContext.getFrame().getContainedIdsChecked().add(element)) {
               String id = element.getNamedChildValue("id");
               if (id == null) {
-                // this is an error handled elsewhere
+                // this is an error already handled
               } else {
                 if (stack.getIds().containsKey("!"+id)) {
                   ok = rule(valContext.getFrame(), errors, "2025-01-28", IssueType.DUPLICATE, element.line(), element.col(), stack.getLiteralPath(),
@@ -9364,27 +9254,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
 
  
-  private static Element setParents(Element element) {
-    if (element != null && !element.hasParentForValidator()) {
-      element.setParentForValidator(null);
-      setParentsInner(element);
-    }
-    return element;
-  }
-  
-  private static Base setParentsBase(Base element) {
-    if (element instanceof Element) {
-      setParents((Element) element);
-    }
-    return element;
-  }
-  
-  private static void setParentsInner(Element element) {
-    for (Element child : element.getChildList()) {
-      child.setParentForValidator(element);
-      setParentsInner(child);
-    }
-  }
 
   private boolean isExample(ValidationContext valContext) {
     return valContext.getFrame().isExample();
@@ -9395,6 +9264,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   public void setSignatureServices(IDigitalSignatureServices signatureServices) {
+    checkNotSealed("signature services");
     this.signatureServices = signatureServices;
   }
 
@@ -9403,6 +9273,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   public InstanceValidator setFetcher(IValidatorResourceFetcher value) {
+    checkNotSealed("fetcher");
     this.fetcher = value;
     return this;
   }

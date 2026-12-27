@@ -668,7 +668,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   // testing entry point
   public OperationOutcome validate(FhirFormat format, InputStream stream, List<String> profiles) throws FHIRException, IOException, EOperationOutcome {
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
-    InstanceValidator validator = getValidator(format);
+    InstanceValidator validator = getSealedValidator(format);
     validator.validate(newFrame(getValidatorSettings(), messages), stream, format, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
   }
@@ -756,7 +756,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public ValidatedFragments validateAsFragments(byte[] source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
     validator.validate(frame, new ByteArrayInputStream(source), cntType, asSdList(instanceValidatorParameters.getProfiles()));
@@ -775,7 +775,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    */
   @Deprecated(since="2026-02-20")
   public OperationOutcome validate(byte[] source, FhirFormat cntType, List<String> profiles, List<ValidationMessage> messages) throws FHIRException, IOException, EOperationOutcome {
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     validator.validate(newFrame(getValidatorSettings(), messages), new ByteArrayInputStream(source), cntType, asSdList(profiles));
     return ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
@@ -786,7 +786,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (doNative) {
       SchemaValidator.validateSchema(location, cntType, messages);
     }
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
 
     ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
     Element res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, asSdList(instanceValidatorParameters.getProfiles()));
@@ -847,7 +847,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (doNative) {
       SchemaValidator.validateSchema(location, cntType, messages);
     }
-    InstanceValidator validator = getValidator(cntType);
+    InstanceValidator validator = getSealedValidator(cntType);
     ValidatorSettings settings = getValidatorSettings();
     settings.setResourceIdRule(resourceIdRule);
     settings.setBpWarnings(bpWarnings);
@@ -1018,7 +1018,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   public OperationOutcome compareMatchetype(byte[] resource, FhirFormat resourceFormat,
       byte[] matchetype, FhirFormat matchetypeFormat) throws FHIRException, IOException {
-    InstanceValidator validator = getValidator(resourceFormat);
+    InstanceValidator validator = getSealedValidator(resourceFormat);
     Element res = Manager.parseSingle(context, new ByteArrayInputStream(resource), resourceFormat);
     Element exp = Manager.parseSingle(context, new ByteArrayInputStream(matchetype), matchetypeFormat);
 
@@ -1218,10 +1218,20 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
   /**
    * A validator set up for this engine: its fetcher, policy advisor and locale. It carries no settings and no
-   * session - those go with each call, in the ValidationFrame. See getValidatorSettings
+   * session - those go with each call, in the ValidationFrame. See getValidatorSettings.
+   *
+   * It is not sealed, so the caller can finish setting it up (signature services, a profile usage tracker): seal it
+   * (InstanceValidator.seal()) once that's done, and before it's used from more than one thread
    */
   public InstanceValidator getValidator(FhirFormat format) throws FHIRException, IOException {
     return setUpValidator(new InstanceValidator(context, null, null), format);
+  }
+
+  /** a validator for the engine's own calls: as getValidator(format), and sealed, because the engine changes nothing more on it */
+  private InstanceValidator getSealedValidator(FhirFormat format) throws FHIRException, IOException {
+    InstanceValidator validator = getValidator(format);
+    validator.seal();
+    return validator;
   }
 
   /**

@@ -162,8 +162,7 @@ class ValidationEngineFetchTests {
             if (i % 50 == 0 && !expected.equals(compose(copy))) {
               failures.add("content differs");
             }
-            // the validator decorates its copy (e.g. the parents), and changes to a copy must not be seen by the others
-            copy.getChildrenByName("concept").forEach(c -> c.setParentForValidator(copy));
+            // the validator decorates its copy, and changes to a copy must not be seen by the others
             copy.getChildrenByName("concept").get(0).getChildrenByName("code").get(0).setValue("changed");
             copy.removeChild("concept");
           }

@@ -6,12 +6,12 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.utilities.xml.XMLUtil;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MeasureContext {
 
-
-  public static final String USER_DATA_ELM = "validator.ELM";
   // Measure.group.scoring only exists from R5; before that, the CQM IG carries group level scoring in this extension
   public static final String EXT_CQM_SCORING = "http://hl7.org/fhir/uv/cqm/StructureDefinition/cqm-scoring";
   // root level Measure.scoring only exists before R6; when a Measure is converted up from
@@ -22,6 +22,11 @@ public class MeasureContext {
       "http://hl7.org/fhir/5.0/StructureDefinition/extension-Measure.scoring"
   };
   private List<Library> libs = new ArrayList<>();
+  /**
+   * the ELM of each library that has any: the parsed document, or the message if it wouldn't parse. Kept here, for
+   * this validation, not on the Library: that comes from the worker context, and other calls have it too
+   */
+  private Map<Library, Object> elm = new IdentityHashMap<>();
   private Measure measure;
   private Element report;
 
@@ -38,12 +43,17 @@ public class MeasureContext {
     for (Attachment att : l.getContentList()) {
       if ("application/elm+xml".equals(att.getContentType())) {
         try {
-          l.setUserData(USER_DATA_ELM, XMLUtil.parseToDom(att.getData(), true));
+          elm.put(l, XMLUtil.parseToDom(att.getData(), true));
         } catch (Exception e) {
-          l.setUserData(USER_DATA_ELM, e.getMessage());
+          elm.put(l, String.valueOf(e.getMessage()));
         }
       }
     }
+  }
+
+  /** the ELM of a library given to seeLibrary: a Document, the message (a String) if it wouldn't parse, or null if it has none */
+  public Object elm(Library l) {
+    return elm.get(l);
   }
 
   public List<MeasureGroupComponent> groups() {

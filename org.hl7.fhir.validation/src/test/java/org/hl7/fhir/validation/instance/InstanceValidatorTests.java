@@ -110,7 +110,6 @@ class InstanceValidatorTests {
 
     messages.add(new ValidationMessage().setMessage(originalMessage));
     Element element = mock(Element.class);
-    when(element.hasParentForValidator()).thenReturn(true);
     instanceValidator.validate(new ValidationFrame(settings, new ValidatorSession(), context, messages), null, element, Collections.emptyList());
     assertThat(messages.size()).isEqualTo(2);
     assertThat(messages.get(0).getMessage()).isEqualTo(originalMessage);

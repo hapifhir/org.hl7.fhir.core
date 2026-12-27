@@ -10,6 +10,7 @@ import org.hl7.fhir.services.elementmodel.ValidatedFragment;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
+import org.hl7.fhir.services.validation.AttachmentContent;
 import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
@@ -20,6 +21,7 @@ import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -386,6 +388,67 @@ public class ValidationFrame {
    */
   @Getter
   private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
+
+  /**
+   * The base64Binary elements whose content has been checked in this call, and whether it was valid base64. The
+   * same element is validated once per profile, and the content can be very large, so it's checked once
+   */
+  @Getter
+  private final Map<Element, Boolean> base64Checks = new IdentityHashMap<>();
+
+  /**
+   * The contained resources whose id has been checked for duplicates in this call. This one is not about cost: the
+   * check records the id, so doing it again for the next profile would find the resource to be a duplicate of itself
+   */
+  @Getter
+  private final Set<Element> containedIdsChecked = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /**
+   * The references for which a problem resolving them in their Bundle has been reported in this call, so that it's
+   * reported once however many times the reference is resolved
+   */
+  @Getter
+  private final Set<Element> bundleErrorsNoted = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /**
+   * What checking a narrative produced, so that it can be replayed instead of repeated - see
+   * InstanceValidator.checkXhtml()
+   */
+  public static class XhtmlValidationOutcome {
+    private final String path;
+    @Getter
+    private final boolean ok;
+    @Getter
+    private final List<ValidationMessage> messages;
+    @Getter
+    private final Set<String> internalRefs;
+
+    public XhtmlValidationOutcome(String path, boolean ok, List<ValidationMessage> messages, Set<String> internalRefs) {
+      this.path = path;
+      this.ok = ok;
+      this.messages = List.copyOf(messages);
+      this.internalRefs = Set.copyOf(internalRefs);
+    }
+
+    public boolean isFor(String path) {
+      return this.path.equals(path);
+    }
+  }
+
+  /**
+   * The outcome of checking each narrative (xhtml element) that has been checked in this call - the last one, where
+   * the same narrative has been checked at more than one path
+   */
+  @Getter
+  private final Map<Element, XhtmlValidationOutcome> xhtmlOutcomes = new IdentityHashMap<>();
+
+  /**
+   * What the validator found about the content of each attachment it has checked in this call, where that came
+   * from the element itself: Attachment.data, or a url that isn't fetched. (What comes from fetching a url is kept
+   * in the session, by url)
+   */
+  @Getter
+  private final Map<Element, AttachmentContent> attachmentContents = new IdentityHashMap<>();
 
   /** the engine the FHIRPath settings were made from, and the settings for this call (see newFHIRPathFrame): made when first needed */
   private FHIRPathEngine fhirPathEngine;

@@ -1,12 +1,16 @@
 package org.hl7.fhir.services.validation;
 
 import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.FragmentIndex;
 import org.hl7.fhir.utilities.UUIDUtilities;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What the validator remembers between the calls that belong together, so that it doesn't do the
@@ -74,6 +78,8 @@ public class ValidatorSession {
     objects.clear();
     fetchCache.clear();
     canonicalLookups.clear();
+    fragmentIndexes.clear();
+    attachmentContents.clear();
   }
 
   /**
@@ -129,6 +135,44 @@ public class ValidatorSession {
    */
   public Map<String, CanonicalResourceLookupResult> getCanonicalLookups() {
     return canonicalLookups;
+  }
+
+  private final Map<String, AttachmentContent> attachmentContents = new ConcurrentHashMap<>();
+
+  /**
+   * What the validator found when it fetched the content of an attachment (Attachment.url), by url, including the
+   * ones it could not get, so that a url is fetched once in the session. Only urls that are fetched from outside
+   * (http:, https:, file:) are here: the others (cid:, urn:uuid:, relative references) mean different things in
+   * different places, and are not fetched anyway.
+   * <p>
+   * This is a concurrent map, and what's in it can't be changed. Fill it with putIfAbsent, after fetching: two
+   * threads that want the same url at the same time may both fetch it
+   */
+  public Map<String, AttachmentContent> getAttachmentContents() {
+    return attachmentContents;
+  }
+
+  private final Map<Element, FragmentIndex> fragmentIndexes = Collections.synchronizedMap(new IdentityHashMap<>());
+
+  /**
+   * What a fragment reference (#id) can resolve to inside the element (a resource, or a Bundle). The index is
+   * built the first time it's asked for and kept for the session, whichever call or profile asks for it: it only
+   * depends on the content of the element, and that doesn't change during a session (see the class documentation).
+   * The elements are matched by identity.
+   * <p>
+   * This can be called from more than one thread at once. Two threads that ask for the same element at the same
+   * time may both build the index; they both get the same one back
+   */
+  public FragmentIndex getFragmentIndex(Element element) {
+    FragmentIndex index = fragmentIndexes.get(element);
+    if (index == null) {
+      index = new FragmentIndex(element);
+      FragmentIndex existing = fragmentIndexes.putIfAbsent(element, index);
+      if (existing != null) {
+        index = existing;
+      }
+    }
+    return index;
   }
 
 }

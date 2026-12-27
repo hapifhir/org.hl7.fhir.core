@@ -20,6 +20,8 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
+import org.hl7.fhir.services.elementmodel.FragmentIndex.FragmentMatch;
+import org.hl7.fhir.services.elementmodel.FragmentIndex.FragmentMatchKind;
 import org.hl7.fhir.services.elementmodel.JsonParser;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.validation.IResourceValidator;
@@ -116,11 +118,6 @@ public class BaseValidator {
    *   snapshot). There's no lock on any of that, so two threads can each store their own object, and one can lose what
    *   was added to the other. The getters of a frozen object don't write at all. Using hasX() first avoids the writes,
    *   but doesn't replace freezing.
-   * - InstanceValidator additional resources (additionalResourcesTried, additionalResourceNames,
-   *   additionalResourcesWarned): the registry of approved additional resources is read from the network the first
-   *   time it is needed, and the result kept on the validator. Nothing guards that: two threads can both read it, and
-   *   one can see the "tried" flag set before the names are stored. additionalResourcesWarned makes the "could not
-   *   read the registry" warning appear once for the life of the validator, also unguarded.
    * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
    *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
    *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
@@ -134,13 +131,6 @@ public class BaseValidator {
    *   the entry on the policy advisor below for StandAloneValidatorFetcher). The interfaces need to say that an
    *   implementation has to be thread safe once the validator is, and the implementations in core, the IG publisher
    *   and kindling (ExampleInspector) need checking against that.
-   * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
-   *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
-   *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
-   *   (validator_contained_Id), and the attachment content (AttachmentContent, by session). An Element can be in more
-   *   than one call at once - one from a shared session's fetch cache, say - and then two calls overwrite each other's
-   *   marks: each can redo work, and repeat messages the mark was there to give once. Only a problem with concurrent
-   *   calls. The marks belong in the frame (by Element identity), not on the Element.
    *
    * To check (raised in the review of the refactor):
    * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
@@ -167,12 +157,14 @@ public class BaseValidator {
    * - The element model (org.hl7.fhir.services.elementmodel.Element) needs a review for whether a tree can be read by
    *   more than one thread at once. It is not and never will be thread safe for writes, and it can't be frozen
    *   (freeze() throws), so nothing enforces that a shared tree is only read. Known so far:
-   *   - Reads that write: getChildList() and getComments() create the list when there isn't one. NamedItemList's
-   *     by-name index is also built when it's first needed, but is published safely.
+   *   - Reads that write: getChildList() and getComments() create the list when there isn't one, which is harmless
+   *     in a tree that nothing is being added to (see the class documentation of Element). NamedItemList's by-name
+   *     index is also built when it's first needed, but is published safely.
    *   - The validator writes to the Elements it validates: addMessage, markValidation, addSliceDefinition, setIndex,
-   *     setInstanceId, setParentForValidator, countDescendents (which stores the counts), and the user data (see
-   *     "Marks for one call kept on the Elements" above). So two threads validating parts of one tree, or validating
-   *     a tree that another call is reading, are not just reading it.
+   *     setInstanceId (only when progress is being logged), and some user data (the bundle index and what a
+   *     reference in a bundle resolved to, the internal references, and what the specialised validators keep). So
+   *     two threads validating parts of one tree, or validating a tree that another call is reading, are not just
+   *     reading it.
    * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
    *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
@@ -294,6 +286,7 @@ public class BaseValidator {
   protected XVerExtensionManager xverManager; // code
   protected IValidatorResourceFetcher fetcher; // code
   protected IValidationPolicyAdvisor policyAdvisor; // code
+  private volatile boolean sealed;
 
 
   public BaseValidator(IWorkerContext context, @Nullable XVerExtensionManager xverManager) {
@@ -1279,8 +1272,8 @@ public class BaseValidator {
           String tt = extractResourceType(ref);
           ok = context.typeServices().isCanonicalResource(tt);
         }
-        if (!ok && stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-          source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+        if (!ok && stack != null && !frame.getBundleErrorsNoted().contains(source)) {
+          frame.getBundleErrorsNoted().add(source);
           hintOrError(frame, !isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
         }
         return null;
@@ -1288,17 +1281,17 @@ public class BaseValidator {
         if (fragment != null) {
           int i = countFragmentMatches(frame, el.get(0), fragment); // todo (GDG Sept 2026): should this pass in NodeStack?
           if (i == 0) {
-            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+            frame.getBundleErrorsNoted().add(source);
             hintOrError(frame, isNLLink, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_FRAGMENT, ref, fragment, name);
           } else if (i > 1) {
-            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+            frame.getBundleErrorsNoted().add(source);
             rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE_FRAGMENT, i, ref, fragment, name);
           }
         }
         return el.get(0);
       } else {
-        if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-          source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+        if (stack != null && !frame.getBundleErrorsNoted().contains(source)) {
+          frame.getBundleErrorsNoted().add(source);
           rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
         }
         return null;
@@ -1316,8 +1309,8 @@ public class BaseValidator {
         if (el.size() == 1) {
           return el.get(0);
         } else {
-          if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-            source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+          if (stack != null && !frame.getBundleErrorsNoted().contains(source)) {
+            frame.getBundleErrorsNoted().add(source);
             rule(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_FOUND_MULTIPLE, el.size(), ref, name);
           }
           return null;
@@ -1338,19 +1331,19 @@ public class BaseValidator {
               if (!VersionUtilities.isR4Plus(context.getFHIRVersion())) {
                 if (el.size() == 1) {
                   return el.get(0);
-                } else if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-                  source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+                } else if (stack != null && !frame.getBundleErrorsNoted().contains(source)) {
+                  frame.getBundleErrorsNoted().add(source);
                   if (u == null) {
                     rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
                   } else {
                     rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_APPARENT, ref, name, u, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)));
                   }
                 }
-              } else if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
+              } else if (stack != null && !frame.getBundleErrorsNoted().contains(source)) {
                 if (ALLOW_TRANSIENT_BASE_REFERENCES && isTransientUrl(fullUrl) && el.size() == 1 && isTransientUrl(el.get(0).getNamedChildValue(FULL_URL, false))) {
                   return el.get(0);
                 }
-                source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+                frame.getBundleErrorsNoted().add(source);
                 if (u == null) {
                   rulePlural(frame, errors, "2023-11-15", IssueType.INVALID, stack, false, el.size(), I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND_CANNOT, ref, name, CommaSeparatedStringBuilder.join(",", Utilities.sorted(tl)), fullUrl);
                 } else {
@@ -1358,8 +1351,8 @@ public class BaseValidator {
                 }
               }
             } else {
-              if (stack != null && !frame.getExecutionId().equals(source.getUserString(UserDataNames.validation_bundle_error))) {
-                source.setUserData(UserDataNames.validation_bundle_error, frame.getExecutionId());
+              if (stack != null && !frame.getBundleErrorsNoted().contains(source)) {
+                frame.getBundleErrorsNoted().add(source);
                 hintOrError(frame, !isWarning, errors, NO_RULE_DATE, IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOTFOUND, ref, name);
               }
             }
@@ -1376,7 +1369,7 @@ public class BaseValidator {
 
   protected List<Element> getUrlMatches(Element element, String url, NodeStack stack) {
     List<Element> result = new ArrayList<>();
-    if (element.isResource() && element.hasParentForValidator()) {
+    if (element.isResource()) {
       Element bnd = getElementBundle(element);
       if (bnd != null) {
         // in this case, we look into the parent - if there is one - and if it's a bundle, we look at the entries (but not in them)
@@ -1400,7 +1393,7 @@ public class BaseValidator {
 
   protected List<Element> getFragmentMatches(ValidationFrame frame, Element element, String fragment, NodeStack stack) {
     List<Element> result = getFragmentMatches(frame, element, fragment);
-    if (element.isResource() && element.hasParentForValidator()) {
+    if (element.isResource()) {
       Element bnd = getElementBundle(element);
       if (bnd != null) {
         // in this case, we look into the parent - if there is one - and if it's a bundle, we look at the entries (but not in them)
@@ -1419,7 +1412,7 @@ public class BaseValidator {
 
   protected int countFragmentMatches(ValidationFrame frame, Element element, String fragment, NodeStack stack) {
     int count = countFragmentMatches(frame, element, fragment);
-    if (count == 0 && element.isResource() && element.hasParentForValidator()) {
+    if (count == 0 && element.isResource()) {
       Element bnd = getElementBundle(element);
       if (bnd != null) {
         // in this case, we look into the parent - if there is one - and if it's a bundle, we look at the entries (but not in them)
@@ -1437,9 +1430,9 @@ public class BaseValidator {
   }
 
   private Element getElementBundle(Element element) {
-    Element p = element.getParentForValidator();
+    Element p = element.getParent();
     if (p != null) {
-      Element b = p.getParentForValidator();
+      Element b = p.getParent();
       if (b != null && b.fhirType().equals("Bundle")) {
         return b;
       }
@@ -1448,113 +1441,11 @@ public class BaseValidator {
   }
 
   /**
-   * The kinds of thing a fragment reference (#id) can find. They're not all counted by all the callers - a 
-   * narrative anchor name is a legitimate target for a link in the narrative, but not for a Reference
+   * Everywhere the fragment could resolve to inside the element, in document order. The list can't be modified.
+   * The index this reads from is kept in the session (see ValidatorSession.getFragmentIndex)
    */
-  protected enum FragmentMatchKind { ELEMENT_ID, XHTML_ID, XHTML_NAME }
-
-  /**
-   * One place a fragment reference matched: what kind of match it is, where it is (a path relative to the 
-   * element the index was built for) and, for an id on an element, the element itself
-   */
-  protected static class FragmentMatch {
-    private final FragmentMatchKind kind;
-    private final String path;
-    private final Element element;
-
-    protected FragmentMatch(FragmentMatchKind kind, String path, Element element) {
-      this.kind = kind;
-      this.path = path;
-      this.element = element;
-    }
-
-    public FragmentMatchKind getKind() {
-      return kind;
-    }
-
-    public String getPath() {
-      return path;
-    }
-
-    public Element getElement() {
-      return element;
-    }
-  }
-
-  /**
-   * Everywhere the fragment could resolve to inside the element, in document order. The returned list belongs 
-   * to the index - don't modify it.
-   * <p>
-   * This is asked once per reference, and a resource (or worse, a bundle) can hold a great many references, so 
-   * rather than walk the tree looking for one fragment at a time, we walk it once and index every id and 
-   * narrative anchor in it by name. The index hangs off the element for the session, since what it describes 
-   * doesn't change while the element is being validated
-   */
-  @SuppressWarnings("unchecked")
   protected List<FragmentMatch> findFragmentMatches(ValidationFrame frame, Element element, String fragment) {
-    Map<String, List<FragmentMatch>> index = null;
-    if (frame.getExecutionId().equals(element.getUserString(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID))) {
-      index = (Map<String, List<FragmentMatch>>) element.getUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX);
-    }
-    if (index == null) {
-      index = new HashMap<String, List<FragmentMatch>>();
-      indexFragments(index, element, "");
-      element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX, index);
-      element.setUserData(UserDataNames.VALIDATION_FRAGMENT_INDEX_ID, frame.getExecutionId());
-    }
-    List<FragmentMatch> res = index.get(fragment);
-    if (res == null) {
-      // as a browser looks for it: as written, and then percent-decoded (generated hrefs are escaped, so #a%20b is
-      // the anchor "a b")
-      String decoded = Utilities.percentDecode(fragment);
-      if (!decoded.equals(fragment)) {
-        res = index.get(decoded);
-      }
-    }
-    return res == null ? new ArrayList<FragmentMatch>() : res;
-  }
-
-  private void indexFragments(Map<String, List<FragmentMatch>> index, Element element, String path) {
-    if (element.getIdBase() != null) {
-      addFragmentMatch(index, element.getIdBase(), new FragmentMatch(FragmentMatchKind.ELEMENT_ID, path+"/id", element));
-    }
-    if (element.getXhtml() != null) {
-      indexXhtmlFragments(index, element.getXhtml(), path+"/");
-    }
-    if (element.hasChildren()) {
-      for (Element child : element.getChildList()) {
-        indexFragments(index, child, path+"/"+child.getName());
-      }
-    }
-  }
-
-  private void indexXhtmlFragments(Map<String, List<FragmentMatch>> index, XhtmlNode x, String path) {
-    if (x.getNodeType() == NodeType.Element) {
-      if (x.getAttribute("id") != null) {
-        addFragmentMatch(index, x.getAttribute("id"), new FragmentMatch(FragmentMatchKind.XHTML_ID, path+"@id", null));
-      }
-      if ("a".equals(x.getName()) && x.getAttribute("name") != null) {
-        addFragmentMatch(index, x.getAttribute("name"), new FragmentMatch(FragmentMatchKind.XHTML_NAME, path+"@name", null));
-      }
-      if (x.hasChildren()) {
-        for (int i = 0; i < x.getChildNodes().size(); i++) {
-          XhtmlNode child = x.getChildNodes().get(i);
-          String cn = child.getPathName();
-          int total = x.countByPathName(child);
-          int ndx = x.indexByPathName(child);
-          indexXhtmlFragments(index, child, path + cn + (total > 1 ? "[" + ndx + "]" : "") + "/");
-        }
-      }
-    }
-  }
-
-  private void addFragmentMatch(Map<String, List<FragmentMatch>> index, String fragment, FragmentMatch match) {
-    List<FragmentMatch> list = index.get(fragment);
-    if (list == null) {
-      list = new ArrayList<FragmentMatch>();
-      index.put(fragment, list);
-    }
-    list.add(match);
+    return frame.getSession().getFragmentIndex(element).find(fragment);
   }
 
   protected List<Element> getFragmentMatches(ValidationFrame frame, Element element, String fragment) {
@@ -1756,6 +1647,44 @@ public class BaseValidator {
     return xverManager.getElementId(url);
   }
 
+  /**
+   * The definition of a cross-version extension, which the validator makes when one is first asked for, and adds to
+   * the context. One thread at a time, for a context (see addToContext), and looking in the context first: two calls
+   * that meet the same extension at the same time would otherwise both make it, and both add it
+   */
+  private StructureDefinition makeXverDefn(String url) {
+    synchronized (context) {
+      StructureDefinition existing = context.fetchResource(StructureDefinition.class, url);
+      if (existing != null) {
+        return existing;
+      }
+      StructureDefinition defn = xverDefn(url);
+      SnapshotGenerator.generate(context, defn);
+      context.getManager().cacheResource(defn);
+      return defn;
+    }
+  }
+
+  /**
+   * Adds a definition that was fetched during a call to the context, unless the context has one for its (versioned)
+   * url already, and returns the one the context has: this one, or the one that was there first.
+   *
+   * The lock is the context, not this validator, because it's the context that mustn't be given the same definition
+   * twice (it throws, unless it allows duplicates), and more than one validator can be using a context. The context
+   * doesn't use itself as a lock (it has its own, inside), so this only makes validators wait for each other. Nothing
+   * slow happens here: what's added has been fetched already
+   */
+  protected StructureDefinition addToContext(StructureDefinition sd) {
+    synchronized (context) {
+      StructureDefinition existing = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl());
+      if (existing != null) {
+        return existing;
+      }
+      context.getManager().cacheResource(sd);
+      return sd;
+    }
+  }
+
   public StructureDefinition getXverExt(ValidationFrame frame, StructureDefinition profile, List<ValidationMessage> errors, String url) {
     if (isXverUrl(url)) {
       switch (xverStatus(url)) {
@@ -1772,10 +1701,7 @@ public class BaseValidator {
           rule(frame, errors, NO_RULE_DATE, IssueType.BUSINESSRULE, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_NOTALLOWED, url, xverElementId(url));
           return null;
         case Valid:
-          StructureDefinition defn = xverDefn(url);
-          SnapshotGenerator.generate(context, defn);
-          context.getManager().cacheResource(defn);
-          return defn;
+          return makeXverDefn(url);
         default:
           rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, profile.getId(), false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
           return null;
@@ -1805,10 +1731,7 @@ public class BaseValidator {
           errored.set(true);
           break;
         case Valid:
-          StructureDefinition ex = xverDefn(url);
-          SnapshotGenerator.generate(context, ex);
-          context.getManager().cacheResource(ex);
-          return ex;
+          return makeXverDefn(url);
         default:
           rule(frame, errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), path + "[url='" + url + "']", false, I18nConstants.EXTENSION_EXT_VERSION_INTERNAL, url);
           errored.set(true);
@@ -2095,6 +2018,7 @@ public class BaseValidator {
   }
 
   public void setPolicyAdvisor(IValidationPolicyAdvisor advisor) {
+    checkNotSealed("policy advisor");
     if (advisor == null) {
       throw new Error("Cannot set advisor to null");
     }
@@ -2112,7 +2036,38 @@ public class BaseValidator {
 
   // testing only, and transient
   public void setXverManager(XVerExtensionManager value) {
+    checkNotSealed("cross-version extension manager");
     xverManager = value;
+  }
+
+  /**
+   * Seals the validator: the end of setting it up. The services it uses (the fetcher, the policy advisor, the profile
+   * usage tracker, the signature services, the cross-version extension manager) are settled while it's being set up,
+   * on one thread. Once it's sealed their setters throw, so they can't change under a call that is running, and every
+   * thread that validates sees the same ones.
+   *
+   * Whoever owns the validator decides when, and whether: nothing insists on it. Seal it before calling validate() from
+   * more than one thread, and before those threads are started. Sealing doesn't make the services thread safe - they
+   * are called from every thread that validates, and have to look after that themselves - and it doesn't seal the
+   * worker context, which has a seal() of its own.
+   *
+   * There's no unsealing. Sealing a sealed validator does nothing. The settings are not part of this: they belong to
+   * each call (see ValidationFrame).
+   */
+  public void seal() {
+    sealed = true;
+  }
+
+  /** whether this validator - or the one it is working for - has been sealed (see seal()) */
+  public boolean isSealed() {
+    return sealed || (parent != null && parent.isSealed());
+  }
+
+  /** the setters for the things that are settled when the validator is set up call this, and throw once it's sealed */
+  protected void checkNotSealed(String what) {
+    if (isSealed()) {
+      throw new IllegalStateException("The validator is sealed, and its services can't be changed (" + what + ")");
+    }
   }
 
 
@@ -2129,7 +2084,7 @@ public class BaseValidator {
       case "SearchParameter": return element.getNamedChildValue("code");
       default:
         if (path.contains(".")) {
-          return determineId(path.substring(0, path.lastIndexOf(".")), element.getParentForValidator());
+          return determineId(path.substring(0, path.lastIndexOf(".")), element.getParent());
         } else {
           return null;
         }

@@ -166,30 +166,19 @@ public class BundleIndex {
   /**
    * @return the entry in this bundle that contains the element, or null if it's not in this bundle.
    *
-   * Walks up the validator parent chain (see InstanceValidator.setParents), so it costs the depth of the element,
-   * not the size of the bundle. Only if the element has no parent chain at all does it search the entries. If the chain
-   * reaches a root without passing through one of this bundle's entries, the element isn't in this bundle (the parents
-   * are set over the whole tree, so searching the entries couldn't find it either)
+   * Walks up the parents (Element.getParent()), so it costs the depth of the element, not the size of the bundle. If
+   * the chain reaches a root without passing through one of this bundle's entries, the element isn't in this bundle
    */
   public Element getEntryForElement(Element element) {
     if (entryIndex.containsKey(element)) {
       return element;
     }
-    if (!element.hasParentForValidator()) {
-      // no parent chain - search the hard way
-      for (Element entry : entries) {
-        if (entry.hasDescendant(element)) {
-          return entry;
-        }
-      }
-      return null;
-    }
-    Element focus = element.getParentForValidator();
+    Element focus = element.getParent();
     while (focus != null) {
       if (entryIndex.containsKey(focus)) {
         return focus;
       }
-      focus = focus.hasParentForValidator() ? focus.getParentForValidator() : null;
+      focus = focus.getParent();
     }
     return null;
   }

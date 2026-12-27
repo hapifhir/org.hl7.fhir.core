@@ -50,7 +50,6 @@ public class ValidationContext {
     this.resource = element;
     this.rootResource = element;
     this.internalRefs = setupInternalRefs(element);
-    check();
 
     // no groupingResource (Bundle or Parameters)
     dump("creating");
@@ -65,18 +64,11 @@ public class ValidationContext {
     return res;
   }
 
-  private void check() {
-    if (!rootResource.hasParentForValidator()) {
-      throw new Error("No parent on root resource");
-    }
-  }
-
   public ValidationContext(ValidationFrame frame, Element element, Element root) {
     this(frame);
     this.resource = element;
     this.rootResource = root;
     this.internalRefs = setupInternalRefs(element);
-    check();
     // no groupingResource (Bundle or Parameters)
     dump("creating");
   }
@@ -87,7 +79,6 @@ public class ValidationContext {
     this.rootResource = root;
     this.groupingResource = groupingResource;
     this.internalRefs = setupInternalRefs(element);
-    check();
     dump("creating");
   }
 
