@@ -1285,7 +1285,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       if (f.isDirectory()) {
         settings.getCertificateFolders().add(s);
       } else {
-        // each call gets a map of its own (the validator adds to it), but a file is read once
+        // each call gets a map of its own, but a file is read once (the validator only reads the map)
         byte[] cnt = certificateFiles.get(s);
         if (cnt == null) {
           cnt = FileUtilities.fileToBytes(f);

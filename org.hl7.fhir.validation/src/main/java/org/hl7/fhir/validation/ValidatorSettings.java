@@ -46,6 +46,12 @@ public class ValidatorSettings extends ValidationOptions {
   private Map<String, String> launchContexts = new HashMap<String, String>(); // @configuration
   /** see InstanceValidatorParameters.assumeValidRestReferences: this does not turn off checking that references resolve */
   private boolean assumeValidRestReferences;
+  /**
+   * The certificate files to check signatures against, by file name, and the folders to look in for more. Both are
+   * filled when the settings are set up, before any call uses them, and only read after that: a settings object can be
+   * shared by calls on different threads, and these are plain collections. The validator doesn't add to them (files
+   * it finds in the folders are read each time they are needed: see CertificateScanner)
+   */
   private Map<String, byte[]> certificates = new HashMap<>();
   private List<String> certificateFolders = new ArrayList<>();
   private String minVersion;

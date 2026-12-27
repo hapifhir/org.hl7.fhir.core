@@ -590,14 +590,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private IValidationProfileUsageTracker tracker;
   private ValidatorHostServices validatorServices; // code
   private ProfileUtilities profileUtilities; // code
-  private ImplementationGuideProfileSelector igProfileSelector;
 
-  /** works out which profiles an IG makes apply to a resource, for conformsTo() naming an IG; made when first needed */
+  /**
+   * works out which profiles an IG makes apply to a resource, for conformsTo() naming an IG. A new one each time: it
+   * keeps nothing (see ImplementationGuideProfileSelector), so there's nothing for the validator to hold or share
+   */
   private ImplementationGuideProfileSelector igProfileSelector() {
-    if (igProfileSelector == null) {
-      igProfileSelector = new ImplementationGuideProfileSelector(context);
-    }
-    return igProfileSelector;
+    return new ImplementationGuideProfileSelector(context);
   }
 
   /** the worker contexts loaded for other published versions of FHIR, by major.minor. See getContextForVersion */
@@ -606,7 +605,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   /**
    * the worker context for a published version of FHIR (major.minor): this one, or one loaded from the
    * core package for that version. Each version is loaded once for the life of this validator, and
-   * two threads that ask for the same version at the same time load it once between them
+   * two threads that ask for the same version at the same time load it once between them. A context
+   * loaded here is sealed before anyone gets it, because every call on this validator shares it
    */
   // public only because the type validators, which are in other packages, call it. Not part of the validator's API
   public IWorkerContext getContextForVersion(String v) throws IOException {
@@ -618,8 +618,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         try {
           FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
           NpmPackage npm = pcm.loadPackage(VersionUtilities.packageForVersion(ver));
-          return new SimpleWorkerContext.SimpleWorkerContextBuilder(context.getModelContext()).withAllowLoadingDuplicates(true)
+          SimpleWorkerContext vc = new SimpleWorkerContext.SimpleWorkerContextBuilder(context.getModelContext()).withAllowLoadingDuplicates(true)
             .fromPackage(npm, ValidatorUtils.loaderForVersion(context.getModelContext(), ver), false);
+          vc.seal();
+          return vc;
         } catch (IOException e) {
           throw new UncheckedIOException(e);
         }

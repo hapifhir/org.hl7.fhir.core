@@ -121,17 +121,19 @@ public class BaseValidator {
    *   time it is needed, and the result kept on the validator. Nothing guards that: two threads can both read it, and
    *   one can see the "tried" flag set before the names are stored. additionalResourcesWarned makes the "could not
    *   read the registry" warning appear once for the life of the validator, also unguarded.
-   * - InstanceValidator.igProfileSelector: created when first needed, without a guard, and
-   *   ImplementationGuideProfileSelector keeps its caches (closures, igProfiles, constraints, allProfiles) in plain
-   *   IdentityHashMaps and a lazily filled list. Not safe for more than one thread.
    * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
    *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
    *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
    *   - ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
    *     engine and the fetcher are shared by every call that uses them.
-   *   - ValidatorSettings.certificates: CertificateScanner adds the certificate files it reads from the certificate
-   *     folders to the settings' map as it looks for a key (BundleValidator), and a settings object can be shared
-   *     by calls (the IG publisher has one for the build).
+   * - Todo: the services the application supplies. The tracker (IValidationProfileUsageTracker), the fetcher
+   *   (IValidatorResourceFetcher), the policy advisor (IValidationPolicyAdvisor) and the FHIRPath host services
+   *   (IHostApplicationServices) are one object each for the validator, and every call to validate() calls them, from
+   *   whatever thread it's on. None of the interfaces says that an implementation is called from more than one thread
+   *   at once, or what it's given to tell the calls apart, and the ones that exist were written for one thread (see
+   *   the entry on the policy advisor below for StandAloneValidatorFetcher). The interfaces need to say that an
+   *   implementation has to be thread safe once the validator is, and the implementations in core, the IG publisher
+   *   and kindling (ExampleInspector) need checking against that.
    * - Marks for one call kept on the Elements: InstanceValidator records on an Element that this call has already
    *   done something to it, as user data keyed by the frame's execution id (or the session id): the base64 check
    *   (VALIDATION_FLAG_BASE64), the xhtml outcome (XhtmlValidationOutcome), the contained id check
