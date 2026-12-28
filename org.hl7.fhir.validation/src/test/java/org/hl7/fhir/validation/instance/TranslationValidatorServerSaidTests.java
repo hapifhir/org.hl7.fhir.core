@@ -3,7 +3,7 @@ package org.hl7.fhir.validation.instance;
 import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -67,7 +67,7 @@ class TranslationValidatorServerSaidTests {
       server.setMessageId("TRANSLATION_WARNING_NOMAP_one");
       errors.add(server);
     }
-    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), errors, stack, cc);
+    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSession(), errors), errors, stack, cc);
     errors.remove(server);
     return errors;
   }

@@ -4,7 +4,7 @@ import org.hl7.fhir.model.ModelContext;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
 import org.hl7.fhir.utilities.npm.NpmPackage;
@@ -66,7 +66,7 @@ class ViewDefinitionValidatorTests {
 
   private static List<ValidationMessage> validate(String json) {
     List<ValidationMessage> messages = new ArrayList<>();
-    validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
+    validator.validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
         FhirFormat.JSON);
     return messages;
   }

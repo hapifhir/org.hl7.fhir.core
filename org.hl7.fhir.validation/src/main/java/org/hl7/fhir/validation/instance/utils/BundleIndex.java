@@ -1,7 +1,7 @@
 package org.hl7.fhir.validation.instance.utils;
 
 import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.utilities.UserDataNames;
+import org.hl7.fhir.validation.ValidatorSession;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -11,17 +11,17 @@ import java.util.*;
  * An index of the entries in a bundle, so that references between entries can be
  * resolved without walking the entry list.
  *
- * The index is built once per bundle, as soon as the validator sees the bundle, and
- * stored in the bundle's user data. Everything that navigates the bundle should get
- * it from {@link #forBundle(Element)}.
+ * The index is built once per bundle in a session, as soon as the validator sees the
+ * bundle, and kept in the session (by the identity of the bundle). Everything that
+ * navigates the bundle should get it from {@link #forBundle(ValidatorSession, Element)}.
  *
- * Note that this is built off the bundle as it is when the index is built - the
- * validator doesn't change the bundle, so the index doesn't get out of date.
+ * Note that this is built off the bundle as it is when the index is built - content
+ * doesn't change during a session, so the index doesn't get out of date.
  *
- * Threading: the index is built by {@link #startBuilding(Element)} - currently on the
- * calling thread, but it's set up so that the build can move to another thread. What's
- * stored in the bundle's user data is a future; startBuilding puts it there before the
- * build starts, and {@link #forBundle(Element)} waits for it. The build only reads the
+ * Threading: the index is built by {@link #startBuilding(ValidatorSession, Element)} -
+ * currently on the calling thread, but it's set up so that the build can move to another
+ * thread. What's kept in the session is a future; startBuilding puts it there before the
+ * build starts, and {@link #forBundle(ValidatorSession, Element)} waits for it. The build only reads the
  * bundle, and a finished index is never changed (the lists it returns are unmodifiable),
  * so once built, it's safe to use from any thread. (Reading an Element from more than one
  * thread relies on NamedItemList and Property building their caches safely)
@@ -40,17 +40,17 @@ public class BundleIndex {
    * Start building the index for the bundle, if that hasn't already been started. Call this
    * as soon as the bundle is seen
    */
-  public static void startBuilding(Element bundle) {
-    getOrStart(bundle);
+  public static void startBuilding(ValidatorSession session, Element bundle) {
+    getOrStart(session, bundle);
   }
 
   /**
    * Get the index for the bundle: waits for it if it's being built, or builds it now if
    * no one has started building it
    */
-  public static BundleIndex forBundle(Element bundle) {
+  public static BundleIndex forBundle(ValidatorSession session, Element bundle) {
     try {
-      return getOrStart(bundle).join();
+      return getOrStart(session, bundle).join();
     } catch (CompletionException e) {
       if (e.getCause() instanceof RuntimeException) {
         throw (RuntimeException) e.getCause();
@@ -62,18 +62,15 @@ public class BundleIndex {
     }
   }
 
-  @SuppressWarnings("unchecked")
-  private static CompletableFuture<BundleIndex> getOrStart(Element bundle) {
-    CompletableFuture<BundleIndex> future = (CompletableFuture<BundleIndex>) bundle.getUserData(UserDataNames.validator_bundle_index);
-    if (future != null) {
-      return future;
-    }
+  private static CompletableFuture<BundleIndex> getOrStart(ValidatorSession session, Element bundle) {
+    Map<Element, CompletableFuture<BundleIndex>> indexes = session.getBundleIndexes();
+    CompletableFuture<BundleIndex> future;
     boolean mine = false;
-    synchronized (bundle) {
-      future = (CompletableFuture<BundleIndex>) bundle.getUserData(UserDataNames.validator_bundle_index);
+    synchronized (indexes) { // it's a synchronized map, so this is the lock its own methods take
+      future = indexes.get(bundle);
       if (future == null) {
         future = new CompletableFuture<>();
-        bundle.setUserData(UserDataNames.validator_bundle_index, future);
+        indexes.put(bundle, future);
         mine = true;
       }
     }

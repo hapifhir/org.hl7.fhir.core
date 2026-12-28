@@ -99,8 +99,8 @@ import java.util.*;
  *   addFormatCommentsPost(), copyFormatComments() and addDefinition() throw IllegalStateException, and on a 
  *   frozen object getFormatCommentsPre() and getFormatCommentsPost() return unmodifiable lists.</li>
  * <li><b>Not covered by freezing:</b> the resource that a reference points to (BaseReference.getResource(): it's 
- *   not part of the tree), the bytes in the array that Base64BinaryType.getValue() returns, and the list that 
- *   getValidationInfo() returns and its entries. Don't change these on a shared tree. Nor are lists, iterators 
+ *   not part of the tree), the bytes in the array that Base64BinaryType.getValue() returns, and whether the
+ *   entries of getValidationInfo() say valid (which is safe to set on a shared tree). Don't change the others on a shared tree. Nor are lists, iterators 
  *   and maps obtained from the XHTML of a narrative before it was frozen (see XhtmlNode.freeze()).</li>
  * <li><b>Dates</b>: getValue() on a frozen date type returns a copy of its Date. But a Date that was passed to 
  *   setValue(), or got from getValue(), before the object was frozen is the one it holds: don't change it.</li>
@@ -171,9 +171,13 @@ public abstract class Base implements Serializable, IBase, IElement {
       java.util.concurrent.atomic.AtomicReferenceFieldUpdater.newUpdater(Base.class, Map.class, "userData");
 
   /**
-   * 4. Post Validation Definition information
+   * 4. Post Validation Definition information. The list is never changed once it's here: adding to it replaces it
+   * with a longer one (see addDefinition), so it can be read while another thread adds to it
    */
-  private transient List<ValidationInformation> validationInfo;
+  private transient volatile List<ValidationInformation> validationInfo;
+  @SuppressWarnings("rawtypes")
+  private static final java.util.concurrent.atomic.AtomicReferenceFieldUpdater<Base, List> VALIDATION_INFO =
+      java.util.concurrent.atomic.AtomicReferenceFieldUpdater.newUpdater(Base.class, List.class, "validationInfo");
 
   /**
    * 5. comment support - some formats carry comments, and they are captured here
@@ -1330,12 +1334,7 @@ public abstract class Base implements Serializable, IBase, IElement {
       }
     }
     if (options.contains(CopyObjectOptions.VALIDATION_INFO)) {
-      if (validationInfo != null) {
-        dst.validationInfo = new ArrayList<>();
-        dst.validationInfo.addAll(validationInfo);
-      } else {
-        dst.validationInfo = null;
-      }
+      dst.validationInfo = validationInfo; // the list is never changed, so it can be shared (as its entries always were)
     }
   }
 
@@ -1343,7 +1342,15 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   //region Validation Information
 
-  // todo: make this freezeable or return a copy in getValidationInfo
+  // The record of what the validator found when it validated this element: which definitions (of which profiles)
+  // it matched the element to, and whether the element is valid against each. It's kept here, on the content, so
+  // that whoever has the content afterwards can process it (FHIRPath's slice() function, scoring, rendering).
+  //
+  // This is the one thing the validator writes to content that other threads may be reading or validating at the
+  // same time, so it is thread safe: the list is replaced, never changed, when an entry is added, an entry's
+  // definitions never change, and its validity is a volatile field. There is one entry for a given structure,
+  // definition and mode however many times (or from however many threads) the element is validated against it,
+  // and its validity is what the validation that finished last found.
 
   /** true if the validator has recorded any definition matches on this element */
   public boolean hasValidationInfo() {
@@ -1351,9 +1358,26 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   /**
-   * The definitions the validator matched this element to (or null if there are none). Being 
-   * listed doesn't mean the element conforms - check isValid on the entries; some entries are 
-   * noted in the course of slice matching
+   * The definitions the validator matched this element to (or null if there are none). Being
+   * listed doesn't mean the element conforms - check isValid on the entries; some entries are
+   * noted in the course of slice matching. The list can't be modified, and it doesn't change:
+   * if the validator adds an entry, a later call returns a new list.
+   * <p>
+   * <b>This is built up over every validation of the content, not just the last one.</b> Each time the
+   * validator validates this element it adds the definitions it matched that aren't already here, and sets
+   * whether the element is valid on the ones it checked. Nothing is ever taken out. So what is here is
+   * everything any validation has matched the element to, against any profile, and an entry that the
+   * latest validation didn't reach still says what an earlier one found.
+   * <p>
+   * <b>The validation settings can change what is recorded</b>: which profiles the content is validated
+   * against, and whether it's found to be valid (what is checked, and how strictly, depends on the
+   * settings). Entries from validations with different settings are not told apart here.
+   * <p>
+   * How to manage that is for the application: this is only as meaningful as the set of validations that
+   * built it. An application that validates content once, or always the same way, can read it as is. One
+   * that validates the same content in different ways, and needs to know which validation an entry came
+   * from, should read this after each validation, or validate a copy (copies don't carry this unless
+   * they're asked to)
    */
   public List<ValidationInformation> getValidationInfo() {
     return validationInfo;
@@ -1362,8 +1386,9 @@ public abstract class Base implements Serializable, IBase, IElement {
   /** the recorded definition matches that come from the given profile (matched by instance identity) */
   public List<ValidationInformation>  getValidationInfoForProfile(StructureDefinition profile) {
     List<ValidationInformation> ret = new ArrayList<ValidationInformation>();
-    if (validationInfo != null) {
-      for (ValidationInformation v : validationInfo) {
+    List<ValidationInformation> list = validationInfo;
+    if (list != null) {
+      for (ValidationInformation v : list) {
         if (v.getStructure() == profile) {
           ret.add(v);
         }
@@ -1373,31 +1398,45 @@ public abstract class Base implements Serializable, IBase, IElement {
   }
 
   /**
-   * Record that the validator matched this element to the given definition. Registering the 
-   * same structure/definition/mode again returns the existing record rather than duplicating it
+   * Record that the validator matched this element to the given definition. Registering the
+   * same structure/definition/mode again returns the existing record rather than duplicating it,
+   * and that includes two threads registering it at the same time: they get the same record
    */
   public ValidationInformation addDefinition(StructureDefinition structure, ElementDefinition defn, ValidationInformation.ValidationMode mode) {
     checkNotFrozen();
-    if (validationInfo == null) {
-      validationInfo = new ArrayList<>();
-    }
-    for (ValidationInformation t : validationInfo) {
-      if (t.getStructure() == structure && t.getDefinition() == defn && t.getReason() == mode.getReason() && t.getSource() == mode.getSource()) {
-        return t;
+    ValidationInformation vi = null;
+    while (true) {
+      List<ValidationInformation> list = validationInfo;
+      if (list != null) {
+        for (ValidationInformation t : list) {
+          if (t.getStructure() == structure && t.getDefinition() == defn && t.getReason() == mode.getReason() && t.getSource() == mode.getSource()) {
+            return t;
+          }
+        }
       }
+      if (vi == null) {
+        vi = new ValidationInformation(structure, defn, mode);
+      }
+      List<ValidationInformation> longer = new ArrayList<>(list == null ? 1 : list.size() + 1);
+      if (list != null) {
+        longer.addAll(list);
+      }
+      longer.add(vi);
+      if (VALIDATION_INFO.compareAndSet(this, list, Collections.unmodifiableList(longer))) {
+        return vi;
+      }
+      // another thread added an entry in the meantime: look again, as it may be this one
     }
-    ValidationInformation vi = new ValidationInformation(structure, defn, mode);
-    this.validationInfo.add(vi);
-    return vi;
   }
 
   /** true if the validator has matched this element to at least one definition, and it is valid against all of them */
   public boolean isValid() {
-    if (!hasValidationInfo()) {
+    List<ValidationInformation> list = validationInfo;
+    if (list == null) {
       return false;
     } else {
       boolean valid = true;
-      for (ValidationInformation t : validationInfo) {
+      for (ValidationInformation t : list) {
         if (!t.isValid()) {
           valid = false;
         }
@@ -1408,9 +1447,26 @@ public abstract class Base implements Serializable, IBase, IElement {
 
   /** true if the validator has already recorded a match of this element to the given definition (used to break validation cycles) */
   public boolean hasValidated(StructureDefinition sd, ElementDefinition ed) {
-    if (validationInfo != null) {
-      for (ValidationInformation vi : validationInfo) {
+    List<ValidationInformation> list = validationInfo;
+    if (list != null) {
+      for (ValidationInformation vi : list) {
         if (vi.getDefinition()  == ed && vi.getStructure() == sd) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * true if the validator matched this element to the named slice in the profile (matched by instance identity).
+   * This is what FHIRPath's slice() function asks
+   */
+  public boolean hasSlice(StructureDefinition sd, String sliceName) {
+    List<ValidationInformation> list = validationInfo;
+    if (list != null) {
+      for (ValidationInformation vi : list) {
+        if (vi.getStructure() == sd && vi.getDefinition() != null && sliceName.equals(vi.getDefinition().getSliceName())) {
           return true;
         }
       }

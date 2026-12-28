@@ -118,7 +118,7 @@ public class JsonParser extends ParserBase {
       nEd.addType().setCode(type);
       nEd.setMax(obj.getProperties().get(0).getValue().isJsonArray() ? "*" : "1"); 
     }
-    Element result = new Element(type, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities())).setFormat(FhirFormat.JSON);
+    Element result = new Element(type, new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.JSON);
     result.setPath(type);
     checkObject(focusFragment.getErrors(), obj, result, path);
     result.setType(type);
@@ -218,7 +218,7 @@ public class JsonParser extends ParserBase {
       name = sd.getType();
       path = statedPath == null ? sd.getTypeTail() : statedPath;
     }
-    baseElement = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities())).setFormat(FhirFormat.JSON);
+    baseElement = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.JSON);
     baseElement.setResourceDefinition(object.asString("resourceDefinition"));
     checkObject(errors, object, baseElement, path);
     baseElement.markLocation(line(object), col(object));
@@ -283,7 +283,7 @@ public class JsonParser extends ParserBase {
         } else if (e.getTag() == 0) {
           StructureDefinition sd = element.getProperty().isLogical() ? StructureDefinitionUtilities.fetchByJsonName(context, e.getName()) : null;
           if (sd != null) {
-            Property property = new Property(context, sd.getSnapshot().getElementFirstRep(), sd, element.getProperty().getUtils());
+            Property property = new Property(context, sd.getSnapshot().getElementFirstRep(), sd);
             parseChildItem(errors, path, children, element, property);
           } else if ("fhir_comments".equals(e.getName()) && (VersionUtilities.isR2BVer(context.getFHIRVersion()) || VersionUtilities.isR2Ver(context.getFHIRVersion()))) {
             if (!e.getValue().isJsonArray()) {
@@ -355,7 +355,7 @@ public class JsonParser extends ParserBase {
           if (type == null) {
             logError(errors, ValidationMessage.NO_RULE_DATE, line(je), col(je), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE, describeType(je), property.getName(), property.typeSummary()), IssueSeverity.ERROR);
           } else if (property.hasType(type)) {
-            Property np = new Property(property.getContext(), property.getDefinition(), property.getStructure(), property.getUtils(), type);
+            Property np = new Property(property.getContext(), property.getDefinition(), property.getStructure(), type);
             parseChildPrimitive(errors, jp, getJsonPropertyByName(property.getUnderscoreJsonName(), children), context, np, path, property.getName(), false);
           } else {
             logError(errors, ValidationMessage.NO_RULE_DATE, line(je), col(je), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE_WRONG, describeType(je), property.getName(), type, property.typeSummary()), IssueSeverity.ERROR);
@@ -484,10 +484,10 @@ public class JsonParser extends ParserBase {
               if (type == null) {
                 logError(errors, ValidationMessage.NO_RULE_DATE, line(pv.getValue()), col(pv.getValue()), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE, describeType(pv.getValue()), propV.getName(), propV.typeSummary()), IssueSeverity.ERROR);
               } else if (propV.hasType(type)) {
-                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getUtils(), type);
+                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), type);
                 ok = true;
               } else if (propV.getDefinition().getTypeList().size() == 1 && propV.typeIsConsistent(type)) {
-                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getUtils(), propV.getType());
+                pvl = new Property(propV.getContext(), propV.getDefinition(), propV.getStructure(), propV.getType());
                 ok = true;
               } else {
                 logError(errors, ValidationMessage.NO_RULE_DATE, line(pv.getValue()), col(pv.getValue()), path, IssueType.STRUCTURE, this.context.formatMessage(I18nConstants.UNRECOGNISED_PROPERTY_TYPE_WRONG, describeType(pv.getValue()), propV.getName(), type, propV.typeSummary()), IssueSeverity.ERROR);
@@ -745,7 +745,7 @@ public class JsonParser extends ParserBase {
       if (sd == null) {
         logError(errors, ValidationMessage.NO_RULE_DATE, line(res), col(res), npath, IssueType.INVALID, context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, name), IssueSeverity.FATAL);			    
       } else {
-        parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd, this.getProfileUtilities()), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
+        parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
         parent.setType(name);
         parseChildren(errors, npath, res, parent, true, null);
       }

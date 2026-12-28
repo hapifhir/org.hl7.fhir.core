@@ -86,32 +86,6 @@ import java.util.*;
 
 public class Element extends Base implements NamedItem {
 
-  public class SliceDefinition {
-
-    private StructureDefinition profile;
-    private ElementDefinition definition;
-    private ElementDefinition slice;
-
-    public SliceDefinition(StructureDefinition profile, ElementDefinition definition, ElementDefinition slice) {
-      this.profile = profile;
-      this.definition = definition;
-      this.slice = slice;
-    }
-
-    public StructureDefinition getProfile() {
-      return profile;
-    }
-
-    public ElementDefinition getDefinition() {
-      return definition;
-    }
-
-    public ElementDefinition getSlice() {
-      return slice;
-    }
-
-  }
-
   private static final HashSet<String> extensionList = new HashSet<>(Arrays.asList("extension", "modifierExtension"));
 
   public enum SpecialElement {
@@ -167,16 +141,13 @@ public class Element extends Base implements NamedItem {
 	private String explicitType; // for xsi:type attribute
 	private Element parent; // the element whose child list this is in: kept by ChildList
 	private String path;
-	private List<ValidationMessage> messages;
 	private boolean prohibited;
 	private boolean required;
-  private int instanceId;
   private boolean isNull;
   private Base source;
   private boolean ignorePropertyOrder;
   private FhirFormat format;
   private Object nativeObject;
-  private List<SliceDefinition> sliceDefinitions;
   private boolean elided;
   @Getter @Setter private String resourceDefinition;
   
@@ -835,33 +806,6 @@ public class Element extends Base implements NamedItem {
     this.line = src.line();
     this.col = src.col(); 
     return this;
-  }
-
-	public void clearDecorations() {
-	  clearUserData(UserDataNames.rendering_xml_decorations);
-	  if (children != null) {
-	    for (Element e : children) {
-	      e.clearDecorations();
-	    }
-	  }
-	}
-	
-	public void markValidation(StructureDefinition profile, ElementDefinition definition) {
-	  @SuppressWarnings("unchecked")
-    List<ElementDecoration> decorations = (List<ElementDecoration>) getUserData(UserDataNames.rendering_xml_decorations);
-	  if (decorations == null) {
-	    decorations = new ArrayList<>();
-	    setUserData(UserDataNames.rendering_xml_decorations, decorations);
-	  }
-	  decorations.add(new ElementDecoration(DecorationType.TYPE, profile.getWebPath(), definition.getPath()));
-	  if (definition.getId() != null && tail(definition.getId()).contains(":")) {
-    String[] details = tail(definition.getId()).split(":");
-	    decorations.add(new ElementDecoration(DecorationType.SLICE, null, details[1]));
-	  }
-	}
-	
-  private String tail(String id) {
-    return id.contains(".") ? id.substring(id.lastIndexOf(".")+1) : id;
   }
 
   public Element getNamedChild(String name) {
@@ -1598,21 +1542,6 @@ public class Element extends Base implements NamedItem {
     this.path = path;
   }  
   
-  public void addMessage(ValidationMessage vm) {
-    if (messages == null) {
-      messages = new ArrayList<>();
-    }
-    messages.add(vm);
-  }
-
-  public boolean hasMessages() {
-    return messages != null && !messages.isEmpty();
-  }
-
-  public List<ValidationMessage> getMessages() {
-    return messages;
-  }
-
   public void removeChild(String name) {
     if (children != null && children.removeIf(n -> name.equals(n.getName()))) {
       children.clearMap();
@@ -1655,15 +1584,6 @@ public class Element extends Base implements NamedItem {
     }
     return count;
   }
-
-  public int getInstanceId() {
-    return instanceId;
-  }
-
-  public void setInstanceId(int instanceId) {
-    this.instanceId = instanceId;
-  }
-
 
   @Override
   public boolean hasValidationInfo() {
@@ -1719,33 +1639,6 @@ public class Element extends Base implements NamedItem {
       }
     }
     
-  }
-
-  private String msgCounts() {
-    int e = 0;
-    int w = 0;
-    int h = 0;
-    for (ValidationMessage msg : messages) {
-      switch (msg.getLevel()) {
-      case ERROR:
-        e++;
-        break;
-      case FATAL:
-        e++;
-        break;
-      case INFORMATION:
-        h++;
-        break;
-      case NULL:
-        break;
-      case WARNING:
-        w++;
-        break;
-      default:
-        break;      
-      }
-    }
-    return "e:"+e+",w:"+w+",h:"+h;
   }
 
   public void populatePaths(String path) {
@@ -1858,10 +1751,8 @@ public class Element extends Base implements NamedItem {
     dest.explicitType = explicitType;
     // dest has no parent: a copy is the root of a tree of its own, until it's added to one
     dest.path = path;
-    dest.messages = null;
     dest.prohibited = prohibited;
     dest.required = required;
-    dest.instanceId = instanceId;
     dest.isNull = isNull;
     dest.source = source;
     dest.format = format;
@@ -2016,24 +1907,6 @@ public class Element extends Base implements NamedItem {
       }
       children.removeAll(rem);
     }
-  }
-
-  public void addSliceDefinition(StructureDefinition profile, ElementDefinition definition, ElementDefinition slice) {
-    if (sliceDefinitions == null) {
-      sliceDefinitions = new ArrayList<>();
-    }
-    sliceDefinitions.add(new SliceDefinition(profile, definition, slice));
-  }
-
-  public boolean hasSlice(StructureDefinition sd, String sliceName) {
-    if (sliceDefinitions != null) {
-      for (SliceDefinition def : sliceDefinitions) {
-        if (def.profile == sd && sliceName.equals(def.definition.getSliceName())) {
-          return true;
-        }
-      }
-    }
-    return false;
   }
 
   public FhirPublication getFHIRPublicationVersion() {

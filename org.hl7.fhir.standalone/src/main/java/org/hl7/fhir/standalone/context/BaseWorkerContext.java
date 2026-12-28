@@ -112,10 +112,15 @@ import javax.annotation.Nonnull;
 
 public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager {
   private static volatile boolean allowedToIterateTerminologyResources;
-  // changed only while holding lock, with the analyses (so a store that checks it can't miss a change); volatile, so
-  // that getDefinitionsVersion() sees the current value without taking the lock
+  // changed only while holding lock; volatile, so that getDefinitionsVersion() sees the current value without
+  // taking the lock
   private volatile long definitionsVersion = 0;
-  private Map<String, Object> analyses = new HashMap(); // only used while holding lock
+  // The analyses have a lock of their own - the map itself - and not the context's lock, which is held while a
+  // resource is loaded: getting an analysis is done all the time, from every thread, and mustn't wait for that.
+  // A change to the definitions increases the version and then clears the map (taking this lock inside the
+  // context's lock), and a store that checks the version does the check and the store holding this lock, so it
+  // can't miss a change: either the version had already changed (and nothing is stored), or the clear comes after
+  private final Map<String, Object> analyses = new HashMap(); // only used while holding its own lock
 
   @Getter
   protected final IModelContext modelContext;
@@ -4779,7 +4784,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private void definitionsChanged() {
     synchronized (lock) {
       definitionsVersion++;
-      analyses.clear();
+      synchronized (analyses) {
+        analyses.clear();
+      }
     }
   }
 
@@ -4789,16 +4796,16 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void storeAnalysis(Class className, Object analysis) {
-    synchronized (lock) {
+    synchronized (analyses) {
       analyses.put(className.getName(), analysis);
     }
   }
 
   @Override
   public void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
-    synchronized (lock) {
-      // checked and stored together, holding the lock that a change takes: a change either happened before this (and the
-      // version differs), or comes after (and clears it)
+    synchronized (analyses) {
+      // checked and stored together, holding the lock that a change takes to clear the analyses (after it has changed
+      // the version): a change either happened before this (and the version differs), or its clear comes after
       if (definitionsVersion == startingDefinitionsVersion) {
         analyses.put(className.getName(), analysis);
       }
@@ -4806,7 +4813,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public Object retrieveAnalysis(Class className) {
-    synchronized (lock) {
+    synchronized (analyses) {
       return analyses.get(className.getName());
     }
   }

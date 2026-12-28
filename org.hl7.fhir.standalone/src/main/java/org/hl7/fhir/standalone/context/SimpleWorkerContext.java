@@ -58,7 +58,6 @@ import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.context.PackageResourceLoader;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
 import org.hl7.fhir.services.validation.IResourceValidator;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.HTMLClientLogger;
@@ -100,8 +99,8 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 
   @Deprecated(forRemoval = true)
   public interface IValidatorFactory {
-    IResourceValidator makeValidator(IWorkerContext ctxt, ValidatorSession session) throws FHIRException;
-    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager, ValidatorSession session) throws FHIRException;
+    IResourceValidator makeValidator(IWorkerContext ctxt) throws FHIRException;
+    IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager) throws FHIRException;
   }
 
   public class InternalCanonicalResourceProxy extends CanonicalResourceProxy {
@@ -1121,6 +1120,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   public IResourceValidator newValidator() throws FHIRException {
     if (validatorFactory == null)
       throw new Error(formatMessage(I18nConstants.NO_VALIDATOR_CONFIGURED));
-    return validatorFactory.makeValidator(this, xverManager, null).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
+    return validatorFactory.makeValidator(this, xverManager).setJurisdiction(JurisdictionUtilities.getJurisdictionCodingFromLocale(Locale.getDefault().getCountry()));
   }
 }

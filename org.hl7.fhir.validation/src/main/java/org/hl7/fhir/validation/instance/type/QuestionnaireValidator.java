@@ -238,18 +238,19 @@ public class QuestionnaireValidator extends BaseValidator {
         ValueSet vs = context.findTxResource(ValueSet.class, url, ElementModelUtilities.getVersionResolutionRules(item.getNamedChild("answerValueSet")));
         if (vs != null && vs.hasExtension(ExtensionDefinitions.EXT_VALUESET_PARAMETER)) {
           List<Element> list = item.getNamedChild("answerValueSet").getExtensions(ExtensionDefinitions.EXT_BINDING_PARAMETER);
+          Set<Element> matched = Collections.newSetFromMap(new IdentityHashMap<>()); // the binding parameters that have a value set parameter
           for (Extension ve : vs.getExtensionsByUrl(ExtensionDefinitions.EXT_VALUESET_PARAMETER)) {
             if (ve.hasExtension("name")) {
               Element be = findBindingParameter(list, ve.getExtensionString("name"));
               if (rule(frame, errors, "2025-03-22", IssueType.BUSINESSRULE, ns, be != null, I18nConstants.VALUESET_PARAMETER_MISSING_BINDING_PARAMETER, vs.getVersionedUrl(), ve.getExtensionString("name"))) {
-                be.setUserData(UserDataNames.matchingParameter, ve);
+                matched.add(be);
               } else {
                 ok = false;
               }
             }
           }
           for (Element ext : list) {
-            if (!ext.hasUserData(UserDataNames.matchingParameter)) {
+            if (!matched.contains(ext)) {
               String name = ext.getExtensionString("name");
               warning(frame, errors, "2025-03-22", IssueType.BUSINESSRULE, ns, Utilities.existsInList(name, 
                   "abstract", "activeOnly", "check-system-version", "check-valueset-version", "context", "contextDirection", "count", "date", "default-valueset-version", "designation", "displayLanguage", "exclude-system", "excludeNested",

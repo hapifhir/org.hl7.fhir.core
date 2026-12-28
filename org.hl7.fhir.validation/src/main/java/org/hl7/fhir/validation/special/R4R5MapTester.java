@@ -23,7 +23,7 @@ import org.hl7.fhir.services.fml.ResolvedGroup;
 import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.IdStatus;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -162,7 +162,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 
   private InstanceValidator validator;
   private ValidatorSettings validatorSettings;
-  private final ValidatorSession validatorSession = new ValidatorSession();
+  private ValidatorSession validatorSession;
 
   private StringBuilder validationLog;
 
@@ -193,6 +193,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
     validator = new InstanceValidator(context, null, null);
     validator.setFetcher(this);
     validatorSettings = new ValidatorSettings();
+    validatorSession = new ValidatorSession(validatorSettings);
     validatorSettings.setSuppressLoincSnomedMessages(true);
     validatorSettings.setResourceIdRule(IdStatus.REQUIRED);
     validatorSettings.setBpWarnings(BestPracticeWarningLevel.Warning);
@@ -374,7 +375,7 @@ public class R4R5MapTester implements IValidatorResourceFetcher {
 
     try {
       List<ValidationMessage> r5validationErrors = new ArrayList<ValidationMessage>();
-      validator.validate(new ValidationFrame(validatorSettings, validatorSession, r5validationErrors), r5);
+      validator.validate(new ValidationFrame(validatorSession, r5validationErrors), r5);
       boolean valid = true;
       for (ValidationMessage vm : r5validationErrors) {
         if (vm.isError()) {

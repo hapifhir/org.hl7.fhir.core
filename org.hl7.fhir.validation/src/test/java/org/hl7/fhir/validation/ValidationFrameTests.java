@@ -4,7 +4,7 @@ import org.hl7.fhir.model.core.ElementDefinition.ConstraintSeverity;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.ValidationFrame.ExecutedInvariant;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 class ValidationFrameTests {
 
   private static ValidationFrame frame() {
-    return new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), new ArrayList<>());
+    return new ValidationFrame(new ValidatorSession(), new ArrayList<>());
   }
 
   @Test

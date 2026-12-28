@@ -83,7 +83,7 @@ public class Manager {
   }
   
   public static Element build(IWorkerContext context, StructureDefinition sd, ProfileUtilities profileUtilities) {
-    Property p = new Property(context, sd.getSnapshot().getElementFirstRep(), sd, profileUtilities);
+    Property p = new Property(context, sd.getSnapshot().getElementFirstRep(), sd);
     Element e = new Element(p.getName(), p);
     e.setPath(sd.getType());
     return e;

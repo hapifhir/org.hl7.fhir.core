@@ -5,7 +5,7 @@ import org.hl7.fhir.model.core.CodeableConcept;
 import org.hl7.fhir.model.core.ConceptMap;
 import org.hl7.fhir.model.core.ConceptMap.ConceptMapGroupComponent;
 import org.hl7.fhir.model.core.Enumerations.ConceptMapRelationship;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -41,7 +41,7 @@ class TranslationValidatorIndexTests {
     cc.addCoding().setSystem(source).setCode("x");
     cc.addCoding().setSystem(target).setCode("y");
     List<ValidationMessage> errors = new ArrayList<>();
-    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors), errors, org.mockito.Mockito.mock(NodeStack.class), cc);
+    tv.checkCodeableConcept(new ValidationFrame(new ValidatorSession(), errors), errors, org.mockito.Mockito.mock(NodeStack.class), cc);
     return errors;
   }
 

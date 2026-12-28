@@ -36,6 +36,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.*;
+import org.hl7.fhir.model.ValidationInformation;
+import org.hl7.fhir.services.conformance.profile.StructureChildren;
+import org.hl7.fhir.utilities.ElementDecoration.DecorationType;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
@@ -239,7 +242,7 @@ public class XmlParser extends ParserBase {
       return null;
     }
 
-    Element result = new Element(element.getLocalName(), new Property(context, sd.getSnapshot().getElementList().get(0), sd, getProfileUtilities())).setFormat(FhirFormat.XML);
+    Element result = new Element(element.getLocalName(), new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.XML);
     result.setResourceDefinition(rd);
     result.setPath(element.getLocalName());
     checkElement(errors, element, result, path, result.getProperty(), false);
@@ -346,7 +349,7 @@ public class XmlParser extends ParserBase {
     if (typeTail != null) {
       ed = sd.getSnapshot().getElementByPath(typeName);
     }
-    Element result = new Element(base.getLocalName(), new Property(context, ed, sd, getProfileUtilities())).setFormat(FhirFormat.XML).setNativeObject(base);
+    Element result = new Element(base.getLocalName(), new Property(context, ed, sd)).setFormat(FhirFormat.XML).setNativeObject(base);
     result.setPath(base.getLocalName());
     String path = "/"+pathPrefix(base.getNamespaceURI())+base.getLocalName();
     checkElement(errors, base, result, path, result.getProperty(), false);
@@ -610,29 +613,13 @@ public class XmlParser extends ParserBase {
   }
 
 
-  // sort properties according to their name longest first, so .requestOrganizationReference comes
-  // first before .request[x], and therefore the longer property names get evaluated first
-  private static final Comparator<Property> LONGEST_NAME_FIRST = new Comparator<Property>() {
-    @Override
-    public int compare(Property o1, Property o2) {
-      return o2.getName().length() - o1.getName().length();
-    }
-  };
-
   /**
-   * The order depends only on the list, never on the node being matched, and getChildProperties
-   * hands back the same list instance each time, so this is computed once per property list for
-   * the life of the ProfileUtilities rather than once per child element parsed.
+   * The properties have to be tried longest name first, so that .requestOrganizationReference comes before
+   * .request[x]. The order depends only on the list, never on the node being matched, and the lists that
+   * getChildProperties hands back already know it (see StructureChildren), so nothing is sorted here for them
    */
   private List<Property> sortedByLongestNameFirst(List<Property> properties) {
-    Map<List<Property>, List<Property>> cache = getProfileUtilities().getCachedSortedPropertyList();
-    List<Property> sorted = cache.get(properties);
-    if (sorted == null) {
-      sorted = new ArrayList<Property>(properties);
-      Collections.sort(sorted, LONGEST_NAME_FIRST);
-      cache.put(properties, sorted);
-    }
-    return sorted;
+    return StructureChildren.longestNameFirst(properties);
   }
 
   private Property getElementProp(List<Property> properties, String nodeName, String namespace) {
@@ -706,7 +693,7 @@ public class XmlParser extends ParserBase {
     StructureDefinition sd = context.fetchResource(StructureDefinition.class, ProfileUtilities.sdNs(name, null), VersionResolutionRules.defaultRule());
     if (sd == null)
       throw new FHIRFormatError(context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, res.getLocalName()));
-    parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd, getProfileUtilities()), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
+    parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
     parent.setType(name);
     parseChildren(errors, res.getLocalName(), res, parent);
   }
@@ -890,11 +877,19 @@ public class XmlParser extends ParserBase {
     }
     if (!(isElideElements() && element.isElided())) {
       if (showDecorations) {
-        @SuppressWarnings("unchecked")
-        List<ElementDecoration> decorations = (List<ElementDecoration>) element.getUserData(UserDataNames.rendering_xml_decorations);
-        if (decorations != null)
-          for (ElementDecoration d : decorations)
-            xml.decorate(d);
+        // what the validator found when it validated the element: the definitions it matched it to (and the slice,
+        // where the definition is one)
+        List<ValidationInformation> matches = element.getValidationInfo();
+        if (matches != null) {
+          for (ValidationInformation vi : matches) {
+            if (vi.getStructure() != null && vi.getDefinition() != null) {
+              xml.decorate(new ElementDecoration(DecorationType.TYPE, vi.getStructure().getWebPath(), vi.getDefinition().getPath()));
+              if (vi.getDefinition().hasSliceName()) {
+                xml.decorate(new ElementDecoration(DecorationType.SLICE, null, vi.getDefinition().getSliceName()));
+              }
+            }
+          }
+        }
       }
       for (String s : element.getComments()) {
         xml.comment(s, true);

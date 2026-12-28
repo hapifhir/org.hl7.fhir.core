@@ -10,7 +10,7 @@ import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRLexer.FHIRLexerException;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
@@ -203,7 +203,7 @@ class StructureMapConstantCheckTests {
   }
 
   private ValidationContext valContext(List<ValidationMessage> errors) {
-    return new ValidationContext(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), errors));
+    return new ValidationContext(new ValidationFrame(new ValidatorSession(), errors));
   }
 
   private StructureMapValidator newValidator(SimpleWorkerContext context, FHIRPathEngine engine) {

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -118,9 +119,9 @@ class ProfileUtilitiesAdditionalBindingTest {
     Method method = ProfileUtilities.class.getDeclaredMethod("updateFromDefinition",
         ElementDefinition.class, ElementDefinition.class, String.class, boolean.class, String.class,
         StructureDefinition.class, StructureDefinition.class, String.class, MappingAssistant.class,
-        boolean.class);
+        boolean.class, List.class);
     method.setAccessible(true);
     method.invoke(profileUtilities, base, differential, "test", false,
-        "http://example.org/StructureDefinition/test", baseSD, derivedSD, PATH, mappings, false);
+        "http://example.org/StructureDefinition/test", baseSD, derivedSD, PATH, mappings, false, new ArrayList<StructureDefinition>());
   }
 }

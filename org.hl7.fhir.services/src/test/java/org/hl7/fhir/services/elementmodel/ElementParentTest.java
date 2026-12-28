@@ -79,7 +79,6 @@ class ElementParentTest {
     leaf.removeChild("extension");
     leaf.removeChild(new Element("extension"));
     leaf.sortChildren((a, b) -> 0);
-    leaf.clearDecorations();
     leaf.clear();
   }
 

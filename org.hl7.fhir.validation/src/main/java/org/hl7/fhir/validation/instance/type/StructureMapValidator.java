@@ -38,7 +38,10 @@ import org.hl7.fhir.validation.instance.utils.ValidationContext;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Slf4j
 public class StructureMapValidator extends BaseValidator {
@@ -318,6 +321,10 @@ public class StructureMapValidator extends BaseValidator {
   private FHIRPathEngine fpe;
   private ProfileUtilities profileUtilities;
   private List<StructureMap> imports = new ArrayList<>();
+  // for the one map this validator is made to validate: the groups that have been validated, and the types of the
+  // parameters of a group as its callers pass them (for a group that doesn't state its own)
+  private final Set<Element> validatedGroups = Collections.newSetFromMap(new IdentityHashMap<>());
+  private final Map<Element, VariableSet> groupParameters = new IdentityHashMap<>();
 
   public StructureMapValidator(BaseValidator parent, FHIRPathEngine fpe, ProfileUtilities profileUtilities) {
     super(parent);
@@ -405,9 +412,9 @@ public class StructureMapValidator extends BaseValidator {
       fired = false;
       cc = 0;
       for (Element group : groups) {
-        if (!group.hasUserData(UserDataNames.map_validated)) {
-          if (hasInputTypes(group) || group.hasUserData(UserDataNames.map_parameters)) {
-            group.setUserData(UserDataNames.map_validated, true);
+        if (!validatedGroups.contains(group)) {
+          if (hasInputTypes(group) || groupParameters.containsKey(group)) {
+            validatedGroups.add(group);
             fired = true;
             ok = validateGroup(valContext, errors, src, group, stack.push(group, cc, null, null), grpNames, constantVars) && ok;
           }
@@ -418,7 +425,7 @@ public class StructureMapValidator extends BaseValidator {
     
     cc = 0;
     for (Element group : groups) {
-      if (!group.hasUserData(UserDataNames.map_validated)) {
+      if (!validatedGroups.contains(group)) {
         hint(valContext.getFrame(), errors, "2023-03-01", IssueType.INFORMATIONAL, group.line(), group.col(), stack.push(group, cc, null, null).getLiteralPath(), ok, I18nConstants.SM_ORPHAN_GROUP, group.getChildValue("name"));
         ok = validateGroup(valContext, errors, src, group, stack.push(group, cc, null, null), grpNames, constantVars) && ok;
       }
@@ -477,7 +484,7 @@ public class StructureMapValidator extends BaseValidator {
     
     // clone the constant variables for the group's source variables, so that any constant variables defined in the group don't affect other groups
     VariableSet variables = constantVars.copy();
-    VariableSet pvars = (VariableSet) group.getUserData(UserDataNames.map_parameters);
+    VariableSet pvars = groupParameters.get(group);
 
     // first, load all the inputs
     List<Element> inputs = group.getChildrenByName("input");
@@ -1543,12 +1550,12 @@ public class StructureMapValidator extends BaseValidator {
           }
           if (ok && grp.getTargetGroup().hasUserData(UserDataNames.map_source)) {
             Element g = (Element) grp.getTargetGroup().getUserData(UserDataNames.map_source);
-            if (g.hasUserData(UserDataNames.map_parameters)) {
-              VariableSet pvars = (VariableSet) g.getUserData(UserDataNames.map_parameters);
+            if (groupParameters.containsKey(g)) {
+              VariableSet pvars = groupParameters.get(g);
               boolean pvarsMatchLvars = pvars.matches(lvars);
               warning(frame, errors, "2023-03-01", IssueType.INVALID, dependent.line(), dependent.col(), stack.getLiteralPath(), pvarsMatchLvars, I18nConstants.SM_DEPENDENT_PARAM_TYPE_MISMATCH_DUPLICATE, grp.getTargetGroup().getName(), pvars.summary(), lvars.summary());
             } else {
-              g.setUserData(UserDataNames.map_parameters, lvars);
+              groupParameters.put(g, lvars);
             }
           }
         }

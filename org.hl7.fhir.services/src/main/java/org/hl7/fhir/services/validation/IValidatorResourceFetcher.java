@@ -26,7 +26,18 @@ import java.util.Set;
  * doesn't come from a validator
  *
  * this interface will have breaking changes or be deprecated in the future - part of the rework of the InstanceValidator refactor
- *
+ * <p>
+ * <b>Threads.</b> The validator has one of these, and every call to validate() calls it, on whatever thread that
+ * call is running. So if the application uses the validator from more than one thread, the implementation MUST be
+ * thread safe: its methods can be called at the same time from different threads, for different calls. What a
+ * method is passed (the application's context object, the path, the element) is what tells the calls apart; an
+ * implementation must not keep anything about "the current call" in its own fields. An application that only
+ * ever validates on one thread doesn't need a thread safe implementation
+ * <p>
+ * For a fetcher there is one more thing: what fetch() returns may be kept by the validator's session, and handed to
+ * every call (on every thread) that resolves a reference to it. The validator only reads it. If the fetcher
+ * returns element trees that it keeps itself, nothing else may change them while a validation that could have been
+ * given them is running
  */
 public interface IValidatorResourceFetcher {
 

@@ -216,7 +216,7 @@ public class BundleValidator extends BaseValidator {
               throw new Error(context.formatMessage(I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()));
             } else {
               if (hostContext.getFrame().getSettings().isCrumbTrails()) {
-                res.addMessage(signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl()));
+                signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl());
               }
               stack.resetIds();
               ok = validator().startInner(hostContext, errors, res, res, defn, rstack, false, pct, mode, false) && ok;
@@ -850,7 +850,7 @@ public class BundleValidator extends BaseValidator {
     if (entryList.size() > 0) {
       visitLinked(visited, entryList.get(0));
     }
-    visitBundleLinks(visited, summaryForEntry, bundle);
+    visitBundleLinks(frame, visited, summaryForEntry, bundle);
     boolean foundRevLinks;
     do {
       foundRevLinks = false;
@@ -923,14 +923,14 @@ public class BundleValidator extends BaseValidator {
 
 
 
-  private void visitBundleLinks(Set<EntrySummary> visited, Map<Element, EntrySummary> summaryForEntry, Element bundle) {
+  private void visitBundleLinks(ValidationFrame frame, Set<EntrySummary> visited, Map<Element, EntrySummary> summaryForEntry, Element bundle) {
     List<Element> links = bundle.getChildrenByName("link");
     for (Element link : links) {
       String rel = link.getNamedChildValue("relation", false);
       String url = link.getNamedChildValue("url", false);
       if (rel != null && url != null) {
         if (Utilities.existsInList(rel, "stylesheet")) {
-          List<Element> candidates = BundleIndex.forBundle(bundle).getByTypeAndId(url);
+          List<Element> candidates = BundleIndex.forBundle(frame.getSession(), bundle).getByTypeAndId(url);
           if (candidates != null) {
             for (Element entry : candidates) {
               EntrySummary e = summaryForEntry.get(entry);

@@ -435,15 +435,9 @@ public class ProfileUtilities {
   private boolean wantFixDifferentialFirstElementType;
   @Getter private List<TargetPageSet> targetPageSets = new ArrayList<>();
   private Set<String> localFileNames;
-  // concurrent: the FHIRPath engine reads and fills this while checking types, and an engine (and the ProfileUtilities
-  // it was given) can be used on several threads at once. Not computeIfAbsent: getChildMap calls itself while
-  // working out an entry, which a ConcurrentHashMap doesn't allow. Two threads may both work out the same entry;
-  // that's harmless
-  private Map<String, SourcedChildDefinitions> childMapCache = new java.util.concurrent.ConcurrentHashMap<>();
   private AllowUnknownProfile allowUnknownProfile = AllowUnknownProfile.ALL_TYPES;
   private MappingMergeModeOption mappingMergeMode = MappingMergeModeOption.APPEND;
   private boolean forPublication;
-  private List<StructureDefinition> obligationProfiles = new ArrayList<>();
   private boolean wantThrowExceptions;
   private List<String> suppressedMappings= new ArrayList<>();
   @Getter @Setter private Parameters parameters;
@@ -505,98 +499,20 @@ public class ProfileUtilities {
     return this;
   }
 
+  /**
+   * The definitions of the children of the element in the profile. These are worked out once for the context, and
+   * shared by everything that uses it (see {@link StructureChildren}, which is where this is done). Thread safe
+   */
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes) throws DefinitionException {
     return getChildMap(profile, element, chaseTypes, null);
   }
-  public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
-    String cacheKey = "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes;
-    SourcedChildDefinitions cached = childMapCache.get(cacheKey);
-    if (cached != null) {
-      return cached;
-    }
-    StructureDefinition src = profile;
-    List<ElementDefinition> res = new ArrayList<ElementDefinition>();
-    List<ElementDefinition> elements = profile.getSnapshot().getElementList();
-    int iOffs = elements.indexOf(element) + 1;
-    boolean walksIntoElement = elements.size() > iOffs && elements.get(iOffs).getPath().startsWith(element.getPath());
-    if (element.getContentReference() != null && !walksIntoElement) {
-      List<ElementDefinition> list = null;
-      String id = null;
-      if (element.getContentReference().startsWith("#")) {
-        // internal reference
-        id = element.getContentReference().substring(1);
-        list = profile.getSnapshot().getElementList();
-      } else if (element.getContentReference().contains("#")) {
-        // external reference
-        String ref = element.getContentReference();
-        StructureDefinition sd = findProfile(element.getContentReferenceElement(), profile);
-        if (sd == null) {
-          throw new DefinitionException("unable to process contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"'");
-        }
-        src = sd;
-        list = sd.getSnapshot().getElementList();
-        id = ref.substring(ref.indexOf("#")+1);        
-      } else {
-        throw new DefinitionException("unable to process contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"'");
-      }
-        
-      for (ElementDefinition e : list) {
-        if (id.equals(e.getId()))
-          return getChildMap(src, e, true);
-      }
-      throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_NAME_REFERENCE__AT_PATH_, element.getContentReference(), element.getPath()));
 
-    } else {
-      String path = element.getPath();
-      for (int index = elements.indexOf(element) + 1; index < elements.size(); index++) {
-        ElementDefinition e = elements.get(index);
-        if (e.getPath().startsWith(path + ".")) {
-          // We only want direct children, not all descendants
-          if (!e.getPath().substring(path.length()+1).contains("."))
-            res.add(e);
-        } else
-          break;
-      }
-      if (res.isEmpty() && chaseTypes) {
-        // we've got no in-line children. Some consumers of this routine will figure this out for themselves but most just want to walk into 
-        // the type children.
-        src = null;
-        if (type != null) {
-          src = context.fetchTypeDefinition(type);
-        } else if (element.getTypeList().isEmpty()) {
-          throw new DefinitionException("No defined children and no type information on element '"+element.getId()+"'");
-        } else if (element.getTypeList().size() > 1) {
-          // this is a problem. There's two separate but related issues
-          // the first is what's going on here - the profile has walked into an element without fixing the type
-          //   this might be ok - maybe it's just going to constrain extensions for all types, though this is generally a bad idea
-          //   but if that's all it's doing, we'll just pretend we have an element. Only, it's not really an element so that might
-          //   blow up on us later in mystifying ways. We'll have to wear it though, because there's profiles out there that do this
-          // the second problem is whether this should be some common descendent of Element - I'm not clear about that
-          //   left as a problem for the future.
-          //
-          // this is what the code was prior to 2025-08-27:
-          //   throw new DefinitionException("No defined children and multiple possible types '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          src = context.fetchTypeDefinition("Element");
-        } else if (element.getTypeList().get(0).getProfileList().size() > 1) {
-          throw new DefinitionException("No defined children and multiple possible type profiles '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-        } else if (element.getTypeList().get(0).hasProfile()) {
-          src = findProfile(element.getTypeList().get(0).getProfileList().get(0), profile);
-          if (src == null) {
-            throw new DefinitionException("No defined children and unknown type profile '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          }
-        } else {
-          src = context.fetchTypeDefinition(element.getTypeList().get(0).getWorkingCode());
-          if (src == null) {
-            throw new DefinitionException("No defined children and unknown type '"+element.typeSummary()+"' on element '"+element.getId()+"'");
-          }
-        }
-        SourcedChildDefinitions scd  = getChildMap(src, src.getSnapshot().getElementFirstRep(), false);
-        res = scd.list;
-      }
-      SourcedChildDefinitions result  = new SourcedChildDefinitions(src, res);
-      SourcedChildDefinitions existing = childMapCache.putIfAbsent(cacheKey, result);
-      return existing != null ? existing : result;
-    }
+  /**
+   * As getChildMap(profile, element, chaseTypes), where the element has more than one type, and the children of
+   * one of them are wanted
+   */
+  public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
+    return StructureChildren.of(context).getChildMap(profile, element, chaseTypes, type);
   }
 
 
@@ -812,7 +728,10 @@ public class ProfileUtilities {
 
         copyInheritedExtensions(base, derived, webUrl);
 
-        findInheritedObligationProfiles(derived);
+        // the obligation profiles that this profile inherits from. They belong to this generation of this snapshot -
+        // they're passed to what needs them, not kept: this object goes on to generate other snapshots (it's called
+        // again from inside this one, for a type profile or an extension), and may be doing so on another thread
+        List<StructureDefinition> obligationProfiles = findInheritedObligationProfiles(derived);
         // so we have two lists - the base list, and the differential list
         // the differential list is only allowed to include things that are in the base list, but
         // is allowed to include them multiple times - thereby slicing them
@@ -844,7 +763,7 @@ public class ProfileUtilities {
 
         MappingAssistant mappingDetails = new MappingAssistant(mappingMergeMode, base, derived, context.getFHIRVersion(), suppressedMappings);
         
-        ProfilePathProcessor.processPaths(this, base, derived, url, webUrl, diff, baseSnapshot, mappingDetails);
+        ProfilePathProcessor.processPaths(this, base, derived, url, webUrl, diff, baseSnapshot, mappingDetails, obligationProfiles);
 
         checkGroupConstraints(derived);
         removeTargetProfilesForOtherVersions(derived);
@@ -855,7 +774,7 @@ public class ProfileUtilities {
               ElementDefinition existing = getElementInCurrentContext(e.getPath(), derived.getSnapshot().getElementList());
               if (existing != null) {
                 e.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, existing);
-                updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false);
+                updateFromDefinition(existing, e, profileName, false, url, base, derived, "StructureDefinition.differential.element["+i+"]", mappingDetails, false, obligationProfiles);
               } else {
                 int insertionPoint = findLastChildForParent(e.getPath(), derived.getSnapshot().getElementList());
                 ElementDefinition outcome = updateURLs(url, webUrl, e.copy(Base.COPY_DATA), derived, true);
@@ -1313,7 +1232,11 @@ public class ProfileUtilities {
     return path.contains(".") ? path.substring(0, path.lastIndexOf(".")+1) : path;
   }
 
-  private void findInheritedObligationProfiles(StructureDefinition derived) {
+  /**
+   * The obligation profiles that the profile says it inherits obligations from (and that have the same base as it)
+   */
+  private List<StructureDefinition> findInheritedObligationProfiles(StructureDefinition derived) {
+    List<StructureDefinition> obligationProfiles = new ArrayList<>();
     List<Extension> list = derived.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD);
     for (Extension ext : list) {
       StructureDefinition op = findProfile(ext.getValueCanonicalType(), derived);
@@ -1323,6 +1246,7 @@ public class ProfileUtilities {
         }
       }
     }
+    return obligationProfiles;
   }
 
   private void handleError(String url, String msg) {
@@ -2933,7 +2857,11 @@ public class ProfileUtilities {
   }
 
 
-  public void updateFromObligationProfiles(ElementDefinition base) {
+  /**
+   * @param obligationProfiles the obligation profiles that the profile whose snapshot is being generated inherits
+   *   from (see generateSnapshot)
+   */
+  public void updateFromObligationProfiles(ElementDefinition base, List<StructureDefinition> obligationProfiles) {
     List<ElementDefinition> obligationProfileElements = new ArrayList<>();
     for (StructureDefinition sd : obligationProfiles) {
       ElementDefinition ed = sd.getSnapshot().getElementById(base.getId());
@@ -3087,7 +3015,7 @@ public class ProfileUtilities {
     return true;
   }
 
-  protected void updateFromDefinition(ElementDefinition dest, ElementDefinition source, String pn, boolean trimDifferential, String purl, StructureDefinition srcSD, StructureDefinition derivedSrc, String path, MappingAssistant mappings, boolean fromSlicer) throws DefinitionException, FHIRException {
+  protected void updateFromDefinition(ElementDefinition dest, ElementDefinition source, String pn, boolean trimDifferential, String purl, StructureDefinition srcSD, StructureDefinition derivedSrc, String path, MappingAssistant mappings, boolean fromSlicer, List<StructureDefinition> obligationProfiles) throws DefinitionException, FHIRException {
     source.setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, dest);
     // we start with a clone of the base profile ('dest') and we copy from the profile ('source')
     // over the top for anything the source has
@@ -5649,19 +5577,28 @@ public class ProfileUtilities {
     }
   }
 
+  // No longer used: see getCachedPropertyList() and getCachedSortedPropertyList()
   private Map<String, List<Property>> propertyCache = new HashMap<>();
-
-  // The XML parser has to try the properties of an element longest name first, so that
-  // e.g. requestOrganizationReference is considered before request[x]. That order depends
-  // only on the list, not on the node being matched, but it was re-sorted for every child
-  // element parsed. The lists here are the ones propertyCache hands out (by identity), so
-  // this holds nothing alive that propertyCache does not already hold.
   private Map<List<Property>, List<Property>> sortedPropertyCache = new IdentityHashMap<>();
 
+  /**
+   * @deprecated This was where the element model kept the properties of each element it had worked out, for as long
+   *   as it used this ProfileUtilities. It is a plain map, which is not thread safe, and it was only ever right for
+   *   one thread. The element model no longer uses it: the properties are kept for the context, by
+   *   {@link StructureChildren}, which is thread safe. Nothing in the core library reads or fills this map now, so
+   *   it's empty unless the caller fills it
+   */
+  @Deprecated
   public Map<String, List<Property>> getCachedPropertyList() {
     return propertyCache;
   }
 
+  /**
+   * @deprecated This was where the XML parser kept each list of properties sorted longest name first. It is a plain
+   *   map, which is not thread safe. The XML parser no longer uses it: see {@link StructureChildren#longestNameFirst(List)}.
+   *   Nothing in the core library reads or fills this map now
+   */
+  @Deprecated
   public Map<List<Property>, List<Property>> getCachedSortedPropertyList() {
     return sortedPropertyCache;
   }

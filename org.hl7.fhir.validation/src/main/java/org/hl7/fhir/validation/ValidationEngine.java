@@ -1237,11 +1237,11 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   /**
    * A validator created the old way: it holds settings made from the parameters (as getValidatorSettings(parameters)
    * makes them) and a session of its own, and is used through the deprecated methods - from one thread, one call at
-   * a time. Use getValidator(format), and pass the settings from getValidatorSettings(parameters) in a ValidationFrame
+   * a time. Use getValidator(format), and pass the settings from getValidatorSettings(parameters) in the ValidatorSession of a ValidationFrame
    */
   @Deprecated(forRemoval = true)
   public InstanceValidator getValidator(FhirFormat format, InstanceValidatorParameters instanceValidatorParameters) throws FHIRException, IOException {
-    return setUpValidator(new InstanceValidator(context, null, null, new ValidatorSession(), getValidatorSettings(instanceValidatorParameters)), format);
+    return setUpValidator(new InstanceValidator(context, null, null, null, getValidatorSettings(instanceValidatorParameters)), format);
   }
 
   private InstanceValidator setUpValidator(InstanceValidator validator, FhirFormat format) throws FHIRException, IOException {
@@ -1269,12 +1269,12 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * shared between them (see ValidatorSession)
    */
   private ValidationFrame newFrame(ValidatorSettings settings, List<ValidationMessage> messages) {
-    return new ValidationFrame(settings, new ValidatorSession(), messages);
+    return new ValidationFrame(new ValidatorSession(settings), messages);
   }
 
   /** the context for evaluating or checking a FHIRPath expression outside a validation (the engine's settings, no messages kept) */
   private ValidationContext fhirPathContext() throws IOException {
-    return new ValidationContext(new ValidationFrame(getValidatorSettings(), new ValidatorSession(), context, new ArrayList<>()));
+    return new ValidationContext(new ValidationFrame(new ValidatorSession(getValidatorSettings()), context, new ArrayList<>()));
   }
 
   public ValidatorSettings getValidatorSettings() throws IOException {

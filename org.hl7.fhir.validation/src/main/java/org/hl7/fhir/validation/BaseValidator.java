@@ -92,11 +92,6 @@ public class BaseValidator {
    * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
    * session and instance). Remove each entry when it is resolved.
    *
-   * - Parsed FHIRPath expressions are cached on the definitions they come from (invariants, slicing discriminators,
-   *   extension contexts: InstanceValidator.parseExpression and checkInvariant), and the definitions are shared by
-   *   every call. allowDoubleQuotesInFHIRPath is a setting of the call and changes what parses, so whichever call
-   *   parses an expression first decides for all of them. The cache key should include the setting, or the parse be
-   *   checked against the call's settings.
    * - Todo: the validator's engine without a frame. Every use of the engine inside a call to validate() passes a
    *   FHIRPath frame from the ValidationFrame (ValidationFrame.newFHIRPathFrame, ValidationContext.getFHIRPathFrame),
    *   so the engine's own settings are never changed. But InstanceValidator.getFHIRPathEngine() hands the engine to
@@ -105,32 +100,21 @@ public class BaseValidator {
    *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
    *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
    *   nothing changes the engine's settings once validation has started, but they should move to frames too.
-   * - Todo: freeze everything in the worker context. The resources it loads (value sets, code systems, structure
-   *   definitions and the rest, from packages or registered by the application) aren't frozen, and every thread that
-   *   uses the context reads them, for terminology operations too. Anything shared between threads has to be frozen
-   *   first (see the class documentation of Base), so the context isn't safe to share until it freezes what it holds,
-   *   once it's loaded. So far only what goes through the terminology cache, what is fetched from a terminology
-   *   server, and the expansion parameters are frozen.
-   *   Reading isn't safe without that, because the generated getters of an object that isn't frozen create what they
-   *   return when it isn't there: getX() an empty element (with Configuration's default, status 0, auto-create),
-   *   getXList() an empty list, and getXFirstRep() adds an element to an empty list (e.g. ProfileUtilities.getChildMap
-   *   calls sd.getSnapshot().getElementFirstRep(), which adds an element to a StructureDefinition that has no
-   *   snapshot). There's no lock on any of that, so two threads can each store their own object, and one can lose what
-   *   was added to the other. The getters of a frozen object don't write at all. Using hasX() first avoids the writes,
-   *   but doesn't replace freezing.
+   * - Todo: the context has to be sealed. Sealing a context (BaseWorkerContext.seal()) freezes everything it holds,
+   *   and everything added to it afterwards, which is what makes it safe to read from more than one thread (an
+   *   object that isn't frozen creates what its getters return when it isn't there). ValidationEngine seals its
+   *   context, but nothing in the validator checks that the context it's given is sealed before it's used from more
+   *   than one thread.
    * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
-   *   - ContextUtilities.oidCache, allStructuresList, canonicalResourceNames, concreteResourceNames (BaseValidator.cu,
-   *     one for the validator; canonicalResourceTypes is already a ConcurrentHashMap).
-   *   - ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
-   *     engine and the fetcher are shared by every call that uses them.
-   * - Todo: the services the application supplies. The tracker (IValidationProfileUsageTracker), the fetcher
-   *   (IValidatorResourceFetcher), the policy advisor (IValidationPolicyAdvisor) and the FHIRPath host services
-   *   (IHostApplicationServices) are one object each for the validator, and every call to validate() calls them, from
-   *   whatever thread it's on. None of the interfaces says that an implementation is called from more than one thread
-   *   at once, or what it's given to tell the calls apart, and the ones that exist were written for one thread (see
-   *   the entry on the policy advisor below for StandAloneValidatorFetcher). The interfaces need to say that an
-   *   implementation has to be thread safe once the validator is, and the implementations in core, the IG publisher
-   *   and kindling (ExampleInspector) need checking against that.
+   *   ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
+   *   engine and the fetcher are shared by every call that uses them. (They're used by the validator CLI, which
+   *   stays single threaded for now.)
+   * - Todo: the services the application supplies. The interfaces (IValidatorResourceFetcher,
+   *   IValidationPolicyAdvisor, IValidationProfileUsageTracker, IDigitalSignatureServices and
+   *   IHostApplicationServices) say that an implementation must be thread safe if the application uses the
+   *   validator from more than one thread. The implementations still need checking against that: the IG publisher's
+   *   (it's going multi-threaded), and StandAloneValidatorFetcher (see the entry on the policy advisor below).
+   *   Kindling's ExampleInspector is used from several threads already.
    *
    * To check (raised in the review of the refactor):
    * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
@@ -149,22 +133,6 @@ public class BaseValidator {
    *   that copy it, but also setX methods (setLanguages, setGuessSystem, setActiveOnly and others, and the Lombok
    *   setter for externalSource) that change it in place, so a change made through the engine's settings can reach a
    *   frame that's in use on another thread. Either copy() copies the options, or ValidationOptions becomes immutable
-   * - ProfileUtilities.propertyCache (a HashMap) and sortedPropertyCache (an IdentityHashMap) aren't thread safe.
-   *   The element model parsers read and fill them (through getCachedPropertyList and getCachedSortedPropertyList,
-   *   from Property.getChildProperties and the XML parser), and the validator shares its ProfileUtilities, so two
-   *   threads parsing at once can corrupt them. They should be concurrent maps, filled with get then putIfAbsent, as
-   *   childMapCache now is. (ContextUtilities.oidCache, a HashMap, has the same problem)
-   * - The element model (org.hl7.fhir.services.elementmodel.Element) needs a review for whether a tree can be read by
-   *   more than one thread at once. It is not and never will be thread safe for writes, and it can't be frozen
-   *   (freeze() throws), so nothing enforces that a shared tree is only read. Known so far:
-   *   - Reads that write: getChildList() and getComments() create the list when there isn't one, which is harmless
-   *     in a tree that nothing is being added to (see the class documentation of Element). NamedItemList's by-name
-   *     index is also built when it's first needed, but is published safely.
-   *   - The validator writes to the Elements it validates: addMessage, markValidation, addSliceDefinition, setIndex,
-   *     setInstanceId (only when progress is being logged), and some user data (the bundle index and what a
-   *     reference in a bundle resolved to, the internal references, and what the specialised validators keep). So
-   *     two threads validating parts of one tree, or validating a tree that another call is reading, are not just
-   *     reading it.
    * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
    *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
    *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
@@ -459,9 +427,16 @@ public class BaseValidator {
     return thePass;
   }
 
+  /**
+   * Record that an element is being validated against a profile. The signpost always goes in the frame's record of
+   * what was validated (ValidationFrame.getSignposts()), and it's also reported as an information message, if those
+   * are being reported
+   */
   public ValidationMessage signpost(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, String theMessage, Object... theMessageArguments) {
     String message = context.formatMessage(theMessage, theMessageArguments);
-    return addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage).setSignpost(true);
+    ValidationMessage signpost = addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.INFORMATION, theMessage).setSignpost(true);
+    frame.addSignpost(signpost);
+    return signpost;
   }
 
   protected boolean txHint(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, String txLink, String diagnostics, IssueType type, int line, int col, String path, boolean thePass, String theMessage, Object... theMessageArguments) {
@@ -1226,12 +1201,12 @@ public class BaseValidator {
     return reference;
   }
 
-  protected Base resolveInBundle(String url, Element bnd) {
+  protected Base resolveInBundle(ValidationFrame frame, String url, Element bnd) {
     if (bnd == null)
       return null;
     if (bnd.fhirType().equals(BUNDLE)) {
       // the first entry (in bundle order) that matches by fullUrl or by Type/id
-      BundleIndex index = BundleIndex.forBundle(bnd);
+      BundleIndex index = BundleIndex.forBundle(frame.getSession(), bnd);
       Element byUrl = firstWithResource(index.getByFullUrl(url));
       Element byId = firstWithResource(index.getByTypeAndId(url));
       Element entry = byUrl == null ? byId : byId == null ? byUrl : index.getEntryIndex(byId) < index.getEntryIndex(byUrl) ? byId : byUrl;
@@ -1252,7 +1227,7 @@ public class BaseValidator {
   }
 
   protected Element resolveInBundle(ValidationFrame frame, Element bundle, String ref, String fullUrl, String type, String id, NodeStack stack, List<ValidationMessage> errors, String name, Element source, boolean isWarning, boolean isNLLink) {
-    BundleIndex index = BundleIndex.forBundle(bundle);
+    BundleIndex index = BundleIndex.forBundle(frame.getSession(), bundle);
 
     String fragment = null;
     if (ref != null && ref.contains("#")) {
@@ -1525,7 +1500,7 @@ public class BaseValidator {
       }
     }
 
-    BundleIndex index = BundleIndex.forBundle(bundle);
+    BundleIndex index = BundleIndex.forBundle(frame.getSession(), bundle);
     Element match = null;
     Element matchEntry = null;
     List<Element> candidates = targetUrl == null ? null : index.getByFullUrl(version.isEmpty() ? targetUrl : targetUrl + "/_history/" + version);
@@ -1886,31 +1861,28 @@ public class BaseValidator {
     if (!statusCanDependOn(sourceStatus, targetStatus)) {
       switch (targetStatus) {
       case DEPRECATED:
-        if (!frame.getSession().getStatusWarnings().contains(vurl+":DEPRECATED")) {
+        // (add() says whether this is the first time in the session - for whichever thread gets there first)
+        if (frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED")) {
           Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
           ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
           String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
 
-          frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED");
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false,
             Utilities.noString(note) ? I18nConstants.MSG_DEPENDS_ON_DEPRECATED : I18nConstants.MSG_DEPENDS_ON_DEPRECATED_NOTE, type, vurl, note);
         }
         break;
       case WITHDRAWN:
-        if (!frame.getSession().getStatusWarnings().contains(vurl+":WITHDRAWN")) {
-          frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN");
+        if (frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
         }
         break;
       case RETIRED:
-        if (!frame.getSession().getStatusWarnings().contains(vurl+":RETIRED")) {
-          frame.getSession().getStatusWarnings().add(vurl+":RETIRED");
+        if (frame.getSession().getStatusWarnings().add(vurl+":RETIRED")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
         }
         break;
       case DRAFT:
-        if (frame.getSettings().isWarnOnDraftOrExperimental() && !DependencyStatus.isDraftSuppressed(ex, frame.getSettings()) && !frame.getSession().getStatusWarnings().contains(vurl+":Draft")) {
-          frame.getSession().getStatusWarnings().add(vurl+":Draft");
+        if (frame.getSettings().isWarnOnDraftOrExperimental() && !DependencyStatus.isDraftSuppressed(ex, frame.getSettings()) && frame.getSession().getStatusWarnings().add(vurl+":Draft")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
         }
         break;
@@ -1921,8 +1893,7 @@ public class BaseValidator {
     // an example can use experimental content
     if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.isExample() && source != null && ex.getExperimental() && !source.getExperimental()
         && !sourceStatus.isEnded()) {
-      if (!frame.getSession().getStatusWarnings().contains(vurl+":Experimental")) {
-        frame.getSession().getStatusWarnings().add(vurl+":Experimental");
+      if (frame.getSession().getStatusWarnings().add(vurl+":Experimental")) {
         hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
       }
     }

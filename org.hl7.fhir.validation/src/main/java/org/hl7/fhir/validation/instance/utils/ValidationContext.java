@@ -11,8 +11,6 @@ import java.util.*;
 
 public class ValidationContext {
 
-  public static final String INTERNAL_REFERENCES_NAME = "internal.references";
-
   // the frame for the call to the validator that this context is part of. Contexts made from this one get the
   // same frame. There's always a frame; it's where the application's context object is
   private final ValidationFrame frame;
@@ -56,12 +54,7 @@ public class ValidationContext {
   }
 
   private Set<String> setupInternalRefs(Element element) {
-    Set<String> res = (Set<String>) element.getUserData(INTERNAL_REFERENCES_NAME);
-    if (res == null) {
-      res = new HashSet<String>();
-      element.setUserData(INTERNAL_REFERENCES_NAME, res);       
-    }
-    return res;
+    return frame.getInternalReferences(element);
   }
 
   public ValidationContext(ValidationFrame frame, Element element, Element root) {

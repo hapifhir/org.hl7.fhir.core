@@ -389,27 +389,28 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     public Base resolveReference(FHIRPathEngine engine, Object appContext, FHIRPathEvaluationFrame frame, String url, Identifier identifier, Base refContext) throws FHIRException {
       ValidationContext c = (ValidationContext) appContext;
 
-      if (refContext != null && refContext.hasUserData(UserDataNames.validator_bundle_resolution)) {
-        return (Base) refContext.getUserData(UserDataNames.validator_bundle_resolution);
+      Element resolved = refContext == null ? null : c.getFrame().getSession().getBundleResolutions().get(refContext);
+      if (resolved != null) {
+        return resolved;
       }
 
       if (c.getAppContext() instanceof Element) {
         Element element = (Element) c.getAppContext();
         while (element != null) {
-          Base res = resolveInBundle(url, element);
+          Base res = resolveInBundle(c.getFrame(), url, element);
           if (res != null) {
             return res;
           }
           element = element.getParent();  
         }
       }
-      Base res = resolveInBundle(url, c.getResource());
+      Base res = resolveInBundle(c.getFrame(), url, c.getResource());
       if (res != null) {
         return res;
       }
       Element element = c.getRootResource();
       while (element != null) {
-        res = resolveInBundle(url, element);
+        res = resolveInBundle(c.getFrame(), url, element);
         if (res != null) {
           return res;
         }
@@ -1047,15 +1048,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       || (element.getName().equals("id")  && !element.getPath().substring(0, element.getPath().length()-3).contains("."))
       || (element.getName().equals("text")  && !element.getPath().substring(0, element.getPath().length()-5).contains(".")))
       return;
-    String hasFixed = element.getUserString(UserDataNames.keyview_hasFixed);
-    if (element.getPath().contains(".") && (hasFixed== null || !hasFixed.equals("Y"))) {
-      String elementUsage = element.getUserString(UserDataNames.keyview_elementSupported);
-      hint(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), elementUsage != null && (elementUsage.equals("Y") || elementUsage.equals("NA")), I18nConstants.MUSTSUPPORT_VAL_MUSTSUPPORT, element.getName(), element.getProperty().getStructure().getVersionedUrl());
-      if (elementUsage==null || !elementUsage.equals("Y"))
+    boolean hasFixed = frame.getFixedValueElements().contains(element);
+    if (element.getPath().contains(".") && !hasFixed) {
+      boolean supported = frame.getMustSupportElements().contains(element);
+      hint(frame, errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), supported || frame.getMustSupportNotUsedElements().contains(element), I18nConstants.MUSTSUPPORT_VAL_MUSTSUPPORT, element.getName(), element.getProperty().getStructure().getVersionedUrl());
+      if (!supported)
         return;
     }
 
-    if (element.hasChildren() && (hasFixed== null || !hasFixed.equals("Y"))) {
+    if (element.hasChildren() && !hasFixed) {
       String prevName = "";
       int elementCount = 0;
       for (Element ce : element.getChildList()) {
@@ -5186,9 +5187,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             throw new FHIRException(context.formatMessage(I18nConstants.RESOURCE_RESOLUTION_SERVICES_NOT_PROVIDED));
           } else {
             Element ext = null;
-            if (valContext.getFrame().getSession().getFetchCache().containsKey(ref)) {
-              ext = valContext.getFrame().getSession().getFetchCache().get(ref);
-            } else {
+            Map<String, Element> fetchCache = valContext.getFrame().getSession().getFetchCache();
+            ext = fetchCache.get(ref);
+            if (ext == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
               try {
                 ext = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
               } catch (Exception e) {
@@ -5287,7 +5288,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             for (StructureDefinition pr : profiles) {
               List<ValidationMessage> profileErrors = new ArrayList<ValidationMessage>();
               validateResource(we.valContext(valContext, pr), profileErrors, we.getResource(), we.getFocus(), pr,
-                IdStatus.OPTIONAL, we.getStack().resetIds(), pct, vmode.withReason(ValidationInformation.ValidationReason.MatchingSlice), true, false);
+                IdStatus.OPTIONAL, we.getStack().resetIds(), pct.noTrack(), vmode.withReason(ValidationInformation.ValidationReason.MatchingSlice), true, false);
               if (!hasErrors(profileErrors)) {
                 goodCount++;
                 goodProfiles.put(pr, profileErrors);
@@ -6067,7 +6068,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       // we can get here if we got called via FHIRPath conformsTo which breaks the stack continuity.
       if (groupingResource != null && BUNDLE.equals(groupingResource.fhirType())) { // it could also be a Parameters resource - that case isn't handled yet
         String type = groupingResource.getChildValue(TYPE);
-        Element entry = getEntryForSource(groupingResource, source);
+        Element entry = getEntryForSource(frame, groupingResource, source);
         fullUrl = entry.getChildValue(FULL_URL);
         IndexedElement res = getFromBundle(frame, groupingResource, ref, fullUrl, errors, path, type, Utilities.existsInList(type, "transaction", "batch"), bh);
         if (res == null) {
@@ -6137,8 +6138,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return null;
   }
 
-  private Element getEntryForSource(Element bundle, Element element) {
-    return BundleIndex.forBundle(bundle).getEntryForElement(element);
+  private Element getEntryForSource(ValidationFrame frame, Element bundle, Element element) {
+    return BundleIndex.forBundle(frame.getSession(), bundle).getEntryForElement(element);
   }
 
   private ResolvedReference makeExternalRef(ValidationFrame frame, Element external, String path) {
@@ -6157,13 +6158,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return local;
     if (fetcher == null)
       return null;
-    if (frame.getSession().getFetchCache().containsKey(ref)) {
-      return frame.getSession().getFetchCache().get(ref);
-    } else {
-      Element res = fetcher.fetch(resourceValidator(), appContext, ref);
-      frame.getSession().getFetchCache().put(ref, res);
-      return res;
+    Map<String, Element> fetchCache = frame.getSession().getFetchCache();
+    Element res = fetchCache.get(ref);
+    if (res == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
+      res = fetcher.fetch(resourceValidator(), appContext, ref);
+      fetchCache.put(ref, res);
     }
+    return res;
   }
 
   private ElementDefinition resolveNameReference(StructureDefinitionSnapshotComponent snapshot, String contentReference) {
@@ -6777,20 +6778,21 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     checkLang(resource, stack);
     if (valContext.getFrame().getSettings().isCrumbTrails()) {
-      element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, defn.getVersionedUrl()));
+      signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, defn.getVersionedUrl());
     }
     boolean pctOwned = false;
+    int elementCount = resource.countDescendents();
     if (pct == null) { 
       // this method is reentrant, but also the right place to tell the user what is going on if it's the root. 
       // if we're not at the root, we don't report progress
       pctOwned = true;
-      pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), defn.getVersionedUrl(), valContext.getFrame().getSettings().isLogProgress());
+      pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), defn.getVersionedUrl(), valContext.getFrame().getSettings().isLogProgress());
     }
     if (BUNDLE.equals(element.fhirType())) {
       // index the bundle entries as soon as we see the bundle - everything that navigates the bundle uses the index
-      BundleIndex.startBuilding(element);
+      BundleIndex.startBuilding(valContext.getFrame().getSession(), element);
       log.debug("Resolve Bundle Entries "+valContext.getFrame().time());
-      resolveBundleReferences(valContext.getFrame(), element, new ArrayList<Element>());
+      resolveBundleReferences(valContext.getFrame(), element);
     }
     ok = startInner(valContext, errors, resource, element, defn, stack, valContext.isCheckSpecials(), pct, mode, fromContained) && ok;
     if (pctOwned) {
@@ -6806,13 +6808,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), defn.getVersionedUrl());                
         } else {
           if (valContext.getFrame().getSettings().isCrumbTrails()) {
-            element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), defn.getVersionedUrl()));
+            signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), defn.getVersionedUrl());
           }
           stack.resetIds();
           if (pctOwned) {
-            pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+            pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
           }
-          ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
+          ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct.checkTrack(pctOwned), mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
           if (pctOwned) {
             pct.done();
           }
@@ -6861,13 +6863,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             }
             if (sd != null) {
               if (valContext.getFrame().getSettings().isCrumbTrails()) {
-                element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_META, sd.getVersionedUrl()));
+                signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_META, sd.getVersionedUrl());
               }
               stack.resetIds();
               if (pctOwned) {
-                pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sd.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+                pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sd.getUrl(), valContext.getFrame().getSettings().isLogProgress());
               }
-              ok = startInner(valContext, errors, resource, element, sd, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.MetaProfile), fromContained) && ok;
+              ok = startInner(valContext, errors, resource, element, sd, stack, false, pct.checkTrack(pctOwned), mode.withSource(ValidationInformation.ProfileSource.MetaProfile), fromContained) && ok;
               if (pctOwned) {
                 pct.done();
               }
@@ -6878,11 +6880,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                     warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_DEPENDS_NOT_RESOLVED, ext.getValue().primitiveValue(), sd.getVersionedUrl());                
                   } else {
                     if (valContext.getFrame().getSettings().isCrumbTrails()) {
-                      element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), sd.getVersionedUrl()));
+                      signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_DEP, sdi.getUrl(), sd.getVersionedUrl());
                     }
                     stack.resetIds();
                     if (pctOwned) {
-                      pct = new ResourcePercentageLogger(log, resource, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
+                      pct = new ResourcePercentageLogger(log, elementCount, resource.fhirType(), sdi.getUrl(), valContext.getFrame().getSettings().isLogProgress());
                     }
                     ok = startInner(valContext, errors, resource, element, sdi, stack, false, pct, mode.withSource(ValidationInformation.ProfileSource.ProfileDependency), fromContained) && ok;
                     if (pctOwned) {
@@ -6942,10 +6944,27 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return sd;
   }
 
-  private void resolveBundleReferences(ValidationFrame frame, Element element, List<Element> bundles) throws TimeoutException {
+  /**
+   * Resolve the references in the bundle (and in the bundles inside it) that are to other entries, once in the
+   * session. The resolutions are worked out here first, and only then given to the session and the bundle marked as
+   * done there - so another thread never finds a bundle marked as done whose resolutions aren't all there. (Two
+   * threads that get here at the same time for the same bundle both do the work, and get the same answers)
+   */
+  private void resolveBundleReferences(ValidationFrame frame, Element bundle) throws TimeoutException {
+    ValidatorSession session = frame.getSession();
+    if (!session.getBundlesResolved().contains(bundle)) {
+      Map<Element, Element> resolutions = new IdentityHashMap<>();
+      List<Element> done = new ArrayList<>();
+      resolveBundleReferences(frame, bundle, new ArrayList<Element>(), resolutions, done);
+      session.getBundleResolutions().putAll(resolutions);
+      session.getBundlesResolved().addAll(done);
+    }
+  }
+
+  private void resolveBundleReferences(ValidationFrame frame, Element element, List<Element> bundles, Map<Element, Element> resolutions, List<Element> done) throws TimeoutException {
     frame.getTimeTracker().checkValidationTimeoutExceeded();
-    if (!element.hasUserData(UserDataNames.validator_bundle_resolved)) {
-      element.setUserData(UserDataNames.validator_bundle_resolved, true);
+    if (!frame.getSession().getBundlesResolved().contains(element)) {
+      done.add(element);
       List<Element> list = new ArrayList<Element>();
       list.addAll(bundles);
       list.add(0, element);
@@ -6954,38 +6973,41 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         String fu = entry.getChildValue(FULL_URL);
         Element r = entry.getNamedChild(RESOURCE, false);
         if (r != null) {
-          resolveBundleReferencesInResource(frame, list, r, fu);
+          resolveBundleReferencesInResource(frame, list, r, fu, resolutions, done);
         }
       }
     }
   }
 
-  private void resolveBundleReferencesInResource(ValidationFrame frame, List<Element> bundles, Element r, String fu) throws TimeoutException {
+  private void resolveBundleReferencesInResource(ValidationFrame frame, List<Element> bundles, Element r, String fu, Map<Element, Element> resolutions, List<Element> done) throws TimeoutException {
     frame.getTimeTracker().checkValidationTimeoutExceeded();
     if (BUNDLE.equals(r.fhirType())) {
-      resolveBundleReferences(frame, r, bundles);
+      resolveBundleReferences(frame, r, bundles, resolutions, done);
     } else {
       for (Element child : r.getChildList()) {
-        resolveBundleReferencesForElement(frame, bundles, r, fu, child);
+        resolveBundleReferencesForElement(frame, bundles, r, fu, child, resolutions);
       }
     }
   }
 
-  private void resolveBundleReferencesForElement(ValidationFrame frame, List<Element> bundles, Element resource, String fu, Element element) {
+  private void resolveBundleReferencesForElement(ValidationFrame frame, List<Element> bundles, Element resource, String fu, Element element, Map<Element, Element> resolutions) {
     if ("Reference".equals(element.fhirType())) {
       String ref = element.getChildValue("reference");
       if (!Utilities.noString(ref)) {
         for (Element bundle : bundles) {
           Element tgt = resolveInBundle(frame, bundle, ref, fu, resource.fhirType(), resource.getIdBase(), null, null, null, element, false, false);
           if (tgt != null) {
-            element.setUserDataINN(UserDataNames.validator_bundle_resolution, tgt.getNamedChild(RESOURCE, false)); // an entry with no resource: leave it to the other resolution paths
+            Element target = tgt.getNamedChild(RESOURCE, false);
+            if (target != null) { // an entry with no resource: leave it to the other resolution paths
+              resolutions.put(element, target);
+            }
             return;
           }
         }
       }
     } else {
       for (Element child : element.getChildList()) {
-        resolveBundleReferencesForElement(frame, bundles, resource, fu, child);
+        resolveBundleReferencesForElement(frame, bundles, resource, fu, child, resolutions);
       }
     }
   }
@@ -7062,7 +7084,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         element.getProperty().getDefinition(), element.getProperty().getStructure(), element, isOk,
         (errs, ruleDate, type, line, col, path, msg, args) -> signpost(valContext.getFrame(), errs, ruleDate, type, line, col, path, msg, args), errors);
     for (StructureDefinition sd : profiles) {
-      ok = startInner(valContext, errors, element, element, sd, stack, false, pct, mode, false) && ok;
+      ok = startInner(valContext, errors, element, element, sd, stack, false, pct.noTrack(), mode, false) && ok;
     }
 
     long t = System.nanoTime();
@@ -7455,7 +7477,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             trackUsage(profile, valContext, element);
             if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                 profile != null, I18nConstants.BUNDLE_BUNDLE_ENTRY_NOPROFILE_TYPE, special == null ? "??" : special.toHuman(), resourceName)) {
-              ok = validateResource(hc, errors, resource, element, profile, idstatus, stack, pct, mode, false, special == SpecialElement.CONTAINED) && ok;
+              ok = validateResource(hc, errors, resource, element, profile, idstatus, stack, pct.noTrack(), mode, false, special == SpecialElement.CONTAINED) && ok;
             } else {
               ok = false;
             }
@@ -7466,6 +7488,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             CommaSeparatedStringBuilder bm = new CommaSeparatedStringBuilder();
             List<List<ValidationMessage>> errorsList = new ArrayList<>();
             int matched = 0;
+            boolean first = true;
             for (CanonicalType u : typeForResource.getProfileList()) {              
               b.append(u.asStringValue());
               long t = System.nanoTime();
@@ -7476,7 +7499,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                 trackUsage(profile, valContext, element);
                 List<ValidationMessage> perrors = new ArrayList<>();
                 errorsList.add(perrors);
-                if (validateResource(hc, perrors, resource, element, profile, idstatus, stack, pct, mode, false, special == SpecialElement.CONTAINED)) {
+                if (validateResource(hc, perrors, resource, element, profile, idstatus, stack, pct.checkTrack(first), mode, false, special == SpecialElement.CONTAINED)) {
                   bm.append(u.asStringValue());
                   matched++;
                 } else {
@@ -7495,6 +7518,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               } else {
                 ok = false;
               }
+              first = false;
             }
             if (rule(valContext.getFrame(), errors, "2023-09-07", IssueType.INVALID, element.line(), element.col(), stack.getLiteralPath(),
                 matched > 0, I18nConstants.BUNDLE_BUNDLE_ENTRY_MULTIPLE_PROFILES_NO_MATCH, "", special.toHuman(), typeForResource.getCode(), b.toString())) {
@@ -7626,8 +7650,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     BooleanHolder bh = new BooleanHolder();
     List<String> problematicPaths = assignChildren(valContext, errors, profile, element, resource, stack, childDefinitions, children, bh);
     ok = bh.ok() && ok;
+    // record what each child was matched to now, before any of them is validated, so that an invariant that asks
+    // which slice an element is in (slice()) gets the answer for all of them
     for (ElementInfo ei : children) {
-      ei.getElement().addSliceDefinition(profile, ei.getDefinition(), ei.getSlice());
+      if (ei.getDefinition() != null) {
+        ei.getElement().addDefinition(profile, ei.getDefinition(), mode);
+      }
     }
 
     ok = checkCardinalities(valContext.getFrame(), errors, profile, element, stack, childDefinitions, children, problematicPaths) && ok;
@@ -7645,7 +7673,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     // retaining contentReferenceProfile. Apply these additional constraints in both
     // representations, without replacing the constraints on the referencing element.
     if (definition.hasExtension(ExtensionDefinitions.EXT_CONTENT_PROFILE)) {
-      ok = validateContentReferenceProfile(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, extensionUrl, pct, mode) && ok;
+      ok = validateContentReferenceProfile(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, extensionUrl, pct.noTrack(), mode) && ok;
     }
     
     vi.setValid(ok);    
@@ -7660,7 +7688,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         } else {
           ElementDefinition ed = sd.getSnapshot().getElementFirstRep();
           if (!element.hasValidated(sd, ed)) {
-            element.addMessage(signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, sd.getVersionedUrl()));
+            signpost(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, element.line(), element.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST, sd.getVersionedUrl());
             ok = validateElement(valContext, errors, sd, ed, null, null, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, extensionUrl, pct, mode) && ok;
           }
         }
@@ -7762,8 +7790,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (ei.getSlice() != null) {
 
       log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against slice "+ei.getSlice().getId()+valContext.getFrame().time());
-
-      ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, ei.getSlice(), true, pct, mode) && ok;
+      ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, ei.getSlice(), true, pct.noTrack(), mode) && ok;
     }
     return ok;
   }
@@ -7779,7 +7806,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     String type = null;
     String typeName = null;
     ElementDefinition typeDefn = null;
-    checkMustSupport(profile, ei);
+    if (valContext.getFrame().getSettings().isHintAboutNonMustSupport()) {
+      checkMustSupport(valContext.getFrame(), profile, ei);
+    }
     long s = System.currentTimeMillis();
 
     ValidationInformation vi = ei.getElement().addDefinition(profile, ei.getDefinition(), mode);
@@ -7922,7 +7951,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     
     boolean checkBindings = actionSet.contains(IValidationPolicyAdvisor.ElementValidationAction.Bindings);
-    ei.getElement().markValidation(profile, checkDefn);
     boolean elementValidated = false;
     if (type != null) {
       if (isPrimitiveType(type)) {
@@ -8037,7 +8065,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p != null, I18nConstants.VALIDATION_VAL_UNKNOWN_PROFILE, typeProfile)
           && rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, ei.line(), ei.col(), ei.getPath(), p.getSnapshot().hasElement(), I18nConstants.VALIDATION_VAL_PROFILE_NOSNAPSHOT, typeProfile)) {
           List<ValidationMessage> profileErrors = new ArrayList<ValidationMessage>();
-          validateElement(valContext, profileErrors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode); // we don't track ok here
+          validateElement(valContext, profileErrors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode); // we don't track ok here
           if (hasErrors(profileErrors))
             badProfiles.put(typeProfile, profileErrors);
           else
@@ -8077,20 +8105,20 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
         if (!elementValidated) {
           if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.PARAMETER)
-            ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, ei.getElement(), ei.getElement(), type, localStack.resetIds(), thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
+            ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, ei.getElement(), ei.getElement(), type, localStack.resetIds(), thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode) && ok;
           else
-            ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
+            ok = validateElement(valContext, errors, p, getElementByTail(p, tail), profile, checkDefn, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode) && ok;
         }
         int index = profile.getSnapshot().getElementList().indexOf(checkDefn);
         if (index < profile.getSnapshot().getElementList().size() - 1) {
           String nextPath = profile.getSnapshot().getElementList().get(index + 1).getPath();
           if (!nextPath.equals(checkDefn.getPath()) && nextPath.startsWith(checkDefn.getPath())) {
             if (ei.getElement().getSpecial() == SpecialElement.BUNDLE_ENTRY || ei.getElement().getSpecial() == SpecialElement.BUNDLE_OUTCOME || ei.getElement().getSpecial() == SpecialElement.PARAMETER) {
-              ok = validateElement(valContext.forEntry(ei.getElement(), null), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
+              ok = validateElement(valContext.forEntry(ei.getElement(), null), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode) && ok;
             } else if (ei.getElement().getSpecial() == SpecialElement.CONTAINED) {
-              ok = validateElement(valContext.forContained(ei.getElement()), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
+              ok = validateElement(valContext.forContained(ei.getElement()), errors, profile, checkDefn, null, null, ei.getElement(), ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode) && ok;
             } else {
-              ok = validateElement(valContext, errors, profile, checkDefn, null, null, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct, mode) && ok;
+              ok = validateElement(valContext, errors, profile, checkDefn, null, null, resource, ei.getElement(), type, localStack, thisIsCodeableConcept, checkDisplay, thisExtension, pct.noTrack(), mode) && ok;
             }
           }
         }
@@ -8211,8 +8239,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return res;
   }
 
-  private void checkMustSupport(StructureDefinition profile, ElementInfo ei) {
-    String usesMustSupport = profile.getUserString(UserDataNames.keyview_usesMustSupport);
+  /**
+   * Note, for the hint about elements that aren't must-support (see checkElementUsage, which runs once everything
+   * has been validated), what this profile says about the element. Only called when that hint is wanted
+   */
+  private void checkMustSupport(ValidationFrame frame, StructureDefinition profile, ElementInfo ei) {
+    // whether the profile uses must-support at all is a fact about the profile, so it's kept with it
+    String usesMustSupport = profile.getUserString(UserDataNames.validator_uses_must_support);
     if (usesMustSupport == null) {
       usesMustSupport = "N";
       for (ElementDefinition pe : profile.getSnapshot().getElementList()) {
@@ -8221,18 +8254,18 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           break;
         }
       }
-      profile.setUserData(UserDataNames.keyview_usesMustSupport, usesMustSupport);
+      profile.setUserData(UserDataNames.validator_uses_must_support, usesMustSupport);
     }
-    String elementSupported = ei.getElement().getUserString(UserDataNames.keyview_elementSupported);
-    String fixedValue = ei.getElement().getUserString(UserDataNames.keyview_hasFixed);
     // the rules on a slicer (including must-support) apply to all its slices, but they're not repeated in the slices
     boolean mustSupport = ei.getDefinition().getMustSupport() || (ei.getSlice() != null && ei.getSlice().getMustSupport());
-    if ((elementSupported == null || !elementSupported.equals("Y")) && mustSupport) {
-      ei.getElement().setUserData(UserDataNames.keyview_elementSupported, "Y");
-    } else if (elementSupported == null && !usesMustSupport.equals("Y"))
-      ei.getElement().setUserData(UserDataNames.keyview_elementSupported, "NA");
-    if (fixedValue==null  && (ei.getDefinition().hasFixed() || ei.getDefinition().hasPattern()))
-      ei.getElement().setUserData(UserDataNames.keyview_hasFixed, "Y");
+    if (mustSupport) {
+      frame.getMustSupportElements().add(ei.getElement());
+    } else if (!usesMustSupport.equals("Y") && !frame.getMustSupportElements().contains(ei.getElement())) {
+      frame.getMustSupportNotUsedElements().add(ei.getElement());
+    }
+    if (ei.getDefinition().hasFixed() || ei.getDefinition().hasPattern()) {
+      frame.getFixedValueElements().add(ei.getElement());
+    }
   }
 
   private boolean checkCardinalities(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition profile, Element element, NodeStack stack,
@@ -8961,16 +8994,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean checkContainedReferences(ValidationContext valContext, List<ValidationMessage> errors, Element element, NodeStack stack) {
     boolean ok = true;
-    Set<String> baseRefs = (Set<String>) element.getUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
+    Set<String> baseRefs = valContext.getFrame().findInternalReferences(element);
     List<Element> containedList = element.getChildrenByName("contained");
     if (!containedList.isEmpty()) {
       boolean allDone = true;
       for (Element contained : containedList) {
-        allDone = allDone && contained.hasUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
+        allDone = allDone && valContext.getFrame().findInternalReferences(contained) != null;
       }
       if (allDone) {
         // We collected all the internal references in sets on the resource and the contained resources
-        Set<Element> referenced = findReferencedContained(baseRefs, containedList);
+        Set<Element> referenced = findReferencedContained(valContext.getFrame(), baseRefs, containedList);
         int i = 0;
         for (Element contained : containedList) {
           ok = checkContainedReferences(valContext.getFrame(), errors, stack, ok, referenced, i, contained);
@@ -8997,19 +9030,19 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * This is worked out once for all the contained resources, and each one is only looked at once. Following the links back
    * from each contained resource separately takes exponential time when many of them refer to each other
    */
-  private Set<Element> findReferencedContained(Set<String> baseRefs, List<Element> containedList) {
+  private Set<Element> findReferencedContained(ValidationFrame frame, Set<String> baseRefs, List<Element> containedList) {
     Map<String, List<Element>> byId = new HashMap<>(); // a list, because the ids might not be unique
     Set<Element> found = Collections.newSetFromMap(new IdentityHashMap<>());
     Deque<Element> todo = new ArrayDeque<>();
     for (Element c : containedList) {
       byId.computeIfAbsent(c.getIdBase(), k -> new ArrayList<>()).add(c);
-      if (baseRefs.contains(c.getIdBase()) || internalReferences(c).contains("")) {
+      if (baseRefs.contains(c.getIdBase()) || frame.findInternalReferences(c).contains("")) {
         found.add(c);
         todo.add(c);
       }
     }
     while (!todo.isEmpty()) {
-      for (String ref : internalReferences(todo.remove())) {
+      for (String ref : frame.findInternalReferences(todo.remove())) {
         List<Element> list = byId.remove(ref); // so that the ones with the same id are only looked at once
         if (list != null) {
           for (Element c : list) {
@@ -9021,11 +9054,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     return found;
-  }
-
-  @SuppressWarnings("unchecked")
-  private Set<String> internalReferences(Element resource) {
-    return (Set<String>) resource.getUserData(ValidationContext.INTERNAL_REFERENCES_NAME);
   }
 
   private boolean checkResourceName(StructureDefinition defn, String resourceName, FhirFormat format) {
@@ -9316,7 +9344,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     // as before the refactor: the resources seen and fetched are forgotten at the start of each call. The profile
     // lookups and the status warnings last as long as the validator, as they always did
     singleThreadSession.getFetchCache().clear();
-    singleThreadFrame = new ValidationFrame(singleThreadSettings, singleThreadSession, context, errors);
+    singleThreadFrame = new ValidationFrame(singleThreadSession, context, errors);
     singleThreadFrame.setNoCheckAggregation(singleThreadNoCheckAggregation);
     singleThreadFrame.setExample(singleThreadExample);
     singleThreadTimeTracker = singleThreadFrame.getTimeTracker();
@@ -9558,8 +9586,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   @Deprecated(forRemoval = true)
   public InstanceValidator(@Nonnull IWorkerContext theContext, @Nullable IHostApplicationServices hostServices, @Nullable XVerExtensionManager xverManager, @Nullable ValidatorSession session, @Nonnull ValidatorSettings settings) {
     this(theContext, hostServices, xverManager);
+    if (session != null && session.getSettings() != settings) {
+      throw new IllegalArgumentException("The session was not created with the settings that were passed with it");
+    }
     // as before the refactor: a validator created with no session makes its own
-    singleThreadSession = session != null ? session : new ValidatorSession();
+    singleThreadSession = session != null ? session : new ValidatorSession(settings);
     singleThreadSettings = settings;
   }
 

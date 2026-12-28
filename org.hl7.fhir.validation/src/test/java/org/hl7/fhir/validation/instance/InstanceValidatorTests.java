@@ -6,7 +6,7 @@ import org.hl7.fhir.model.core.ValueSet;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.terminology.ValidationResult;
-import org.hl7.fhir.services.validation.ValidatorSession;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
@@ -62,7 +62,7 @@ class InstanceValidatorTests {
 
     CodeableConcept codeableConcept = mock(CodeableConcept.class);
     ValueSet valueSet = mock(ValueSet.class);
-    instanceValidator.checkCodeOnServer(new ValidationFrame(new ValidatorSettings(), new ValidatorSession(), new ArrayList<>()), stack, valueSet, codeableConcept, null);
+    instanceValidator.checkCodeOnServer(new ValidationFrame(new ValidatorSession(), new ArrayList<>()), stack, valueSet, codeableConcept, null);
 
     ArgumentCaptor<ValidationOptions> validationOptionsArgumentCaptor = ArgumentCaptor.forClass(ValidationOptions.class);
     verify(context).validateCode(validationOptionsArgumentCaptor.capture(), eq(codeableConcept), eq(valueSet));
@@ -110,7 +110,7 @@ class InstanceValidatorTests {
 
     messages.add(new ValidationMessage().setMessage(originalMessage));
     Element element = mock(Element.class);
-    instanceValidator.validate(new ValidationFrame(settings, new ValidatorSession(), context, messages), null, element, Collections.emptyList());
+    instanceValidator.validate(new ValidationFrame(new ValidatorSession(settings), context, messages), null, element, Collections.emptyList());
     assertThat(messages.size()).isEqualTo(2);
     assertThat(messages.get(0).getMessage()).isEqualTo(originalMessage);
     assertThat(messages.get(1).getMessage()).contains(dummyTimeoutMessage);

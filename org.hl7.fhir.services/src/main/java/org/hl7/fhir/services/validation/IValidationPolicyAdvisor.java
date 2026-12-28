@@ -22,6 +22,16 @@ import java.util.Set;
  * settings and session), and it throws if the validator wasn't. Implementations written for the current API
  * should not use it: what a call needs to know is in its other parameters. It can be null, when the call
  * doesn't come from a validator
+ * <p>
+ * <b>Threads.</b> The validator has one of these, and every call to validate() calls it, on whatever thread that
+ * call is running. So if the application uses the validator from more than one thread, the implementation MUST be
+ * thread safe: its methods can be called at the same time from different threads, for different calls. What a
+ * method is passed (the application's context object, the path, the element) is what tells the calls apart; an
+ * implementation must not keep anything about "the current call" in its own fields. An application that only
+ * ever validates on one thread doesn't need a thread safe implementation
+ * <p>
+ * Nor may the advice change while validation is running: an advisor that can be reconfigured has to be
+ * configured before the validator is used
  */
 public interface IValidationPolicyAdvisor {
 
