@@ -1227,10 +1227,16 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     return setUpValidator(new InstanceValidator(context, null, null), format);
   }
 
-  /** a validator for the engine's own calls: as getValidator(format), and sealed, because the engine changes nothing more on it */
+  /**
+   * A validator for the engine's own calls: as getValidator(format), and sealed, because the engine changes nothing
+   * more on it - if the engine's context is sealed (see prepare()). A validator can't be sealed on a context that
+   * isn't, and an engine whose context isn't sealed is not for use from more than one thread anyway
+   */
   private InstanceValidator getSealedValidator(FhirFormat format) throws FHIRException, IOException {
     InstanceValidator validator = getValidator(format);
-    validator.seal();
+    if (context.isSealed()) {
+      validator.seal();
+    }
     return validator;
   }
 

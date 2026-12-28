@@ -11,6 +11,7 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.validation.AttachmentContent;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.ResourceValidationTracker;
 import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
@@ -68,7 +69,7 @@ import java.util.UUID;
  * under "Validator internals", is the validator's own working state for the call. It is public
  * because the validator is spread across several packages; applications should leave it alone.
  */
-public class ValidationFrame {
+public class ValidationFrame implements IValidationFrame {
 
   // ------------------------------------------------------------------------------------------
   // For applications: what goes into a call
@@ -96,11 +97,9 @@ public class ValidationFrame {
    * Whatever the application wants passed back to it when the validator calls the host services,
    * fetcher or policy advisor during this call. The validator doesn't look at it. Can be null.
    * <p>
-   * Note: not every callback gets this object. Some calls to the policy advisor and the fetcher are passed the
-   * validator's ValidationContext for the element being validated instead (policyForReference when a reference
-   * is checked as a url, resolveURL, policyForCodedContent and policyForContained): this object is that context's
-   * getAppContext(), and the frame is its getFrame(). Whether that stays so is undecided (see the open issues in
-   * BaseValidator); an implementation should check which it has been given
+   * This is what every callback is passed as its appContext. The callbacks to the policy advisor and the fetcher
+   * are also passed this frame (as an IValidationFrame), so an implementation that needs the settings or the
+   * session of the call it's being asked about can get them from it
    */
   @Getter
   private final Object appContext;

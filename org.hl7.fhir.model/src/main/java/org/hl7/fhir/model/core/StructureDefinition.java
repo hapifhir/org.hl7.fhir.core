@@ -5384,15 +5384,18 @@ public String describeType() {
     return bd;
   }
 
-  private List<String> baseDefinitions;
+  /**
+   * The definitions this one is based on: the base definition, and any additional bases (the
+   * additional-base extension). Worked out each time it's asked for, so it's always right for the definition as
+   * it is, and reading it changes nothing - it's safe on a definition that other threads are reading. The list
+   * is the caller's own
+   */
   public List<String> getBaseDefinitions() {
-    if (baseDefinitions == null) {
-      baseDefinitions = new ArrayList<>();
-      baseDefinitions.add(getBaseDefinition());
-      for (Extension ex : getExtensionsByUrl(ExtensionDefinitions.EXT_ADDITIONAL_BASE)) {
-        if (ex.hasValue() && ex.getValue().hasPrimitiveValue()) {
-          baseDefinitions.add(ex.getValue().primitiveValue());
-        }
+    List<String> baseDefinitions = new ArrayList<>();
+    baseDefinitions.add(getBaseDefinition());
+    for (Extension ex : getExtensionsByUrl(ExtensionDefinitions.EXT_ADDITIONAL_BASE)) {
+      if (ex.hasValue() && ex.getValue().hasPrimitiveValue()) {
+        baseDefinitions.add(ex.getValue().primitiveValue());
       }
     }
     return baseDefinitions;

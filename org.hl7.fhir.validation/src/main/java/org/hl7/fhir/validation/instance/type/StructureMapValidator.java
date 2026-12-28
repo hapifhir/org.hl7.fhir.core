@@ -583,7 +583,7 @@ public class StructureMapValidator extends BaseValidator {
             sd = context.fetchResource(StructureDefinition.class, url, ElementModelUtilities.getVersionResolutionRules(structure.getNamedChild("url")));
             if (sd == null) {
               try {
-                sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
+                sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), url);
               } catch (Exception e) {
                 // nothing?
               }

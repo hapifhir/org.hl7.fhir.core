@@ -428,7 +428,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           return cached;
         }
         try {
-          Element fetched = fetcher.fetch(resourceValidator(), c.getAppContext(), url);
+          Element fetched = fetcher.fetch(resourceValidator(), c.getFrame(), c.getAppContext(), url);
           if (fetched != null) {
             c.getFrame().getSession().getFetchCache().put(url, fetched);
           }
@@ -3943,7 +3943,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (isExampleUrl(url) && valContext.getFrame().getSettings().isAllowExamplesInReferences()) {
             // nothing - these do need to resolve
           } else {
-            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
+            ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, url, refType);
             if (rp == ReferenceValidationPolicy.CHECK_EXISTS || rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || internal) {
               ok = warningOrError(valContext.getFrame(), isKnownSpace(url), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_RESOLVE, url) && ok;
             } else if (isExampleUrl(url)) {
@@ -3971,7 +3971,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
       } else {
         if (type.equals("canonical")) {
-          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext, path, url, refType);
+          ReferenceValidationPolicy rp = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, url, refType);
           url = checkManifest(url);
           if (rp == ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE || rp == ReferenceValidationPolicy.CHECK_TYPE_IF_EXISTS || rp == ReferenceValidationPolicy.CHECK_VALID) {
             try {
@@ -3980,7 +3980,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                 r = loadContainedResource(valContext.getFrame(), errors, path, valContext.getRootResource(), url.substring(1), Resource.class);
               }
               if (r == null) {
-               r = fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
+               r = fetcher.fetchCanonicalResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), url);
               }
               if (r == null) {
                 r = this.context.fetchResource(Resource.class, url, ElementModelUtilities.getVersionResolutionRules(urlCtxt));
@@ -3998,7 +3998,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                   if (!Utilities.existsInList(context.getBase().getPath(), "ImplementationGuide.dependsOn.uri", "ConceptMap.group.source", "ConceptMap.group.target") &&
                     ElementModelUtilities.getVersionResolutionRules(e) != VersionResolutionRules.LATEST) {
                     // ImplementationGuide.dependsOn.version is mandatory, and ConceptMap is checked in the ConceptMap validator
-                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), url);
+                    Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), url);
                     warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS, 
                         url, ((CanonicalResource) r).getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
                   }
@@ -4021,7 +4021,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       boolean found = isDefinitionURL(url) || (valContext.getFrame().getSettings().isAllowExamplesInReferences() && isExampleUrl(url)) /* || (url.startsWith("http://hl7.org/fhir/tools")) */ || isCommunicationsUrl(url) ||
         SpecialExtensions.isKnownExtension(url) || isXverUrl(url) || SIDUtilities.isKnownSID(url) || isKnownNamespaceUri(url) || isRfcRef(url) || isKnownMappingUri(url) || oids.isKnownOID(url);
       if (!found) {
-        return fetcher.resolveURL(resourceValidator(), valContext, context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
+        return fetcher.resolveURL(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), context.getBase().getPath(), url, ElementModelUtilities.getVersionResolutionRules(ctxt),
           type, type.equals("canonical"), context.getByType(type) != null ? context.getByType(type).getTargetProfileList() : null);
       } else {
         return true;
@@ -4507,7 +4507,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     } else {
       EnumSet<IValidationPolicyAdvisor.CodedContentValidationAction> validationPolicy = primary ?
-          policyAdvisor.policyForCodedContent(resourceValidator(), valContext, stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
+          policyAdvisor.policyForCodedContent(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), stack.getLiteralPath(), elementContext, profile, BindingKind.PRIMARY, null, vs, new ArrayList<>()) :
           EnumSet.allOf(IValidationPolicyAdvisor.CodedContentValidationAction.class);
 
       if (!validationPolicy.isEmpty()) {
@@ -4870,7 +4870,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             res = summariseContent(stream, true);
           }
         } else {
-          byte[] cnt = fetcher.fetchRaw(resourceValidator(), url);
+          byte[] cnt = fetcher.fetchRaw(resourceValidator(), frame, url);
           res = cnt == null ? AttachmentContent.none() : summariseContent(cnt, true);
         }
       } catch (Exception e) {
@@ -5082,7 +5082,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           try {
             ExpressionNode expr = parseExpression(valContext.getFrame(), ex, expression, false);
             if (type != null) {
-              fpe.check(null, valContext.getFHIRPathFrame(fpe), resource.fhirType(), resource.fhirType(), type, expr);
+              // checkOnTypes, not check: check doesn't hand back the warnings about the types
+              List<FHIRPathEngine.IssueMessage> warnings = new ArrayList<>();
+              fpe.checkOnTypes(null, valContext.getFHIRPathFrame(fpe), resource.fhirType(), resource.fhirType(), Collections.singletonList(type), expr, warnings);
+              for (FHIRPathEngine.IssueMessage w : warnings) {
+                warning(valContext.getFrame(), errors, "2026-12-29", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_SELECTOR_WARNING, expression, w.getMessage());
+              }
             }
           } catch (Exception e) {
             ok = rule(valContext.getFrame(), errors, "2025-05-17", IssueType.INVALID, stack, false, I18nConstants.TEXT_LINK_SELECTOR_INVALID, expression, e.getMessage()) && ok;            
@@ -5172,7 +5177,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (refType == IValidationPolicyAdvisor.ReferenceDestinationType.CONTAINED || refType == IValidationPolicyAdvisor.ReferenceDestinationType.INTERNAL) {
       pol = ReferenceValidationPolicy.CHECK_VALID;
     } else {
-      pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getAppContext(), path, ref, refType);
+      pol = policyAdvisor.policyForReference(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), path, ref, refType);
     }
 
     if (conditional) {
@@ -5191,7 +5196,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             ext = fetchCache.get(ref);
             if (ext == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
               try {
-                ext = fetcher.fetch(resourceValidator(), valContext.getAppContext(), ref);
+                ext = fetcher.fetch(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ref);
               } catch (Exception e) {
                 if (STACK_TRACE) e.printStackTrace();
                 ext = null;
@@ -6161,7 +6166,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     Map<String, Element> fetchCache = frame.getSession().getFetchCache();
     Element res = fetchCache.get(ref);
     if (res == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
-      res = fetcher.fetch(resourceValidator(), appContext, ref);
+      res = fetcher.fetch(resourceValidator(), frame, appContext, ref);
       fetchCache.put(ref, res);
     }
     return res;
@@ -6855,7 +6860,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               // we'll try fetching it directly from it's source, but this is likely to fail later even if the resolution succeeds
               if (fetcher == null) {
                 warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN, profile.primitiveValue());
-              } else if (!fetcher.fetchesCanonicalResource(resourceValidator(), profile.primitiveValue())) {
+              } else if (!fetcher.fetchesCanonicalResource(resourceValidator(), valContext.getFrame(), profile.primitiveValue())) {
                 warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), stack.getLiteralPath() + ".meta.profile[" + i + "]", false, I18nConstants.VALIDATION_VAL_PROFILE_UNKNOWN_NOT_POLICY, profile.primitiveValue());                
               } else {
                 sd = lookupProfileReference(valContext, errors, element, stack, i, profile, sd);
@@ -6917,7 +6922,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else {
       boolean fetched = false;
       try {
-        sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getAppContext(), url);
+        sd = (StructureDefinition) fetcher.fetchCanonicalResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), url);
         fetched = true;
       } catch (Exception e) {
         if (STACK_TRACE) { e.printStackTrace(); }
@@ -7080,7 +7085,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
 
     // first, does the policy advisor have profiles it wants us to check? 
-    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(resourceValidator(), valContext.getAppContext(), stack.getLiteralPath(), 
+    List<StructureDefinition> profiles = policyAdvisor.getImpliedProfilesForResource(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), stack.getLiteralPath(), 
         element.getProperty().getDefinition(), element.getProperty().getStructure(), element, isOk,
         (errs, ruleDate, type, line, col, path, msg, args) -> signpost(valContext.getFrame(), errs, ruleDate, type, line, col, path, msg, args), errors);
     for (StructureDefinition sd : profiles) {
@@ -7390,7 +7395,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else {
       SpecialElement special = element.getSpecial();
 
-      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext, parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
+      ContainedReferenceValidationPolicy containedValidationPolicy = policyAdvisor.policyForContained(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), parentProfile, child, context.fhirType(), context.getId(), special, path, parentProfile.getUrl());
 
       if (containedValidationPolicy.ignore()) {
         return ok;
@@ -7929,7 +7934,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     log.debug("  check " + localStack.getLiteralPath()+" against "+ei.getDefinition().getId()+" in profile "+profile.getVersionedUrl()+valContext.getFrame().time());
 
-    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
+    EnumSet<IValidationPolicyAdvisor.ElementValidationAction> actionSet = policyAdvisor.policyForElement(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), profile, ei.getDefinition(), localStack.getLiteralPath());
     
     String localStackLiteralPath = localStack.getLiteralPath();
     String eiPath = ei.getPath();

@@ -262,7 +262,7 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   private boolean checkShareableValueSet(ValidationContext valContext, List<ValidationMessage> errors, Element vs, NodeStack stack) {
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_METADATA_CHECKS, stack.getLiteralPath(), vs, null) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       if (valContext.getFrame().getSettings().isForPublication()) { 
         if (isHL7(vs)) {
           boolean ok = true;
@@ -413,7 +413,7 @@ public class ValueSetValidator extends BaseValidator {
       }
     }      
 
-    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+    if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_IMPORT_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
       List<Element> valuesets = include.getChildrenByName("valueSet");
       int i = 0;
       for (Element ve : valuesets) {
@@ -478,7 +478,7 @@ public class ValueSetValidator extends BaseValidator {
         CodeSystem cs = context.fetchCodeSystem(system, ElementModelUtilities.getVersionResolutionRules(include));
 
         if (cs != null && !CodeSystemUtilities.isExemptFromMultipleVersionChecking(system) && fetcher != null && ElementModelUtilities.getVersionResolutionRules(include) != VersionResolutionRules.LATEST) {
-          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getAppContext(), system);
+          Set<IValidatorResourceFetcher.ResourceVersionInformation> possibleVersions = fetcher.fetchCanonicalResourceVersions(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), system);
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID,  stack.getLiteralPath()+".system", possibleVersions.size() <= 1, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_CANONICAL_MULTIPLE_POSSIBLE_VERSIONS,
               system, cs.getVersion(), CommaSeparatedStringBuilder.join(", ", Utilities.sorted(IValidatorResourceFetcher.ResourceVersionInformation.toStrings(possibleVersions))));
         }
@@ -558,7 +558,7 @@ public class ValueSetValidator extends BaseValidator {
           }
         }
       }
-      if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
+      if (policyAdvisor.policyForSpecialValidation(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), IValidationPolicyAdvisor.SpecialValidationRule.VALUESET_SYSTEM_CHECKS, stack.getLiteralPath(), vsSrc, include) == IValidationPolicyAdvisor.SpecialValidationAction.CHECK_RULE) {
 
         if (!valContext.getFrame().getSettings().isNoTerminologyChecks() && validateConcepts) {
           boolean systemOk = true;

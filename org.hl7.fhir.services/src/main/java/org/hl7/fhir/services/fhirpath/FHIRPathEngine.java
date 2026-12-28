@@ -326,7 +326,7 @@ public class FHIRPathEngine {
       res.checkWithHostServicesBeforeHand = checkWithHostServicesBeforeHand;
       res.allowDoubleQuotes = allowDoubleQuotes;
       res.emitSQLonFHIRWarning = emitSQLonFHIRWarning;
-      res.terminologyServiceOptions = terminologyServiceOptions;
+      res.terminologyServiceOptions = terminologyServiceOptions.copy();
       res.liquidMode = liquidMode;
       return res;
     }

@@ -38,6 +38,13 @@ import java.util.Set;
  * every call (on every thread) that resolves a reference to it. The validator only reads it. If the fetcher
  * returns element trees that it keeps itself, nothing else may change them while a validation that could have been
  * given them is running
+ * <p>
+ * <b>The frame.</b> Each method that the validator calls while it validates has two forms: one that is also passed
+ * the frame of the call it is being made for (an IValidationFrame, after the validator), and the older one without
+ * it. The validator always calls the form with the frame. By default that form just calls the older one, so an
+ * implementation that doesn't need the frame implements the older form and nothing else; one that does need it
+ * overrides the form with the frame. In both, appContext is the object that the application put in the frame
+ * (IValidationFrame.getAppContext()) - never anything of the validator's own
  */
 public interface IValidatorResourceFetcher {
 
@@ -71,6 +78,40 @@ public interface IValidatorResourceFetcher {
   boolean fetchesCanonicalResource(IResourceValidator validator, String url);
 
   Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url);
+
+  // ------------------------------------------------------------------------------------------
+  // The forms with the frame: these are the ones the validator calls. See the class documentation
+  // ------------------------------------------------------------------------------------------
+
+  /** as fetch without the frame, for the call that the frame is for */
+  default Element fetch(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws FHIRException, IOException {
+    return fetch(validator, appContext, url);
+  }
+
+  /** as resolveURL without the frame, for the call that the frame is for */
+  default boolean resolveURL(IResourceValidator validator, IValidationFrame frame, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws IOException, FHIRException {
+    return resolveURL(validator, appContext, path, url, rules, type, canonical, targets);
+  }
+
+  /** as fetchRaw without the frame, for the call that the frame is for */
+  default byte[] fetchRaw(IResourceValidator validator, IValidationFrame frame, String url) throws IOException {
+    return fetchRaw(validator, url);
+  }
+
+  /** as fetchCanonicalResource without the frame, for the call that the frame is for */
+  default CanonicalResource fetchCanonicalResource(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws URISyntaxException {
+    return fetchCanonicalResource(validator, appContext, url);
+  }
+
+  /** as fetchesCanonicalResource without the frame, for the call that the frame is for */
+  default boolean fetchesCanonicalResource(IResourceValidator validator, IValidationFrame frame, String url) {
+    return fetchesCanonicalResource(validator, url);
+  }
+
+  /** as fetchCanonicalResourceVersions without the frame, for the call that the frame is for */
+  default Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) {
+    return fetchCanonicalResourceVersions(validator, appContext, url);
+  }
 
   public static class ResourceVersionInformation {
     @Getter private String version;

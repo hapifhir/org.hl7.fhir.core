@@ -2,7 +2,6 @@ package org.hl7.fhir.validation.instance;
 
 import lombok.Getter;
 import org.hl7.fhir.services.elementmodel.Element;
-import org.hl7.fhir.utilities.DebugUtilities;
 import org.slf4j.Logger;
 
 import java.util.concurrent.atomic.AtomicInteger;

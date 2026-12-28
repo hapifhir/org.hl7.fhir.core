@@ -92,52 +92,15 @@ public class BaseValidator {
    * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
    * session and instance). Remove each entry when it is resolved.
    *
-   * - Todo: the validator's engine without a frame. Every use of the engine inside a call to validate() passes a
-   *   FHIRPath frame from the ValidationFrame (ValidationFrame.newFHIRPathFrame, ValidationContext.getFHIRPathFrame),
-   *   so the engine's own settings are never changed. But InstanceValidator.getFHIRPathEngine() hands the engine to
-   *   code outside a call, which uses the methods without a frame, and so the engine's settings rather than any
-   *   call's: ValidationEngine (evaluateFhirPath, checkFhirPath, the matchetype comparisons), ValidatorUtils
-   *   .messagesToOutcome (from Scanner), MatchetypeValidator and ScoringEngine (given the engine when they're made),
-   *   and the IG publisher (PublisherIGLoader, PublisherGenerator, ProfileTestCaseExecutor). That's safe as long as
-   *   nothing changes the engine's settings once validation has started, but they should move to frames too.
-   * - Todo: the context has to be sealed. Sealing a context (BaseWorkerContext.seal()) freezes everything it holds,
-   *   and everything added to it afterwards, which is what makes it safe to read from more than one thread (an
-   *   object that isn't frozen creates what its getters return when it isn't there). ValidationEngine seals its
-   *   context, but nothing in the validator checks that the context it's given is sealed before it's used from more
-   *   than one thread.
    * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
    *   ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
    *   engine and the fetcher are shared by every call that uses them. (They're used by the validator CLI, which
    *   stays single threaded for now.)
-   * - Todo: the services the application supplies. The interfaces (IValidatorResourceFetcher,
-   *   IValidationPolicyAdvisor, IValidationProfileUsageTracker, IDigitalSignatureServices and
-   *   IHostApplicationServices) say that an implementation must be thread safe if the application uses the
-   *   validator from more than one thread. The implementations still need checking against that: the IG publisher's
-   *   (it's going multi-threaded), and StandAloneValidatorFetcher (see the entry on the policy advisor below).
-   *   Kindling's ExampleInspector is used from several threads already.
    *
    * To check (raised in the review of the refactor):
-   * - StructureDefinitionValidator: checkOnTypes is now given the outer valContext, not a context whose appContext is
-   *   the invariant element. Does any fetcher or policy advisor depend on the old appContext?
-   * - BasePolicyAdvisorForFullValidation.getImpliedProfilesForResource now uses the resource's context, not the
-   *   validator's. The two differ in cross-version validation: which one is right?
    * - DateTimeUtil.applyDatePrecision (utilities) maps precision 10 to the date only, and throws for 12. If FHIRPath
    *   defines 10 and 12 as hour and minute, lowBoundary(10) and lowBoundary(12) are wrong. Predates the refactor (it
    *   is next to a fix in it).
-   * - Needs fixing: InstanceValidator.checkNarrative checks the types of a narrative link's selector expression with
-   *   fpe.check(), which hands back no type warnings, so they are never reported. Only an exception (as an invalid
-   *   selector) is. It should use checkOnTypes with a warnings list, and report them, as the StructureDefinition
-   *   invariants do
-   * - FHIRPathEngineSettings.copy() shares the terminologyServiceOptions (a ValidationOptions) between the settings
-   *   and every frame made from them, which is only safe if nobody changes it. ValidationOptions has withX methods
-   *   that copy it, but also setX methods (setLanguages, setGuessSystem, setActiveOnly and others, and the Lombok
-   *   setter for externalSource) that change it in place, so a change made through the engine's settings can reach a
-   *   frame that's in use on another thread. Either copy() copies the options, or ValidationOptions becomes immutable
-   * - StructureDefinition.getBaseDefinitions() (from the generator's configuration/StructureDefinition.java template)
-   *   builds its list the first time it's read and keeps it in a plain field, with no synchronisation, so two threads
-   *   reading a shared StructureDefinition can each build it, or one can see the other's list half built. The list
-   *   is also never rebuilt if the definition is changed later. Its users (SnapshotGenerationPreProcessor) are on the
-   *   future list anyway
    * - The policy advisor is shared, and it can be changed. A copy of a ValidationEngine has the same fetcher,
    *   policy advisor and locator objects as the engine it was copied from (the copy constructor copies the
    *   references), so every engine made from one base engine calls the same objects, from whatever threads those
@@ -145,20 +108,12 @@ public class BaseValidator {
    *   plain HashMaps (urlList, pidList, pidMap, knownFiles) that it fills as it's asked, its policy advisor and
    *   resolution context can be set at any time, and it holds the context and the installer of the engine it was
    *   made for - so a package that it loads while a copy is validating goes into that engine's context, not the
-   *   copy's. The interface itself (IValidationPolicyAdvisor) says nothing about whether an implementation may be
-   *   changed while it's in use, or called from more than one thread. Either the advisor that an engine hands to its
-   *   validators can't be changed once the engine is prepared, and each copy has its own fetcher, or the contract
-   *   says that an implementation has to look after itself
+   *   copy's. The interface (IValidationPolicyAdvisor) now says that an implementation must be thread safe if the
+   *   validator is used from more than one thread, and that its advice must not change while validation is running;
+   *   StandAloneValidatorFetcher doesn't meet that. (It's used by the validator CLI, which stays single threaded
+   *   for now.)
    *
    * To be decided:
-   * - appContext in callbacks: five of the calls the InstanceValidator makes to the policy advisor and the fetcher
-   *   pass the validator's own ValidationContext as appContext, not the object the application put in the frame
-   *   (valContext.getAppContext()): policyForReference (two of its three calls; the third, in the reference
-   *   validation itself, passes the application's object), resolveURL, policyForCodedContent and policyForContained.
-   *   That predates the refactor. It contradicts the frame's documentation, and it hands the frame (and so the
-   *   settings and the session) to the application - but once calls run on more than one thread, that may be the
-   *   only way an implementation of those interfaces can find the frame and the session of the call it is being
-   *   asked about, and it's likely to need them. Left as it is; see ValidationFrame.getAppContext().
    * - Todo: what ExpansionOptions.cacheOk = false means (not about threading). BaseWorkerContext.expandVS (standalone
    *   and r5) doesn't look in the terminology cache then, but still saves the server's answer in it permanently, so
    *   it means "ask again, and replace what's cached", not "don't use the cache". Either that's what is wanted, and
@@ -2019,13 +1974,24 @@ public class BaseValidator {
    *
    * Whoever owns the validator decides when, and whether: nothing insists on it. Seal it before calling validate() from
    * more than one thread, and before those threads are started. Sealing doesn't make the services thread safe - they
-   * are called from every thread that validates, and have to look after that themselves - and it doesn't seal the
-   * worker context, which has a seal() of its own.
+   * are called from every thread that validates, and have to look after that themselves.
+   *
+   * The context has to be sealed first (it has a seal() of its own, which is what makes what it holds safe to read
+   * from more than one thread). A sealed validator on a context that isn't sealed would only look ready for that, so
+   * this throws if the context isn't sealed.
    *
    * There's no unsealing. Sealing a sealed validator does nothing. The settings are not part of this: they belong to
-   * each call (see ValidationFrame).
+   * the session (see ValidatorSession).
+   *
+   * @throws IllegalStateException if the validator's context has not been sealed
    */
   public void seal() {
+    if (sealed) {
+      return;
+    }
+    if (!context.isSealed()) {
+      throw new IllegalStateException("The validator can't be sealed, because its context isn't sealed: seal the context first");
+    }
     sealed = true;
   }
 
