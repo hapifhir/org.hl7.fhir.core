@@ -1,14 +1,5 @@
 package org.hl7.fhir.services.conformance.profile;
 
-import java.util.AbstractList;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.RandomAccess;
-import java.util.concurrent.ConcurrentHashMap;
-
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.model.core.ElementDefinition;
 import org.hl7.fhir.model.core.Resource;
@@ -18,6 +9,15 @@ import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDe
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Property;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+
+import java.util.AbstractList;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.RandomAccess;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * What the definitions in a context say the children of an element are: for an element of a structure definition,

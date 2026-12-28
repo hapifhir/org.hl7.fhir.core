@@ -8,7 +8,6 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fml.FHIRPathHostServices;
 import org.hl7.fhir.services.fml.StructureMapTools;
-import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.validation.instance.InstanceValidator;
 

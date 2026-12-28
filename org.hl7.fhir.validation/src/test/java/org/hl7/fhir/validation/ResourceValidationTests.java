@@ -5,7 +5,6 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.r5.Constants;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.settings.FhirSettings;

@@ -12,7 +12,6 @@ import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.sql.Column;
 import org.hl7.fhir.services.sql.ColumnKind;
 import org.hl7.fhir.services.sql.Runner;
-import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
@@ -25,6 +24,7 @@ import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 import org.hl7.fhir.validation.instance.utils.ValidationContext;
 

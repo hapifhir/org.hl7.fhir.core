@@ -4,12 +4,11 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.FragmentIndex;
 import org.hl7.fhir.services.validation.AttachmentContent;
 import org.hl7.fhir.services.validation.CanonicalResourceLookupResult;
-import org.hl7.fhir.validation.instance.utils.BundleIndex;
 import org.hl7.fhir.utilities.UUIDUtilities;
+import org.hl7.fhir.validation.instance.utils.BundleIndex;
 
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;

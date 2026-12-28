@@ -4,7 +4,6 @@ import org.hl7.fhir.model.core.ElementDefinition.ConstraintSeverity;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
-import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.hl7.fhir.validation.ValidationFrame.ExecutedInvariant;
 import org.junit.jupiter.api.Test;

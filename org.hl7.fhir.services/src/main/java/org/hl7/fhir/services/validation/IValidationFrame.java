@@ -1,8 +1,8 @@
 package org.hl7.fhir.services.validation;
 
-import java.util.List;
-
 import org.hl7.fhir.utilities.validation.ValidationMessage;
+
+import java.util.List;
 
 /**
  * The call to the validator that a callback is being made for, as the services that an application gives the

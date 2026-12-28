@@ -4,7 +4,6 @@ import lombok.Getter;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.slf4j.Logger;
 
-import java.util.concurrent.atomic.AtomicInteger;
 
 @SuppressWarnings("checkstyle:systemout")
 public class ResourcePercentageLogger {
