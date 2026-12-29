@@ -151,6 +151,16 @@ public class FhirSettings {
     return instance.fhirSettingsPOJO.getProhibitNetworkAccess() != null && instance.fhirSettingsPOJO.getProhibitNetworkAccess();
   }
 
+  /**
+   * @return the "threads" setting as it is in the file - a whole number, or "*" for the tool to choose - or null
+   * if there isn't one. The tool that uses it checks the value.
+   */
+  public static String getThreads() {
+    getInstance();
+    String threads = instance.fhirSettingsPOJO.getThreads();
+    return threads == null || threads.trim().isEmpty() ? null : threads.trim();
+  }
+
   public static String getTxFhirProduction() {
     getInstance();
     return instance.fhirSettingsPOJO.getTxFhirProduction() == null

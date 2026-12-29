@@ -1098,71 +1098,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return res;
   }
 
-  private boolean checkAddress(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Address fixed, String fixedSource, boolean pattern, String context) {
-    boolean ok = true;
-    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".city", focus.getNamedChild("city", false), fixed.getCityElement(), fixedSource, "city", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".state", focus.getNamedChild("state", false), fixed.getStateElement(), fixedSource, "state", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".country", focus.getNamedChild("country", false), fixed.getCountryElement(), fixedSource, "country", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".zip", focus.getNamedChild("zip", false), fixed.getPostalCodeElement(), fixedSource, "postalCode", focus, pattern, context) && ok;
-
-    List<Element> lines = new ArrayList<Element>();
-    focus.getNamedChildren("line", lines);
-    boolean lineSizeCheck;
-    
-    if (pattern) {
-      lineSizeCheck = lines.size() >= fixed.getLineList().size();
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE, Integer.toString(fixed.getLineList().size()),
-        Integer.toString(lines.size()))) {
-        for (int i = 0; i < fixed.getLineList().size(); i++) {
-          StringType fixedLine = fixed.getLineList().get(i);
-          boolean found = false;
-          List<ValidationMessage> allErrorsFixed = new ArrayList<>();
-          List<ValidationMessage> errorsFixed = null;
-          for (int j = 0; j < lines.size() && !found; ++j) {
-            errorsFixed = new ArrayList<>();
-            checkFixedValue(frame, errorsFixed, path + ".line", lines.get(j), fixedLine, fixedSource, "line", focus, pattern, context);
-            if (!hasErrors(errorsFixed)) {
-              found = true;
-            } else {
-              errorsFixed.stream().filter(t -> t.getLevel().ordinal() >= IssueSeverity.ERROR.ordinal()).forEach(t -> allErrorsFixed.add(t));
-            }
-          }
-          if (!found) {
-            ok = rule(frame, errorsFixed, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.PATTERN_CHECK_STRING, fixedLine.getValue(), fixedSource, allErrorsFixed) && ok;
-          }
-        }
-      } else {
-        ok = false;
-      }
-    } else if (!pattern) {
-      lineSizeCheck = lines.size() == fixed.getLineList().size();
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, lineSizeCheck, I18nConstants.FIXED_TYPE_CHECKS_DT_ADDRESS_LINE,
-        Integer.toString(fixed.getLineList().size()), Integer.toString(lines.size()))) {
-        for (int i = 0; i < lines.size(); i++) {
-          ok = checkFixedValue(frame, errors, path + ".line", lines.get(i), fixed.getLineList().get(i), fixedSource, "line", focus, pattern, context) && ok;
-        }
-      } else {
-        ok = false;
-      }
-    }  
-    return ok;
-  }
-
-  private boolean checkAttachment(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Attachment fixed, String fixedSource, boolean pattern, String context) {
-    boolean ok = true;
-    ok = checkFixedValue(frame, errors, path + ".contentType", focus.getNamedChild("contentType", false), fixed.getContentTypeElement(), fixedSource, "contentType", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".language", focus.getNamedChild("language", false), fixed.getLanguageElement(), fixedSource, "language", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".data", focus.getNamedChild("data", false), fixed.getDataElement(), fixedSource, "data", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".url", focus.getNamedChild("url", false), fixed.getUrlElement(), fixedSource, "url", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".size", focus.getNamedChild("size", false), fixed.getSizeElement(), fixedSource, "size", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".hash", focus.getNamedChild("hash", false), fixed.getHashElement(), fixedSource, "hash", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".title", focus.getNamedChild("title", false), fixed.getTitleElement(), fixedSource, "title", focus, pattern, context) && ok;
-
-    return ok;
-  }
-
   // public API
   private boolean checkCode(ValidationFrame frame, List<ValidationMessage> errors, Element element, String path, String code, String system, String version, String display, boolean checkDisplay, NodeStack stack) throws TerminologyServiceException {
     boolean ok = true;
@@ -2508,15 +2443,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
   }
 
-  private boolean checkContactPoint(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, ContactPoint fixed, String fixedSource, boolean pattern, String context) {
-    boolean ok = true;
-    ok = checkFixedValue(frame, errors, path + ".system", focus.getNamedChild("system", false), fixed.getSystemElement(), fixedSource, "system", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".value", focus.getNamedChild("value", false), fixed.getValueElement(), fixedSource, "value", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context) && ok;
-    ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context) && ok;
-    return ok;
-  }
-
   /**
    * Whether the stack is inside the snapshot of a StructureDefinition that has a differential. Things that are reported
    * where they are introduced (a regex) are reported in the differential, and not again in the snapshot, which also has
@@ -3112,22 +3038,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.IdType) fixed).getValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.IdType) fixed).getValue(), context);
       else if (fixed instanceof Quantity)
         ok = checkQuantity(frame, errors, path, focus, (Quantity) fixed, fixedSource, pattern, context) && ok;
-      else if (fixed instanceof Address)
-        ok = checkAddress(frame, errors, path, focus, (Address) fixed, fixedSource, pattern, context);
-      else if (fixed instanceof ContactPoint)
-        ok = checkContactPoint(frame, errors, path, focus, (ContactPoint) fixed, fixedSource, pattern, context);
-      else if (fixed instanceof Attachment)
-        ok = checkAttachment(frame, errors, path, focus, (Attachment) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Identifier)
         ok = checkIdentifier(frame, errors, path, focus, (Identifier) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Coding)
         ok = checkCoding(frame, errors, path, focus, (Coding) fixed, fixedSource, pattern, context);
-      else if (fixed instanceof HumanName)
-        ok = checkHumanName(frame, errors, path, focus, (HumanName) fixed, fixedSource, pattern, context);
       else if (fixed instanceof CodeableConcept)
         ok = checkCodeableConcept(frame, errors, path, focus, (CodeableConcept) fixed, fixedSource, pattern, context);
-      else if (fixed instanceof Timing)
-        ok = checkTiming(frame, errors, path, focus, (Timing) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Period)
         ok = checkPeriod(frame, errors, path, focus, (Period) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Range)
@@ -3138,67 +3054,23 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = checkSampledData(frame, errors, path, focus, (SampledData) fixed, fixedSource, pattern, context);
       else if (fixed instanceof Reference)
         ok = checkReference(frame, errors, path, focus, (Reference) fixed, fixedSource, pattern, context);
+      else if (fixed instanceof org.hl7.fhir.model.core.PrimitiveType)
+        ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(fixed.primitiveValue(), value), I18nConstants._DT_FIXED_WRONG, value, fixed.primitiveValue(), context);
       else
-        ok = rule(frame, errors, NO_RULE_DATE, IssueType.EXCEPTION, focus.line(), focus.col(), path, false, I18nConstants.INTERNAL_INT_BAD_TYPE, fixed.fhirType());
+        ok = checkFixedValueByProperties(frame, errors, path, focus, fixed, fixedSource, pattern, context);
       List<Element> extensions = new ArrayList<Element>();
       focus.getNamedChildren("extension", extensions);
       if (fixed.getExtension().size() == 0) {
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == 0 || pattern == true, I18nConstants.EXTENSION_EXT_FIXED_BANNED) && ok;
-      } else if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, extensions.size() == fixed.getExtension().size(), I18nConstants.EXTENSION_EXT_COUNT_MISMATCH, Integer.toString(fixed.getExtension().size()), Integer.toString(extensions.size()))) {
+      } else if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, pattern ? extensions.size() >= fixed.getExtension().size() : extensions.size() == fixed.getExtension().size(), I18nConstants.EXTENSION_EXT_COUNT_MISMATCH, Integer.toString(fixed.getExtension().size()), Integer.toString(extensions.size()))) {
         for (Extension e : fixed.getExtension()) {
           Element ex = getExtensionByUrl(extensions, e.getUrl());
           if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, ex != null, I18nConstants.EXTENSION_EXT_COUNT_NOTFOUND, e.getUrl())) {
-            ok = checkFixedValue(frame, errors, path, ex.getNamedChild("extension", false).getNamedChild("value", false), e.getValue(), fixedSource, "extension.value", ex.getNamedChild("extension", false), false, context) && ok;
+            ok = checkFixedValue(frame, errors, path, ex.getNamedChild("value", false), e.getValue(), fixedSource, "extension.value", ex, pattern, context) && ok;
           } else {
             ok = false;
           }
         }
-      } else {
-        ok = false;
-      }
-    }
-    return ok;
-  }
-
-  private boolean checkHumanName(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, HumanName fixed, String fixedSource, boolean pattern, String context) {
-    boolean ok = true;
-    ok = checkFixedValue(frame, errors, path + ".use", focus.getNamedChild("use", false), fixed.getUseElement(), fixedSource, "use", focus, pattern, context);
-    ok = checkFixedValue(frame, errors, path + ".text", focus.getNamedChild("text", false), fixed.getTextElement(), fixedSource, "text", focus, pattern, context);
-    ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getPeriod(), fixedSource, "period", focus, pattern, context);
-
-    List<Element> parts = new ArrayList<Element>();
-    if (!pattern || fixed.hasFamily()) {
-      focus.getNamedChildren("family", parts);
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() > 0 == fixed.hasFamily(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_FAMILY, (fixed.hasFamily() ? "1" : "0"), Integer.toString(parts.size()))) {
-        for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(frame, errors, path + ".family", parts.get(i), fixed.getFamilyElement(), fixedSource, "family", focus, pattern, context) && ok;
-      } else {
-        ok = false;
-      }
-    }
-    if (!pattern || fixed.hasGiven()) {
-      focus.getNamedChildren("given", parts);
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getGivenList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_GIVEN, Integer.toString(fixed.getGivenList().size()), Integer.toString(parts.size()))) {
-        for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(frame, errors, path + ".given", parts.get(i), fixed.getGivenList().get(i), fixedSource, "given", focus, pattern, context) && ok;
-      } else {
-        ok = false;
-      }
-    }
-    if (!pattern || fixed.hasPrefix()) {
-      focus.getNamedChildren("prefix", parts);
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getPrefixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_PREFIX, Integer.toString(fixed.getPrefixList().size()), Integer.toString(parts.size()))) {
-        for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(frame, errors, path + ".prefix", parts.get(i), fixed.getPrefixList().get(i), fixedSource, "prefix", focus, pattern, context) && ok;
-      } else {
-        ok = false;
-      }
-    }
-    if (!pattern || fixed.hasSuffix()) {
-      focus.getNamedChildren("suffix", parts);
-      if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, parts.size() == fixed.getSuffixList().size(), I18nConstants.FIXED_TYPE_CHECKS_DT_NAME_SUFFIX, Integer.toString(fixed.getSuffixList().size()), Integer.toString(parts.size()))) {
-        for (int i = 0; i < parts.size(); i++)
-          ok = checkFixedValue(frame, errors, path + ".suffix", parts.get(i), fixed.getSuffixList().get(i), fixedSource, "suffix", focus, pattern, context) && ok;
       } else {
         ok = false;
       }
@@ -3223,6 +3095,102 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false,  I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_2, value);
         } else {
           ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_1, value) && ok;
+        }
+      }
+    }
+    return ok;
+  }
+
+  private static final String[] QUANTITY_TYPES = { "Quantity", "Duration", "Age", "Count", "Distance", "SimpleQuantity" };
+
+  /**
+   * Compare a fixed value or pattern of a complex type with the content, property by property, for the 
+   * types that have no method of their own. For a pattern, everything in the pattern must be found in the 
+   * content, and the content may have more; a repeating element of the pattern must match one of the 
+   * repeats in the content. For a fixed value, the content must have the same elements, in the same order, 
+   * and nothing else. Extensions are left to the caller.
+   */
+  private boolean checkFixedValueByProperties(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Base fixed, String fixedSource, boolean pattern, String context) {
+    boolean ok = true;
+    Set<Element> used = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (Property p : fixed.getChildren()) {
+      String name = p.getName();
+      if ("id".equals(name) || "extension".equals(name)) {
+        continue;
+      }
+      List<org.hl7.fhir.model.core.Element> fixedValues = new ArrayList<>();
+      for (Base v : p.getValues()) {
+        if (v instanceof org.hl7.fhir.model.core.Element && !v.isEmpty()) {
+          fixedValues.add((org.hl7.fhir.model.core.Element) v);
+        }
+      }
+      if (fixedValues.isEmpty()) {
+        continue; // for a fixed value, content that has this element is reported below 
+      }
+      String contentName = name;
+      List<Element> content = new ArrayList<>();
+      if (name.endsWith("[x]")) {
+        contentName = name.substring(0, name.length() - 3) + Utilities.capitalize(fixedValues.get(0).fhirType());
+        focus.getNamedChildren(contentName, content);
+        if (content.isEmpty() && Utilities.existsInList(fixedValues.get(0).fhirType(), QUANTITY_TYPES)) {
+          // the types that are profiles of Quantity were all Quantity in the early versions (e.g. boundsQuantity in DSTU2,
+          // which is boundsDuration in the R6 model that the fixed value is in)
+          for (String qt : QUANTITY_TYPES) {
+            String alt = name.substring(0, name.length() - 3) + qt;
+            focus.getNamedChildren(alt, content);
+            if (!content.isEmpty()) {
+              contentName = alt;
+              break;
+            }
+          }
+        }
+      } else {
+        focus.getNamedChildren(name, content);
+        if (content.isEmpty()) {
+          // the fixed value is in the R6 model, and the content might be an earlier version, where 
+          // the element was a choice (e.g. Dosage.asNeeded[x])
+          String typed = name + Utilities.capitalize(fixedValues.get(0).fhirType());
+          focus.getNamedChildren(typed, content);
+          if (!content.isEmpty()) {
+            contentName = typed;
+          }
+        }
+      }
+      used.addAll(content);
+      String cpath = path + "." + contentName;
+      if (!p.isList()) {
+        ok = checkFixedValue(frame, errors, cpath, content.isEmpty() ? null : content.get(0), fixedValues.get(0), fixedSource, contentName, focus, pattern, context) && ok;
+      } else if (pattern) {
+        for (org.hl7.fhir.model.core.Element fv : fixedValues) {
+          boolean found = false;
+          List<ValidationMessage> allErrorsFixed = new ArrayList<>();
+          for (int j = 0; j < content.size() && !found; ++j) {
+            List<ValidationMessage> errorsFixed = new ArrayList<>();
+            checkFixedValue(frame, errorsFixed, cpath, content.get(j), fv, fixedSource, contentName, focus, pattern, context);
+            if (!hasErrors(errorsFixed)) {
+              found = true;
+            } else {
+              errorsFixed.stream().filter(t -> t.getLevel().ordinal() >= IssueSeverity.ERROR.ordinal()).forEach(t -> allErrorsFixed.add(t));
+            }
+          }
+          if (!found) {
+            ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.PATTERN_CHECK_STRING, 
+              fv.isPrimitive() ? fv.primitiveValue() : contentName, fixedSource, allErrorsFixed) && ok;
+          }
+        }
+      } else if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, content.size() == fixedValues.size(), I18nConstants.FIXED_TYPE_CHECKS_DT_COUNT, 
+          Integer.toString(fixedValues.size()), Integer.toString(content.size()), contentName)) {
+        for (int i = 0; i < content.size(); i++) {
+          ok = checkFixedValue(frame, errors, cpath, content.get(i), fixedValues.get(i), fixedSource, contentName, focus, pattern, context) && ok;
+        }
+      } else {
+        ok = false;
+      }
+    }
+    if (!pattern) {
+      for (Element child : focus.getChildList()) {
+        if (!used.contains(child) && !Utilities.existsInList(child.getName(), "id", "extension")) {
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.PROFILE_VAL_NOTALLOWED, child.getName(), "fixed value") && ok;
         }
       }
     }
@@ -3596,18 +3564,18 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, ds == DecimalStatus.OK || ds == DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_VALID, elementValue)) {
           warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.VALUE, e.line(), e.col(), path, ds != DecimalStatus.RANGE, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_RANGE, elementValue);
           try {
-            Decimal v = new Decimal(e.getValue());
+            String v = e.getValue(); // compared as a BigDecimal: the UCUM Decimal doesn't read all the forms a FHIR decimal can have (e.g. 1E+3)
             if (context.hasMaxValueDecimalType() && context.getMaxValueDecimalType().hasValue()) {
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, context.getMaxValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueDecimalType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, context.getMaxValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueDecimalType().primitiveValue()) && ok;
             } else if (context.hasMaxValueIntegerType() && context.getMaxValueIntegerType().hasValue()) {
               // users can also provide a max integer type. It's not clear whether that's actually valid, but we'll check for it anyway
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, new BigDecimal(context.getMaxValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueIntegerType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMaxValue(v, new BigDecimal(context.getMaxValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_GT, context.getMaxValueIntegerType().primitiveValue()) && ok;
             }
 
             if (context.hasMinValueDecimalType() && context.getMinValueDecimalType().hasValue()) {
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, context.getMinValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueDecimalType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, context.getMinValueDecimalType().getValue()), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueDecimalType().primitiveValue()) && ok;
             } else if (context.hasMinValueIntegerType() && context.getMinValueIntegerType().hasValue()) {
-              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, new BigDecimal(context.getMinValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueIntegerType()) && ok;
+              ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, e.line(), e.col(), path, checkDecimalMinValue(v, new BigDecimal(context.getMinValueIntegerType().getValue())), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_LT, context.getMinValueIntegerType().primitiveValue()) && ok;
             }
           } catch (Exception ex) {
             // should never happen?
@@ -3618,7 +3586,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
         BigDecimal maxDecimals = readNumberExtension(context, ExtensionDefinitions.EXT_MAX_DECIMALS);
         if (maxDecimals != null) {
-          int dp = elementValue.contains(".") ? elementValue.substring(elementValue.indexOf(".") + 1).length() : 0;
+          int dp = decimalPlaces(elementValue);
           int def = maxDecimals.intValue();
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, e.line(), e.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
         }
@@ -3732,7 +3700,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateType()) {
-          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMaxValueDateType().hasValue() ||
             !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue()) && dok;
         } else if (context.hasMaxValueQuantity()) {
           Quantity qty = context.getMaxValueQuantity();
@@ -3784,13 +3752,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       DateTimeType v = ObjectConverter.readAsDateTime(e);
       if (context.hasMaxValue()) {
         if (context.hasMaxValueDateTimeType()) {
-          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateTimeType().hasValue() ||
-            !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateTimeType().primitiveValue()) && dok;
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMaxValueDateTimeType().hasValue() ||
+            !context.getMaxValueDateTimeType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateTimeType().primitiveValue()) && dok;
         } else if (context.hasMaxValueDateType()) {
-          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueDateType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMaxValueDateType().hasValue() ||
             !context.getMaxValueDateType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueDateType().primitiveValue()) && dok;
         } else if (context.hasMaxValueInstantType()) {
-          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, context.getMaxValueInstantType().hasValue() ||
+          dok = rule(frame, errors, "2026-02-20", IssueType.INVALID, e.line(), e.col(), path, !context.getMaxValueInstantType().hasValue() ||
             !context.getMaxValueInstantType().before(v), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DT_GT, context.getMaxValueInstantType().primitiveValue()) && dok;
         } else if (context.hasMaxValueQuantity()) {
           Quantity qty = context.getMaxValueQuantity();
@@ -4660,7 +4628,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     return ok;
   }
 
-  private boolean checkQuantity(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, NodeStack theStack) {
+  /**
+   * @param type the type of the element: Quantity, or one of the types that specialize it (Age, Count, Distance, Duration)
+   */
+  private boolean checkQuantity(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition theProfile, ElementDefinition definition, String type, NodeStack theStack) {
     boolean ok = true;
     String value = element.hasChild("value", false) ? element.getNamedChild("value", false).getValue() : null;
     String unit = element.hasChild("unit", false) ? element.getNamedChild("unit", false).getValue() : null;
@@ -4672,13 +4643,25 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     BigDecimal maxDecimals = readNumberExtension(definition, ExtensionDefinitions.EXT_MAX_DECIMALS);
     if (!Utilities.noString(value) && maxDecimals != null) {
-      int dp = value.contains(".") ? value.substring(value.indexOf(".")+1).length() : 0;
+      int dp = decimalPlaces(value);
       int def = maxDecimals.intValue();
       ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, dp <= def, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_DECIMAL_CHARS, dp, def) && ok;
     }
 
     if (system != null || code != null ) {
-      ok = checkCodedElement(valContext, errors, path, element, theProfile, definition, false, false, theStack, code, system, null, unit) && ok;
+      // Age, Distance and Duration say what units they can have in a binding on the type itself (the root element of
+      // the type's definition), which the elements that have the type don't inherit. It applies unless the element
+      // has a binding of its own
+      StructureDefinition bindingProfile = theProfile;
+      ElementDefinition bindingDefinition = definition;
+      if (!definition.hasBinding() && !"Quantity".equals(type)) {
+        StructureDefinition typeDefinition = context.fetchTypeDefinition(type);
+        if (typeDefinition != null && typeDefinition.hasSnapshot() && typeDefinition.getSnapshot().getElementFirstRep().hasBinding()) {
+          bindingProfile = typeDefinition;
+          bindingDefinition = typeDefinition.getSnapshot().getElementFirstRep();
+        }
+      }
+      ok = checkCodedElement(valContext, errors, path, element, bindingProfile, bindingDefinition, false, false, theStack, code, system, null, unit) && ok;
     }
 
     if (code != null && "http://unitsofmeasure.org".equals(system)) {
@@ -4780,8 +4763,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean checkDecimalMaxValue(Decimal value, BigDecimal min) {
     try {
-      Decimal m = new Decimal(min.toString());
-      return value.comparesTo(m) <= 0;
+      return new BigDecimal(value.asDecimal()).compareTo(min) <= 0;
     } catch (Exception e) {
       return false; // this will be another error somewhere else?
     }
@@ -4798,8 +4780,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean checkDecimalMinValue(Decimal value, BigDecimal min) {
     try {
-      Decimal m = new Decimal(min.toString());
-      return value.comparesTo(m) >= 0;
+      return new BigDecimal(value.asDecimal()).compareTo(min) >= 0;
     } catch (Exception e) {
       return false; // this will be another error somewhere else?
     }
@@ -5649,8 +5630,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
     ok = checkFixedValue(frame, errors, path + ".origin", focus.getNamedChild("origin", false), fixed.getOrigin(), fixedSource, "origin", focus, pattern, context) && ok;
     if (VersionUtilities.isR5Plus(this.context.getFHIRVersion())) {
-      ok = checkFixedValue(frame, errors, path + ".interval", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "interval", focus, pattern, context) && ok;
-      ok = checkFixedValue(frame, errors, path + ".intervalUnit", focus.getNamedChild("period", false), fixed.getIntervalUnitElement(), fixedSource, "intervalUnit", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".interval", focus.getNamedChild("interval", false), fixed.getIntervalElement(), fixedSource, "interval", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".intervalUnit", focus.getNamedChild("intervalUnit", false), fixed.getIntervalUnitElement(), fixedSource, "intervalUnit", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".codeMap", focus.getNamedChild("codeMap", false), fixed.getCodeMapElement(), fixedSource, "codeMap", focus, pattern, context) && ok;
+      ok = checkFixedValue(frame, errors, path + ".offsets", focus.getNamedChild("offsets", false), fixed.getOffsetsElement(), fixedSource, "offsets", focus, pattern, context) && ok;
     } else {
       ok = checkFixedValue(frame, errors, path + ".period", focus.getNamedChild("period", false), fixed.getIntervalElement(), fixedSource, "period", focus, pattern, context) && ok;
     }
@@ -5668,21 +5651,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     ok = checkFixedValue(frame, errors, path + ".type", focus.getNamedChild("type", false), fixed.getTypeElement(), fixedSource, "type", focus, pattern, context) && ok;
     ok = checkFixedValue(frame, errors, path + ".identifier", focus.getNamedChild("identifier", false), fixed.getIdentifier(), fixedSource, "identifier", focus, pattern, context) && ok;
     ok = checkFixedValue(frame, errors, path + ".display", focus.getNamedChild("display", false), fixed.getDisplayElement(), fixedSource, "display", focus, pattern, context) && ok;
-    return ok;
-  }
-
-  private boolean checkTiming(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Timing fixed, String fixedSource, boolean pattern, String context) {
-    boolean ok = true;
-    ok = checkFixedValue(frame, errors, path + ".repeat", focus.getNamedChild("repeat", false), fixed.getRepeat(), fixedSource, "value", focus, pattern, context) && ok;
-
-    List<Element> events = new ArrayList<Element>();
-    focus.getNamedChildren("event", events);
-    if (rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, events.size() == fixed.getEventList().size(), I18nConstants.BUNDLE_MSG_EVENT_COUNT, Integer.toString(fixed.getEventList().size()), Integer.toString(events.size()))) {
-      for (int i = 0; i < events.size(); i++)
-        ok = checkFixedValue(frame, errors, path + ".event", events.get(i), fixed.getEventList().get(i), fixedSource, "event", focus, pattern, context) && ok;
-    } else {
-      ok = false;
-    }
     return ok;
   }
 
@@ -6797,6 +6765,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   private void buildPrimitiveExpression(ElementDefinition ed, StringBuilder expression, String discriminator, DataType p, boolean quotes) throws DefinitionException {
       if (p.hasExtension())
         throw new DefinitionException(context.formatMessage(I18nConstants.UNSUPPORTED_CODEABLECONCEPT_PATTERN__EXTENSIONS_ARE_NOT_ALLOWED__FOR_DISCRIMINATOR_FOR_SLICE_, discriminator, ed.getId()));
+      if (p instanceof DecimalType) {
+        // compared with the element, as for a fixed value, so that it is compared as a number: the value property is compared as text 
+        expression.append("(" + fhirPathDecimal(ed, discriminator, (DecimalType) p) + " in " + discriminator + ")");
+        return;
+      }
       if (quotes) {        
         expression.append(discriminator + ".where(value = " + fhirPathString(p.primitiveValue()));
       } else {
@@ -6828,13 +6801,29 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       } else if (fixed instanceof IntegerType) {
         expression.append(((IntegerType) fixed).asStringValue());
       } else if (fixed instanceof DecimalType) {
-        expression.append(((DecimalType) fixed).asStringValue());
+        expression.append(fhirPathDecimal(ed, discriminator, (DecimalType) fixed));
       } else if (fixed instanceof BooleanType) {
         expression.append(((BooleanType) fixed).asStringValue());
       } else
         throw new DefinitionException(context.formatMessage(I18nConstants.UNSUPPORTED_FIXED_VALUE_TYPE_FOR_DISCRIMINATOR_FOR_SLICE__, discriminator, ed.getId(), fixed.getClass().getName()));
       expression.append(" in " + discriminator + ")");
     }
+  }
+
+  /**
+   * a FHIRPath decimal literal for a value from a profile. FHIRPath has no exponent form, so 1e3 is written as 1000.0 (with a decimal
+   * point, so that it is not read as an integer, which has a much smaller range). The slice is chosen by number; the exact character
+   * match is then made when the element is checked against the fixed value or pattern.
+   *
+   * A value that the FHIRPath engine would not compare as a number, or that is too long to write out, is an error in the profile
+   */
+  private String fhirPathDecimal(ElementDefinition ed, String discriminator, DecimalType d) throws DefinitionException {
+    BigDecimal v = d.getValue();
+    if (v == null || !FHIRPathEngine.isNormalSizeDecimal(v)) {
+      throw new DefinitionException(context.formatMessage(I18nConstants.UNSUPPORTED_DECIMAL_SIZE_FOR_DISCRIMINATOR_FOR_SLICE, discriminator, ed.getId(), d.asStringValue()));
+    }
+    String s = v.toPlainString();
+    return s.contains(".") ? s : s + ".0";
   }
 
   /** a FHIRPath string literal for a value from a profile, quoted and escaped (#2867) */
@@ -8105,8 +8094,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = checkIdentifier(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), checkDefn) && ok;
       } else if (type.equals("Coding")) {
         ok = (checkCoding(valContext, checkBindings ? errors : new ArrayList<>(), ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) || !checkBindings) && ok;
-      } else if (type.equals("Quantity")) {
-        ok = checkQuantity(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, localStack) && ok;
+      } else if (Utilities.existsInList(type, QUANTITY_TYPES)) { // Quantity, and the types that specialize it
+        ok = checkQuantity(valContext, errors, ei.getPath(), ei.getElement(), profile, checkDefn, type, localStack) && ok;
       } else if (type.equals("Attachment")) {
         ok = checkAttachment(valContext.getFrame(), errors, ei.getPath(), ei.getElement(), profile, checkDefn, inCodeableConcept, checkDisplayInContext, localStack) && ok;
       } else if (type.equals("CodeableConcept")) {

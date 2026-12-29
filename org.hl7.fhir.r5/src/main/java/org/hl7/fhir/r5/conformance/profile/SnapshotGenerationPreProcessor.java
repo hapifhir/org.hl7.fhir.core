@@ -8,6 +8,7 @@ import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.BaseDateTimeType;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.DataType;
@@ -30,6 +31,7 @@ import org.hl7.fhir.utilities.i18n.I18nConstants;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Stack;
 
@@ -578,9 +580,13 @@ public class SnapshotGenerationPreProcessor {
       }
       return isLower(vurl, path, property+".value", q1.getValueElement(), q2.getValueElement());
     } else if (v1.isDateTime() && v2.isDateTime()) {
-      DateTimeType d1 = (DateTimeType) v1;
-      DateTimeType d2 = (DateTimeType) v2;
-      return d1.before(d2);      
+      // a date, a dateTime or an instant
+      Date d1 = ((BaseDateTimeType) v1).getValue();
+      Date d2 = ((BaseDateTimeType) v2).getValue();
+      if (d1 == null || d2 == null) {
+        throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+"."+property, v1.primitiveValue(), v2.primitiveValue()));
+      }
+      return d1.before(d2);
     } else if (Utilities.isDecimal(v1.primitiveValue(), true) && Utilities.isDecimal(v2.primitiveValue(), true)) {
       BigDecimal d1 = new BigDecimal(v1.primitiveValue());
       BigDecimal d2 = new BigDecimal(v2.primitiveValue());

@@ -828,6 +828,20 @@ public class BaseValidator {
    * with so many digits or such an exponent (1e1000000000) that it's no use as a limit: intValue() and longValue() say
    * that is 0, and how long they take to say so depends on the version of java
    */
+  /**
+   * The number of decimal places that the value of a decimal has: 1.50 has 2, and 1.5e1 (which is 15) has none
+   */
+  protected int decimalPlaces(String v) {
+    if (Utilities.noString(v)) {
+      return 0;
+    }
+    try {
+      return Math.max(0, new java.math.BigDecimal(v).scale());
+    } catch (NumberFormatException e) {
+      return v.contains(".") ? v.length() - v.lastIndexOf(".") - 1 : 0;
+    }
+  }
+
   protected java.math.BigDecimal readNumberExtension(org.hl7.fhir.model.core.Element e, String url) {
     String s = ExtensionUtilities.readStringExtension(e, url);
     if (s == null) {

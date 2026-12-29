@@ -9,6 +9,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.TerminologyUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
+import org.hl7.fhir.services.conformance.profile.TypeProfileRootMerger;
 import org.hl7.fhir.services.client.ITerminologyClientN;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
@@ -470,18 +471,18 @@ public class CompliesWithChecker {
       }
     }
     if (authority.hasMinValue()) {
-      if (notGreaterThan(authority.getMinValue(), claimee.getMinValue())) {
+      if (limitIsLooser(authority.getMinValue(), claimee.getMinValue(), false)) {
         messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "minValue", describeValue(authority.getMinValue()), describeValue(claimee.getMinValue()),claimee.getId()), IssueSeverity.ERROR));
       }
     }
     if (authority.hasMaxValue()) {
-      if (notLessThan(authority.getMaxValue(), claimee.getMaxValue())) {
+      if (limitIsLooser(authority.getMaxValue(), claimee.getMaxValue(), true)) {
         messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxValue", describeValue(authority.getMaxValue()), describeValue(claimee.getMaxValue()),claimee.getId()), IssueSeverity.ERROR));
       }
     }
     if (authority.hasMaxLength()) {
-      if (authority.getMaxLength() < claimee.getMaxLength()) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", Integer.toString(authority.getMaxLength()), Integer.toString(claimee.getMaxLength()),claimee.getId()), IssueSeverity.ERROR));
+      if (!claimee.hasMaxLength() || authority.getMaxLength() < claimee.getMaxLength()) {
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", Integer.toString(authority.getMaxLength()), claimee.hasMaxLength() ? Integer.toString(claimee.getMaxLength()) : null, claimee.getId()), IssueSeverity.ERROR));
       }
     }
     if (authority.hasMustHaveValue()) {
@@ -625,41 +626,20 @@ public class CompliesWithChecker {
     return false;
   }
 
-  private boolean notLessThan(DataType v1, DataType v2) {
-    if (v2 == null) {
+  /**
+   * A profile that claims to comply with another has to be at least as strict as it. So this is true if the 
+   * claimee has no limit, or a limit that allows more than the limit of the authority does (a lower minimum, 
+   * or a higher maximum), or if the two can't be compared (e.g. quantities with different units)  
+   */
+  private boolean limitIsLooser(DataType authority, DataType claimee, boolean max) {
+    if (claimee == null) {
       return true;
     }
-    if (!v1.fhirType().equals(v2.fhirType())) {
+    Integer c = TypeProfileRootMerger.compareValues(claimee, authority);
+    if (c == null) {
       return true;
     }
-    switch (v1.fhirType()) {
-    case "date" :
-    case "dateTime":
-    case "instant":
-      return !((DateTimeType) v1).before((DateTimeType) v2);
-    case "time":
-      return v1.primitiveValue().compareTo(v2.primitiveValue()) >= 0;
-    case "decimal":
-      return ((DecimalType) v1).compareTo((DecimalType) v2) >= 0;
-    case "integer":
-    case "integer64":
-    case "positiveInt":
-    case "unsignedInt":
-      int i1 = Integer.parseInt(v1.toString());
-      int i2 = Integer.parseInt(v2.toString());
-      return i1 >= i2; 
-    case "Quantity":
-      Quantity q1 = (Quantity) v1;
-      Quantity q2 = (Quantity) v2;
-      
-    default: 
-      return true;
-    }
-  }
-
-  private boolean notGreaterThan(DataType minValue, DataType minValue2) {
-    // TODO Auto-generated method stub
-    return false;
+    return max ? c > 0 : c < 0;
   }
 
   private boolean hasType(TypeRefComponent tr, List<TypeRefComponent> types) {

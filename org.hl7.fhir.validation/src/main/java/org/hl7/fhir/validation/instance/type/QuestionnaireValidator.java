@@ -1508,11 +1508,7 @@ public class QuestionnaireValidator extends BaseValidator {
   }
 
   private int precision(String v) {
-    if (Utilities.noString(v) || !v.contains(".")) {
-      return 0;
-    } else {
-      return v.length() - v.lastIndexOf(".") - 1;
-    }
+    return decimalPlaces(v);
   }
 
   private boolean validateQuestionnaireResponseItemReference(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {

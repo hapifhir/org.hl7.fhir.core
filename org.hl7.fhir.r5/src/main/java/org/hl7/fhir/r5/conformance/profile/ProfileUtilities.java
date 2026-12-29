@@ -3089,7 +3089,38 @@ public class ProfileUtilities {
       // e.g. a uri and a canonical with the same value
       return Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue());
     }
-    return v1.equalsDeep(v2);
+    return sameValueDeep(v1, v2);
+  }
+
+  /**
+   * true if the two values have the same content: the same type, the same primitive values as they are written 
+   * (so 2020 and 2020-01-01 are different, which they aren't for equalsDeep), and the same children in the same order 
+   */
+  private boolean sameValueDeep(Base v1, Base v2) {
+    if (!v1.fhirType().equals(v2.fhirType())) {
+      return false;
+    }
+    if (v1.isPrimitive() && !Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue())) {
+      return false;
+    }
+    List<org.hl7.fhir.r5.model.Property> c1 = v1.children();
+    List<org.hl7.fhir.r5.model.Property> c2 = v2.children();
+    if (c1.size() != c2.size()) {
+      return false;
+    }
+    for (int i = 0; i < c1.size(); i++) {
+      List<Base> l1 = c1.get(i).getValues();
+      List<Base> l2 = c2.get(i).getValues();
+      if (l1.size() != l2.size()) {
+        return false;
+      }
+      for (int j = 0; j < l1.size(); j++) {
+        if (!sameValueDeep(l1.get(j), l2.get(j))) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /**
@@ -3116,7 +3147,8 @@ public class ProfileUtilities {
         for (Base pv : pp.getValues()) {
           boolean found = false;
           for (Base vv : vp.getValues()) {
-            if (meetsPattern(vv, pv)) {
+            // the type matters for a choice: valueCode 'a' doesn't meet a pattern of valueString 'a'
+            if (pv.fhirType().equals(vv.fhirType()) && meetsPattern(vv, pv)) {
               found = true;
               break;
             }
