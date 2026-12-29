@@ -1,6 +1,5 @@
 package org.hl7.fhir.validation.service;
 
-import org.hl7.fhir.services.validation.IValidationFrame;
 import lombok.Getter;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -14,6 +13,7 @@ import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.validation.IMessagingServices;
 import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
 import org.hl7.fhir.services.validation.constants.BindingKind;
