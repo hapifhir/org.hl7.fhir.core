@@ -221,11 +221,12 @@ public class ValueSetValidator extends BaseValidator {
         Element n = ext.getExtension("name");
         if (n != null && n.getNamedChildValue("value") != null) {
           Element d = ext.getExtension("documentation");
-          NodeStack estack = stack.push(ext, i, null, null);
+          int index = vs.getChildrenByName("extension").indexOf(ext); // where it is among all the extensions, for the path
+          NodeStack estack = stack.push(ext, index, null, null);
           String name = n.getNamedChildValue("value");
           if (d == null) {                     
-            warning(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, name.startsWith("p-"), I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
-            parameters.add(new ParameterDeclaration(ext, n.primitiveValue(), null));            
+            warning(valContext.getFrame(), errors, "2025-03-22", IssueType.BUSINESSRULE, estack, false, I18nConstants.VALUESET_PARAMETER_NO_DOCO, name);               
+            parameters.add(new ParameterDeclaration(ext, name, null));            
           } else {
             parameters.add(new ParameterDeclaration(ext, name, d == null ? null : d.getNamedChildValue("value")));
           }
@@ -242,11 +243,11 @@ public class ValueSetValidator extends BaseValidator {
       List<Element> composes = vs.getChildrenByName("compose");
       int cc = 0;     
       for (Element compose : composes) {
-        ok = validateValueSetCompose(valContext, errors, compose, stack.push(compose, composes.size() > 1 ? cc : -1, null, null), vs.getNamedChildValue("url", false), "retired".equals(vs.getNamedChildValue("url", false)), vs, parameters, vss) && ok;
+        ok = validateValueSetCompose(valContext, errors, compose, stack.push(compose, composes.size() > 1 ? cc : -1, null, null), vs.getNamedChildValue("url", false), "retired".equals(vs.getNamedChildValue("status", false)), vs, parameters, vss) && ok;
         cc++;
       }
       for (ParameterDeclaration p : parameters) {
-        warning(valContext.getFrame(), errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, i, null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
+        warning(valContext.getFrame(), errors, "2025-03-21", IssueType.BUSINESSRULE, stack.push(p.ext, vs.getChildrenByName("extension").indexOf(p.ext), null, null), p.used, I18nConstants.VALUESET_PARAMETER_NOT_USED, p.name);     
       }
       List<Element> expansions = vs.getChildrenByName("expansion");
       cc = 0;

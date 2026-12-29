@@ -7312,7 +7312,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     if (contained && wg == null) {
       Element container = valContext.getRootResource();
-      if (element.hasExtension(ExtensionDefinitions.EXT_WORKGROUP)) {
+      if (container != null && container.hasExtension(ExtensionDefinitions.EXT_WORKGROUP)) {
         // container already specified the HL7 WG, so we don't need to test
         // but we're still going to test pub if it exists
         if (pub != null) {
@@ -7349,13 +7349,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (rule(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), wgd != null, I18nConstants.VALIDATION_HL7_WG_UNKNOWN, wg)) {
           String rpub = "HL7 International / "+wgd.getName();
           if (warning(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), pub != null, I18nConstants.VALIDATION_HL7_PUBLISHER_MISSING, wg, rpub)) {
-            ok = rpub.equals(pub) && ok;
-            if (!ok && wgd.getName2() != null) {
-              ok = ("HL7 International / "+wgd.getName2()).equals(pub) && ok;
-              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
+            // (its own flag: an earlier failure must not stop the second name of the work group from matching)
+            boolean pubOk = rpub.equals(pub);
+            if (!pubOk && wgd.getName2() != null) {
+              pubOk = ("HL7 International / "+wgd.getName2()).equals(pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), pubOk, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH2, wg, rpub, "HL7 International / "+wgd.getName2(), pub);
             } else {
-              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), ok, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
+              warningOrError(valContext.getFrame(), pub.contains("/"), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), pubOk, I18nConstants.VALIDATION_HL7_PUBLISHER_MISMATCH, wg, rpub, pub);
             }
+            ok = pubOk && ok;
           }
           if (!Utilities.startsWithInList( wgd.getLink(), urls)) {
             warning(valContext.getFrame(), errors, "2023-09-15", IssueType.BUSINESSRULE, element.line(), element.col(), stack.getLiteralPath(), false, I18nConstants.VALIDATION_HL7_WG_URL, wg, wgd.getLink());

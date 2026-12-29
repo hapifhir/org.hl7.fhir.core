@@ -370,7 +370,7 @@ public class StructureDefinitionValidator extends BaseValidator {
     if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), tgt != null, 
         I18nConstants.SD_OBGLIGATION_INHERITS_PROFILE_NO_TARGET)) {
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, tgt, ElementModelUtilities.getVersionResolutionRules(extension.getNamedChild("value")));
-      if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), src != null, 
+      if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), sd != null, 
           I18nConstants.SD_OBGLIGATION_INHERITS_PROFILE_TARGET_NOT_FOUND, tgt))  {
         if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), ExtensionUtilities.readBoolExtension(sd, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD),
             I18nConstants.SD_OBGLIGATION_INHERITS_PROFILE_NOT_RIGHT_TYPE, tgt)) {
@@ -1119,7 +1119,7 @@ public class StructureDefinitionValidator extends BaseValidator {
                     ok = rule(frame, errors, "2024-05-29", IssueType.BUSINESSRULE, stack.getLiteralPath(), t != null, I18nConstants.SD_TYPE_PARAMETER_INVALID_REF, tc, etype, tsd.getVersionedUrl(), name, type) && ok;
                     if (t != null) {
                       if (!sd.getAbstract() && esd.getAbstract()) {
-                        warning(frame, errors, "2024-05-29", IssueType.BUSINESSRULE, stack.getLiteralPath(), t != null, I18nConstants.SD_TYPE_PARAMETER_ABSTRACT_WARNING, tc, etype, tsd.getVersionedUrl(), name, type);
+                        warning(frame, errors, "2024-05-29", IssueType.BUSINESSRULE, stack.getLiteralPath(), false, I18nConstants.SD_TYPE_PARAMETER_ABSTRACT_WARNING, tc, etype, tsd.getVersionedUrl(), name, type);
                       }
                     }
                   } else {

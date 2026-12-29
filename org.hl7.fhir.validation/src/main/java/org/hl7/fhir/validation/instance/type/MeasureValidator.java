@@ -89,7 +89,7 @@ public class MeasureValidator extends BaseValidator {
             ok = validateMeasureCriteria(hostContext, errors, mctxt, crit, nsc) && ok;
           }
           int c2 = 0;
-          List<Element> cpl = group.getChildrenByName("component");
+          List<Element> cpl = st.getChildrenByName("component"); // the components of the stratifier
           for (Element cp : cpl) {
             NodeStack ns3 = ns2.push(cp, c2, null, null);
             warning(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, cp.line(), cp.col(), ns3.getLiteralPath(), cpl.size() == 1 || cp.hasChild("code", false), I18nConstants.MEASURE_M_GROUP_STRATA_COMP_NO_CODE);

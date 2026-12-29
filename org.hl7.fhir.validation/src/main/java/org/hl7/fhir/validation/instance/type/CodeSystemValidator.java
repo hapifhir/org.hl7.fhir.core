@@ -299,7 +299,7 @@ public class CodeSystemValidator extends BaseValidator {
       //   * inside a supplement, for creating properties in the supplement// otherwise, we put a hint on it that this is probably a bad idea 
       boolean isInQ = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("Questionnaire");
       boolean isSuppProp = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("CodeSystem"); // todo add more checks
-      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !isInQ && !isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
+      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), isInQ || isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
     }
 
     Map<String, PropertyDef> properties = null;

@@ -91,7 +91,7 @@ public class ImplementationGuideValidator extends BaseValidator {
       } else if (version == null) {
         ok = rule(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(),false, I18nConstants.IG_DEPENDENCY_CAN_VERSION_ALONE, uver) && ok;                   
       } else if (!uver.equals(version)) {
-        ok = rule(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), uri == null || uri.contains("/ImplementationGuide/"), I18nConstants.IG_DEPENDENCY_CAN_VERSION_ERROR, uver, version) && ok;
+        ok = rule(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), false, I18nConstants.IG_DEPENDENCY_CAN_VERSION_ERROR, uver, version) && ok;
       }
     }
     ok = rule(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), uri == null || uri.contains("/ImplementationGuide/"), I18nConstants.IG_DEPENDENCY_DIRECT, uri) && ok;
@@ -157,7 +157,7 @@ public class ImplementationGuideValidator extends BaseValidator {
       // the limit on the number of messages was reached: InstanceValidator.validate handles this
       throw e;
     } catch (Exception e) {
-      warning(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), version != null, I18nConstants.IG_DEPENDENCY_EXCEPTION, e.getMessage());
+      warning(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), false, I18nConstants.IG_DEPENDENCY_EXCEPTION, e.getMessage());
     }
     return ok;
   }

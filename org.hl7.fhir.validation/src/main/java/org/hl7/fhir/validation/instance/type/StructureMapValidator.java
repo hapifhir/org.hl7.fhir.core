@@ -474,7 +474,7 @@ public class StructureMapValidator extends BaseValidator {
   private boolean validateGroup(ValidationContext valContext, List<ValidationMessage> errors, Element src, Element group, NodeStack stack, List<String> grpNames, VariableSet constantVars) {
     String name = group.getChildValue("name");
     boolean ok = rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), idIsValid(name), I18nConstants.SM_NAME_INVALID, name);
-    if (!rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
+    if (rule(valContext.getFrame(), errors, "2023-03-01", IssueType.INVALID, group.line(), group.col(), stack.getLiteralPath(), !grpNames.contains(name), I18nConstants.SM_GROUP_NAME_DUPLICATE, name)) {
       grpNames.add(name);
     }
     
@@ -1257,12 +1257,12 @@ public class StructureMapValidator extends BaseValidator {
           if (warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, vse.isOk(), I18nConstants.SM_TARGET_TRANSLATE_BINDING_VSE_SOURCE, vse.getError())) {
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
             for (ValueSetExpansionContainsComponent c : vse.getValueset().getExpansion().getContainsList()) {
-              if (ConceptMapUtilities.hasMappingForSource(cm, c.getSystem(), c.getVersion(), c.getCode())) {
+              if (!ConceptMapUtilities.hasMappingForSource(cm, c.getSystem(), c.getVersion(), c.getCode())) {
                 b.append(c.getCode());
               }
             }
             if (b.count() > 0) {
-              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, srcED.getBinding().hasValueSet() && srcED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, false, I18nConstants.SM_TARGET_TRANSLATE_BINDING_SOURCE_UNMAPPED, b.toString());
             }
           }          
         }        
@@ -1283,12 +1283,12 @@ public class StructureMapValidator extends BaseValidator {
             List<Coding> codes = ConceptMapUtilities.listTargets(cm, systems);
             CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
             for (Coding code : codes) {
-              if (ValueSetUtilities.hasCodeInExpansion(vse.getValueset(), code)) {
+              if (!ValueSetUtilities.hasCodeInExpansion(vse.getValueset(), code)) {
                 b.append(code.getCode());
               }
             }
             if (b.count() > 0) {
-              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, tgtED.getBinding().hasValueSet() && tgtED.getBinding().getStrength() == BindingStrength.REQUIRED, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
+              warning(frame, errors, "2023-03-01", IssueType.INVALID, line, col, literalPath, false, I18nConstants.SM_TARGET_TRANSLATE_BINDING_TARGET_WRONG, b.toString());
             }
           }          
         }        
@@ -1652,7 +1652,7 @@ public class StructureMapValidator extends BaseValidator {
     if (type == null) {
       return null;
     }
-    for (Element structure : input.getChildren("structure")) {
+    for (Element structure : src.getChildren("structure")) { // the structures (and their aliases) are on the map
       if (type.equals(structure.getChildValue("alias"))) {
         return structure.getChildValue("url");
       }
