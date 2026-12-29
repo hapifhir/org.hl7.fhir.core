@@ -144,7 +144,7 @@ class PackageCacheTests {
   }
 
   private static String packageJson(String id, String version) {
-    return "{\"name\": \"" + id + "\", \"version\": \"" + version + "\", \"fhirVersions\": [\"4.0.1\"]}";
+    return "{\"name\": \"" + id + "\", \"version\": \"" + version + "\", \"date\": \"2024-01-01T00:00:00Z\", \"fhirVersions\": [\"4.0.1\"]}";
   }
 
   private static Buffer tgz(String id, String version) {
