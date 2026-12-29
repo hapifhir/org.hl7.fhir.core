@@ -38,7 +38,7 @@ class PackageCacheTests {
     US_CORE, List.of("3.0.0", "3.0.1", "3.1.0", "3.1.1", "4.0.0"),
     "kbv.basis", List.of("1.7.0"));
 
-  /** Like the real package servers, ignores the case of package ids */
+  /** Ignores the case of package ids, as packages.fhir.org does (packages2.fhir.org does not) */
   private static class PackageDispatcher extends Dispatcher {
     @Nonnull
     @Override
