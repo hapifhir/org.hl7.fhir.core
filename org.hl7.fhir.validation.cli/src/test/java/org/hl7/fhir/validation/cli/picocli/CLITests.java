@@ -815,7 +815,41 @@ class CLITests {
     @DisplayName("An option that takes one value, given twice, is an error (not a silent loss of the options before it)")
     void repeatedSingleValueOptionIsAnError() {
       String[] args = {"patient.json", "-ig", "example.guide", "-version", "4.0", "-version", "5.0"};
-      assertThrows(IllegalArgumentException.class, () -> new CLI(validationService).parseArgsAndExecuteCommand(args));
+      IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> new CLI(validationService).parseArgsAndExecuteCommand(args));
+      // this error, not any other failure to parse the arguments
+      assertThat(e.getMessage()).isEqualTo("option '-version' should be specified only once");
+    }
+
+    @Test
+    @DisplayName("An option that takes many values, given more than once, is accepted")
+    void repeatedMultiValueOptionIsAccepted() {
+      CommandLine.ParseResult parsed = new CommandLine(new ValidateCommand()).parseArgs("patient.json", "-ig", "example.guide", "-ig", "another.guide", "-version", "4.0");
+      assertThat(CLI.findRepeatedOptionInGroup(parsed)).isNull();
+      assertThat(parsed.matchedOption("-ig").stringValues()).containsExactly("example.guide", "another.guide");
+    }
+
+    private String repeatIn(String... args) {
+      return CLI.findRepeatedOptionInGroup(new CommandLine(new ValidateCommand()).parseArgs(CLI.replaceDeprecatedArgs(args)));
+    }
+
+    @Test
+    @DisplayName("The option named is the one that takes one value, not one that can be repeated and is around it")
+    void theRepeatedOptionIsTheOneNamed() {
+      assertThat(repeatIn("patient.json", "-ig", "a", "-sct", "us", "-ig", "b", "-sct", "uk")).isEqualTo("option '-sct' should be specified only once");
+      assertThat(repeatIn("patient.json", "-sct", "us", "-ig", "a", "-sct", "uk", "-ig", "b")).isEqualTo("option '-sct' should be specified only once");
+      assertThat(repeatIn("patient.json", "-ig", "a", "-sct", "us", "-ig", "b")).isNull();
+    }
+
+    @Test
+    @DisplayName("A preset's version gives way to -version, and to the same version from another preset")
+    void aPresetVersionIsNotARepeat() {
+      assertThat(repeatIn("patient.xml", "-cda", "-version", "5.0")).isNull();
+      assertThat(repeatIn("patient.xml", "-version", "5.0", "-cda")).isNull();
+      assertThat(CLI.replaceDeprecatedArgs(new String[] {"patient.xml", "-version", "4.0", "-cda"})).containsExactly("patient.xml", "-version", "4.0", "-ig", "hl7.cda.uv.core#2.0.3-sd");
+      assertThat(CLI.replaceDeprecatedArgs(new String[] {"patient.xml", "-cda"})).containsExactly("patient.xml", "-version", "5.0", "-ig", "hl7.cda.uv.core#2.0.3-sd");
+      assertThat(repeatIn("patient.xml", "-cda", "-ccda")).isNull();
+      // presets for different versions can't both be meant
+      assertThat(repeatIn("patient.json", "-ips", "-cda")).isEqualTo("option '-version' should be specified only once");
     }
   }
 }

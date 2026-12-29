@@ -88,6 +88,10 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     // The model context of the manager that sealed the entry. An entry is shared with the copies of the manager it was
     // made in, and it's the one that seals it that says what a resource with no model context is given
     private volatile IModelContext sealContext;
+    // Whether a copy of the manager has been made since the entry was added (see copy()): the entry is then in more
+    // than one manager, and none of them changes it. Set holding the read lock of the manager that is copied, and the
+    // write lock of the copy; read holding the write lock of either
+    private volatile boolean shared;
     private boolean cameWithSnapshot; // holding the monitor. For the structure definition census
     private final AtomicInteger fetchCount = new AtomicInteger();
 
@@ -146,14 +150,6 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     private IModelContext freezeContext() {
       IModelContext mc = sealContext;
       return mc != null ? mc : modelContext;
-    }
-
-    /**
-     * @return whether the entry was made in this manager. If not, it came with a copy (see copy()), and the manager it
-     *   was made in still has it
-     */
-    private boolean madeIn(CanonicalResourceManager<?> manager) {
-      return CanonicalResourceManager.this == manager;
     }
 
     /**
@@ -522,7 +518,8 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
   /**
    * Makes this manager hold what the source holds. The resources themselves are shared between the two, so if either
-   * is sealed (now or later), the resources they share are frozen.
+   * is sealed (now or later), the resources they share are frozen. What either is given afterwards is its own, even
+   * when it's a resource that they share given again (the same url and version): the other still has the one it had.
    *
    * But being sealed isn't copied. A copy of a sealed manager is not sealed: what it shares with the source is frozen,
    * and what is added to it is its own, and can be worked on until it is sealed itself. That's how to add to what a
@@ -562,8 +559,12 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         pinnedOnly.putAll(source.pinnedOnly);
         hasSupplementsWithCodeSystemUrl = source.hasSupplementsWithCodeSystemUrl;
         loadCount = Math.max(loadCount, source.loadCount);
+        List<CachedCanonicalResource<T>> taken = everyEntry();
+        for (CachedCanonicalResource<T> cr : taken) {
+          cr.shared = true; // in both managers from now on, so neither changes it (see seeResource())
+        }
         if (sealed) {
-          toSeal = everyEntry(); // this one is sealed already, so what it has taken on is too
+          toSeal = taken; // this one is sealed already, so what it has taken on is too
         }
         if (before != null) {
           added = new ArrayList<>(allResources);
@@ -704,12 +705,13 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         cr = null;
       }
     }
-    // An entry that is sealed and was made in another manager is shared with it (this is a copy of that manager, or a
-    // copy of a copy): it's what a sealed context is handing out, so it isn't changed. This manager lets go of it, and
-    // gets an entry of its own. That's also so for an entry that this manager made, if this manager isn't sealed: then
-    // it was a copy of this manager that sealed it, and what this manager is given is still its own to work on (a
-    // definition that was frozen here would never get a snapshot)
-    boolean shared = cr != null && cr.sealed && (!sealed || !cr.madeIn(this));
+    // An entry that has been copied is in another manager too (this is a copy of that manager, or it's a copy of this
+    // one, or a copy of a copy), so it isn't changed: the other manager goes on handing out what it has, which may be
+    // what a sealed context hands out. This manager lets go of the entry, and gets an entry of its own: what it is
+    // given is its own to work on, whichever of them is sealed, and whenever (a definition that was frozen because
+    // the other manager was sealed would never get a snapshot). That doesn't depend on the entry being sealed, which
+    // seal() does after it has let go of the lock
+    boolean shared = cr != null && cr.shared;
     if (cr != null && !shared && sameIndexEntries(cr, r)) {
       // the same resource again: it takes the place of the one that was there
       cr.replace(r);

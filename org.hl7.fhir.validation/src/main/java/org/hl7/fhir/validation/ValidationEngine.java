@@ -72,6 +72,7 @@ import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.*;
 import org.hl7.fhir.services.validation.constants.*;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.ByteProvider;
 import org.hl7.fhir.utilities.FhirPublication;
 import org.hl7.fhir.utilities.FileUtilities;
@@ -678,13 +679,18 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     try {
       byte[] source = ProfileLoader.loadProfileSource(src);
       FhirFormat fmt = FormatUtilities.determineFormat(source);
-      Resource r;
+      IParser parser;
       try {
-        r = FormatUtilities.makeParser(fmt).parse(source);
+        parser = FormatUtilities.makeParser(fmt);
       } catch (Error e) {
-        // makeParser throws an Error when it can't make a parser. Say what the user can do about it
+        // makeParser throws an Error when it can't make a parser. Say what the user can do about it. Only that: an
+        // Error from the parse (a StackOverflowError, say) is not about the profile being unknown
+        if (e instanceof VirtualMachineError) {
+          throw e;
+        }
         throw new FHIRException("the profile is not known, and its definition can't be read from here. Use the canonical URL of the profile, and load the file or package that defines it with -ig", e);
       }
+      Resource r = parser.parse(source);
       context.cacheResource(r);
     } catch (Exception e) {
       throw new FHIRException("Error loading profile "+src+": "+e.getMessage(), e);
@@ -766,7 +772,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         Exception e = loadFailures.get(ref);
         log.error("Unable to read " + ref.getRef() + ": " + e.getMessage());
         List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", "Unable to read this content, so it has not been validated: " + e.getMessage(), IssueSeverity.FATAL));
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", context.formatMessage(I18nConstants.VALIDATION_CONTENT_NOT_READ, e.getMessage()), IssueSeverity.FATAL).setMessageId(I18nConstants.VALIDATION_CONTENT_NOT_READ));
         if (record != null) {
           record.add(new ValidationRecord(ref.getRef(), messages));
         }
@@ -860,7 +866,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
       failure = e;
       log.error("Validation Infrastructure fail validating " + location + ": " + e, e);
-      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", "The validation of this content ended with an exception, so it has not been fully validated: " + e, IssueSeverity.FATAL));
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", context.formatMessage(I18nConstants.VALIDATION_ENDED_WITH_EXCEPTION, e.toString()), IssueSeverity.FATAL).setMessageId(I18nConstants.VALIDATION_ENDED_WITH_EXCEPTION));
     }
     ValidationLevel.removeMessagesBelowLevel(messages, instanceValidatorParameters.getLevel());
     boolean first = true;
@@ -1180,10 +1186,11 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public byte[] generateSnapshot(byte[] resource, FhirFormat format) throws FHIRException, IOException {
-    // XML and JSON are read and written in the FHIR version of the context, as the snapshot command does for a file
+    // XML and JSON are read and written in the FHIR version of the context, as the snapshot command does for a file.
+    // For a version of the context that there's no reader for (an interim version), it's read as the context reads it
     String versionedName = format == FhirFormat.XML ? "snapshot.xml" : format == FhirFormat.JSON ? "snapshot.json" : null;
     Resource res;
-    if (versionedName != null && igLoader != null) {
+    if (versionedName != null && igLoader != null && IgLoader.loadsResourcesOfVersion(context.getFHIRVersion())) {
       res = igLoader.loadResourceByVersion(context.getFHIRVersion(), resource, versionedName);
     } else {
       versionedName = null;

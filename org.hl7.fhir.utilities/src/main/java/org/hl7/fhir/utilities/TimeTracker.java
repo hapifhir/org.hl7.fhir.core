@@ -65,7 +65,7 @@ public class TimeTracker {
     c.length = c.length + System.nanoTime() - session.start;
   }
   
-  public String report() {
+  public synchronized String report() {
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
     for (Counter c : records) {
       if (c.count == 1) {
@@ -88,13 +88,14 @@ public class TimeTracker {
     return DurationUtil.presentDuration(System.nanoTime() - globalStart);
   }
 
-  public String milestone() {
+  // the milestone is read and written under the same lock as the counters
+  public synchronized String milestone() {
     long start = milestone == 0 ? globalStart : milestone;
     milestone = System.nanoTime();
     return DurationUtil.presentDuration(milestone - start);
   }
 
-  public boolean longerThan(int i) {
+  public synchronized boolean longerThan(int i) {
     long start = milestone == 0 ? globalStart : milestone;
     long diff = (System.nanoTime() - start)/ 1000000;
     return diff > i * 1000;

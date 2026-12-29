@@ -1310,7 +1310,7 @@ public class QuestionnaireValidator extends BaseValidator {
 
   private boolean checkUcumQuantity(ValidationFrame frame, List<ValidationMessage> errors, NodeStack vns, Quantity vdt, Quantity dt, boolean isMin) throws UcumException {
     UcumService ucum = context.getUcumService();
-    if (!isNormalSizeDecimal(vdt.getValue()) || !isNormalSizeDecimal(dt.getValue())) {
+    if (!FHIRPathEngine.isNormalSizeDecimal(vdt.getValue()) || !FHIRPathEngine.isNormalSizeDecimal(dt.getValue())) {
       // toPlainString() on a value like 1e2000000000 expands every digit; don't try to compare such values
       final String cannotCompareErrorKey = isMin ? I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN : I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX;
       return rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns, false, cannotCompareErrorKey, genDisplay(dt), genDisplay(vdt));
@@ -1328,11 +1328,6 @@ public class QuestionnaireValidator extends BaseValidator {
       final String cannotCompareErrorKey = isMin ? I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MIN : I18nConstants.QUESTIONNAIRE_QR_ITEM_DECIMAL_CANNOT_COMPARE_MAX;
       return  rule(frame, errors, "2024-05-07", IssueType.INVARIANT, vns,  false, cannotCompareErrorKey, genDisplay(dt), genDisplay(vdt));
     }
-  }
-
-  // the same test (and limit) as FHIRPathEngine.isNormalSizeDecimal
-  private boolean isNormalSizeDecimal(BigDecimal value) {
-    return value == null || (value.precision() < 1000 && Math.abs((long) value.scale()) < 1000);
   }
 
   private boolean validateQuestionnaireResponseItemQuantity(ValidationFrame frame, List<ValidationMessage> errors, Element answer, NodeStack ns, QuestionnaireItemComponent qItem) {

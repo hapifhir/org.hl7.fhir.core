@@ -419,12 +419,13 @@ public class SHLParser extends ParserBase {
         }
         break;
       case "v":
-        if (!p.getValue().isJsonString()) {
+        // the specification has v as an integer. A string was all that was accepted here before, so "1" still is
+        if (!p.getValue().isJsonNumber() && !p.getValue().isJsonString()) {
           logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
-              IssueType.STRUCTURE, "v must be a string", IssueSeverity.ERROR);   
+              IssueType.STRUCTURE, "v must be a number", IssueSeverity.ERROR);   
         } else if (!"1".equals(p.getValue().asString())) {
           logError(errors, "2023-08-31", p.getValue().getStart().getLine(), p.getValue().getStart().getCol(), "shl."+p.getName(), 
-              IssueType.STRUCTURE, "if present, v must be '1'", IssueSeverity.ERROR);   
+              IssueType.STRUCTURE, "if present, v must be 1", IssueSeverity.ERROR);   
         }
         break;
       default:

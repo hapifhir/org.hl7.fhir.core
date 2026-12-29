@@ -21,7 +21,7 @@ public class CSVRenderer extends ValidationOutputRenderer {
       int line = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_LINE, -1);
       int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);      
       dst.println(file+", " + (line == -1 ? "" : Integer.toString(line)) + ", " + (col == -1 ? "" : Integer.toString(col))+", "+issue.getSeverity().getDisplay()+", \""+escapeQuotes(issue.getDetails().getText())+"\""+
-      (showMessageIds ? "," +issue.getExtensionString("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id") : ""));
+      (showMessageIds ? "," : "") + messageIdSuffix(issue, "", "")); // the column is there when there is no id
     }
   }
   

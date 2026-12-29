@@ -13,6 +13,7 @@ import picocli.CommandLine;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -95,6 +96,9 @@ public class CLI {
         }
         if (matches.size() > 1) {
           for (CommandLine.Model.OptionSpec option : group.options()) {
+            if (option.isMultiValue()) {
+              continue; // one that can be given many times is in every instance it was given in: it isn't the repeat
+            }
             int count = 0;
             for (CommandLine.ParseResult.GroupMatch match : matches) {
               if (!match.matchedValues(option).isEmpty()) {
@@ -178,12 +182,29 @@ public class CLI {
     return newArgs;
   }
 
+  /**
+   * The FHIR version that a preset (-cda, -ips...) brings with it. A -version on the command line takes its place
+   * (-cda -version 5.0 names one version, not two), and so does the same version from an earlier preset. A different
+   * version from an earlier preset is added, and reported as -version given twice
+   */
+  private static void addPresetVersion(List<String> res, String[] args, String version) {
+    if (Arrays.asList(args).contains("-version")) {
+      return;
+    }
+    for (int i = 0; i < res.size() - 1; i++) {
+      if ("-version".equals(res.get(i)) && version.equals(res.get(i + 1))) {
+        return;
+      }
+    }
+    res.add("-version");
+    res.add(version);
+  }
+
   private static String[] addAdditionalParamsForPreset(String[] args) {
     List<String> res = new ArrayList<>();
     for (String a : args) {
       if (a.equals("-ips")) {
-        res.add("-version");
-        res.add("4.0");
+        addPresetVersion(res, args, "4.0");
         res.add("-ig");
         res.add("hl7.fhir.uv.ips#2.0.1");
         res.add("-profile");
@@ -194,8 +215,7 @@ public class CLI {
         res.add("Composition:0");
         res.add("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips");
       } else if (a.equals("-ips:au")) {
-        res.add("-version");
-        res.add("4.0");
+        addPresetVersion(res, args, "4.0");
         res.add("-ig");
         res.add("hl7.fhir.au.ps#current");
         res.add("-profile");
@@ -206,8 +226,7 @@ public class CLI {
         res.add("Composition:0");
         res.add("http://hl7.org.au/fhir/ps/StructureDefinition/au-ps-composition");
       } else if (a.startsWith("-ips#")) {
-        res.add("-version");
-        res.add("4.0");
+        addPresetVersion(res, args, "4.0");
         res.add("-ig");
         res.add("hl7.fhir.uv.ips#"+a.substring(5));
         res.add("-profile");
@@ -218,8 +237,7 @@ public class CLI {
         res.add("Composition:0");
         res.add("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips");
       } else if (a.startsWith("-ips$")) {
-        res.add("-version");
-        res.add("4.0");
+        addPresetVersion(res, args, "4.0");
         res.add("-ig");
         res.add("hl7.fhir.uv.ips#current$"+a.substring(5));
         res.add("-profile");
@@ -230,18 +248,15 @@ public class CLI {
         res.add("Composition:0");
         res.add("http://hl7.org/fhir/uv/ips/StructureDefinition/Composition-uv-ips");
       } else if (a.equals("-cda")) {
-        res.add("-version");
-        res.add("5.0");
+        addPresetVersion(res, args, "5.0");
         res.add("-ig");
         res.add("hl7.cda.uv.core#2.0.3-sd");
       } else if (a.equals("-ccda")) {
-        res.add("-version");
-        res.add("5.0");
+        addPresetVersion(res, args, "5.0");
         res.add("-ig");
         res.add("hl7.cda.us.ccda#5.0.0");
       } else if (a.equals("-view-definition")) {
-        res.add("-version");
-        res.add("5.0");
+        addPresetVersion(res, args, "5.0");
         res.add("-ig");
         res.add("org.sql-on-fhir.ig#current");
       } else {

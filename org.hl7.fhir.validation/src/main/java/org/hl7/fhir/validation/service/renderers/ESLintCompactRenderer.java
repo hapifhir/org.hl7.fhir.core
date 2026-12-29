@@ -15,7 +15,7 @@ public class ESLintCompactRenderer extends ValidationOutputRenderer {
       int line = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_LINE, -1);
       int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);      
       dst.println(file+": line " + Integer.toString(line) + ", col " + Integer.toString(col)+", "+issue.getSeverity().getDisplay()+" - "+issue.getDetails().getText()+
-      (showMessageIds ? " (" +issue.getExtensionString("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id")+")" : ""));
+      messageIdSuffix(issue, " (", ")"));
     }
   }
   

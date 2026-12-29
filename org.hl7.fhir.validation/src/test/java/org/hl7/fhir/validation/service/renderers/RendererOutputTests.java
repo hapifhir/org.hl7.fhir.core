@@ -49,6 +49,22 @@ class RendererOutputTests {
     assertTrue(lines[1].endsWith("\"The value \"\"x\"\" is not valid\""), lines[1]);
   }
 
+  // an issue from a terminology server, for one, has no message id
+  @Test
+  void anIssueWithNoMessageIdGetsNoIdSuffix() throws IOException {
+    ESLintCompactRenderer eslint = new ESLintCompactRenderer();
+    eslint.setShowMessageIds(true);
+    assertTrue(render(eslint, outcome("Patient.name[0]", "Not valid")).trim().endsWith("Error - Not valid"));
+    CompactRenderer compact = new CompactRenderer(false);
+    compact.setShowMessageIds(true);
+    String compactOut = render(compact, outcome("Patient.name[0]", "Not valid"));
+    assertTrue(compactOut.contains("Error - Not valid") && !compactOut.contains("Not valid {"), compactOut);
+
+    OperationOutcome withId = outcome("Patient.name[0]", "Not valid");
+    withId.getIssueList().get(0).addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new org.hl7.fhir.model.core.StringType("SOME_MESSAGE_ID"));
+    assertTrue(render(eslint, withId).trim().endsWith("Error - Not valid (SOME_MESSAGE_ID)"));
+  }
+
   @Test
   void compactKeepsAPathThatHasAPipeInIt() throws IOException {
     String path = "Patient.extension('http://example.org/a|1.0').value";

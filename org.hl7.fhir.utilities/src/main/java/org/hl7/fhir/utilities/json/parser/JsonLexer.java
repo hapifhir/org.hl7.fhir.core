@@ -76,7 +76,7 @@ public class JsonLexer {
     }
     if (result.length() < length) {
       int len = length - result.length(); 
-      if (cursor > source.length() - len) 
+      if (cursor >= source.length() - len) // the last character read is at cursor + len
         throw error("Attempt to read past end of source");
       result.append(source, cursor+1, cursor+len+1);
       cursor = cursor + len;

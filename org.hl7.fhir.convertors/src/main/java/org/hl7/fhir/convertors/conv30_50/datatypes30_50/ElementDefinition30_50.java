@@ -20,6 +20,7 @@ import org.hl7.fhir.dstu3.model.StringType;
 import org.hl7.fhir.dstu3.model.UriType;
 import org.hl7.fhir.dstu3.utils.ExtensionUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.DataType;
 import org.hl7.fhir.r5.model.ElementDefinition;
@@ -703,7 +704,7 @@ public class ElementDefinition30_50 {
   private static Extension convertAdditional(ElementDefinitionBindingAdditionalComponent src) {
     if (src == null) return null;
     Extension tgt = new Extension();
-    tgt.setUrl(VersionConvertorConstants.EXT_ADDITIONAL_BINDING);
+    tgt.setUrl(ExtensionDefinitions.EXT_BINDING_ADDITIONAL); // as conv40_50 writes it; both urls are read
     ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyElement(src, tgt);
     if (src.hasPurpose()) {
       tgt.addExtension(new Extension("purpose", new org.hl7.fhir.dstu3.model.CodeType(src.getPurposeElement().primitiveValue())));
@@ -753,7 +754,7 @@ public class ElementDefinition30_50 {
     if (src == null) return null;
     ElementDefinition.ElementDefinitionBindingComponent tgt = new ElementDefinition.ElementDefinitionBindingComponent();
     ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().copyElement(src, tgt, VersionConvertor_30_50.EXT_SRC_TYPE, 
-        VersionConvertorConstants.EXT_ADDITIONAL_BINDING);
+        VersionConvertorConstants.EXT_ADDITIONAL_BINDING, ExtensionDefinitions.EXT_BINDING_ADDITIONAL);
     if (src.hasStrength()) tgt.setStrengthElement(Enumerations30_50.convertBindingStrength(src.getStrengthElement()));
     if (src.hasDescription()) tgt.setDescriptionElement(String30_50.convertStringToMarkdown(src.getDescriptionElement()));
     if (src.hasValueSet()) {
@@ -768,6 +769,9 @@ public class ElementDefinition30_50 {
       tgt.setValueSet(VersionConvertorConstants.refToVS(tgt.getValueSet()));
     }
     for (org.hl7.fhir.dstu3.model.Extension ext : src.getExtensionsByUrl(VersionConvertorConstants.EXT_ADDITIONAL_BINDING)) {
+      tgt.addAdditional(convertAdditional(ext));
+    }
+    for (org.hl7.fhir.dstu3.model.Extension ext : src.getExtensionsByUrl(ExtensionDefinitions.EXT_BINDING_ADDITIONAL)) {
       tgt.addAdditional(convertAdditional(ext));
     }
     return tgt;

@@ -3706,7 +3706,11 @@ public class FHIRPathEngine {
     }
   }
 
-  private boolean isNormalSizeDecimal(BigDecimal value) {
+  /**
+   * Whether a decimal is small enough to be written out in full, or handed to UCUM: one with a great many digits, or a
+   * very large exponent (1e2000000000), is not
+   */
+  public static boolean isNormalSizeDecimal(BigDecimal value) {
     return value == null || (value.precision() < MAX_DECIMAL_SIZE && Math.abs((long) value.scale()) < MAX_DECIMAL_SIZE);
   }
 
@@ -5067,6 +5071,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       TypeDetails lFocus = focus;
       boolean changed = false;
       do {
+        paramTypes.clear(); // the types of this round: evaluateParameters() adds to the list
         evaluateParameters(context, lFocus, exp, elementDependencies, paramTypes, true);
         changed = false;
         if (!base.contains(paramTypes.get(0))) {
@@ -8933,7 +8938,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private ElementDefinitionMatch getElementDefinitionById(StructureDefinition sd, String ref) {
     StructureDefinition sdt = sd; 
-    while (sdt != null) {
+    Set<StructureDefinition> sdtSeen = new HashSet<>(); // bases that go round in a circle end the search
+    while (sdt != null && sdtSeen.add(sdt)) {
       if (ref.startsWith(sdt.getUrl()+"#")) {
         ref = ref.replace(sdt.getUrl()+"#", "#");
         break;
@@ -9011,6 +9017,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (!element.getTypes().get(0).hasTarget()) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NOT_REFERENCE, element.getElement().getId(), element.getElement().getTypeList().get(0).getCode()+")");
         }
+        if (element.getTypes().get(0).getTargetProfileList().isEmpty()) {
+          // not the plural message: it has no text for one, which is what some languages use for none
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGETS, element.getElement().getId());
+        }
         if (element.getTypes().get(0).getTargetProfileList().size() != 1) {
           throw makeExceptionPlural(frame, element.getTypes().get(0).getTargetProfileList().size(), expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET, element.getElement().getId());
         }
@@ -9033,7 +9043,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           if (t.getPath().endsWith(".extension") && t.hasSliceName()) {
             StructureDefinition exsd = (t.getTypeList() == null || t.getTypeList().isEmpty() || t.getTypeList().get(0).getProfileList().isEmpty()) ?
                 null : profileUtilities.findProfile(t.getTypeList().get(0).getProfileList().get(0), profile);
-            while (exsd != null && !exsd.getBaseDefinitionNoVersion().equals("http://hl7.org/fhir/StructureDefinition/Extension")) {
+            // up the bases to the one that is derived from Extension itself. Bases that go round in a circle never get there
+            Set<StructureDefinition> exsdSeen = new HashSet<>();
+            while (exsd != null && !"http://hl7.org/fhir/StructureDefinition/Extension".equals(exsd.getBaseDefinitionNoVersion())) {
+              if (!exsdSeen.add(exsd)) {
+                exsd = null;
+                break;
+              }
               exsd = profileUtilities.findProfile(exsd.getBaseDefinitionElement(), exsd);
             }
             if (exsd != null && exsd.getUrl().equals(targetUrl)) {

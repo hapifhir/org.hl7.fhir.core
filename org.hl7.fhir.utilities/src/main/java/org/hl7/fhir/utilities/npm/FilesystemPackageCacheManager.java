@@ -672,8 +672,20 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
     for (String currentPackageFolder : Utilities.reverseSorted(cacheFolder.list())) {
       File cf = ManagedFileAccess.file(Utilities.path(cacheFolder, currentPackageFolder));
       if (cf.isDirectory()) {
-        if (currentPackageFolder.equals(id + "#" + version) || (Utilities.noString(version) && currentPackageFolder.startsWith(id + "#"))) {
+        if (currentPackageFolder.equals(id + "#" + version)) {
           return currentPackageFolder;
+        }
+        if (Utilities.noString(version)) {
+          // no version asked for: the latest that is there, as getLatestVersionFromCache() finds it (10.0.0 is later
+          // than 9.0.0, and current and dev are later than any release), not the last in the order of the text
+          if (currentPackageFolder.startsWith(id + "#")) {
+            String folderVersion = currentPackageFolder.substring(id.length() + 1);
+            if (isLaterVersion(folderVersion, foundVersion)) {
+              foundVersion = folderVersion;
+              foundPackageFolder = currentPackageFolder;
+            }
+          }
+          continue;
         }
         // a version with fewer than two dots is a wildcard (1.0 is 1.0.x), except for the ci-builds: current$branch has
         // no dots, and isn't a version that VersionUtilities can match

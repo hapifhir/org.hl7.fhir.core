@@ -62,6 +62,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.InvalidPathException;
 import java.text.Normalizer;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -443,8 +444,9 @@ public class NpmPackage {
             byte[] cnt = null;
             try {
               cnt = fetchFile(file);
-            } catch (Exception e) {
-              // a file name that java can't decode in the character set of the host: indexFolder reports it
+            } catch (InvalidPathException e) {
+              // a file name that java can't decode in the character set of the host: indexFolder reports it.
+              // A file that can't be read is an IOException, and the index isn't built (or saved) without it
             }
             if (cnt != null) {
               indexer.seeFile(file, cnt);
@@ -1131,7 +1133,8 @@ public class NpmPackage {
       String problem = "the file can't be found by this name";
       try {
         content = folder.fetchFile(file);
-      } catch (Exception e) {
+      } catch (InvalidPathException e) {
+        // only this: a file that can't be read is an IOException, and the index isn't built (or saved) without it
         problem = e.getMessage();
       }
       if (content == null) {

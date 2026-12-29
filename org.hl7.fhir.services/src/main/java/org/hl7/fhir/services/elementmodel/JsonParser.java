@@ -785,6 +785,9 @@ public class JsonParser extends ParserBase {
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, ProfileUtilities.sdNs(name, null), VersionResolutionRules.defaultRule());
       if (sd == null) {
         logError(errors, ValidationMessage.NO_RULE_DATE, line(res), col(res), npath, IssueType.INVALID, context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, name), IssueSeverity.FATAL);			    
+      } else if (!sd.hasSnapshot()) {
+        // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+        logError(errors, ValidationMessage.NO_RULE_DATE, line(res), col(res), npath, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
       } else {
         parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
         parent.setType(name);

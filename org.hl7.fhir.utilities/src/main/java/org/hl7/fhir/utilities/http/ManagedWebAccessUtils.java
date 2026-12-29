@@ -56,9 +56,17 @@ public class ManagedWebAccessUtils {
 
   public static boolean urlMatchesOrigin(URL requestUrl, URL serverUrl) {
     return requestUrl.getProtocol().equals(serverUrl.getProtocol())
-      && requestUrl.getHost().equals(serverUrl.getHost())
+      && requestUrl.getHost().equalsIgnoreCase(serverUrl.getHost()) // host names are not case sensitive
       && getExplicitOrInferredPort(requestUrl) == getExplicitOrInferredPort(serverUrl)
-      && requestUrl.getPath().startsWith(serverUrl.getPath());
+      && pathIsWithin(requestUrl.getPath(), serverUrl.getPath());
+  }
+
+  /** Whether the path is the server's path, or below it: /fhir and /fhir/Patient are within /fhir, /fhir-other is not */
+  private static boolean pathIsWithin(String path, String serverPath) {
+    if (!path.startsWith(serverPath)) {
+      return false;
+    }
+    return path.length() == serverPath.length() || serverPath.isEmpty() || serverPath.endsWith("/") || path.charAt(serverPath.length()) == '/';
   }
 
   private static int getExplicitOrInferredPort(URL url) {
@@ -174,7 +182,7 @@ public class ManagedWebAccessUtils {
       || isCarrierGradeNatAddress(address) // 100.64.0.0/10
       || isNat64SynthesizedAddress(address) // 64:ff9b::/96
       || isReservedIPv4Address(address) // 192.0.0.0/24, 198.18.0.0/15, 240.0.0.0/4
-      || isNonGlobalIPv6Address(address) // anything outside 2000::/3, and 2001::/32, 2001:db8::/32, 2002::/16
+      || isNonGlobalIPv6Address(address) // anything outside 2000::/3, and 2001::/23, 2001:db8::/32, 2002::/16, 3fff::/20
       || explicitlyBlockedInetAddresses.contains(address)) {
       throw new IOException("Refusing to fetch from non-public address "
         + address.getHostAddress() + " for host " + host);
@@ -206,7 +214,8 @@ public class ManagedWebAccessUtils {
    * so anything else is refused: that covers the forms that carry an IPv4 address that {@link InetAddress} does
    * not unwrap (IPv4-compatible ::/96, IPv4-translated ::ffff:0:0:0/96, local NAT64 64:ff9b:1::/48), and the
    * discard-only prefix 100::/64. Inside 2000::/3, Teredo (2001::/32) and 6to4 (2002::/16) carry an IPv4
-   * address too, and 2001:db8::/32 is for documentation, so they are refused as well.
+   * address too, the rest of 2001::/23 is for IETF protocol assignments (benchmarking, ORCHID and the like), and
+   * 2001:db8::/32 and 3fff::/20 are for documentation, so they are refused as well.
    *
    * @param address The IP address to test.
    * @return Whether this is an IPv6 address that is not a global unicast address.
@@ -222,8 +231,11 @@ public class ManagedWebAccessUtils {
     if ((b0 & 0xE0) != 0x20) {
       return true; // not in 2000::/3
     }
-    if (b0 == 0x20 && b1 == 0x01 && ((b2 == 0x00 && b3 == 0x00) || (b2 == 0x0d && b3 == 0xb8))) {
-      return true; // 2001::/32 (Teredo), 2001:db8::/32 (documentation)
+    if (b0 == 0x20 && b1 == 0x01 && (b2 <= 0x01 || (b2 == 0x0d && b3 == 0xb8))) {
+      return true; // 2001::/23 (IETF protocol assignments, Teredo included), 2001:db8::/32 (documentation)
+    }
+    if (b0 == 0x3f && b1 == 0xff && (b2 & 0xF0) == 0x00) {
+      return true; // 3fff::/20 (documentation)
     }
     return b0 == 0x20 && b1 == 0x02; // 2002::/16 (6to4)
   }

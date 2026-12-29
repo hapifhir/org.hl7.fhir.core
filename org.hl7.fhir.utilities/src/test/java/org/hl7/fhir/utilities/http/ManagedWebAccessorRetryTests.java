@@ -15,11 +15,13 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ManagedWebAccessorRetryTests {
 
   private MockWebServer server;
   private ManagedWebAccessor accessor;
+  private int pauses;
 
   @BeforeEach
   void setUp() throws IOException {
@@ -29,6 +31,11 @@ class ManagedWebAccessorRetryTests {
       @Override
       protected boolean isSSRFProtectionEnabled() {
         return false; // the mock server is on localhost
+      }
+
+      @Override
+      protected void pauseBeforeRetry() {
+        pauses++; // counted, not waited for
       }
     };
   }
@@ -45,6 +52,7 @@ class ManagedWebAccessorRetryTests {
 
     assertEquals("content", get().getContentAsString());
     assertEquals(2, server.getRequestCount());
+    assertEquals(1, pauses);
   }
 
   @ParameterizedTest
@@ -54,6 +62,7 @@ class ManagedWebAccessorRetryTests {
 
     assertEquals(code, get().getCode());
     assertEquals(1, server.getRequestCount());
+    assertEquals(0, pauses);
   }
 
   @Test
@@ -74,9 +83,35 @@ class ManagedWebAccessorRetryTests {
       public HTTPResult get(String url, String accept) throws IOException {
         throw failure;
       }
+
+      @Override
+      protected void pauseBeforeRetry() {
+      }
     };
 
     assertSame(failure, assertThrows(IOException.class, () -> failing.getWithRetry("http://example.org", null)));
+  }
+
+  @Test
+  void anInterruptedPauseGivesUpWithTheFirstFailure() {
+    IOException failure = new IOException("no answer");
+    int[] attempts = {0};
+    ManagedWebAccessor failing = new ManagedWebAccessor(List.of("web"), "dummyAgent", new HTTPAuthenticationProviderChain(List.of())) {
+      @Override
+      public HTTPResult get(String url, String accept) throws IOException {
+        attempts[0]++;
+        throw failure;
+      }
+
+      @Override
+      protected void pauseBeforeRetry() throws InterruptedException {
+        throw new InterruptedException();
+      }
+    };
+
+    assertSame(failure, assertThrows(IOException.class, () -> failing.getWithRetry("http://example.org", null)));
+    assertEquals(1, attempts[0]);
+    assertTrue(Thread.interrupted()); // the flag is put back for the caller; cleared here for the next test
   }
 
   private static MockResponse cutOff() {

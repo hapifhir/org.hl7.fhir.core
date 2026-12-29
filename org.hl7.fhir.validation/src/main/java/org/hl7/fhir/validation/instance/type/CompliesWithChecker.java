@@ -387,6 +387,15 @@ public class CompliesWithChecker {
     }
   }
 
+  /** whether the class of the value (or one it extends) has a toString() of its own, rather than the one Object has */
+  private static boolean hasOwnToString(org.hl7.fhir.model.Base value) {
+    try {
+      return value.getClass().getMethod("toString").getDeclaringClass() != Object.class;
+    } catch (NoSuchMethodException e) {
+      return false; // every class has one
+    }
+  }
+
   /**
    * a compact rendering of a fixed value, pattern or other value for messages: the primitive value, or the properties that have values
    */
@@ -399,9 +408,11 @@ public class CompliesWithChecker {
     }
     // the types that describe themselves (CodeableConcept, Coding, Quantity...) keep their own form. The others have
     // the toString() of Object, which says nothing
-    String s = value.toString();
-    if (s != null && !s.equals(value.getClass().getName() + "@" + Integer.toHexString(value.hashCode()))) {
-      return s;
+    if (hasOwnToString(value)) {
+      String s = value.toString();
+      if (s != null) {
+        return s;
+      }
     }
     StringBuilder b = new StringBuilder();
     for (Property p : value.getChildren()) {

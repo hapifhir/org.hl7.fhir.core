@@ -64,7 +64,7 @@ public class TypeManager {
           fhirTypeDefinitions.put(type, types);
         }
         removeEarlierCopy(types, sd);
-      types.add(sd);
+        types.add(sd);
       }
       if (Utilities.isAbsoluteUrl(type)) {
         type = sd.getTypeTail();
@@ -74,7 +74,7 @@ public class TypeManager {
           typeDefinitions.put(type, types);
         }
         removeEarlierCopy(types, sd);
-      types.add(sd);
+        types.add(sd);
       }
       if (sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) {
         primitiveNames.add(sd.getType());

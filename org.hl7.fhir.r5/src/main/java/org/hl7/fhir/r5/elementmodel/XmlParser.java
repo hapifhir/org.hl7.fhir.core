@@ -787,6 +787,11 @@ public class XmlParser extends ParserBase {
       logError(errors, ValidationMessage.NO_RULE_DATE, line(res, false), col(res, false), string, IssueType.INVALID, context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, res.getLocalName()), IssueSeverity.FATAL);
       return;
     }
+    if (!sd.hasSnapshot()) {
+      // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(res, false), col(res, false), string, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
+      return;
+    }
     parent.updateProperty(new Property(context, sd.getSnapshot().getElement().get(0), sd, getProfileUtilities(), getContextUtilities()), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
     parent.setType(name);
     parseChildren(errors, res.getLocalName(), res, parent);

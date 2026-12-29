@@ -5328,8 +5328,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       // the type has to match the specified
       String tu = isAbsolute(reference.getType()) ? reference.getType() : "http://hl7.org/fhir/StructureDefinition/" + reference.getType();
       TypeRefComponent containerType = container.getType("Reference");
-      if (!hasTargetProfile(containerType, tu)
-        && !hasTargetProfile(containerType, "http://hl7.org/fhir/StructureDefinition/Resource")
+      if (!containerType.hasTargetProfile(tu)
+        && !containerType.hasTargetProfile("http://hl7.org/fhir/StructureDefinition/Resource")
         && !containerType.getTargetProfileList().isEmpty()
       ) {
         boolean matchingResource = false;
@@ -5360,7 +5360,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         // we validate as much as we can. First, can we infer a type from the profile?
         boolean rok = false;
         TypeRefComponent type = getReferenceTypeRef(container.getTypeList());
-        if (type.hasTargetProfile() && !hasTargetProfile(type, "http://hl7.org/fhir/StructureDefinition/Resource")) {
+        if (type.hasTargetProfile() && !type.hasTargetProfile("http://hl7.org/fhir/StructureDefinition/Resource")) {
           Set<String> types = new HashSet<>();
           List<StructureDefinition> profiles = new ArrayList<>();
           for (UriType u : type.getTargetProfileList()) {
@@ -5995,16 +5995,6 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private String getErrorMessage(String message) {
      return message != null ? " (error message = " + message + ")" : "";
-  }
-
-  // TypeRefComponent.hasTargetProfile(String) fails for a targetProfile that has no value (only an id or extensions)
-  private boolean hasTargetProfile(TypeRefComponent type, String url) {
-    for (CanonicalType c : type.getTargetProfileList()) {
-      if (url != null && c.getValue() != null && (c.getValue().equals(url) || c.getValue().startsWith(url+"|"))) { // canonical: with or without a version
-        return true;
-      }
-    }
-    return false;
   }
 
   private boolean nameMatches(String name, String tail, ElementDefinition ed) {

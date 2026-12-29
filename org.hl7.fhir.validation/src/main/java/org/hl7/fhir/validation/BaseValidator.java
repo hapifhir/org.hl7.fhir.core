@@ -17,6 +17,7 @@ import org.hl7.fhir.model.utilities.ImplicitValueSets;
 import org.hl7.fhir.model.utilities.JurisdictionUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -823,7 +824,9 @@ public class BaseValidator {
 
   /**
    * The value of a numeric extension (integer, decimal etc). null if the element doesn't have the extension, or the
-   * extension has no value (only an id or extensions, which is legal), or the value isn't a number
+   * extension has no value (only an id or extensions, which is legal), or the value isn't a number, or it's a number
+   * with so many digits or such an exponent (1e1000000000) that it's no use as a limit: intValue() and longValue() say
+   * that is 0, and how long they take to say so depends on the version of java
    */
   protected java.math.BigDecimal readNumberExtension(org.hl7.fhir.model.core.Element e, String url) {
     String s = ExtensionUtilities.readStringExtension(e, url);
@@ -831,7 +834,8 @@ public class BaseValidator {
       return null;
     }
     try {
-      return new java.math.BigDecimal(s.trim());
+      java.math.BigDecimal value = new java.math.BigDecimal(s.trim());
+      return FHIRPathEngine.isNormalSizeDecimal(value) ? value : null;
     } catch (NumberFormatException ex) {
       return null;
     }
@@ -1589,19 +1593,27 @@ public class BaseValidator {
    * doesn't use itself as a lock (it has its own, inside), so this only makes validators wait for each other.
    *
    * The slow part is done before the lock is taken: a sealed context needs a snapshot on what it's given, and
-   * generating one can mean asking a terminology server. Two threads may both do that, for the same definition; it
-   * is only the adding that they take turns at
+   * generating one can mean asking a terminology server. Two threads may both do that, for the same definition (each
+   * with an object of its own: see below for when they have the same object); it is only the adding that they take
+   * turns at
    */
   protected StructureDefinition addToContext(StructureDefinition sd) {
     StructureDefinition known = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl());
     if (known != null) {
       return known;
     }
-    if (context.isSealed() && !sd.hasSnapshot()) {
-      try {
-        SnapshotGenerator.generate(context, sd);
-      } catch (Exception e) {
-        // the context tries again when it's added, and says so if it can't
+    if (context.isSealed()) {
+      // One thread at a time for this definition: it may be an object that other threads have too (what a session
+      // keeps from the fetcher is used by every call in the session), and two of them generating its snapshot at the
+      // same time leave it with one that is wrong. Threads that have objects of their own don't wait for each other
+      synchronized (sd) {
+        if (!sd.hasSnapshot()) {
+          try {
+            SnapshotGenerator.generate(context, sd);
+          } catch (Exception e) {
+            // the context tries again when it's added, and says so if it can't
+          }
+        }
       }
     }
     synchronized (context) {

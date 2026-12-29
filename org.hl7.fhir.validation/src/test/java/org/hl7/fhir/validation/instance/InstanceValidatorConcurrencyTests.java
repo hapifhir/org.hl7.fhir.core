@@ -27,6 +27,7 @@ import java.io.IOException;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -151,28 +152,65 @@ class InstanceValidatorConcurrencyTests {
     }
   }
 
-  private static ValidationEngine engine;
-  private static SimpleWorkerContext context;
-  private static InstanceValidator validator;
-  private static ValidatorSettings settings;
-  private static Fetcher fetcher;
+  /**
+   * A validator of its own, on a context of its own: nothing in it has been used until the test that makes it uses
+   * it. So what is built the first time it's needed (the snapshot of the fetched profile, what the context and the
+   * validator work out and keep) is built by the threads of that test, at the same time
+   */
+  private static class Env {
+    private final ValidationEngine engine;
+    private final SimpleWorkerContext context;
+    private final InstanceValidator validator;
+    private final ValidatorSettings settings;
+    private final Fetcher fetcher;
+
+    Env() throws Exception {
+      engine = TestUtilities.getValidationEngineNoTxServer("hl7.fhir.r4.core#4.0.1", "4.0.1");
+      settings = engine.getValidatorSettings();
+      context = engine.getContext();
+      context.cacheResource(new JsonParser(context.getModelContext()).parse(EXTENSION));
+      if (!context.isSealed()) {
+        context.seal();
+      }
+      fetcher = new Fetcher(context);
+      validator = new InstanceValidator(context, null, null);
+      validator.setFetcher(fetcher);
+      validator.seal();
+    }
+
+    ValidatorSession session() {
+      return new ValidatorSession(settings);
+    }
+
+    List<String> validate(ValidatorSession session, byte[] content) {
+      List<ValidationMessage> list = new ArrayList<>();
+      validator.validate(new ValidationFrame(session, list), new ByteArrayInputStream(content), FhirFormat.JSON);
+      return messages(list);
+    }
+
+    List<String> validate(ValidatorSession session, Element tree) {
+      List<ValidationMessage> list = new ArrayList<>();
+      validator.validate(new ValidationFrame(session, list), null, tree);
+      return messages(list);
+    }
+
+    Element parse(byte[] content) throws IOException {
+      return Manager.parseSingle(context, new ByteArrayInputStream(content), FhirFormat.JSON);
+    }
+  }
+
+  /**
+   * Where what one thread says is taken from: only ever used from one thread, and never the context that the threads
+   * of a test use. So what the threads say is compared with what a validator says that they had no part in getting
+   * ready (and couldn't have damaged)
+   */
+  private static Env baseline;
   /** what's validated, by name (in order) */
   private static final Map<String, byte[]> CASES = new TreeMap<>();
 
   @BeforeAll
   static void setUp() throws Exception {
-    engine = TestUtilities.getValidationEngineNoTxServer("hl7.fhir.r4.core#4.0.1", "4.0.1");
-    settings = engine.getValidatorSettings();
-    context = engine.getContext();
-    context.cacheResource(new JsonParser(context.getModelContext()).parse(EXTENSION));
-    if (!context.isSealed()) {
-      context.seal();
-    }
-    fetcher = new Fetcher(context);
-    validator = new InstanceValidator(context, null, null);
-    validator.setFetcher(fetcher);
-    validator.seal();
-
+    baseline = new Env();
     for (String file : new String[] {"bundle-good.json", "bundle-duplicate-id.json", "patient-duplicate.json", "patient-lang1.json",
         "patient-id-bad-1.json", "structuremap-import-no-value.json", "Measure-IGCohort.json"}) {
       CASES.put(file, BaseTestingUtilities.loadTestResource("validator", file).getBytes(StandardCharsets.UTF_8));
@@ -185,9 +223,7 @@ class InstanceValidatorConcurrencyTests {
 
   @AfterAll
   static void tearDown() {
-    validator = null;
-    context = null;
-    engine = null;
+    baseline = null;
   }
 
   // ---- how a validation is run, and what's compared -------------------------------------------------
@@ -202,32 +238,36 @@ class InstanceValidatorConcurrencyTests {
     return res;
   }
 
-  private static List<String> validate(ValidatorSession session, byte[] content) {
-    List<ValidationMessage> list = new ArrayList<>();
-    validator.validate(new ValidationFrame(session, list), new ByteArrayInputStream(content), FhirFormat.JSON);
-    return messages(list);
+  private interface Validation {
+    /** validates the named case, and returns what was said */
+    List<String> run(String name) throws Exception;
   }
 
-  private static List<String> validate(ValidatorSession session, Element tree) {
-    List<ValidationMessage> list = new ArrayList<>();
-    validator.validate(new ValidationFrame(session, list), null, tree);
-    return messages(list);
-  }
+  /** what one validation on a thread said */
+  private static class Said {
+    private final String where;
+    private final String name;
+    private final List<String> messages;
 
-  private interface Check {
-    /** validates the named case, and returns a description of what's wrong with the outcome, or null */
-    String run(String name) throws Exception;
+    Said(String where, String name, List<String> messages) {
+      this.where = where;
+      this.name = name;
+      this.messages = messages;
+    }
   }
 
   /**
    * Every thread does every case, ROUNDS times. The first time, the threads all do the same case at the same moment
    * (they wait for each other before each one), which is when two of them are most likely to be doing the same
    * thing for the first time. After that each thread starts at a different case, so that different cases are being
-   * validated at once
+   * validated at once.
+   *
+   * @return what every validation said. A validation that threw is a failure of the test
    */
-  private static void onEveryThread(Check check) throws Exception {
+  private static List<Said> onEveryThread(Validation validation) throws Exception {
     List<String> names = new ArrayList<>(CASES.keySet());
     Queue<String> problems = new ConcurrentLinkedQueue<>();
+    Queue<Said> said = new ConcurrentLinkedQueue<>();
     CyclicBarrier start = new CyclicBarrier(THREADS);
     List<Thread> threads = new ArrayList<>();
     for (int t = 0; t < THREADS; t++) {
@@ -240,13 +280,11 @@ class InstanceValidatorConcurrencyTests {
               if (round == 0) {
                 start.await(120, TimeUnit.SECONDS);
               }
+              String where = "thread " + offset + ", round " + round + ", " + name;
               try {
-                String problem = check.run(name);
-                if (problem != null) {
-                  problems.add("thread " + offset + ", round " + round + ", " + name + ": " + problem);
-                }
+                said.add(new Said(where, name, validation.run(name)));
               } catch (Throwable e) {
-                problems.add("thread " + offset + ", round " + round + ", " + name + ": threw " + e);
+                problems.add(where + ": threw " + e);
               }
             }
           }
@@ -261,8 +299,14 @@ class InstanceValidatorConcurrencyTests {
       thread.join(TimeUnit.MINUTES.toMillis(10));
       assertFalse(thread.isAlive(), "a validation thread didn't finish");
     }
+    failIfAny(problems, THREADS * ROUNDS * names.size());
+    assertEquals(THREADS * ROUNDS * names.size(), said.size(), "every validation said something, or nothing");
+    return new ArrayList<>(said);
+  }
+
+  private static void failIfAny(Collection<String> problems, int of) {
     if (!problems.isEmpty()) {
-      StringBuilder b = new StringBuilder(problems.size() + " of " + (THREADS * ROUNDS * names.size()) + " validations were wrong:");
+      StringBuilder b = new StringBuilder(problems.size() + " of " + of + " validations were wrong:");
       int shown = 0;
       for (String p : problems) {
         b.append("\n").append(p);
@@ -289,20 +333,37 @@ class InstanceValidatorConcurrencyTests {
     return "missing " + missing + ", not expected " + extra;
   }
 
+  /** every validation on a thread said exactly what one thread says */
+  private static void assertSaidTheSame(Map<String, List<String>> expected, List<Said> said) {
+    List<String> problems = new ArrayList<>();
+    for (Said s : said) {
+      String problem = difference(expected.get(s.name), s.messages);
+      if (problem != null) {
+        problems.add(s.where + ": " + problem);
+      }
+    }
+    failIfAny(problems, said.size());
+  }
+
   // ---- the tests -------------------------------------------------------------------------------------
+  //
+  // In each of them the threads go first, on a validator and a context that nothing has used. What they are compared
+  // with is worked out on another context (the baseline), by one thread.
 
   /** each call has a session of its own: every thread gets exactly what one thread gets */
   @Test
   void aSessionForEachCall() throws Exception {
-    Map<String, List<String>> expected = new ConcurrentHashMap<>();
+    Env env = new Env();
+    List<Said> said = onEveryThread(name -> env.validate(env.session(), CASES.get(name)));
+
+    Map<String, List<String>> expected = new TreeMap<>();
     for (Map.Entry<String, byte[]> c : CASES.entrySet()) {
-      expected.put(c.getKey(), validate(new ValidatorSession(settings), c.getValue()));
-      // and it says the same thing again, before any threads are involved
-      assertEquals(expected.get(c.getKey()), validate(new ValidatorSession(settings), c.getValue()), c.getKey() + ", the second time");
+      expected.put(c.getKey(), baseline.validate(baseline.session(), c.getValue()));
+      // and one thread says the same thing again
+      assertEquals(expected.get(c.getKey()), baseline.validate(baseline.session(), c.getValue()), c.getKey() + ", the second time");
     }
     assertSomethingWasSaid(expected);
-
-    onEveryThread(name -> difference(expected.get(name), validate(new ValidatorSession(settings), CASES.get(name))));
+    assertSaidTheSame(expected, said);
   }
 
   /**
@@ -312,16 +373,20 @@ class InstanceValidatorConcurrencyTests {
    */
   @Test
   void oneSessionForEveryCall() throws Exception {
+    Env env = new Env();
+    ValidatorSession shared = env.session();
+    List<Said> said = onEveryThread(name -> env.validate(shared, CASES.get(name)));
+
     // from one thread: the first time through a session says the once-only things, and the second time doesn't
-    ValidatorSession serial = new ValidatorSession(settings);
+    ValidatorSession serial = baseline.session();
     Map<String, List<String>> first = new TreeMap<>();
-    Map<String, List<String>> always = new ConcurrentHashMap<>();
+    Map<String, List<String>> always = new TreeMap<>();
     for (Map.Entry<String, byte[]> c : CASES.entrySet()) {
-      first.put(c.getKey(), validate(serial, c.getValue()));
+      first.put(c.getKey(), baseline.validate(serial, c.getValue()));
     }
     Set<String> onceOnly = new HashSet<>();
     for (Map.Entry<String, byte[]> c : CASES.entrySet()) {
-      always.put(c.getKey(), validate(serial, c.getValue()));
+      always.put(c.getKey(), baseline.validate(serial, c.getValue()));
       List<String> once = new ArrayList<>(first.get(c.getKey()));
       for (String s : always.get(c.getKey())) {
         once.remove(s);
@@ -331,35 +396,36 @@ class InstanceValidatorConcurrencyTests {
     assertSomethingWasSaid(always);
     assertFalse(onceOnly.isEmpty(), "the cases include something that's only said once in a session");
 
-    ValidatorSession shared = new ValidatorSession(settings);
-    Queue<String> saidOnce = new ConcurrentLinkedQueue<>();
-    onEveryThread(name -> {
-      List<String> said = validate(shared, CASES.get(name));
-      List<String> extra = new ArrayList<>(said);
-      List<String> missing = new ArrayList<>(always.get(name));
-      for (String s : always.get(name)) {
-        extra.remove(s);
+    List<String> problems = new ArrayList<>();
+    List<String> saidOnce = new ArrayList<>();
+    for (Said s : said) {
+      List<String> extra = new ArrayList<>(s.messages);
+      List<String> missing = new ArrayList<>(always.get(s.name));
+      for (String m : always.get(s.name)) {
+        extra.remove(m);
       }
-      for (String s : said) {
-        missing.remove(s);
+      for (String m : s.messages) {
+        missing.remove(m);
       }
       List<String> unexpected = new ArrayList<>();
-      for (String s : extra) {
-        if (onceOnly.contains(s)) {
-          saidOnce.add(s);
+      for (String m : extra) {
+        if (onceOnly.contains(m)) {
+          saidOnce.add(m);
         } else {
-          unexpected.add(s);
+          unexpected.add(m);
         }
       }
-      return missing.isEmpty() && unexpected.isEmpty() ? null : "missing " + missing + ", not expected " + unexpected;
-    });
+      if (!missing.isEmpty() || !unexpected.isEmpty()) {
+        problems.add(s.where + ": missing " + missing + ", not expected " + unexpected);
+      }
+    }
+    failIfAny(problems, said.size());
 
     // each once-only thing was said exactly once in the shared session
-    List<String> said = new ArrayList<>(saidOnce);
-    Collections.sort(said);
+    Collections.sort(saidOnce);
     List<String> expectedOnce = new ArrayList<>(onceOnly);
     Collections.sort(expectedOnce);
-    assertEquals(expectedOnce, said, "what's said once in a session");
+    assertEquals(expectedOnce, saidOnce, "what's said once in a session");
   }
 
   /**
@@ -368,31 +434,39 @@ class InstanceValidatorConcurrencyTests {
    */
   @Test
   void oneTreeForEveryThread() throws Exception {
+    Env env = new Env();
+    // the trees are parsed by this thread, before the others start: that is all the context has been used for
     Map<String, Element> trees = new ConcurrentHashMap<>();
-    Map<String, List<String>> expected = new ConcurrentHashMap<>();
     for (Map.Entry<String, byte[]> c : CASES.entrySet()) {
-      Element tree = Manager.parseSingle(context, new ByteArrayInputStream(c.getValue()), FhirFormat.JSON);
-      trees.put(c.getKey(), tree);
-      expected.put(c.getKey(), validate(new ValidatorSession(settings), tree));
-      assertEquals(expected.get(c.getKey()), validate(new ValidatorSession(settings), tree), c.getKey() + ", the second time");
+      trees.put(c.getKey(), env.parse(c.getValue()));
+    }
+    List<Said> said = onEveryThread(name -> env.validate(env.session(), trees.get(name)));
+
+    Map<String, List<String>> expected = new TreeMap<>();
+    for (Map.Entry<String, byte[]> c : CASES.entrySet()) {
+      Element tree = baseline.parse(c.getValue());
+      expected.put(c.getKey(), baseline.validate(baseline.session(), tree));
+      assertEquals(expected.get(c.getKey()), baseline.validate(baseline.session(), tree), c.getKey() + ", the second time");
     }
     assertSomethingWasSaid(expected);
-
-    onEveryThread(name -> difference(expected.get(name), validate(new ValidatorSession(settings), trees.get(name))));
+    assertSaidTheSame(expected, said);
   }
 
   /** the profile that isn't in the context is fetched, and ends up in the context once, whoever asked for it */
   @Test
   void aFetchedProfileIsAddedOnce() throws Exception {
-    onEveryThread(name -> {
-      validate(new ValidatorSession(settings), CASES.get("(unknown meta.profile)"));
-      return null;
-    });
-    assertTrue(fetcher.profileFetches.get() > 0, "the profile was asked for");
-    org.hl7.fhir.model.core.StructureDefinition sd = context.fetchResource(org.hl7.fhir.model.core.StructureDefinition.class, UNKNOWN_PROFILE);
+    // a context of its own: the profile is not in it, and nothing has asked for it
+    Env env = new Env();
+    assertEquals(0, env.fetcher.profileFetches.get());
+    assertFalse(env.context.hasResource(org.hl7.fhir.model.core.StructureDefinition.class, UNKNOWN_PROFILE), "the profile is not in the context to start with");
+
+    onEveryThread(name -> env.validate(env.session(), CASES.get("(unknown meta.profile)")));
+
+    assertTrue(env.fetcher.profileFetches.get() > 0, "the profile was asked for");
+    org.hl7.fhir.model.core.StructureDefinition sd = env.context.fetchResource(org.hl7.fhir.model.core.StructureDefinition.class, UNKNOWN_PROFILE);
     assertTrue(sd != null && sd.hasSnapshot(), "the fetched profile is in the context, with a snapshot");
     int count = 0;
-    for (org.hl7.fhir.model.core.StructureDefinition s : context.fetchResourcesByType(org.hl7.fhir.model.core.StructureDefinition.class)) {
+    for (org.hl7.fhir.model.core.StructureDefinition s : env.context.fetchResourcesByType(org.hl7.fhir.model.core.StructureDefinition.class)) {
       if (UNKNOWN_PROFILE.equals(s.getUrl())) {
         count++;
       }
@@ -405,16 +479,16 @@ class InstanceValidatorConcurrencyTests {
    * meta.profile also is - and not again by a later call that uses the session
    */
   @Test
-  void aProfileIsFetchedOnceInASession() {
-    int before = fetcher.profileFetches.get();
-    validate(new ValidatorSession(settings), CASES.get("(unknown meta.profile)"));
-    assertEquals(1, fetcher.profileFetches.get() - before, "a session of its own asks once");
+  void aProfileIsFetchedOnceInASession() throws Exception {
+    Env env = new Env();
+    env.validate(env.session(), CASES.get("(unknown meta.profile)"));
+    assertEquals(1, env.fetcher.profileFetches.get(), "a session of its own asks once");
 
-    ValidatorSession session = new ValidatorSession(settings);
-    before = fetcher.profileFetches.get();
-    validate(session, CASES.get("(unknown meta.profile)"));
-    validate(session, CASES.get("(unknown meta.profile)"));
-    assertEquals(1, fetcher.profileFetches.get() - before, "two calls in one session ask once");
+    ValidatorSession session = env.session();
+    int before = env.fetcher.profileFetches.get();
+    env.validate(session, CASES.get("(unknown meta.profile)"));
+    env.validate(session, CASES.get("(unknown meta.profile)"));
+    assertEquals(1, env.fetcher.profileFetches.get() - before, "two calls in one session ask once");
   }
 
   /** a check on the test itself: the cases are meant to give the validator something to say */

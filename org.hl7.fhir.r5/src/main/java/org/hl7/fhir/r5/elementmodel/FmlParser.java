@@ -72,6 +72,9 @@ public class FmlParser extends ParserBase {
     if (lexer.done())
       throw lexer.error("Map Input cannot be empty");
     StructureDefinition smsd = context.fetchTypeDefinition("StructureMap");
+    if (smsd == null) {
+      throw lexer.error("The definition of StructureMap is not known in this context, so the map cannot be read");
+    }
     Element result = Manager.build(context, smsd);
     if (ExtensionUtilities.readBoolExtension(smsd, ExtensionDefinitions.EXT_ADDITIONAL_RESOURCE)) {
       // FML has no syntax for resourceDefinition, but a map is always a StructureMap, so label it with the definition in use

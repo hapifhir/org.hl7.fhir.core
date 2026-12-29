@@ -607,9 +607,46 @@ public class XMLUtil {
     try {
       xmlReader.setProperty(JDK_XML_MAX_ELEMENT_DEPTH, Integer.toString(MAX_ELEMENT_DEPTH));
     } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
-      // property not supported by this parser implementation; ignore
+      // this parser implementation (a Xerces jar in the host application, say) doesn't have the property, so the
+      // elements are counted as they are read instead
+      return new DepthLimitingXMLFilter(xmlReader, MAX_ELEMENT_DEPTH);
     }
     return xmlReader;
+  }
+
+  /**
+   * Refuses a document whose elements are nested more than a given number of levels deep, for a parser that has no
+   * limit of its own to set. What the application sets on it (handlers, features, properties) goes to the parser
+   */
+  static class DepthLimitingXMLFilter extends org.xml.sax.helpers.XMLFilterImpl {
+    private final int maxDepth;
+    private int depth;
+
+    DepthLimitingXMLFilter(XMLReader parent, int maxDepth) {
+      super(parent);
+      this.maxDepth = maxDepth;
+    }
+
+    @Override
+    public void startDocument() throws SAXException {
+      depth = 0;
+      super.startDocument();
+    }
+
+    @Override
+    public void startElement(String uri, String localName, String qName, org.xml.sax.Attributes atts) throws SAXException {
+      depth++;
+      if (depth > maxDepth) {
+        throw new SAXException("The element " + qName + " is nested " + depth + " levels deep, and the limit is " + maxDepth);
+      }
+      super.startElement(uri, localName, qName, atts);
+    }
+
+    @Override
+    public void endElement(String uri, String localName, String qName) throws SAXException {
+      depth--;
+      super.endElement(uri, localName, qName);
+    }
   }
   public static void writeDomToFile(Document doc, String filename) throws TransformerException, IOException {
     TransformerFactory transformerFactory = XMLUtil.newXXEProtectedTransformerFactory();

@@ -294,7 +294,7 @@ public class CertificateScanner {
     /**
      * Extract X509 certificates from PEM content using Nimbus utilities
      */
-    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE", "REGEX_IMPLICIT_STRING_USAGE"}, justification = "anchored PEM block, character-class body; safe; simple character class replacement; safe; Remove whitespace")
+    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE"}, justification = "anchored PEM block, character-class body; safe")
     private List<X509Certificate> extractCertificatesFromPEM(String pemContent) {
         // Pattern to match certificate blocks
         //anchored PEM block, character-class body; safe

@@ -1032,7 +1032,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       }
     }
     // the core versions that are only there for a reference that names them are still versions of the url
-    for (CachedCanonicalResource<T> t : new HashSet<>(pinnedOnly.values())) {
+    for (CachedCanonicalResource<T> t : new LinkedHashSet<>(pinnedOnly.values())) { // in a stable order
       if (url.equals(t.getUrl()) && !res.contains(t.getResource())) {
         res.add(t.getResource());
       }

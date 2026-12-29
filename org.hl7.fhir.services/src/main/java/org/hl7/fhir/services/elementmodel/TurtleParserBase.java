@@ -9,6 +9,7 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element.SpecialElement;
 import org.hl7.fhir.utilities.FileUtilities;
+import org.hl7.fhir.utilities.StringPair;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.turtle.Turtle;
@@ -65,6 +66,9 @@ public abstract class TurtleParserBase extends ParserBase {
   private OutputStyle style;
   // the resources being read (the root, and the contained resources down to the current one), to catch a resource that contains itself
   private final Set<TTLComplex> resourcesInProgress = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<TTLComplex, Boolean>());
+  // the contained resources that have been read in this parse. A resource is in one place: reading it again for each
+  // reference to it lets a few subjects that refer to each other twice become a tree that doubles at each level
+  private final Set<TTLComplex> resourcesRead = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<TTLComplex, Boolean>());
 
   public static String FHIR_URI_BASE = "http://hl7.org/fhir/";
   public static String FHIR_VERSION_BASE = "http://build.fhir.org/";
@@ -102,6 +106,7 @@ public abstract class TurtleParserBase extends ParserBase {
   }
 
   private Element parse(List<ValidationMessage> errors, Turtle src) throws FHIRException {
+    resourcesRead.clear();
     // we actually ignore the stated URL here
     for (TTLComplex cmp : src.getObjects().values()) {
       for (String p : cmp.getPredicates().keySet()) {
@@ -147,6 +152,11 @@ public abstract class TurtleParserBase extends ParserBase {
     StructureDefinition sd = getDefinition(errors, cmp.getLine(), cmp.getCol(), ns, name);
     if (sd == null)
       return null;
+    if (!sd.hasSnapshot()) {
+      // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+      logError(errors, ValidationMessage.NO_RULE_DATE, cmp.getLine(), cmp.getCol(), path, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
+      return null;
+    }
 
     Element result = new Element(name, new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.TURTLE);
     result.markLocation(cmp.getLine(), cmp.getCol());
@@ -199,7 +209,13 @@ public abstract class TurtleParserBase extends ParserBase {
 
   private void readXhtml(List<ValidationMessage> errors,Element n, String value, TTLObject e, String npath) {
     try {
-      n.setXhtml(new XhtmlParser().parse(value, null).getDocumentElement(), value);
+      XhtmlParser xhtml = new XhtmlParser();
+      n.setXhtml(xhtml.setXmlMode(true).parse(value, null).getDocumentElement(), value);
+      if (policy == ValidationPolicy.EVERYTHING) {
+        for (StringPair s : xhtml.getValidationIssues()) {
+          logError(errors, "2022-11-17", e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(s.getName(), s.getValue()), IssueSeverity.ERROR);
+        }
+      }
     } catch (Exception ex) {
       n.setXhtmlSource(value);
       logError(errors, ValidationMessage.NO_RULE_DATE, e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.ERROR_PARSING_XHTML_, ex.getMessage()), IssueSeverity.ERROR);
@@ -280,6 +296,10 @@ public abstract class TurtleParserBase extends ParserBase {
       logError(errors, ValidationMessage.NO_RULE_DATE, e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.TURTLE_RESOURCE_CONTAINS_ITSELF, e instanceof TTLURL ? ((TTLURL) e).getUri() : ""), IssueSeverity.FATAL);
       return;
     }
+    if (!resourcesRead.add(obj)) {
+      logError(errors, ValidationMessage.NO_RULE_DATE, e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.TURTLE_RESOURCE_CONTAINED_AGAIN, e instanceof TTLURL ? ((TTLURL) e).getUri() : ""), IssueSeverity.FATAL);
+      return;
+    }
 
     TTLObject type = obj.getPredicates().get(Turtle.RDF_TYPE);
     if (type == null) {
@@ -306,6 +326,11 @@ public abstract class TurtleParserBase extends ParserBase {
     StructureDefinition sd = getDefinition(errors, object.getLine(), object.getCol(), ns, rt);
     if (sd == null)
       return;
+    if (!sd.hasSnapshot()) {
+      // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+      logError(errors, ValidationMessage.NO_RULE_DATE, object.getLine(), object.getCol(), npath, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
+      return;
+    }
 
     Element n = new Element(tail(name), property).markLocation(object.getLine(), object.getCol()).setFormat(FhirFormat.TURTLE);
     element.getChildList().add(n);

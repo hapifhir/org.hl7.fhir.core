@@ -72,7 +72,9 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
         this.source = src.substring(src.indexOf(']', 1) + 1);
         // a name (R4) becomes its version (4.0.1), since what loads the source goes by the start of the version
         this.fhirVersion = VersionUtilities.fixForSpecialValue(statedVersion);
-        if (!VersionUtilities.isSupportedVersion(statedVersion) && !Utilities.existsInList(this.fhirVersion, VersionUtilities.SUPPORTED_MAJOR_VERSIONS)) {
+        // 4.1 and 4.3 (R4B) are not in the list of major versions, but they are loaded (see loadResourceByVersion)
+        if (!VersionUtilities.isSupportedVersion(statedVersion) && !Utilities.existsInList(this.fhirVersion, VersionUtilities.SUPPORTED_MAJOR_VERSIONS)
+            && !Utilities.existsInList(this.fhirVersion, "4.1", "4.3")) {
           throw new FHIRException("Unsupported FHIR Version: " + statedVersion + " valid versions are " + VersionUtilities.listSupportedVersions());
         }
       } else {
@@ -857,6 +859,11 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       // no need to see this unless debugging? log.error(e.getMessage(), e);
     }
     return r;
+  }
+
+  /** whether loadResourceByVersion() reads resources of this FHIR version */
+  public static boolean loadsResourcesOfVersion(String fhirVersion) {
+    return fhirVersion != null && Utilities.startsWithInList(fhirVersion, "1.0", "1.4", "3.0", "4.0", "4.1", "4.3", "5.0", "6.0");
   }
 
   public Resource loadResourceByVersion(String fhirVersion, byte[] content, String fn) throws IOException, FHIRException {

@@ -2314,7 +2314,7 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           if (this.targetProfile == null)
             return false;
           for (CanonicalType v : this.targetProfile)
-            if (v.getValue().equals(value) || v.getValue().startsWith(value+"|")) // canonical
+            if (value != null && v.getValue() != null && (v.getValue().equals(value) || v.getValue().startsWith(value+"|"))) // canonical; one with no value (only an id or extensions) matches nothing
               return true;
           return false;
         }
@@ -13111,7 +13111,7 @@ If a pattern[x] is declared on a repeating element, the pattern applies to all r
 
   public boolean hasCondition(IdType id) {
     for (IdType c : getCondition()) {
-      if (c.primitiveValue().equals(id.primitiveValue()))
+      if (c.primitiveValue() != null && c.primitiveValue().equals(id.primitiveValue()))
         return true;
     }
     return false;

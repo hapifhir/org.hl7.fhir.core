@@ -31,6 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Input that used to end in an exception, a loop or a wrong answer in the utilities: the edges of numbers, paths,
  * versions, JSON escapes, language headers, addresses, and input that is cut off
  */
+// one of these tests changes the default locale of the JVM for a moment: no other test class runs at the same time
+@org.junit.jupiter.api.parallel.Isolated
 class RobustnessTests {
 
   @ParameterizedTest
@@ -69,8 +71,12 @@ class RobustnessTests {
 
   @Test
   void pathStillRefusesToLeaveTheFirstEntry() {
-    assertThrows(RuntimeException.class, () -> Utilities.path("../a", "../b"));
-    assertThrows(RuntimeException.class, () -> Utilities.path("a", "../../etc"));
+    // the refusal itself, not whatever else might go wrong on the way (a StringIndexOutOfBoundsException, once)
+    for (String[] path : new String[][] { { "../a", "../b" }, { "a", "../../etc" } }) {
+      RuntimeException e = assertThrows(RuntimeException.class, () -> Utilities.path(path));
+      assertEquals(RuntimeException.class, e.getClass());
+      assertEquals("Computed path does not start with first element: " + String.join(", ", path), e.getMessage());
+    }
   }
 
   @Test
@@ -92,9 +98,17 @@ class RobustnessTests {
   }
 
   @ParameterizedTest
-  @ValueSource(strings = { "{\"a\" : \"\\uZZZZ\"}", "{\"a\" : \"\\u+041\"}", "{\"a\" : \"\\u00\"}" })
+  @ValueSource(strings = { "{\"a\" : \"\\uZZZZ\"}", "{\"a\" : \"\\u+041\"}", "{\"a\" : \"\\u00\"}",
+    // the end of the input in the escape, and straight after it
+    "{\"a\":\"\\u", "{\"a\":\"\\u0", "{\"a\":\"\\u004", "{\"a\":\"\\u0041" })
   void jsonUnicodeEscapesNeedFourHexDigits(String json) {
     assertThrows(IOException.class, () -> JsonParser.parseObject(json));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = { "{\"a\":\"\\u", "{\"a\":\"\\u0", "{\"a\":\"\\u004", "{\"a\":\"\\u0041", "{\"a\":tru", "{\"a\":t" })
+  void theTrackingJsonParserReportsInputThatEndsInAnEscapeOrAWord(String json) {
+    assertThrows(IOException.class, () -> org.hl7.fhir.utilities.json.JsonTrackingParser.parseJson(json));
   }
 
   @Test

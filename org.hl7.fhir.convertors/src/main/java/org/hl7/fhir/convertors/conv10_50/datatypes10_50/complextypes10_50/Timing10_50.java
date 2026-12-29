@@ -60,8 +60,14 @@ public class Timing10_50 {
     if (src == null || src.isEmpty()) return null;
     org.hl7.fhir.dstu2.model.Timing.TimingRepeatComponent tgt = new org.hl7.fhir.dstu2.model.Timing.TimingRepeatComponent();
     ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().copyElement(src, tgt);
-    if (src.hasBounds())
-      tgt.setBounds(ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().convertType(src.getBounds()));
+    if (src.hasBounds()) {
+      if (src.getBounds() instanceof org.hl7.fhir.r5.model.Duration) {
+        // boundsDuration in R5 is a boundsQuantity in this version
+        tgt.setBounds(Quantity10_50.convertQuantity((org.hl7.fhir.r5.model.Quantity) src.getBounds()));
+      } else {
+        tgt.setBounds(ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().convertType(src.getBounds()));
+      }
+    }
     if (src.hasCount()) tgt.setCount(src.getCount());
     if (src.hasDurationElement()) tgt.setDurationElement(Decimal10_50.convertDecimal(src.getDurationElement()));
     if (src.hasDurationMaxElement())

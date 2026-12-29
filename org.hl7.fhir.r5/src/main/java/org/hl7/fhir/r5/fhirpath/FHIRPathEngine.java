@@ -5074,6 +5074,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       TypeDetails lFocus = focus;
       boolean changed = false;
       do {
+        paramTypes.clear(); // the types of this round: evaluateParameters() adds to the list
         evaluateParameters(context, lFocus, exp, elementDependencies, paramTypes, true);
         changed = false;
         if (!base.contains(paramTypes.get(0))) {
@@ -8941,7 +8942,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private ElementDefinitionMatch getElementDefinitionById(StructureDefinition sd, String ref) {
     StructureDefinition sdt = sd; 
-    while (sdt != null) {
+    Set<StructureDefinition> sdtSeen = new HashSet<>(); // bases that go round in a circle end the search
+    while (sdt != null && sdtSeen.add(sdt)) {
       if (ref.startsWith(sdt.getUrl()+"#")) {
         ref = ref.replace(sdt.getUrl()+"#", "#");
         break;
@@ -9019,6 +9021,10 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (!element.getTypes().get(0).hasTarget()) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NOT_REFERENCE, element.getElement().getId(), element.getElement().getType().get(0).getCode()+")");
         }
+        if (element.getTypes().get(0).getTargetProfile().isEmpty()) {
+          // not the plural message: it has no text for one, which is what some languages use for none
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGETS, element.getElement().getId());
+        }
         if (element.getTypes().get(0).getTargetProfile().size() != 1) {
           throw makeExceptionPlural(frame, element.getTypes().get(0).getTargetProfile().size(), expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET, element.getElement().getId());
         }
@@ -9041,7 +9047,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
           if (t.getPath().endsWith(".extension") && t.hasSliceName()) {
             StructureDefinition exsd = (t.getType() == null || t.getType().isEmpty() || t.getType().get(0).getProfile().isEmpty()) ?
                 null : profileUtilities.findProfile(t.getType().get(0).getProfile().get(0), profile);
-            while (exsd != null && !exsd.getBaseDefinitionNoVersion().equals("http://hl7.org/fhir/StructureDefinition/Extension")) {
+            // up the bases to the one that is derived from Extension itself. Bases that go round in a circle never get there
+            Set<StructureDefinition> exsdSeen = new HashSet<>();
+            while (exsd != null && !"http://hl7.org/fhir/StructureDefinition/Extension".equals(exsd.getBaseDefinitionNoVersion())) {
+              if (!exsdSeen.add(exsd)) {
+                exsd = null;
+                break;
+              }
               exsd = profileUtilities.findProfile(exsd.getBaseDefinitionElement(), exsd);
             }
             if (exsd != null && exsd.getUrl().equals(targetUrl)) {
