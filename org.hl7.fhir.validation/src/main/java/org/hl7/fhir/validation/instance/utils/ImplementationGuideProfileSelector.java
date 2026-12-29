@@ -34,9 +34,10 @@ import java.util.*;
  *
  * (An IG can also map profiles to resources with the profile-mapping extension; no IG does that yet, so it is ignored.)
  *
- * Nothing is kept between calls: this is only used when an expression asks for it, which is rare, so what an IG
- * contributes is worked out each time. That leaves no state, so one selector can be used from any number of threads
- * (as far as the context can be).
+ * The selector itself keeps nothing, so one can be used from any number of threads. What an IG contributes - the
+ * profiles that constrain a code, and what each requires of it - is kept with the context, as an analysis, so it is
+ * worked out once for each IG (an invariant can ask for every entry of a Bundle), and goes when the definitions change.
+ * If the context can't keep an analysis, it's worked out each time.
  */
 public class ImplementationGuideProfileSelector {
 
@@ -67,29 +68,98 @@ public class ImplementationGuideProfileSelector {
    * The profiles the IG makes apply to the resource, each once
    */
   public List<StructureDefinition> profilesFor(ImplementationGuide ig, Base resource, ValidationOptions options) {
-    Map<String, StructureDefinition> result = new LinkedHashMap<>();
+    List<StructureDefinition> result = new ArrayList<>();
     String type = resource.fhirType();
     List<CodeableConcept> codes = null;
-    List<StructureDefinition> all = null; // every profile in the context: listed once in this call, if an IG from a package needs it
+    for (Candidate c : candidates(ig)) {
+      if (type.equals(c.profile.getType())) {
+        if (codes == null) {
+          codes = codes(resource);
+        }
+        if (meetsAll(c.constraints, codes, options)) {
+          result.add(c.profile);
+        }
+      }
+    }
+    return result;
+  }
+
+  // --- what an IG contributes --------------------------------------------------------------
+
+  /** a profile that constrains the code of its resource, and what it requires of the code. Not changed once made */
+  private static class Candidate {
+    private final StructureDefinition profile;
+    private final List<CodeConstraint> constraints;
+
+    private Candidate(StructureDefinition profile, List<CodeConstraint> constraints) {
+      this.profile = profile;
+      this.constraints = constraints;
+    }
+  }
+
+  /** the candidates of an IG (and the IGs it depends on), and the IG object they were worked out for */
+  private static class Selection {
+    private final ImplementationGuide ig;
+    private final List<Candidate> candidates;
+
+    private Selection(ImplementationGuide ig, List<Candidate> candidates) {
+      this.ig = ig;
+      this.candidates = candidates;
+    }
+  }
+
+  /** what's kept with the context (as an analysis): the selection for each IG that has been asked about, by its url and version */
+  private static class Selections {
+    private final Map<String, Selection> byIg = new java.util.concurrent.ConcurrentHashMap<>();
+  }
+
+  private Selections selections() {
+    if (!context.canStoreAnalysis()) {
+      return null;
+    }
+    Object stored = context.retrieveAnalysis(Selections.class);
+    if (stored instanceof Selections) {
+      return (Selections) stored;
+    }
+    context.storeAnalysis(Selections.class, new Selections(), context.getDefinitionsVersion());
+    // another thread may have stored one at the same time (or the definitions changed): use whichever one the context has now
+    stored = context.retrieveAnalysis(Selections.class);
+    return stored instanceof Selections ? (Selections) stored : null;
+  }
+
+  /**
+   * Every profile the IG, or an IG it depends on, has that constrains a code, each once. Kept with the context,
+   * and used again only for the same ImplementationGuide object
+   */
+  private List<Candidate> candidates(ImplementationGuide ig) {
+    Selections kept = selections();
+    String key = ig.hasUrl() ? ig.getVersionedUrl() : null;
+    if (kept != null && key != null) {
+      Selection s = kept.byIg.get(key);
+      if (s != null && s.ig == ig) {
+        return s.candidates;
+      }
+    }
+    Map<String, Candidate> found = new LinkedHashMap<>();
+    List<StructureDefinition> all = null; // every profile in the context: listed once, if an IG from a package needs it
     for (ImplementationGuide g : closure(ig)) {
       if (all == null && g.getSourcePackage() != null) {
         all = allProfiles();
       }
       for (StructureDefinition sd : profilesOf(g, all)) {
-        if (type.equals(sd.getType()) && !result.containsKey(sd.getVersionedUrl())) {
+        if (!found.containsKey(sd.getVersionedUrl())) {
           List<CodeConstraint> cl = codeConstraints(sd);
           if (!cl.isEmpty()) {
-            if (codes == null) {
-              codes = codes(resource);
-            }
-            if (meetsAll(cl, codes, options)) {
-              result.put(sd.getVersionedUrl(), sd);
-            }
+            found.put(sd.getVersionedUrl(), new Candidate(sd, cl));
           }
         }
       }
     }
-    return new ArrayList<>(result.values());
+    List<Candidate> list = List.copyOf(found.values());
+    if (kept != null && key != null) {
+      kept.byIg.put(key, new Selection(ig, list));
+    }
+    return list;
   }
 
   // --- finding IGs -------------------------------------------------------------------------

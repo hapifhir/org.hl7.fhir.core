@@ -49,8 +49,9 @@ public class ValidatorSettings extends ValidationOptions {
   /**
    * The certificate files to check signatures against, by file name, and the folders to look in for more. Both are
    * filled when the settings are set up, before any call uses them, and only read after that: a settings object can be
-   * shared by calls on different threads, and these are plain collections. The validator doesn't add to them (files
-   * it finds in the folders are read each time they are needed: see CertificateScanner)
+   * shared by calls on different threads, and these are plain collections. The validator doesn't add to them. It
+   * looks for the certificate for each key id once in a session, and remembers what it found there (see
+   * ValidatorSession.getCertificatesByKid), so a change to these after a session has started using them may not be seen
    */
   private Map<String, byte[]> certificates = new HashMap<>();
   private List<String> certificateFolders = new ArrayList<>();

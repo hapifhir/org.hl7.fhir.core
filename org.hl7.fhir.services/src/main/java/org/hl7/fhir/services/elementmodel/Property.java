@@ -102,41 +102,6 @@ public class Property {
     }
   }
 
-  /**
-   * @deprecated A Property doesn't use a ProfileUtilities any more: what it needs to know about the children of an
-   *   element is kept for the context (see StructureChildren). Use the constructor without it: it's not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities) {
-    this(context, definition, structure);
-  }
-
-  /**
-   * @deprecated A Property doesn't use a ProfileUtilities any more. Use the constructor without it: it's not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, String type) {
-    this(context, definition, structure, type);
-  }
-
-  /**
-   * @deprecated ContextUtilities is deprecated (see why there), and a Property doesn't use a ProfileUtilities any
-   *   more. Use the constructor without them: they're not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils) {
-    this(context, definition, structure);
-  }
-
-  /**
-   * @deprecated ContextUtilities is deprecated (see why there), and a Property doesn't use a ProfileUtilities any
-   *   more. Use the constructor without them: they're not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils, String type) {
-    this(context, definition, structure, type);
-  }
-
 	public String getName() {
     String name = cachedName;
     if (name == null) {
@@ -515,8 +480,8 @@ public class Property {
   public List<Property> getChildProperties(String elementName, String statedType) throws FHIRException {
     // what's worked out here is kept for the context, and shared by everything that parses with it
     StructureChildren structureChildren = StructureChildren.of(context);
-    String cacheKey = structure.getVUrl()+"#"+definition.getPath()+":"+elementName+"/"+statedType;
-    List<Property> cached = structureChildren.getProperties(cacheKey);
+    String cacheKey = childPropertiesKey(structureChildren, elementName, statedType);
+    List<Property> cached = structureChildren.getProperties(cacheKey, structure, definition);
     if (cached != null) {
       return cached;
     }
@@ -610,7 +575,56 @@ public class Property {
       properties.add(new Property(context, child, sd));
     }
     // the list that's kept, which is another thread's if it got there first: everyone gets the same Property objects
-    return structureChildren.keepProperties(cacheKey, properties);
+    return structureChildren.keepProperties(cacheKey, structure, definition, properties);
+  }
+
+  // Whether the answer of getChildProperties depends on the name of the element, or on the type it states (an
+  // xsi:type): worked out once, from the definitions. 0 = not yet worked out, 1 = no, 2 = yes. (As for the other
+  // cached fields, a race between threads is benign: they work out the same thing)
+  private byte cachedNameMatters;
+  private byte cachedStatedTypeMatters;
+
+  /**
+   * What the child properties of this element are kept under: the element, and whichever of the element's name and
+   * its stated type the answer depends on - and only those. The name and the stated type come from the content
+   * being parsed, so they must not be part of the key when the answer doesn't depend on them: every different value
+   * would be kept, for the life of the context. (When the answer does depend on one of them, it has to be one that
+   * the definitions allow, or nothing is kept.) Null if the structure has no url, so there's nothing to keep it under.
+   *
+   * This follows how getChildProperties chooses the type; they have to agree
+   */
+  private String childPropertiesKey(StructureChildren structureChildren, String elementName, String statedType) {
+    if (!structure.hasUrl()) {
+      return null;
+    }
+    if (cachedNameMatters == 0) {
+      boolean nameMatters = false;
+      boolean statedTypeMatters = false;
+      SourcedChildDefinitions children = structureChildren.getChildMap(structure, definition, false, null);
+      boolean usesType = children.getList().isEmpty() || isElementWithOnlyExtension(definition, children.getList());
+      if (usesType && !definition.getTypeList().isEmpty()) {
+        boolean isCDA = isCDAElement(structure);
+        String t = definition.getTypeList().get(0).getWorkingCode();
+        boolean all = true;
+        for (TypeRefComponent tr : definition.getTypeList()) {
+          if (!tr.getWorkingCode().equals(t)) {
+            all = false;
+            break;
+          }
+        }
+        if (definition.hasRepresentation(PropertyRepresentation.TYPEATTR) || isCDA) {
+          // the stated type is used when the types differ, and for CDA whenever there is one
+          statedTypeMatters = !all || isCDA;
+        } else {
+          // the type comes from the name when the types differ (a choice: valueString, valueQuantity...)
+          nameMatters = !all;
+        }
+      }
+      cachedStatedTypeMatters = (byte) (statedTypeMatters ? 2 : 1);
+      cachedNameMatters = (byte) (nameMatters ? 2 : 1);
+    }
+    return structure.getVUrl()+"#"+(definition.hasId() ? definition.getId() : definition.getPath())
+        +(cachedNameMatters == 2 ? ":"+elementName : "")+(cachedStatedTypeMatters == 2 ? "/"+statedType : "");
   }
 
   private StructureDefinition findAncestor(String type, StructureDefinition sdt) {
@@ -804,15 +818,6 @@ public class Property {
   @Deprecated
   public ContextUtilities getContextUtils() {
     return new ContextUtilities(context);
-  }
-
-  /**
-   * @deprecated A Property doesn't have a ProfileUtilities any more (see the constructors). This makes a new one
-   *   for the context every time it's called, which is not cheap: make one, and keep it
-   */
-  @Deprecated
-  public ProfileUtilities getUtils() {
-    return new ProfileUtilities(context, null, null);
   }
 
   public boolean isJsonPrimitiveChoice() {

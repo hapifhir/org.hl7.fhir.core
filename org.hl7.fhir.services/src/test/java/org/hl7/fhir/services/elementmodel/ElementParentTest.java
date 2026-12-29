@@ -53,6 +53,26 @@ class ElementParentTest {
   }
 
   @Test
+  void removingSeveralAtOnceClearsTheirParents() {
+    Element root = new Element("Patient");
+    Element a = new Element("a");
+    Element b = new Element("b");
+    Element c = new Element("c");
+    Element d = new Element("d");
+    root.getChildList().addAll(Arrays.asList(a, b, c, d));
+
+    root.getChildList().removeAll(Arrays.asList(a, b));
+    assertNull(a.getParent());
+    assertNull(b.getParent());
+    assertSame(root, c.getParent());
+    assertSame(root, d.getParent());
+
+    root.getChildList().retainAll(Arrays.asList(d));
+    assertNull(c.getParent());
+    assertSame(root, d.getParent());
+  }
+
+  @Test
   void movedChildrenBelongToWhereTheyWereMovedTo() {
     Element first = new Element("first");
     Element second = new Element("second");

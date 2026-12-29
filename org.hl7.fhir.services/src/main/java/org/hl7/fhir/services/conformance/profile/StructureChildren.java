@@ -2,12 +2,15 @@ package org.hl7.fhir.services.conformance.profile;
 
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.model.core.ElementDefinition;
+import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.core.UriType;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Property;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
+import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 
 import java.util.AbstractList;
@@ -34,10 +37,16 @@ import java.util.concurrent.ConcurrentHashMap;
  * worked out, so two threads that ask for the same thing at the same time may both do the work. Only one of the
  * answers is kept, and both threads are given that one: for a given question, everyone gets the same objects.
  * <p>
- * <b>Scope.</b> Answers are kept by the url and version of the structure definition, not by the object. So a
- * structure definition that isn't the one the context has for that url (a copy that has been changed, or one that
- * is still being built) must not be asked about here if its children could differ. That was already so when
- * ProfileUtilities kept these itself, for as long as one ProfileUtilities was used.
+ * <b>Scope.</b> An answer is found by the url and version of the structure definition, but it is only used for the
+ * same structure definition object, and the same element definition object, that it was worked out for. So a
+ * structure definition that isn't the one that was asked about before - a copy, one that is still being built, one
+ * that has been given a new snapshot - gets an answer of its own, which then takes the place of the one that was
+ * kept. A structure definition with no url is never kept: there's nothing to find it by.
+ * <p>
+ * <b>Size.</b> What is kept is bounded by the definitions: there is at most one child map for each element of each
+ * structure definition (for each way of asking), and one property list for each element and each type that the
+ * definitions allow there. Nothing that comes from the content being parsed or validated (an element name, an
+ * xsi:type) is part of what an answer is kept under unless the definitions make the answer depend on it.
  */
 public class StructureChildren {
 
@@ -66,8 +75,8 @@ public class StructureChildren {
   }
 
   private final IWorkerContext context;
-  private final Map<String, SourcedChildDefinitions> childMaps = new ConcurrentHashMap<>();
-  private final Map<String, PropertyList> propertyLists = new ConcurrentHashMap<>();
+  private final Map<String, ChildMapEntry> childMaps = new ConcurrentHashMap<>();
+  private final Map<String, PropertyListEntry> propertyLists = new ConcurrentHashMap<>();
   // for resolving a profile (see findProfile): made when first needed, which is not often
   private volatile ProfileUtilities resolver;
 
@@ -86,10 +95,13 @@ public class StructureChildren {
    * @param type if the types are being chased, and the element has more than one, the type to use. Can be null
    */
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
-    String cacheKey = "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes+(type == null ? "" : "/"+type);
-    SourcedChildDefinitions cached = childMaps.get(cacheKey);
-    if (cached != null) {
-      return cached;
+    // a structure definition with no url (the JSON parser makes one to wrap a bare data type) has nothing to be found by
+    String cacheKey = !profile.hasUrl() ? null : "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes+(type == null ? "" : "/"+type);
+    if (cacheKey != null) {
+      ChildMapEntry cached = childMaps.get(cacheKey);
+      if (cached != null && cached.isFor(profile, element)) {
+        return cached.children;
+      }
     }
     StructureDefinition src = profile;
     List<ElementDefinition> res = new ArrayList<ElementDefinition>();
@@ -171,11 +183,46 @@ public class StructureChildren {
         res = scd.getList();
       }
       SourcedChildDefinitions result  = new SourcedChildDefinitions(src, res);
+      if (cacheKey == null) {
+        return result;
+      }
       // not computeIfAbsent: this method calls itself while working out an entry, which a ConcurrentHashMap doesn't
       // allow. Two threads may both work out the same entry, and then they both get the one that was kept
-      SourcedChildDefinitions existing = childMaps.putIfAbsent(cacheKey, result);
-      return existing != null ? existing : result;
+      ChildMapEntry mine = new ChildMapEntry(profile, element, result);
+      ChildMapEntry existing = childMaps.putIfAbsent(cacheKey, mine);
+      if (existing == null) {
+        return result;
+      } else if (existing.isFor(profile, element)) {
+        return existing.children;
+      } else {
+        // what was kept is for another structure definition object with this url, or for this one before its snapshot
+        // was replaced. This is the one being used now, so it's the one to keep
+        childMaps.put(cacheKey, mine);
+        return result;
+      }
     }
+  }
+
+  /** a child map, and the objects it was worked out for: it's only an answer for those (see the class documentation) */
+  private static final class ChildMapEntry {
+    private final StructureDefinition profile;
+    private final ElementDefinition element;
+    private final SourcedChildDefinitions children;
+
+    private ChildMapEntry(StructureDefinition profile, ElementDefinition element, SourcedChildDefinitions children) {
+      this.profile = profile;
+      this.element = element;
+      this.children = children;
+    }
+
+    private boolean isFor(StructureDefinition profile, ElementDefinition element) {
+      return this.profile == profile && this.element == element;
+    }
+  }
+
+  /** how many child maps are being kept. For testing */
+  public int childMapCount() {
+    return childMaps.size();
   }
 
   // ------------------------------------------------------------------------------------------
@@ -224,7 +271,7 @@ public class StructureChildren {
 
   /**
    * The properties in the list, longest name first: the order that the XML parser has to try them in. A list from
-   * {@link #getProperties(String)} already knows; any other list is sorted (a copy of it)
+   * getProperties or keepProperties already knows; any other list is sorted (a copy of it)
    */
   public static List<Property> longestNameFirst(List<Property> properties) {
     if (properties instanceof PropertyList) {
@@ -236,21 +283,61 @@ public class StructureChildren {
   }
 
   /**
-   * @return the properties that have been kept under this key, or null
+   * @param key what the properties are kept under. Null if they can't be kept (see Property.getChildProperties)
+   * @return the properties that have been kept under this key for this element of this structure definition, or null
    */
-  public List<Property> getProperties(String key) {
-    return propertyLists.get(key);
+  public List<Property> getProperties(String key, StructureDefinition structure, ElementDefinition definition) {
+    if (key == null) {
+      return null;
+    }
+    PropertyListEntry entry = propertyLists.get(key);
+    return entry != null && entry.isFor(structure, definition) ? entry.list : null;
   }
 
   /**
-   * Keep the properties under this key - unless another thread has kept some under it in the meantime.
+   * Keep the properties under this key, for this element of this structure definition - unless another thread has
+   * kept some for it in the meantime.
    *
-   * @return the list that is kept under the key: use this, not the list that was passed in
+   * @param key what the properties are kept under. Null if they can't be kept
+   * @return the list to use, not the list that was passed in: the one that is kept, if one is
    */
-  public List<Property> keepProperties(String key, List<Property> properties) {
-    PropertyList list = new PropertyList(properties);
-    PropertyList existing = propertyLists.putIfAbsent(key, list);
-    return existing != null ? existing : list;
+  public List<Property> keepProperties(String key, StructureDefinition structure, ElementDefinition definition, List<Property> properties) {
+    PropertyListEntry mine = new PropertyListEntry(structure, definition, new PropertyList(properties));
+    if (key == null) {
+      return mine.list;
+    }
+    PropertyListEntry existing = propertyLists.putIfAbsent(key, mine);
+    if (existing == null) {
+      return mine.list;
+    } else if (existing.isFor(structure, definition)) {
+      return existing.list;
+    } else {
+      // as for a child map: what was kept is for other objects, and these are the ones being used now
+      propertyLists.put(key, mine);
+      return mine.list;
+    }
+  }
+
+  /** a property list, and the objects it was worked out for: it's only an answer for those */
+  private static final class PropertyListEntry {
+    private final StructureDefinition structure;
+    private final ElementDefinition definition;
+    private final PropertyList list;
+
+    private PropertyListEntry(StructureDefinition structure, ElementDefinition definition, PropertyList list) {
+      this.structure = structure;
+      this.definition = definition;
+      this.list = list;
+    }
+
+    private boolean isFor(StructureDefinition structure, ElementDefinition definition) {
+      return this.structure == structure && this.definition == definition;
+    }
+  }
+
+  /** how many property lists are being kept. For testing */
+  public int propertyListCount() {
+    return propertyLists.size();
   }
 
   // ------------------------------------------------------------------------------------------
@@ -274,11 +361,37 @@ public class StructureChildren {
   private ProfileUtilities resolver() {
     ProfileUtilities res = resolver;
     if (res == null) {
-      // two threads may each make one; they do the same job, and one of them is kept
+      // two threads may each make one; they do the same job, and one of them is kept. It's used from every thread,
+      // so it's given everything it would otherwise make or change on first use, before anyone else can see it
       res = new ProfileUtilities(context, null, null);
+      // the context's parameters, as they are now (the context drops this object if they change), and frozen, so
+      // that reading them from several threads changes nothing
+      Parameters parameters = context.getExpansionParameters();
+      if (parameters != null && !parameters.isFrozen()) {
+        if (parameters.getModelContext() == null) {
+          parameters.setModelContext(context.getModelContext());
+        }
+        parameters.freeze();
+      }
+      res.setParameters(parameters);
+      res.setXver(xverFor(context));
       resolver = res;
     }
     return res;
+  }
+
+  /** the cross-version extension manager for the context: the one the context holds, if it holds one (as SnapshotGenerator does) */
+  private static XVerExtensionManager xverFor(IWorkerContext context) {
+    if (!context.canStoreAnalysis()) {
+      return XVerExtensionManagerFactory.createExtensionManager(context);
+    }
+    Object stored = context.retrieveAnalysis(XVerExtensionManager.class);
+    if (stored instanceof XVerExtensionManager) {
+      return (XVerExtensionManager) stored;
+    }
+    XVerExtensionManager xver = XVerExtensionManagerFactory.createExtensionManager(context);
+    context.storeAnalysis(XVerExtensionManager.class, xver);
+    return xver;
   }
 
 }

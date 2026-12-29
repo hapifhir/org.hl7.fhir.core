@@ -1152,15 +1152,21 @@ public class ValueSetValidator extends BaseValidator {
   }
 
   /**
-   * A url for the value set's compose, to expand it and check codes against it: made from the compose itself (a
-   * name-based UUID), so that the same compose has the same url every time. What the terminology cache keeps is
-   * keyed on the url (a code validated against the value set), and a new url every run would add entries that are
-   * never used again. Two value sets with the same compose share the answers, as they should: the compose (and the
-   * expansion parameters it declares) decides what's in them
+   * A url for the value set's compose, to expand it and check codes against it: made from what decides what's in
+   * the value set (a name-based UUID), so that the same definition has the same url every time. What the terminology
+   * cache keeps is keyed on the url (a code validated against the value set), and a new url every run would add
+   * entries that are never used again.
+   * <p>
+   * What decides what's in the value set is its compose, the extensions on the value set (the expansion parameters
+   * it declares, and the like), and the resources it contains (a contained code system that the compose includes
+   * from). All three go into the url: two value sets that differ in any of them are different value sets, and must
+   * not share answers - and two that are the same in all of them do share them, as they should
    */
   private String composeUrl(ValueSet vs) {
     ValueSet c = new ValueSet();
     c.setCompose(vs.getCompose());
+    c.getExtensionList().addAll(vs.getExtensionList());
+    c.getContainedList().addAll(vs.getContainedList());
     String json;
     try {
       json = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).composeString(c);

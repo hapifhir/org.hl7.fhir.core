@@ -595,16 +595,17 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         Element exp = Manager.parseSingle(val.getContext(), new ByteArrayInputStream(cnt), fmt);
         MatchetypeValidator mv = new MatchetypeValidator(val.getFHIRPathEngine());
         List<ValidationMessage> mtErrors = new ArrayList<ValidationMessage>();
-        mv.compare(mtErrors, "$", exp, res);
+        mv.compare(frame, mtErrors, "$", exp, res);
         checkOutcomes(mtErrors, mtInfo, "matchetype", null, name, suppress);
       }
       if (content.has("scoring")) {
         JsonObject scoring = content.getAsJsonObject("scoring");
         StructureDefinition profile = val.getContext().fetchResource(StructureDefinition.class, scoring.get("profile").getAsString(), VersionResolutionRules.defaultRule());
         List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-        Element scoringRes = val.validate(new ValidationFrame(session, errorsProfile), new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
+        ValidationFrame scoringFrame = new ValidationFrame(session, errorsProfile);
+        Element scoringRes = val.validate(scoringFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
         ScoringEngine engine = new ScoringEngine(val.getContext(), val.getFHIRPathEngine());
-        ScoreOutcome score = engine.generateScores(profile, scoringRes);
+        ScoreOutcome score = engine.generateScores(scoringFrame, profile, scoringRes);
         for (RuleScore rule : score.getRules()) {
           System.out.println(rule.summary());
         }

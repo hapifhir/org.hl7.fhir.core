@@ -31,7 +31,6 @@ public class BundleIndex {
   private final Map<String, List<Element>> byFullUrl = new HashMap<>();
   private final Map<String, List<Element>> byTypeAndId = new HashMap<>();
   private final Map<Element, Integer> entryIndex = new IdentityHashMap<>();
-  private final List<Element> entries = new ArrayList<>();
 
   private BundleIndex() {
   }
@@ -95,7 +94,6 @@ public class BundleIndex {
     int i = 0;
     for (Element entry : bundle.getChildrenByName("entry")) {
       index.entryIndex.put(entry, i++);
-      index.entries.add(entry);
       // entries with no fullUrl can never be the target of a reference (all the resolution rules match on fullUrl), so they aren't indexed by fullUrl
       String fu = entry.getNamedChildValue("fullUrl", false);
       if (fu != null) {

@@ -1577,20 +1577,17 @@ public class BaseValidator {
 
   /**
    * The definition of a cross-version extension, which the validator makes when one is first asked for, and adds to
-   * the context. One thread at a time, for a context (see addToContext), and looking in the context first: two calls
-   * that meet the same extension at the same time would otherwise both make it, and both add it
+   * the context. Two calls that meet the same extension at the same time may both make it; only one of them is added
+   * (see addToContext), and both get that one
    */
   private StructureDefinition makeXverDefn(String url) {
-    synchronized (context) {
-      StructureDefinition existing = context.fetchResource(StructureDefinition.class, url);
-      if (existing != null) {
-        return existing;
-      }
-      StructureDefinition defn = xverDefn(url);
-      SnapshotGenerator.generate(context, defn);
-      context.getManager().cacheResource(defn);
-      return defn;
+    StructureDefinition existing = context.fetchResource(StructureDefinition.class, url);
+    if (existing != null) {
+      return existing;
     }
+    StructureDefinition defn = xverDefn(url);
+    SnapshotGenerator.generate(context, defn);
+    return addToContext(defn);
   }
 
   /**
@@ -1599,10 +1596,24 @@ public class BaseValidator {
    *
    * The lock is the context, not this validator, because it's the context that mustn't be given the same definition
    * twice (it throws, unless it allows duplicates), and more than one validator can be using a context. The context
-   * doesn't use itself as a lock (it has its own, inside), so this only makes validators wait for each other. Nothing
-   * slow happens here: what's added has been fetched already
+   * doesn't use itself as a lock (it has its own, inside), so this only makes validators wait for each other.
+   *
+   * The slow part is done before the lock is taken: a sealed context needs a snapshot on what it's given, and
+   * generating one can mean asking a terminology server. Two threads may both do that, for the same definition; it
+   * is only the adding that they take turns at
    */
   protected StructureDefinition addToContext(StructureDefinition sd) {
+    StructureDefinition known = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl());
+    if (known != null) {
+      return known;
+    }
+    if (context.isSealed() && !sd.hasSnapshot()) {
+      try {
+        SnapshotGenerator.generate(context, sd);
+      } catch (Exception e) {
+        // the context tries again when it's added, and says so if it can't
+      }
+    }
     synchronized (context) {
       StructureDefinition existing = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl());
       if (existing != null) {

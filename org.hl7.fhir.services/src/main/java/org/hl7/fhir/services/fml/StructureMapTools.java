@@ -2149,7 +2149,7 @@ public class StructureMapTools {
       if (sd == null) {
         throw new FHIRException("Unable to create type "+tn);
       } else {
-        return Manager.build(worker, sd, profileUtilities);
+        return Manager.build(worker, sd);
       }
     } else {
       return ResourceFactory.createResourceOrType(tn);

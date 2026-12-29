@@ -68,8 +68,8 @@ import java.util.*;
  * <p>Used across threads, an element tree is read only: once more than one thread has it, nothing adds, removes or 
  * changes an element in it. Two of the methods that look like reads do write - getChildList() and getComments() 
  * create an empty list when there isn't one - but that's all they do: what a thread gets is an empty list either way, 
- * and nothing is added to it while the tree is shared. (The validator still records things about a validation on the 
- * Elements it validates: see the open issues in org.hl7.fhir.validation.BaseValidator.)</p>
+ * and nothing is added to it while the tree is shared. (The one thing the validator records on the Elements it 
+ * validates is the validation information, which is thread safe: see org.hl7.fhir.model.Base.getValidationInfo().)</p>
  * 
  * <h2>Parents</h2>
  * <p>An element knows its parent (getParent()): the element whose child list it is in, or null for the root of a tree. 
@@ -554,6 +554,9 @@ public class Element extends Base implements NamedItem {
           if (propertyForValue.getName().endsWith("[x]") && !child.fhirType().equals(value.fhirType())) {
             childForValue.type = value.fhirType();
             childForValue.value = null;
+            if (childForValue.children != null) {
+              childForValue.children.clear(); // not just dropped: the children are let go, so they don't still say this is their parent
+            }
             childForValue.children = null;
             childForValue.xhtml = null;
             childForValue.xhtmlSource = null;
@@ -627,7 +630,11 @@ public class Element extends Base implements NamedItem {
           childForValue.children = new ChildList(childForValue);
         else 
           childForValue.children.clear();
-        childForValue.children.addAll(ve.children);
+        // copies: the value still has its children, and an element is only ever the child of one element (they'd
+        // say that this was their parent while still being listed by the value)
+        for (Element child : ve.children) {
+          childForValue.children.add(child.copy(Base.COPY_DATA));
+        }
       } else if (childForValue.children != null) {
         childForValue.children.clear();
       }

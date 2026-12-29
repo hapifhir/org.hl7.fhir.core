@@ -110,6 +110,22 @@ class ViewDefinitionValidatorTests {
         + (type == null ? "" : ", \"type\": \"" + type + "\"") + " }";
   }
 
+  private static String viewForVersions(String resource, String versions, String selects) {
+    return view(resource, selects).replace("\"status\": \"active\",", "\"status\": \"active\",\n  \"fhirVersion\": [" + versions + "],");
+  }
+
+  // Encounter.subjectStatus is new in R5. A view that says it is for R4 is checked against the R4 definitions, however
+  // the version is written (4.0, 4.0.0 and 4.0.1 are all R4, and are checked once between them)
+  @Test
+  void aViewIsCheckedAgainstTheVersionsItNames() {
+    String select = "{ \"column\": [" + column("s", "subjectStatus.text", null) + "] }";
+    assertTrue(errors(validate(viewForVersions("Encounter", "\"5.0.0\"", select))).isEmpty(), "valid in R5");
+    List<ValidationMessage> r4 = errors(validate(viewForVersions("Encounter", "\"4.0\", \"4.0.1\"", select)));
+    assertEquals(1, r4.size(), "Expected one error for R4 but found: " + r4);
+    List<ValidationMessage> both = errors(validate(viewForVersions("Encounter", "\"4.0.0\", \"5.0\"", select)));
+    assertEquals(1, both.size(), "Expected one error (for R4 only) but found: " + both);
+  }
+
   // repeat is 0..* on select. Reading it as a single child throws once a select lists more than one
   // path, so a two-path repeat must be validated rather than blow up the validator.
   @Test

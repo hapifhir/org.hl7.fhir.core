@@ -135,6 +135,9 @@ public interface IWorkerContext {
    * as an alternative to tracking, the context can store analysis for consumers of the context,
    * and return them if the loaded set hasn't changed
    *
+   * Note that the validation infrastructure makes extensive use of storing analysis, and it will be significantly
+   * slower if storage is not implemented.
+   *
    * @param className - the class name asking for analysis to be stored
    * @param analysis the object to store if there's been a change
    */

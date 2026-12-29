@@ -1,5 +1,7 @@
 package org.hl7.fhir.validation.instance.scoring;
 
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
+import org.hl7.fhir.validation.ValidationFrame;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.fhir.ucum.UcumException;
@@ -33,6 +35,7 @@ public class ScoringEngine {
 
   private IWorkerContext context;
   private FHIRPathEngine fpe;
+  private FHIRPathEvaluationFrame fhirPathFrame; // of the scoring that's running: see generateScores()
   private UcumService ucumService;
 
   public ScoringEngine(IWorkerContext context, FHIRPathEngine fpe) {
@@ -48,7 +51,12 @@ public class ScoringEngine {
    * @param element - post validation (needs validation Info populated)
    * @return a Scored element - with a score
    */
-  public ScoreOutcome generateScores(StructureDefinition structure, Element element) {
+  /**
+   * @param frame the frame of the call this is part of: the conditions on the scoring rules are FHIRPath, and are
+   *   evaluated with the settings of that call. A ScoringEngine scores one element at a time, and isn't shared
+   */
+  public ScoreOutcome generateScores(ValidationFrame frame, StructureDefinition structure, Element element) {
+    this.fhirPathFrame = frame.newFHIRPathFrame(fpe);
     ScoreOutcome outcome = new ScoreOutcome();
     outcome.setElement(new ScoredElement(element.fhirType(), -1, element.fhirType(), 0, 0, new ArrayList<>(), new ArrayList<>()));
     for (Element child : element.getChildList()) {
@@ -456,8 +464,8 @@ public class ScoringEngine {
     if (ext.hasExtension("condition")) {
       String v = ext.getExtensionString("condition");
       try {
-        ExpressionNode node = fpe.parse(v);
-        return fpe.evaluateToBoolean(null, root, focus, element, node);
+        ExpressionNode node = fpe.parse(fhirPathFrame, v);
+        return fpe.evaluateToBoolean(null, fhirPathFrame, root, focus, element, node);
       } catch (Exception e) {
         reasons.add("Error evaluating FHIRPath '" + v + "' at '" + path + "': " + e.getMessage());
         return false;

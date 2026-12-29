@@ -12,14 +12,11 @@ import org.hl7.fhir.services.fhirpath.TypeDetails;
 import org.hl7.fhir.services.sql.Column;
 import org.hl7.fhir.services.sql.ColumnKind;
 import org.hl7.fhir.services.sql.Runner;
-import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.VersionUtilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
-import org.hl7.fhir.utilities.npm.FilesystemPackageCacheManager;
-import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
 import org.hl7.fhir.validation.BaseValidator;
@@ -83,14 +80,10 @@ public class ViewDefinitionValidator extends BaseValidator {
     if (vd.hasChildren("fhirVersion")) {
       for (Element v : vd.getChildren("fhirVersion")) {
         String ver = v.primitiveValue();
-        if (ver.equals(context.getFHIRVersion())) {
-          makeDefaultContext(hostContext.getFrame(), versions);
-        } else {
-          try {
-            makeVersionSpecificContext(hostContext.getFrame(), versions, ver);
-          } catch (IOException e) {
-            throw new FHIRException(e);
-          }
+        try {
+          makeVersionSpecificContext(hostContext.getFrame(), versions, ver);
+        } catch (IOException e) {
+          throw new FHIRException(e);
         }
       }
     } else {
@@ -130,18 +123,23 @@ public class ViewDefinitionValidator extends BaseValidator {
   }
 
   private void makeVersionSpecificContext(ValidationFrame frame, List<VersionEvaluationContext> versions, String ver) throws FHIRException, IOException {
-    // kept under the version as the ViewDefinition gives it, which is what it's looked up by. (It used to be kept
-    // under the version of the package that was loaded, so e.g. 4.0 was never found again, and loaded every time)
-    String key = ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+ver;
+    // by major.minor: 4.0, 4.0.0 and 4.0.1 are all R4. The validator has the context for each version (its own
+    // context, if that's the version it is validating), and loads each once; all that's kept in the session is
+    // what's built on the context to check expressions with
+    String v = VersionUtilities.getMajMin(ver);
+    IWorkerContext versionContext = validator().getContextForVersion(v == null ? ver : v);
+    if (versionContext == context) {
+      makeDefaultContext(frame, versions);
+      return;
+    }
+    String key = ValidatorSession.VIEW_DEFINITION_CONTEXT+"."+v;
     VersionEvaluationContext vec = (VersionEvaluationContext) frame.getSession().getObjects().get(key);
     if (vec == null) {
-      FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
-      NpmPackage npm = pcm.loadPackage(VersionUtilities.packageForVersion(ver));
-      SimpleWorkerContext context = new SimpleWorkerContext.SimpleWorkerContextBuilder(this.context.getModelContext()).withAllowLoadingDuplicates(true).fromPackage(npm);
-      context.seal(); // it's shared by every thread that uses the session
-      vec = keep(frame, key, new VersionEvaluationContext(context));
+      vec = keep(frame, key, new VersionEvaluationContext(versionContext));
     }
-    versions.add(vec);
+    if (!versions.contains(vec)) {
+      versions.add(vec);
+    }
   }
 
   private void makeDefaultContext(ValidationFrame frame, List<VersionEvaluationContext> versions) {
@@ -150,7 +148,9 @@ public class ViewDefinitionValidator extends BaseValidator {
     if (vec == null) {
       vec = keep(frame, key, new VersionEvaluationContext(context));
     }
-    versions.add(vec);
+    if (!versions.contains(vec)) {
+      versions.add(vec);
+    }
   }
 
   /** keep the context in the session - unless another thread has put one there in the meantime, when that's the one to use */

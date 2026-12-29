@@ -39,7 +39,7 @@ public class TransformSupportServices implements ITransformerServices {
   @Override
   public Base createType(Object appInfo, String name, ProfileUtilities profileUtilities) throws FHIRException {
     StructureDefinition sd = context.fetchResource(StructureDefinition.class, name);
-    return Manager.build(context, sd, profileUtilities);
+    return Manager.build(context, sd);
   }
 
   @Override

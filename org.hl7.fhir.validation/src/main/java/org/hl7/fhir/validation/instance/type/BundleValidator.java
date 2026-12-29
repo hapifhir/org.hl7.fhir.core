@@ -2037,6 +2037,23 @@ public class BundleValidator extends BaseValidator {
    * certificates and certificate folders the validator was given. No key (jwk null) and no error means nothing was
    * found for the kid, or the header names neither. The same for a signature and a counter-signature
    */
+  /** the certificate for a key id, from the certificates and folders in the settings: searched for once in the session */
+  private CertificateResult findCertificate(ValidationFrame frame, String kid) throws CertificateException {
+    if (kid == null) {
+      return null;
+    }
+    Map<String, Optional<CertificateResult>> known = frame.getSession().getCertificatesByKid();
+    Optional<CertificateResult> res = known.get(kid);
+    if (res == null) {
+      res = Optional.ofNullable(new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), kid));
+      Optional<CertificateResult> existing = known.putIfAbsent(kid, res);
+      if (existing != null) {
+        res = existing;
+      }
+    }
+    return res.orElse(null);
+  }
+
   private SigningKey resolveKey(ValidationFrame frame, JsonObject header) {
     SigningKey res = new SigningKey();
     try {
@@ -2045,7 +2062,7 @@ public class BundleValidator extends BaseValidator {
         res.cert = (X509Certificate) CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(der));
         res.jwk = parseX509c(res.cert);
       } else if (header.has("kid")) {
-        CertificateResult find = new CertificateScanner().findCertificateByKid(frame.getSettings().getCertificates(), frame.getSettings().getCertificateFolders(), header.asString("kid"));
+        CertificateResult find = findCertificate(frame, header.asString("kid"));
         if (find != null) {
           res.cert = find.getCertificate();
           res.jwk = find.getJwk() != null ? find.getJwk() : res.cert != null ? parseX509c(res.cert) : null;

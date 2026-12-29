@@ -135,13 +135,31 @@ public class ValidationFrame implements IValidationFrame {
    * one that is in the record
    */
   public ValidationMessage addSignpost(ValidationMessage signpost) {
-    for (ValidationMessage vm : signposts) {
+    // looked up by where it is and what it says, so that this doesn't read the whole record for every signpost
+    List<ValidationMessage> candidates = signpostsByPlace.computeIfAbsent(signpost.getLocation()+"\n"+signpost.getMessage(), k -> new ArrayList<>(1));
+    for (ValidationMessage vm : candidates) {
       if (vm.preciseMatch(signpost)) {
         return vm;
       }
     }
+    candidates.add(signpost);
     signposts.add(signpost);
     return signpost;
+  }
+
+  private final Map<String, List<ValidationMessage>> signpostsByPlace = new HashMap<>();
+
+  private final Map<Element, Set<ElementDefinition>> rootsValidated = new IdentityHashMap<>();
+
+  /**
+   * For the validator: note that this call is validating the element against the root of a profile (CDA templates,
+   * which an element names in its templateId, and which can name each other).
+   *
+   * @return true if this is the first time in this call, false if the call has already validated the element
+   *   against that definition (or is in the middle of it). Both are matched by identity
+   */
+  public boolean startValidatingRoot(Element element, ElementDefinition definition) {
+    return rootsValidated.computeIfAbsent(element, k -> Collections.newSetFromMap(new IdentityHashMap<>())).add(definition);
   }
 
   /**

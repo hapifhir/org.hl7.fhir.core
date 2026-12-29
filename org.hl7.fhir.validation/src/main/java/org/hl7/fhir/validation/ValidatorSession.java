@@ -6,11 +6,13 @@ import org.hl7.fhir.services.validation.AttachmentContent;
 import org.hl7.fhir.services.validation.CanonicalResourceLookupResult;
 import org.hl7.fhir.utilities.UUIDUtilities;
 import org.hl7.fhir.validation.instance.utils.BundleIndex;
+import org.hl7.fhir.validation.instance.utils.CertificateScanner.CertificateResult;
 
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,7 +49,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * other (an IG build) shares one, and closes it when the set is done.
  * <p>
  * <b>When not to share a session.</b> The validator trusts what is in the session. Do not reuse
- * a session where the IWorkerContext content changes, or the content being validated changes: a reference that was resolved earlier in the session resolves to the
+ * a session where the IWorkerContext content changes, there are duplicate resources (by type/id),
+ * or the content being validated changes: a reference that was resolved earlier in the session resolves to the
  * same content. (What the validator found when it validated a resource is not kept from one call to
  * the next: every call validates what it is given, in full.)
  * <p>
@@ -270,6 +273,37 @@ public class ValidatorSession {
       }
     }
     return index;
+  }
+
+  private final Map<String, Optional<CertificateResult>> certificatesByKid = new ConcurrentHashMap<>();
+
+  /**
+   * The certificate found for each key id (kid) that a signature has named in this session - or that none was
+   * found - so that the certificates and certificate folders in the settings are searched once for each key id,
+   * not once for each signature. This is why the certificates in the settings aren't to change once the session
+   * is in use. A concurrent map: fill it with putIfAbsent, after searching
+   */
+  public Map<String, Optional<CertificateResult>> getCertificatesByKid() {
+    return certificatesByKid;
+  }
+
+  /**
+   * Forget what the session has kept about the content it has validated: the resources seen and fetched, the
+   * content of attachments, and the indexes of Bundles and of fragment references. What it knows about profiles,
+   * and the status warnings, stay.
+   * <p>
+   * The indexes are kept by element, so a session that is never told to forget holds on to every Bundle, and
+   * every resource in which a fragment reference was looked up, for as long as it lasts - and an index is wrong
+   * if the element is changed and then validated again. An application that keeps a session and validates content
+   * that comes and goes (or that changes) calls this between calls. Not while a call is running in the session
+   */
+  public void forgetContent() {
+    fetchCache.clear();
+    attachmentContents.clear();
+    bundleIndexes.clear();
+    bundlesResolved.clear();
+    bundleResolutions.clear();
+    fragmentIndexes.clear();
   }
 
 }

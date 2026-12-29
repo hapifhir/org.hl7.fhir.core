@@ -210,7 +210,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Getter @Setter private Map<String, ByteProvider> binaries = new HashMap<>();
   @Getter @Setter private boolean doNative;
   @Getter @Setter private boolean displayWarnings;
-  @Getter @Setter private boolean logValidationProgress;
+  /** whether progress is shown on the console as each resource is validated. On unless the application turns it off (the http server does) */
+  @Getter @Setter private boolean logValidationProgress = true;
   @Getter @Setter private boolean anyExtensionsAllowed = false;
   @Getter @Setter private String version;
   @Getter @Setter private String language;
@@ -804,7 +805,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       ValidationMessage vm = new ValidationMessage(Source.MatchetypeValidator, IssueType.INFORMATIONAL, res.fhirType(), "Validate aginast Matchetype "+fn, IssueSeverity.INFORMATION);
       messages.add(vm);
       List<ValidationMessage> mtErrors = new ArrayList<ValidationMessage>();
-      mv.compare(mtErrors, res.fhirType(), exp, res);
+      mv.compare(frame, mtErrors, res.fhirType(), exp, res);
       if (mtErrors.isEmpty()) {
         vm.setMessage(vm.getMessage()+" - All OK");
       } else {
@@ -1024,7 +1025,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
 
     MatchetypeValidator mv = new MatchetypeValidator(validator.getFHIRPathEngine());
     List<ValidationMessage> messages = new ArrayList<>();
-    mv.compare(messages, res.fhirType(), exp, res);
+    mv.compare(newFrame(getValidatorSettings(), messages), messages, res.fhirType(), exp, res);
 
     OperationOutcome oo = new OperationOutcome();
     if (messages.isEmpty()) {
@@ -1082,6 +1083,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         Element resource = factory.generate(profile);
         Element be = bundle.makeElement("entry");
         be.makeElement("fullUrl").setValue("urn:uuid:" + java.util.UUID.randomUUID().toString().toLowerCase());
+        // the children move to the entry (they're its children now, and say so); the resource they came from is not used again
         be.makeElement("resource").getChildList().addAll(resource.getChildList());
       }
       tbl.reset();
@@ -1561,11 +1563,12 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * are kept (see setFetchCacheMaxSize()), and each call gets a copy, which the validator can decorate
    * (parents, slices, messages).
    *
-   * The kept element is never handed out, it is only copied, under its lock: the element model isn't
-   * thread-safe (e.g. NamedItemList builds its name map lazily), so concurrent validations must not
-   * navigate a shared element. The copies share no mutable state with it: Element.copyValues copies the
-   * narrative too, and shares only the parser's source object (nativeObject), which the validator doesn't
-   * change (the ViewDefinition check works on its own copy).
+   * The kept element is never handed out, it is only copied, under its lock. An element tree can be read by
+   * several threads at once (see Element and ValidatorSession), so this isn't needed for the validator's sake;
+   * each call gets a tree of its own so that what one call does with it (the validation information on it, or
+   * anything an application does to it) is nothing to do with the next. The copies share no mutable state with
+   * the kept element: Element.copyValues copies the narrative too, and shares only the parser's source object
+   * (nativeObject), which the validator doesn't change (the ViewDefinition check works on its own copy).
    *
    * This assumes that the content of a resource of the context doesn't change after fetchResource()
    * returned it. A resource that is replaced in the context is a new instance, and is converted again

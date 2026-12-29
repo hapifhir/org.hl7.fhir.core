@@ -311,7 +311,7 @@ public class FHIRPathEngine {
 
     /**
      * @return a copy of these settings, that changes to these settings don't affect. The terminology service options
-     *   are shared, not copied: they are copied when they change (see ValidationOptions.withX)
+     *   are copied too
      */
     public FHIRPathEngineSettings copy() {
       FHIRPathEngineSettings res = new FHIRPathEngineSettings();

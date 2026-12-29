@@ -115,12 +115,13 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   // changed only while holding lock; volatile, so that getDefinitionsVersion() sees the current value without
   // taking the lock
   private volatile long definitionsVersion = 0;
-  // The analyses have a lock of their own - the map itself - and not the context's lock, which is held while a
-  // resource is loaded: getting an analysis is done all the time, from every thread, and mustn't wait for that.
-  // A change to the definitions increases the version and then clears the map (taking this lock inside the
-  // context's lock), and a store that checks the version does the check and the store holding this lock, so it
-  // can't miss a change: either the version had already changed (and nothing is stored), or the clear comes after
-  private final Map<String, Object> analyses = new HashMap(); // only used while holding its own lock
+  // The analyses are in a concurrent map, and not guarded by the context's lock, which is held while a resource is
+  // loaded: getting an analysis is done all the time, from every thread (once per element parsed, for one), and it
+  // mustn't wait for anything. A change to the definitions increases the version and then clears the map; a store
+  // that checks the version checks it before and after it stores, and takes what it stored back out if the version
+  // changed in between. So a store can't leave something from before a change: either it saw the change, or the
+  // change's clear came after it
+  private final Map<String, Object> analyses = new java.util.concurrent.ConcurrentHashMap<>();
 
   @Getter
   protected final IModelContext modelContext;
@@ -881,6 +882,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
       }
     }
+    // sealing gives snapshots to the definitions that had none, and what was worked out before that may have been
+    // worked out without them, so it's dropped, as for any other change to the definitions
+    definitionsChanged();
   }
 
   /**
@@ -3014,6 +3018,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public void setExpansionParameters(Parameters expansionParameters) {
     this.expansionParameters.set(freeze(expansionParameters));
     this.terminologyClientManager.setExpansionParameters(expansionParameters);
+    // some of what is worked out from the definitions depends on these too (which version of a profile a reference
+    // resolves to), so what has been kept is dropped, as for a change to the definitions
+    definitionsChanged();
   }
 
   /** as {@link #setExpansionParameters(Parameters)} */
@@ -4784,9 +4791,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private void definitionsChanged() {
     synchronized (lock) {
       definitionsVersion++;
-      synchronized (analyses) {
-        analyses.clear();
-      }
+      analyses.clear();
     }
   }
 
@@ -4796,26 +4801,28 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void storeAnalysis(Class className, Object analysis) {
-    synchronized (analyses) {
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else {
       analyses.put(className.getName(), analysis);
     }
   }
 
   @Override
   public void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
-    synchronized (analyses) {
-      // checked and stored together, holding the lock that a change takes to clear the analyses (after it has changed
-      // the version): a change either happened before this (and the version differs), or its clear comes after
-      if (definitionsVersion == startingDefinitionsVersion) {
-        analyses.put(className.getName(), analysis);
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else if (definitionsVersion == startingDefinitionsVersion) {
+      analyses.put(className.getName(), analysis);
+      if (definitionsVersion != startingDefinitionsVersion) {
+        // the definitions changed while it was being stored, and the change's clear may have come first
+        analyses.remove(className.getName(), analysis);
       }
     }
   }
 
   public Object retrieveAnalysis(Class className) {
-    synchronized (analyses) {
-      return analyses.get(className.getName());
-    }
+    return analyses.get(className.getName());
   }
 
   /**

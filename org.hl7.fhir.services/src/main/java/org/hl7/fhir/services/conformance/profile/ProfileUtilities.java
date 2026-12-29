@@ -730,7 +730,7 @@ public class ProfileUtilities {
 
         // the obligation profiles that this profile inherits from. They belong to this generation of this snapshot -
         // they're passed to what needs them, not kept: this object goes on to generate other snapshots (it's called
-        // again from inside this one, for a type profile or an extension), and may be doing so on another thread
+        // again from inside this one, for a type profile or an extension)
         List<StructureDefinition> obligationProfiles = findInheritedObligationProfiles(derived);
         // so we have two lists - the base list, and the differential list
         // the differential list is only allowed to include things that are in the base list, but
@@ -5575,32 +5575,6 @@ public class ProfileUtilities {
       this.messages = messages;
       wantThrowExceptions = false;
     }
-  }
-
-  // No longer used: see getCachedPropertyList() and getCachedSortedPropertyList()
-  private Map<String, List<Property>> propertyCache = new HashMap<>();
-  private Map<List<Property>, List<Property>> sortedPropertyCache = new IdentityHashMap<>();
-
-  /**
-   * @deprecated This was where the element model kept the properties of each element it had worked out, for as long
-   *   as it used this ProfileUtilities. It is a plain map, which is not thread safe, and it was only ever right for
-   *   one thread. The element model no longer uses it: the properties are kept for the context, by
-   *   {@link StructureChildren}, which is thread safe. Nothing in the core library reads or fills this map now, so
-   *   it's empty unless the caller fills it
-   */
-  @Deprecated
-  public Map<String, List<Property>> getCachedPropertyList() {
-    return propertyCache;
-  }
-
-  /**
-   * @deprecated This was where the XML parser kept each list of properties sorted longest name first. It is a plain
-   *   map, which is not thread safe. The XML parser no longer uses it: see {@link StructureChildren#longestNameFirst(List)}.
-   *   Nothing in the core library reads or fills this map now
-   */
-  @Deprecated
-  public Map<List<Property>, List<Property>> getCachedSortedPropertyList() {
-    return sortedPropertyCache;
   }
 
   public void checkExtensions(ElementDefinition outcome) {
