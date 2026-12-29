@@ -22,7 +22,6 @@ import org.hl7.fhir.r4b.model.Extension;
 import org.hl7.fhir.r4b.model.MarkdownType;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
-import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingAdditionalComponent;
 import org.hl7.fhir.r5.model.UsageContext;

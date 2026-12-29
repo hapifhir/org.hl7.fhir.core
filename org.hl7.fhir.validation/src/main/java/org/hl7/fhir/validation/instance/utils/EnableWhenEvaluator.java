@@ -38,14 +38,14 @@ import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemEnableWhenComponen
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemOperator;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
-import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.context.IWorkerContext;
-import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FHIRConstant;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.validation.instance.type.QuestionnaireValidator.QuestionnaireWithContext;
 
 import java.util.stream.Collectors;
