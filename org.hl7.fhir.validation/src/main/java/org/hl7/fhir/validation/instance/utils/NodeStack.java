@@ -44,7 +44,7 @@ public class NodeStack {
   }
 
   private String buildPathForElement(Element e, boolean first) {
-    if (e.getParentForValidator() != null) {
+    if (e.getParent() != null) {
       String node = e.getName().contains("/") ? e.getName().substring(e.getName().lastIndexOf("/")+1) : e.getName();
       if (e.hasIndex() && e.getProperty().isList() && e.getSpecial() == null) {
         node = node+"["+Integer.toString(e.getIndex())+"]";
@@ -52,7 +52,7 @@ public class NodeStack {
       if (!first && e.isResource()) {
         node = node +"/*"+e.fhirType()+"/"+e.getIdBase()+"*/";
       }
-      return buildPathForElement(e.getParentForValidator(), false)+"."+node;
+      return buildPathForElement(e.getParent(), false)+"."+node;
     } else {
       return e.getPath();
     }

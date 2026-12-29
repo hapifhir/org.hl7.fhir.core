@@ -112,10 +112,16 @@ import javax.annotation.Nonnull;
 
 public abstract class BaseWorkerContext extends I18nBase implements IWorkerContext, IWorkerContextManager {
   private static volatile boolean allowedToIterateTerminologyResources;
-  // changed only while holding lock, with the analyses (so a store that checks it can't miss a change); volatile, so
-  // that getDefinitionsVersion() sees the current value without taking the lock
+  // changed only while holding lock; volatile, so that getDefinitionsVersion() sees the current value without
+  // taking the lock
   private volatile long definitionsVersion = 0;
-  private Map<String, Object> analyses = new HashMap(); // only used while holding lock
+  // The analyses are in a concurrent map, and not guarded by the context's lock, which is held while a resource is
+  // loaded: getting an analysis is done all the time, from every thread (once per element parsed, for one), and it
+  // mustn't wait for anything. A change to the definitions increases the version and then clears the map; a store
+  // that checks the version checks it before and after it stores, and takes what it stored back out if the version
+  // changed in between. So a store can't leave something from before a change: either it saw the change, or the
+  // change's clear came after it
+  private final Map<String, Object> analyses = new java.util.concurrent.ConcurrentHashMap<>();
 
   @Getter
   protected final IModelContext modelContext;
@@ -876,6 +882,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
       }
     }
+    // sealing gives snapshots to the definitions that had none, and what was worked out before that may have been
+    // worked out without them, so it's dropped, as for any other change to the definitions
+    definitionsChanged();
   }
 
   /**
@@ -1488,7 +1497,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         : classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome((e.getMessage() == null ? e.getClass().getName() : e.getMessage()), errorClass, allErrors, true).setTxLink(txLog == null ? null : txLog.getLastId());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1582,7 +1591,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the server as a whole if one server can do it all (see chooseServerForWholeValueSet)
     TerminologyClientContext wholeServer = chooseServerForWholeValueSet(vs);
     if (wholeServer != null) {
-      return expandOnServer(vs, p, cacheToken, wholeServer, null);
+      return expandOnServer(vs, p, cacheToken, wholeServer, null, options.isCacheOk());
     }
 
     // ok, first we try to expand locally
@@ -1607,7 +1616,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (!res.getValueset().hasUrl()) {
         throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET));
       }
-      txCache.cacheExpansion(cacheToken, res, TerminologyCache.TRANSIENT);
+      keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.TRANSIENT);
       return res;
     }
     if (res.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR
@@ -1636,7 +1645,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (tc == null) {
       return frozen(new ValueSetExpansionOutcome(formatMessage(I18nConstants.ERROR_EXPANDING_VALUESET_RUNNING_WITHOUT_TERMINOLOGY_SERVICES), TerminologyServiceErrorClass.NOSERVICE, allErrors, false));
     }
-    return expandOnServer(vs, p, cacheToken, tc, res);
+    return expandOnServer(vs, p, cacheToken, tc, res, options.isCacheOk());
   }
 
   /**
@@ -1649,9 +1658,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   /**
-   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried
+   * Keep an expansion in the terminology cache - if the caller said the cache could be used (ExpansionOptions.cacheOk).
+   * If it didn't, the cache isn't looked in for the expansion, and the expansion isn't put in it either: the cache
+   * is left exactly as it was. The expansion is frozen either way
    */
-  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
+  private void keepExpansion(boolean cacheOk, CacheToken cacheToken, ValueSetExpansionOutcome res, boolean persistent) {
+    if (cacheOk) {
+      txCache.cacheExpansion(cacheToken, res, persistent);
+    } else if (res != null) {
+      frozen(res);
+    }
+  }
+
+  /**
+   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried.
+   * The answer is only kept in the cache if cacheOk (see keepExpansion)
+   */
+  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res, boolean cacheOk) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
 
@@ -1677,7 +1700,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (res != null && res.getValueset() != null) {
       res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(cacheOk, cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -3009,6 +3032,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public void setExpansionParameters(Parameters expansionParameters) {
     this.expansionParameters.set(freeze(expansionParameters));
     this.terminologyClientManager.setExpansionParameters(expansionParameters);
+    // some of what is worked out from the definitions depends on these too (which version of a profile a reference
+    // resolves to), so what has been kept is dropped, as for a change to the definitions
+    definitionsChanged();
   }
 
   /** as {@link #setExpansionParameters(Parameters)} */
@@ -4789,26 +4815,28 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void storeAnalysis(Class className, Object analysis) {
-    synchronized (lock) {
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else {
       analyses.put(className.getName(), analysis);
     }
   }
 
   @Override
   public void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
-    synchronized (lock) {
-      // checked and stored together, holding the lock that a change takes: a change either happened before this (and the
-      // version differs), or comes after (and clears it)
-      if (definitionsVersion == startingDefinitionsVersion) {
-        analyses.put(className.getName(), analysis);
+    if (analysis == null) {
+      analyses.remove(className.getName());
+    } else if (definitionsVersion == startingDefinitionsVersion) {
+      analyses.put(className.getName(), analysis);
+      if (definitionsVersion != startingDefinitionsVersion) {
+        // the definitions changed while it was being stored, and the change's clear may have come first
+        analyses.remove(className.getName(), analysis);
       }
     }
   }
 
   public Object retrieveAnalysis(Class className) {
-    synchronized (lock) {
-      return analyses.get(className.getName());
-    }
+    return analyses.get(className.getName());
   }
 
   /**

@@ -111,7 +111,6 @@ public abstract class ParserBase {
 	public ParserBase(IWorkerContext context) {
 	  super();
     this.context = context;
-    this.profileUtilities = new ProfileUtilities(context, null, null, new FHIRPathEngine(context));
     policy = ValidationPolicy.NONE;
   }
 
@@ -391,7 +390,11 @@ public abstract class ParserBase {
     return new ContextUtilities(context);
   }
 
+  /** the parsers don't use one themselves, so it's only made if it's asked for (unless the parser was given one) */
   public ProfileUtilities getProfileUtilities() {
+    if (profileUtilities == null) {
+      profileUtilities = new ProfileUtilities(context, null, null, new FHIRPathEngine(context));
+    }
     return profileUtilities;
   }
 

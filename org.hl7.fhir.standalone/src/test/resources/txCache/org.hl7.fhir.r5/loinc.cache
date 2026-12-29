@@ -38,8 +38,8 @@ e: {
   "experimental" : false,
   "date" : "2026-11-10",
   "expansion" : {
-    "identifier" : "urn:uuid:96386e19-b82e-40a6-ba64-a1f0f560ae06",
-    "timestamp" : "2026-12-23T21:32:11.125Z",
+    "identifier" : "urn:uuid:baad7808-3411-423f-93b7-9b4d7a0145c7",
+    "timestamp" : "2026-12-27T11:16:23.162Z",
     "total" : 100,
     "offset" : 0,
     "parameter" : [{
@@ -637,8 +637,8 @@ e: {
   "title" : "Timing of harm assessment [AHRQ]",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:b169d65b-6ffb-420d-804e-10464eb81111",
-    "timestamp" : "2026-12-23T21:32:13.733Z",
+    "identifier" : "urn:uuid:4624b13a-862d-4627-9fc4-a8da3cc30fea",
+    "timestamp" : "2026-12-27T11:16:26.604Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -754,10 +754,10 @@ e: {
   "name" : "LOINCAnswerListLL715_4",
   "status" : "active",
   "experimental" : false,
-  "date" : "2026-12-23T21:32:13.937Z",
+  "date" : "2026-12-27T11:16:26.825Z",
   "expansion" : {
-    "identifier" : "urn:uuid:b464428c-e202-4412-bda6-d5fb70e7ba84",
-    "timestamp" : "2026-12-23T21:32:13.938Z",
+    "identifier" : "urn:uuid:22b50642-17d1-47a2-87e6-a6b37cd1804e",
+    "timestamp" : "2026-12-27T11:16:26.826Z",
     "total" : 8,
     "offset" : 0,
     "parameter" : [{
@@ -899,8 +899,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:13c7e56c-a440-47c2-bbd7-76c1a13ede67",
-    "timestamp" : "2026-12-23T21:32:14.762Z",
+    "identifier" : "urn:uuid:80c40f85-0404-417c-9c4d-15e77831b313",
+    "timestamp" : "2026-12-27T11:16:27.832Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -971,7 +971,7 @@ e: {
 {"code" : {
   "system" : "http://loinc.org",
   "code" : "LP43571-6"
-}, "valueSet" :null, "langs":"en, en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
+}, "valueSet" :null, "langs":"en-AU", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
   "resourceType" : "Parameters"
 }}####
 v: {
@@ -1054,8 +1054,8 @@ e: {
   "url" : "http://hl7.org/fhir/ValueSet/example-intensional-inc-1",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:86e49858-acf1-414d-b1e5-8057116dac25",
-    "timestamp" : "2026-12-23T21:32:15.962Z",
+    "identifier" : "urn:uuid:b2f59190-1908-4fff-bee1-a322021e3ce6",
+    "timestamp" : "2026-12-27T11:16:29.711Z",
     "total" : 1,
     "offset" : 0,
     "parameter" : [{
@@ -1154,8 +1154,8 @@ e: {
   "name" : "GCS Verbal Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:c5640793-4e77-483c-8cc1-c6288c123bd9",
-    "timestamp" : "2026-12-23T21:32:18.302Z",
+    "identifier" : "urn:uuid:cfe76994-ecd2-4747-8197-cbbe52ff30ff",
+    "timestamp" : "2026-12-27T11:16:32.372Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1278,8 +1278,8 @@ e: {
   "name" : "GCS Motor Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:872f38bf-95ab-406a-af3c-c2cff2fb07b1",
-    "timestamp" : "2026-12-23T21:32:18.508Z",
+    "identifier" : "urn:uuid:2ce4817c-875d-4ee0-845d-4a5195b02d60",
+    "timestamp" : "2026-12-27T11:16:32.594Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1399,8 +1399,8 @@ e: {
   "name" : "GCS Eye Value Set",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:e60ee65b-7be1-4ab1-9675-00557c00856e",
-    "timestamp" : "2026-12-23T21:32:18.709Z",
+    "identifier" : "urn:uuid:9ef4e26b-588f-4b7e-a1c4-95ea30e2e702",
+    "timestamp" : "2026-12-27T11:16:32.862Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1514,8 +1514,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:58085e5f-6fbd-4880-812e-0a3b3f5f06fd",
-    "timestamp" : "2026-12-23T21:32:18.911Z",
+    "identifier" : "urn:uuid:440b8eaf-91b5-476c-9d5a-d15a6b368396",
+    "timestamp" : "2026-12-27T11:16:33.085Z",
     "total" : 6,
     "offset" : 0,
     "parameter" : [{
@@ -1635,8 +1635,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:7dc8c262-c92f-4586-994b-15cbc846de01",
-    "timestamp" : "2026-12-23T21:32:19.114Z",
+    "identifier" : "urn:uuid:1d793a58-5e89-4f9e-bae8-5ee0a4e9d59a",
+    "timestamp" : "2026-12-27T11:16:33.307Z",
     "total" : 5,
     "offset" : 0,
     "parameter" : [{
@@ -1747,8 +1747,8 @@ e: {
   "url" : "null-inc-0",
   "status" : "active",
   "expansion" : {
-    "identifier" : "urn:uuid:4df2a300-64df-4e34-87b3-2e2879d00cd2",
-    "timestamp" : "2026-12-23T21:32:19.317Z",
+    "identifier" : "urn:uuid:8911e603-a005-4cb2-9f85-010546d22178",
+    "timestamp" : "2026-12-27T11:16:33.527Z",
     "total" : 4,
     "offset" : 0,
     "parameter" : [{
@@ -1830,297 +1830,6 @@ v: {
   "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8716-3 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8716-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8716-3\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "48018-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Gene studied [ID]",
-  "code" : "48018-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#48018-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#48018-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"48018-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "81258-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Sample variant allelic frequency [NFr]",
-  "code" : "81258-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#81258-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#81258-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"81258-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "72135-7"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Cancer diagnosis Narrative",
-  "code" : "72135-7",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#72135-7 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#72135-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"72135-7\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "11486-8"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Chemotherapy records",
-  "code" : "11486-8",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11486-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11486-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"11486-8\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8690-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "History of Surgical procedures",
-  "code" : "8690-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8690-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8690-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8690-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "18776-5"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Plan of Care Note",
-  "code" : "18776-5",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18776-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18776-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18776-5\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "18726-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Radiology studies (set)",
-  "code" : "18726-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#18726-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#18726-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"18726-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8480-6"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Systolic blood pressure",
-  "code" : "8480-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8478-0"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Mean blood pressure",
-  "code" : "8478-0",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8478-0 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8478-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8478-0\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8480-6",
-  "display" : "Systolic blood pressure"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Systolic blood pressure",
-  "code" : "8480-6",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "29463-7",
-  "display" : "Body weight"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Body weight",
-  "code" : "29463-7",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n0ms http://loinc.org/vs|2.83: Check \"http://loinc.org#29463-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"29463-7\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8302-2",
-  "display" : "Body height"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Body height",
-  "code" : "8302-2",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8302-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8302-2\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "8867-4",
-  "display" : "Heart rate"
-}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "display" : "Heart rate",
-  "code" : "8867-4",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8867-4\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"8867-4\" found in http://loinc.org|2.83",
-  "issues" : {
-  "resourceType" : "OperationOutcome"
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
-  "code" : "LP43571-6"
-}, "valueSet" :null, "langs":"en-AU", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"true", "isDefaultLang":"true", "profile": {
-  "resourceType" : "Parameters"
-}}####
-v: {
-  "code" : "LP43571-6",
-  "system" : "http://loinc.org",
-  "severity" : "error",
-  "error" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r5",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP43571-6 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP43571-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP43571-6\" not found in http://loinc.org|2.83: undefined",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "Unknown_Code_in_Version"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r5"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "invalid-code"
-      }],
-      "text" : "Unknown code 'LP43571-6' in the CodeSystem 'http://loinc.org' version '2.83'"
-    },
-    "expression" : ["Coding.code"]
-  }]
 }
 
 }

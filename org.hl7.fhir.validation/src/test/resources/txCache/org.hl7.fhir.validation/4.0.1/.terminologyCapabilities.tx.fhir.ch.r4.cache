@@ -64,8 +64,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-17-admitsource",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -84,8 +87,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-18-admittype",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -104,8 +110,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-19-admitrole",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -124,8 +133,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-20-encounterclass",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -144,8 +156,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-21-encountertype",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -164,8 +179,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-25-mainguarantor",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -184,8 +202,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-27-dischargedecision",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -204,8 +225,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-28-dischargedestination",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -224,8 +248,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/bfs-medstats-29-dischargeencounter",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -252,8 +279,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-10",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -272,8 +302,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-11",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -292,8 +325,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-11-maritaldata-separation",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -312,8 +348,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-11-maritalstatus",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -332,8 +371,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-11-religion",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -352,8 +394,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-11-sex",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -372,8 +417,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-46-emailcategory",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -392,8 +440,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-46-internetcategory",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -412,8 +463,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-46-phonecategory",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -432,8 +486,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/ech-7-cantonflabbreviation",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -452,8 +509,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-core/CodeSystem/mainguarantor",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1176,8 +1236,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-etoc/CodeSystem/ch-etoc-conditioncategory",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1388,8 +1451,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-term/CodeSystem/servicerequest-category",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1440,8 +1506,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-myvaccines-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1460,8 +1529,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-recommendation-categories-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1480,8 +1552,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-recommendation-forecast-status-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1500,8 +1575,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-swissmedic-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1520,8 +1598,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-swissmedic-immunesera-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -1534,8 +1615,11 @@
   {
     "uri" : "http://fhir.ch/ig/ch-vacd/CodeSystem/ch-vacd-swissmedic-immunoglobulin-cs",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10100,8 +10184,11 @@
   {
     "uri" : "urn:oid:0.4.0.127.0.16.1.1.2.1",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10128,8 +10215,11 @@
   {
     "uri" : "urn:oid:1.2.840.10008.2.6.1",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10150,8 +10240,11 @@
   {
     "uri" : "urn:oid:1.3.6.1.4.1.19376.1.9.2.1",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10170,8 +10263,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.10",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10190,8 +10286,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.12",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10210,8 +10309,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.14",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10238,8 +10340,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.18",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10258,8 +10363,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.5",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10278,8 +10386,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.6",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10298,8 +10409,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.7",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10318,8 +10432,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.10.9",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10338,8 +10455,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.5",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"
@@ -10358,8 +10478,11 @@
   {
     "uri" : "urn:oid:2.16.756.5.30.1.127.3.6",
     "version" : [{
-      "value" : "3.5.0",
+      "value" : "3.5.1-ci-build",
       "isDefault" : true
+    },
+    {
+      "value" : "3.5.0"
     },
     {
       "value" : "3.4.0"

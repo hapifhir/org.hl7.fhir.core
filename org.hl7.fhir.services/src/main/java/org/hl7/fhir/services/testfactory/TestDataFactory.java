@@ -425,6 +425,7 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
         Element resource = factory.generate(profile);
         Element be = bundle.makeElement("entry");
         be.makeElement("fullUrl").setValue(Utilities.pathURL(canonical, "test", resource.fhirType(), resource.getIdBase()));
+        // the children move to the entry (they're its children now, and say so); the resource they came from is not used again
         be.makeElement("resource").getChildList().addAll(resource.getChildList());
       }
     }
@@ -530,6 +531,7 @@ public class TestDataFactory extends org.hl7.fhir.utilities.LimitedExecutionCont
       Element resource = Manager.parse(context, new ByteArrayInputStream(data), format).get(0).getElement();
       Element be = bundle.makeElement("entry");
       be.makeElement("fullUrl").setValue(Utilities.pathURL(canonical, "test", resource.fhirType(), resource.getIdBase()));
+      // the children move to the entry (they're its children now, and say so); the resource they came from is not used again
       be.makeElement("resource").getChildList().addAll(resource.getChildList());
     }
     log("Saving Bundle");

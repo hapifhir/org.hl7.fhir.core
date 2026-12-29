@@ -108,7 +108,7 @@ public class FHIRPathHostServices implements IHostApplicationServices {
     if (item instanceof Element) {
       Element element = (Element) item;
       while (element != null && !(element.isResource() && element.getSpecial() != Element.SpecialElement.CONTAINED)) {
-        element = element.getParentForValidator();
+        element = element.getParent();
       }
       if (element != null) {
         return element;

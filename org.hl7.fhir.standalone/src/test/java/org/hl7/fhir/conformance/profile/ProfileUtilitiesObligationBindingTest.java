@@ -9,7 +9,6 @@ import org.hl7.fhir.services.conformance.profile.MappingAssistant.MappingMergeMo
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -77,7 +76,6 @@ class ProfileUtilitiesObligationBindingTest {
     return sd;
   }
 
-  @SuppressWarnings("unchecked")
   private void updateFromDefinition(
       ElementDefinition base, ElementDefinition differential, StructureDefinition obligationProfile)
       throws Exception {
@@ -85,20 +83,19 @@ class ProfileUtilitiesObligationBindingTest {
     StructureDefinition derivedSD = new StructureDefinition();
     ProfileUtilities profileUtilities = new ProfileUtilities(null, new ArrayList<>(), null);
 
-    // obligationProfiles is populated from extensions on the derived profile, which needs a
-    // populated worker context, so the profile is injected directly here.
-    Field field = ProfileUtilities.class.getDeclaredField("obligationProfiles");
-    field.setAccessible(true);
-    ((List<StructureDefinition>) field.get(profileUtilities)).add(obligationProfile);
+    // the obligation profiles come from extensions on the derived profile, which needs a populated
+    // worker context to resolve, so the one to use is passed directly here.
+    List<StructureDefinition> obligationProfiles = new ArrayList<>();
+    obligationProfiles.add(obligationProfile);
 
     MappingAssistant mappings =
         new MappingAssistant(MappingMergeModeOption.DUPLICATE, baseSD, derivedSD, "6.0.0", null);
     Method method = ProfileUtilities.class.getDeclaredMethod("updateFromDefinition",
         ElementDefinition.class, ElementDefinition.class, String.class, boolean.class, String.class,
         StructureDefinition.class, StructureDefinition.class, String.class, MappingAssistant.class,
-        boolean.class);
+        boolean.class, List.class);
     method.setAccessible(true);
     method.invoke(profileUtilities, base, differential, "test", false,
-        "http://example.org/StructureDefinition/test", baseSD, derivedSD, PATH, mappings, false);
+        "http://example.org/StructureDefinition/test", baseSD, derivedSD, PATH, mappings, false, obligationProfiles);
   }
 }

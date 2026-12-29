@@ -32,8 +32,10 @@ import java.util.List;
  * evaluation (see FHIRPathEngine.FHIRPathEvaluationFrame). The engine calls those versions, and by default they call
  * the versions without the frame. An implementation that evaluates FHIRPath again during a callback should override
  * the frame version and pass the frame on to the engine, so that the evaluation it makes has the same settings, and
- * adds to the same trace log. An engine can be used on more than one thread at once, so an implementation must be
- * safe to call from more than one thread, if the application does that.
+ * adds to the same trace log. An engine can be used on more than one thread at once, so if the application uses the
+ * engine (or the validator, which calls these through its engine) from more than one thread, the implementation MUST
+ * be thread safe: these methods can be called at the same time from different threads, for different evaluations,
+ * and what they're passed (appContext, the frame) is what tells those apart.
  *
  * The callbacks made while checking types (resolveConstantType, checkFunction, resolveFunction and paramIsType) must
  * not call back into the engine: by the time they are called, the engine has already checked the parameters, and

@@ -10,8 +10,9 @@ import org.hl7.fhir.services.elementmodel.ValidatedFragment;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEngineSettings;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
+import org.hl7.fhir.services.validation.AttachmentContent;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.ResourceValidationTracker;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.utilities.regex.RegexChecker;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
@@ -20,6 +21,7 @@ import org.hl7.fhir.validation.ai.CodeAndTextValidationRequest;
 import org.hl7.fhir.validation.instance.utils.MessagePositionIndexes;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -34,8 +36,8 @@ import java.util.UUID;
  * <p>
  * The application puts into the frame:
  * <ul>
- *   <li>the {@link ValidatorSettings settings} the call is validated with</li>
- *   <li>the {@link ValidatorSession session} the call belongs to</li>
+ *   <li>the {@link ValidatorSession session} the call belongs to, which has the
+ *       {@link ValidatorSettings settings} the call is validated with</li>
  *   <li>the list the validator adds its messages to</li>
  *   <li>optionally, an application context object that is passed back in callbacks</li>
  *   <li>optionally, what the validator can't know about the content: {@link #setExample(boolean)},
@@ -44,15 +46,16 @@ import java.util.UUID;
  * and reads from it when the call returns:
  * <ul>
  *   <li>the messages (the same list it passed in)</li>
+ *   <li>{@link #getSignposts() what was validated against which profile}</li>
  *   <li>{@link #getValidatedContent() what was parsed}, if the validator was given a stream</li>
  *   <li>where the time went: {@link #reportTimes()}, {@link #getTimeTracker()}</li>
  * </ul>
  * <pre>
- *   ValidatorSettings settings = new ValidatorSettings();   // once, or per call: the application's choice
- *   ValidatorSession session = new ValidatorSession();      // once for a set of calls that belong together
+ *   ValidatorSettings settings = new ValidatorSettings();
+ *   ValidatorSession session = new ValidatorSession(settings);   // once for a set of calls that belong together
  *   ...
  *   List&lt;ValidationMessage&gt; messages = new ArrayList&lt;&gt;();
- *   ValidationFrame frame = new ValidationFrame(settings, session, messages);
+ *   ValidationFrame frame = new ValidationFrame(session, messages);
  *   validator.validate(frame, stream, FhirFormat.JSON);
  * </pre>
  * <b>Lifetime.</b> A frame is for one call only: create a new one for every call to validate().
@@ -66,20 +69,11 @@ import java.util.UUID;
  * under "Validator internals", is the validator's own working state for the call. It is public
  * because the validator is spread across several packages; applications should leave it alone.
  */
-public class ValidationFrame {
+public class ValidationFrame implements IValidationFrame {
 
   // ------------------------------------------------------------------------------------------
   // For applications: what goes into a call
   // ------------------------------------------------------------------------------------------
-
-  /**
-   * The settings this call is validated with. The validator reads every setting from here, so two
-   * calls on the same validator can have different settings. The settings are not copied: don't
-   * change them while the call is running. (The terminology options and the FHIRPath settings are
-   * copies, made from them when first needed: see getTxOptions and newFHIRPathFrame.) Never null
-   */
-  @Getter
-  private final ValidatorSettings settings;
 
   /**
    * What is shared between the calls that belong together: what has been reported once, and what
@@ -91,14 +85,21 @@ public class ValidationFrame {
   private final ValidatorSession session;
 
   /**
+   * The settings this call is validated with: the settings of the session. The validator reads every setting from
+   * here. Don't change them while the call is running. (The terminology options and the FHIRPath settings are
+   * copies, made from them when first needed: see getTxOptions and newFHIRPathFrame.) Never null
+   */
+  public ValidatorSettings getSettings() {
+    return session.getSettings();
+  }
+
+  /**
    * Whatever the application wants passed back to it when the validator calls the host services,
    * fetcher or policy advisor during this call. The validator doesn't look at it. Can be null.
    * <p>
-   * Note: not every callback gets this object. Some calls to the policy advisor and the fetcher are passed the
-   * validator's ValidationContext for the element being validated instead (policyForReference when a reference
-   * is checked as a url, resolveURL, policyForCodedContent and policyForContained): this object is that context's
-   * getAppContext(), and the frame is its getFrame(). Whether that stays so is undecided (see the open issues in
-   * BaseValidator); an implementation should check which it has been given
+   * This is what every callback is passed as its appContext. The callbacks to the policy advisor and the fetcher
+   * are also passed this frame (as an IValidationFrame), so an implementation that needs the settings or the
+   * session of the call it's being asked about can get them from it
    */
   @Getter
   private final Object appContext;
@@ -113,32 +114,74 @@ public class ValidationFrame {
   @Getter
   private final List<ValidationMessage> errors;
 
+  private final List<ValidationMessage> signposts = new ArrayList<>();
+
   /**
-   * @param settings the settings to validate with. Required
-   * @param session the session this call belongs to. Required
-   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
+   * The record of what this call validated against which profile: a signpost for each element (by its path, in
+   * {@link ValidationMessage#getLocation()}) and profile, in the order the validator got to them. Read it when the
+   * call returns.
+   * <p>
+   * A signpost is a record of what was checked, not a finding, so every one is here whatever the level of messages
+   * the settings ask for - which is how an application knows that content with no messages was actually validated,
+   * and against what. (The signposts are also in the list of messages, as information messages, when those are
+   * being reported.) Each signpost is here once
    */
-  public ValidationFrame(ValidatorSettings settings, ValidatorSession session, List<ValidationMessage> errors) {
-    this(settings, session, null, errors);
+  public List<ValidationMessage> getSignposts() {
+    return signposts;
   }
 
   /**
-   * @param settings the settings to validate with. Required
-   * @param session the session this call belongs to. Required
+   * For the validator: record a signpost, unless the same one has already been recorded in this call. Returns the
+   * one that is in the record
+   */
+  public ValidationMessage addSignpost(ValidationMessage signpost) {
+    // looked up by where it is and what it says, so that this doesn't read the whole record for every signpost
+    List<ValidationMessage> candidates = signpostsByPlace.computeIfAbsent(signpost.getLocation()+"\n"+signpost.getMessage(), k -> new ArrayList<>(1));
+    for (ValidationMessage vm : candidates) {
+      if (vm.preciseMatch(signpost)) {
+        return vm;
+      }
+    }
+    candidates.add(signpost);
+    signposts.add(signpost);
+    return signpost;
+  }
+
+  private final Map<String, List<ValidationMessage>> signpostsByPlace = new HashMap<>();
+
+  private final Map<Element, Set<ElementDefinition>> rootsValidated = new IdentityHashMap<>();
+
+  /**
+   * For the validator: note that this call is validating the element against the root of a profile (CDA templates,
+   * which an element names in its templateId, and which can name each other).
+   *
+   * @return true if this is the first time in this call, false if the call has already validated the element
+   *   against that definition (or is in the middle of it). Both are matched by identity
+   */
+  public boolean startValidatingRoot(Element element, ElementDefinition definition) {
+    return rootsValidated.computeIfAbsent(element, k -> Collections.newSetFromMap(new IdentityHashMap<>())).add(definition);
+  }
+
+  /**
+   * @param session the session this call belongs to, which has the settings to validate with. Required
+   * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
+   */
+  public ValidationFrame(ValidatorSession session, List<ValidationMessage> errors) {
+    this(session, null, errors);
+  }
+
+  /**
+   * @param session the session this call belongs to, which has the settings to validate with. Required
    * @param appContext passed back to the application in callbacks made during this call. Can be null
    * @param errors the list the validator adds its messages to. Required: every use of the validator reports through it
    */
-  public ValidationFrame(ValidatorSettings settings, ValidatorSession session, Object appContext, List<ValidationMessage> errors) {
-    if (settings == null) {
-      throw new Error("A ValidationFrame must have settings");
-    }
+  public ValidationFrame(ValidatorSession session, Object appContext, List<ValidationMessage> errors) {
     if (session == null) {
       throw new Error("A ValidationFrame must have a session");
     }
     if (errors == null) {
       throw new Error("A ValidationFrame must have a list for the validator to add its messages to");
     }
-    this.settings = settings;
     this.session = session;
     this.appContext = appContext;
     this.errors = errors;
@@ -181,7 +224,7 @@ public class ValidationFrame {
    */
   public ValidationOptions getTxOptions() {
     if (txOptions == null) {
-      txOptions = settings.copy();
+      txOptions = getSettings().copy();
       txOptions.setExample(example);
     }
     return txOptions;
@@ -387,6 +430,99 @@ public class ValidationFrame {
   @Getter
   private final Map<Element, ResourceValidationTracker> resourceTrackers = new HashMap<>();
 
+  /**
+   * The base64Binary elements whose content has been checked in this call, and whether it was valid base64. The
+   * same element is validated once per profile, and the content can be very large, so it's checked once
+   */
+  @Getter
+  private final Map<Element, Boolean> base64Checks = new IdentityHashMap<>();
+
+  /**
+   * The contained resources whose id has been checked for duplicates in this call. This one is not about cost: the
+   * check records the id, so doing it again for the next profile would find the resource to be a duplicate of itself
+   */
+  @Getter
+  private final Set<Element> containedIdsChecked = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /**
+   * The references for which a problem resolving them in their Bundle has been reported in this call, so that it's
+   * reported once however many times the reference is resolved
+   */
+  @Getter
+  private final Set<Element> bundleErrorsNoted = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /**
+   * What checking a narrative produced, so that it can be replayed instead of repeated - see
+   * InstanceValidator.checkXhtml()
+   */
+  public static class XhtmlValidationOutcome {
+    private final String path;
+    @Getter
+    private final boolean ok;
+    @Getter
+    private final List<ValidationMessage> messages;
+    @Getter
+    private final Set<String> internalRefs;
+
+    public XhtmlValidationOutcome(String path, boolean ok, List<ValidationMessage> messages, Set<String> internalRefs) {
+      this.path = path;
+      this.ok = ok;
+      this.messages = List.copyOf(messages);
+      this.internalRefs = Set.copyOf(internalRefs);
+    }
+
+    public boolean isFor(String path) {
+      return this.path.equals(path);
+    }
+  }
+
+  /**
+   * The outcome of checking each narrative (xhtml element) that has been checked in this call - the last one, where
+   * the same narrative has been checked at more than one path
+   */
+  @Getter
+  private final Map<Element, XhtmlValidationOutcome> xhtmlOutcomes = new IdentityHashMap<>();
+
+  /**
+   * What the validator found about the content of each attachment it has checked in this call, where that came
+   * from the element itself: Attachment.data, or a url that isn't fetched. (What comes from fetching a url is kept
+   * in the session, by url)
+   */
+  @Getter
+  private final Map<Element, AttachmentContent> attachmentContents = new IdentityHashMap<>();
+
+  /**
+   * For the hint about elements that aren't must-support (ValidatorSettings.isHintAboutNonMustSupport()), which can
+   * only be given once the content has been validated against all of its profiles: the elements that one of the
+   * profiles in this call says are must-support, the ones validated against a profile that doesn't use must-support
+   * at all, and the ones that a profile gives a fixed value or a pattern. Only filled in when the hint is wanted
+   */
+  @Getter
+  private final Set<Element> mustSupportElements = Collections.newSetFromMap(new IdentityHashMap<>());
+  @Getter
+  private final Set<Element> mustSupportNotUsedElements = Collections.newSetFromMap(new IdentityHashMap<>());
+  @Getter
+  private final Set<Element> fixedValueElements = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  private final Map<Element, Set<String>> internalReferences = new IdentityHashMap<>();
+
+  /**
+   * The internal references (#id) that this call has found in the resource (or contained resource) so far, which
+   * is how the validator knows afterwards whether a contained resource is referred to by anything. The set is made
+   * the first time it's asked for; add to it
+   */
+  public Set<String> getInternalReferences(Element resource) {
+    return internalReferences.computeIfAbsent(resource, k -> new HashSet<>());
+  }
+
+  /**
+   * The internal references found in the resource in this call, or null if the resource hasn't been validated in
+   * this call (see {@link #getInternalReferences(Element)})
+   */
+  public Set<String> findInternalReferences(Element resource) {
+    return internalReferences.get(resource);
+  }
+
   /** the engine the FHIRPath settings were made from, and the settings for this call (see newFHIRPathFrame): made when first needed */
   private FHIRPathEngine fhirPathEngine;
   private FHIRPathEngineSettings fhirPathSettings;
@@ -427,9 +563,9 @@ public class ValidationFrame {
   /** a copy of the engine's settings, with this call's FHIRPath settings and this call's settings as the terminology options */
   private FHIRPathEngineSettings withCallSettings(FHIRPathEngine engine) {
     FHIRPathEngineSettings fps = engine.getSettings().copy();
-    fps.setAllowDoubleQuotes(settings.isAllowDoubleQuotesInFHIRPath());
-    fps.setDoImplicitStringConversion(settings.isDoImplicitFHIRPathStringConversion());
-    fps.setFhirPathTypesCaseInsensitive(settings.isFhirPathTypesCaseInsensitive());
+    fps.setAllowDoubleQuotes(getSettings().isAllowDoubleQuotesInFHIRPath());
+    fps.setDoImplicitStringConversion(getSettings().isDoImplicitFHIRPathStringConversion());
+    fps.setFhirPathTypesCaseInsensitive(getSettings().isFhirPathTypesCaseInsensitive());
     fps.setTerminologyServiceOptions(getTxOptions());
     return fps;
   }

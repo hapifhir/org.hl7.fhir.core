@@ -121,6 +121,11 @@ public class ProfilePathProcessor {
   @With
   final PathSlicingParams slicing;
 
+  /** the obligation profiles that the profile whose snapshot is being generated inherits from. Never changed */
+  @Getter
+  @With
+  final List<StructureDefinition> obligationProfiles;
+
 
   private ProfilePathProcessor(
     ProfileUtilities profileUtilities
@@ -141,6 +146,7 @@ public class ProfilePathProcessor {
     this.sourceStructureDefinition = null;
     this.derived = null;
     this.slicing = null;
+    this.obligationProfiles = null;
   }
 
   public static ProfilePathProcessor getInstance(ProfileUtilities profileUtilities) {
@@ -152,7 +158,7 @@ public class ProfilePathProcessor {
   }
 
 
-  protected static void processPaths(ProfileUtilities profileUtilities, StructureDefinition base, StructureDefinition derived, String url, String webUrl, StructureDefinition.StructureDefinitionDifferentialComponent differential, StructureDefinition.StructureDefinitionSnapshotComponent baseSnapshot, MappingAssistant mapHelper) {
+  protected static void processPaths(ProfileUtilities profileUtilities, StructureDefinition base, StructureDefinition derived, String url, String webUrl, StructureDefinition.StructureDefinitionDifferentialComponent differential, StructureDefinition.StructureDefinitionSnapshotComponent baseSnapshot, MappingAssistant mapHelper, List<StructureDefinition> obligationProfiles) {
 
     ProfilePathProcessorState cursors = new ProfilePathProcessorState(
       base,
@@ -178,6 +184,7 @@ public class ProfilePathProcessor {
       .withSourceStructureDefinition(base)
       .withDerived(derived)
       .withSlicing(new PathSlicingParams())
+      .withObligationProfiles(obligationProfiles)
         .processPaths(cursors, mapHelper, null);
 
   }
@@ -385,7 +392,7 @@ public class ProfilePathProcessor {
         if (typeProfileForRoot != null) {
           mergeTypeProfileRoot(outcome, typeProfileForRoot, getProfileName() + "." + outcome.getPath(), typeProfileStatus);
         }
-        profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, false);
+        profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, false, getObligationProfiles());
         markTypeProfileConstraints(outcome, currentBase, typeProfileStatus);
         if (!outcome.hasContentReference() && !outcome.hasType() && outcome.getPath().contains(".")) {
           throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.NOT_DONE_YET));
@@ -989,7 +996,7 @@ public class ProfilePathProcessor {
     if (currentBase.hasSliceName() && currentBase.getSliceName().equals(diffMatches.get(0).getSliceName())) {
       outcome.setUserData(UserDataNames.SNAPSHOT_INHERITED_INLINE_EXTENSION, true); // constraining an existing slice - see checkExtensionDoco
     }
-    profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, fromSlicer);
+    profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, fromSlicer, getObligationProfiles());
     outcome.clearUserData(UserDataNames.SNAPSHOT_INHERITED_INLINE_EXTENSION);
     markTypeProfileConstraints(outcome, currentBase, typeProfileStatus);
 //          if (outcome.getPath().endsWith("[x]") && outcome.getTypeList().size() == 1 && !outcome.getTypeList().get(0).getCode().equals("*") && !diffMatches.get(0).hasSlicing()) // if the base profile allows multiple types, but the profile only allows one, rename it
@@ -1362,7 +1369,7 @@ public class ProfilePathProcessor {
     profileUtilities.updateConstraintSources(outcome, getSourceStructureDefinition().getUrl());
     profileUtilities.checkExtensions(outcome);
     ProfileUtilities.markExtensions(outcome, false, cursors.baseSource);
-    profileUtilities.updateFromObligationProfiles(outcome);
+    profileUtilities.updateFromObligationProfiles(outcome, getObligationProfiles());
     profileUtilities.updateURLs(url, webUrl, outcome, cursors.baseSource, true);
     profileUtilities.markDerived(outcome);
     if (cursors.resultPathBase == null)
@@ -1532,7 +1539,7 @@ public class ProfilePathProcessor {
       if (typeProfileForRoot != null) {
         mergeTypeProfileRoot(outcome, typeProfileForRoot, getProfileName() + "." + outcome.getPath(), typeProfileStatus);
       }
-      profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), closed, getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, false); // if there's no slice, we don't want to update the unsliced description
+      profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), closed, getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, false, getObligationProfiles()); // if there's no slice, we don't want to update the unsliced description
       markTypeProfileConstraints(outcome, currentBase, typeProfileStatus);
     } else if (!diffMatches.get(0).hasSliceName()) {
       diffMatches.get(0).setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, outcome); // because of updateFromDefinition isn't called
@@ -1730,7 +1737,7 @@ public class ProfilePathProcessor {
     if (typeProfileForRoot != null) {
       mergeTypeProfileRoot(outcome, typeProfileForRoot, getProfileName() + "." + outcome.getPath() + ":" + diffItem.getSliceName(), typeProfileStatus);
     }
-    profileUtilities.updateFromDefinition(outcome, diffItem, getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffItem), mapHelper, false);
+    profileUtilities.updateFromDefinition(outcome, diffItem, getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffItem), mapHelper, false, getObligationProfiles());
     if (profileUtilities.isExtension(currentBase)) {
       checkNewExtensionSlice(diffItem, outcome.getTypeList());
     }

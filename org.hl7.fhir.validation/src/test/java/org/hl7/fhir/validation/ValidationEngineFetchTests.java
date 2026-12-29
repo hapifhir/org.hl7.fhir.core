@@ -12,6 +12,7 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.validation.IResourceValidator;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -162,8 +163,7 @@ class ValidationEngineFetchTests {
             if (i % 50 == 0 && !expected.equals(compose(copy))) {
               failures.add("content differs");
             }
-            // the validator decorates its copy (e.g. the parents), and changes to a copy must not be seen by the others
-            copy.getChildrenByName("concept").forEach(c -> c.setParentForValidator(copy));
+            // the validator decorates its copy, and changes to a copy must not be seen by the others
             copy.getChildrenByName("concept").get(0).getChildrenByName("code").get(0).setValue("changed");
             copy.removeChild("concept");
           }
@@ -246,13 +246,13 @@ class ValidationEngineFetchTests {
     String unknownUrl = "http://example.org/fhir/CodeSystem/fetch-test-unknown";
     ValidationEngine counting = new ValidationEngine(engine) {
       @Override
-      public Element fetch(IResourceValidator validator, Object appContext, String url) throws IOException {
+      public Element fetch(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws IOException {
         if (TEST_URL.equals(url)) {
           fetches.incrementAndGet();
         } else if (unknownUrl.equals(url)) {
           unknownFetches.incrementAndGet();
         }
-        return super.fetch(validator, appContext, url);
+        return super.fetch(validator, frame, appContext, url);
       }
     };
     String resolve = "'" + TEST_URL + "'.resolve()";

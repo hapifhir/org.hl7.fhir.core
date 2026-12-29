@@ -1,7 +1,7 @@
 {
   "resourceType" : "TerminologyCapabilities",
   "id" : "FhirServer",
-  "url" : "http://tx.hl7.cz/r5/TerminologyCapabilities/tx",
+  "url" : "https://tx.hl7.cz/r5/TerminologyCapabilities/tx",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -11130,6 +11130,14 @@
     "content" : "complete"
   },
   {
+    "uri" : "http://varnomen.hgvs.org",
+    "version" : [{
+      "code" : "2.0",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
     "uri" : "http://www.ada.org/snodent",
     "version" : [{
       "code" : "3.0.0",
@@ -11154,38 +11162,6 @@
     "content" : "complete"
   },
   {
-    "uri" : "http://www.orpha.net",
-    "version" : [{
-      "code" : "2026",
-      "isDefault" : true
-    }],
-    "content" : "complete"
-  },
-  {
-    "uri" : "http://www.orpha.net/classification-level",
-    "version" : [{
-      "code" : "2026",
-      "isDefault" : true
-    }],
-    "content" : "complete"
-  },
-  {
-    "uri" : "http://www.orpha.net/disorder-type",
-    "version" : [{
-      "code" : "2026",
-      "isDefault" : true
-    }],
-    "content" : "complete"
-  },
-  {
-    "uri" : "http://www.orpha.net/total-status",
-    "version" : [{
-      "code" : "2026",
-      "isDefault" : true
-    }],
-    "content" : "complete"
-  },
-  {
     "uri" : "http://www.whocc.no/atc",
     "version" : [{
       "code" : "2025",
@@ -11204,41 +11180,53 @@
   {
     "uri" : "https://ncez.mzcr.cz/nclp/CodeSystem/nclpkomp",
     "version" : [{
-      "code" : "03.02.01",
+      "code" : "03.03.01",
       "isDefault" : true
+    },
+    {
+      "code" : "03.02.01"
     }],
     "content" : "complete"
   },
   {
     "uri" : "https://ncez.mzcr.cz/nclp/CodeSystem/nclpmat",
     "version" : [{
-      "code" : "03.02.01",
+      "code" : "03.03.01",
       "isDefault" : true
     },
     {
       "code" : "03.01.01"
+    },
+    {
+      "code" : "03.02.01"
     }],
     "content" : "complete"
   },
   {
     "uri" : "https://ncez.mzcr.cz/nclp/CodeSystem/nclppol",
     "version" : [{
-      "code" : "03.02.01",
+      "code" : "03.03.01",
       "isDefault" : true
     },
     {
       "code" : "03.01.01"
+    },
+    {
+      "code" : "03.02.01"
     }],
     "content" : "complete"
   },
   {
     "uri" : "https://ncez.mzcr.cz/nclp/CodeSystem/ncmpag",
     "version" : [{
-      "code" : "03.02.01",
+      "code" : "03.03.01",
       "isDefault" : true
     },
     {
       "code" : "03.01.01"
+    },
+    {
+      "code" : "03.02.01"
     }],
     "content" : "complete"
   },
@@ -11277,7 +11265,15 @@
   {
     "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-atc",
     "version" : [{
-      "code" : "20260227",
+      "code" : "20261223",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-cesty",
+    "version" : [{
+      "code" : "20261223",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -11285,7 +11281,23 @@
   {
     "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-formy",
     "version" : [{
-      "code" : "20260227",
+      "code" : "20261223",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-jednotky",
+    "version" : [{
+      "code" : "20261223",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-latky",
+    "version" : [{
+      "code" : "20261223",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -11293,7 +11305,7 @@
   {
     "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-lecivelatky",
     "version" : [{
-      "code" : "20260227",
+      "code" : "20261223",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -11301,7 +11313,23 @@
   {
     "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-lecivepripravky",
     "version" : [{
-      "code" : "20260227",
+      "code" : "20261223",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-obaly",
+    "version" : [{
+      "code" : "20261223",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://sukl.cz/terminology/CodeSystem/dlp-slozenipriznak",
+    "version" : [{
+      "code" : "20261223",
       "isDefault" : true
     }],
     "content" : "complete"
@@ -11309,8 +11337,11 @@
   {
     "uri" : "https://uzis.cz/terminology/CodeSystem/mkn-10",
     "version" : [{
-      "code" : "2025-01",
+      "code" : "2027-01",
       "isDefault" : true
+    },
+    {
+      "code" : "2025-01"
     }],
     "content" : "complete"
   },
@@ -11374,6 +11405,38 @@
     "uri" : "https://www.iana.org/time-zones",
     "version" : [{
       "code" : "20210124",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://www.orpha.net",
+    "version" : [{
+      "code" : "2026",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://www.orpha.net/classification-level",
+    "version" : [{
+      "code" : "2026",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://www.orpha.net/disorder-type",
+    "version" : [{
+      "code" : "2026",
+      "isDefault" : true
+    }],
+    "content" : "complete"
+  },
+  {
+    "uri" : "https://www.orpha.net/total-status",
+    "version" : [{
+      "code" : "2026",
       "isDefault" : true
     }],
     "content" : "complete"

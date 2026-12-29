@@ -61,6 +61,13 @@ public class DateTimeUtil {
 
   }
 
+  /**
+   * The earliest date/time that a date or dateTime could mean, to the given precision (FHIRPath lowBoundary()).
+   * <p>
+   * The precision is the number of digits, as FHIRPath precision() counts them, not the length of the string:
+   * 4 = year, 6 = month, 8 = day, 10 = hour, 12 = minute, 14 = second, 17 = millisecond. Anything else is an error.
+   * From the hour on, the answer has a timezone: the one the value has, or the one that makes it earliest
+   */
   public static String lowBoundaryForDate(String value, int precision) {
     String[] res = splitTimezone(value);
     StringBuilder b = new StringBuilder(res[0]);
@@ -71,7 +78,10 @@ public class DateTimeUtil {
       b.append("-01");
     }
     if (b.length() == 10) {
-      b.append("T00:00");
+      b.append("T00");
+    }
+    if (b.length() == 13) {
+      b.append(":00");
     }
     if (b.length() == 16) {
       b.append(":00");
@@ -80,7 +90,7 @@ public class DateTimeUtil {
       b.append(".000");
     }
     String tz;
-    if (precision <= 10) {
+    if (precision <= 8) {
       tz = "";
     } else {
       tz = Utilities.noString(res[1]) ? defLowTimezone(b.toString()) : res[1];
@@ -131,11 +141,11 @@ public class DateTimeUtil {
     case 4:
       return v.substring(0, 4);
     case 6:
-    case 7:
       return v.substring(0, 7);
     case 8:
-    case 10:
       return v.substring(0, 10);
+    case 10: return v.substring(0, 13);
+    case 12: return v.substring(0, 16);
     case 14: return v.substring(0, 19);
     case 17: return v;
     }
@@ -152,6 +162,10 @@ public class DateTimeUtil {
     throw new FHIRException("Unsupported Time precision for boundary operation: "+precision);
   }
 
+  /**
+   * The latest date/time that a date or dateTime could mean, to the given precision (FHIRPath highBoundary()).
+   * The precision is the number of digits: see lowBoundaryForDate
+   */
   public static String highBoundaryForDate(String value, int precision) {
     String[] res = splitTimezone(value);
     StringBuilder b = new StringBuilder(res[0]);
@@ -162,7 +176,10 @@ public class DateTimeUtil {
       b.append("-"+ dayCount(Integer.parseInt(b.substring(0,4)), Integer.parseInt(b.substring(5,7))));
     }
     if (b.length() == 10) {
-      b.append("T23:59");
+      b.append("T23");
+    }
+    if (b.length() == 13) {
+      b.append(":59");
     }
     if (b.length() == 16) {
       b.append(":59");
@@ -171,7 +188,7 @@ public class DateTimeUtil {
       b.append(".999");
     }
     String tz;
-    if (precision <= 10) {
+    if (precision <= 8) {
       tz = "";
     } else {
       tz = Utilities.noString(res[1]) ? defHighTimezone(b.toString()) : res[1];

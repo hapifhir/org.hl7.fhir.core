@@ -42,6 +42,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.formats.FormatUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
+import org.hl7.fhir.services.conformance.profile.StructureChildren;
 import org.hl7.fhir.services.context.ContextUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
@@ -59,12 +60,11 @@ public class Property {
   private IWorkerContext context;
 	private ElementDefinition definition;
 	private StructureDefinition structure;
-  private ProfileUtilities profileUtilities;
   private TypeRefComponent type;
 
   // Derived metadata, cached on first use. These are pure functions of definition (and, for
   // the namespace, structure), neither of which changes for the life of a Property, and
-  // Property instances are themselves cached per structure/path in ProfileUtilities. Deriving
+  // Property instances are themselves cached per structure/path, for the context (see StructureChildren). Deriving
   // them is not cheap - each one tests for an extension on the ElementDefinition and most then
   // take a substring of the path - and the parsers ask for them once per child per element.
   // Races between threads are benign: two threads compute the same value and store the same
@@ -85,45 +85,22 @@ public class Property {
   private static final Object NULL_TYPE = new Object();
   private volatile Object cachedTypeName; // null: not cached yet
 
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities) {
-		this.context = context;
-		this.definition = definition;
-		this.structure = structure;
-    this.profileUtilities = profileUtilities;
-	}
-
-
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, String type) {
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure) {
     this.context = context;
     this.definition = definition;
     this.structure = structure;
-    this.profileUtilities = profileUtilities;
+  }
+
+  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, String type) {
+    this.context = context;
+    this.definition = definition;
+    this.structure = structure;
     for (TypeRefComponent tr : definition.getTypeList()) {
       if (tr.getWorkingCode().equals(type)) {
         this.type = tr;
       }
     }
   }
-  
-  /**
-   * @deprecated ContextUtilities is deprecated (see why there). Use the constructor without it: it's not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils) {
-    this(context, definition, structure, profileUtilities);
-  }
-
-  /**
-   * @deprecated ContextUtilities is deprecated (see why there). Use the constructor without it: it's not used
-   */
-  @Deprecated
-  public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure, ProfileUtilities profileUtilities, ContextUtilities utils, String type) {
-    this(context, definition, structure, profileUtilities, type);
-  }
-
-	public Property(IWorkerContext context, ElementDefinition definition, StructureDefinition structure) {
-    this(context, definition, structure, new ProfileUtilities(context, null, null));
-	}
 
 	public String getName() {
     String name = cachedName;
@@ -276,7 +253,7 @@ public class Property {
       } else {
         path = path.substring(1);
       }
-      StructureDefinition sd = (url == null || url.equals(structure.getUrl())) ? structure : profileUtilities.findProfileStr(url, structure);
+      StructureDefinition sd = (url == null || url.equals(structure.getUrl())) ? structure : StructureChildren.of(context).findProfileStr(url, structure);
       if (sd == null) {
         throw new Error("Unknown Type in content reference '"+path+"'");        
       }
@@ -501,15 +478,17 @@ public class Property {
 
 
   public List<Property> getChildProperties(String elementName, String statedType) throws FHIRException {
-    String cacheKey = structure.getVUrl()+"#"+definition.getPath()+":"+elementName+"/"+statedType;
-    List<Property> cached = profileUtilities.getCachedPropertyList().get(cacheKey);
+    // what's worked out here is kept for the context, and shared by everything that parses with it
+    StructureChildren structureChildren = StructureChildren.of(context);
+    String cacheKey = childPropertiesKey(structureChildren, elementName, statedType);
+    List<Property> cached = structureChildren.getProperties(cacheKey, structure, definition);
     if (cached != null) {
       return cached;
     }
     ElementDefinition ed = definition;
     StructureDefinition sd = structure;
     boolean isCDA = isCDAElement(structure);
-    SourcedChildDefinitions children = profileUtilities.getChildMap(sd, ed, false);
+    SourcedChildDefinitions children = structureChildren.getChildMap(sd, ed, false, null);
     String url = null;
     org.hl7.fhir.model.core.Element urlSrc = null;
     if (children.getList().isEmpty() || isElementWithOnlyExtension(ed, children.getList())) {
@@ -588,15 +567,64 @@ public class Property {
         sd = context.fetchResource(StructureDefinition.class, url, ExtensionUtilities.getVersionResolutionRules(urlSrc));
         if (sd == null)
           throw new DefinitionException("Unable to find definition '"+url+"' for type '"+t+"' for name '"+elementName+"' on property "+definition.getPath());
-        children = profileUtilities.getChildMap(sd, sd.getSnapshot().getElementList().get(0), false);
+        children = structureChildren.getChildMap(sd, sd.getSnapshot().getElementList().get(0), false, null);
       }
     }
     List<Property> properties = new ArrayList<Property>();
     for (ElementDefinition child : children.getList()) {
-      properties.add(new Property(context, child, sd, this.profileUtilities));
+      properties.add(new Property(context, child, sd));
     }
-    profileUtilities.getCachedPropertyList().put(cacheKey, properties);
-    return properties;
+    // the list that's kept, which is another thread's if it got there first: everyone gets the same Property objects
+    return structureChildren.keepProperties(cacheKey, structure, definition, properties);
+  }
+
+  // Whether the answer of getChildProperties depends on the name of the element, or on the type it states (an
+  // xsi:type): worked out once, from the definitions. 0 = not yet worked out, 1 = no, 2 = yes. (As for the other
+  // cached fields, a race between threads is benign: they work out the same thing)
+  private byte cachedNameMatters;
+  private byte cachedStatedTypeMatters;
+
+  /**
+   * What the child properties of this element are kept under: the element, and whichever of the element's name and
+   * its stated type the answer depends on - and only those. The name and the stated type come from the content
+   * being parsed, so they must not be part of the key when the answer doesn't depend on them: every different value
+   * would be kept, for the life of the context. (When the answer does depend on one of them, it has to be one that
+   * the definitions allow, or nothing is kept.) Null if the structure has no url, so there's nothing to keep it under.
+   *
+   * This follows how getChildProperties chooses the type; they have to agree
+   */
+  private String childPropertiesKey(StructureChildren structureChildren, String elementName, String statedType) {
+    if (!structure.hasUrl()) {
+      return null;
+    }
+    if (cachedNameMatters == 0) {
+      boolean nameMatters = false;
+      boolean statedTypeMatters = false;
+      SourcedChildDefinitions children = structureChildren.getChildMap(structure, definition, false, null);
+      boolean usesType = children.getList().isEmpty() || isElementWithOnlyExtension(definition, children.getList());
+      if (usesType && !definition.getTypeList().isEmpty()) {
+        boolean isCDA = isCDAElement(structure);
+        String t = definition.getTypeList().get(0).getWorkingCode();
+        boolean all = true;
+        for (TypeRefComponent tr : definition.getTypeList()) {
+          if (!tr.getWorkingCode().equals(t)) {
+            all = false;
+            break;
+          }
+        }
+        if (definition.hasRepresentation(PropertyRepresentation.TYPEATTR) || isCDA) {
+          // the stated type is used when the types differ, and for CDA whenever there is one
+          statedTypeMatters = !all || isCDA;
+        } else {
+          // the type comes from the name when the types differ (a choice: valueString, valueQuantity...)
+          nameMatters = !all;
+        }
+      }
+      cachedStatedTypeMatters = (byte) (statedTypeMatters ? 2 : 1);
+      cachedNameMatters = (byte) (nameMatters ? 2 : 1);
+    }
+    return structure.getVUrl()+"#"+(definition.hasId() ? definition.getId() : definition.getPath())
+        +(cachedNameMatters == 2 ? ":"+elementName : "")+(cachedStatedTypeMatters == 2 ? "/"+statedType : "");
   }
 
   private StructureDefinition findAncestor(String type, StructureDefinition sdt) {
@@ -622,7 +650,8 @@ public class Property {
   protected List<Property> getChildProperties(TypeDetails type) throws DefinitionException {
     ElementDefinition ed = definition;
     StructureDefinition sd = structure;
-    SourcedChildDefinitions children = profileUtilities.getChildMap(sd, ed, false);
+    StructureChildren structureChildren = StructureChildren.of(context);
+    SourcedChildDefinitions children = structureChildren.getChildMap(sd, ed, false, null);
     if (children.getList().isEmpty()) {
       // ok, find the right definitions
       String t = null;
@@ -652,12 +681,12 @@ public class Property {
         sd = context.fetchResource(StructureDefinition.class, t, ExtensionUtilities.getVersionResolutionRulesBase(tSrc) );
         if (sd == null)
           throw new DefinitionException("Unable to find class '"+t+"' for name '"+ed.getPath()+"' on property "+definition.getPath());
-        children = profileUtilities.getChildMap(sd, sd.getSnapshot().getElementList().get(0), false);
+        children = structureChildren.getChildMap(sd, sd.getSnapshot().getElementList().get(0), false, null);
       }
     }
     List<Property> properties = new ArrayList<Property>();
     for (ElementDefinition child : children.getList()) {
-      properties.add(new Property(context, child, sd, this.profileUtilities));
+      properties.add(new Property(context, child, sd));
     }
     return properties;
   }
@@ -789,10 +818,6 @@ public class Property {
   @Deprecated
   public ContextUtilities getContextUtils() {
     return new ContextUtilities(context);
-  }
-
-  public ProfileUtilities getUtils() {
-    return profileUtilities;
   }
 
   public boolean isJsonPrimitiveChoice() {

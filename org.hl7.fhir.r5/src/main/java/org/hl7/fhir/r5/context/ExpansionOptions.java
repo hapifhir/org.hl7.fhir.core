@@ -5,6 +5,11 @@ import lombok.Setter;
 import lombok.With;
 
 public class ExpansionOptions {
+  /**
+   * Whether the terminology cache can be used for this expansion. If it can, an expansion that's in the cache is
+   * returned without working it out (or asking a server) again, and one that isn't is put there. If it can't
+   * (the default), the cache is left alone altogether: it isn't looked in, and the expansion isn't put in it
+   */
   @Getter @Setter @With
   private boolean cacheOk;
 

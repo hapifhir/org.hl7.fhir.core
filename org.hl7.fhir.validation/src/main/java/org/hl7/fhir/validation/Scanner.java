@@ -16,7 +16,6 @@ import org.hl7.fhir.services.renderers.utils.RenderingContext;
 import org.hl7.fhir.services.renderers.utils.RenderingContext.GenerationRules;
 import org.hl7.fhir.services.renderers.utils.ResourceWrapper;
 import org.hl7.fhir.services.utilities.StructureDefinitionUtilities;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
@@ -90,7 +89,7 @@ public class Scanner {
       try {
         log.info("Validate " + ref);
         messages.clear();
-        e = getValidator().validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
+        e = getValidator().validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType());
         res.add(new ScanOutputItem(ref.getRef(), null, null, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
       } catch (Exception ex) {
         res.add(new ScanOutputItem(ref.getRef(), null, null, exceptionToOutcome(ex)));
@@ -109,7 +108,7 @@ public class Scanner {
                 try {
                   log.info("Validate " + ref + " against " + sd.getUrl());
                   messages.clear();
-                  validator.validate(new ValidationFrame(settings, new ValidatorSession(), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
+                  validator.validate(new ValidationFrame(new ValidatorSession(settings), messages), new ByteArrayInputStream(cnt.getFocus().getBytes()), cnt.getCntType(), Collections.singletonList(sd));
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, ValidatorUtils.messagesToOutcome(messages, getContext(), getFhirPathEngine())));
                 } catch (Exception ex) {
                   res.add(new ScanOutputItem(ref.getRef(), ig, sd, exceptionToOutcome(ex)));

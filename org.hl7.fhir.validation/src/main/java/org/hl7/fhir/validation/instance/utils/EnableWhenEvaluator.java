@@ -41,6 +41,7 @@ import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FHIRConstant;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.validation.instance.type.QuestionnaireValidator.QuestionnaireWithContext;
@@ -269,15 +270,18 @@ public class EnableWhenEvaluator {
    */
   public ExpressionOutcome evaluateExpression(ValidationContext hostContext, QuestionnaireItemComponent qitem, QStack qstack, FHIRPathEngine engine, Base focus, String expr) {
     List<String> unresolved = new ArrayList<>();
+    // the call's FHIRPath frame (the outer evaluation's, if this is inside one): the expression and the variables it
+    // uses are parsed and evaluated with the call's FHIRPath settings, not the engine's
+    FHIRPathEvaluationFrame frame = hostContext.getFHIRPathFrame(engine);
     try {
-      Map<String, List<Base>> variables = collectVariables(hostContext, qitem, qstack, engine, unresolved);
-      ExpressionNode node = engine.parse(expr);
+      Map<String, List<Base>> variables = collectVariables(hostContext, frame, qitem, qstack, engine, unresolved);
+      ExpressionNode node = engine.parse(frame, expr);
       Set<String> missing = new LinkedHashSet<>();
       findUnsuppliableVariables(node, variables.keySet(), collectDefinedVariableNames(node, new LinkedHashSet<>()), missing);
       if (!missing.isEmpty()) {
         return ExpressionOutcome.notEvaluated(describeMissing(missing, unresolved));
       }
-      return ExpressionOutcome.evaluated(engine.evaluateToBoolean(hostContext, qstack.a, qstack.a, focus, node, variables));
+      return ExpressionOutcome.evaluated(engine.evaluateToBoolean(hostContext, frame, qstack.a, qstack.a, focus, node, variables));
     } catch (FHIRException e) {
       // a FHIRPath problem - the expression, or something it referred to, could not be evaluated.
       // Deliberately not catching Exception: anything else here is a bug in this code, and must
@@ -392,7 +396,7 @@ public class EnableWhenEvaluator {
    * whole check: it may be one the expression never touches. If the expression does touch it, the
    * expression itself will fail, and the names collected here go into the message.
    */
-  private Map<String, List<Base>> collectVariables(ValidationContext hostContext, QuestionnaireItemComponent qitem, QStack qstack, FHIRPathEngine engine, List<String> unresolved) {
+  private Map<String, List<Base>> collectVariables(ValidationContext hostContext, FHIRPathEvaluationFrame frame, QuestionnaireItemComponent qitem, QStack qstack, FHIRPathEngine engine, List<String> unresolved) {
     // a launch context is what a name falls back to when the questionnaire does not define a
     // variable of that name itself, so seed with them and let any variable declaration shadow one
     Map<String, List<Base>> variables = new LinkedHashMap<>(qstack.getLaunchContexts());
@@ -404,29 +408,29 @@ public class EnableWhenEvaluator {
       variables.put("qitem", new ArrayList<>(List.of(qitem)));
     }
     if (qstack.getQ() != null && qstack.getQ().q() != null) {
-      addVariables(hostContext, qstack.getQ().q().getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
+      addVariables(hostContext, frame, qstack.getQ().q().getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
     }
     for (QuestionnaireAnswerPair pair : qstack) {
       if (pair.getQ() != null) {
-        addVariables(hostContext, pair.getQ().getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
+        addVariables(hostContext, frame, pair.getQ().getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
       }
     }
     if (qitem != null) {
-      addVariables(hostContext, qitem.getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
+      addVariables(hostContext, frame, qitem.getExtensionsByUrl(ExtensionDefinitions.EXT_VARIABLE), qstack.a, engine, variables, unresolved);
     }
     return variables;
   }
 
-  private void addVariables(ValidationContext hostContext, List<Extension> exts, Element base, FHIRPathEngine engine, Map<String, List<Base>> variables, List<String> unresolved) {
+  private void addVariables(ValidationContext hostContext, FHIRPathEvaluationFrame frame, List<Extension> exts, Element base, FHIRPathEngine engine, Map<String, List<Base>> variables, List<String> unresolved) {
     for (Extension ext : exts) {
       if (ext.getValue() instanceof Expression) {
         Expression expr = (Expression) ext.getValue();
         if (expr.hasName() && expr.hasExpression() && "text/fhirpath".equals(expr.getLanguage())) {
           try {
-            ExpressionNode node = engine.parse(expr.getExpression());
+            ExpressionNode node = engine.parse(frame, expr.getExpression());
             // a name declared twice at the same level is the questionnaire's problem, not ours; the
             // map keeps the last one, which is also what shadowing does for the nested case
-            variables.put(expr.getName(), engine.evaluate(hostContext, base, base, base, node, new LinkedHashMap<>(variables)));
+            variables.put(expr.getName(), engine.evaluate(hostContext, frame, base, base, base, node, new LinkedHashMap<>(variables)));
             unresolved.remove(expr.getName());
           } catch (FHIRException e) {
             variables.remove(expr.getName());

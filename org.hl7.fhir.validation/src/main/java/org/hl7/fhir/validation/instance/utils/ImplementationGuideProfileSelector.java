@@ -34,18 +34,16 @@ import java.util.*;
  *
  * (An IG can also map profiles to resources with the profile-mapping extension; no IG does that yet, so it is ignored.)
  *
- * What an IG contributes is worked out once per IG and kept: the IGs don't change while a validator is in use.
+ * The selector itself keeps nothing, so one can be used from any number of threads. What an IG contributes - the
+ * profiles that constrain a code, and what each requires of it - is kept with the context, as an analysis, so it is
+ * worked out once for each IG (an invariant can ask for every entry of a Bundle), and goes when the definitions change.
+ * If the context can't keep an analysis, it's worked out each time.
  */
 public class ImplementationGuideProfileSelector {
 
   private static final String[] CODE_ELEMENTS = { "code", "vaccineCode", "medication" };
 
   private final IWorkerContext context;
-
-  private final Map<ImplementationGuide, List<ImplementationGuide>> closures = new IdentityHashMap<>();
-  private final Map<ImplementationGuide, List<StructureDefinition>> igProfiles = new IdentityHashMap<>();
-  private final Map<StructureDefinition, List<CodeConstraint>> constraints = new IdentityHashMap<>();
-  private List<StructureDefinition> allProfiles;
 
   public ImplementationGuideProfileSelector(IWorkerContext context) {
     this.context = context;
@@ -70,25 +68,98 @@ public class ImplementationGuideProfileSelector {
    * The profiles the IG makes apply to the resource, each once
    */
   public List<StructureDefinition> profilesFor(ImplementationGuide ig, Base resource, ValidationOptions options) {
-    Map<String, StructureDefinition> result = new LinkedHashMap<>();
+    List<StructureDefinition> result = new ArrayList<>();
     String type = resource.fhirType();
     List<CodeableConcept> codes = null;
+    for (Candidate c : candidates(ig)) {
+      if (type.equals(c.profile.getType())) {
+        if (codes == null) {
+          codes = codes(resource);
+        }
+        if (meetsAll(c.constraints, codes, options)) {
+          result.add(c.profile);
+        }
+      }
+    }
+    return result;
+  }
+
+  // --- what an IG contributes --------------------------------------------------------------
+
+  /** a profile that constrains the code of its resource, and what it requires of the code. Not changed once made */
+  private static class Candidate {
+    private final StructureDefinition profile;
+    private final List<CodeConstraint> constraints;
+
+    private Candidate(StructureDefinition profile, List<CodeConstraint> constraints) {
+      this.profile = profile;
+      this.constraints = constraints;
+    }
+  }
+
+  /** the candidates of an IG (and the IGs it depends on), and the IG object they were worked out for */
+  private static class Selection {
+    private final ImplementationGuide ig;
+    private final List<Candidate> candidates;
+
+    private Selection(ImplementationGuide ig, List<Candidate> candidates) {
+      this.ig = ig;
+      this.candidates = candidates;
+    }
+  }
+
+  /** what's kept with the context (as an analysis): the selection for each IG that has been asked about, by its url and version */
+  private static class Selections {
+    private final Map<String, Selection> byIg = new java.util.concurrent.ConcurrentHashMap<>();
+  }
+
+  private Selections selections() {
+    if (!context.canStoreAnalysis()) {
+      return null;
+    }
+    Object stored = context.retrieveAnalysis(Selections.class);
+    if (stored instanceof Selections) {
+      return (Selections) stored;
+    }
+    context.storeAnalysis(Selections.class, new Selections(), context.getDefinitionsVersion());
+    // another thread may have stored one at the same time (or the definitions changed): use whichever one the context has now
+    stored = context.retrieveAnalysis(Selections.class);
+    return stored instanceof Selections ? (Selections) stored : null;
+  }
+
+  /**
+   * Every profile the IG, or an IG it depends on, has that constrains a code, each once. Kept with the context,
+   * and used again only for the same ImplementationGuide object
+   */
+  private List<Candidate> candidates(ImplementationGuide ig) {
+    Selections kept = selections();
+    String key = ig.hasUrl() ? ig.getVersionedUrl() : null;
+    if (kept != null && key != null) {
+      Selection s = kept.byIg.get(key);
+      if (s != null && s.ig == ig) {
+        return s.candidates;
+      }
+    }
+    Map<String, Candidate> found = new LinkedHashMap<>();
+    List<StructureDefinition> all = null; // every profile in the context: listed once, if an IG from a package needs it
     for (ImplementationGuide g : closure(ig)) {
-      for (StructureDefinition sd : profilesOf(g)) {
-        if (type.equals(sd.getType()) && !result.containsKey(sd.getVersionedUrl())) {
+      if (all == null && g.getSourcePackage() != null) {
+        all = allProfiles();
+      }
+      for (StructureDefinition sd : profilesOf(g, all)) {
+        if (!found.containsKey(sd.getVersionedUrl())) {
           List<CodeConstraint> cl = codeConstraints(sd);
           if (!cl.isEmpty()) {
-            if (codes == null) {
-              codes = codes(resource);
-            }
-            if (meetsAll(cl, codes, options)) {
-              result.put(sd.getVersionedUrl(), sd);
-            }
+            found.put(sd.getVersionedUrl(), new Candidate(sd, cl));
           }
         }
       }
     }
-    return new ArrayList<>(result.values());
+    List<Candidate> list = List.copyOf(found.values());
+    if (kept != null && key != null) {
+      kept.byIg.put(key, new Selection(ig, list));
+    }
+    return list;
   }
 
   // --- finding IGs -------------------------------------------------------------------------
@@ -120,13 +191,9 @@ public class ImplementationGuideProfileSelector {
 
   /** the IG and the IGs it depends on, recursively, as far as they are loaded */
   private List<ImplementationGuide> closure(ImplementationGuide ig) {
-    List<ImplementationGuide> list = closures.get(ig);
-    if (list == null) {
-      list = new ArrayList<>();
-      Set<ImplementationGuide> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-      addToClosure(ig, list, seen);
-      closures.put(ig, list);
-    }
+    List<ImplementationGuide> list = new ArrayList<>();
+    Set<ImplementationGuide> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+    addToClosure(ig, list, seen);
     return list;
   }
 
@@ -149,55 +216,51 @@ public class ImplementationGuideProfileSelector {
 
   /**
    * The profiles an IG defines: those from its package, or, when it wasn't loaded from a package, the
-   * StructureDefinitions its definition lists
+   * StructureDefinitions its definition lists. all is every profile in the context (see allProfiles), which is only
+   * needed, and so only given, for an IG that came from a package
    */
-  private List<StructureDefinition> profilesOf(ImplementationGuide ig) {
-    List<StructureDefinition> list = igProfiles.get(ig);
-    if (list == null) {
-      list = new ArrayList<>();
-      PackageInformation pi = ig.getSourcePackage();
-      if (pi != null) {
-        for (StructureDefinition sd : allProfiles()) {
-          PackageInformation spi = sd.getSourcePackage();
-          if (spi != null && pi.getId() != null && pi.getId().equals(spi.getId()) && Utilities.noString(pi.getVersion()) == Utilities.noString(spi.getVersion())
-              && (Utilities.noString(pi.getVersion()) || pi.getVersion().equals(spi.getVersion()))) {
+  private List<StructureDefinition> profilesOf(ImplementationGuide ig, List<StructureDefinition> all) {
+    List<StructureDefinition> list = new ArrayList<>();
+    PackageInformation pi = ig.getSourcePackage();
+    if (pi != null) {
+      for (StructureDefinition sd : all) {
+        PackageInformation spi = sd.getSourcePackage();
+        if (spi != null && pi.getId() != null && pi.getId().equals(spi.getId()) && Utilities.noString(pi.getVersion()) == Utilities.noString(spi.getVersion())
+            && (Utilities.noString(pi.getVersion()) || pi.getVersion().equals(spi.getVersion()))) {
+          list.add(sd);
+        }
+      }
+    } else {
+      String base = ig.hasUrl() && ig.getUrl().contains("/ImplementationGuide/") ? ig.getUrl().substring(0, ig.getUrl().indexOf("/ImplementationGuide/")) : null;
+      for (ImplementationGuideDefinitionResourceComponent r : ig.getDefinition().getResourceList()) {
+        String ref = r.getReference().getReference();
+        if (base != null && ref != null && ref.startsWith("StructureDefinition/")) {
+          StructureDefinition sd = context.fetchResource(StructureDefinition.class, base + "/" + ref, VersionResolutionRules.defaultRule());
+          if (sd != null && sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.hasSnapshot()) {
             list.add(sd);
           }
         }
-      } else {
-        String base = ig.hasUrl() && ig.getUrl().contains("/ImplementationGuide/") ? ig.getUrl().substring(0, ig.getUrl().indexOf("/ImplementationGuide/")) : null;
-        for (ImplementationGuideDefinitionResourceComponent r : ig.getDefinition().getResourceList()) {
-          String ref = r.getReference().getReference();
-          if (base != null && ref != null && ref.startsWith("StructureDefinition/")) {
-            StructureDefinition sd = context.fetchResource(StructureDefinition.class, base + "/" + ref, VersionResolutionRules.defaultRule());
-            if (sd != null && sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.hasSnapshot()) {
-              list.add(sd);
-            }
-          }
-        }
       }
-      igProfiles.put(ig, list);
     }
     return list;
   }
 
+  /** every profile in the context that has a snapshot */
   private List<StructureDefinition> allProfiles() {
-    if (allProfiles == null) {
-      allProfiles = new ArrayList<>();
-      for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
-        if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
-          if (!sd.hasSnapshot()) {
-            // fetching it by url is what makes the context generate its snapshot
-            StructureDefinition f = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl(), VersionResolutionRules.defaultRule());
-            sd = f != null ? f : sd;
-          }
-          if (sd.hasSnapshot()) {
-            allProfiles.add(sd);
-          }
+    List<StructureDefinition> list = new ArrayList<>();
+    for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
+      if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
+        if (!sd.hasSnapshot()) {
+          // fetching it by url is what makes the context generate its snapshot
+          StructureDefinition f = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl(), VersionResolutionRules.defaultRule());
+          sd = f != null ? f : sd;
+        }
+        if (sd.hasSnapshot()) {
+          list.add(sd);
         }
       }
     }
-    return allProfiles;
+    return list;
   }
 
   // --- constraints on the code -------------------------------------------------------------
@@ -219,29 +282,25 @@ public class ImplementationGuideProfileSelector {
 
   /** the rules a profile makes about the resource's code; empty if it makes none */
   private List<CodeConstraint> codeConstraints(StructureDefinition sd) {
-    List<CodeConstraint> list = constraints.get(sd);
-    if (list == null) {
-      list = new ArrayList<>();
-      String type = sd.getType();
-      List<String> conceptPaths = new ArrayList<>();
-      for (String n : CODE_ELEMENTS) {
-        if ("medication".equals(n)) {
-          conceptPaths.add(type + ".medication[x]");
-          conceptPaths.add(type + ".medication.concept");
-        } else {
-          conceptPaths.add(type + "." + n);
-        }
+    List<CodeConstraint> list = new ArrayList<>();
+    String type = sd.getType();
+    List<String> conceptPaths = new ArrayList<>();
+    for (String n : CODE_ELEMENTS) {
+      if ("medication".equals(n)) {
+        conceptPaths.add(type + ".medication[x]");
+        conceptPaths.add(type + ".medication.concept");
+      } else {
+        conceptPaths.add(type + "." + n);
       }
-      List<ElementDefinition> elements = sd.getSnapshot().getElementList();
-      for (ElementDefinition ed : elements) {
-        String path = ed.getPath();
-        if (conceptPaths.contains(path) && (!ed.hasSliceName() || path.endsWith("[x]"))) {
-          addConceptConstraints(list, ed);
-        } else if (path.endsWith(".coding") && conceptPaths.contains(path.substring(0, path.length() - 7)) && ed.hasSliceName() && ed.getMin() >= 1) {
-          addSliceConstraints(list, ed, elements);
-        }
+    }
+    List<ElementDefinition> elements = sd.getSnapshot().getElementList();
+    for (ElementDefinition ed : elements) {
+      String path = ed.getPath();
+      if (conceptPaths.contains(path) && (!ed.hasSliceName() || path.endsWith("[x]"))) {
+        addConceptConstraints(list, ed);
+      } else if (path.endsWith(".coding") && conceptPaths.contains(path.substring(0, path.length() - 7)) && ed.hasSliceName() && ed.getMin() >= 1) {
+        addSliceConstraints(list, ed, elements);
       }
-      constraints.put(sd, list);
     }
     return list;
   }

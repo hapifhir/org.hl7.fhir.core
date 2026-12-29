@@ -2602,6 +2602,18 @@ public class FHIRPathEngine {
     }
   }
 
+  /**
+   * The result of lowBoundary() or highBoundary() on a date or dateTime, as a dateTime. A boundary to the hour or
+   * the minute can't be made into a dateTime directly (FHIR has no dateTime that stops at the hour or the minute),
+   * so anything with a time is made the way a constant in an expression is
+   */
+  private Base dateBoundary(ExecutionContext context, ExpressionNode expr, String value) {
+    if (value.contains("T")) {
+      return processDateConstant(context, value, expr);
+    }
+    return new DateTimeType(value).noExtensions();
+  }
+
   private Base processDateConstant(ExecutionContext context, String value, ExpressionNode expr) throws PathEngineException {
     String date = null;
     String time = null;
@@ -5938,9 +5950,9 @@ public class FHIRPathEngine {
         result.add(new DecimalType(Utilities.lowBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("date")) {
-      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)).noExtensions());
+      result.add(dateBoundary(context, expr, DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 8 : precision)));
     } else if (base.hasType("dateTime")) {
-      result.add(new DateTimeType(DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)).noExtensions());
+      result.add(dateBoundary(context, expr, DateTimeUtil.lowBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)));
     } else if (base.hasType("time")) {
       result.add(new TimeType(DateTimeUtil.lowBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)).noExtensions());
     } else if (base.hasType("Quantity")) {
@@ -5984,9 +5996,9 @@ public class FHIRPathEngine {
         result.add(new DecimalType(Utilities.highBoundaryForDecimal(base.primitiveValue(), precision == null ? 8 : precision)).noExtensions());
       }
     } else if (base.hasType("date")) {
-      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 10 : precision)).noExtensions());
+      result.add(dateBoundary(context, expr, DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 8 : precision)));
     } else if (base.hasType("dateTime")) {
-      result.add(new DateTimeType(DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)).noExtensions());
+      result.add(dateBoundary(context, expr, DateTimeUtil.highBoundaryForDate(base.primitiveValue(), precision == null ? 17 : precision)));
     } else if (base.hasType("time")) {
       result.add(new TimeType(DateTimeUtil.highBoundaryForTime(base.primitiveValue(), precision == null ? 9 : precision)).noExtensions());
     } else if (base.hasType("Quantity")) {

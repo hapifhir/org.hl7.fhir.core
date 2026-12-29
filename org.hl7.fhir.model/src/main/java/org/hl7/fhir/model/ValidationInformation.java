@@ -5,7 +5,10 @@ import org.hl7.fhir.model.core.StructureDefinition;
 
 /**
  * Post Validation Information
- * Added by the validator during validation, retained for interest
+ * Added by the validator during validation, retained for interest: that the content was matched to a definition
+ * in a profile, why, and whether it's valid against it (false until the validator has finished checking).
+ *
+ * What was matched never changes, and valid can be set and read from any thread (see Base.addDefinition)
  *
  */
 public class ValidationInformation {
@@ -42,11 +45,11 @@ public class ValidationInformation {
     }
   }
 
-  private StructureDefinition structure;
-  private ElementDefinition definition;
-  private ValidationReason reason;
-  private ProfileSource source;
-  private boolean valid;
+  private final StructureDefinition structure;
+  private final ElementDefinition definition;
+  private final ValidationReason reason;
+  private final ProfileSource source;
+  private volatile boolean valid;
 
   public ValidationInformation(StructureDefinition structure, ElementDefinition definition, ValidationMode mode) {
     super();

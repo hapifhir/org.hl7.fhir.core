@@ -35,7 +35,6 @@ import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FunctionDetails;
 import org.hl7.fhir.services.fhirpath.IHostApplicationServices;
 import org.hl7.fhir.services.fhirpath.TypeDetails;
-import org.hl7.fhir.services.validation.ValidatorSession;
 import org.hl7.fhir.services.validation.constants.BestPracticeWarningLevel;
 import org.hl7.fhir.services.validation.constants.BindingKind;
 import org.hl7.fhir.services.validation.constants.ContainedReferenceValidationPolicy;
@@ -69,6 +68,7 @@ import org.hl7.fhir.validation.IgLoader;
 import org.hl7.fhir.validation.IgLoader.IDirectPackageProvider;
 import org.hl7.fhir.validation.ValidationEngine;
 import org.hl7.fhir.validation.ValidationFrame;
+import org.hl7.fhir.validation.ValidatorSession;
 import org.hl7.fhir.validation.ValidatorSettings;
 import org.hl7.fhir.validation.ValidatorUtils;
 import org.hl7.fhir.validation.instance.InstanceValidator;
@@ -215,6 +215,8 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
   private static InstanceValidator reusedOldValidator;
   private static ValidatorSettings reusedOldSettings;
   private static ValidatorSession reusedSession;
+  /** the settings of the shared session: the settings of each test are copied into them, as for reusedOldSettings */
+  private static ValidatorSettings reusedSessionSettings;
 
   private static void dropReusedValidators() {
     reusedEngine = null;
@@ -225,6 +227,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       reusedSession.close();
     }
     reusedSession = null;
+    reusedSessionSettings = null;
   }
 
   public ValidationTests(String name, JsonObject content, String suite, String suiteVersion) throws IOException {
@@ -337,7 +340,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     InstanceValidator val = vCurr.getValidator(fmt);
     settings = vCurr.getValidatorSettings();
-    session = new ValidatorSession(); // one for the test, as the validator once had
+    session = new ValidatorSession(settings); // one for the test, as the validator once had
     settings.setWantCheckSnapshotUnchanged(true);
     settings.setBpWarnings(BestPracticeWarningLevel.Ignore);
     settings.setDebug(false);
@@ -573,7 +576,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     if (content.has("logical") == false) {
       settings.setAssumeValidRestReferences(content.has("assumeValidRestReferences") ? content.get("assumeValidRestReferences").getAsBoolean() : false);
       logOutput(String.format("Start Validating (%d to set up)", (System.nanoTime() - setup) / 1000000));
-      ValidationFrame frame = new ValidationFrame(settings, session, errors);
+      ValidationFrame frame = new ValidationFrame(session, errors);
       // the content is an example (e.g. an example in an IG): what IResourceValidator.setExample says
       frame.setExample(content.has("example") && "true".equals(content.get("example").getAsString()));
       sealBeforeValidating();
@@ -592,16 +595,17 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
         Element exp = Manager.parseSingle(val.getContext(), new ByteArrayInputStream(cnt), fmt);
         MatchetypeValidator mv = new MatchetypeValidator(val.getFHIRPathEngine());
         List<ValidationMessage> mtErrors = new ArrayList<ValidationMessage>();
-        mv.compare(mtErrors, "$", exp, res);
+        mv.compare(frame, mtErrors, "$", exp, res);
         checkOutcomes(mtErrors, mtInfo, "matchetype", null, name, suppress);
       }
       if (content.has("scoring")) {
         JsonObject scoring = content.getAsJsonObject("scoring");
         StructureDefinition profile = val.getContext().fetchResource(StructureDefinition.class, scoring.get("profile").getAsString(), VersionResolutionRules.defaultRule());
         List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-        Element scoringRes = val.validate(new ValidationFrame(settings, session, errorsProfile), new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
+        ValidationFrame scoringFrame = new ValidationFrame(session, errorsProfile);
+        Element scoringRes = val.validate(scoringFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(profile));
         ScoringEngine engine = new ScoringEngine(val.getContext(), val.getFHIRPathEngine());
-        ScoreOutcome score = engine.generateScores(profile, scoringRes);
+        ScoreOutcome score = engine.generateScores(scoringFrame, profile, scoringRes);
         for (RuleScore rule : score.getRules()) {
           System.out.println(rule.summary());
         }
@@ -654,7 +658,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       settings.setAssumeValidRestReferences(profile.has("assumeValidRestReferences") ? profile.get("assumeValidRestReferences").getAsBoolean() : false);
       List<ValidationMessage> errorsProfile = new ArrayList<ValidationMessage>();
-      ValidationFrame profileFrame = new ValidationFrame(settings, session, errorsProfile);
+      ValidationFrame profileFrame = new ValidationFrame(session, errorsProfile);
       sealBeforeValidating();
       val.validate(profileFrame, new ByteArrayInputStream(testCaseContent), fmt, asSdList(sd));
       logOutput(profileFrame.reportTimes());
@@ -693,7 +697,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
       List<ValidationMessage> errorsLogical = new ArrayList<ValidationMessage>();
       sealBeforeValidating();
-      Element le = val.validate(new ValidationFrame(settings, session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
+      Element le = val.validate(new ValidationFrame(session, errorsLogical), new ByteArrayInputStream(testCaseContent), fmt, profiles);
       if (logical.has("expressions")) {
         FHIRPathEngine fp = new FHIRPathEngine(val.getContext());
         for (JsonElement e : logical.getAsJsonArray("expressions")) {
@@ -788,7 +792,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     List<String> failures = new ArrayList<>();
 
     // a new validator, used through the old API: it holds the settings and the session
-    InstanceValidator oldVal = new InstanceValidator(vCurr.getContext(), null, null, new ValidatorSession(), settings);
+    InstanceValidator oldVal = new InstanceValidator(vCurr.getContext(), null, null, null, settings);
     setUpValidator(oldVal, fetcher, advisor);
     List<ValidationMessage> oldErrors = new ArrayList<>();
     oldVal.validate(null, oldErrors, new ByteArrayInputStream(testCaseContent), fmt);
@@ -804,13 +808,13 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     }
     setUpValidator(reusedValidator, fetcher, advisor);
     List<ValidationMessage> reusedErrors = new ArrayList<>();
-    reusedValidator.validate(new ValidationFrame(settings, new ValidatorSession(), reusedErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    reusedValidator.validate(new ValidationFrame(new ValidatorSession(settings), reusedErrors), new ByteArrayInputStream(testCaseContent), fmt);
     compareModes(failures, "reused", baseMessages, reusedErrors);
 
     // the shared validator that is used through the old API: one validator, one session, for all the tests
     if (reusedOldValidator == null) {
       reusedOldSettings = new ValidatorSettings();
-      reusedOldValidator = new InstanceValidator(reusedEngine.getContext(), null, null, new ValidatorSession(), reusedOldSettings);
+      reusedOldValidator = new InstanceValidator(reusedEngine.getContext(), null, null, null, reusedOldSettings);
     }
     copySettings(settings, reusedOldSettings);
     setUpValidator(reusedOldValidator, fetcher, advisor);
@@ -820,10 +824,12 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
 
     // the shared validator, with the session that all the tests share
     if (reusedSession == null) {
-      reusedSession = new ValidatorSession();
+      reusedSessionSettings = new ValidatorSettings();
+      reusedSession = new ValidatorSession(reusedSessionSettings);
     }
+    copySettings(settings, reusedSessionSettings);
     List<ValidationMessage> sessionErrors = new ArrayList<>();
-    reusedValidator.validate(new ValidationFrame(settings, reusedSession, sessionErrors), new ByteArrayInputStream(testCaseContent), fmt);
+    reusedValidator.validate(new ValidationFrame(reusedSession, sessionErrors), new ByteArrayInputStream(testCaseContent), fmt);
     compareModes(failures, "reused-session", baseMessages, sessionErrors);
 
     if (!failures.isEmpty()) {
@@ -1310,7 +1316,7 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
     InstanceValidator val = new InstanceValidator(vCurr.getContext(), null, null);
     List<ValidationMessage> valerrors = new ArrayList<ValidationMessage>();
     if (item instanceof Resource) {
-      val.validate(new ValidationFrame(settings, session, appContext, valerrors), (Resource) item, url);
+      val.validate(new ValidationFrame(session, appContext, valerrors), (Resource) item, url);
       boolean ok = true;
       for (ValidationMessage v : valerrors)
         ok = ok && !v.getLevel().isError();

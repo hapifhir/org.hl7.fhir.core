@@ -1437,6 +1437,23 @@ public class BaseWorkerContextTests {
     return b.toString();
   }
 
+  /** cacheOk = false leaves the cache alone altogether: the expansion isn't looked for in it, and isn't put in it either */
+  @Test
+  void testAnExpansionThatMayNotUseTheCacheLeavesItAlone() throws Exception {
+    SimpleWorkerContext ctxt = localContext();
+    ctxt.cacheResource(hierarchy(true));
+    ValueSet vs = usesCs();
+    ctxt.cacheResource(vs);
+    ValueSetExpansionOutcome first = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNotNull(first.getValueset(), first.getError());
+    ValueSetExpansionOutcome second = ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs);
+    assertNotSame(first, second, "worked out again");
+    ValueSetExpansionOutcome third = ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs);
+    assertNotSame(second, third, "the one that couldn't use the cache wasn't put in it");
+    assertSame(third, ctxt.expandVS(new ExpansionOptions().withCacheOk(true), vs), "from the cache");
+    assertNotSame(third, ctxt.expandVS(new ExpansionOptions().withCacheOk(false), vs), "and the cache isn't looked in");
+  }
+
   @Test
   void testAnExpansionFollowsTheDefinition() throws Exception {
     SimpleWorkerContext ctxt = localContext();
