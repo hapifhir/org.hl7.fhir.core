@@ -207,7 +207,7 @@ public class ParametersValidator extends BaseValidator {
         }
         break;
       case RESOURCE:
-        if (hint(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, rType != null, I18nConstants.PARAMETERS_STD_NO_RESOURCE, name)) {
+        if (hint(valContext.getFrame(), errors, "2025-03-22", ValidationMessage.IssueType.BUSINESSRULE, stack, rType != null, I18nConstants.PARAMETERS_STD_NO_RESOURCE, name, type)) {
           String typeList = CommaSeparatedStringBuilder.join2(", ", " or ", rule.types);
           boolean bok = false;
           for (String t : rule.types) {

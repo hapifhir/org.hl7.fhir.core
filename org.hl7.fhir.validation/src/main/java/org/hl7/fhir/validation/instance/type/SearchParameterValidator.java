@@ -46,9 +46,9 @@ public class SearchParameterValidator extends BaseValidator {
 //    String url = cs.getNamedChildValue("url");
     String code = cs.getNamedChildValue("code");
     if (code != null) {
-      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("."), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, ".");
-      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("$"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "$");
-      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("|"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, code, "|");
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("."), I18nConstants.SEARCHPARAMETER_BAD_CHAR, ".", code);
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("$"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, "$", code);
+      warning(valContext.getFrame(), errors, "2025-02-27", IssueType.INVALID, stack.getLiteralPath(), !code.contains("|"), I18nConstants.SEARCHPARAMETER_BAD_CHAR, "|", code);
     }
     if (cs.hasChild("expression", false)) {
       List<String> bases = new ArrayList<>();
@@ -80,8 +80,8 @@ public class SearchParameterValidator extends BaseValidator {
           }
           ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), sp.hasBase(b.primitiveValue()) || sp.hasBase("Resource"), I18nConstants.SEARCHPARAMETER_BASE_WRONG, master, b.primitiveValue()) && ok;
         }
-        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), !cs.hasChild("type", false) || sp.getType().toCode().equals(cs.getNamedChildValue("type", false)), I18nConstants.SEARCHPARAMETER_TYPE_WRONG, master, sp.getType().toCode(), cs.getNamedChildValue("type", false)) && ok;
-        if (sp.hasExpression() && cs.hasChild("expression", false) && !sp.getExpression().equals(cs.getNamedChildValue("expression", false))) {
+        ok = rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), !cs.hasChild("type", false) || sp.getType() == null || sp.getType().toCode().equals(cs.getNamedChildValue("type", false)), I18nConstants.SEARCHPARAMETER_TYPE_WRONG, sp.getType() == null ? null : sp.getType().toCode(), cs.getNamedChildValue("type", false)) && ok;
+        if (sp.getExpression() != null && cs.hasChild("expression", false) && !sp.getExpression().equals(cs.getNamedChildValue("expression", false))) {
           List<String> bases = new ArrayList<>();
           for (Element b : cs.getChildren("base")) {
             if (isForThisVersion(b)) {
@@ -90,7 +90,7 @@ public class SearchParameterValidator extends BaseValidator {
           }
           String expThis = canonicalise(valContext.getFrame(), cs.getNamedChildValue("expression", false), bases);
           String expOther = canonicalise(valContext.getFrame(), sp.getExpression(), bases); 
-          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), expThis.equals(expOther), I18nConstants.SEARCHPARAMETER_EXP_WRONG, master, sp.getExpression(), cs.getNamedChildValue("expression", false));
+          warning(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE,stack.getLiteralPath(), expThis == null ? expOther == null : expThis.equals(expOther), I18nConstants.SEARCHPARAMETER_EXP_WRONG, master, sp.getExpression(), cs.getNamedChildValue("expression", false));
         }        
       }
     }
@@ -127,7 +127,13 @@ public class SearchParameterValidator extends BaseValidator {
   }
 
   private String canonicalise(ValidationFrame frame, String path, List<String> bases) {
-    ExpressionNode exp = fpe.parse(frame.newFHIRPathFrame(fpe), path);
+    ExpressionNode exp;
+    try {
+      exp = fpe.parse(frame.newFHIRPathFrame(fpe), path);
+    } catch (Exception e) {
+      // the expression can't be parsed (reported elsewhere, if it's the expression of this resource), so it's compared as is
+      return path;
+    }
     List<ExpressionNode> pass = new ArrayList<>();
     while (exp != null) {
       if ((exp.getKind() != Kind.Name && !(exp.getKind() == Kind.Group && exp.getGroup().getKind() == Kind.Name))) {

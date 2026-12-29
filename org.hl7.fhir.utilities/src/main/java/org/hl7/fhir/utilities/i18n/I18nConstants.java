@@ -295,6 +295,7 @@ public class I18nConstants {
   public static final String EXTENSION_EXT_MODIFIER_MISMATCHY = "Extension_EXT_Modifier_MismatchY";
   public static final String EXTENSION_EXT_MODIFIER_N = "Extension_EXT_Modifier_N";
   public static final String EXTENSION_EXT_MODIFIER_Y = "Extension_EXT_Modifier_Y";
+  public static final String EXTENSION_EXT_NOT_EXTENSION = "EXTENSION_EXT_NOT_EXTENSION";
   public static final String EXTENSION_EXT_SIMPLE_ABSENT = "Extension_EXT_Simple_ABSENT";
   public static final String EXTENSION_EXT_SIMPLE_WRONG = "Extension_EXT_Simple_WRONG";
   public static final String EXTENSION_EXT_SUBEXTENSION_INVALID = "Extension_EXT_SubExtension_Invalid";
@@ -376,6 +377,7 @@ public class I18nConstants {
   public static final String FHIRPATH_REDEFINE_VARIABLE = "FHIRPATH_REDEFINE_VARIABLE";
   public static final String FHIRPATH_REFERENCE_ONLY = "FHIRPATH_REFERENCE_ONLY";
   public static final String FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND = "FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND";
+  public static final String FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGETS = "FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGETS";
   public static final String FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET = "FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET";
   public static final String FHIRPATH_RIGHT_VALUE = "FHIRPATH_RIGHT_VALUE";
   public static final String FHIRPATH_RIGHT_VALUE_WRONG_TYPE = "FHIRPATH_RIGHT_VALUE_WRONG_TYPE";
@@ -426,6 +428,7 @@ public class I18nConstants {
   public static final String ILLEGAL_PATH__IN_DIFFERENTIAL_IN__MUST_START_WITH_ = "Illegal_path__in_differential_in__must_start_with_";
   public static final String ILLEGAL_PATH__IN_DIFFERENTIAL_IN__NAME_PORTION_EXCEEDS_64_CHARS_IN_LENGTH = "Illegal_path__in_differential_in__name_portion_exceeds_64_chars_in_length";
   public static final String ILLEGAL_PATH__IN_DIFFERENTIAL_IN__NAME_PORTION_MISING_ = "Illegal_path__in_differential_in__name_portion_mising_";
+  public static final String ILLEGAL_PATH__IN_DIFFERENTIAL_IN__TOO_DEEP = "Illegal_path__in_differential_in__too_deep";
   public static final String ILLEGAL_PATH__IN_DIFFERENTIAL_IN__NO_UNICODE_WHITESPACE = "Illegal_path__in_differential_in__no_unicode_whitespace";
   public static final String ILLEGAL_PROPERTY = "ILLEGAL_PROPERTY";
   public static final String INTERNAL_ERROR___TYPE_NOT_KNOWN_ = "Internal_error___type_not_known_";
@@ -437,6 +440,7 @@ public class I18nConstants {
   public static final String INV_FAILED_ID = "INV_FAILED_ID";
   public static final String INV_FAILED_ID_SOURCE = "INV_FAILED_ID_SOURCE";
   public static final String JSON_COMMA_EXTRA = "JSON_COMMA_EXTRA";
+  public static final String JSON_ENCODING_INVALID = "JSON_ENCODING_INVALID";
   public static final String JSON_COMMA_MISSING = "JSON_COMMA_MISSING";
   public static final String JSON_COMMENTS_NOT_ALLOWED = "JSON_COMMENTS_NOT_ALLOWED";
   public static final String JSON_PROPERTY_NO_QUOTES = "JSON_PROPERTY_NO_QUOTES";
@@ -669,6 +673,20 @@ public class I18nConstants {
   public static final String QUESTIONNAIRE_QR_ITEM_STRINGNOTALLOWED = "Questionnaire_QR_Item_StringNotAllowed";
   public static final String QUESTIONNAIRE_QR_ITEM_ENABLEWHEN_UNCHECKABLE = "Questionnaire_QR_Item_EnableWhen_Uncheckable";
   public static final String QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED = "QUESTIONNAIRE_QR_TARGET_CONSTRAINT_FAILED";
+  public static final String VALIDATION_CONTENT_NOT_READ = "VALIDATION_CONTENT_NOT_READ";
+  public static final String VALIDATION_ENDED_WITH_EXCEPTION = "VALIDATION_ENDED_WITH_EXCEPTION";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_ANSWERBOOLEAN_NO_VALUE = "QUESTIONNAIRE_ENABLEWHEN_ANSWERBOOLEAN_NO_VALUE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_NOT_EVALUATED = "QUESTIONNAIRE_ENABLEWHEN_NOT_EVALUATED";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_MISSING = "QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_MISSING";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_WRONG_TYPE = "QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_WRONG_TYPE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_LANGUAGE = "QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_LANGUAGE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_EXISTS_NOT_BOOLEAN = "QUESTIONNAIRE_ENABLEWHEN_EXISTS_NOT_BOOLEAN";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNEXPECTED = "QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNEXPECTED";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPES_INCOMPATIBLE = "QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPES_INCOMPATIBLE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNSUPPORTED = "QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNSUPPORTED";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_ANSWER_NO_VALUE = "QUESTIONNAIRE_ENABLEWHEN_ANSWER_NO_VALUE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_OPERATOR_PRIMITIVE = "QUESTIONNAIRE_ENABLEWHEN_OPERATOR_PRIMITIVE";
+  public static final String QUESTIONNAIRE_ENABLEWHEN_OPERATOR_CODING = "QUESTIONNAIRE_ENABLEWHEN_OPERATOR_CODING";
   public static final String QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE = "QUESTIONNAIRE_QR_TARGET_CONSTRAINT_UNCHECKABLE";
   public static final String QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE = "QUESTIONNAIRE_QR_TARGET_CONSTRAINT_LANGUAGE";
   public static final String QUESTIONNAIRE_QR_LAUNCH_CONTEXT_NOT_LOADED = "Questionnaire_QR_LaunchContext_NotLoaded";
@@ -950,6 +968,7 @@ public class I18nConstants {
   public static final String TERMINOLOGY_TX_CONFIRM_5 = "Terminology_TX_Confirm_5";
   public static final String TERMINOLOGY_TX_CONFIRM_6 = "Terminology_TX_Confirm_6";
   public static final String TERMINOLOGY_TX_DISPLAY_WRONG = "Terminology_TX_Display_Wrong";
+  public static final String TERMINOLOGY_TX_ERROR_CODE = "TERMINOLOGY_TX_ERROR_CODE";
   public static final String TERMINOLOGY_TX_ERROR_CODEABLECONCEPT = "Terminology_TX_Error_CodeableConcept";
   public static final String TERMINOLOGY_TX_ERROR_CODEABLECONCEPT_MAX = "Terminology_TX_Error_CodeableConcept_Max";
   public static final String TERMINOLOGY_TX_ERROR_CODING1 = "Terminology_TX_Error_Coding1";
@@ -1401,11 +1420,16 @@ public class I18nConstants {
   public static final String XHTML_XHTML_DUPLICATE_ATTRIBUTE = "XHTML_XHTML_DUPLICATE_ATTRIBUTE";
   public static final String XHTML_XHTML_BROWSER_READS_DIFFERENTLY = "XHTML_XHTML_BROWSER_READS_DIFFERENTLY";
   public static final String XHTML_XHTML_ILLEGAL_CHARACTER = "XHTML_XHTML_ILLEGAL_CHARACTER";
+  public static final String XHTML_XHTML_CONTENT_AFTER_ROOT = "XHTML_XHTML_CONTENT_AFTER_ROOT";
   public static final String XHTML_XHTML_Image_Reference_Illegal = "XHTML_XHTML_Image_Reference_Illegal";
   public static final String XHTML_XHTML_NAME_INVALID = "XHTML_XHTML_Name_Invalid";
   public static final String XHTML_XHTML_NS_INVALID = "XHTML_XHTML_NS_InValid";
   public static final String XML_ATTR_VALUE_INVALID = "xml_attr_value_invalid";
   public static final String XML_ENCODING_INVALID = "xml_encoding_invalid";
+  public static final String XML_NESTING_TOO_DEEP = "XML_NESTING_TOO_DEEP";
+  public static final String SNAPSHOT_BASE_CHAIN_TOO_LONG = "SNAPSHOT_BASE_CHAIN_TOO_LONG";
+  public static final String TURTLE_RESOURCE_CONTAINS_ITSELF = "TURTLE_RESOURCE_CONTAINS_ITSELF";
+  public static final String TURTLE_RESOURCE_CONTAINED_AGAIN = "TURTLE_RESOURCE_CONTAINED_AGAIN";
   public static final String XSI_TYPE_UNNECESSARY = "XSI_TYPE_UNNECESSARY";
   public static final String XSI_TYPE_WRONG = "XSI_TYPE_WRONG";
   public static final String _DT_FIXED_WRONG = "_DT_Fixed_Wrong";

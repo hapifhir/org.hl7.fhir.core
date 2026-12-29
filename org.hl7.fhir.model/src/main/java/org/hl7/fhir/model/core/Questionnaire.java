@@ -2792,7 +2792,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
         if (linkId == null)
           return null;
         for (QuestionnaireItemComponent i : getItemList()) {
-          if (i.getLinkId().equals(linkId))
+          if (linkId.equals(i.getLinkId()))
             return i;
           QuestionnaireItemComponent t = i.getQuestion(linkId);
           if (t != null)
@@ -7816,7 +7816,7 @@ public QuestionnaireItemComponent getQuestion(String linkId) {
     if (linkId == null)
       return null;
     for (QuestionnaireItemComponent i : getItemList()) {
-      if (i.getLinkId().equals(linkId))
+      if (linkId.equals(i.getLinkId()))
         return i;
       QuestionnaireItemComponent t = i.getQuestion(linkId);
       if (t != null)

@@ -38,12 +38,14 @@ import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemEnableWhenComponen
 import org.hl7.fhir.model.core.Questionnaire.QuestionnaireItemOperator;
 import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.fhirpath.FHIRPathUtilityClasses.FHIRConstant;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.validation.instance.type.QuestionnaireValidator.QuestionnaireWithContext;
 
 import java.util.stream.Collectors;
@@ -54,6 +56,8 @@ import java.util.*;
  * Ignores possible modifierExtensions and extensions.
  */
 public class EnableWhenEvaluator {
+
+  private static final String SDC_ENABLE_WHEN_EXPRESSION = "http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression";
   public static final String LINKID_ELEMENT = "linkId";
   public static final String ITEM_ELEMENT = "item";
   public static final String ANSWER_ELEMENT = "answer";
@@ -240,7 +244,7 @@ public class EnableWhenEvaluator {
     if (hasExpressionExtension(qitem)) {
       ExpressionOutcome outcome;
       try {
-        outcome = evaluateExpression(hostContext, qitem, qstack, engine, qstack.a, getExpression(qitem));
+        outcome = evaluateExpression(hostContext, qitem, qstack, engine, qstack.a, getExpression(engine.getWorker(), qitem));
       } catch (FHIRException e) {
         // getExpression: the expression is in a language other than FHIRPath
         outcome = ExpressionOutcome.notEvaluated(describeFailure(e, new ArrayList<>()));
@@ -254,7 +258,18 @@ public class EnableWhenEvaluator {
 
     List<EnableWhenResult> evaluationResults = new ArrayList<>();
     for (QuestionnaireItemEnableWhenComponent enableCondition : qitem.getEnableWhenList()) {
-      evaluationResults.add(evaluateCondition(enableCondition, qitem, qstack));
+      if (enableCondition.getOperator() == QuestionnaireItemOperator.EXISTS && enableCondition.getAnswer() instanceof BooleanType
+          && ((BooleanType) enableCondition.getAnswer()).getValue() == null) {
+        // an answerBoolean with only an id or extensions: there's nothing to evaluate
+        return EnableWhenOutcome.notEvaluated(engine.getWorker().formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_ANSWERBOOLEAN_NO_VALUE, enableCondition.getQuestion()));
+      }
+      try {
+        evaluationResults.add(evaluateCondition(engine.getWorker(), enableCondition, qitem, qstack));
+      } catch (UnprocessableEntityException e) {
+        // a condition that can't be evaluated (an answer of another type than the condition's, an answer type or an
+        // operator that isn't supported): as for an expression, the item is treated as enabled, and the caller is told why
+        return EnableWhenOutcome.notEvaluated(engine.getWorker().formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_NOT_EVALUATED, enableCondition.getQuestion(), e.getMessage()));
+      }
     }
     return EnableWhenOutcome.evaluated(checkConditionResults(evaluationResults, qitem));
   }
@@ -449,15 +464,21 @@ public class EnableWhenEvaluator {
       qitem.hasExtension("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression"); // sdc extension
   }
 
-  private String getExpression(QuestionnaireItemComponent qitem) {
+  private String getExpression(IWorkerContext context, QuestionnaireItemComponent qitem) {
     if (qitem.hasExtension("http://phr.kanta.fi/StructureDefinition/fiphr-ext-questionnaire-enablewhen"))
       return qitem.getExtensionString("http://phr.kanta.fi/StructureDefinition/fiphr-ext-questionnaire-enablewhen");
     if (qitem.hasExtension("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression")) {
-      Expression expr = (Expression) qitem.getExtensionByUrl("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression").getValue();
+      org.hl7.fhir.model.Base value = qitem.getExtensionByUrl("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression").getValue();
+      if (!(value instanceof Expression)) {
+        // an error in the questionnaire. Like an expression in another language, the condition can't be evaluated
+        throw new FHIRException(value == null ? context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_MISSING, SDC_ENABLE_WHEN_EXPRESSION)
+          : context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_WRONG_TYPE, SDC_ENABLE_WHEN_EXPRESSION, value.fhirType()));
+      }
+      Expression expr = (Expression) value;
       if ("text/fhirpath".equals(expr.getLanguage())) {
         return expr.getExpression();
       } else {
-        throw new FHIRException("Unsupported language '" + expr.getLanguage() + "' for enableWhen extension http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression");
+        throw new FHIRException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_EXPRESSION_LANGUAGE, expr.getLanguage(), SDC_ENABLE_WHEN_EXPRESSION));
       }
     }
     throw new Error("How did you get here?");
@@ -476,19 +497,22 @@ public class EnableWhenEvaluator {
   }
 
 
-  protected EnableWhenResult evaluateCondition(QuestionnaireItemEnableWhenComponent enableCondition, QuestionnaireItemComponent qitem, QStack qstack) {
+  /**
+   * @param context for the text of why a condition can't be evaluated (the message of the UnprocessableEntityException)
+   */
+  protected EnableWhenResult evaluateCondition(IWorkerContext context, QuestionnaireItemEnableWhenComponent enableCondition, QuestionnaireItemComponent qitem, QStack qstack) {
     List<Element> answerItems = findQuestionAnswers(qstack, qitem, enableCondition);
     QuestionnaireItemOperator operator = enableCondition.getOperator();
     if (operator == QuestionnaireItemOperator.EXISTS) {
       DataType answer = enableCondition.getAnswer();
       if (!(answer instanceof BooleanType)) {
-        throw new UnprocessableEntityException("Exists-operator requires answerBoolean");
+        throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_EXISTS_NOT_BOOLEAN));
       }
       return new EnableWhenResult(((BooleanType) answer).booleanValue() != answerItems.isEmpty(), enableCondition);
     }
     boolean result = false;
     for (Element answer : answerItems) {
-      result = result || evaluateAnswer(answer, enableCondition.getAnswer(), enableCondition.getOperator());
+      result = result || evaluateAnswer(context, answer, enableCondition.getAnswer(), enableCondition.getOperator());
     }
     return new EnableWhenResult(result, enableCondition);
   }
@@ -505,7 +529,7 @@ public class EnableWhenEvaluator {
     return "Extension".equals(element.fhirType());
   }
 
-  protected boolean evaluateAnswer(Element answer, DataType expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
+  protected boolean evaluateAnswer(IWorkerContext context, Element answer, DataType expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
     DataType actualAnswer;
     if (isExtension(answer)) {
       return false;
@@ -516,42 +540,46 @@ public class EnableWhenEvaluator {
         return false;
       }
     } catch (FHIRException e) {
-      throw new UnprocessableEntityException("Unexpected answer type", e);
+      throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNEXPECTED), e);
     }
-    if (!actualAnswer.getClass().equals(expectedAnswer.getClass())) {
-      throw new UnprocessableEntityException("Expected answer and actual answer have incompatible types");
+    if (expectedAnswer == null || !actualAnswer.getClass().equals(expectedAnswer.getClass())) {
+      throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPES_INCOMPATIBLE));
     }
     if (expectedAnswer instanceof Coding) {
-      return compareCodingAnswer((Coding) expectedAnswer, (Coding) actualAnswer, questionnaireItemOperator);
+      return compareCodingAnswer(context, (Coding) expectedAnswer, (Coding) actualAnswer, questionnaireItemOperator);
     } else if ((expectedAnswer instanceof PrimitiveType)) {
-      return comparePrimitiveAnswer((PrimitiveType<?>) actualAnswer, (PrimitiveType<?>) expectedAnswer, questionnaireItemOperator);
+      return comparePrimitiveAnswer(context, (PrimitiveType<?>) actualAnswer, (PrimitiveType<?>) expectedAnswer, questionnaireItemOperator);
     } else if (expectedAnswer instanceof Quantity) {
-      return compareQuantityAnswer((Quantity) actualAnswer, (Quantity) expectedAnswer, questionnaireItemOperator);
+      return compareQuantityAnswer(context, (Quantity) actualAnswer, (Quantity) expectedAnswer, questionnaireItemOperator);
     }
     // TODO: Attachment, reference?
-    throw new UnprocessableEntityException("Unimplemented answer type: " + expectedAnswer.getClass());
+    throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_ANSWER_TYPE_UNSUPPORTED, expectedAnswer.fhirType()));
   }
 
 
-  private boolean compareQuantityAnswer(Quantity actualAnswer, Quantity expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
-    return compareComparable(actualAnswer.getValue(), expectedAnswer.getValue(), questionnaireItemOperator);
+  private boolean compareQuantityAnswer(IWorkerContext context, Quantity actualAnswer, Quantity expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
+    return compareComparable(context, actualAnswer.getValue(), expectedAnswer.getValue(), questionnaireItemOperator);
   }
 
 
-  private boolean comparePrimitiveAnswer(PrimitiveType<?> actualAnswer, PrimitiveType<?> expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
+  private boolean comparePrimitiveAnswer(IWorkerContext context, PrimitiveType<?> actualAnswer, PrimitiveType<?> expectedAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
     if (actualAnswer.getValue() instanceof Comparable) {
-      return compareComparable((Comparable<?>) actualAnswer.getValue(), (Comparable<?>) expectedAnswer.getValue(), questionnaireItemOperator);
+      return compareComparable(context, (Comparable<?>) actualAnswer.getValue(), (Comparable<?>) expectedAnswer.getValue(), questionnaireItemOperator);
     } else if (questionnaireItemOperator == QuestionnaireItemOperator.EQUAL) {
       return actualAnswer.equalsShallow(expectedAnswer);
     } else if (questionnaireItemOperator == QuestionnaireItemOperator.NOT_EQUAL) {
       return !actualAnswer.equalsShallow(expectedAnswer);
     }
-    throw new UnprocessableEntityException("Bad operator for PrimitiveType comparison");
+    throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_OPERATOR_PRIMITIVE, questionnaireItemOperator == null ? "" : questionnaireItemOperator.toCode()));
   }
 
   @SuppressWarnings({"rawtypes", "unchecked"})
-  private boolean compareComparable(Comparable actual, Comparable expected,
+  private boolean compareComparable(IWorkerContext context, Comparable actual, Comparable expected,
                                     QuestionnaireItemOperator questionnaireItemOperator) {
+    if (actual == null || expected == null) {
+      // an answer, or the answer of the condition, with no value (only an id or extensions)
+      throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_ANSWER_NO_VALUE));
+    }
     int result = actual.compareTo(expected);
 
     if (questionnaireItemOperator == QuestionnaireItemOperator.EQUAL) {
@@ -568,7 +596,7 @@ public class EnableWhenEvaluator {
       return result > 0;
     }
 
-    throw new UnprocessableEntityException("Bad operator for PrimitiveType comparison: " + questionnaireItemOperator.toCode());
+    throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_OPERATOR_PRIMITIVE, questionnaireItemOperator == null ? "" : questionnaireItemOperator.toCode()));
 
   }
 
@@ -636,19 +664,22 @@ public class EnableWhenEvaluator {
       .collect(Collectors.toList());
   }
 
-  private boolean compareCodingAnswer(Coding expectedAnswer, Coding actualAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
+  private boolean compareCodingAnswer(IWorkerContext context, Coding expectedAnswer, Coding actualAnswer, QuestionnaireItemOperator questionnaireItemOperator) {
     boolean result = compareSystems(expectedAnswer, actualAnswer) && compareCodes(expectedAnswer, actualAnswer);
     if (questionnaireItemOperator == QuestionnaireItemOperator.EQUAL) {
       return result == true;
     } else if (questionnaireItemOperator == QuestionnaireItemOperator.NOT_EQUAL) {
       return result == false;
     }
-    throw new UnprocessableEntityException("Bad operator for Coding comparison");
+    throw new UnprocessableEntityException(context.formatMessage(I18nConstants.QUESTIONNAIRE_ENABLEWHEN_OPERATOR_CODING, questionnaireItemOperator == null ? "" : questionnaireItemOperator.toCode()));
   }
 
   private boolean compareCodes(Coding expectedCoding, Coding value) {
     if (expectedCoding.hasCode() != value.hasCode()) {
       return false;
+    }
+    if (expectedCoding.hasCode() && expectedCoding.getCode() == null) { // a code with only an id or extensions
+      return value.getCode() == null;
     }
     if (expectedCoding.hasCode()) {
       return expectedCoding.getCode().equals(value.getCode());
@@ -668,7 +699,7 @@ public class EnableWhenEvaluator {
 
   private boolean hasLinkId(Element item, String linkId) {
     Element linkIdChild = item.getNamedChild(LINKID_ELEMENT, false);
-    if (linkIdChild != null && linkIdChild.getValue().equals(linkId)) {
+    if (linkIdChild != null && linkIdChild.getValue() != null && linkIdChild.getValue().equals(linkId)) {
       return true;
     }
     return false;

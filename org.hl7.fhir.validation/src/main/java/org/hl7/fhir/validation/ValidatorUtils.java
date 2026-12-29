@@ -132,8 +132,9 @@ public class ValidatorUtils {
     List<ValidationMessage> uniqueMessages = new ArrayList<ValidationMessage>();
     Set<List<String>> knownMessageLocations = new HashSet<>();
     for (ValidationMessage e : messages) {
-      // same semantics as ValidationMessage.equals: null message/location is never a duplicate
-      if (e.getMessage() == null || e.getLocation() == null || knownMessageLocations.add(List.of(e.getMessage(), e.getLocation())))
+      // as ValidationMessage.equals: null message/location is never a duplicate. The line and column are compared too:
+      // the same text at the same path can be for different content (the lines of an NDJSON file, repeats in XML, where the path has no index)
+      if (e.getMessage() == null || e.getLocation() == null || knownMessageLocations.add(List.of(e.getMessage(), e.getLocation(), Integer.toString(e.getLine()), Integer.toString(e.getCol()))))
         uniqueMessages.add(e);
     }
     //filteredValidation.sort(null);

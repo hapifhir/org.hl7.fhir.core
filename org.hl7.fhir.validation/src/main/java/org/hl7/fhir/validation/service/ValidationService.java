@@ -337,6 +337,11 @@ public class ValidationService {
     do {
       long start = System.currentTimeMillis();
       Resource resource = validationEngine.validate(validateSourceParameters.sources(), instanceValidatorParameters, refs, records, igLoader, watchParameters.watchMode() == ValidatorWatchMode.ALL, watchParameters.watchSettleTime(), first);
+      if (resource == null && first) {
+        // nothing matched the sources. (In later rounds of watch mode, null only means that nothing changed)
+        log.error("No output from validation - nothing to validate");
+        errorCount++;
+      }
       first = false;
       boolean statusNeeded = false;
       if (resource != null) {

@@ -437,6 +437,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 	}
 
   private Resource loadFromFile(InputStream stream, String name, IContextResourceLoaderN loader, ILoadFilter filter, PackageInformation pi) throws FHIRException {
+    return cacheFromFile(parseFile(stream, name, loader), name, loader, filter, pi);
+  }
+
+  /** The parse of loadFromFile(): nothing is cached. Whatever goes wrong is a FHIRFormatError */
+  private Resource parseFile(InputStream stream, String name, IContextResourceLoaderN loader) throws FHIRException {
 		Resource f;
 		try {
 		  if (loader != null)
@@ -450,6 +455,11 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     } catch (Exception e1) {
 			throw new FHIRFormatError(formatMessage(I18nConstants.ERROR_PARSING_, name, e1.getMessage()), e1);
 		}
+		return f;
+  }
+
+  /** What loadFromFile() does with what it has parsed */
+  private Resource cacheFromFile(Resource f, String name, IContextResourceLoaderN loader, ILoadFilter filter, PackageInformation pi) throws FHIRException {
 		if (f instanceof Bundle) {
 		  Bundle bnd = (Bundle) f;
 		  for (BundleEntryComponent e : bnd.getEntryList()) {
@@ -479,22 +489,31 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
 	}
 
   private Resource loadFromFileJson(InputStream stream, String name, IContextResourceLoaderN loader, ILoadFilter filter, PackageInformation pi) throws IOException, FHIRException {
-    Bundle f = null;
+    return cacheFromFileJson(parseFileJson(stream, loader), loader, filter, pi);
+  }
+
+  /** The parse of loadFromFileJson(): nothing is cached */
+  private Resource parseFileJson(InputStream stream, IContextResourceLoaderN loader) throws IOException, FHIRException {
     try {
-      if (loader != null)
-        f = loader.loadBundle(stream, true);
-      else {
+      if (loader != null) {
+        return loader.loadBundle(stream, true);
+      } else {
         JsonParser json = new JsonParser(this.getModelContext());
-        Resource r = json.parse(stream);
-        if (r instanceof Bundle)
-          f = (Bundle) r;
-        else if (filter == null || filter.isOkToLoad(f)) {
-          fixPackageResource(r, pi);
-          cacheResourceFromPackage(r, pi);
-        }
+        return json.parse(stream);
       }
     } catch (FHIRFormatError e1) {
       throw new FHIRFormatError(e1.getMessage(), e1);
+    }
+  }
+
+  /** What loadFromFileJson() does with what it has parsed */
+  private Resource cacheFromFileJson(Resource r, IContextResourceLoaderN loader, ILoadFilter filter, PackageInformation pi) throws FHIRException {
+    Bundle f = null;
+    if (r instanceof Bundle) {
+      f = (Bundle) r;
+    } else if (loader == null && (filter == null || filter.isOkToLoad(f))) {
+      fixPackageResource(r, pi);
+      cacheResourceFromPackage(r, pi);
     }
     if (f != null)
       for (BundleEntryComponent e : f.getEntryList()) {
@@ -508,6 +527,36 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         }
     }
     return f;
+  }
+
+  /**
+   * Loads a resource file from a package now (it's not lazy loaded), as loadDefinitionItem() does.
+   *
+   * @return false if the resource can't be parsed: that's logged, and nothing is loaded. Only that: the file is read
+   *   before it's parsed, and what has been parsed is added to the context after the parse, so a failure in either
+   *   of those is thrown
+   */
+  private boolean loadPackageResourceNow(String filename, NpmPackage pi, IContextResourceLoaderN loader, PackageInformation pii) throws IOException, FHIRException {
+    byte[] content = FileUtilities.streamToBytes(ManagedFileAccess.inStream(filename));
+    boolean json = filename.endsWith(".json");
+    if (!json && !filename.endsWith(".xml")) {
+      loadDefinitionItem(filename, new ByteArrayInputStream(content), loader, null, pii);
+      return true;
+    }
+    Resource parsed;
+    try {
+      parsed = json ? parseFileJson(new ByteArrayInputStream(content), loader) : parseFile(new ByteArrayInputStream(content), filename, loader);
+    } catch (IOException | RuntimeException e) {
+      // the content is in memory, so whatever is thrown here is the parse (or the loader's conversion) failing
+      log.error(formatMessage(I18nConstants.ERROR_READING__FROM_PACKAGE__, filename, pi.name(), pi.version(), e.getMessage())+" - the resource is not loaded");
+      return false;
+    }
+    if (json) {
+      cacheFromFileJson(parsed, loader, null, pii);
+    } else {
+      cacheFromFile(parsed, filename, loader, null, pii);
+    }
+    return true;
   }
 
   /**
@@ -567,6 +616,15 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     }
     t = t + loadFromPackageInt(pi, loader, loader.getTypes(), false);
     return t;
+  }
+
+  /**
+   * Whether a file of a package is ig-r4.json, the second form of the ImplementationGuide that some packages have,
+   * which is not loaded. It's the name of the file that says so, not the path it is in
+   */
+  private static boolean isIgR4File(String filename) {
+    String name = filename.substring(Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\')) + 1);
+    return name.equals("ig-r4.json") || name.equals("ig-r4.jsonX");
   }
 
   public int loadFromPackageInt(NpmPackage pi, IContextResourceLoaderN loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
@@ -654,12 +712,18 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         types = loader.reviewActualTypes(types);
       }
       for (PackageResourceInformation pri : pi.listIndexedResources(types)) {
-        if (!pri.getFilename().contains("ig-r4") && (loader == null || loader.wantLoad(pi, pri))) {
+        if (!isIgR4File(pri.getFilename()) && (loader == null || loader.wantLoad(pi, pri))) {
           try {
 
             hasIG = "ImplementationGuide".equals(pri.getResourceType()) || hasIG;
             if (!pri.hasId()) {
-              loadDefinitionItem(pri.getFilename(), ManagedFileAccess.inStream(pri.getFilename()), loader, null, pii);
+              // a resource with no id can't be lazy loaded, so it's parsed here. If it can't be parsed, it's left out
+              // (and that's logged), and the rest of the package is still loaded - as when a lazy loaded resource
+              // can't be parsed. Anything else that goes wrong (the file can't be read, a duplicate resource, a
+              // failure adding it to the context) still ends the loading
+              if (!loadPackageResourceNow(pri.getFilename(), pi, loader, pii)) {
+                continue;
+              }
             } else {
               PackageResourceLoader pl = new PackageResourceLoader(pri, loader, pii, this);
               if  (loader != null) {

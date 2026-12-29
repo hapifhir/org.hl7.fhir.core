@@ -56,6 +56,11 @@ class ManagedWebAccessUtilsTests {
       Arguments.of(List.of(fhirOrgPathA), "https://packages.fhir.org/a/", fhirOrgPathA),
       Arguments.of(List.of(fhirOrgPathA), "https://packages.fhir.org/a/b", fhirOrgPathA),
 
+      // Valid - host names are not case sensitive
+      Arguments.of(List.of(fhirOrg), "https://PACKAGES.fhir.org/a", fhirOrg),
+      Arguments.of(List.of(getServerDetailsPOJO("https://Packages.FHIR.org/a")), "https://packages.fhir.org/a/b", getServerDetailsPOJO("https://Packages.FHIR.org/a")),
+      Arguments.of(List.of(getServerDetailsPOJO("https://packages.fhir.org/a/")), "https://packages.fhir.org/a/b", getServerDetailsPOJO("https://packages.fhir.org/a/")),
+
       // Valid server with explicit port
       Arguments.of(List.of(fhirOrg555), "https://packages.fhir.org:555", fhirOrg555),
       Arguments.of(List.of(httpFhirOrg555), "http://packages.fhir.org:555", httpFhirOrg555),
@@ -78,6 +83,11 @@ class ManagedWebAccessUtilsTests {
       Arguments.of(List.of(fhirOrgPathA), "https://packages.fhir.org/", null),
       Arguments.of(List.of(fhirOrgPathAB), "https://packages.fhir.org/a", null),
       Arguments.of(List.of(fhirOrgPathAB), "https://packages.fhir.org/a/", null),
+
+      // Invalid - a path that starts with the server path, but isn't in it
+      Arguments.of(List.of(fhirOrgPathA), "https://packages.fhir.org/ab", null),
+      Arguments.of(List.of(fhirOrgPathA), "https://packages.fhir.org/a-other/b", null),
+      Arguments.of(List.of(fhirOrgPathAB), "https://packages.fhir.org/a/bc", null),
 
       // Invalid - wrong port
       Arguments.of(List.of(fhirOrg), "https://packages.fhir.org:555", null),

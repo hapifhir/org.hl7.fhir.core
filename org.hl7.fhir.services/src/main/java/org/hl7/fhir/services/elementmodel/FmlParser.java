@@ -74,6 +74,9 @@ public class FmlParser extends ParserBase {
     if (lexer.done())
       throw lexer.error("Map Input cannot be empty");
     StructureDefinition smsd = context.fetchTypeDefinition("StructureMap");
+    if (smsd == null) {
+      throw lexer.error("The definition of StructureMap is not known in this context, so the map cannot be read");
+    }
     Element result = Manager.build(context, smsd);
     if (ExtensionUtilities.readBoolExtension(smsd, ExtensionDefinitions.EXT_ADDITIONAL_RESOURCE)) {
       // FML has no syntax for resourceDefinition, but a map is always a StructureMap, so label it with the definition in use
@@ -371,6 +374,8 @@ public class FmlParser extends ParserBase {
       newFmt = true;
       lexer.take();
       while (!lexer.hasToken(")")) {
+        if (lexer.done())
+          throw lexer.error("premature termination expecting ')' after the inputs of the group");
         parseInput(group, lexer, true);
         if (lexer.hasToken(","))
           lexer.token(",");
@@ -402,7 +407,7 @@ public class FmlParser extends ParserBase {
       while (!lexer.hasToken("}")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group, lexer, true);
+        parseRule(result, group, lexer, true, 1);
       }
     } else {
       while (lexer.hasToken("input"))
@@ -410,7 +415,7 @@ public class FmlParser extends ParserBase {
       while (!lexer.hasToken("endgroup")) {
         if (lexer.done())
           throw lexer.error("premature termination expecting 'endgroup'");
-        parseRule(result, group, lexer, false);
+        parseRule(result, group, lexer, false, 1);
       }
     }
     // Match the resource parser: group post-comments precede the closing delimiter.
@@ -421,7 +426,15 @@ public class FmlParser extends ParserBase {
   }
   
 
-  private void parseRule(Element map, Element context, FHIRLexer lexer, boolean newFmt) throws FHIRException {
+  // The deepest nesting of rules (rule ... then { rule ... then { ... } }) that is read. The parser, and then the validator,
+  // work through nested rules by recursion, so without a limit deeply nested rules end in a StackOverflowError. This is the
+  // depth that the JSON parser allows for the rules of a StructureMap (500 levels of objects and arrays); real maps have a handful
+  private static final int MAX_RULE_NESTING = 250;
+
+  private void parseRule(Element map, Element context, FHIRLexer lexer, boolean newFmt, int depth) throws FHIRException {
+    if (depth > MAX_RULE_NESTING) {
+      throw lexer.error("The rules are nested too deeply (more than " + MAX_RULE_NESTING + " levels)");
+    }
     Element rule = context.addElement("rule").markLocation(lexer.getCurrentLocation());
     if (!newFmt) {
       rule.makeElement("name").markLocation(lexer.getCurrentLocation()).setValue(lexer.takeDottedToken());
@@ -465,7 +478,7 @@ public class FmlParser extends ParserBase {
           while (!lexer.hasToken("}")) {
             if (lexer.done())
               throw lexer.error("premature termination expecting '}' in nested group");
-            parseRule(map, rule, lexer, newFmt);
+            parseRule(map, rule, lexer, newFmt, depth + 1);
           }
           lexer.token("}");
         } else {
@@ -810,7 +823,9 @@ public class FmlParser extends ParserBase {
       if (mapUri == null) {
         mapUri = parameter.getNamedChild("value");
       }
-      if (mapUri != null && mapUri.primitiveValue().startsWith("#")) {
+      // an element named 'value' is value[x] with no type chosen (a token that isn't a constant, before R5): it can't
+      // take an extension, and what follows in the source is reported by the lexer
+      if (mapUri != null && !"value".equals(mapUri.getName()) && mapUri.primitiveValue().startsWith("#")) {
         Element extension = mapUri.addElement("extension");
         extension.makeElement("url").setValue(ExtensionDefinitions.EXT_REFERENCES_CONTAINED);
         extension.makeElement("valueReference").makeElement("reference").setValue(mapUri.primitiveValue());

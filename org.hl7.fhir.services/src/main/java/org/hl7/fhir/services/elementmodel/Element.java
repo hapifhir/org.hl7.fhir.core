@@ -839,8 +839,10 @@ public class Element extends Base implements NamedItem {
         if (child.getName().equals(name) || (child.getName().length() >  child.fhirType().length() && child.getName().substring(0, child.getName().length() - child.fhirType().length()).equals(name) && child.getProperty().getDefinition().isChoice())) {
           if (result == null)
             result = child;
-          else
+          else if (exception)
             throw new Error("Attempt to read a single element when there is more than one present ("+name+")");
+          else
+            return result; // more than one, and the caller asked not to be told: the first, as above for more than 20 children
         }
       }
     }

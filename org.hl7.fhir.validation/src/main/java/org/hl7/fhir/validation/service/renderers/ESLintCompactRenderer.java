@@ -14,7 +14,8 @@ public class ESLintCompactRenderer extends ValidationOutputRenderer {
     for (OperationOutcome.OperationOutcomeIssueComponent issue : oo.getIssueList()) {
       int line = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_LINE, -1);
       int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);      
-      dst.println(file+": line " + Integer.toString(line) + ", col" + Integer.toString(col)+", "+issue.getSeverity().getDisplay()+" - "+issue.getDetails().getText());
+      dst.println(file+": line " + Integer.toString(line) + ", col " + Integer.toString(col)+", "+issue.getSeverity().getDisplay()+" - "+issue.getDetails().getText()+
+      messageIdSuffix(issue, " (", ")"));
     }
   }
   

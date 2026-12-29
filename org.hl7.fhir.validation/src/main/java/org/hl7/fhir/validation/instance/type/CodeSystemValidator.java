@@ -203,7 +203,7 @@ public class CodeSystemValidator extends BaseValidator {
           if (context.getTxSupportInfo(supp, null).isSupported()) {
             csSupp = context.fetchCodeSystem(supp, ElementModelUtilities.getVersionResolutionRules(cs.getNamedChild("supplements")));
             if (csSupp != null) {
-              if (csSupp.hasHierarchyMeaningElement() && cs.hasChild("hierarchyMeaning")) {
+              if (csSupp.getHierarchyMeaning() != null && cs.getNamedChildValue("hierarchyMeaning") != null) {
                 String hm = cs.getNamedChildValue("hierarchyMeaning");
                 ok = rule(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, stack.getLiteralPath(), hm.equals(csSupp.getHierarchyMeaning().toCode()), I18nConstants.CODESYSTEM_CS_SUPP_HIERARCHY_MEANING, hm, csSupp.getHierarchyMeaning().toCode()) && ok;
               }
@@ -299,7 +299,7 @@ public class CodeSystemValidator extends BaseValidator {
       //   * inside a supplement, for creating properties in the supplement// otherwise, we put a hint on it that this is probably a bad idea 
       boolean isInQ = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("Questionnaire");
       boolean isSuppProp = valContext.getRootResource() != null && valContext.getRootResource().fhirType().equals("CodeSystem"); // todo add more checks
-      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), !isInQ && !isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
+      hint(valContext.getFrame(), errors, "2024-03-06", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), isInQ || isSuppProp, I18nConstants.CODESYSTEM_NOT_CONTAINED);      
     }
 
     Map<String, PropertyDef> properties = null;
@@ -332,6 +332,15 @@ public class CodeSystemValidator extends BaseValidator {
   }
 
 
+  /**
+   * the value set stated for the property by the codesystem-property-valueset extension, or null if there's no such
+   * extension, or it has no value
+   */
+  private String propertyValueSet(Element property) {
+    org.hl7.fhir.model.Base v = property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet");
+    return v == null ? null : v.primitiveValue();
+  }
+
   private boolean checkPropertyDefinition(ValidationFrame frame, List<ValidationMessage> errors, Element cs, NodeStack stack, boolean equals, String hierarchyMeaning, CodeSystem csB, Element property, Map<String, PropertyDef> properties) {
     boolean ok = true;
     String uri = property.getNamedChildValue("uri");
@@ -362,7 +371,8 @@ public class CodeSystemValidator extends BaseValidator {
                 if ("code".equals(type)) {
                   if (cp.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
                     ruleFromUri = CodeValidationRule.VS_ERROR;
-                    valuesetFromUri = cp.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue();
+                    org.hl7.fhir.model.Base vsFromUri = cp.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet");
+                    valuesetFromUri = vsFromUri == null ? null : vsFromUri.primitiveValue();
                   } else {
                     ruleFromUri = CodeValidationRule.INTERNAL_CODE_WARNING;                    
                   }
@@ -523,9 +533,9 @@ public class CodeSystemValidator extends BaseValidator {
         break;
       }
     } else if ("code".equals(pd.getType())) { 
-      if (property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
+      if (propertyValueSet(property) != null) {
         pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, 
-            property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), 
+            propertyValueSet(property), 
             I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
       } else if (foundPropDefn && valuesetFromUri != null) {
         pd.setCodeValidationRules(ruleFromUri, findVS(frame, errors, cs, stack, valuesetFromUri, I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
@@ -535,8 +545,8 @@ public class CodeSystemValidator extends BaseValidator {
         pd.setCodeValidationRules(ruleFromUri, null);
         hint(frame, errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_CODE_DEFAULT_WARNING, "code"); 
       }
-    } else if ("Coding".equals(pd.getType()) && property.hasExtension("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet")) {
-      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, property.getExtensionValue("http://hl7.org/fhir/StructureDefinition/codesystem-property-valueset", "http://hl7.org/fhir/6.0/StructureDefinition/extension-CodeSystem.property.valueSet").primitiveValue(), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
+    } else if ("Coding".equals(pd.getType()) && propertyValueSet(property) != null) {
+      pd.setCodeValidationRules(CodeValidationRule.VS_ERROR, findVS(frame, errors, cs, stack, propertyValueSet(property), I18nConstants.CODESYSTEM_PROPERTY_VALUESET_NOT_FOUND));
     }
   
     if (uri == null) {
@@ -823,7 +833,8 @@ public class CodeSystemValidator extends BaseValidator {
     }
     if (isSupplement) {
       if (!"supplement".equals(content)) {
-        NodeStack s = stack.push(cs.getNamedChild("content", false), -1, null, null);
+        // no content at all: report on the code system itself
+        NodeStack s = cs.getNamedChild("content", false) == null ? stack : stack.push(cs.getNamedChild("content", false), -1, null, null);
         rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, s.getLiteralPath(), false, I18nConstants.CODESYSTEM_CS_HL7_PRESENT_ELEMENT_SUPPL_WRONG);
       }
       // a supplement with the url of the code system it supplements claims to be a version of that
@@ -910,7 +921,7 @@ public class CodeSystemValidator extends BaseValidator {
           break;
         case "not-present":
           if (cs.hasChildren("concept")) {
-            hint(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChild("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
+            hint(valContext.getFrame(), errors, "2023-08-15", IssueType.INVALID, stack.push(cs.getNamedChildSingle("concept", false), -1, null, null), statedCount > 0, I18nConstants.CODESYSTEM_CS_COUNT_NOTPRESENT_ZERO, statedCount);
           }
           break;
         case "supplement": 

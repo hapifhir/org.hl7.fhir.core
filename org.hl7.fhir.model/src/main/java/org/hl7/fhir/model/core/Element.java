@@ -625,6 +625,8 @@ public abstract class Element extends Base implements IBaseHasExtensions, IBaseE
      Extension ext = getSingleExtensionByUrl(theUrl);
      if (ext == null)
        return null;
+     if (ext.getValue() == null) // an extension with only an id or extensions of its own
+       return null;
      if (!ext.getValue().isPrimitive())
        throw new FHIRException("Extension '"+theUrl+"' could not be converted to a string");
      return ext.getValue().primitiveValue();

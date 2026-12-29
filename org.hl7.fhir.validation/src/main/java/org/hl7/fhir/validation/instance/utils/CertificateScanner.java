@@ -294,7 +294,7 @@ public class CertificateScanner {
     /**
      * Extract X509 certificates from PEM content using Nimbus utilities
      */
-    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE", "REGEX_IMPLICIT_STRING_USAGE"}, justification = "anchored PEM block, character-class body; safe; simple character class replacement; safe; Remove whitespace")
+    @SuppressFBWarnings(value = {"REGEX_EXPLICIT_PATTERN_USAGE"}, justification = "anchored PEM block, character-class body; safe")
     private List<X509Certificate> extractCertificatesFromPEM(String pemContent) {
         // Pattern to match certificate blocks
         //anchored PEM block, character-class body; safe
@@ -307,12 +307,12 @@ public class CertificateScanner {
         Matcher matcher = certPattern.matcher(pemContent);
         
         while (matcher.find()) {
-            //simple character class replacement; safe
-            String base64Cert = matcher.group(1).replaceAll("\\s", ""); // Remove whitespace
-            
+            // X509CertUtils.parse(String) needs the BEGIN/END markers, and returns null without them
+            String pemBlock = matcher.group();
+
             try {
                 // Use Nimbus X509CertUtils to parse the certificate
-                X509Certificate cert = X509CertUtils.parse(base64Cert);
+                X509Certificate cert = X509CertUtils.parse(pemBlock);
                 if (cert != null) {
                     certificates.add(cert);
                 }

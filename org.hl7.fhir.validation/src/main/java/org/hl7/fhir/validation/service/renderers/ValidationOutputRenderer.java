@@ -60,7 +60,13 @@ public abstract class ValidationOutputRenderer {
   
 
   protected String renderMessageId(OperationOutcome.OperationOutcomeIssueComponent issue) {
-    return showMessageIds ? " {" +issue.getExtensionString("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id")+"}" : "";
+    return messageIdSuffix(issue, " {", "}");
+  }
+
+  /** The message id of the issue, if they are being shown and it has one (an issue from a terminology server has none) */
+  protected String messageIdSuffix(OperationOutcome.OperationOutcomeIssueComponent issue, String open, String close) {
+    String id = showMessageIds ? issue.getExtensionString("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id") : null;
+    return id == null ? "" : open + id + close;
   }
 
 }

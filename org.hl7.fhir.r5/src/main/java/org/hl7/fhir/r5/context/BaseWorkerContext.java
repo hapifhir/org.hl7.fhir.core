@@ -596,7 +596,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           CodeSystem cs = (CodeSystem) r;
           url = cs.getUrl();
           for (Identifier id : cs.getIdentifier()) {
-            if (id.hasValue() && id.getValue().startsWith("urn:oid:")) {
+            if (id.hasValue() && id.getValue() != null && id.getValue().startsWith("urn:oid:")) {
               oids.add(id.getValue().substring(8));
             }
           }
@@ -680,7 +680,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   public void fixOldSD(StructureDefinition sd) {
-    if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
+    // only the definitions of the 1.4.0 core package (they say 1.4.0 or 1.6.0) have a snapshot that can't be used;
+    // the extensions pack is loaded for 1.4.0 too, and its snapshots can't be generated again against the 1.4.0 types
+    boolean oldDefinition = !sd.hasFhirVersion() || sd.getFhirVersion().toCode().startsWith("1.");
+    if (oldDefinition && sd.getDerivation() == TypeDerivationRule.CONSTRAINT && sd.getType().equals("Extension") && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) {
       sd.setSnapshot(null);
     }
     for (ElementDefinition ed : sd.getDifferential().getElement()) {
@@ -692,6 +695,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
       if ("extension".equals(ed.getSliceName())) {
         ed.setSliceName(null);
+      }
+    }
+    if (sd.hasSnapshot()) {
+      // the 1.4.0 core package has base.max = * for these elements wherever they are inherited
+      for (ElementDefinition ed : sd.getSnapshot().getElement()) {
+        if (ed.hasBase() && "*".equals(ed.getBase().getMax()) && Utilities.existsInList(ed.getBase().getPath(), "Resource.id", "Resource.meta", "Resource.implicitRules", "Resource.language", "DomainResource.text", "Element.id")) {
+          ed.getBase().setMax("1");
+        }
       }
     }
   }
@@ -3199,6 +3210,23 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected IWorkerContextManager.IPackageLoadingTracker packageTracker;
   private boolean forPublication;
   private boolean cachingAllowed = true;
+  // the load failures that have been logged (see fetchFailed()), so that each is logged once
+  private final Set<String> loadFailuresLogged = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  /**
+   * fetchResource() doesn't throw when the definition is known but can't be loaded (say, a file in a package that
+   * can't be parsed): the failure is logged once, with the name of the file, and the definition is treated as not
+   * found. Any other exception is not expected, and still ends as an Error
+   */
+  private <T extends Resource> T fetchFailed(String uri, FHIRException e) {
+    if (e.getCause() == null) {
+      throw new Error(e);
+    }
+    if (loadFailuresLogged.add(e.getMessage())) {
+      log.error("The definition " + uri + " can't be loaded, and is treated as not found: " + e.getMessage());
+    }
+    return null;
+  }
 
   public Resource fetchResourceById(String type, String uri, FhirPublication fhirVersion) {
     return fetchResourceById(type, uri);
@@ -3233,7 +3261,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithException(class_, uri, rules, version, sourceForReference);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3242,7 +3270,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithException(class_, uri, rules, null, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3250,7 +3278,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     try {
       return fetchResourceWithExceptionByVersion(class_, uri, rules, version, null);
     } catch (FHIRException e) {
-      throw new Error(e);
+      return fetchFailed(uri, e);
     }
   }
 
@@ -3942,7 +3970,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         }
         if (class_ == ImplementationGuide.class || class_ == Resource.class || class_ == null) {
           for (ImplementationGuide cr : guides.getForUrl(uri)) {
-            res.add((T) cr);
+            // for Resource (or no class), allResourcesByUrl has already given the guides: not a second time
+            if (res.stream().noneMatch(x -> x == cr)) {
+              res.add((T) cr);
+            }
           }
         } else if (class_ == CapabilityStatement.class || class_ == Resource.class || class_ == null) {
           for (CapabilityStatement cr : capstmts.getForUrl(uri)) {

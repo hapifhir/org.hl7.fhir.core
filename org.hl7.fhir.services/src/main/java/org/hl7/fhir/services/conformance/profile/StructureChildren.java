@@ -17,9 +17,11 @@ import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.RandomAccess;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -95,6 +97,13 @@ public class StructureChildren {
    * @param type if the types are being chased, and the element has more than one, the type to use. Can be null
    */
   public SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type) throws DefinitionException {
+    return getChildMap(profile, element, chaseTypes, type, Collections.newSetFromMap(new IdentityHashMap<>()));
+  }
+
+  /**
+   * @param followed the elements whose contentReference has been followed to get here, to catch a reference that leads back to one of them
+   */
+  private SourcedChildDefinitions getChildMap(StructureDefinition profile, ElementDefinition element, boolean chaseTypes, String type, Set<ElementDefinition> followed) throws DefinitionException {
     // a structure definition with no url (the JSON parser makes one to wrap a bare data type) has nothing to be found by
     String cacheKey = !profile.hasUrl() ? null : "cm."+profile.getVersionedUrl()+"#"+(element.hasId() ? element.getId() : element.getPath())+"."+chaseTypes+(type == null ? "" : "/"+type);
     if (cacheKey != null) {
@@ -107,7 +116,9 @@ public class StructureChildren {
     List<ElementDefinition> res = new ArrayList<ElementDefinition>();
     List<ElementDefinition> elements = profile.getSnapshot().getElementList();
     int iOffs = elements.indexOf(element) + 1;
-    boolean walksIntoElement = elements.size() > iOffs && elements.get(iOffs).getPath().startsWith(element.getPath());
+    // an element with no path (or one that follows it) is broken, and has no children here: see the check on the paths below
+    String nextPath = elements.size() > iOffs ? elements.get(iOffs).getPath() : null;
+    boolean walksIntoElement = nextPath != null && element.getPath() != null && nextPath.startsWith(element.getPath());
     if (element.getContentReference() != null && !walksIntoElement) {
       List<ElementDefinition> list = null;
       String id = null;
@@ -130,8 +141,17 @@ public class StructureChildren {
       }
 
       for (ElementDefinition e : list) {
-        if (id.equals(e.getId()))
-          return getChildMap(src, e, true, null);
+        if (id.equals(e.getId())) {
+          if (e == element || (id.equals(element.getId()) && src.hasUrl() && src.getVersionedUrl().equals(profile.getVersionedUrl()))) {
+            // the element refers to itself for its content: it has no children, and asking again would never end
+            throw new DefinitionException("The contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"' refers to the element itself");
+          }
+          if (!followed.add(element) || followed.contains(e)) {
+            // ... and so would elements that refer to each other (a to b, and b to a)
+            throw new DefinitionException("The contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"' leads back to an element that refers to it");
+          }
+          return getChildMap(src, e, true, null, followed);
+        }
       }
       throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_NAME_REFERENCE__AT_PATH_, element.getContentReference(), element.getPath()));
 
@@ -139,7 +159,7 @@ public class StructureChildren {
       String path = element.getPath();
       for (int index = elements.indexOf(element) + 1; index < elements.size(); index++) {
         ElementDefinition e = elements.get(index);
-        if (e.getPath().startsWith(path + ".")) {
+        if (e.getPath() != null && path != null && e.getPath().startsWith(path + ".")) {
           // We only want direct children, not all descendants
           if (!e.getPath().substring(path.length()+1).contains("."))
             res.add(e);

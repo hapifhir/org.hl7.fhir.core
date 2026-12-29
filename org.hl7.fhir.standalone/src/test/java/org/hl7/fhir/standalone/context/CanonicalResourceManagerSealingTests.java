@@ -361,6 +361,82 @@ class CanonicalResourceManagerSealingTests {
     assertSame(source.get(URL, "1.0.0"), copy.get(URL, "1.0.0"));
   }
 
+  @Test
+  void theSourceOfASealedCopyReplacesAResourceWithoutChangingTheCopy() {
+    CanonicalResourceManager<StructureDefinition> source = new CanonicalResourceManager<>(false);
+    StructureDefinition first = sd("p1", true);
+    source.see(first, null);
+    CanonicalResourceManager<StructureDefinition> copy = new CanonicalResourceManager<>(false);
+    copy.copy(source);
+    copy.seal();
+    // the source isn't sealed: the same url and version again is its own, and isn't frozen (it has no snapshot yet,
+    // and a frozen definition never gets one)
+    StructureDefinition second = sd("p1", false);
+    source.see(second, null);
+    assertSame(second, source.get(first.getUrl(), "1.0.0"));
+    assertFalse(second.isFrozen());
+    assertEquals(1, source.size());
+    // and the sealed copy still hands out what it was sealed with
+    assertSame(first, copy.get(first.getUrl(), "1.0.0"));
+    assertEquals(List.of(), source.checkIntegrity());
+    assertEquals(List.of(), copy.checkIntegrity());
+  }
+
+  @Test
+  void theSourceOfACopyReplacesAResourceBeforeTheCopyIsSealedWithoutChangingTheCopy() {
+    CanonicalResourceManager<StructureDefinition> source = new CanonicalResourceManager<>(false);
+    StructureDefinition first = sd("p1", true);
+    source.see(first, null);
+    CanonicalResourceManager<StructureDefinition> copy = new CanonicalResourceManager<>(false);
+    copy.copy(source);
+    // the other order: the source is given the same url and version again, and then the copy is sealed. What the
+    // source was given is its own: it isn't what the copy has, and sealing the copy doesn't freeze it
+    StructureDefinition second = sd("p1", false);
+    source.see(second, null);
+    copy.seal();
+    assertSame(second, source.get(first.getUrl(), "1.0.0"));
+    assertFalse(second.isFrozen());
+    assertEquals(1, source.size());
+    assertSame(first, copy.get(first.getUrl(), "1.0.0"));
+    assertTrue(first.isFrozen());
+    assertEquals(1, copy.size());
+    assertEquals(List.of(), source.checkIntegrity());
+    assertEquals(List.of(), copy.checkIntegrity());
+  }
+
+  @Test
+  void aCopyReplacesAResourceWithoutChangingTheSource() {
+    CanonicalResourceManager<StructureDefinition> source = new CanonicalResourceManager<>(false);
+    StructureDefinition first = sd("p1", true);
+    source.see(first, null);
+    CanonicalResourceManager<StructureDefinition> copy = new CanonicalResourceManager<>(false);
+    copy.copy(source);
+    // neither is sealed. What is added to the copy is its own, when it's the same url and version too
+    StructureDefinition second = sd("p1", false);
+    copy.see(second, null);
+    assertSame(second, copy.get(first.getUrl(), "1.0.0"));
+    assertSame(first, source.get(first.getUrl(), "1.0.0"));
+    source.seal();
+    assertTrue(first.isFrozen());
+    assertFalse(second.isFrozen());
+    assertEquals(1, source.size());
+    assertEquals(1, copy.size());
+    assertEquals(List.of(), source.checkIntegrity());
+    assertEquals(List.of(), copy.checkIntegrity());
+  }
+
+  @Test
+  void aManagerThatHasNotBeenCopiedReplacesAResourceInPlace() {
+    CanonicalResourceManager<StructureDefinition> m = new CanonicalResourceManager<>(false);
+    StructureDefinition first = sd("p1", true);
+    m.see(first, null);
+    StructureDefinition second = sd("p1", false);
+    m.see(second, null);
+    assertSame(second, m.get(first.getUrl(), "1.0.0"));
+    assertEquals(1, m.size());
+    assertEquals(List.of(), m.checkIntegrity());
+  }
+
   // -- unload ------------------------------------------------------------------------------------------------------
 
   @Test

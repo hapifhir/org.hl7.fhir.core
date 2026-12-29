@@ -965,7 +965,7 @@ public class ConceptMapValidator extends BaseValidator {
           noMaps.add(e.getCode());
         }
         for (TargetElementComponent t : e.getTargetList()) {
-          if (t.hasCode() && t.hasRelationship() && t.getDependsOnList().isEmpty() && t.getProductList().isEmpty()) {
+          if (t.getCode() != null && t.getRelationship() != null && t.getDependsOnList().isEmpty() && t.getProductList().isEmpty()) {
             String[] entry = new String[] { e.getCode(), t.getCode(), t.getRelationship().toCode() };
             byTarget.computeIfAbsent(e.getCode(), k -> new ArrayList<>()).add(entry);
             bySource.computeIfAbsent(t.getCode(), k -> new ArrayList<>()).add(entry);

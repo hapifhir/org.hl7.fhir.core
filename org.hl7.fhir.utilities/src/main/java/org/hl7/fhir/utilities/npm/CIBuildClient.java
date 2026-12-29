@@ -80,6 +80,9 @@ public class CIBuildClient {
 
   String getPackageUrl(String packageId) {
     checkCIServerQueried();
+    if (ciBuildInfo == null) { // the ci-build server couldn't be reached
+      return null;
+    }
     for (JsonObject o : ciBuildInfo.asJsonObjects()) {
       if (packageId.equals(o.asString("package-id"))) {
         return o.asString("url");

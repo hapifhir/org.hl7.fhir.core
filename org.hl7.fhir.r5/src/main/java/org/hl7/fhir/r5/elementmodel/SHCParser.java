@@ -69,6 +69,13 @@ public class SHCParser extends ParserBase {
     jsonParser = new JsonParser(context);
   }
 
+  @Override
+  public void setupValidation(ValidationPolicy policy) {
+    super.setupValidation(policy);
+    // the bundle in the card is parsed by the inner parser, which has to check it in the same way
+    jsonParser.setupValidation(policy);
+  }
+
   public List<ValidatedFragment> parse(InputStream inStream) throws IOException, FHIRException {
     byte[] content = FileUtilities.streamToBytes(inStream);
     ByteArrayInputStream stream = new ByteArrayInputStream(content);

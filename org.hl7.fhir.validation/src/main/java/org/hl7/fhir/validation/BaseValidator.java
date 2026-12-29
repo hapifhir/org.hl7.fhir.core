@@ -24,6 +24,7 @@ import org.hl7.fhir.services.elementmodel.FragmentIndex.FragmentMatch;
 import org.hl7.fhir.services.elementmodel.FragmentIndex.FragmentMatchKind;
 import org.hl7.fhir.services.elementmodel.JsonParser;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.services.validation.IValidationPolicyAdvisor;
 import org.hl7.fhir.services.validation.IValidatorResourceFetcher;
@@ -417,7 +418,7 @@ public class BaseValidator {
   }
 
   protected boolean ruleInv(ValidationFrame frame, List<ValidationMessage> errors, String ruleDate, IssueType type, int line, int col, String path, boolean thePass, String theMessage, String invId, String msgId, Object... theMessageArguments) {
-    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, theMessage, theMessageArguments)) {
+    if (!thePass && doingErrors(frame) && !isSuppressedValidationMessage(path, invId, theMessageArguments)) {
       String message = context.formatMessage(theMessage, theMessageArguments);
       addValidationMessage(frame, errors, ruleDate, type, line, col, path, message, IssueSeverity.ERROR, invId).setInvId(invId).setMessageId(msgId);
     }
@@ -799,11 +800,12 @@ public class BaseValidator {
   /**
    */
   protected ValidationMessage buildValidationMessage(String txLink, String diagnostics, int line, int col, String path, OperationOutcomeIssueComponent issue) {
-    if (issue.hasExpression() && issue.getExpressionList().get(0).getValue().contains(".")) {
+    if (issue.hasExpression() && issue.getExpressionList().get(0).getValue() != null && issue.getExpressionList().get(0).getValue().contains(".")) {
       path = path + dropHead(issue.getExpressionList().get(0).getValue());
     }
-    IssueType code = IssueType.fromCode(issue.getCode().toCode());
-    IssueSeverity severity = IssueSeverity.fromCode(issue.getSeverity().toCode());
+    // a server can leave out code or severity (though they're required); that's not a reason to fail
+    IssueType code = issue.getCode() == null ? IssueType.UNKNOWN : IssueType.fromCode(issue.getCode().toCode());
+    IssueSeverity severity = issue.getSeverity() == null ? IssueSeverity.ERROR : IssueSeverity.fromCode(issue.getSeverity().toCode());
     ValidationMessage validationMessage = new ValidationMessage(Source.TerminologyEngine, code, line, col, path, issue.getDetails().getText(), severity).setTxLink(txLink).setDiagnostics(diagnostics);
     if (issue.getExtensionString(ExtensionDefinitions.EXT_ISSUE_SERVER) != null) {
       validationMessage.setServer(issue.getExtensionString(ExtensionDefinitions.EXT_ISSUE_SERVER).replace(FhirSettings.getTxFhirLocal(), "https://tx-dev.fhir.org"));
@@ -818,6 +820,25 @@ public class BaseValidator {
       validationMessage.setDiagnostics(issue.getDiagnostics());
     }
     return validationMessage;
+  }
+
+  /**
+   * The value of a numeric extension (integer, decimal etc). null if the element doesn't have the extension, or the
+   * extension has no value (only an id or extensions, which is legal), or the value isn't a number, or it's a number
+   * with so many digits or such an exponent (1e1000000000) that it's no use as a limit: intValue() and longValue() say
+   * that is 0, and how long they take to say so depends on the version of java
+   */
+  protected java.math.BigDecimal readNumberExtension(org.hl7.fhir.model.core.Element e, String url) {
+    String s = ExtensionUtilities.readStringExtension(e, url);
+    if (s == null) {
+      return null;
+    }
+    try {
+      java.math.BigDecimal value = new java.math.BigDecimal(s.trim());
+      return FHIRPathEngine.isNormalSizeDecimal(value) ? value : null;
+    } catch (NumberFormatException ex) {
+      return null;
+    }
   }
 
   private String dropHead(String value) {
@@ -1074,7 +1095,7 @@ public class BaseValidator {
       }
       if (reference.startsWith("#")) {
         for (Resource c : ctxt.getContained()) {
-          if (c.getId().equals(reference.substring(1)) && (c instanceof ValueSet))
+          if (c.getId() != null && c.getId().equals(reference.substring(1)) && (c instanceof ValueSet))
             return (ValueSet) c;
         }
         return null;
@@ -1106,7 +1127,7 @@ public class BaseValidator {
     }
     String[] up = uri.split("\\/");
     String[] rp = ref.split("\\/");
-    if (context.getResourceNames().contains(up[up.length - 2]) && context.getResourceNames().contains(rp[0])) {
+    if (up.length >= 2 && rp.length >= 1 && context.getResourceNames().contains(up[up.length - 2]) && context.getResourceNames().contains(rp[0])) {
       StringBuilder b = new StringBuilder();
       for (int i = 0; i < up.length - 2; i++) {
         b.append(up[i]);
@@ -1176,7 +1197,7 @@ public class BaseValidator {
         }
         return null;
       } else if (el.size() == 1) {
-        if (fragment != null) {
+        if (fragment != null && stack != null) { // no stack: resolving only, nothing is reported (and there's nowhere to report it)
           int i = countFragmentMatches(frame, el.get(0), fragment); // todo (GDG Sept 2026): should this pass in NodeStack?
           if (i == 0) {
             frame.getBundleErrorsNoted().add(source);
@@ -1369,6 +1390,9 @@ public class BaseValidator {
 
   protected String extractResourceType(String ref) {
     String[] p = ref.split("\\/");
+    if (p.length < 2) {
+      return null; // not a [type]/[id] reference (e.g. urn:uuid:...), so there's no type to find in it
+    }
     return p[p.length -2];
   }
 
@@ -1569,19 +1593,27 @@ public class BaseValidator {
    * doesn't use itself as a lock (it has its own, inside), so this only makes validators wait for each other.
    *
    * The slow part is done before the lock is taken: a sealed context needs a snapshot on what it's given, and
-   * generating one can mean asking a terminology server. Two threads may both do that, for the same definition; it
-   * is only the adding that they take turns at
+   * generating one can mean asking a terminology server. Two threads may both do that, for the same definition (each
+   * with an object of its own: see below for when they have the same object); it is only the adding that they take
+   * turns at
    */
   protected StructureDefinition addToContext(StructureDefinition sd) {
     StructureDefinition known = context.fetchResource(StructureDefinition.class, sd.getVersionedUrl());
     if (known != null) {
       return known;
     }
-    if (context.isSealed() && !sd.hasSnapshot()) {
-      try {
-        SnapshotGenerator.generate(context, sd);
-      } catch (Exception e) {
-        // the context tries again when it's added, and says so if it can't
+    if (context.isSealed()) {
+      // One thread at a time for this definition: it may be an object that other threads have too (what a session
+      // keeps from the fetcher is used by every call in the session), and two of them generating its snapshot at the
+      // same time leave it with one that is wrong. Threads that have objects of their own don't wait for each other
+      synchronized (sd) {
+        if (!sd.hasSnapshot()) {
+          try {
+            SnapshotGenerator.generate(context, sd);
+          } catch (Exception e) {
+            // the context tries again when it's added, and says so if it can't
+          }
+        }
       }
     }
     synchronized (context) {
@@ -1688,6 +1720,10 @@ public class BaseValidator {
           org.hl7.fhir.r4.model.Resource r4 = new org.hl7.fhir.r4.formats.JsonParser().parse(json);
           rN = VersionConvertorFactory_40_N.convertResource(r4);
           break;
+        case R4B:
+          org.hl7.fhir.r4b.model.Resource r4b = new org.hl7.fhir.r4b.formats.JsonParser().parse(json);
+          rN = org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N.convertResource(r4b);
+          break;
         case R5:
           org.hl7.fhir.r5.model.Resource r5 = new org.hl7.fhir.r5.formats.JsonParser().parse(json);
           rN = VersionConvertorFactory_50_N.convertResource(r5);
@@ -1724,17 +1760,41 @@ public class BaseValidator {
     String ver = context.getFHIRVersion();
     if (ext.hasExtension(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_START)) {
       String start = ext.getExtensionString(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_START);
-      if (!Utilities.noString(start) && !VersionUtilities.isThisOrLater(start, ver, VersionUtilities.VersionPrecision.MINOR)) {
+      if (!Utilities.noString(start) && !isThisOrLaterVersion(start, ver)) {
         return false;
       }
     }
     if (ext.hasExtension(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_END)) {
       String end = ext.getExtensionString(ExtensionDefinitions.EXT_FHIRVERSION_SPECIFIC_USE_END);
-      if (!Utilities.noString(end) && !VersionUtilities.isThisOrLater(ver, end, VersionUtilities.VersionPrecision.MINOR)) {
+      if (!Utilities.noString(end) && !isThisOrLaterVersion(ver, end)) {
         return false;
       }
     }
     return true;
+  }
+
+  /**
+   * VersionUtilities.isThisOrLater() to the minor version, for the versions in a version-specific-use extension. A value
+   * there that is not a version is not a limit (it's an error in the extension, where the extension is validated)
+   */
+  private boolean isThisOrLaterVersion(String criteria, String candidate) {
+    try {
+      return VersionUtilities.isThisOrLater(criteria, candidate, VersionUtilities.VersionPrecision.MINOR);
+    } catch (FHIRException e) {
+      return true;
+    }
+  }
+
+  /**
+   * VersionUtilities.compareVersions() for the versions in a version-specific-use extension: 0 if one of them is not
+   * a version, so that it is not a limit (it's an error in the extension, where the extension is validated)
+   */
+  protected int compareVersionsForSpecificUse(String ver1, String ver2) {
+    try {
+      return VersionUtilities.compareVersions(ver1, ver2);
+    } catch (FHIRException e) {
+      return 0;
+    }
   }
 
   protected boolean isHL7(Element cr) {
@@ -1795,8 +1855,8 @@ public class BaseValidator {
     if (!statusCanDependOn(sourceStatus, targetStatus)) {
       switch (targetStatus) {
       case DEPRECATED:
-        // (add() says whether this is the first time in the session - for whichever thread gets there first)
-        if (frame.getSession().getStatusWarnings().add(vurl+":DEPRECATED")) {
+        // (the first time in the session - for whichever thread gets there first - or in this call: see firstStatusWarning)
+        if (frame.firstStatusWarning(vurl+":DEPRECATED")) {
           Extension ext = ex.getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS);
           ext = ext == null || !ext.hasValue() ? null : ext.getValue().getExtensionByUrl(ExtensionDefinitions.EXT_STANDARDS_STATUS_REASON);
           String note = ext == null || !ext.hasValue() ? null : MarkDownProcessor.markdownToPlainText(ext.getValue().primitiveValue());
@@ -1806,17 +1866,17 @@ public class BaseValidator {
         }
         break;
       case WITHDRAWN:
-        if (frame.getSession().getStatusWarnings().add(vurl+":WITHDRAWN")) {
+        if (frame.firstStatusWarning(vurl+":WITHDRAWN")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_WITHDRAWN, type, vurl);
         }
         break;
       case RETIRED:
-        if (frame.getSession().getStatusWarnings().add(vurl+":RETIRED")) {
+        if (frame.firstStatusWarning(vurl+":RETIRED")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_RETIRED, type, vurl);
         }
         break;
       case DRAFT:
-        if (frame.getSettings().isWarnOnDraftOrExperimental() && !DependencyStatus.isDraftSuppressed(ex, frame.getSettings()) && frame.getSession().getStatusWarnings().add(vurl+":Draft")) {
+        if (frame.getSettings().isWarnOnDraftOrExperimental() && !DependencyStatus.isDraftSuppressed(ex, frame.getSettings()) && frame.firstStatusWarning(vurl+":Draft")) {
           hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_DRAFT, type, vurl);
         }
         break;
@@ -1827,7 +1887,7 @@ public class BaseValidator {
     // an example can use experimental content
     if (frame.getSettings().isWarnOnDraftOrExperimental() && !frame.isExample() && source != null && ex.getExperimental() && !source.getExperimental()
         && !sourceStatus.isEnded()) {
-      if (frame.getSession().getStatusWarnings().add(vurl+":Experimental")) {
+      if (frame.firstStatusWarning(vurl+":Experimental")) {
         hint(frame, errors, "2023-08-10", IssueType.BUSINESSRULE, element.line(), element.col(), path, false, I18nConstants.MSG_DEPENDS_ON_EXPERIMENTAL, type, vurl);
       }
     }

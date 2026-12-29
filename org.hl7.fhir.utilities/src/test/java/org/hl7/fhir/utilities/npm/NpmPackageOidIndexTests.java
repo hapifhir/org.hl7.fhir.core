@@ -31,7 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The OID index of a package folder (NpmPackageFolder.oidIndex()): where it comes from, and when it's built again
@@ -137,6 +139,28 @@ class NpmPackageOidIndexTests {
       assertEquals(List.of("2.3.4"), oids.get("ValueSet-y.json"));
       assertEquals(List.of("3.4.5"), oids.get("NamingSystem-z.json"));
       assertEquals(List.of(), oids.get("Patient-p.json"));
+    }
+  }
+
+  // a file that is there but can't be read: an index without it would be saved, and used from then on
+  @Test
+  void testOidIndexIsNotBuiltOrSavedWithoutAFileThatCannotBeRead() throws IOException {
+    File pkg = packageOnDisk();
+    assertTrue(oidsFile(pkg).delete());
+    File unreadable = ManagedFileAccess.file(Utilities.path(pkg.getAbsolutePath(), "ValueSet-y.json"));
+    assumeTrue(unreadable.setReadable(false) && !unreadable.canRead(), "this file system (or user) can't make a file unreadable");
+    try {
+      NpmPackage npm = load(pkg, false);
+      assertThrows(IOException.class, () -> npm.getFolders().get("package").oidIndex());
+      assertFalse(oidsFile(pkg).exists());
+      assertThrows(IOException.class, () -> npm.indexFolder("test#0.0.1", npm.getFolders().get("package")));
+      assertFalse(oidsFile(pkg).exists());
+
+      assertTrue(unreadable.setReadable(true));
+      assertEquals(BUILT, compact(npm.getFolders().get("package").oidIndex()));
+      assertEquals(BUILT, compact(oidsFile(pkg)));
+    } finally {
+      unreadable.setReadable(true);
     }
   }
 

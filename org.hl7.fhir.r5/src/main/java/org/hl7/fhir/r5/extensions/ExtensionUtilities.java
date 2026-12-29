@@ -822,7 +822,7 @@ public class ExtensionUtilities {
     if (ex == null)
       return defaultValue;
     if (ex.getValue() instanceof IntegerType)
-      return ((IntegerType) ex.getValue()).getValue();
+      return ((IntegerType) ex.getValue()).hasValue() ? ((IntegerType) ex.getValue()).getValue() : defaultValue;
     throw new Error("Unable to read extension "+uri+" as an integer");
   }
 
@@ -831,9 +831,9 @@ public class ExtensionUtilities {
     if (ex == null)
       return defaultValue;
     if (ex.getValue() instanceof IntegerType)
-      return ((IntegerType) ex.getValue()).getValue();
+      return ((IntegerType) ex.getValue()).hasValue() ? ((IntegerType) ex.getValue()).getValue() : defaultValue;
     if (ex.getValue() instanceof DecimalType)
-      return ((DecimalType) ex.getValue()).getValue().intValue();
+      return ((DecimalType) ex.getValue()).hasValue() ? ((DecimalType) ex.getValue()).getValue().intValue() : defaultValue;
     throw new Error("Unable to read extension "+uri+" as an integer");
   }
 

@@ -11,7 +11,7 @@ public class CSVRenderer extends ValidationOutputRenderer {
   @Override
   public void start(boolean moreThanOne) {
     super.start(moreThanOne);
-    dst.println("file, line, col, level, message"+(showMessageIds ? "message-id" : ""));
+    dst.println("file, line, col, level, message"+(showMessageIds ? ", message-id" : ""));
   }
   
   @Override
@@ -20,11 +20,16 @@ public class CSVRenderer extends ValidationOutputRenderer {
     for (OperationOutcome.OperationOutcomeIssueComponent issue : oo.getIssueList()) {
       int line = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_LINE, -1);
       int col = ExtensionUtilities.readIntegerExtension(issue, ExtensionDefinitions.EXT_ISSUE_COL, -1);      
-      dst.println(file+", " + (line == -1 ? "" : Integer.toString(line)) + ", " + (col == -1 ? "" : Integer.toString(col))+", "+issue.getSeverity().getDisplay()+", \""+issue.getDetails().getText()+"\""+
-      (showMessageIds ? "," +issue.getExtensionString("http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id") : ""));
+      dst.println(file+", " + (line == -1 ? "" : Integer.toString(line)) + ", " + (col == -1 ? "" : Integer.toString(col))+", "+issue.getSeverity().getDisplay()+", \""+escapeQuotes(issue.getDetails().getText())+"\""+
+      (showMessageIds ? "," : "") + messageIdSuffix(issue, "", "")); // the column is there when there is no id
     }
   }
   
+
+  // RFC 4180: a quotation mark in a quoted field is written twice
+  private String escapeQuotes(String text) {
+    return text == null ? "" : text.replace("\"", "\"\"");
+  }
 
   @Override
   public boolean isSingleFile() {

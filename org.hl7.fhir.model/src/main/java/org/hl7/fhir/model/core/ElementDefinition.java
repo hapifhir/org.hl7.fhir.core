@@ -2722,7 +2722,7 @@ public class ElementDefinition extends BackboneType implements ICompositeType {
           if (this.targetProfileList == null)
             return false;
           for (CanonicalType v : this.targetProfileList)
-            if (v.getValue().equals(value) || v.getValue().startsWith(value+"|")) // canonical
+            if (value != null && v.getValue() != null && (v.getValue().equals(value) || v.getValue().startsWith(value+"|"))) // canonical; one with no value (only an id or extensions) matches nothing
               return true;
           return false;
         }
@@ -16354,7 +16354,7 @@ public boolean hasTarget() {
 
   public boolean hasCondition(IdType id) {
     for (IdType c : getConditionList()) {
-      if (c.primitiveValue().equals(id.primitiveValue()))
+      if (c.primitiveValue() != null && c.primitiveValue().equals(id.primitiveValue()))
         return true;
     }
     return false;

@@ -426,6 +426,9 @@ public class ValidationTests implements IHostApplicationServices, IValidatorReso
       }
     }
     settings.setForPublication(content.has("for-publication") && "true".equals(content.get("for-publication").getAsString()));
+    if (content.has("status-warnings-once-per-session")) {
+      settings.setStatusWarningsOncePerSession(content.get("status-warnings-once-per-session").getAsBoolean());
+    }
     if (content.has("suppress-draft-warnings-for-package")) {
       // the IG publisher's suppress-draft-warnings-for-package parameter: package ids (optionally #version) whose draft
       // resources aren't reported as draft

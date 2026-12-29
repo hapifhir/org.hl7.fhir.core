@@ -797,6 +797,9 @@ public class Turtle {
 
   private Map<TTLURL, TTLComplex> objects = new HashMap<TTLURL, Turtle.TTLComplex>();
 
+  /** the predicate that the keyword 'a' stands for */
+  public static final String RDF_TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type";
+
   private static final int MAX_TTL_DEPTH = 500;
   private int parseDepth = 0;
 
@@ -935,13 +938,13 @@ public class Turtle {
 					while (cursor < source.length()) {
 						ch = grab();
             if (Character.isWhitespace(ch) || Utilities.charInSet(ch, ';', ']', ')', '~') || (( ch == ':') && !postColon)) {
+              cursor--; // step back to the character that ended the word. Not at the end of the source: that would read the last character again, without end
               break;
             }
 						b.append(ch);
 					}
 					type = LexerTokenType.WORD;
 					token = b.toString();
-					cursor--;
 				} else
 					throw error("unexpected lexer char "+ch);
 			}
@@ -1229,7 +1232,7 @@ public class Turtle {
               throw new FHIRFormatError("unknown prefix " + t);
             uri = prefixes.get(t) + lexer.word();
           } else if (t != null && t.equals("a"))
-            uri = prefixes.get("rdfs") + "type";
+            uri = RDF_TYPE; // 'a' is rdf:type, whatever prefixes the document declares
           else
             throw lexer.error("unexpected token");
         }
@@ -1296,8 +1299,9 @@ public class Turtle {
               u.setUri(prefixes.get(pfx) + lexer.word());
               result.addPredicate(uri, u);
             }
-          } else if (!lexer.peek(LexerTokenType.TOKEN, ";") && (!inlist || !lexer.peek(LexerTokenType.TOKEN, ")"))) {
-            throw new FHIRFormatError("unexpected token " + lexer.token);
+          } else if (inlist ? !lexer.peek(LexerTokenType.TOKEN, ")") : !lexer.peek(LexerTokenType.TOKEN, ";")) {
+            // in a list, anything else but the end of the list is an error (nothing was consumed, so going around again would never end)
+            throw lexer.done() ? lexer.error("unexpected end of the source") : new FHIRFormatError("unexpected token " + lexer.token);
           }
 
           if (inlist)

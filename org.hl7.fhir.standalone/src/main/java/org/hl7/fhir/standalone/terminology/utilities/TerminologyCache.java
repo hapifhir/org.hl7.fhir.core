@@ -1084,7 +1084,7 @@ public class TerminologyCache {
 
   public String extracted(JsonParser json, ValueSet vsc) throws IOException {
     String s = null;
-    if (vsc.getExpansion().getContainsList().size() > 1000 || vsc.getCompose().getIncludeFirstRep().getConceptList().size() > 1000) {
+    if (vsc.getExpansion().getContainsList().size() > 1000 || (vsc.getCompose().hasInclude() && vsc.getCompose().getIncludeFirstRep().getConceptList().size() > 1000)) { // hasInclude(): getIncludeFirstRep() would add an empty include, to the compose of the value set itself
       s =  vsc.getUrl();
     } else {
       s = json.composeString(vsc);

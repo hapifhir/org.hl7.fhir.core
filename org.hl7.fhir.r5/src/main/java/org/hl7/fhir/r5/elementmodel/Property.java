@@ -118,7 +118,8 @@ public class Property {
     if (name == null) {
       if (hasJsonName()) {
         name = ExtensionUtilities.readStringExtension(definition, ExtensionDefinitions.EXT_JSON_NAME, ExtensionDefinitions.EXT_JSON_NAME_DEPRECATED);
-      } else {
+      }
+      if (name == null) { // no json name, or a json name extension that has no value
         name = definition.getPath().substring(definition.getPath().lastIndexOf(".")+1);
       }
       cachedName = name;
@@ -131,7 +132,8 @@ public class Property {
     if (name == null) {
       if (hasJsonName()) {
         name = ExtensionUtilities.readStringExtension(definition, ExtensionDefinitions.EXT_JSON_NAME, ExtensionDefinitions.EXT_JSON_NAME_DEPRECATED);
-      } else {
+      }
+      if (name == null) { // no json name, or a json name extension that has no value
         name = getName();
       }
       cachedJsonName = name;
@@ -386,7 +388,7 @@ public class Property {
 	  return isPrimitive(getType());
 	}
 	private String lowFirst(String t) {
-		return t.substring(0, 1).toLowerCase()+t.substring(1);
+		return t.substring(0, 1).toLowerCase(java.util.Locale.ROOT)+t.substring(1);
 	}
 
 	public boolean isResource() {
@@ -482,7 +484,7 @@ public class Property {
       return false;
     String tn = definition.getType().get(0).getCode();
     for (int i = 1; i < definition.getType().size(); i++) 
-      if (!definition.getType().get(i).getCode().equals(tn))
+      if (!java.util.Objects.equals(definition.getType().get(i).getCode(), tn))
         return true;
     return false;
   }
@@ -511,7 +513,7 @@ public class Property {
         t = ed.getType().get(0).getWorkingCode();
         boolean all = true;
         for (TypeRefComponent tr : ed.getType()) {
-          if (!tr.getWorkingCode().equals(t)) {
+          if (!java.util.Objects.equals(tr.getWorkingCode(), t)) {
             all = false;
             break;
           }
@@ -557,7 +559,7 @@ public class Property {
       }
       if (!"xhtml".equals(t)) {
         for (TypeRefComponent aType: ed.getType()) {
-          if (aType.getWorkingCode().equals(t)) {
+          if (aType.getWorkingCode() != null && aType.getWorkingCode().equals(t)) {
             if (aType.hasProfile() && aType.getProfile().size() == 1) {
               url = aType.getProfile().get(0).getValue();
               urlSrc = aType.getProfile().get(0);
@@ -832,6 +834,10 @@ public class Property {
     if (tr == null) {
       // getTypeFirstRep() adds an empty type when there isn't one, and this is reading, not changing, the definition
       tr = definition.hasType() ? definition.getTypeFirstRep() : new TypeRefComponent();
+    }
+    if (tr.getWorkingCode() == null) {
+      // the root element of a structure has no type: its type is the structure's
+      return structure.getSnapshot().getElementFirstRep().getPath();
     }
     StructureDefinition sd = context.fetchTypeDefinition(tr.getWorkingCode());
     return sd.getSnapshot().getElementFirstRep().getPath();

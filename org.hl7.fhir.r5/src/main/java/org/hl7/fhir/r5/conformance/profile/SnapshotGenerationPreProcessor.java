@@ -1,6 +1,7 @@
 package org.hl7.fhir.r5.conformance.profile;
 
 import lombok.extern.slf4j.Slf4j;
+import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r5.conformance.profile.ProfileUtilities.SourcedChildDefinitions;
 import org.hl7.fhir.r5.context.IWorkerContext;
@@ -56,6 +57,12 @@ public class SnapshotGenerationPreProcessor {
   }
 
   public void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal) {
+    process(diff, srcOriginal, new ArrayList<String>());
+  }
+
+  // inside: the profiles whose additional bases are being processed, that this one is an additional base of. A profile
+  // that is its own additional base (directly, or by way of another) would never end
+  private void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal, List<String> inside) {
     StructureDefinition srcWrapper = shallowClone(srcOriginal, diff); 
     markExtensions(diff, srcWrapper);  
     if (srcWrapper.hasExtension(ExtensionDefinitions.EXT_ADDITIONAL_BASE)) {
@@ -68,8 +75,13 @@ public class SnapshotGenerationPreProcessor {
          if (!srcWrapper.getType().equals(ab.getType())) {
            throw new FHIRException("Type mismatch");
          }
+         List<String> nested = new ArrayList<String>(inside);
+         nested.add(srcOriginal.getVersionedUrl());
+         if (ab == srcOriginal || nested.contains(ab.getVersionedUrl())) {
+           throw new FHIRException("The additional base '"+ext.getValue().primitiveValue()+"' is circular: the profile "+ab.getVersionedUrl()+" is an additional base of itself");
+         }
          SnapshotGenerationPreProcessor abpp = new SnapshotGenerationPreProcessor(utils);
-         abpp.process(ab.getDifferential(), ab);
+         abpp.process(ab.getDifferential(), ab, nested);
          abpp.insertMissingSparseElements(ab.getDifferential().getElement(), srcWrapper.getTypeName());
          mergeElementsFromAdditionalBase(srcWrapper, ab);         
        }
@@ -182,7 +194,7 @@ public class SnapshotGenerationPreProcessor {
         if (match == null) {
           match = t;
         } else {
-          throw new Error("Duplicate slice");
+          throw new DefinitionException("Duplicate slice");
         }
       }      
     }    
@@ -195,20 +207,20 @@ public class SnapshotGenerationPreProcessor {
     DefinitionNavigator dn = new DefinitionNavigator(slice, true);
     switch (d.getType() ) {
     case EXISTS:
-      throw new Error("Not supported yet");
+      throw new DefinitionException("Not supported yet");
     case NULL:
-      throw new Error("Not supported yet");
+      throw new DefinitionException("Not supported yet");
     case PATTERN:
-      throw new Error("Not supported yet");
+      throw new DefinitionException("Not supported yet");
     case POSITION:
-      throw new Error("Not supported yet");
+      throw new DefinitionException("Not supported yet");
     case PROFILE:
-      throw new Error("Not supported yet");
+      throw new DefinitionException("Not supported yet");
     case TYPE:
       if ("$this".equals(d.getPath())) {
         return new CodeType(dn.getManualType() != null ? dn.getManualType().getCode() : dn.current().typeSummary());
       } else {
-        throw new Error("Not supported yet");
+        throw new DefinitionException("Not supported yet");
       }
     case VALUE:
       DefinitionNavigator child = dn.childByName(d.getPath());
@@ -223,7 +235,7 @@ public class SnapshotGenerationPreProcessor {
         return null;
       }
     default:
-      throw new Error("Not supported yet");    
+      throw new DefinitionException("Not supported yet");    
     }
   }
 
@@ -443,7 +455,7 @@ public class SnapshotGenerationPreProcessor {
 
     // binding
     if (source.hasBinding() && base.hasBinding()) {
-      throw new Error("not done yet");
+      throw new DefinitionException("not done yet");
     } else if (source.hasBinding()) {
       merged.setBinding(source.getBinding().copy());
     } else if (base.hasBinding()) {
@@ -698,7 +710,12 @@ public class SnapshotGenerationPreProcessor {
         ElementDefinition parent = findParent(list, i, list.get(i).getPath()); 
         int parentDepth = Utilities.charCount(parent.getPath(), '.')+1; 
         int childDepth =  Utilities.charCount(list.get(i).getPath(), '.')+1; 
-        if (childDepth > parentDepth + 1) { 
+        if (childDepth > parentDepth + 1) {
+          if (!list.get(i).getPath().startsWith(parent.getPath()+".")) {
+            // nothing before this element is a parent of it (findParent() ends at the first element, e.g. one for another type).
+            // What's inserted below wouldn't be a parent of it either, so it would be worked on again, without end
+            throw new DefinitionException("The path '"+list.get(i).getPath()+"' in the differential is not under the first element of the differential ('"+parent.getPath()+"')");
+          }
           String basePath = parent.getPath(); 
           String baseId = parent.getId(); 
           for (int index = parentDepth; index >= firstDiff; index--) { 

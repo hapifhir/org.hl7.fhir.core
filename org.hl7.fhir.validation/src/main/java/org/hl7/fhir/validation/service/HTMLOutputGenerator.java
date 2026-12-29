@@ -106,7 +106,7 @@ public class HTMLOutputGenerator {
     }       
     return       
         "   <tr style=\"background-color: "+color+"\">\r\n"+
-        "     <td><a href=\"#;"+i+"\"><b>"+Utilities.escapeXml(rec.getLocation())+"</b></a></td><td><b>"+rec.getErr()+"</b></td><td><b>"+rec.getWarn()+"</b></td><td><b>"+rec.getInfo()+"</b></td>\r\n"+
+        "     <td><a href=\"#l"+i+"\"><b>"+Utilities.escapeXml(rec.getLocation())+"</b></a></td><td><b>"+rec.getErr()+"</b></td><td><b>"+rec.getWarn()+"</b></td><td><b>"+rec.getInfo()+"</b></td>\r\n"+
         "   </tr>\r\n";
   }
 
@@ -115,15 +115,16 @@ public class HTMLOutputGenerator {
     return 
         "<hr/>\r\n"+
         "<a name=\"l"+i+"\"> </a>\r\n"+
-        "<h2><a href=\""+xlink+"\">"+Utilities.escapeXml(f.getLocation())+"</a></h2>\r\n";
+        "<h2><a href=\""+Utilities.escapeXml(xlink)+"\">"+Utilities.escapeXml(f.getLocation())+"</a></h2>\r\n";
   }
   
   
   private String genDetails(ValidationMessage vm, String id) {
-    String path = vm.getLocation() == null ? "" : vm.getLocation()+ lineCol(vm); 
+    // the location is from the content (it has the urls of the extensions in it), so it's escaped
+    String path = vm.getLocation() == null ? "" : Utilities.escapeXml(vm.getLocation())+ lineCol(vm); 
     String level = vm.isSlicingHint() ? "Slicing Information" : vm.isSignpost() ? "Process Info" : vm.getLevel().toCode();
     String color = colorForLevel(vm.getLevel(), vm.isSignpost());
-    String mid = vm.getMessageId();
+    String mid = Utilities.escapeXml(vm.getMessageId());
     String msg = vm.getHtml();
     String msgdetails = vm.isSlicingHint() ? vm.getSliceHtml() : vm.getHtml();
     if (vm.isSlicingHint()) {

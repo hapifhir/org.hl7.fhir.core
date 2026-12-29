@@ -9,7 +9,6 @@ import org.hl7.fhir.utilities.settings.FhirSettings;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class PathBuilder {
@@ -112,20 +111,19 @@ public class PathBuilder {
       if (stringBuilder.length() > 0 && a.startsWith(File.separator))
         a = a.substring(File.separator.length());
 
-      while (a.startsWith(".." + File.separator)) {
-        if (stringBuilder.length() == 0) {
-          stringBuilder = new StringBuilder(Paths.get(".").toAbsolutePath().normalize().toString());
+      // a .. at the start of the path as a whole (../file.json) stays as it is: there is nothing to go up from yet, and the
+      // path is still relative to the current folder. A .. in a later entry goes up, and the check below refuses the
+      // path if that leaves the first entry
+      while (stringBuilder.length() > 0 && a.startsWith(".." + File.separator)) {
+        String p = stringBuilder.substring(0, stringBuilder.length() - 1);
+        if (!p.contains(File.separator)) {
+          stringBuilder = new StringBuilder();
         } else {
-          String p = stringBuilder.substring(0, stringBuilder.length() - 1);
-          if (!p.contains(File.separator)) {
-            stringBuilder = new StringBuilder();
-          } else {
-            stringBuilder = new StringBuilder(p.substring(0, p.lastIndexOf(File.separator)) + File.separator);
-          }
+          stringBuilder = new StringBuilder(p.substring(0, p.lastIndexOf(File.separator)) + File.separator);
         }
         a = a.substring(3);
       }
-      if ("..".equals(a)) {
+      if ("..".equals(a) && stringBuilder.length() > 0) {
         int i = stringBuilder.substring(0, stringBuilder.length() - 1).lastIndexOf(File.separator);
         stringBuilder = new StringBuilder(stringBuilder.substring(0, i + 1));
       } else

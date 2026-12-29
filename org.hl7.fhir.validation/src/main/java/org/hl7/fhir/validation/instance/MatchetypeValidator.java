@@ -207,7 +207,7 @@ public class MatchetypeValidator {
 
   private List<String> listOptionals(Element expectedElement) {
     List<String> res = new ArrayList<>();
-    if (expectedElement.hasExtension(EXT_OPT_PROP)) {
+    if (expectedElement.getExtensionString(EXT_OPT_PROP) != null) {
       //      res.add("$optional-properties$");
       //      res.add("$count-arrays$");
       String[] optProps = expectedElement.getExtensionString(EXT_OPT_PROP).split("\\,");
@@ -220,7 +220,7 @@ public class MatchetypeValidator {
 
   private List<String> listCountOnlys(Element expectedElement) {
     List<String> res = new ArrayList<>();
-    if (expectedElement.hasExtension(EXT_OPT_COUNT)) {
+    if (expectedElement.getExtensionString(EXT_OPT_COUNT) != null) {
       String[] countProps = expectedElement.getExtensionString(EXT_OPT_COUNT).split("\\,");
       for (String s : countProps) {
         res.add(s);
@@ -322,7 +322,13 @@ public class MatchetypeValidator {
     if (expected.isPrimitive() && actual.isPrimitive()) {
       String eValue = expected.primitiveValue();
       String aValue = actual.primitiveValue();
-      if (!matches(aValue, eValue)) {
+      if (eValue == null || aValue == null) {
+        // a primitive with no value (only an id or extensions): it matches only another one
+        if (eValue != null || aValue != null) {
+          notEqualMessage(messages, path, expected, actual.fhirType()+" property values differ at " + path, eValue, aValue);
+          return false;
+        }
+      } else if (!matches(aValue, eValue)) {
         if ("xhtml".equals(expected.fhirType())) {
           // ignore
         } else if ("base64Binary".equals(expected.fhirType())) {
@@ -363,7 +369,7 @@ public class MatchetypeValidator {
 
   private boolean isOptional(Element e, String name, Element parent) {
     Element ex = (Element) e.getExtensionValue(EXT_OPT_PROP);
-    if (ex != null && ("true".equals(ex.primitiveValue()) || passesOptionalFilter(ex.primitiveValue()))) {
+    if (ex != null && ex.primitiveValue() != null && ("true".equals(ex.primitiveValue()) || passesOptionalFilter(ex.primitiveValue()))) {
       return true;
     }
     return false;

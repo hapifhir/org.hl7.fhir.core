@@ -2302,7 +2302,12 @@ public class FHIRPathEngine {
       } else if (atEntry && exp.getName().equals("$index")) {
         result.addType(TypeDetails.FP_Integer);
       } else if (atEntry && focus == null) {
-        result.update(executeContextType(context, exp.getName(), exp, FHIRPathConstantEvaluationMode.NOVALUE));
+        TypeDetails ctxtType = executeContextType(context, exp.getName(), exp, FHIRPathConstantEvaluationMode.NOVALUE);
+        if (ctxtType != null) {
+          result.update(ctxtType);
+        } else if (!canBeNone) { // the host services don't know the name, and there's no focus to look for it in
+          throw makeException(inContext.frame, exp, I18nConstants.FHIRPATH_UNKNOWN_NAME, exp.getName(), "(none)");
+        }
       } else {
         for (String s : focus.getTypes()) {
           result.update(executeType(s, exp, atEntry, focus, elementDependencies, inContext));
@@ -3701,7 +3706,11 @@ public class FHIRPathEngine {
     }
   }
 
-  private boolean isNormalSizeDecimal(BigDecimal value) {
+  /**
+   * Whether a decimal is small enough to be written out in full, or handed to UCUM: one with a great many digits, or a
+   * very large exponent (1e2000000000), is not
+   */
+  public static boolean isNormalSizeDecimal(BigDecimal value) {
     return value == null || (value.precision() < MAX_DECIMAL_SIZE && Math.abs((long) value.scale()) < MAX_DECIMAL_SIZE);
   }
 
@@ -5062,12 +5071,15 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       TypeDetails lFocus = focus;
       boolean changed = false;
       do {
+        paramTypes.clear(); // the types of this round: evaluateParameters() adds to the list
         evaluateParameters(context, lFocus, exp, elementDependencies, paramTypes, true);
         changed = false;
         if (!base.contains(paramTypes.get(0))) {
-          changed = true;
           base.addTypes(paramTypes.get(0));
           lFocus = base;
+          // go around again only if that made a difference. An expression with no types (e.g. on {}) has no collection status,
+          // so base never contains() it, and the loop would not end
+          changed = base.contains(paramTypes.get(0));
         }
       } while (changed);
       paramTypes.clear();
@@ -6506,13 +6518,13 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("hex".equals(param)) {
-        result.add(new StringType(bytesToHex(cnt.getBytes())).noExtensions());        
+        result.add(new StringType(bytesToHex(cnt.getBytes(java.nio.charset.StandardCharsets.UTF_8))).noExtensions());        
       } else if ("base64".equals(param)) {
         Base64.Encoder enc = Base64.getEncoder();
-        result.add(new StringType(enc.encodeToString(cnt.getBytes())).noExtensions());
+        result.add(new StringType(enc.encodeToString(cnt.getBytes(java.nio.charset.StandardCharsets.UTF_8))).noExtensions());
       } else if ("urlbase64".equals(param)) {
         Base64.Encoder enc = Base64.getUrlEncoder();
-        result.add(new StringType(enc.encodeToString(cnt.getBytes())).noExtensions());
+        result.add(new StringType(enc.encodeToString(cnt.getBytes(java.nio.charset.StandardCharsets.UTF_8))).noExtensions());
       }
     }
     return result;	
@@ -6526,12 +6538,12 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
     if (focus.size() == 1 && focus.get(0).primitiveValue() != null) {
       String cnt = focus.get(0).primitiveValue();
       if ("hex".equals(param)) {
-        result.add(new StringType(new String(hexStringToByteArray(cnt))).noExtensions());        
+        result.add(new StringType(new String(hexStringToByteArray(cnt), java.nio.charset.StandardCharsets.UTF_8)).noExtensions());        
       } else if ("base64".equals(param)) {
-        result.add(new StringType(new String(Utilities.decodeBase64(cnt, true))).noExtensions());
+        result.add(new StringType(new String(Utilities.decodeBase64(cnt, true), java.nio.charset.StandardCharsets.UTF_8)).noExtensions());
       } else if ("urlbase64".equals(param)) {
         Base64.Decoder enc = Base64.getUrlDecoder();
-        result.add(new StringType(new String(enc.decode(cnt))).noExtensions());
+        result.add(new StringType(new String(enc.decode(cnt), java.nio.charset.StandardCharsets.UTF_8)).noExtensions());
       }
     }
     return result;  
@@ -8653,7 +8665,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
                 String cpath = ed.getContentReference();
                 if (!cpath.startsWith("#")) {
                   if (!cpath.contains("#")) {
-                    throw new Error("ContentReference doesn't contain a #: "+cpath);
+                    throw new PathEngineException("ContentReference doesn't contain a #: "+cpath);
                   }
                   cpath = cpath.substring(cpath.indexOf("#"));
                 }
@@ -8833,7 +8845,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (ed.hasContentReference()) {
           ElementDefinitionMatch res = getElementDefinitionById(sd, ed.getContentReference());
           if (res == null) {
-            throw new Error("Unable to find "+ed.getContentReference());
+            throw new PathEngineException("Unable to find "+ed.getContentReference()+" in "+sd.getUrl());
           } else {
             res.sourceDefinition = ed;
           }
@@ -8877,7 +8889,7 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
       if (ed.hasContentReference() && path.startsWith(ed.getPath()+".")) {
         ElementDefinitionMatch m = getElementDefinitionById(sd, ed.getContentReference());
         if (m == null) {
-          throw new Error("Unable to find path "+path+" with a content reference of "+ed.getContentReference());          
+          throw new PathEngineException("Unable to find path "+path+" with a content reference of "+ed.getContentReference()+" in "+sd.getUrl());          
         } else {
           List<ElementDefinitionMatch> res = getElementDefinition(frame, sd, m.definition.getPath()+path.substring(ed.getPath().length()), allowTypedName, expr);
           // the path continues past the element that holds the content reference, so the match is a child of the
@@ -8926,7 +8938,8 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
 
   private ElementDefinitionMatch getElementDefinitionById(StructureDefinition sd, String ref) {
     StructureDefinition sdt = sd; 
-    while (sdt != null) {
+    Set<StructureDefinition> sdtSeen = new HashSet<>(); // bases that go round in a circle end the search
+    while (sdt != null && sdtSeen.add(sdt)) {
       if (ref.startsWith(sdt.getUrl()+"#")) {
         ref = ref.replace(sdt.getUrl()+"#", "#");
         break;
@@ -9004,22 +9017,39 @@ private TimeType timeAdd(TimeType d, Quantity q, boolean negate, ExpressionNode 
         if (!element.getTypes().get(0).hasTarget()) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_RESOLVE_NOT_REFERENCE, element.getElement().getId(), element.getElement().getTypeList().get(0).getCode()+")");
         }
-        if (element.getTypes().get(0).getTargetProfileList().size() > 1) {
+        if (element.getTypes().get(0).getTargetProfileList().isEmpty()) {
+          // not the plural message: it has no text for one, which is what some languages use for none
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGETS, element.getElement().getId());
+        }
+        if (element.getTypes().get(0).getTargetProfileList().size() != 1) {
           throw makeExceptionPlural(frame, element.getTypes().get(0).getTargetProfileList().size(), expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_NO_TARGET, element.getElement().getId());
         }
         sd = profileUtilities.findProfile(element.getTypes().get(0).getTargetProfileList().get(0), profile);
         if (sd == null) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_RESOLVE_DISCRIMINATOR_CANT_FIND, element.getTypes().get(0).getTargetProfileList(), element.getElement().getId());
         }
+        if (!sd.hasSnapshot()) {
+          throw makeException(frame, expr, I18nConstants.SNAPSHOT_IS_EMPTY, sd.getUrl());
+        }
         focus = new TypedElementDefinition(sd.getSnapshot().getElementFirstRep());
       } else if ("extension".equals(expr.getName())) {
+        if (expr.getParameters().size() != 1 || expr.getParameters().get(0).getConstant() == null) {
+          // the parameter has to be the url of the extension, as a constant
+          throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_CANT_FIND, expr.toString(), source.getUrl(), element.getElement().getId(), profile.getUrl());
+        }
         String targetUrl = expr.getParameters().get(0).getConstant().primitiveValue();
         SourcedChildDefinitions childDefinitions = profileUtilities.getChildMap(sd, element.getElement(), true);
         for (ElementDefinition t : childDefinitions.getList()) {
           if (t.getPath().endsWith(".extension") && t.hasSliceName()) {
             StructureDefinition exsd = (t.getTypeList() == null || t.getTypeList().isEmpty() || t.getTypeList().get(0).getProfileList().isEmpty()) ?
                 null : profileUtilities.findProfile(t.getTypeList().get(0).getProfileList().get(0), profile);
-            while (exsd != null && !exsd.getBaseDefinitionNoVersion().equals("http://hl7.org/fhir/StructureDefinition/Extension")) {
+            // up the bases to the one that is derived from Extension itself. Bases that go round in a circle never get there
+            Set<StructureDefinition> exsdSeen = new HashSet<>();
+            while (exsd != null && !"http://hl7.org/fhir/StructureDefinition/Extension".equals(exsd.getBaseDefinitionNoVersion())) {
+              if (!exsdSeen.add(exsd)) {
+                exsd = null;
+                break;
+              }
               exsd = profileUtilities.findProfile(exsd.getBaseDefinitionElement(), exsd);
             }
             if (exsd != null && exsd.getUrl().equals(targetUrl)) {

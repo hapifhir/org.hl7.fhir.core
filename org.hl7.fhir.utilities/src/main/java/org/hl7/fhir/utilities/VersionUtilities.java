@@ -723,6 +723,7 @@ public class VersionUtilities {
       res.add("ServiceDefinition");
       res.add("PlanDefinition");
       res.add("Measure");
+      res.add("Library");
       res.add("TestScript");
 
     }
@@ -1099,7 +1100,8 @@ public class VersionUtilities {
       }
     } else if (v2 == null) {
       return inverted ? -1 : 1;
-    } else if (asInteger || Utilities.isInteger(v2) && !Utilities.isInteger(v1)) {
+    } else if (asInteger) {
+      // (labels are compared as text. This also tested "v2 is an integer and v1 is not", which could only throw a NumberFormatException for v1)
       int r = Integer.compare(Integer.parseInt(v1), Integer.parseInt(v2));
       if (r == 0) {
         return 0;
@@ -1382,7 +1384,8 @@ public class VersionUtilities {
             return 0;
           }
         case "integer":
-          return Integer.compare(Integer.parseInt(version1), Integer.parseInt(version2));
+          // not Integer.parseInt: a version such as 20240101000000 is too large for an int
+          return new java.math.BigInteger(version1).compareTo(new java.math.BigInteger(version2));
         case "alpha":
         default:
           return version1.compareTo(version2);

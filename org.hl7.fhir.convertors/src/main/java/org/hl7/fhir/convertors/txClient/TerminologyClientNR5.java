@@ -280,7 +280,7 @@ public class TerminologyClientNR5 implements ITerminologyClientN {
     try {
       t = (Class<org.hl7.fhir.r5.model.Resource>) Class.forName("org.hl7.fhir.r5.model." + type);// todo: do we have to deal with any resource renaming? Use cases are limited...
     } catch (ClassNotFoundException e) {
-      throw new FHIRException("Unable to fetch resources of type " + type + " in R2");
+      throw new FHIRException("Unable to fetch resources of type " + type + " in R5");
     }
     org.hl7.fhir.r5.model.Resource r5;
     try {

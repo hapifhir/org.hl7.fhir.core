@@ -10,6 +10,7 @@
     "filename" : "cs-a55df5a1-6fe1-4bc4-bfe3-0e4aa652a05a.json"
   },
   "http://something/something" : null,
+  "http://example.org/c" : null,
   "http://hl7.org/fhir/ValueSet/birthDate" : null,
   "http://snomed.info/sct|http://snomed.info/sct/32506021000036107" : null,
   "http://hl7.org/fhir/CodeSystem/c1" : null,
