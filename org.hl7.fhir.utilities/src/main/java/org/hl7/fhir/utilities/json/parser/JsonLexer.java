@@ -201,6 +201,27 @@ public class JsonLexer {
     return false;
   }
 
+  /** after \\u: exactly four of 0-9, a-f, A-F (Integer.parseInt takes a sign, and the digits of any script) */
+  private char readUnicodeEscape() throws IOException {
+    String hex = getNext(4);
+    int v = 0;
+    for (int i = 0; i < 4; i++) {
+      char c = hex.charAt(i);
+      int d;
+      if (c >= '0' && c <= '9') {
+        d = c - '0';
+      } else if (c >= 'a' && c <= 'f') {
+        d = c - 'a' + 10;
+      } else if (c >= 'A' && c <= 'F') {
+        d = c - 'A' + 10;
+      } else {
+        throw error("invalid unicode escape sequence: \\u"+hex);
+      }
+      v = v * 16 + d;
+    }
+    return (char) v;
+  }
+
   public void next() throws IOException {
     lastLocationBWS = location.copy();
     char ch;
@@ -263,7 +284,9 @@ public class JsonLexer {
             case 'n': b.append('\n'); break;
             case 'r': b.append('\r'); break;
             case 't': b.append('\t'); break;
-            case 'u': b.append((char) Integer.parseInt(getNext(4), 16)); break;
+            case 'f': b.append('\f'); break;
+            case 'b': b.append('\b'); break;
+            case 'u': b.append(readUnicodeEscape()); break;
             default :
               throw error("unknown escape sequence: \\"+ch);
             }

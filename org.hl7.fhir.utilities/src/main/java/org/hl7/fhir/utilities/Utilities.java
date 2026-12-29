@@ -29,6 +29,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import javax.annotation.Nullable;
@@ -116,14 +117,17 @@ public class Utilities {
         return false;
       }
     }
-    // check bounds  -9,223,372,036,854,775,808 to +9,223,372,036,854,775,807
-    if (value.length() > 20)
+    if (value.isEmpty()) { // "-" alone
+      return false;
+    }
+    // check bounds  -9,223,372,036,854,775,808 to +9,223,372,036,854,775,807 (19 digits)
+    if (value.length() > 19)
       return false;
     if (string.startsWith("-")) {
-      if (value.length() == 20 && string.compareTo("9223372036854775808") > 0)
+      if (value.length() == 19 && value.compareTo("9223372036854775808") > 0)
         return false;
     } else {
-      if (value.length() == 20 && string.compareTo("9223372036854775807") > 0)
+      if (value.length() == 19 && value.compareTo("9223372036854775807") > 0)
         return false;
     }
     return true;
@@ -379,9 +383,9 @@ public class Utilities {
   public static String capitalize(String s) {
     if (s == null) return null;
     if (s.length() == 0) return s;
-    if (s.length() == 1) return s.toUpperCase();
+    if (s.length() == 1) return s.toUpperCase(Locale.ROOT);
 
-    return s.substring(0, 1).toUpperCase() + s.substring(1);
+    return s.substring(0, 1).toUpperCase(Locale.ROOT) + s.substring(1);
   }
 
 
@@ -1156,9 +1160,9 @@ public class Utilities {
   public static String uncapitalize(String s) {
     if (s == null) return null;
     if (s.length() == 0) return s;
-    if (s.length() == 1) return s.toLowerCase();
+    if (s.length() == 1) return s.toLowerCase(Locale.ROOT);
 
-    return s.substring(0, 1).toLowerCase() + s.substring(1);
+    return s.substring(0, 1).toLowerCase(Locale.ROOT) + s.substring(1);
   }
 
   public static int charCount(String s, char c) {

@@ -28,12 +28,37 @@ class HTMLUtilitiesTest {
 
       // Plain text — no angle brackets
       Arguments.of("no html here", false),
-      // Single opening tag: current implementation requires a second '<' to detect any tag
-      Arguments.of("<div>", false),
+      // Single opening tag: found without a second '<'
+      Arguments.of("<div>", true),
+      Arguments.of("<img src=x onerror=alert(1)>", true),
+      Arguments.of("a <script>", true),
       // Closing tags only: content starts with '/', does not match [a-zA-Z]
       Arguments.of("</div></span>", false),
-      // Self-closing tag: single '<', content "br/" does not match the tag name pattern
-      Arguments.of("<br/>", false),
+      // Self-closing tag
+      Arguments.of("<br/>", true),
+      Arguments.of("x<br/>y<br/>z", true),
+      // A tag with an attribute that HTML allows without a value, and a tag with a space before the end
+      Arguments.of("<script async>", true),
+      Arguments.of("line<br />line", true),
+      // Any name, when an attribute has a value
+      Arguments.of("<x onclick=\"alert(1)\">", true),
+      // Text with < and > that is not a tag: words after the name are not attributes, and the name is not an element
+      Arguments.of("x<y and z>w", false),
+      Arguments.of("if a<b and c>d then", false),
+      Arguments.of("x<y and z>w<q", false),
+      Arguments.of("i<j>k", false),
+      // Words that aren't attributes don't stop a later attribute with a value being seen, or hide an element that matters by being there
+      Arguments.of("<img x src=1 onerror=alert(1)>", true),
+      Arguments.of("<img \"x\" src=1 onerror=alert(1)>", true),
+      Arguments.of("<script x>alert(1)", true),
+      Arguments.of("start<time and time>end", false),
+      // ... but this can't be told from a bold tag
+      Arguments.of("a<b>c", true),
+      // A / between attributes is read as a space by a browser, and a > can be inside a quoted value
+      Arguments.of("<img/src=x/onerror=alert(1)>", true),
+      Arguments.of("<img title=\">\" onerror=\"alert(1)\">", true),
+      Arguments.of("x<y>z", false),
+      Arguments.of("1<x/2>3", false),
       // Comparison operators — not angle brackets enclosing a tag
       Arguments.of("3 < 5 > 2", false),
       // Empty string

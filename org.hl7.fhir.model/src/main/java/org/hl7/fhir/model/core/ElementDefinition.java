@@ -16354,7 +16354,7 @@ public boolean hasTarget() {
 
   public boolean hasCondition(IdType id) {
     for (IdType c : getConditionList()) {
-      if (c.primitiveValue().equals(id.primitiveValue()))
+      if (c.primitiveValue() != null && c.primitiveValue().equals(id.primitiveValue()))
         return true;
     }
     return false;

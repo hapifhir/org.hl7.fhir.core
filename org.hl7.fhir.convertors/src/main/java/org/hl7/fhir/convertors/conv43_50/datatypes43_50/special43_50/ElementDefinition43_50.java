@@ -669,6 +669,7 @@ public class ElementDefinition43_50 {
   private static Extension convertAdditional(ElementDefinitionBindingAdditionalComponent src) {
     if (src == null) return null;
     Extension tgt = new Extension();
+    tgt.setUrl(VersionConvertorConstants.EXT_ADDITIONAL_BINDING);
     ConversionContext43_50.INSTANCE.getVersionConvertor_43_50().copyElement(src, tgt);
     if (src.hasPurpose()) {
       tgt.addExtension(new Extension("purpose", new CodeType(src.getPurposeElement().primitiveValue())));

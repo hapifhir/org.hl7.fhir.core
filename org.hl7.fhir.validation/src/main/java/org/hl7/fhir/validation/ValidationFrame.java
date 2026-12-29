@@ -84,6 +84,20 @@ public class ValidationFrame implements IValidationFrame {
   @Getter
   private final ValidatorSession session;
 
+  /** the status warnings this call has given (see firstStatusWarning) */
+  private final java.util.Set<String> statusWarnings = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+  /**
+   * Whether a status warning (a dependency on a deprecated definition, etc) is to be given now: the first time in
+   * the session, or - if the settings say status warnings aren't once per session - the first time in this call.
+   * Either way the session is told, so it knows every one that was found
+   */
+  public boolean firstStatusWarning(String key) {
+    boolean firstInSession = session.getStatusWarnings().add(key);
+    boolean firstInCall = statusWarnings.add(key);
+    return getSettings().isStatusWarningsOncePerSession() ? firstInSession : firstInCall;
+  }
+
   /**
    * The settings this call is validated with: the settings of the session. The validator reads every setting from
    * here. Don't change them while the call is running. (The terminology options and the FHIRPath settings are

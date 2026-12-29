@@ -54,9 +54,13 @@ public class ResourceChecker {
       if (Utilities.existsInList(ext, "ndjson")) {
         return FhirFormat.NDJSON;
       }
+      if (Utilities.existsInList(ext, "smart-health-card")) {
+        return FhirFormat.SHC;
+      }
       if (Utilities.existsInList(ext, "json")) {
-        if (cnt.length > 2048) {
-          return FhirFormat.JSON;                      
+        // a large file is only parsed here if it might be a health card, which is often more than 2048 bytes
+        if (cnt.length > 2048 && !containsBytes(cnt, "\"verifiableCredential\"".getBytes(StandardCharsets.US_ASCII))) {
+          return FhirFormat.JSON;
         }
         // no, we have to look inside, and decide.
         try {
@@ -130,5 +134,17 @@ public class ResourceChecker {
     return null;
   }
 
- 
+  private static boolean containsBytes(byte[] cnt, byte[] target) {
+    for (int i = 0; i <= cnt.length - target.length; i++) {
+      int j = 0;
+      while (j < target.length && cnt[i + j] == target[j]) {
+        j++;
+      }
+      if (j == target.length) {
+        return true;
+      }
+    }
+    return false;
+  }
+
 }

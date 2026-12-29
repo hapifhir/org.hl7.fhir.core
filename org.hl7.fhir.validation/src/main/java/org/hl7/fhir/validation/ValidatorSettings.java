@@ -37,6 +37,7 @@ public class ValidatorSettings extends ValidationOptions {
   private boolean forPublication; // @configuration
   private boolean debug; // @configuration
   private boolean warnOnDraftOrExperimental; // @configuration 
+  private boolean statusWarningsOncePerSession = true; // @configuration
   private BestPracticeWarningLevel bpWarnings = BestPracticeWarningLevel.Warning; // @configuration
   private List<UsageContext> usageContexts = new ArrayList<UsageContext>(); // @configuration
   /**
@@ -100,6 +101,11 @@ public class ValidatorSettings extends ValidationOptions {
   @Getter @Setter private boolean noExtensibleWarnings; // @configuration
   @Getter @Setter private boolean noTerminologyChecks; // @configuration
   @Getter @Setter private boolean securityChecks; // @configuration
+  /**
+   * When true, the content at a file: url in what's validated (Attachment.url) is not read from this machine's
+   * disk. For when what's validated comes from somewhere that must not learn about files here (a server on the network)
+   */
+  @Getter @Setter private boolean noLocalFileContent; // @configuration
   @Getter @Setter private QuestionnaireMode questionnaireMode; // @configuration
   @Getter @Setter private boolean logProgress; // @configuration
   @Getter @Setter private boolean testMode; // @configuration
@@ -190,6 +196,18 @@ public class ValidatorSettings extends ValidationOptions {
   }
   public void setWarnOnDraftOrExperimental(boolean warnOnDraftOrExperimental) {
     this.warnOnDraftOrExperimental = warnOnDraftOrExperimental;
+  }
+  /**
+   * Whether a dependency on a deprecated, withdrawn, retired, draft or experimental definition is reported once in
+   * the session (the default: whichever call finds it first says so, and no other call does), or once in every call
+   * that finds it. Once per call means that what's said about a resource doesn't depend on what was validated before
+   * it - or, when calls run on several threads at once, on which of them got there first
+   */
+  public boolean isStatusWarningsOncePerSession() {
+    return statusWarningsOncePerSession;
+  }
+  public void setStatusWarningsOncePerSession(boolean statusWarningsOncePerSession) {
+    this.statusWarningsOncePerSession = statusWarningsOncePerSession;
   }
   public BestPracticeWarningLevel getBpWarnings() {
     return bpWarnings;

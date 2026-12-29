@@ -107,10 +107,12 @@ public class StructureDefinitionValidator extends BaseValidator {
       String base = src.getNamedChildValue("baseDefinition");
       String last = url;
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, base, VersionResolutionRules.defaultRule());
+      Set<String> visited = new HashSet<String>(); // the circle might be among the bases, and not come back to this definition
       while (sd != null) {
-        if (url.equals(sd.getUrl())) {
+        boolean self = url != null && url.equals(sd.getUrl());
+        if (self || !visited.add(sd.getVersionedUrl())) {
           ok = false;
-          rule(valContext.getFrame(), errors, "2026-01-26", IssueType.UNKNOWN, stack, false, I18nConstants.SD_CIRCULAR_DEFINITION, url, last);
+          rule(valContext.getFrame(), errors, "2026-01-26", IssueType.UNKNOWN, stack, false, I18nConstants.SD_CIRCULAR_DEFINITION, self ? url : sd.getUrl(), last);
           break;
         }
         last = base;
@@ -339,8 +341,9 @@ public class StructureDefinitionValidator extends BaseValidator {
         if (rule(frame, errors, "2024-05-29", IssueType.INVALID, stack.getLiteralPath(), bsd != null, I18nConstants.SD_TYPE_PARAMETER_UNKNOWN, base.getVersionedUrl(), bt) && 
             rule(frame, errors, "2024-05-29", IssueType.INVALID, stack.getLiteralPath(), dsd != null, I18nConstants.SD_TYPE_PARAMETER_UNKNOWN, derived.getVersionedUrl(), dt)) {
           StructureDefinition t = dsd;
+          Set<StructureDefinition> seen = newSeenSet();
           while (t != bsd && t != null) {
-            t = context.fetchResource(StructureDefinition.class, t.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(t.getBaseDefinitionElement()));
+            t = fetchBaseOnce(t, seen);
           }
           return rule(frame, errors, "2024-05-29", IssueType.INVALID, stack.getLiteralPath(), t != null, I18nConstants.SD_TYPE_PARAMETER_INVALID, base.getVersionedUrl(), bt, derived.getVersionedUrl(), dt);
         }
@@ -535,6 +538,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       } else {
         ok = rule(frame, errors, "2023-04-23", IssueType.INVALID, n.getLiteralPath(), false, I18nConstants.SD_NO_CONTEXT_INV_WHEN_NOT_EXTENSION, type) && ok;
       }
+      i++;
     }
     return ok;
   }
@@ -718,10 +722,11 @@ public class StructureDefinitionValidator extends BaseValidator {
                 ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_NOT_VALID, pathExp, path) && ok;
               } 
             } catch (Exception e) {
-                ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_ERROR, pathExp, path, e.getMessage()) && ok;                
+                ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_ERROR, pathExp, path, e.getMessage()) && ok;
             }
           }
         }
+        i++;
       }
     }
 
@@ -1107,8 +1112,9 @@ public class StructureDefinitionValidator extends BaseValidator {
                   StructureDefinition esd = context.fetchTypeDefinition(etype);
                   if (rule(frame, errors, "2024-05-29", IssueType.BUSINESSRULE, stack.getLiteralPath(), esd != null, I18nConstants.SD_TYPE_PARAMETER_UNKNOWN, tc, etype)) {
                     StructureDefinition t = esd;
+                    Set<StructureDefinition> seen = newSeenSet();
                     while (t != null && t != psd) {
-                      t = context.fetchResource(StructureDefinition.class, t.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(t.getBaseDefinitionElement()));
+                      t = fetchBaseOnce(t, seen);
                     }
                     ok = rule(frame, errors, "2024-05-29", IssueType.BUSINESSRULE, stack.getLiteralPath(), t != null, I18nConstants.SD_TYPE_PARAMETER_INVALID_REF, tc, etype, tsd.getVersionedUrl(), name, type) && ok;
                     if (t != null) {
@@ -1754,6 +1760,7 @@ public class StructureDefinitionValidator extends BaseValidator {
         return tc;
       }
       StructureDefinition sd = context.fetchTypeDefinition(tc);
+      Set<StructureDefinition> seen = newSeenSet();
       while (sd != null) {
         if (sd.hasExtension(ExtensionDefinitions.EXT_BINDING_STYLE)) {
           return tc;          
@@ -1766,7 +1773,7 @@ public class StructureDefinitionValidator extends BaseValidator {
         if (Utilities.existsInList(sd.getType(), "string", "uri", "CodeableConcept", "Quantity", "CodeableReference")) {
           return tc;
         }
-        sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+        sd = fetchBaseOnce(sd, seen);
       }
     }
     return null;
@@ -2179,6 +2186,7 @@ public class StructureDefinitionValidator extends BaseValidator {
   }
 
   private boolean isInstanceOf(StructureDefinition sd, String code) {
+    Set<StructureDefinition> seen = newSeenSet();
     while (sd != null) {
       if (sd.getType().equals(code)) {
         return true;
@@ -2186,7 +2194,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       if (sd.getUrl().equals(code)) {
         return true;
       }
-      sd = sd.hasBaseDefinition() ? context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement())) : null;
+      sd = sd.hasBaseDefinition() ? fetchBaseOnce(sd, seen) : null;
       if (!(VersionUtilities.isR2Ver(context.getFHIRVersion()) || VersionUtilities.isR2BVer(context.getFHIRVersion())) && sd != null && !sd.getAbstract() && sd.getKind() != StructureDefinitionKind.LOGICAL) {
         sd = null;
       }
@@ -2195,9 +2203,25 @@ public class StructureDefinitionValidator extends BaseValidator {
     return false;
   }
 
+  private Set<StructureDefinition> newSeenSet() {
+    return Collections.newSetFromMap(new IdentityHashMap<StructureDefinition, Boolean>());
+  }
+
+  /**
+   * The base of a definition, for the loops here that go up through the bases - or null if there's no base, it isn't
+   * known, or it's one that this loop has been at already: the bases of a set of definitions can form a circle
+   * (that's an error in them, which is reported where they are validated), and the loop would never end
+   */
+  private StructureDefinition fetchBaseOnce(StructureDefinition sd, Set<StructureDefinition> seen) {
+    seen.add(sd);
+    StructureDefinition base = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+    return base == null || seen.contains(base) ? null : base;
+  }
+
   private StructureDefinition determineBaseType(StructureDefinition sd) {
+    Set<StructureDefinition> seen = newSeenSet();
     while (sd != null && sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
-      sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+      sd = fetchBaseOnce(sd, seen);
     }
     return sd;
   }

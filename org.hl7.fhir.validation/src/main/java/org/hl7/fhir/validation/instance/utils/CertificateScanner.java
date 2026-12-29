@@ -307,12 +307,12 @@ public class CertificateScanner {
         Matcher matcher = certPattern.matcher(pemContent);
         
         while (matcher.find()) {
-            //simple character class replacement; safe
-            String base64Cert = matcher.group(1).replaceAll("\\s", ""); // Remove whitespace
-            
+            // X509CertUtils.parse(String) needs the BEGIN/END markers, and returns null without them
+            String pemBlock = matcher.group();
+
             try {
                 // Use Nimbus X509CertUtils to parse the certificate
-                X509Certificate cert = X509CertUtils.parse(base64Cert);
+                X509Certificate cert = X509CertUtils.parse(pemBlock);
                 if (cert != null) {
                     certificates.add(cert);
                 }

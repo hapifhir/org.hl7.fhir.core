@@ -440,7 +440,15 @@ public class NpmPackage {
         for (String file : listFiles()) {
           // only the .json files are indexed, so nothing else is read
           if (file.endsWith(".json")) {
-            indexer.seeFile(file, fetchFile(file));
+            byte[] cnt = null;
+            try {
+              cnt = fetchFile(file);
+            } catch (Exception e) {
+              // a file name that java can't decode in the character set of the host: indexFolder reports it
+            }
+            if (cnt != null) {
+              indexer.seeFile(file, cnt);
+            }
           }
         }
         String json = indexer.buildOids();
@@ -1117,10 +1125,23 @@ public class NpmPackage {
     NpmPackageIndexBuilder indexer = new NpmPackageIndexBuilder();
     indexer.start();
     for (String file : folder.listFiles()) {
-      if (!indexer.seeFile(file, folder.fetchFile(file))) {
+      // a file name that java can't decode in the character set of the host can't be opened by the name
+      // it is listed with (and the path may not even be valid): say so, and carry on with the other files
+      byte[] content = null;
+      String problem = "the file can't be found by this name";
+      try {
+        content = folder.fetchFile(file);
+      } catch (Exception e) {
+        problem = e.getMessage();
+      }
+      if (content == null) {
+        log.warn("Unable to read the file "+file+" in "+(path == null ? "" : path+"#")+"package/"+folder.folderName+" (ignored): "+problem);
+        continue;
+      }
+      if (!indexer.seeFile(file, content)) {
         remove.add(file);
       }
-    } 
+    }
     for (String n : remove) {
       folder.removeFile(n);
     }
@@ -1543,7 +1564,13 @@ public class NpmPackage {
         if (dep.has("simplifier.core.r2"))
           return "2.0";
       }
-      throw new FHIRException("no core dependency or FHIR Version found in the Package definition");
+      if (npm.hasArray("fhir-version-list")) { // what older packages have instead of fhirVersions
+        JsonArray e = npm.getJsonArray("fhir-version-list");
+        if (e.size() > 0) {
+          return e.getItems().get(0).asString();
+        }
+      }
+      throw new FHIRException("no core dependency or FHIR Version found in the Package definition for " + npm.asString("name") + "#" + npm.asString("version"));
     }
   }
 

@@ -242,6 +242,11 @@ public class XmlParser extends ParserBase {
       return null;
     }
 
+    if (!sd.hasSnapshot()) {
+      // the definition has no snapshot (it couldn't be generated), so there's nothing to parse against
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(element, false), col(element, false), path, IssueType.STRUCTURE, context.formatMessage(I18nConstants.SNAPSHOT_IS_EMPTY, sd.getVersionedUrl()), IssueSeverity.FATAL);
+      return null;
+    }
     Element result = new Element(element.getLocalName(), new Property(context, sd.getSnapshot().getElementList().get(0), sd)).setFormat(FhirFormat.XML);
     result.setResourceDefinition(rd);
     result.setPath(element.getLocalName());
@@ -359,8 +364,32 @@ public class XmlParser extends ParserBase {
     return result;
   }
 
+  // The deepest nesting of XML elements that is read. The element model, and then the validator, work through the elements
+  // by recursion, so content nested more deeply than this ends in a StackOverflowError instead of a message. The JSON parser
+  // stops at 500 levels of objects and arrays, which is 250 levels of repeating elements; real content is nowhere near either.
+  private static final int MAX_XML_ELEMENT_DEPTH = 250;
+
+  private boolean isTooDeep(Node node) {
+    int depth = 0;
+    Node n = node;
+    while (n != null && n.getNodeType() == Node.ELEMENT_NODE && depth <= MAX_XML_ELEMENT_DEPTH) {
+      depth++;
+      n = n.getParentNode();
+    }
+    return depth > MAX_XML_ELEMENT_DEPTH;
+  }
+
   private void parseChildren(List<ValidationMessage> errors, String path, org.w3c.dom.Element node, Element element) throws FHIRFormatError, FHIRException, IOException, DefinitionException {
     // this parsing routine retains the original order in a the XML file, to support validation
+    if (isTooDeep(node)) {
+      String msg = context.formatMessage(I18nConstants.XML_NESTING_TOO_DEEP, MAX_XML_ELEMENT_DEPTH);
+      if (errors == null) {
+        throw new FHIRFormatError(msg);
+      }
+      // a fatal message (which is an exception, unless validating); the content of the element isn't read
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(node, false), col(node, false), path, IssueType.INVALID, msg, IssueSeverity.FATAL);
+      return;
+    }
     reapComments(node, element);
     List<Property> properties = element.getProperty().getChildProperties(element.getName(), XMLUtil.getXsiType(node));
     Property cgProp = getChoiceGroupProp(properties);
@@ -389,17 +418,23 @@ public class XmlParser extends ParserBase {
         }
       } else {
         Node n = node.getFirstChild();
+        Node lastElement = null; // the nearest element before the text
+        Node firstLocation = null; // used while there's no element before the text: the first element after it, or else the last child. Found once
         while (n != null) {
-          if (n.getNodeType() == Node.TEXT_NODE && !Utilities.noString(n.getTextContent().trim())) {
-            Node nt = n; // try to find the nearest element for a line/col location
-            boolean end = false;
-            while (nt.getPreviousSibling() != null && nt.getNodeType() != Node.ELEMENT_NODE) {
-              nt = nt.getPreviousSibling();
-              end = true;
-            }
-            while (nt.getNextSibling() != null && nt.getNodeType() != Node.ELEMENT_NODE) {
-              nt = nt.getNextSibling();
-              end = false;
+          if (n.getNodeType() == Node.ELEMENT_NODE) {
+            lastElement = n;
+          } else if (n.getNodeType() == Node.TEXT_NODE && !Utilities.noString(n.getTextContent().trim())) {
+            // try to find the nearest element for a line/col location (without searching the siblings again for each piece of text)
+            Node nt = lastElement;
+            boolean end = lastElement != null;
+            if (nt == null) {
+              if (firstLocation == null) {
+                firstLocation = n;
+                while (firstLocation.getNextSibling() != null && firstLocation.getNodeType() != Node.ELEMENT_NODE) {
+                  firstLocation = firstLocation.getNextSibling();
+                }
+              }
+              nt = firstLocation;
             }
             line = line(nt, end);
             col = col(nt, end);
@@ -473,7 +508,16 @@ public class XmlParser extends ParserBase {
               xhtml = new CDANarrativeFormat().convert((org.w3c.dom.Element) child);
             else {
               XhtmlParser xp = new XhtmlParser();
-              xhtml = xp.parseHtmlNode((org.w3c.dom.Element) child);
+              try {
+                xhtml = xp.parseHtmlNode((org.w3c.dom.Element) child);
+              } catch (FHIRFormatError e) {
+                if (errors == null || policy != ValidationPolicy.EVERYTHING) {
+                  throw e;
+                }
+                // when validating, xhtml that can't be read (e.g. a processing instruction in it) is an error on the element, as it is for JSON
+                xhtml = null;
+                logError(errors, ValidationMessage.NO_RULE_DATE, line(child, false), col(child, false), path, IssueType.INVALID, context.formatMessage(I18nConstants.ERROR_PARSING_XHTML_, e.getMessage()), IssueSeverity.ERROR);
+              }
               if (policy == ValidationPolicy.EVERYTHING) {
                 for (StringPair s : xp.getValidationIssues()) {
                   logError(errors, "2022-11-17", line(child, false), col(child, false), path, IssueType.INVALID, context.formatMessage(s.getName(), s.getValue()), IssueSeverity.ERROR);                
@@ -635,7 +679,8 @@ public class XmlParser extends ParserBase {
       if (!p.getDefinition().hasRepresentation(PropertyRepresentation.XMLATTR) && !p.getDefinition().hasRepresentation(PropertyRepresentation.XMLTEXT)) {
         if (p.getXmlName().equals(nodeName)) 
           return p;
-        if (p.getName().endsWith("[x]") && nodeName.length() > p.getName().length()-3 && p.getName().substring(0, p.getName().length()-3).equals(nodeName.substring(0, p.getName().length()-3))) 
+        if (p.getName().endsWith("[x]") && nodeName.length() > p.getName().length()-3 && p.getName().substring(0, p.getName().length()-3).equals(nodeName.substring(0, p.getName().length()-3))
+            && isChoiceTypeName(p, nodeName.substring(p.getName().length()-3)))
           return p;
       }
     }
@@ -644,9 +689,25 @@ public class XmlParser extends ParserBase {
     return null;
   }
 
+  // whether the rest of the element name is one of the types of the choice: valueMarkdown is not Observation.value[x]
+  // (as the JSON parser does: see #2771). A type that is a URL can't be checked this way
+  private boolean isChoiceTypeName(Property p, String typeName) {
+    if (!p.getDefinition().hasType()) {
+      return true;
+    }
+    for (org.hl7.fhir.model.core.ElementDefinition.TypeRefComponent tr : p.getDefinition().getTypeList()) {
+      String code = tr.getWorkingCode();
+      if (code == null || Utilities.isAbsoluteUrl(code) || typeName.equals(Utilities.capitalize(code))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private Property getAttrProp(List<Property> properties, String nodeName, String namespace) {
     for (Property p : properties) {
-      if (p.getXmlName().equals(nodeName) && p.getDefinition().hasRepresentation(PropertyRepresentation.XMLATTR) && p.getXmlNamespace().equals(namespace)) {
+      // the attributes of FHIR are in no namespace: an attribute with a prefix for the FHIR namespace (f:value) is not one of them
+      if (p.getXmlName().equals(nodeName) && p.getDefinition().hasRepresentation(PropertyRepresentation.XMLATTR) && p.getXmlNamespace().equals(namespace) && !FormatUtilities.FHIR_NS.equals(namespace)) {
         return p;
       }
     }
@@ -691,11 +752,23 @@ public class XmlParser extends ParserBase {
     org.w3c.dom.Element res = XMLUtil.getFirstChild(container);
     String name = res.getLocalName();
     StructureDefinition sd = context.fetchResource(StructureDefinition.class, ProfileUtilities.sdNs(name, null), VersionResolutionRules.defaultRule());
-    if (sd == null)
-      throw new FHIRFormatError(context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, res.getLocalName()));
+    if (sd == null) {
+      if (errors == null) {
+        throw new FHIRFormatError(context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, res.getLocalName()));
+      }
+      // as the JSON parser does: a fatal message (which is an exception, unless validating), and the rest of the file is still read
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(res, false), col(res, false), string, IssueType.INVALID, context.formatMessage(I18nConstants.CONTAINED_RESOURCE_DOES_NOT_APPEAR_TO_BE_A_FHIR_RESOURCE_UNKNOWN_NAME_, res.getLocalName()), IssueSeverity.FATAL);
+      return;
+    }
     parent.updateProperty(new Property(context, sd.getSnapshot().getElementList().get(0), sd), SpecialElement.fromProperty(parent.getProperty()), elementProperty);
     parent.setType(name);
     parseChildren(errors, res.getLocalName(), res, parent);
+    // the element holds one resource. Any other element in it isn't read, so it's reported
+    org.w3c.dom.Element extra = XMLUtil.getNextSibling(res);
+    while (extra != null) {
+      logError(errors, ValidationMessage.NO_RULE_DATE, line(extra, false), col(extra, false), string, IssueType.STRUCTURE, context.formatMessage(I18nConstants.UNDEFINED_ELEMENT_, extra.getLocalName(), string), IssueSeverity.ERROR);
+      extra = XMLUtil.getNextSibling(extra);
+    }
   }
 
   private void reapComments(org.w3c.dom.Element element, Element context) {
@@ -955,6 +1028,15 @@ public class XmlParser extends ParserBase {
           xml.attributeElide();
         else {
           setXsiTypeIfIsTypeAttr(xml, element);
+          // the id of a primitive is an attribute in XML, as it is for other elements
+          boolean hasElementChildren = false;
+          for (Element child : element.getChildList()) {
+            if (!isAttr(child.getProperty())) {
+              hasElementChildren = true;
+            } else if (child.hasValue() && wantCompose(element.getPath(), child)) {
+              xml.attribute(child.getProperty().getXmlNamespace(), child.getProperty().getXmlName(), child.getValue());
+            }
+          }
           if (element.hasValue()) {
             if (linkResolver != null)
               xml.link(linkResolver.resolveType(element.getType()));
@@ -963,7 +1045,7 @@ public class XmlParser extends ParserBase {
           if (linkResolver != null) {
             xml.link(linkResolver.resolveProperty(element.getProperty()));
           }
-          if (element.hasChildren()) {
+          if (hasElementChildren) {
             xml.enter(element.getProperty().getXmlNamespace(), elementName);
             if (linkResolver != null && element.getProperty().isReference()) {
               String ref = linkResolver.resolveReference(getReferenceForElement(element));
@@ -971,8 +1053,11 @@ public class XmlParser extends ParserBase {
                 xml.externalLink(ref);
               }
             }
-            for (Element child : element.getChildList())
-              composeElement(xml, child, child.getName(), false);
+            for (Element child : element.getChildList()) {
+              if (!isAttr(child.getProperty())) {
+                composeElement(xml, child, child.getName(), false);
+              }
+            }
             if (linkResolver != null) {
               xml.link(linkResolver.resolveProperty(element.getProperty()));
             }
@@ -1110,6 +1195,10 @@ public class XmlParser extends ParserBase {
     try {
       // the stream will either start with the UTF-8 BOF or with <xml
       int i0 = stream.read();
+      // white space before the root element is allowed (before an XML declaration it isn't: the XML parser reports that)
+      while (i0 == 0x20 || i0 == 0x09 || i0 == 0x0A || i0 == 0x0D) {
+        i0 = stream.read();
+      }
       int i1 = stream.read();
       int i2 = stream.read();
 
@@ -1129,17 +1218,19 @@ public class XmlParser extends ParserBase {
       do {
         b.append((char) i);
         i = stream.read();
-      } while (i != 0x3E);
+      } while (i != 0x3E && i != -1); // -1: the input ends inside the declaration; the XML parser reports that
       String header = b.toString();
       String e = null;
       i = header.indexOf("encoding=\"");
       if (i > -1) {
-        e = header.substring(i+10, i+15);
+        int j = header.indexOf('"', i+10); // up to the closing quote, so that the message has the whole name
+        e = j > -1 ? header.substring(i+10, j) : header.substring(i+10);
       } else {
         i = header.indexOf("encoding='");
         if (i > -1) {
-          e = header.substring(i+10, i+15);
-        } 
+          int j = header.indexOf('\'', i+10);
+          e = j > -1 ? header.substring(i+10, j) : header.substring(i+10);
+        }
       }
       if (e != null && !"UTF-8".equalsIgnoreCase(e)) {
         logError(errors, ValidationMessage.NO_RULE_DATE, 0, 0, "XML", IssueType.INVALID, context.formatMessage(I18nConstants.XML_ENCODING_INVALID, e), IssueSeverity.ERROR);

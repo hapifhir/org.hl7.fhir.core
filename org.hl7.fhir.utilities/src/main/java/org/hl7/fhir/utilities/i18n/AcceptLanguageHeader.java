@@ -117,7 +117,11 @@ public class AcceptLanguageHeader {
             w = w.substring(w.indexOf("=")+1);
           }
           lang = lang.substring(0, lang.indexOf(";"));
-          weight = Float.valueOf(w);
+          try {
+            weight = Float.valueOf(w.trim());
+          } catch (NumberFormatException e) {
+            // a weight that isn't a number (e.g. "en;" or "en;q=x") is ignored: the language keeps the default weight
+          }
         }
         if (!Utilities.noString(lang)) {
           list.add(new LanguagePreference(i+offset, lang, weight, false));

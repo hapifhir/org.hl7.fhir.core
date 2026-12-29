@@ -51,6 +51,11 @@ public class CLI {
       log.error("Unable to parse command line arguments: " + e.getMessage());
       throw new IllegalArgumentException(e);
     }
+    String repeated = findRepeatedOptionInGroup(parseResult);
+    if (repeated != null) {
+      log.error("Unable to parse command line arguments: " + repeated);
+      throw new IllegalArgumentException(repeated);
+    }
 
     parentCommand.coordinateFhirSettings();
     verifyProxySystemProperties();
@@ -68,6 +73,46 @@ public class CLI {
       .setOut(new PrintWriter(new CLIToSlf4jLoggerWriter(log, Level.INFO)))
       .setErr(new PrintWriter(new CLIToSlf4jLoggerWriter(log, Level.ERROR)));
     return commandLine.getExecutionStrategy().execute(parseResult);
+  }
+
+  /**
+   * The options are in groups (@ArgGroup). When an option that takes one value is given a second time, picocli starts
+   * a new instance of its group, and only the last instance is used: all the options of the group given before
+   * the repeat are lost, without any message. picocli reports a repeated option outside a group as an error, so do the same here.
+   *
+   * @return a description of the problem, or null if there is none
+   */
+  // package-private for CLITests
+  static String findRepeatedOptionInGroup(CommandLine.ParseResult parseResult) {
+    CommandLine.ParseResult current = parseResult;
+    String problem = null;
+    while (current != null) {
+      for (CommandLine.Model.ArgGroupSpec group : current.commandSpec().argGroups()) {
+        // all the instances of the group. The repeat of an option starts a new instance for the groups of the options after it too
+        List<CommandLine.ParseResult.GroupMatch> matches = new ArrayList<>();
+        for (CommandLine.ParseResult.GroupMatchContainer container : current.findMatches(group)) {
+          matches.addAll(container.matches());
+        }
+        if (matches.size() > 1) {
+          for (CommandLine.Model.OptionSpec option : group.options()) {
+            int count = 0;
+            for (CommandLine.ParseResult.GroupMatch match : matches) {
+              if (!match.matchedValues(option).isEmpty()) {
+                count++;
+              }
+            }
+            if (count > 1) {
+              return "option '" + option.longestName() + "' should be specified only once";
+            }
+          }
+          if (problem == null) {
+            problem = "an option is specified more than once (in the group '" + String.valueOf(group.heading()).replace("%n", "").trim() + "', or before its options)";
+          }
+        }
+      }
+      current = current.hasSubcommand() ? current.subcommand() : null;
+    }
+    return problem;
   }
 
   // package-private for CLITests

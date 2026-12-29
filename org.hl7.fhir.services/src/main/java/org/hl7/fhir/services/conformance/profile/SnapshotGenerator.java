@@ -100,6 +100,7 @@ public class SnapshotGenerator implements ISnapshotGenerator {
     if ((!p.hasSnapshot() || isProfileNeedsRegenerate(p))) {
       if (!p.hasBaseDefinition())
         throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___HAS_NO_BASE_AND_NO_SNAPSHOT, p.getName(), p.getUrl()));
+      checkBasesWithoutSnapshot(context, p);
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, p.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(p.getBaseDefinitionElement()), null, p);
       if (sd == null && "http://hl7.org/fhir/StructureDefinition/Base".equals(p.getBaseDefinitionNoVersion())) {
         sd = ProfileUtilities.makeBaseDefinition(p.getFhirVersion());
@@ -138,6 +139,35 @@ public class SnapshotGenerator implements ISnapshotGenerator {
         throw new FHIRException(context.formatMessage(I18nConstants.PROFILE___ERROR_GENERATING_SNAPSHOT, p.getName(), p.getUrl()));
     }
     p.setGeneratedSnapshot(true);
+  }
+
+  // The most profiles without a snapshot that can be based on each other. Real chains of profiles have a handful of
+  // steps (and most of those have a snapshot already); each step here is some levels of recursion
+  private static final int MAX_BASES_WITHOUT_SNAPSHOT = 100;
+
+  /**
+   * A base that has no snapshot gets one when it's fetched, inside the generation of the snapshot of the profile that is
+   * based on it. So a profile that is based on itself - directly, or by way of other profiles - would never get there
+   * (it ends in a StackOverflowError), and so would a very long chain of profiles without snapshots. This follows the
+   * bases without generating anything (fetchResourceRaw), and reports a circle or a chain that is too long
+   */
+  private void checkBasesWithoutSnapshot(IWorkerContext context, StructureDefinition p) throws DefinitionException {
+    List<StructureDefinition> seen = new ArrayList<>();
+    List<String> urls = new ArrayList<>();
+    StructureDefinition sd = p;
+    do {
+      for (StructureDefinition s : seen) {
+        if (s == sd) {
+          throw new DefinitionException(context.formatMessage(I18nConstants.CIRCULAR_SNAPSHOT_REFERENCES_DETECTED_CANNOT_GENERATE_SNAPSHOT_STACK__, urls.toString()));
+        }
+      }
+      seen.add(sd);
+      urls.add(sd.getVersionedUrl());
+      if (seen.size() > MAX_BASES_WITHOUT_SNAPSHOT) {
+        throw new DefinitionException(context.formatMessage(I18nConstants.SNAPSHOT_BASE_CHAIN_TOO_LONG, p.getVersionedUrl(), MAX_BASES_WITHOUT_SNAPSHOT));
+      }
+      sd = sd.hasBaseDefinition() ? context.fetchResourceRaw(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement())) : null;
+    } while (sd != null && !sd.hasSnapshot());
   }
 
   // work around the fact that some Implementation guides were published with old snapshot generators that left invalid snapshots behind.

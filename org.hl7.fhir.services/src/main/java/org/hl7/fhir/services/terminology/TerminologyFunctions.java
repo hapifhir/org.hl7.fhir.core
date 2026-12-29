@@ -155,11 +155,11 @@ public class TerminologyFunctions {
             result.add(vr.getOrMakeParameters());
           } else if ("Coding".equals(coded.fhirType())) {
             Coding coding = coded instanceof Coding ? (Coding) coded : ObjectConverter.readAsCoding((Element) coded);
-            ValidationResult vr = engine.getWorker().validateCode(ValidationOptions.defaults(), coded.primitiveValue(), vs);
+            ValidationResult vr = engine.getWorker().validateCode(ValidationOptions.defaults(), coding, vs);
             result.add(vr.getOrMakeParameters());
           } else if ("CodeableConcept".equals(coded.fhirType())) {
             CodeableConcept cc = coded instanceof CodeableConcept ? (CodeableConcept) coded : ObjectConverter.readAsCodeableConcept((Element) coded);
-            ValidationResult vr = engine.getWorker().validateCode(ValidationOptions.defaults(), coded.primitiveValue(), vs);
+            ValidationResult vr = engine.getWorker().validateCode(ValidationOptions.defaults(), cc, vs);
             result.add(vr.getOrMakeParameters());
           }
         }

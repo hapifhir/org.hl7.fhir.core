@@ -601,6 +601,14 @@ public class XMLUtil {
     }
     xmlReader.setFeature(SAX_FEATURES_EXTERNAL_GENERAL_ENTITIES, false);
     xmlReader.setFeature(APACHE_XML_FEATURES_DISALLOW_DOCTYPE_DECL, true);
+    // Bound element nesting depth, as newXXEProtectedDocumentBuilderFactory() does: what's built from a document that
+    // is nested tens of thousands of levels deep is then worked on by recursion. Guarded because not every parser
+    // implementation recognises the property
+    try {
+      xmlReader.setProperty(JDK_XML_MAX_ELEMENT_DEPTH, Integer.toString(MAX_ELEMENT_DEPTH));
+    } catch (SAXNotRecognizedException | SAXNotSupportedException e) {
+      // property not supported by this parser implementation; ignore
+    }
     return xmlReader;
   }
   public static void writeDomToFile(Document doc, String filename) throws TransformerException, IOException {

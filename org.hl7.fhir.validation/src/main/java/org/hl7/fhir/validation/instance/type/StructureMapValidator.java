@@ -269,6 +269,9 @@ public class StructureMapValidator extends BaseValidator {
     }
 
     public VariableDefn getVariable(String name, boolean source) {
+      if (name == null) {
+        return null; // the map names no variable (e.g. a parameter with no value)
+      }
       for (VariableDefn v : list) {
         if (name.equals(v.getName()) && source == ("source".equals(v.getMode()))) {
           return v;
@@ -278,6 +281,9 @@ public class StructureMapValidator extends BaseValidator {
     }
 
     public VariableDefn getVariable(String name) {
+      if (name == null) {
+        return null;
+      }
       VariableDefn t = null;
       for (VariableDefn v : list) {
         if (name.equals(v.getName())) {

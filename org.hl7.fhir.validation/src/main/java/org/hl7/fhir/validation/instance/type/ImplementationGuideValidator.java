@@ -147,10 +147,15 @@ public class ImplementationGuideValidator extends BaseValidator {
             if (lver != null && !"current".equals(lver) && !"current".equals(version) && !VersionUtilities.versionMatches(version, lver) && isMoreThanXMonthsAgo(npm.dateAsLocalDate(), DATE_WARNING_CUTOFF)) {
               warning(frame, errors, "2025-03-06", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), false, I18nConstants.IG_DEPENDENCY_VERSION_WARNING_OLD, packageId+"#"+version, lver, npm.dateAsLocalDate().toString());            
             }
+          } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+            throw e;
           } catch (Exception e) {
           }
         }
       }
+    } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+      // the limit on the number of messages was reached: InstanceValidator.validate handles this
+      throw e;
     } catch (Exception e) {
       warning(frame, errors, "2024-06-13", IssueType.BUSINESSRULE, dependency.line(), dependency.col(), stack.getLiteralPath(), version != null, I18nConstants.IG_DEPENDENCY_EXCEPTION, e.getMessage());
     }

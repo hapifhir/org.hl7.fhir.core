@@ -246,7 +246,7 @@ public class ProfilePathProcessor {
     for (ElementDefinition e : getResult().getElementList()) {
       i++;
       if (e.hasMinElement() && e.getMinElement().getValue() == null)
-        throw new Error(profileUtilities.getContext().formatMessage(I18nConstants.NULL_MIN));
+        throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.NULL_MIN));
     }
   }
 
@@ -402,7 +402,7 @@ public class ProfilePathProcessor {
             if (cursors.diffCursor == 0) {
               throw new DefinitionException("Error: The profile has slicing at the root ('"+currentBase.getPath()+"'), which is illegal");
             } else {
-              throw new Error("This situation is not yet handled (constrain slicing to 1..1 and fix base slice for inline structure - please report issue to grahame@fhir.org along with a test case that reproduces this error (@ " + currentBasePath + " | " + currentBase.getPath() + ")");
+              throw new DefinitionException("This situation is not yet handled (constrain slicing to 1..1 and fix base slice for inline structure - please report issue to grahame@fhir.org along with a test case that reproduces this error (@ " + currentBasePath + " | " + currentBase.getPath() + ")");
             }
           } else {
             StructureDefinition dt = profileUtilities.getTypeForElement(getDifferential(), cursors.diffCursor, getProfileName(), diffMatches, outcome, getWebUrl(), getDerived());
@@ -1561,7 +1561,7 @@ public class ProfilePathProcessor {
       int newDiffLimit = profileUtilities.findEndOfElement(getDifferential(), ndx);
       if (newBaseLimit == cursors.baseCursor) {
         if (cursors.base.getElementList().get(cursors.baseCursor).getTypeList().size() != 1) {
-          throw new Error(profileUtilities.getContext().formatMessage(I18nConstants.DIFFERENTIAL_WALKS_INTO____BUT_THE_BASE_DOES_NOT_AND_THERE_IS_NOT_A_SINGLE_FIXED_TYPE_THE_TYPE_IS__THIS_IS_NOT_HANDLED_YET, currentBasePath, diffMatches.get(0).toString(), cursors.base.getElementList().get(cursors.baseCursor).typeSummary()));
+          throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.DIFFERENTIAL_WALKS_INTO____BUT_THE_BASE_DOES_NOT_AND_THERE_IS_NOT_A_SINGLE_FIXED_TYPE_THE_TYPE_IS__THIS_IS_NOT_HANDLED_YET, currentBasePath, diffMatches.get(0).toString(), cursors.base.getElementList().get(cursors.baseCursor).typeSummary()));
         }
         StructureDefinition dt = profileUtilities.getProfileForDataType(cursors.base.getElementList().get(cursors.baseCursor).getTypeList().get(0), getWebUrl(), getDerived());
         if (dt == null) {

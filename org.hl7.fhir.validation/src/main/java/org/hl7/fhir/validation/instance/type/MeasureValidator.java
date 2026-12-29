@@ -273,7 +273,7 @@ public class MeasureValidator extends BaseValidator {
   private Measure loadMeasure(Element resource, String id) throws FHIRException {
     try {
       for (Element contained : resource.getChildren("contained")) {
-        if (contained.getIdBase().equals(id)) {
+        if (contained.getIdBase() != null && contained.getIdBase().equals(id)) {
           FhirPublication v = FhirPublication.fromCode(context.getFHIRVersion());
           ByteArrayOutputStream bs = new ByteArrayOutputStream();
           new JsonParser(context).compose(contained, bs, OutputStyle.NORMAL, id);
@@ -299,7 +299,21 @@ public class MeasureValidator extends BaseValidator {
                 return (Measure) rN;
               else
                 return null;
+            case R4B:
+              org.hl7.fhir.r4b.model.Resource r4b = new org.hl7.fhir.r4b.formats.JsonParser().parse(json);
+              rN = org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N.convertResource(r4b);
+              if (rN instanceof Measure)
+                return (Measure) rN;
+              else
+                return null;
             case R5:
+              org.hl7.fhir.r5.model.Resource r5 = new org.hl7.fhir.r5.formats.JsonParser().parse(json);
+              rN = org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N.convertResource(r5);
+              if (rN instanceof Measure)
+                return (Measure) rN;
+              else
+                return null;
+            case R6:
               rN = new org.hl7.fhir.model.core.formats.JsonParser(context.getModelContext()).parse(json);
               if (rN instanceof Measure)
                 return (Measure) rN;
@@ -517,6 +531,8 @@ public class MeasureValidator extends BaseValidator {
               BigDecimal dec = new BigDecimal(v.primitiveValue());
               NodeStack nsv = ns.push(v, -1, v.getProperty().getDefinition(), v.getProperty().getDefinition());
               ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, v.line(), v.col(), nsv.getLiteralPath(), dec.compareTo(new BigDecimal(0)) >= 0, I18nConstants.MEASURE_MR_SCORE_VALUE_INVALID_02) && ok;
+            } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+              throw e;
             } catch (Exception e) {
               // nothing - will have caused an error elsewhere
             }
@@ -533,9 +549,11 @@ public class MeasureValidator extends BaseValidator {
               BigDecimal dec = new BigDecimal(v.primitiveValue());
               NodeStack nsv = ns.push(v, -1, v.getProperty().getDefinition(), v.getProperty().getDefinition());
               ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, v.line(), v.col(), nsv.getLiteralPath(), dec.compareTo(new BigDecimal(0)) >= 0 && dec.compareTo(new BigDecimal(1)) <= 0, I18nConstants.MEASURE_MR_SCORE_VALUE_INVALID_01) && ok;
+            } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+              throw e;
             } catch (Exception e) {
               // nothing - will have caused an error elsewhere
-            }            
+            }
           } else {
             ok = false;
           }
@@ -543,11 +561,11 @@ public class MeasureValidator extends BaseValidator {
           //  ratio -  score is a number with no value constraints, and maybe with a unit (perhaps constrained by extension)
           if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, ms.line(), ms.col(), ns.getLiteralPath(), v != null, I18nConstants.MEASURE_MR_SCORE_VALUE_REQUIRED, "ratio")) {
             Element unit = ms.getNamedChild("code", false);
-            Coding c = m.measure().hasExtension(ExtensionDefinitions.EXT_Q_UNIT) ? (Coding) m.measure().getExtensionByUrl(ExtensionDefinitions.EXT_Q_UNIT).getValue() : null;
+            Coding c = getScoreUnit(m.measure());
             if (unit != null) {
               if (c != null) {
                 NodeStack nsc = ns.push(unit, -1, unit.getProperty().getDefinition(), unit.getProperty().getDefinition());
-                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
+                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode() != null && c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
                 Element system = ms.getNamedChild("system", false);
                 if (system == null) {
                   ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, ms.line(), ms.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_SCORE_FIXED, c.getSystem()) && ok;
@@ -567,11 +585,11 @@ public class MeasureValidator extends BaseValidator {
           // continuous-variable - score is a quantity with a unit per the extension
           if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.REQUIRED, ms.line(), ms.col(), ns.getLiteralPath(), v != null, I18nConstants.MEASURE_MR_SCORE_VALUE_REQUIRED, "continuous-variable")) {
             Element unit = ms.getNamedChild("code", false);
-            Coding c = m.measure().hasExtension(ExtensionDefinitions.EXT_Q_UNIT) ? (Coding) m.measure().getExtensionByUrl(ExtensionDefinitions.EXT_Q_UNIT).getValue() : null;
+            Coding c = getScoreUnit(m.measure());
             if (unit != null) {
               if (c != null) {
                 NodeStack nsc = ns.push(unit, -1, unit.getProperty().getDefinition(), unit.getProperty().getDefinition());
-                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
+                ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, unit.line(), unit.col(), nsc.getLiteralPath(), c.getCode() != null && c.getCode().equals(unit.primitiveValue()), I18nConstants.MEASURE_MR_SCORE_FIXED, c.getCode()) && ok;
                 Element system = ms.getNamedChild("system", false);
                 if (system == null) {
                   ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, ms.line(), ms.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_SCORE_FIXED, c.getSystem()) && ok;
@@ -680,6 +698,8 @@ public class MeasureValidator extends BaseValidator {
             hint(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrgp.line(), mrgp.col(), ns.getLiteralPath(), false, I18nConstants.MEASURE_MR_GRP_POP_COUNT_CANT_CHECK, c, b.toString());          
           }
         }
+      } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+        throw e;
       } catch (Exception e) {
         // nothing; that'll be because count is not valid, and that's a different error or its missing and we don't care
       }
@@ -769,7 +789,7 @@ public class MeasureValidator extends BaseValidator {
     int i = 0;
     for (Element mrgs : slist) {
       NodeStack ns = stack.push(mrgs, i, mrgs.getProperty().getDefinition(), mrgs.getProperty().getDefinition());
-      CodeableConcept cc = ObjectConverter.readAsCodeableConcept(mrgs.getNamedChild("code", false));
+      CodeableConcept cc = ObjectConverter.readAsCodeableConcept(mrgs.getNamedChildSingle("code", false)); // code repeats in R4; the first one is used
       String linkId = mrgs.getNamedChildValue("linkId");
       String id = mrgs.getIdBase();
       if (rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrgs.line(), mrgs.col(), ns.getLiteralPath(), cc != null || linkId != null || id != null,
@@ -913,5 +933,17 @@ public class MeasureValidator extends BaseValidator {
     return null;
   }
 
+  /**
+   * The unit that the measure fixes for the score (the questionnaire-unit extension). Null if the measure doesn't have
+   * the extension, or if its value isn't a Coding (that's an error in the measure, and it is not reported here)
+   */
+  private Coding getScoreUnit(Measure measure) {
+    for (Extension ex : measure.getExtensionList()) {
+      if (ExtensionDefinitions.EXT_Q_UNIT.equals(ex.getUrl()) && ex.getValue() instanceof Coding) {
+        return (Coding) ex.getValue();
+      }
+    }
+    return null;
+  }
 
 }

@@ -55,7 +55,7 @@ public class TypeManager implements IContextTypeServices {
       this.entry = entry;
       this.type = sd.getType();
       this.typeTail = Utilities.isAbsoluteUrl(type) ? sd.getTypeTail() : null;
-      this.fhirNamespace = sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") || "true".equals(sd.getUserString(UserDataNames.loader_custom_resource));
+      this.fhirNamespace = (sd.getUrl() != null && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) || "true".equals(sd.getUserString(UserDataNames.loader_custom_resource));
       this.kind = sd.getKind();
       this.url = sd.getUrl();
       this.name = sd.getName();
@@ -296,6 +296,10 @@ public class TypeManager implements IContextTypeServices {
   }
 
   public StructureDefinition fetchTypeDefinition(String typeName) {
+    if (typeName == null) {
+      // no name, no type. (Definitions that have no type - Definition, Event and Request in STU3 - are indexed under null)
+      return null;
+    }
     State current = state;
     List<Indexed> types = current.typeDefinitions.get(typeName);
     if (types == null) {

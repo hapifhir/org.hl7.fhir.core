@@ -106,7 +106,7 @@ public class HTMLOutputGenerator {
     }       
     return       
         "   <tr style=\"background-color: "+color+"\">\r\n"+
-        "     <td><a href=\"#;"+i+"\"><b>"+Utilities.escapeXml(rec.getLocation())+"</b></a></td><td><b>"+rec.getErr()+"</b></td><td><b>"+rec.getWarn()+"</b></td><td><b>"+rec.getInfo()+"</b></td>\r\n"+
+        "     <td><a href=\"#l"+i+"\"><b>"+Utilities.escapeXml(rec.getLocation())+"</b></a></td><td><b>"+rec.getErr()+"</b></td><td><b>"+rec.getWarn()+"</b></td><td><b>"+rec.getInfo()+"</b></td>\r\n"+
         "   </tr>\r\n";
   }
 

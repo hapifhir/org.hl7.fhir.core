@@ -213,7 +213,8 @@ public class BundleValidator extends BaseValidator {
           if (meetsRule(bvr, rtype, rcount, count)) {
             StructureDefinition defn = context.fetchResource(StructureDefinition.class, bvr.getProfile(), VersionResolutionRules.defaultRule());
             if (defn == null) {
-              throw new Error(context.formatMessage(I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()));
+              // an error on the entry, not an exception: an exception would lose the results of everything validated so far
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTFOUND, res.line(), res.col(), rstack.getLiteralPath(), false, I18nConstants.BUNDLE_RULE_PROFILE_UNKNOWN, bvr.getRule(), bvr.getProfile()) && ok;
             } else {
               if (hostContext.getFrame().getSettings().isCrumbTrails()) {
                 signpost(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, res.line(), res.col(), stack.getLiteralPath(), I18nConstants.VALIDATION_VAL_PROFILE_SIGNPOST_BUNDLE_PARAM, defn.getUrl());
@@ -1174,7 +1175,7 @@ public class BundleValidator extends BaseValidator {
   private Document parseXmlOrError(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, byte[] source, String msgId) {
     Document dom = null;
     try { 
-      dom = XMLUtil.parseToDom(source);
+      dom = XMLUtil.parseToDom(source, true); // namespace aware: the comparison uses getLocalName()
     } catch (Exception e) {
       rule(frame, errors, "2025-06-13", IssueType.INVALID, stack, false, msgId, e.getMessage());              
     }
@@ -1467,7 +1468,10 @@ public class BundleValidator extends BaseValidator {
       for (Element type : types) {
         String p = null;
         String system = type.getNamedChildValue("system");
-        String code = type.getNamedChildValue("code"); 
+        String code = type.getNamedChildValue("code");
+        if (code == null) {
+          continue; // a type with no code (or a code with no value) can't state the purpose
+        }
         if (OIDUtilities.isValidOID(code)) {
           p = "urn:oid:"+code;
         } else {
@@ -1712,7 +1716,7 @@ public class BundleValidator extends BaseValidator {
       if (provenance == null) {
         ok = rule(frame, errors, "2025-06-13", IssueType.NOTFOUND, stack, false, I18nConstants.BUNDLE_SIGNATURE_NO_WHEN) && ok;
       }
-    } else if (sigTime != null) {
+    } else if (sigTime != null && when.primitiveValue() != null) {
       ok = checkTimesAgree(frame, errors, stack, sigTime, sigT, when.primitiveValue(), mismatchMsgId) && ok;
     }
     if (sigTime != null) {
@@ -2265,7 +2269,10 @@ public class BundleValidator extends BaseValidator {
       for (Element type : types) {
         String p = null;
         String system = type.getNamedChildValue("system");
-        String code = type.getNamedChildValue("code"); 
+        String code = type.getNamedChildValue("code");
+        if (code == null) {
+          continue; // a type with no code (or a code with no value) can't state the purpose
+        }
         if (OIDUtilities.isValidOID(code)) {
           p = "urn:oid:"+code;
         } else {
@@ -2395,16 +2402,16 @@ public class BundleValidator extends BaseValidator {
           if (cert != null) {
             if (idv == null) {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, cert.getSubjectX500Principal().getName());              
-            } else  if (whoMatches) {
+            } else  if (verified && whoMatches) {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY_VERIFIED, idv);
             } else {
               hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_BY, idv);
             }
           }
-          if ((when != null) || (instant != null && dsig.getXadesReference() != null)) {
+          if (verified && ((when != null) || (instant != null && dsig.getXadesReference() != null))) {
             hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT_VERIFIED, when != null ? when.primitiveValue() : sigT); // (when is optional in a Provenance)
-          } else if (sigT != null) {
-            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, sigT);                
+          } else if (when != null || sigT != null) {
+            hint(frame, errors, "2025-06-13", IssueType.INFORMATIONAL, stack, false, I18nConstants.BUNDLE_SIGNATURE_SIGNED_AT, when != null ? when.primitiveValue() : sigT);
           }
           if (purpose != null) {
             if (verified && purposeOk) {

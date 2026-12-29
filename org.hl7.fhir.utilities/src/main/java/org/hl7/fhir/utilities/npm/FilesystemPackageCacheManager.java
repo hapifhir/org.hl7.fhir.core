@@ -479,34 +479,65 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
 
   public String getLatestVersionFromCache(String statedId) throws IOException {
     String id = stripAlias(statedId);
+    String latest = null;
     for (String f : Utilities.reverseSorted(cacheFolder.list())) {
       File cf = ManagedFileAccess.file(Utilities.path(cacheFolder, f));
       if (cf.isDirectory()) {
         if (f.startsWith(id + "#")) {
           String ver = f.substring(f.indexOf("#") + 1);
-          ourLog.info("Latest version of package {} found locally is {} - using that", id, ver);
-          return ver;
-        }
-      }
-    }
-    return null;
-  }
-
-  public String getLatestVersionFromCache(String statedId, String versionFilter) throws IOException {
-    String id = stripAlias(statedId);
-    for (String f : Utilities.reverseSorted(cacheFolder.list())) {
-      File cf = ManagedFileAccess.file(Utilities.path(cacheFolder, f));
-      if (cf.isDirectory()) {
-        if (f.startsWith(id + "#")) {
-          String ver = f.substring(f.indexOf("#") + 1);
-          if (VersionUtilities.versionMatches(versionFilter, ver)) {
-            ourLog.info("Latest version of package {} found locally is {} - using that", id, ver);
-            return ver;
+          if (isLaterVersion(ver, latest)) {
+            latest = ver;
           }
         }
       }
     }
-    return null;
+    if (latest != null) {
+      ourLog.info("Latest version of package {} found locally is {} - using that", id, latest);
+    }
+    return latest;
+  }
+
+  public String getLatestVersionFromCache(String statedId, String versionFilter) throws IOException {
+    String id = stripAlias(statedId);
+    String latest = null;
+    for (String f : Utilities.reverseSorted(cacheFolder.list())) {
+      File cf = ManagedFileAccess.file(Utilities.path(cacheFolder, f));
+      if (cf.isDirectory()) {
+        if (f.startsWith(id + "#")) {
+          String ver = f.substring(f.indexOf("#") + 1);
+          // (versionMatches() throws for a candidate that isn't a semver, such as current or dev)
+          if (VersionUtilities.isSemVer(ver, true) && VersionUtilities.versionMatches(versionFilter, ver) && isLaterVersion(ver, latest)) {
+            latest = ver;
+          }
+        }
+      }
+    }
+    if (latest != null) {
+      ourLog.info("Latest version of package {} found locally is {} - using that", id, latest);
+    }
+    return latest;
+  }
+
+  /**
+   * Whether a version in the cache is later than the latest found so far. Two semver versions are compared as
+   * versions, so 10.0.0 is later than 9.0.0. Anything else (current, dev) is compared as text, as it always was,
+   * so that current and dev are later than any release
+   */
+  private static boolean isLaterVersion(String ver, String latest) {
+    if (latest == null) {
+      return true;
+    }
+    if (VersionUtilities.isSemVer(ver, true) && VersionUtilities.isSemVer(latest, true)) {
+      try {
+        int c = VersionUtilities.compareVersions(ver, latest);
+        if (c != 0) {
+          return c > 0;
+        }
+      } catch (NumberFormatException e) {
+        // a part that is too large for an int: compare as text
+      }
+    }
+    return ver.compareTo(latest) > 0;
   }
 
   private NpmPackage loadPackageFromFile(String id, String folder) throws IOException {
@@ -652,7 +683,7 @@ public class FilesystemPackageCacheManager extends BasePackageCacheManager imple
           && (VersionUtilities.isSemVerWithWildcards(version) || Utilities.charCount(version, '.') < 2)
           && currentPackageFolder.contains("#")) {
           String[] parts = currentPackageFolder.split("#");
-          if (parts[0].equals(id) && VersionUtilities.isSemVer(parts[1], true) && VersionUtilities.versionMatches((foundVersion != null ? foundVersion : version), parts[1])) {
+          if (parts[0].equals(id) && VersionUtilities.isSemVer(parts[1], true) && VersionUtilities.versionMatches(version, parts[1]) && isLaterVersion(parts[1], foundVersion)) {
             foundVersion = parts[1];
             foundPackageFolder = currentPackageFolder;
           }

@@ -130,8 +130,13 @@ public class StructureChildren {
       }
 
       for (ElementDefinition e : list) {
-        if (id.equals(e.getId()))
+        if (id.equals(e.getId())) {
+          if (e == element || (id.equals(element.getId()) && src.hasUrl() && src.getVersionedUrl().equals(profile.getVersionedUrl()))) {
+            // the element refers to itself for its content: it has no children, and asking again would never end
+            throw new DefinitionException("The contentReference '"+element.getContentReference()+"' on element '"+element.getId()+"' refers to the element itself");
+          }
           return getChildMap(src, e, true, null);
+        }
       }
       throw new DefinitionException(context.formatMessage(I18nConstants.UNABLE_TO_RESOLVE_NAME_REFERENCE__AT_PATH_, element.getContentReference(), element.getPath()));
 
@@ -139,7 +144,7 @@ public class StructureChildren {
       String path = element.getPath();
       for (int index = elements.indexOf(element) + 1; index < elements.size(); index++) {
         ElementDefinition e = elements.get(index);
-        if (e.getPath().startsWith(path + ".")) {
+        if (e.getPath() != null && path != null && e.getPath().startsWith(path + ".")) {
           // We only want direct children, not all descendants
           if (!e.getPath().substring(path.length()+1).contains("."))
             res.add(e);

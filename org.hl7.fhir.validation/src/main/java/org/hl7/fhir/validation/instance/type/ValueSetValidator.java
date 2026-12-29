@@ -598,10 +598,14 @@ public class ValueSetValidator extends BaseValidator {
                   cc++;
                 }
                 executeValidationBatch(valContext.getFrame(), errors, vsid, retired, system, version, batch, stack, vss);
+              } catch (org.hl7.fhir.validation.instance.utils.BoundedSizeList.BoundsExceededException e) {
+                // the limit on the number of messages was reached: InstanceValidator.validate handles this
+                throw e;
               } catch (Exception e) {
                 ok = false;
-                VSCodingValidationRequest cv = batch.get(0);
-                rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, cv.getStack().getLiteralPath(), false, e.getMessage());
+                // the batch is empty if the exception came from the first concept
+                String path = batch.isEmpty() ? stack.getLiteralPath() : batch.get(0).getStack().getLiteralPath();
+                rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.EXCEPTION, path, false, e.getMessage());
               }
             }
           }
@@ -1534,7 +1538,7 @@ public class ValueSetValidator extends BaseValidator {
         codes.add(extractCode(s));
         c++;
         if (c == 5) {
-          more = true;
+          more = set.size() > 5;
           break;
         }
       }

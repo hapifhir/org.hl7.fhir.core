@@ -242,6 +242,8 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   @Getter @Setter private IValidationPolicyAdvisor policyAdvisor;
   @Getter @Setter private IWorkerContextManager.ICanonicalResourceLocator locator;
   @Getter @Setter private boolean noExtensibleBindingMessages;
+  /** see ValidatorSettings.noLocalFileContent. The HTTP server sets this when it's not bound to loopback only */
+  @Getter @Setter private boolean noLocalFileContent;
   @Getter @Setter private String aiService;
   @Getter @Setter private Locale locale;
   /**
@@ -325,6 +327,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     policyAdvisor = other.policyAdvisor;
     locator = other.locator;
     noExtensibleBindingMessages = other.noExtensibleBindingMessages;
+    noLocalFileContent = other.noLocalFileContent;
     aiService = other.aiService;
     locale = other.locale;
     igs.addAll(other.igs);
@@ -675,7 +678,13 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     try {
       byte[] source = ProfileLoader.loadProfileSource(src);
       FhirFormat fmt = FormatUtilities.determineFormat(source);
-      Resource r = FormatUtilities.makeParser(fmt).parse(source);
+      Resource r;
+      try {
+        r = FormatUtilities.makeParser(fmt).parse(source);
+      } catch (Error e) {
+        // makeParser throws an Error when it can't make a parser. Say what the user can do about it
+        throw new FHIRException("the profile is not known, and its definition can't be read from here. Use the canonical URL of the profile, and load the file or package that defines it with -ig", e);
+      }
       context.cacheResource(r);
     } catch (Exception e) {
       throw new FHIRException("Error loading profile "+src+": "+e.getMessage(), e);
@@ -733,9 +742,15 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     // Ignore if it fails.The purpose of this is to make dependencies 
     // available for other resources to depend on. if it fails to load, there'll be an error if there's
     // something that should've been loaded
+    Map<SourceFile, Exception> loadFailures = new HashMap<>();
     for (SourceFile ref : refs) {
       if ((ref.isProcess() || all) && !ref.isKnownToBeMissing()) {
-        ref.setCnt(igLoader.loadContent(ref.getRef(), "validate", false, first));
+        try {
+          ref.setCnt(igLoader.loadContent(ref.getRef(), "validate", false, first));
+        } catch (Exception e) {
+          // a source that can't be read (empty, format not recognised) is reported below as the result for that source; the others are still validated
+          loadFailures.put(ref, e);
+        }
         if (loader != null && ref.getCnt() != null) {
           try {
             loader.load(ref.getCnt());
@@ -747,13 +762,29 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
 
     for (SourceFile ref : refs) {
-      if ((ref.isProcess() || all) && ref.getCnt() != null) {
+      if (loadFailures.containsKey(ref)) {
+        Exception e = loadFailures.get(ref);
+        log.error("Unable to read " + ref.getRef() + ": " + e.getMessage());
+        List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", "Unable to read this content, so it has not been validated: " + e.getMessage(), IssueSeverity.FATAL));
+        if (record != null) {
+          record.add(new ValidationRecord(ref.getRef(), messages));
+        }
+        try {
+          OperationOutcome outcome = ValidatorUtils.messagesToOutcome(messages, context, fhirPathEngine);
+          ExtensionUtilities.addStringExtension(outcome, ExtensionDefinitions.EXT_OO_FILE, ref.getRef());
+          results.addEntry().setResource(outcome);
+        } catch (EOperationOutcome eo) {
+          throw new FHIRException(eo);
+        }
+        ref.setProcess(false);
+      } else if ((ref.isProcess() || all) && ref.getCnt() != null) {
         TimeTracker.Session tts = context.clock().start("validation");
         context.clock().milestone();
         log.info("  Validate " + ref.getRef());
 
         try {
-          OperationOutcome outcome = validate(ref.getRef(), ref.getCnt().getFocus(), ref.getCnt().getCntType(), instanceValidatorParameters, record);
+          OperationOutcome outcome = validate(ref.getRef(), ref.getCnt().getFocus(), ref.getCnt().getCntType(), instanceValidatorParameters, record, true);
           ExtensionUtilities.addStringExtension(outcome, ExtensionDefinitions.EXT_OO_FILE, ref.getRef());
           log.info(" " + context.clock().milestone());
           results.addEntry().setResource(outcome);
@@ -799,6 +830,15 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public OperationOutcome validate(String location, ByteProvider source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationRecord> record) throws FHIRException, IOException, EOperationOutcome, SAXException {
+    return validate(location, source, cntType, instanceValidatorParameters, record, false);
+  }
+
+  /**
+   * @param reportFailure if true, an exception while the content is validated becomes a fatal message for this content
+   *   (along with whatever was found before it), instead of being thrown. This is what a run over a set of files wants:
+   *   one file that can't be validated doesn't cost the results of the others
+   */
+  private OperationOutcome validate(String location, ByteProvider source, FhirFormat cntType, InstanceValidatorParameters instanceValidatorParameters, List<ValidationRecord> record, boolean reportFailure) throws FHIRException, IOException, EOperationOutcome, SAXException {
     List<ValidationMessage> messages = new ArrayList<ValidationMessage>();
     if (doNative) {
       SchemaValidator.validateSchema(location, cntType, messages);
@@ -806,10 +846,25 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     InstanceValidator validator = getSealedValidator(cntType);
 
     ValidationFrame frame = newFrame(getValidatorSettings(instanceValidatorParameters), messages);
-    Element res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, asSdList(instanceValidatorParameters.getProfiles()));
+    List<StructureDefinition> profiles = asSdList(instanceValidatorParameters.getProfiles());
+    Element res = null;
+    Throwable failure = null;
+    try {
+      res = validator.validate(frame, new ByteArrayInputStream(source.getBytes()), cntType, profiles);
+    } catch (Throwable e) {
+      // Throwable, not Exception: the element model and the validator throw java.lang.Error for some content
+      // (e.g. Element.getNamedChild for a repeated element), and a StackOverflowError is about this content too.
+      // Running out of memory (or any other VM failure) is not about this content, and is never swallowed
+      if (!reportFailure || (e instanceof VirtualMachineError && !(e instanceof StackOverflowError))) {
+        throw e;
+      }
+      failure = e;
+      log.error("Validation Infrastructure fail validating " + location + ": " + e, e);
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.EXCEPTION, "$", "The validation of this content ended with an exception, so it has not been fully validated: " + e, IssueSeverity.FATAL));
+    }
     ValidationLevel.removeMessagesBelowLevel(messages, instanceValidatorParameters.getLevel());
     boolean first = true;
-    for (String fn : matchetypes) {
+    for (String fn : failure != null ? new ArrayList<String>() : matchetypes) {
       if (first) {
         messages.removeIf(msg -> msg.getLevel() != IssueSeverity.FATAL);
         first = false;
@@ -1125,8 +1180,16 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   public byte[] generateSnapshot(byte[] resource, FhirFormat format) throws FHIRException, IOException {
-    Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
-    Resource res = new ObjectConverter(context).convert(e);
+    // XML and JSON are read and written in the FHIR version of the context, as the snapshot command does for a file
+    String versionedName = format == FhirFormat.XML ? "snapshot.xml" : format == FhirFormat.JSON ? "snapshot.json" : null;
+    Resource res;
+    if (versionedName != null && igLoader != null) {
+      res = igLoader.loadResourceByVersion(context.getFHIRVersion(), resource, versionedName);
+    } else {
+      versionedName = null;
+      Element e = Manager.parseSingle(context, new ByteArrayInputStream(resource), format);
+      res = new ObjectConverter(context).convert(e);
+    }
     if (!(res instanceof StructureDefinition))
       throw new FHIRException("Require a StructureDefinition for generating a snapshot");
     StructureDefinition sd = (StructureDefinition) res;
@@ -1135,7 +1198,9 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       throw new FHIRException("Unable to find base definition: " + sd.getBaseDefinition());
     new ProfileUtilities(context, null, null).setAutoFixSliceNames(true).generateSnapshot(base, sd, sd.getUrl(), null, sd.getName());
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    if (format == FhirFormat.XML) {
+    if (versionedName != null) {
+      handleOutputToStream(sd, versionedName, baos, context.getFHIRVersion());
+    } else if (format == FhirFormat.XML) {
       new XmlParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(baos, sd);
     } else {
       new JsonParser(context.getModelContext()).setOutputStyle(OutputStyle.PRETTY).compose(baos, sd);
@@ -1336,6 +1401,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     settings.setRegistryAnswerCache(registryAnswerCache);
     settings.setAssumeValidRestReferences(instanceValidatorParameters.isAssumeValidRestReferences());
     settings.setNoExtensibleWarnings(noExtensibleBindingMessages);
+    settings.setNoLocalFileContent(noLocalFileContent);
     settings.setAiService(aiService);
     settings.setCacheFolder(context.getTxCache().getFolder());
     settings.setLogProgress(logValidationProgress);
@@ -1418,6 +1484,21 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         FileUtilities.stringToStream(org.hl7.fhir.r4.utils.StructureMapUtilities.render((org.hl7.fhir.r4.model.StructureMap) res), s);
       else
         throw new FHIRException("Unsupported format for " + fn);
+    } else if (VersionUtilities.isR4BVer(version)) {
+      org.hl7.fhir.r4b.model.Resource res = org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N.convertResource(r);
+      if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
+        new org.hl7.fhir.r4b.formats.XmlParser().setOutputStyle(org.hl7.fhir.r4b.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else if (fn.endsWith(".json") && !fn.endsWith("template.json"))
+        new org.hl7.fhir.r4b.formats.JsonParser().setOutputStyle(org.hl7.fhir.r4b.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else
+        throw new FHIRException("Unsupported format for " + fn);
+    } else if (VersionUtilities.isR5Ver(version) && ((fn.endsWith(".xml") && !fn.endsWith("template.xml")) || (fn.endsWith(".json") && !fn.endsWith("template.json")))) {
+      // the resource is in the R6 model: it's converted back to R5 (maps as text are left to the branch below)
+      org.hl7.fhir.r5.model.Resource res = org.hl7.fhir.convertors.factory.VersionConvertorFactory_50_N.convertResource(r);
+      if (fn.endsWith(".xml"))
+        new org.hl7.fhir.r5.formats.XmlParser().setOutputStyle(org.hl7.fhir.r5.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+      else
+        new org.hl7.fhir.r5.formats.JsonParser().setOutputStyle(org.hl7.fhir.r5.formats.IParser.OutputStyle.PRETTY).compose(s, res);
     } else if (VersionUtilities.isR2BVer(version)) {
       org.hl7.fhir.dstu2016may.model.Resource res = VersionConvertorFactory_14_N.convertResource(r);
       if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
@@ -1429,7 +1510,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     } else if (VersionUtilities.isR2Ver(version)) {
       org.hl7.fhir.dstu2.model.Resource res = VersionConvertorFactory_10_N.convertResource(r, new org.hl7.fhir.convertors.misc.IGR2ConvertorAdvisor5());
       if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
-        new org.hl7.fhir.dstu2.formats.JsonParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
+        new org.hl7.fhir.dstu2.formats.XmlParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
       else if (fn.endsWith(".json") && !fn.endsWith("template.json"))
         new org.hl7.fhir.dstu2.formats.JsonParser().setOutputStyle(org.hl7.fhir.dstu2.formats.IParser.OutputStyle.PRETTY).compose(s, res);
       else

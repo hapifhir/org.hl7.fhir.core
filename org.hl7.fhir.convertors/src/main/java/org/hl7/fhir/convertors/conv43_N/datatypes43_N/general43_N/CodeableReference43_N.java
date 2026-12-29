@@ -5,8 +5,8 @@ import org.hl7.fhir.exceptions.FHIRException;
 
 /**
  * R4B has CodeableReference (it came in with R4B); the direct conversions, copied from CodeableReference43_N.
- * Type43_N doesn't use this yet (so CrossVersionDatatype43_N still carries CodeableReference values as complex
- * extensions)
+ * Type43_N uses this for a value that is a CodeableReference on both sides (e.g. a fixed or pattern value in an
+ * ElementDefinition); CrossVersionDatatype43_N still carries CodeableReference values as complex extensions
  */
 public class CodeableReference43_N {
 

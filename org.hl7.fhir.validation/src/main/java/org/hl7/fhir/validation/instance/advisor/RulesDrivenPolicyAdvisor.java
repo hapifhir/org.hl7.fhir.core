@@ -126,6 +126,18 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
 
   protected void addSuppressMessageRule(@Nonnull String id, String path, boolean regex) {
     log.debug("SuppressingRule was added for: " + id + " at path " + path + " as regex?: " + regex);
+    // check the rule now: a rule that can't be evaluated would otherwise stop the validation at the first message with this id
+    if (path == null) {
+      throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': no path");
+    } else if (regex) {
+      String err = RegexTimeout.syntaxError(path);
+      if (err != null) {
+        throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': the regular expression '" + path + "' is not valid: " + err);
+      }
+    } else if (!path.isEmpty() && path.replace(".", "").isEmpty()) {
+      // a path of dots only has no segments to match
+      throw new IllegalArgumentException("Invalid rule for suppressing the message '" + id + "': the path '" + path + "' is not valid");
+    }
     suppressMessageRules.add(new SuppressMessageRule(id, path, regex));
   }
   
@@ -322,6 +334,42 @@ public class RulesDrivenPolicyAdvisor extends BasePolicyAdvisorForFullValidation
                                                         List<ValidationMessage> messages) {
     // the form without the frame: for a caller that has none
     return getImpliedProfilesForResource(validator, null, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+  }
+
+  @Override
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    if (base != null) {
+      return base.policyForSpecialValidation(validator, frame, appContext, rule, stackPath, resource, element);
+    } else {
+      // the form without the frame, which a subclass may have overridden
+      return policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    }
+  }
+
+  @Override
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext,
+      SpecialValidationRule rule,
+      String stackPath,
+      Element resource,
+      Element element) {
+    if (base != null) {
+      return base.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    } else {
+      return super.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+    }
+  }
+
+  @Override
+  public String relativeDatePlaceHolder() {
+    if (base != null) {
+      return base.relativeDatePlaceHolder();
+    } else {
+      return super.relativeDatePlaceHolder();
+    }
   }
 
   

@@ -803,4 +803,19 @@ class CLITests {
       assertThat(subcommands.keySet()).containsAll(expectedCommands);
     }
   }
+
+  @Nested
+  @DisplayName("Repeated option tests")
+  class RepeatedOptionTests {
+
+    @Mock
+    ValidationService validationService;
+
+    @Test
+    @DisplayName("An option that takes one value, given twice, is an error (not a silent loss of the options before it)")
+    void repeatedSingleValueOptionIsAnError() {
+      String[] args = {"patient.json", "-ig", "example.guide", "-version", "4.0", "-version", "5.0"};
+      assertThrows(IllegalArgumentException.class, () -> new CLI(validationService).parseArgsAndExecuteCommand(args));
+    }
+  }
 }

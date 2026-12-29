@@ -55,14 +55,16 @@ public class TypeManager {
         types = new HashSet<>();
         typeDefinitions.put(type, types);
       }
+      removeEarlierCopy(types, sd);
       types.add(sd);
-      if (sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/") || "true".equals(sd.getUserString(UserDataNames.loader_custom_resource))) {
+      if ((sd.getUrl() != null && sd.getUrl().startsWith("http://hl7.org/fhir/StructureDefinition/")) || "true".equals(sd.getUserString(UserDataNames.loader_custom_resource))) {
         types = fhirTypeDefinitions.get(type);
         if (types == null) {
           types = new HashSet<>();
           fhirTypeDefinitions.put(type, types);
         }
-        types.add(sd);
+        removeEarlierCopy(types, sd);
+      types.add(sd);
       }
       if (Utilities.isAbsoluteUrl(type)) {
         type = sd.getTypeTail();
@@ -71,7 +73,8 @@ public class TypeManager {
           types = new HashSet<>();
           typeDefinitions.put(type, types);
         }
-        types.add(sd);
+        removeEarlierCopy(types, sd);
+      types.add(sd);
       }
       if (sd.getKind() == StructureDefinitionKind.PRIMITIVETYPE) {
         primitiveNames.add(sd.getType());
@@ -81,6 +84,16 @@ public class TypeManager {
     }
   }
 
+
+  /**
+   * The same definition (url, version, and where it came from) given again takes the place of the earlier one in the
+   * CanonicalResourceManager. So it must here too, or the type has two definitions, and fetchTypeDefinition() finds none
+   */
+  private void removeEarlierCopy(Set<StructureDefinition> types, StructureDefinition sd) {
+    String pv = sd.getSourcePackage() == null ? null : sd.getSourcePackage().getVID();
+    types.removeIf(t -> t != sd && Objects.equals(t.getUrl(), sd.getUrl()) && Objects.equals(t.getVersion(), sd.getVersion())
+      && Objects.equals(t.getSourcePackage() == null ? null : t.getSourcePackage().getVID(), pv));
+  }
 
   public List<StructureDefinition> getDefinitions(String typeName) {
     List<StructureDefinition> list = new ArrayList<>();
@@ -92,6 +105,10 @@ public class TypeManager {
   }
 
   public StructureDefinition fetchTypeDefinition(String typeName) {
+    if (typeName == null) {
+      // no name, no type. (Definitions that have no type - Definition, Event and Request in STU3 - are indexed under null)
+      return null;
+    }
     Set<StructureDefinition> types = typeDefinitions.get(typeName);
     if (types == null) {
       return null; // throw new FHIRException("Unresolved type "+typeName+" (0)");

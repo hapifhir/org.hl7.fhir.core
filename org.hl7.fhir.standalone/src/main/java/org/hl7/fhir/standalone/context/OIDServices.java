@@ -158,14 +158,14 @@ public class OIDServices implements IOIDServices {
       }
     } else if (r instanceof CanonicalResource) {
       CanonicalResource cr = (CanonicalResource) r;
-      if (!cr.hasUrl()) {
+      if (!cr.hasUrl() || cr.getUrl() == null) {
         return;
       }
       if (cr.getUrl().startsWith(OID_PREFIX)) {
         register(cr.getUrl().substring(OID_PREFIX.length()), cr.fhirType(), cr.getUrl(), cr.getVersion(), status(cr), null, packageSrc, cr.fhirType(), cr.getIdBase());
       }
       for (Identifier id : cr.getIdentifierList()) {
-        if (id.hasValue() && id.getValue().startsWith(OID_PREFIX)) {
+        if (id.hasValue() && id.getValue() != null && id.getValue().startsWith(OID_PREFIX)) {
           register(id.getValue().substring(OID_PREFIX.length()), cr.fhirType(), cr.getUrl(), cr.getVersion(), status(cr), null, packageSrc, cr.fhirType(), cr.getIdBase());
         }
       }

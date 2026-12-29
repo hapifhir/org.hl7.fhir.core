@@ -218,7 +218,7 @@ public class TranslationValidator extends BaseValidator {
     Map<String, List<GroupWithMap>> index = new HashMap<>();
     for (ConceptMap cm : context.fetchResourcesByType(ConceptMap.class)) {
       for (ConceptMapGroupComponent group : cm.getGroupList()) {
-        if (group.hasSource() && group.hasTarget()) {
+        if (group.getSource() != null && group.getTarget() != null) {
           String system = unversioned(group.getSource());
           index.computeIfAbsent(system, k -> new ArrayList<>()).add(new GroupWithMap(cm, group));
         }

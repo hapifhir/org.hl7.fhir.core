@@ -588,6 +588,15 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return t;
   }
 
+  /**
+   * Whether a file of a package is ig-r4.json, the second form of the ImplementationGuide that some packages have,
+   * which is not loaded. It's the name of the file that says so, not the path it is in
+   */
+  private static boolean isIgR4File(String filename) {
+    String name = filename.substring(Math.max(filename.lastIndexOf('/'), filename.lastIndexOf('\\')) + 1);
+    return name.equals("ig-r4.json") || name.equals("ig-r4.jsonX");
+  }
+
   public int loadFromPackageInt(NpmPackage pi, IContextResourceLoader loader, Set<String> types, boolean isMaster) throws IOException, FHIRException {
     int t = 0;
     if (progress) {
@@ -637,12 +646,22 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
         types = loader.reviewActualTypes(types);
       }
       for (PackageResourceInformation pri : pi.listIndexedResources(types)) {
-        if (!pri.getFilename().contains("ig-r4") && (loader == null || loader.wantLoad(pi, pri))) {
+        if (!isIgR4File(pri.getFilename()) && (loader == null || loader.wantLoad(pi, pri))) {
           try {
 
             hasIG = "ImplementationGuide".equals(pri.getResourceType()) || hasIG;
             if (!pri.hasId()) {
-              loadDefinitionItem(pri.getFilename(), ManagedFileAccess.inStream(pri.getFilename()), loader, null, pii);
+              // a resource with no id can't be lazy loaded, so it's parsed here. If it can't be parsed, it's left out
+              // (and that's logged), and the rest of the package is still loaded - as when a lazy loaded resource
+              // can't be parsed. Other definition errors (e.g. a duplicate resource) still end the loading
+              try {
+                loadDefinitionItem(pri.getFilename(), ManagedFileAccess.inStream(pri.getFilename()), loader, null, pii);
+              } catch (DefinitionException e) {
+                throw e;
+              } catch (RuntimeException e) {
+                log.error(formatMessage(I18nConstants.ERROR_READING__FROM_PACKAGE__, pri.getFilename(), pi.name(), pi.version(), e.getMessage())+" - the resource is not loaded");
+                continue;
+              }
             } else {
               PackageResourceLoader pl = new PackageResourceLoader(pri, loader, pii);
               if  (loader != null) {

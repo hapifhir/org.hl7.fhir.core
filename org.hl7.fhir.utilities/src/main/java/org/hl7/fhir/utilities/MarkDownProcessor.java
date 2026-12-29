@@ -294,37 +294,38 @@ public class MarkDownProcessor {
     if (markdown == null || markdown.indexOf('<') < 0) {
       return null;
     }
-    String[] found = new String[1];
-    Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {
-      @Override
-      public void visit(HtmlBlock html) {
-        if (found[0] == null) {
-          found[0] = html.getLiteral();
-        }
-      }
-      @Override
-      public void visit(HtmlInline html) {
-        if (found[0] == null) {
-          found[0] = html.getLiteral();
-        }
-      }
-    });
-    return found[0];
+    Node html = firstHtmlNode(Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown));
+    if (html instanceof HtmlBlock) {
+      return ((HtmlBlock) html).getLiteral();
+    }
+    return html == null ? null : ((HtmlInline) html).getLiteral();
   }
 
   private static boolean hasHtml(String markdown) {
-    boolean[] found = new boolean[1];
-    Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown).accept(new AbstractVisitor() {
-      @Override
-      public void visit(HtmlBlock html) {
-        found[0] = true;
+    return firstHtmlNode(Parser.builder().extensions(Collections.singleton(TablesExtension.create())).build().parse(markdown)) != null;
+  }
+
+  /**
+   * The first html block or inline html in the document (in document order), or null. This walks the nodes in a loop,
+   * not with a visitor: a visitor recurses for each level of nesting, and markdown from content that is validated can
+   * nest thousands of lists or block quotes in each other (which ends in a StackOverflowError)
+   */
+  private static Node firstHtmlNode(Node document) {
+    Node node = document;
+    while (node != null) {
+      if (node instanceof HtmlBlock || node instanceof HtmlInline) {
+        return node;
       }
-      @Override
-      public void visit(HtmlInline html) {
-        found[0] = true;
+      if (node.getFirstChild() != null) {
+        node = node.getFirstChild();
+      } else {
+        while (node != null && node != document && node.getNext() == null) {
+          node = node.getParent();
+        }
+        node = node == null || node == document ? null : node.getNext();
       }
-    });
-    return found[0];
+    }
+    return null;
   }
 
   /**

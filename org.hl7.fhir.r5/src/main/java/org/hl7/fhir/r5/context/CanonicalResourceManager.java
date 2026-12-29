@@ -142,7 +142,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
   private boolean minimalMemory;
   private boolean enforceUniqueId;
-  private Set<CachedCanonicalResource<T>> allResources = new HashSet<>();
+  private Set<CachedCanonicalResource<T>> allResources = new LinkedHashSet<>(); // in the order they were added, so that what is listed or found first is the same in every run
   private Map<String, List<CachedCanonicalResource<T>>> listForId;
   private Map<String, List<CachedCanonicalResource<T>>> listForUrl;
   private Map<String, CachedCanonicalResource<T>> masterDefinitions;
@@ -164,7 +164,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     super();
     this.enforceUniqueId = enforceUniqueId;
     this.minimalMemory = minimalMemory;
-    allResources = new HashSet<>();
+    allResources = new LinkedHashSet<>();
     listForId = new HashMap<>();
     masterDefinitions = new HashMap<>();
     listForUrl = new HashMap<>();
@@ -979,7 +979,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       if (list != null) {
         for (CanonicalResourceManager<T>.CachedCanonicalResource<T> t : list) {
           possibleMatches = true;
-          if (pvlist == null || pvlist.contains(t.getPackageInfo().getVID())) {
+          if (pvlist == null || t.getPackageInfo() == null || pvlist.contains(t.getPackageInfo().getVID())) {
             res.add(t.getResource());
           }
         }

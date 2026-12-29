@@ -503,7 +503,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
 
   private static String getCodeDefinition(List<ConceptDefinitionComponent> list, String code) {
     for (ConceptDefinitionComponent c : list) {
-      if (c.hasCode() &&  c.getCode().equals(code))
+      if (c.getCode() != null && c.getCode().equals(code))
         return c.getDefinition();
       String s = getCodeDefinition(c.getConceptList(), code);
       if (s != null)
@@ -554,7 +554,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
 
   public static ConceptDefinitionComponent findCode(@Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
-      if (c.hasCode() && c.getCode().equals(code))
+      if (c.getCode() != null && c.getCode().equals(code))
         return c;
       ConceptDefinitionComponent s = findCode(c.getConceptList(), code);
       if (s != null)
@@ -566,7 +566,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
 
   public static @Nullable List<ConceptDefinitionComponent> findCodeWithParents(List<ConceptDefinitionComponent> parents, @Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
-      if (c.hasCode() && c.getCode().equals(code)) {
+      if (c.getCode() != null && c.getCode().equals(code)) {
         return addToList(parents, c);
       }
       List<ConceptDefinitionComponent> s = findCodeWithParents(addToList(parents, c), c.getConceptList(), code);
@@ -587,7 +587,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
 
   public static ConceptDefinitionComponent findCodeOrAltCode(@Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
     for (ConceptDefinitionComponent c : list) {
-      if (c.hasCode() && c.getCode().equals(code))
+      if (c.getCode() != null && c.getCode().equals(code))
         return c;
       for (ConceptPropertyComponent p : c.getPropertyList()) {
         if ("alternateCode".equals(p.getCode()) && p.hasValue() && p.getValue().isPrimitive() && code.equals(p.getValue().primitiveValue())) {
@@ -781,12 +781,48 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return null;
   }
 
+  /**
+   * whether target is the concept, or one of its descendants: the concepts nested in it, and the ones linked to it
+   * so far (USER_DATA_CROSS_LINK). Not recursive, and each concept is looked at once
+   */
+  private static boolean isSelfOrDescendant(ConceptDefinitionComponent concept, ConceptDefinitionComponent target) {
+    Set<ConceptDefinitionComponent> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<ConceptDefinitionComponent, Boolean>());
+    List<ConceptDefinitionComponent> todo = new ArrayList<>();
+    todo.add(concept);
+    while (!todo.isEmpty()) {
+      ConceptDefinitionComponent c = todo.remove(todo.size() - 1);
+      if (c == target) {
+        return true;
+      }
+      if (seen.add(c)) {
+        if (c.hasConcept()) {
+          todo.addAll(c.getConceptList());
+        }
+        if (c.hasUserData(USER_DATA_CROSS_LINK)) {
+          @SuppressWarnings("unchecked")
+          List<ConceptDefinitionComponent> children = (List<ConceptDefinitionComponent>) c.getUserData(USER_DATA_CROSS_LINK);
+          todo.addAll(children);
+        }
+      }
+    }
+    return false;
+  }
+
   private static void crossLinkConcepts(List<ConceptDefinitionComponent> root, List<ConceptDefinitionComponent> focus, String parent) {
     for (ConceptDefinitionComponent def : focus) {
       List<ConceptPropertyComponent> pcl = getPropertyValues(def, parent);
       for (ConceptPropertyComponent pc : pcl) {
         String code = pc.getValue().primitiveValue();
         ConceptDefinitionComponent tgt = findCode(root, code);
+        if (tgt == null) {
+          // the parent isn't defined in this code system (which is not wrong in a fragment or a supplement): no link
+          continue;
+        }
+        if (isSelfOrDescendant(def, tgt)) {
+          // the concept is its own parent, or the parent of one of its own ancestors. The code system is wrong: this
+          // link would close a circle, and whatever follows the children would never end. So it's left out
+          continue;
+        }
         if (!tgt.hasUserData(USER_DATA_CROSS_LINK)) {
           tgt.setUserData(USER_DATA_CROSS_LINK, new ArrayList<>());
         }

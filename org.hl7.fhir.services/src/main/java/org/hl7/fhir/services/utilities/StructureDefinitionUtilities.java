@@ -91,7 +91,7 @@ public final class StructureDefinitionUtilities {
     }
     List<StructureDefinition> candidates = new ArrayList<>();
     for (StructureDefinition sd : context.fetchResourcesByType(StructureDefinition.class)) {
-      if (sd.getType().equals(typeName)) {
+      if (typeName != null && typeName.equals(sd.getType())) { // some definitions have no type (Definition, Event and Request in STU3)
         candidates.add(sd);
       }
     }
@@ -199,7 +199,8 @@ public final class StructureDefinitionUtilities {
    */
   public static StructureDefinition fetchByJsonName(IWorkerContext context, String key) {
     for (StructureDefinition sd : allStructures(context)) {
-      ElementDefinition ed = sd.getSnapshot().getElementFirstRep();
+      // not getElementFirstRep() when there is no snapshot: it would add an empty element to the definition
+      ElementDefinition ed = sd.hasSnapshot() && sd.getSnapshot().hasElement() ? sd.getSnapshot().getElementFirstRep() : null;
       if (/*sd.getKind() == StructureDefinitionKind.LOGICAL && */
         // this is turned off because it's valid to use a FHIR type directly in
         // an extension of this kind, and that can't be a logical model. Any profile on

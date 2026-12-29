@@ -52,6 +52,7 @@ import org.hl7.fhir.utilities.turtle.Turtle.TTLURL;
 import org.hl7.fhir.utilities.validation.ValidationMessage;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueSeverity;
 import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+import org.hl7.fhir.utilities.xhtml.XhtmlParser;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -69,6 +70,8 @@ public abstract class TurtleParserBase extends ParserBase {
   /** Type of the resource currently being composed; set in {@link #compose(Element, Turtle, String)}. */
   protected String resourceType;
   private OutputStyle style;
+  // the resources being read (the root, and the contained resources down to the current one), to catch a resource that contains itself
+  private final Set<TTLComplex> resourcesInProgress = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<TTLComplex, Boolean>());
 
   public static String FHIR_URI_BASE = "http://hl7.org/fhir/";
   public static String FHIR_VERSION_BASE = "http://build.fhir.org/";
@@ -90,7 +93,10 @@ public abstract class TurtleParserBase extends ParserBase {
         src.parse(FileUtilities.streamToString(stream));
       } catch (Exception e) {  
         logError(focusFragment.getErrors(), ValidationMessage.NO_RULE_DATE, -1, -1, "(document)", IssueType.INVALID, context.formatMessage(I18nConstants.ERROR_PARSING_TURTLE_, e.getMessage()), IssueSeverity.FATAL);
-        return null;
+        // the fragment carries the message: without it, the caller has nothing to report
+        List<ValidatedFragment> failed = new ArrayList<>();
+        failed.add(focusFragment);
+        return failed;
       }
       focusFragment.setElement(parse(focusFragment.getErrors(), src));
     } else {
@@ -122,7 +128,7 @@ public abstract class TurtleParserBase extends ParserBase {
   }
 
   private Element parse(List<ValidationMessage> errors, Turtle src, TTLComplex cmp) throws FHIRException {
-    TTLObject type = cmp.getPredicates().get("http://www.w3.org/2000/01/rdf-schema#type");
+    TTLObject type = cmp.getPredicates().get(Turtle.RDF_TYPE);
     if (type == null) {
       logError(errors, ValidationMessage.NO_RULE_DATE, cmp.getLine(), cmp.getCol(), "(document)", IssueType.INVALID, context.formatMessage(I18nConstants.UNKNOWN_RESOURCE_TYPE_MISSING_RDFSTYPE), IssueSeverity.FATAL);
       return null;
@@ -152,7 +158,12 @@ public abstract class TurtleParserBase extends ParserBase {
     Element result = new Element(name, new Property(context, sd.getSnapshot().getElement().get(0), sd, getProfileUtilities(), getContextUtilities())).setFormat(FhirFormat.TURTLE);
     result.markLocation(cmp.getLine(), cmp.getCol());
     result.setType(name);
-    parseChildren(errors, src, path, cmp, result, false);
+    resourcesInProgress.add(cmp);
+    try {
+      parseChildren(errors, src, path, cmp, result, false);
+    } finally {
+      resourcesInProgress.remove(cmp);
+    }
     result.numberChildren();
     return result;  
   }
@@ -180,7 +191,7 @@ public abstract class TurtleParserBase extends ParserBase {
     // second pass: check for things not processed
     if (policy != ValidationPolicy.NONE) {
       for (String u : object.getPredicates().keySet()) {
-        if (!processed.contains(u)) {
+        if (!processed.contains(u) && !isStructuralPredicate(u)) {
           TTLObject n = object.getPredicates().get(u);
           logError(errors, ValidationMessage.NO_RULE_DATE, n.getLine(), n.getCol(), path, IssueType.STRUCTURE, context.formatMessage(I18nConstants.UNRECOGNISED_PREDICATE_, u), IssueSeverity.ERROR);
         }
@@ -188,8 +199,22 @@ public abstract class TurtleParserBase extends ParserBase {
     }
   }
 
+  /** predicates of the RDF format itself, which have no element: the type (a), and fhir:nodeRole, fhir:index, fhir:link and fhir:concept */
+  private boolean isStructuralPredicate(String uri) {
+    return Turtle.RDF_TYPE.equals(uri) || Utilities.existsInList(uri, FHIR_URI_BASE + "nodeRole", FHIR_URI_BASE + "index", FHIR_URI_BASE + "link", FHIR_URI_BASE + "concept");
+  }
+
+  private void readXhtml(List<ValidationMessage> errors, Element n, String value, TTLObject e, String npath) {
+    try {
+      n.setXhtml(new XhtmlParser().parse(value, null).getDocumentElement(), value);
+    } catch (Exception ex) {
+      n.setXhtmlSource(value);
+      logError(errors, ValidationMessage.NO_RULE_DATE, e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.ERROR_PARSING_XHTML_, ex.getMessage()), IssueSeverity.ERROR);
+    }
+  }
+
   private void parseChild(List<ValidationMessage> errors, Turtle src, TTLComplex object, Element context, Set<String> processed, Property property, String path, String name) throws FHIRException {
-    processed.add(name);
+    processed.add(FHIR_URI_BASE + name); // the predicates are full URIs
     String npath = path+"/"+property.getName();
     TTLObject e = object.getPredicates().get(FHIR_URI_BASE + name);
     if (e == null)
@@ -219,14 +244,23 @@ public abstract class TurtleParserBase extends ParserBase {
             String value = ((TTLLiteral) val).getValue();
             String type = ((TTLLiteral) val).getType();
             // todo: check type
-            n.setValue(value);
+            if (n.isXhtml()) {
+              readXhtml(errors, n, value, val, npath);
+            } else {
+              n.setValue(value);
+            }
           } else
             logError(errors, ValidationMessage.NO_RULE_DATE, object.getLine(), object.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.THIS_PROPERTY_MUST_BE_A_LITERAL_NOT_, "a "+e.getClass().getName()), IssueSeverity.ERROR);
         }
       } else 
         parseChildren(errors, src, npath, child, n, false);
 
-    } else 
+    } else if (e instanceof TTLLiteral && "xhtml".equals(property.getType(tail(name)))) {
+      // the narrative is a literal directly on the predicate (fhir:Narrative.div "<div ...")
+      Element n = new Element(tail(name), property).markLocation(e.getLine(), e.getCol()).setFormat(FhirFormat.TURTLE);
+      element.getChildren().add(n);
+      readXhtml(errors, n, ((TTLLiteral) e).getValue(), e, npath);
+    } else
       logError(errors, ValidationMessage.NO_RULE_DATE, object.getLine(), object.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.THIS_PROPERTY_MUST_BE_A_URI_OR_BNODE_NOT_, "a "+e.getClass().getName()), IssueSeverity.ERROR);
   }
 
@@ -248,8 +282,13 @@ public abstract class TurtleParserBase extends ParserBase {
       }
     } else
       throw new FHIRFormatError(context.formatMessage(I18nConstants.WRONG_TYPE_FOR_RESOURCE));
+    if (resourcesInProgress.contains(obj)) {
+      // a resource referred to by its IRI that is the resource being read, or one that contains it: reading it again would never end
+      logError(errors, ValidationMessage.NO_RULE_DATE, e.getLine(), e.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.TURTLE_RESOURCE_CONTAINS_ITSELF, e instanceof TTLURL ? ((TTLURL) e).getUri() : ""), IssueSeverity.FATAL);
+      return;
+    }
 
-    TTLObject type = obj.getPredicates().get("http://www.w3.org/2000/01/rdf-schema#type");
+    TTLObject type = obj.getPredicates().get(Turtle.RDF_TYPE);
     if (type == null) {
       logError(errors, ValidationMessage.NO_RULE_DATE, object.getLine(), object.getCol(), npath, IssueType.INVALID, context.formatMessage(I18nConstants.UNKNOWN_RESOURCE_TYPE_MISSING_RDFSTYPE), IssueSeverity.FATAL);
       return;
@@ -279,7 +318,12 @@ public abstract class TurtleParserBase extends ParserBase {
     element.getChildren().add(n);
     n.updateProperty(new Property(this.context, sd.getSnapshot().getElement().get(0), sd, getProfileUtilities(), getContextUtilities()), SpecialElement.fromProperty(n.getProperty()), property);
     n.setType(rt);
-    parseChildren(errors, src, npath, obj, n, false);
+    resourcesInProgress.add(obj);
+    try {
+      parseChildren(errors, src, npath, obj, n, false);
+    } finally {
+      resourcesInProgress.remove(obj);
+    }
   }
 
   private String getFormalName(Property property) {

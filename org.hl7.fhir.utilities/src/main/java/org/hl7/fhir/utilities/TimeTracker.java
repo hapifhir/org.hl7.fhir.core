@@ -36,7 +36,8 @@ public class TimeTracker {
     globalStart = System.nanoTime();
   }
 
-  public Session start(String name) {
+  /** start() and Session.end() can be called from any thread; what's counted is then the time of all the threads added up */
+  public synchronized Session start(String name) {
     Counter c = null;
     for (Counter t : records) {
       if (t.name.equals(name)) {
@@ -52,7 +53,7 @@ public class TimeTracker {
     return session;
   }
 
-  private void endSession(Session session) {
+  private synchronized void endSession(Session session) {
     sessions.remove(session);
     Counter c = null;
     for (Counter t : records) {

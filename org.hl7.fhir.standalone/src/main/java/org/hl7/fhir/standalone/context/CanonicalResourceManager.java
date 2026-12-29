@@ -350,7 +350,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   // the entries added and dropped since the write lock was taken, for the listener (see unlockWrite())
   private List<CachedCanonicalResource<T>> pendingAdds = new ArrayList<>();
   private List<CachedCanonicalResource<T>> pendingDrops = new ArrayList<>();
-  private Set<CachedCanonicalResource<T>> allResources = new HashSet<>();
+  private Set<CachedCanonicalResource<T>> allResources = new LinkedHashSet<>(); // in the order they were added: what's listed, and what's found first, doesn't change from run to run
   private Map<String, List<CachedCanonicalResource<T>>> listForId;
   private Map<String, List<CachedCanonicalResource<T>>> listForUrl;
   private Map<String, CachedCanonicalResource<T>> masterDefinitions;
@@ -371,7 +371,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   public CanonicalResourceManager(boolean enforceUniqueId) {
     super();
     this.enforceUniqueId = enforceUniqueId;
-    allResources = new HashSet<>();
+    allResources = new LinkedHashSet<>();
     listForId = new HashMap<>();
     masterDefinitions = new HashMap<>();
     listForUrl = new HashMap<>();
@@ -504,7 +504,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   // holding a lock
   private List<CachedCanonicalResource<T>> everyEntry() {
     List<CachedCanonicalResource<T>> entries = new ArrayList<>(allResources);
-    entries.addAll(new HashSet<>(pinnedOnly.values()));
+    entries.addAll(new LinkedHashSet<>(pinnedOnly.values()));
     return entries;
   }
 
@@ -706,8 +706,10 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     }
     // An entry that is sealed and was made in another manager is shared with it (this is a copy of that manager, or a
     // copy of a copy): it's what a sealed context is handing out, so it isn't changed. This manager lets go of it, and
-    // gets an entry of its own
-    boolean shared = cr != null && cr.sealed && !cr.madeIn(this);
+    // gets an entry of its own. That's also so for an entry that this manager made, if this manager isn't sealed: then
+    // it was a copy of this manager that sealed it, and what this manager is given is still its own to work on (a
+    // definition that was frozen here would never get a snapshot)
+    boolean shared = cr != null && cr.sealed && (!sealed || !cr.madeIn(this));
     if (cr != null && !shared && sameIndexEntries(cr, r)) {
       // the same resource again: it takes the place of the one that was there
       cr.replace(r);
@@ -1562,7 +1564,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
       if (list != null) {
         for (CachedCanonicalResource<T> t : list) {
           possibleMatches = true;
-          if (pvlist == null || pvlist.contains(t.getPackageInfo().getVID())) {
+          if (pvlist == null || t.getPackageInfo() == null || pvlist.contains(t.getPackageInfo().getVID())) {
             res.add(t);
           }
         }
@@ -1619,7 +1621,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
         }
       }
       // the core versions that are only there for a reference that names them are still versions of the url
-      for (CachedCanonicalResource<T> t : new HashSet<>(pinnedOnly.values())) {
+      for (CachedCanonicalResource<T> t : new LinkedHashSet<>(pinnedOnly.values())) {
         if (url.equals(t.getUrl())) {
           list.add(t);
         }

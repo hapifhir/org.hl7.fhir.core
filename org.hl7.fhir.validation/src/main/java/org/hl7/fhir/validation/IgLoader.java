@@ -14,7 +14,6 @@ import org.hl7.fhir.model.core.Resource;
 import org.hl7.fhir.model.core.formats.JsonParser;
 import org.hl7.fhir.model.core.formats.XmlParser;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
-import org.hl7.fhir.r5.utils.structuremap.StructureMapUtilities;
 import org.hl7.fhir.services.context.IContextResourceLoaderN;
 import org.hl7.fhir.services.fml.StructureMapTools;
 import org.hl7.fhir.standalone.context.SimpleWorkerContext;
@@ -69,10 +68,12 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
 
     public SourceWithFHIRVersion(String src) throws FHIRException {
       if (src.startsWith("[") && src.indexOf(']', 1) > 1) {
-        this.fhirVersion = src.substring(1, src.indexOf(']', 1));
+        String statedVersion = src.substring(1, src.indexOf(']', 1));
         this.source = src.substring(src.indexOf(']', 1) + 1);
-        if (!VersionUtilities.isSupportedVersion(this.fhirVersion)) {
-          throw new FHIRException("Unsupported FHIR Version: " + this.fhirVersion + " valid versions are " + VersionUtilities.listSupportedVersions());
+        // a name (R4) becomes its version (4.0.1), since what loads the source goes by the start of the version
+        this.fhirVersion = VersionUtilities.fixForSpecialValue(statedVersion);
+        if (!VersionUtilities.isSupportedVersion(statedVersion) && !Utilities.existsInList(this.fhirVersion, VersionUtilities.SUPPORTED_MAJOR_VERSIONS)) {
+          throw new FHIRException("Unsupported FHIR Version: " + statedVersion + " valid versions are " + VersionUtilities.listSupportedVersions());
         }
       } else {
         this.fhirVersion = null;
@@ -140,7 +141,12 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     if (npm == null && ManagedFileAccess.file(sourceWithFHIRVersion.getSource()).exists()) {
       // try treating the file as an npm
       try {
-        npm = NpmPackage.fromPackage(ManagedFileAccess.inStream(sourceWithFHIRVersion.getSource()));
+        File packageFile = ManagedFileAccess.file(sourceWithFHIRVersion.getSource());
+        if (packageFile.isDirectory()) {
+          // a folder that has a package.tgz (the output of the IG publisher) is that package, and is loaded like one
+          packageFile = ManagedFileAccess.file(Utilities.path(sourceWithFHIRVersion.getSource(), "package.tgz"));
+        }
+        npm = NpmPackage.fromPackage(ManagedFileAccess.inStream(packageFile));
       } catch (Exception e) {
         // nothing - any errors will be properly handled later in the process
       }
@@ -158,7 +164,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       if (!sourceWithFHIRVersion.getSource().contains("#")) {
         packageLoadLine.append("#" + npm.version());
       }
-      IContextResourceLoaderN loader = ValidatorUtils.loaderForVersion(context.getModelContext(), npm.fhirVersion());
+      IContextResourceLoaderN loader = loaderForPackage(npm);
       loader.setPatchUrls(VersionUtilities.isCorePackage(npm.id()));
       int count = getContext().loadFromPackage(npm, loader, false);
       log.info(packageLoadLine + " - " + count + " resources (" + getContext().clock().milestone() + ")");
@@ -191,7 +197,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
               if (igs != null) {
                 igs.add((ImplementationGuide) r);
               }
-              if (canonical.contains("/ImplementationGuide/")) {
+              if (canonical != null && canonical.contains("/ImplementationGuide/")) {
                 Resource r2 = r.copy(Base.COPY_NOTHING);
                 ((ImplementationGuide) r2).setUrl(canonical.substring(0, canonical.indexOf("/ImplementationGuide/")));
                 getContext().cacheResource(r2);
@@ -239,6 +245,8 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
         res.setCntType(FhirFormat.TURTLE);
       else if (t.getKey().endsWith(".shc"))
         res.setCntType(FhirFormat.SHC);
+      else if (t.getKey().endsWith(".shl"))
+        res.setCntType(FhirFormat.SHL);
       else if (t.getKey().endsWith(".txt"))
         res.setCntType(FhirFormat.TEXT);
       else if (t.getKey().endsWith(".fml") || t.getKey().endsWith(".map"))
@@ -370,7 +378,8 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     try {
       int i = s.indexOf("fhirVersion");
       if (i > 1) {
-        boolean xml = s.charAt(i) == '<';
+        boolean xml = s.charAt(i - 1) == '<';
+        int start = i;
         i = find(s, i, '"');
         if (!xml) {
           i = find(s, i+1, '"');          
@@ -385,14 +394,14 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
             }
           }
         }
-        i = find(s, i, '\'');
+        i = find(s, start, '\'');
         if (!xml) {
-          i = find(s, i+1, '\'');          
+          i = find(s, i+1, '\'');
         }
         if (i > 0) {
           int j = find(s, i+1, '\'');
           if (j > 0) {
-            String v = s.substring(i, j);
+            String v = s.substring(i+1, j);
             if (VersionUtilities.isSemVer(v, true)) {
               versions.see(VersionUtilities.getMajMin(v), "fhirVersion in " + ref);
               return;
@@ -750,7 +759,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
   }
 
   private boolean isIgnoreFile(File ff) {
-    if (ff.getName().startsWith(".") || ff.getAbsolutePath().contains(".git")) {
+    if (ff.getName().startsWith(".")) {
       return true;
     }
     return Utilities.existsInList(Utilities.getFileExtension(ff.getName()).toLowerCase(), IGNORED_EXTENSIONS);
@@ -758,14 +767,29 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
 
   private Map<String, ByteProvider> scanDirectory(File f, boolean recursive) throws IOException {
     Map<String, ByteProvider> res = new HashMap<>();
+    List<File> folders = new ArrayList<>();
     for (File ff : f.listFiles()) {
       if (ff.isDirectory() && recursive) {
-        res.putAll(scanDirectory(ff, true));
+        // the .git folder of a checkout is not content (the folder itself: a path such as name.github.io is fine)
+        if (!".git".equals(ff.getName())) {
+          folders.add(ff);
+        }
       } else if (!ff.isDirectory() && !isIgnoreFile(ff)) {
         FhirFormat fmt = ResourceChecker.checkIsResource(getContext(), FileUtilities.fileToBytes(ff), ff.getAbsolutePath(), true);
         if (fmt != null) {
           res.put(FileUtilities.changeFileExt(ff.getName(), "." + fmt.getExtension()), ByteProvider.forFile(ff));
         }
+      }
+    }
+    for (File ff : folders) {
+      for (Map.Entry<String, ByteProvider> e : scanDirectory(ff, true).entrySet()) {
+        // files in different folders can have the same name. All of them are loaded: the name of one that
+        // is already there is kept, and the other gets the name of its folder in front
+        String key = e.getKey();
+        while (res.containsKey(key)) {
+          key = ff.getName() + "/" + key;
+        }
+        res.put(key, e.getValue());
       }
     }
     return res;
@@ -857,7 +881,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
       else
         throw new FHIRException("Unsupported format for " + fn);
       r = VersionConvertorFactory_40_N.convertResource(res);
-    } else if (fhirVersion.startsWith("4.3")) {
+    } else if (fhirVersion.startsWith("4.3") || fhirVersion.startsWith("4.1")) {
       org.hl7.fhir.r4b.model.Resource res;
       if (fn.endsWith(".xml") && !fn.endsWith("template.xml"))
         res = new org.hl7.fhir.r4b.formats.XmlParser().parse(new ByteArrayInputStream(content));
@@ -893,9 +917,7 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
         res = new org.hl7.fhir.r5.formats.XmlParser().parse(new ByteArrayInputStream(content));
       else if (fn.endsWith(".json") && !fn.endsWith("template.json"))
         res = new org.hl7.fhir.r5.formats.JsonParser().parse(new ByteArrayInputStream(content));
-      else if (fn.endsWith(".txt"))
-        res = new StructureMapUtilities(null, null).parse(FileUtilities.bytesToString(content), fn);
-      else if (fn.endsWith(".map") || fn.endsWith(".fml")) {
+      else if (fn.endsWith(".txt") || fn.endsWith(".map") || fn.endsWith(".fml")) {
         res = null; // we can't use the old R5 code here -so we just treat it as R6. This will become painful later
         r = new StructureMapTools(context).parse(new String(content), fn);
       } else
@@ -943,10 +965,18 @@ public class IgLoader implements IValidationEngineLoader, SimpleWorkerContext.IL
     if (!idAndVer.contains("#")) {
       packageLoadLine.append("#" + npm.version());
     }
-    IContextResourceLoaderN loader = ValidatorUtils.loaderForVersion(context.getModelContext(), npm.fhirVersion());
+    IContextResourceLoaderN loader = loaderForPackage(npm);
     loader.setPatchUrls(VersionUtilities.isCorePackage(npm.id()));
     int count = getContext().loadFromPackage(npm, loader);
     log.info(packageLoadLine + " - " + count + " resources (" + getContext().clock().milestone() + ")");
+  }
+
+  private IContextResourceLoaderN loaderForPackage(NpmPackage npm) {
+    IContextResourceLoaderN loader = ValidatorUtils.loaderForVersion(context.getModelContext(), npm.fhirVersion());
+    if (loader == null) {
+      throw new FHIRException("Unable to load package " + npm.name() + "#" + npm.version() + ": its FHIR version " + npm.fhirVersion() + " is not supported");
+    }
+    return loader;
   }
 
   @Override

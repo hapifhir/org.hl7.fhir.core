@@ -177,6 +177,9 @@ public interface IHostApplicationServices {
    *
    * Note: the IG part is an extension to the definition in the FHIR specification
    *
+   * Note also that this method is used between the FHIRPathEngine and the validator, when the FHIRPathEngine is hosted in the validator;
+   * in these cases, the validator will handle the call, and conformsToProfile won't be called.
+   *
    * @param engine - the engine that this call is on behalf of
    * @param appContext - the appContext passed to the engine
    * @param item - the item to be tested for conformance to the profile or IG

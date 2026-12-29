@@ -254,7 +254,18 @@ public class EnableWhenEvaluator {
 
     List<EnableWhenResult> evaluationResults = new ArrayList<>();
     for (QuestionnaireItemEnableWhenComponent enableCondition : qitem.getEnableWhenList()) {
-      evaluationResults.add(evaluateCondition(enableCondition, qitem, qstack));
+      if (enableCondition.getOperator() == QuestionnaireItemOperator.EXISTS && enableCondition.getAnswer() instanceof BooleanType
+          && ((BooleanType) enableCondition.getAnswer()).getValue() == null) {
+        // an answerBoolean with only an id or extensions: there's nothing to evaluate
+        return EnableWhenOutcome.notEvaluated("the enableWhen on question '"+enableCondition.getQuestion()+"' has an answerBoolean with no value");
+      }
+      try {
+        evaluationResults.add(evaluateCondition(enableCondition, qitem, qstack));
+      } catch (UnprocessableEntityException e) {
+        // a condition that can't be evaluated (an answer of another type than the condition's, an answer type or an
+        // operator that isn't supported): as for an expression, the item is treated as enabled, and the caller is told why
+        return EnableWhenOutcome.notEvaluated("the enableWhen on question '"+enableCondition.getQuestion()+"' could not be evaluated: "+e.getMessage());
+      }
     }
     return EnableWhenOutcome.evaluated(checkConditionResults(evaluationResults, qitem));
   }
@@ -453,7 +464,12 @@ public class EnableWhenEvaluator {
     if (qitem.hasExtension("http://phr.kanta.fi/StructureDefinition/fiphr-ext-questionnaire-enablewhen"))
       return qitem.getExtensionString("http://phr.kanta.fi/StructureDefinition/fiphr-ext-questionnaire-enablewhen");
     if (qitem.hasExtension("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression")) {
-      Expression expr = (Expression) qitem.getExtensionByUrl("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression").getValue();
+      org.hl7.fhir.model.Base value = qitem.getExtensionByUrl("http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression").getValue();
+      if (!(value instanceof Expression)) {
+        // an error in the questionnaire. Like an expression in another language, the condition can't be evaluated
+        throw new FHIRException("The value of the enableWhen extension http://hl7.org/fhir/uv/sdc/StructureDefinition/sdc-questionnaire-enableWhenExpression is not an Expression (it is " + (value == null ? "missing" : "a " + value.fhirType()) + ")");
+      }
+      Expression expr = (Expression) value;
       if ("text/fhirpath".equals(expr.getLanguage())) {
         return expr.getExpression();
       } else {
@@ -518,7 +534,7 @@ public class EnableWhenEvaluator {
     } catch (FHIRException e) {
       throw new UnprocessableEntityException("Unexpected answer type", e);
     }
-    if (!actualAnswer.getClass().equals(expectedAnswer.getClass())) {
+    if (expectedAnswer == null || !actualAnswer.getClass().equals(expectedAnswer.getClass())) {
       throw new UnprocessableEntityException("Expected answer and actual answer have incompatible types");
     }
     if (expectedAnswer instanceof Coding) {
@@ -529,7 +545,7 @@ public class EnableWhenEvaluator {
       return compareQuantityAnswer((Quantity) actualAnswer, (Quantity) expectedAnswer, questionnaireItemOperator);
     }
     // TODO: Attachment, reference?
-    throw new UnprocessableEntityException("Unimplemented answer type: " + expectedAnswer.getClass());
+    throw new UnprocessableEntityException("answers of type " + expectedAnswer.fhirType() + " are not supported");
   }
 
 
@@ -552,6 +568,10 @@ public class EnableWhenEvaluator {
   @SuppressWarnings({"rawtypes", "unchecked"})
   private boolean compareComparable(Comparable actual, Comparable expected,
                                     QuestionnaireItemOperator questionnaireItemOperator) {
+    if (actual == null || expected == null) {
+      // an answer, or the answer of the condition, with no value (only an id or extensions)
+      throw new UnprocessableEntityException("An answer with no value can't be compared");
+    }
     int result = actual.compareTo(expected);
 
     if (questionnaireItemOperator == QuestionnaireItemOperator.EQUAL) {
@@ -650,6 +670,9 @@ public class EnableWhenEvaluator {
     if (expectedCoding.hasCode() != value.hasCode()) {
       return false;
     }
+    if (expectedCoding.hasCode() && expectedCoding.getCode() == null) { // a code with only an id or extensions
+      return value.getCode() == null;
+    }
     if (expectedCoding.hasCode()) {
       return expectedCoding.getCode().equals(value.getCode());
     }
@@ -668,7 +691,7 @@ public class EnableWhenEvaluator {
 
   private boolean hasLinkId(Element item, String linkId) {
     Element linkIdChild = item.getNamedChild(LINKID_ELEMENT, false);
-    if (linkIdChild != null && linkIdChild.getValue().equals(linkId)) {
+    if (linkIdChild != null && linkIdChild.getValue() != null && linkIdChild.getValue().equals(linkId)) {
       return true;
     }
     return false;

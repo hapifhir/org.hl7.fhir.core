@@ -86,7 +86,7 @@ public class FHIRPathHostServices implements IHostApplicationServices {
 
   /**
    * These host services have no validator, so they can't evaluate conformsTo(). Code that can reach a validator
-   * uses a subclass that overrides this, and gives it to the StructureMapTools with setHostServices()
+   * uses a subclass that overrides this, and e.g. gives it to the StructureMapTools with setHostServices()
    */
   @Override
   public boolean conformsToProfile(FHIRPathEngine engine, Object appContext, Base item, String url) throws FHIRException {

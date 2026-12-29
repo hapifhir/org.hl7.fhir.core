@@ -33,8 +33,16 @@ public class Timing14_50 {
     if (src == null || src.isEmpty()) return null;
     org.hl7.fhir.r5.model.Timing.TimingRepeatComponent tgt = new org.hl7.fhir.r5.model.Timing.TimingRepeatComponent();
     ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().copyElement(src, tgt);
-    if (src.hasBounds())
-      tgt.setBounds(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getBounds()));
+    if (src.hasBounds()) {
+      org.hl7.fhir.r5.model.DataType bounds = ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getBounds());
+      if (bounds instanceof org.hl7.fhir.r5.model.Quantity && !(bounds instanceof org.hl7.fhir.r5.model.Duration)) {
+        // boundsQuantity in this version is a Duration in R5
+        org.hl7.fhir.r5.model.Duration duration = new org.hl7.fhir.r5.model.Duration();
+        ((org.hl7.fhir.r5.model.Quantity) bounds).copyValues(duration);
+        bounds = duration;
+      }
+      tgt.setBounds(bounds);
+    }
     if (src.hasCount()) tgt.setCount(src.getCount());
     if (src.hasCountMax()) tgt.setCountMax(src.getCountMax());
     if (src.hasDuration()) tgt.setDurationElement(Decimal14_50.convertDecimal(src.getDurationElement()));

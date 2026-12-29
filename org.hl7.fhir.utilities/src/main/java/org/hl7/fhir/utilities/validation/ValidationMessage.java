@@ -982,6 +982,15 @@ public class ValidationMessage implements Comparator<ValidationMessage>, Compara
   }
 
   public boolean preciseMatch(ValidationMessage other) {
+    return preciseMatch(other, true);
+  }
+
+  /**
+   * As preciseMatch(other), but when withTxLink is false, the link to the terminology server's log is not compared.
+   * The same answer from the server can be linked to different entries in that log - which entry depends on which
+   * request was answered first - so a message that says the same thing about the same place can differ only in that
+   */
+  public boolean preciseMatch(ValidationMessage other, boolean withTxLink) {
     if (other == null) {
       return false;
     }
@@ -1037,7 +1046,7 @@ public class ValidationMessage implements Comparator<ValidationMessage>, Compara
     }
 
     // Compare txLink
-    if (!Objects.equals(this.txLink, other.txLink)) {
+    if (withTxLink && !Objects.equals(this.txLink, other.txLink)) {
       return false;
     }
 
