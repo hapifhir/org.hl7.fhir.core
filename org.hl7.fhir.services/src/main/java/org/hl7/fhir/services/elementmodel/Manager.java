@@ -36,7 +36,6 @@ import org.hl7.fhir.exceptions.FHIRFormatError;
 import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.model.utilities.formats.OutputStyle;
-import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.context.IWorkerContext;
 
 import java.io.IOException;

@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.service;
 
+import org.hl7.fhir.services.validation.IValidationFrame;
 import lombok.Getter;
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -51,6 +52,22 @@ import java.util.Map;
 import java.util.Set;
 
 
+/**
+ * The resource fetcher, policy advisor and canonical resource locator that the validator CLI uses: it fetches what's
+ * asked for from the web and from packages, and loads the packages it finds into the engine's context.
+ * <p>
+ * <b>Threads.</b> This is for one thread at a time, and for the one engine it was made for. It is not thread safe,
+ * though the interfaces it implements require that of anything the validator uses from more than one thread:
+ * <ul>
+ *   <li>what it has found out (urlList, pidList, pidMap, knownFiles) is kept in plain maps, which it fills as it's
+ *       asked;</li>
+ *   <li>its policy advisor and its resolution context can be set at any time, including while a validation is
+ *       running;</li>
+ *   <li>it holds the context and the package installer of the engine it was made for. A copy of that engine shares
+ *       this object (ValidationEngine's copy constructor copies the reference), so a package that this loads while
+ *       the copy is validating goes into the original engine's context, not the copy's.</li>
+ * </ul>
+ */
 public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IValidationPolicyAdvisor, IWorkerContextManager.ICanonicalResourceLocator {
 
   List<String> mappingsUris = new ArrayList<>();
@@ -169,11 +186,24 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                       String path,
                                                       String url,
                                                       ReferenceDestinationType destinationType) {
-    return policyAdvisor.policyForReference(validator, appContext, path, url, destinationType);
+    return policyAdvisor.policyForReference(validator, frame, appContext, path, url, destinationType);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext,
+                                                      String path,
+                                                      String url,
+                                                      ReferenceDestinationType destinationType) {
+    // the form without the frame: for a caller that has none
+    return policyForReference(validator, null, appContext, path, url, destinationType);
   }
   
   @Override
@@ -385,36 +415,94 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+  public ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                                StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
                                                                SpecialElement containingResourceType, String path, String url) {
-    return policyAdvisor.policyForContained(validator, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+    return policyAdvisor.policyForContained(validator, frame, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final ContainedReferenceValidationPolicy policyForContained(IResourceValidator validator, Object appContext,
+                                                               StructureDefinition structure, ElementDefinition element, String containerType, String containerId,
+                                                               SpecialElement containingResourceType, String path, String url) {
+    // the form without the frame: for a caller that has none
+    return policyForContained(validator, null, appContext, structure, element, containerType, containerId, containingResourceType, path, url);
   }
 
   @Override
-  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+  public EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
       StructureDefinition type, String path) {
-    return policyAdvisor.policyForResource(validator, appContext, type, path);
+    return policyAdvisor.policyForResource(validator, frame, appContext, type, path);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final EnumSet<ResourceValidationAction> policyForResource(IResourceValidator validator, Object appContext,
+      StructureDefinition type, String path) {
+    // the form without the frame: for a caller that has none
+    return policyForResource(validator, null, appContext, type, path);
   }
 
   @Override
-  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+  public EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, IValidationFrame frame, Object appContext,
       StructureDefinition structure, ElementDefinition element, String path) {
-    return policyAdvisor.policyForElement(validator, appContext, structure, element, path);
+    return policyAdvisor.policyForElement(validator, frame, appContext, structure, element, path);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final EnumSet<ElementValidationAction> policyForElement(IResourceValidator validator, Object appContext,
+      StructureDefinition structure, ElementDefinition element, String path) {
+    // the form without the frame: for a caller that has none
+    return policyForElement(validator, null, appContext, structure, element, path);
   }
 
   @Override
-  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+  public EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, IValidationFrame frame, Object appContext,
       String stackPath, ElementDefinition definition, StructureDefinition structure, BindingKind kind,
       AdditionalBindingPurpose purpose, ValueSet valueSet, List<String> systems) {
-    return policyAdvisor.policyForCodedContent(validator, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+    return policyAdvisor.policyForCodedContent(validator, frame, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final EnumSet<CodedContentValidationAction> policyForCodedContent(IResourceValidator validator, Object appContext,
+      String stackPath, ElementDefinition definition, StructureDefinition structure, BindingKind kind,
+      AdditionalBindingPurpose purpose, ValueSet valueSet, List<String> systems) {
+    // the form without the frame: for a caller that has none
+    return policyForCodedContent(validator, null, appContext, stackPath, definition, structure, kind, purpose, valueSet, systems);
   }
 
   @Override
-  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+  public List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, IValidationFrame frame, Object appContext,
                                                                  String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
                                                                  IMessagingServices msgServices, List<ValidationMessage> messages) {
-    return policyAdvisor.getImpliedProfilesForResource(validator, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+    return policyAdvisor.getImpliedProfilesForResource(validator, frame, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final List<StructureDefinition> getImpliedProfilesForResource(IResourceValidator validator, Object appContext,
+                                                                 String stackPath, ElementDefinition definition, StructureDefinition structure, Element resource, boolean valid,
+                                                                 IMessagingServices msgServices, List<ValidationMessage> messages) {
+    // the form without the frame: for a caller that has none
+    return getImpliedProfilesForResource(validator, null, appContext, stackPath, definition, structure, resource, valid, msgServices, messages);
   }
 
   @Override
@@ -459,8 +547,18 @@ public class StandAloneValidatorFetcher implements IValidatorResourceFetcher, IV
   }
 
   @Override
-  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
-    return policyAdvisor.policyForSpecialValidation(validator, appContext, rule, stackPath, resource, element);
+  public SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, IValidationFrame frame, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+    return policyAdvisor.policyForSpecialValidation(validator, frame, appContext, rule, stackPath, resource, element);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final SpecialValidationAction policyForSpecialValidation(IResourceValidator validator, Object appContext, SpecialValidationRule rule, String stackPath, Element resource, Element element) {
+    // the form without the frame: for a caller that has none
+    return policyForSpecialValidation(validator, null, appContext, rule, stackPath, resource, element);
   }
 
 }

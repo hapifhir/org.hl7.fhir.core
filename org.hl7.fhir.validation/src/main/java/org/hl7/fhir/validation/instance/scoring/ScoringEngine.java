@@ -1,7 +1,5 @@
 package org.hl7.fhir.validation.instance.scoring;
 
-import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
-import org.hl7.fhir.validation.ValidationFrame;
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
 import org.fhir.ucum.UcumException;
@@ -14,11 +12,13 @@ import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
 import org.hl7.fhir.services.fhirpath.ExpressionNode;
 import org.hl7.fhir.services.fhirpath.FHIRPathEngine;
+import org.hl7.fhir.services.fhirpath.FHIRPathEngine.FHIRPathEvaluationFrame;
 import org.hl7.fhir.services.terminology.ValidationResult;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.regex.RegexTimeout;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
+import org.hl7.fhir.validation.ValidationFrame;
 
 import java.util.ArrayList;
 import java.util.List;

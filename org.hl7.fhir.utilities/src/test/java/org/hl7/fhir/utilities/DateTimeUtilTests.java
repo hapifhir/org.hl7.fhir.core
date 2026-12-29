@@ -2,6 +2,7 @@ package org.hl7.fhir.utilities;
 
 import ca.uhn.fhir.model.api.TemporalPrecisionEnum;
 import org.apache.commons.lang3.time.FastDateFormat;
+import org.hl7.fhir.exceptions.FHIRException;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,6 +15,7 @@ import java.util.TimeZone;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.condition.JRE.*;
 
 public class DateTimeUtilTests {
@@ -151,12 +153,32 @@ public class DateTimeUtilTests {
     assertEquals(expected, result);
   }
 
+  /** 7 and 10 used to be taken as the length of yyyy-MM and yyyy-MM-dd. 7 is not a count of digits that a date can have */
+  @Test
+  void aPrecisionThatIsNotADigitCountIsAnError() {
+    for (int precision : new int[] {0, 5, 7, 9, 11, 13, 15, 16, 18}) {
+      assertThrows(FHIRException.class, () -> DateTimeUtil.lowBoundaryForDate("2014-03-15", precision), "low " + precision);
+      assertThrows(FHIRException.class, () -> DateTimeUtil.highBoundaryForDate("2014-03-15", precision), "high " + precision);
+    }
+  }
+
   private static Stream<Arguments> boundaries() {
     return Stream.of(
       Arguments.of("lowDate", "2014-01-01T08:05:00Z", 14, "2014-01-01T08:05:00Z"),
       Arguments.of("highDate", "2014-01-01T08:05-05:00", 14, "2014-01-01T08:05:59-05:00"),
       Arguments.of("lowDate", "2014", 17, "2014-01-01T00:00:00.000+14:00"),
-      Arguments.of("highDate", "2016-02", 10, "2016-02-29"),
+      // the precision is the number of digits: 8 is the day, 10 the hour, 12 the minute
+      Arguments.of("highDate", "2016-02", 8, "2016-02-29"),
+      Arguments.of("highDate", "2016-02", 10, "2016-02-29T23-12:00"),
+      Arguments.of("highDate", "2016-02", 12, "2016-02-29T23:59-12:00"),
+      Arguments.of("lowDate", "2016-02", 10, "2016-02-01T00+14:00"),
+      Arguments.of("lowDate", "2016-02", 12, "2016-02-01T00:00+14:00"),
+      Arguments.of("lowDate", "2014-03-15T10:30+02:00", 10, "2014-03-15T10+02:00"),
+      Arguments.of("highDate", "2014-03-15T10:30+02:00", 12, "2014-03-15T10:30+02:00"),
+      Arguments.of("lowDate", "2014-03-15T10", 14, "2014-03-15T10:00:00+14:00"),
+      Arguments.of("highDate", "2014-03-15T10", 17, "2014-03-15T10:59:59.999-12:00"),
+      Arguments.of("lowDate", "2014-03-15T10:30", 6, "2014-03"),
+      Arguments.of("lowDate", "2014-03-15T10:30", 4, "2014"),
       Arguments.of("lowTime", "10", 2, "10"),
       Arguments.of("lowTime", "10", 4, "10:00"),
       Arguments.of("highTime", "10:30", 6, "10:30:59"),

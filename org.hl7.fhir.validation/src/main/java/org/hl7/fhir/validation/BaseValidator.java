@@ -90,40 +90,10 @@ public class BaseValidator {
    * Open issues from the threading refactor (sorting the validator's fields into validation infrastructure, settings,
    * session and instance). Remove each entry when it is resolved.
    *
-   * - Caches on shared objects that a call to validate() writes to, in plain collections with no guard:
-   *   ValidationEngine.resolvedUrls, and StandAloneValidatorFetcher.urlList, pidList, pidMap and knownFiles: the
-   *   engine and the fetcher are shared by every call that uses them. (They're used by the validator CLI, which
-   *   stays single threaded for now.)
-   *
    * To check (raised in the review of the refactor):
    * - DateTimeUtil.applyDatePrecision (utilities) maps precision 10 to the date only, and throws for 12. If FHIRPath
    *   defines 10 and 12 as hour and minute, lowBoundary(10) and lowBoundary(12) are wrong. Predates the refactor (it
    *   is next to a fix in it).
-   * - The policy advisor is shared, and it can be changed. A copy of a ValidationEngine has the same fetcher,
-   *   policy advisor and locator objects as the engine it was copied from (the copy constructor copies the
-   *   references), so every engine made from one base engine calls the same objects, from whatever threads those
-   *   engines run on. The usual one, StandAloneValidatorFetcher, is all three, and it is not safe for that: it keeps
-   *   plain HashMaps (urlList, pidList, pidMap, knownFiles) that it fills as it's asked, its policy advisor and
-   *   resolution context can be set at any time, and it holds the context and the installer of the engine it was
-   *   made for - so a package that it loads while a copy is validating goes into that engine's context, not the
-   *   copy's. The interface (IValidationPolicyAdvisor) now says that an implementation must be thread safe if the
-   *   validator is used from more than one thread, and that its advice must not change while validation is running;
-   *   StandAloneValidatorFetcher doesn't meet that. (It's used by the validator CLI, which stays single threaded
-   *   for now.)
-   *
-   * To be decided:
-   * - Todo: what ExpansionOptions.cacheOk = false means (not about threading). BaseWorkerContext.expandVS (standalone
-   *   and r5) doesn't look in the terminology cache then, but still saves the server's answer in it permanently, so
-   *   it means "ask again, and replace what's cached", not "don't use the cache". Either that's what is wanted, and
-   *   cacheOk should be documented to say so, or the save should be skipped too. (Saving it as TRANSIENT isn't
-   *   enough: that takes the existing entry out of the file.) CompliesWithChecker, PECodeGenerator, and
-   *   ConformanceStatementHandler and ExpansionParameterUtilities in the IG publisher pass false. If the save is
-   *   skipped, ValueSetExpanderTests (standalone and r5) can go back to cacheOk = false, and so to asking the live
-   *   server every time: it uses the cache so that running it doesn't change the txCache files.
-   *
-   * Defects found and left as they were:
-   * - InstanceValidator.checkInvariant builds the failure message from the trace log, then appends
-   *   " (log: " + msg + ")" to msg itself, so the trace (and the invariant, if isWantInvariantInMessage) appears twice.
    */
 
   public final static String URI_REGEX_XVER = "((http|https):\\/\\/([A-Za-z0-9\\\\\\.\\:\\%\\$\\-_]*\\/)*?)?($$)\\/[A-Za-z0-9\\-\\.]{1,64}(\\/_history\\/[A-Za-z0-9\\-\\.]{1,64})?";

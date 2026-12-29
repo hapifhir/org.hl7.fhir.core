@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation;
 
+import org.hl7.fhir.services.validation.IValidationFrame;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.With;
@@ -160,7 +161,22 @@ POSSIBILITY OF SUCH DAMAGE.
  * The following resource formats are supported: XML, JSON, Turtle
  * The following versions are supported: 1.0.2, 1.4.0, 3.0.2, 4.0.1, and current
  * <p>
- * Note: the validation engine is intended to be threadsafe
+ * <b>Threads.</b> One engine is for one thread at a time. That is how the validator CLI uses it, and it isn't safe
+ * for more:
+ * <ul>
+ *   <li>it remembers the urls it has resolved (resolvedUrls) in a plain map that validating adds to;</li>
+ *   <li>it is the validator's resource fetcher and policy advisor, and passes what it's asked on to the fetcher and
+ *       policy advisor it has been given, which can be changed at any time. The validator requires its fetcher and
+ *       advisor to be thread safe, and not to change their advice during a validation, if it is used from more
+ *       than one thread (see IValidatorResourceFetcher and IValidationPolicyAdvisor); the engine doesn't meet that;</li>
+ *   <li>a copy of an engine (the copy constructor) has the same fetcher, policy advisor and locator objects as the
+ *       engine it was copied from, not copies of them. So engines copied from one base engine, each on its own
+ *       thread, still call the same objects - and the usual one, StandAloneValidatorFetcher, isn't safe for that
+ *       either (see there).</li>
+ * </ul>
+ * To validate on more than one thread, use an InstanceValidator directly, sealed, on a sealed context, with a
+ * ValidatorSession and a ValidationFrame for each call (see those classes), and services that are thread safe.
+ * <p>
  * To Use:
  * <p>
  * 1/ Initialize
@@ -1574,7 +1590,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
    * returned it. A resource that is replaced in the context is a new instance, and is converted again
    */
   @Override
-  public Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
+  public Element fetch(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws FHIRException, IOException {
     Resource resource = context.fetchResource(Resource.class, url);
     if (resource != null) {
       if (fetchCacheMaxSize <= 0) {
@@ -1604,9 +1620,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       return copy;
     }
     if (fetcher != null) {
-      return fetcher.fetch(validator, appContext, url);
+      return fetcher.fetch(validator, frame, appContext, url);
     }
     return null;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final Element fetch(IResourceValidator validator, Object appContext, String url) throws FHIRException, IOException {
+    // the form without the frame: for a caller that has none
+    return fetch(validator, null, appContext, url);
   }
 
   /**
@@ -1667,7 +1693,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+  public ReferenceValidationPolicy policyForReference(IResourceValidator validator, IValidationFrame frame, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
     Resource resource = context.fetchResource(StructureDefinition.class, url);
     if (resource != null) {
       return ReferenceValidationPolicy.CHECK_VALID;
@@ -1675,10 +1701,20 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     if (!isHl7OrFhirHost(url)) {
       return ReferenceValidationPolicy.IGNORE;
     } else if (policyAdvisor != null) {
-      return policyAdvisor.policyForReference(validator, appContext, path, url, destinationType);
+      return policyAdvisor.policyForReference(validator, frame, appContext, path, url, destinationType);
     } else {
       return ReferenceValidationPolicy.CHECK_EXISTS_AND_TYPE;
     }
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final ReferenceValidationPolicy policyForReference(IResourceValidator validator, Object appContext, String path, String url, ReferenceDestinationType destinationType) {
+    // the form without the frame: for a caller that has none
+    return policyForReference(validator, null, appContext, path, url, destinationType);
   }
 
   @Override
@@ -1706,7 +1742,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
+  public boolean resolveURL(IResourceValidator validator, IValidationFrame frame, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
     // some of this logic might take a while, and it's not going to change once loaded
     if (resolvedUrls .containsKey(type+"|"+url)) {
       return resolvedUrls.get(type+"|"+url);
@@ -1745,7 +1781,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     }
     if (fetcher != null) {
       try {
-        boolean ok = fetcher.resolveURL(validator, appContext, path, url, rules, type, canonical, targets);
+        boolean ok = fetcher.resolveURL(validator, frame, appContext, path, url, rules, type, canonical, targets);
         resolvedUrls.put(type+"|"+url, ok);
         return ok;
       } catch (Exception e) {
@@ -1758,9 +1794,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
     return false;
   }
 
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final boolean resolveURL(IResourceValidator validator, Object appContext, String path, String url, VersionResolutionRules rules, String type, boolean canonical, List<CanonicalType> targets) throws FHIRException {
+    // the form without the frame: for a caller that has none
+    return resolveURL(validator, null, appContext, path, url, rules, type, canonical, targets);
+  }
+
 
   @Override
-  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+  public CanonicalResource fetchCanonicalResource(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws URISyntaxException {
     Resource res = context.fetchResource(Resource.class, url);
     if (res != null) {
       if (res instanceof CanonicalResource) {
@@ -1769,12 +1815,32 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
         return null;
       }
     }
-    return fetcher != null ? fetcher.fetchCanonicalResource(validator, appContext, url) : null;
+    return fetcher != null ? fetcher.fetchCanonicalResource(validator, frame, appContext, url) : null;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final CanonicalResource fetchCanonicalResource(IResourceValidator validator, Object appContext, String url) throws URISyntaxException {
+    // the form without the frame: for a caller that has none
+    return fetchCanonicalResource(validator, null, appContext, url);
   }
 
   @Override
-  public boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
-    return fetcher != null && fetcher.fetchesCanonicalResource(validator, url);
+  public boolean fetchesCanonicalResource(IResourceValidator validator, IValidationFrame frame, String url) {
+    return fetcher != null && fetcher.fetchesCanonicalResource(validator, frame, url);
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final boolean fetchesCanonicalResource(IResourceValidator validator, String url) {
+    // the form without the frame: for a caller that has none
+    return fetchesCanonicalResource(validator, null, url);
   }
 
   @Override
@@ -1800,7 +1866,7 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
   }
 
   @Override
-  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+  public Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) {
     Set<ResourceVersionInformation> res = new HashSet<>();
     for (Resource r : context.fetchResourceVersions(Resource.class, url)) {
       if (r instanceof CanonicalResource) {
@@ -1809,9 +1875,19 @@ public class ValidationEngine implements IValidatorResourceFetcher, IValidationP
       }
     }
     if (fetcher != null) {
-        res.addAll(fetcher.fetchCanonicalResourceVersions(validator, appContext, url));
+        res.addAll(fetcher.fetchCanonicalResourceVersions(validator, frame, appContext, url));
     }
     return res;
+  }
+
+  /**
+   * Final: the validator calls the form with the frame, which is where this class does its work, so an override
+   * of this form would never be called. Override the form with the frame
+   */
+  @Override
+  public final Set<ResourceVersionInformation> fetchCanonicalResourceVersions(IResourceValidator validator, Object appContext, String url) {
+    // the form without the frame: for a caller that has none
+    return fetchCanonicalResourceVersions(validator, null, appContext, url);
   }
 
   @Override

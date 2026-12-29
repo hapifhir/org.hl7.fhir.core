@@ -11,6 +11,7 @@ import org.hl7.fhir.model.utilities.formats.OutputStyle;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.elementmodel.Manager;
 import org.hl7.fhir.services.elementmodel.ObjectConverter;
+import org.hl7.fhir.services.validation.IValidationFrame;
 import org.hl7.fhir.services.validation.IResourceValidator;
 import org.hl7.fhir.validation.tests.utilities.TestUtilities;
 import org.junit.jupiter.api.BeforeAll;
@@ -245,13 +246,13 @@ class ValidationEngineFetchTests {
     String unknownUrl = "http://example.org/fhir/CodeSystem/fetch-test-unknown";
     ValidationEngine counting = new ValidationEngine(engine) {
       @Override
-      public Element fetch(IResourceValidator validator, Object appContext, String url) throws IOException {
+      public Element fetch(IResourceValidator validator, IValidationFrame frame, Object appContext, String url) throws IOException {
         if (TEST_URL.equals(url)) {
           fetches.incrementAndGet();
         } else if (unknownUrl.equals(url)) {
           unknownFetches.incrementAndGet();
         }
-        return super.fetch(validator, appContext, url);
+        return super.fetch(validator, frame, appContext, url);
       }
     };
     String resolve = "'" + TEST_URL + "'.resolve()";

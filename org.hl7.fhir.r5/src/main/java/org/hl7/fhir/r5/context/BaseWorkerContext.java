@@ -1219,7 +1219,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         : classifyExpansionFailure(e);
       res = new ValueSetExpansionOutcome((e.getMessage() == null ? e.getClass().getName() : e.getMessage()), errorClass, allErrors, true).setTxLink(txLog == null ? null : txLog.getLastId());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 
@@ -1313,7 +1313,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the server as a whole if one server can do it all (see chooseServerForWholeValueSet)
     TerminologyClientContext wholeServer = chooseServerForWholeValueSet(vs);
     if (wholeServer != null) {
-      return expandOnServer(vs, p, cacheToken, wholeServer, null);
+      return expandOnServer(vs, p, cacheToken, wholeServer, null, options.isCacheOk());
     }
 
     // ok, first we try to expand locally
@@ -1338,7 +1338,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (!res.getValueset().hasUrl()) {
         throw new Error(formatMessage(I18nConstants.NO_URL_IN_EXPAND_VALUE_SET));
       }
-      txCache.cacheExpansion(cacheToken, res, TerminologyCache.TRANSIENT);
+      keepExpansion(options.isCacheOk(), cacheToken, res, TerminologyCache.TRANSIENT);
       return res;
     }
     if (res.getErrorClass() == TerminologyServiceErrorClass.INTERNAL_ERROR
@@ -1362,13 +1362,25 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       String msg = res.getError() == null ? e.getMessage() : res.getError() + " (and " + e.getMessage() + ")";
       return new ValueSetExpansionOutcome(msg, TerminologyServiceErrorClass.SERVER_ERROR, allErrors, false);
     }
-    return expandOnServer(vs, p, cacheToken, tc, res);
+    return expandOnServer(vs, p, cacheToken, tc, res, options.isCacheOk());
   }
 
   /**
-   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried
+   * Keep an expansion in the terminology cache - if the caller said the cache could be used (ExpansionOptions.cacheOk).
+   * If it didn't, the cache isn't looked in for the expansion, and the expansion isn't put in it either: the cache
+   * is left exactly as it was
    */
-  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res) {
+  private void keepExpansion(boolean cacheOk, CacheToken cacheToken, ValueSetExpansionOutcome res, boolean persistent) {
+    if (cacheOk) {
+      txCache.cacheExpansion(cacheToken, res, persistent);
+    }
+  }
+
+  /**
+   * Expand the value set on the server tc. res is the outcome of trying to expand it locally first, if that was tried.
+   * The answer is only kept in the cache if cacheOk (see keepExpansion)
+   */
+  private ValueSetExpansionOutcome expandOnServer(ValueSet vs, Parameters p, CacheToken cacheToken, TerminologyClientContext tc, ValueSetExpansionOutcome res, boolean cacheOk) {
     List<String> allErrors = new ArrayList<>();
     txLog("$expand on " + txCache.summary(vs) + " on " + tc.getAddress());
 
@@ -1394,7 +1406,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (res != null && res.getValueset() != null) {
       res.getValueset().setUserData(UserDataNames.VS_EXPANSION_SOURCE, tc.getHost());
     }
-    txCache.cacheExpansion(cacheToken, res, TerminologyCache.PERMANENT);
+    keepExpansion(cacheOk, cacheToken, res, TerminologyCache.PERMANENT);
     return res;
   }
 

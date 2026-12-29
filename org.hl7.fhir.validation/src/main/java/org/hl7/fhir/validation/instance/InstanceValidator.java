@@ -8882,11 +8882,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     if (!invOK) {
+      // what's added to the end of the message: whatever the evaluation logged with trace() (or why it failed, if it
+      // threw), and then the invariant, if that's wanted - each of them once. What was logged is added as it is
+      // (the validator's own, for ref-1, is written to read on from the message), after a space if it hasn't got one
+      String log = msg;
+      msg = "";
+      if (!Utilities.noString(log)) {
+        msg = Character.isWhitespace(log.charAt(0)) ? log : " " + log;
+      }
       if (valContext.getFrame().getSettings().isWantInvariantInMessage()) {
         msg = msg + " (inv = " + n.toString() + ")";
-      }
-      if (!Utilities.noString(msg)) {
-        msg = msg + " (log: " + msg + ")";
       }
       String msgId = null;
       String mSrc = valContext.getFrame().getSettings().isForPublication() ? inv.getHuman() + " ("+inv.getExpression()+")" : inv.getHuman();
