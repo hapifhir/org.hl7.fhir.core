@@ -91,12 +91,12 @@ public class XMLUtilTests {
       }
     };
 
-    XMLReader ok = new XMLUtil.DepthLimitingXMLFilter(spf.newSAXParser().getXMLReader(), 3);
+    XMLReader ok = new XMLUtil.DepthLimitingXMLFilter(XMLUtil.getXXEProtectedXMLReader(spf), 3);
     ok.setContentHandler(handler);
     ok.parse(new org.xml.sax.InputSource(new java.io.StringReader("<a><b><c/><c/></b><b><c/></b></a>")));
     assertThat(seen).containsExactly("a", "b", "c", "c", "b", "c");
 
-    XMLReader tooDeep = new XMLUtil.DepthLimitingXMLFilter(spf.newSAXParser().getXMLReader(), 3);
+    XMLReader tooDeep = new XMLUtil.DepthLimitingXMLFilter(XMLUtil.getXXEProtectedXMLReader(spf), 3);
     tooDeep.setContentHandler(handler);
     SAXException e = assertThrows(SAXException.class, () -> tooDeep.parse(new org.xml.sax.InputSource(new java.io.StringReader("<a><b><c><d/></c></b></a>"))));
     assertThat(e.getMessage()).contains("nested 4 levels deep");
