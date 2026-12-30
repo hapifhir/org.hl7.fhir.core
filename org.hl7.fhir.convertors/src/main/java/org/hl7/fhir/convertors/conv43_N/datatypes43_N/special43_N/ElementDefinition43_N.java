@@ -65,6 +65,9 @@ public class ElementDefinition43_N {
       tgt.setFixed(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(src.getFixed()));
     if (src.hasPattern())
       tgt.setPattern(ConversionContext43_N.INSTANCE.getVersionConvertor_43_N().convertType(src.getPattern()));
+    // the validator compares these with R4B content, so the R4B values are kept with them
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.r4b.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.addExample(convertElementDefinitionExampleComponent(t));
     if (src.hasMinValue())

@@ -54,6 +54,9 @@ public class ElementDefinition10_50 {
       tgt.setFixed(ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().convertType(src.getFixed()));
     if (src.hasPattern())
       tgt.setPattern(ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().convertType(src.getPattern()));
+    // the validator compares these with DSTU2 content, so the DSTU2 values are kept with them (and passed on from R5 to R6)
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     if (src.hasExample())
       tgt.addExample().setLabel("General").setValue(ConversionContext10_50.INSTANCE.getVersionConvertor_10_50().convertType(src.getExample()));
     if (src.hasMinValue())

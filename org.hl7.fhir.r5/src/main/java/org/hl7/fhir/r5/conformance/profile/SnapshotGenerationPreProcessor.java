@@ -725,6 +725,11 @@ public class SnapshotGenerationPreProcessor {
       throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path, v1.fhirType(), v2.fhirType()));
     }
     DataType merged = v1.copy();
+    if (extras) {
+      // what is added to the copy from v2 below is not in the value that v1 was converted from (see SourceVersionValue), so
+      // that is no longer the same as this value, and it must not be used in place of it
+      merged.clearUserData(UserDataNames.SOURCE_VERSION_VALUE);
+    }
     if (v1.isPrimitive()) {
       if (!Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue())) {
         throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+".value", v1.primitiveValue(), v2.primitiveValue()));        
