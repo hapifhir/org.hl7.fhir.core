@@ -5286,9 +5286,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           } else {
             Element ext = null;
             Map<String, Element> fetchCache = valContext.getFrame().getSession().getFetchCache();
-            // containsKey() before get(): the other way round, a resource that another thread adds in between looks like a null in the cache
+            // null in the cache: it couldn't be resolved before. So containsKey() before get(), or a resource another thread adds in between looks like that null
             if (fetchCache.containsKey(ref)) {
-              ext = fetchCache.get(ref); // (null in the cache: it couldn't be resolved before)
+              ext = fetchCache.get(ref);
             } else {
               try {
                 ext = fetcher.fetch(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ref);
@@ -6272,12 +6272,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (fetcher == null)
       return null;
     Map<String, Element> fetchCache = frame.getSession().getFetchCache();
-    // containsKey() before get(): the other way round, a resource that another thread adds in between looks like a null in the cache
-    if (fetchCache.containsKey(ref)) {
-      return fetchCache.get(ref); // (null in the cache: it couldn't be resolved before)
+    Element res = fetchCache.get(ref);
+    if (res == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
+      res = fetcher.fetch(resourceValidator(), frame, appContext, ref);
+      fetchCache.put(ref, res);
     }
-    Element res = fetcher.fetch(resourceValidator(), frame, appContext, ref);
-    fetchCache.put(ref, res);
     return res;
   }
 
