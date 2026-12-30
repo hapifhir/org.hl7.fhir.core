@@ -1,5 +1,6 @@
 package org.hl7.fhir.validation.tests;
 
+import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.utilities.formats.FhirFormat;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.elementmodel.Element;
@@ -55,17 +56,73 @@ class StructureMapUntypedVariableTests {
     }
     """;
 
+  /** the map reported in https://github.com/hapifhir/org.hl7.fhir.core/issues/2934, as an R4 resource */
+  private static final String REPORTED_MAP_R4 = """
+    {
+      "resourceType": "StructureMap",
+      "url": "http://example.org/StructureMap/Repro2",
+      "name": "Repro2",
+      "status": "draft",
+      "structure": [
+        {"url": "http://hl7.org/fhir/StructureDefinition/Patient", "mode": "source", "alias": "Patient"},
+        {"url": "http://hl7.org/fhir/StructureDefinition/Patient", "mode": "target", "alias": "PatientOut"}
+      ],
+      "group": [{
+        "name": "Repro2",
+        "typeMode": "none",
+        "input": [
+          {"name": "src", "type": "Patient", "mode": "source"},
+          {"name": "tgt", "type": "PatientOut", "mode": "target"}
+        ],
+        "rule": [{
+          "name": "castDeceased",
+          "source": [{"context": "src", "element": "birthDate", "variable": "b"}],
+          "target": [{
+            "context": "tgt", "contextType": "variable", "element": "deceased", "variable": "dd",
+            "transform": "cast", "parameter": [{"valueId": "b"}, {"valueString": "dateTime"}]
+          }],
+          "rule": [{
+            "name": "ext",
+            "source": [{"context": "b"}],
+            "target": [{"context": "dd", "contextType": "variable", "element": "extension", "variable": "ext"}],
+            "rule": [{
+              "name": "url",
+              "source": [{"context": "b"}],
+              "target": [{
+                "context": "ext", "contextType": "variable", "element": "url",
+                "transform": "copy", "parameter": [{"valueString": "http://example.org/ext"}]
+              }]
+            }]
+          }]
+        }]
+      }]
+    }
+    """;
+
   private static SimpleWorkerContext context;
+  private static SimpleWorkerContext contextR4;
 
   @BeforeAll
   static void setUp() throws Exception {
     FilesystemPackageCacheManager pcm = new FilesystemPackageCacheManager.Builder().build();
     context = TestingUtilities.getWorkerContext(pcm.loadPackage("hl7.fhir.r5.core", "5.0.0"));
+    contextR4 = TestingUtilities.getWorkerContext(pcm.loadPackage("hl7.fhir.r4.core", "4.0.1"));
+    contextR4.setExpansionParameters(new Parameters());
   }
 
   @Test
   void testVariableFromUntypedContextIsKnownInNestedRules() throws Exception {
     assertEquals(List.of(), validate("b -> dd.extension as ext then { b -> ext.url = 'http://example.org/ext' \"url\"; } \"ext\";"));
+  }
+
+  @Test
+  void testReportedMapOnR4() throws Exception {
+    List<ValidationMessage> messages = new ArrayList<>();
+
+    new InstanceValidator(contextR4, null, null).validate(new ValidationFrame(new ValidatorSession(), messages),
+        new ByteArrayInputStream(REPORTED_MAP_R4.getBytes(StandardCharsets.UTF_8)), FhirFormat.JSON);
+
+    assertEquals(List.of(), errors(messages), messages.toString());
   }
 
   @Test
@@ -118,8 +175,12 @@ class StructureMapUntypedVariableTests {
     boolean ok = validator.validateStructureMap(new ValidationContext(new ValidationFrame(new ValidatorSession(), messages)),
         messages, map, new NodeStack(context));
 
-    List<String> errors = messages.stream().filter(m -> m.getLevel() == IssueSeverity.ERROR).map(ValidationMessage::getMessageId).toList();
+    List<String> errors = errors(messages);
     assertEquals(errors.isEmpty(), ok, messages.toString());
     return errors;
+  }
+
+  private List<String> errors(List<ValidationMessage> messages) {
+    return messages.stream().filter(m -> m.getLevel() == IssueSeverity.ERROR).map(ValidationMessage::getMessageId).toList();
   }
 }
