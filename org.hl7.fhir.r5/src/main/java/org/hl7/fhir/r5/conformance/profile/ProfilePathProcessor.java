@@ -330,12 +330,17 @@ public class ProfilePathProcessor {
       throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.DIFFERENTIAL_DOES_NOT_HAVE_A_SLICE__B_OF_____IN_PROFILE_, currentBase.getPath(), cursors.baseCursor, getBaseLimit(), cursors.diffCursor, getDiffLimit(), getUrl(), currentBasePath));
 
     // well, if it passed those preconditions then we slice the dest.
+    // The first of the elements in the differential is the slicer, unless it's a slice. A slice of an extension that has a slicing
+    // is being resliced: its slicing used to be taken for the slicing of the slicer, which lost the slicing by url, and the
+    // slice lost its own. The slicer is sliced by url, as always, and the slicing stays on the slice (see setSliceSlicing).
+    // Anything other than an extension has no slicing but the one the slice has, and that is still taken for the slicer
+    boolean slicerInDiff = diffMatches.get(0).hasSlicing() && !(diffMatches.get(0).hasSliceName() && profileUtilities.isExtension(currentBase));
     int start = 0;
     int newBaseLimit = profileUtilities.findEndOfElement(cursors.base, cursors.baseCursor);
 //          if (diffMatches.size() > 1 && diffMatches.get(0).hasSlicing() && differential.getElement().indexOf(diffMatches.get(1)) > differential.getElement().indexOf(diffMatches.get(0))+1) {
     ElementDefinition slicerElement;
     StructureDefinition slicerSource;
-    if (diffMatches.size() > 1 && diffMatches.get(0).hasSlicing() && (newBaseLimit > cursors.baseCursor || (diffMatches.size() > 1 ? getDifferential().getElement().indexOf(diffMatches.get(1)) : -1) > (diffMatches.size() > 0 ? getDifferential().getElement().indexOf(diffMatches.get(0)) : -1) + 1)) { // there's a default set before the slices
+    if (diffMatches.size() > 1 && slicerInDiff && (newBaseLimit > cursors.baseCursor || (diffMatches.size() > 1 ? getDifferential().getElement().indexOf(diffMatches.get(1)) : -1) > (diffMatches.size() > 0 ? getDifferential().getElement().indexOf(diffMatches.get(0)) : -1) + 1)) { // there's a default set before the slices
       int newDiffCursor = getDifferential().getElement().indexOf(diffMatches.get(0));
       int newDiffLimit = profileUtilities.findEndOfElement(getDifferential(), newDiffCursor);
       ProfilePathProcessorState ncursors = new ProfilePathProcessorState(cursors.baseSource, cursors.base, cursors.baseCursor, newDiffCursor, cursors.contextName, cursors.resultPathBase);
@@ -356,9 +361,18 @@ public class ProfilePathProcessor {
       outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
       profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
 
-      if (!diffMatches.get(0).hasSlicing()) {
+      if (!slicerInDiff) {
         outcome.setSlicing(profileUtilities.makeExtensionSlicing());
         outcome.setUserData(UserDataNames.SNAPSHOT_auto_added_slicing, true);
+        // a slice with a slicing of its own is being resliced, and the differential has to show both slicings, as it does
+        // when the base is sliced already (see processPathWithSlicedBase): an error, and the generation goes on (#2596)
+        for (ElementDefinition slice : diffMatches) {
+          if (slice.hasSliceName() && slice.hasSlicing() && !slicingMatches(outcome.getSlicing(), slice.getSlicing())) {
+            profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(slice),
+                profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, slice.getId(), ProfileUtilities.summarizeSlicing(slice.getSlicing()), 
+                    outcome.getPath(), ProfileUtilities.summarizeSlicing(outcome.getSlicing()), getUrl()), ValidationMessage.IssueSeverity.ERROR));
+          }
+        }
       } else {
         outcome.setSlicing(diffMatches.get(0).getSlicing().copy());
         for (int i = 1; i < diffMatches.size(); i++) {
@@ -677,6 +691,21 @@ public class ProfilePathProcessor {
     }
   }
 
+  /**
+   * for a new reslice (phone/work): the slice that it reslices (phone), from the snapshot so far, which it is built from. If 
+   * there's no such slice, that's an error, and the generation goes on (#2596): the reslice is made as any other new slice is 
+   */
+  private ElementDefinition findReslicedSlice(ElementDefinition diffItem, String id, String lid) {
+    profileUtilities.generateIds(getResult().getElement(), getUrl(), getSourceStructureDefinition().getType(), getSourceStructureDefinition());
+    String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.indexOf("/")); // this is wrong if there's more than one reslice (todo: one thing at a time)
+    ElementDefinition resliced = profileUtilities.getById(getResult().getElement(), baseId);
+    if (resliced == null) {
+      profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(diffItem),
+          profileUtilities.getContext().formatMessage(I18nConstants.SLICE_RESLICE_NO_PARENT, id, baseId, getUrl()), ValidationMessage.IssueSeverity.ERROR));
+    }
+    return resliced;
+  }
+
   private boolean restatesSlicing(ElementDefinitionSlicingComponent slicerSlicing, ElementDefinitionSlicingComponent slicing) {
     return slicerSlicing != null && slicingMatches(slicerSlicing, slicing);
   }
@@ -952,10 +981,8 @@ public class ProfilePathProcessor {
     if (lid.contains("/") && !inheritedSlice) {
       // a new reslice: the template is the slice it reslices, from the snapshot so far. An inherited reslice is built
       // from itself, like any other inherited slice - building it from its parent slice lost its own cardinality 
-      profileUtilities.generateIds(getResult().getElement(), getUrl(), getSourceStructureDefinition().getType(), getSourceStructureDefinition());
-      String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.indexOf("/")); // this is wrong if there's more than one reslice (todo: one thing at a time)
-      template = profileUtilities.getById(getResult().getElement(), baseId);
-      templateSD = getSourceStructureDefinition();
+      template = findReslicedSlice(diffMatches.get(0), id, lid); // if there isn't one, it's made as any other new slice is
+      templateSD = template == null ? null : getSourceStructureDefinition();
     } else if (diffMatches.get(0).hasType()
       && diffMatches.get(0).getType().size() == 1
       && diffMatches.get(0).getType().get(0).hasProfile()
@@ -1812,10 +1839,9 @@ public class ProfilePathProcessor {
     ElementDefinition template = currentBase;
     StructureDefinition templateSD = cursors.baseSource;
     SliceTemplate sliceTemplate = null;
-    if (lid.contains("/")) {
-      profileUtilities.generateIds(getResult().getElement(), getUrl(), getSourceStructureDefinition().getType(), getSourceStructureDefinition());
-      String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.indexOf("/")); // this is wrong if there's more than one reslice (todo: one thing at a time)
-      template = profileUtilities.getById(getResult().getElement(), baseId);
+    ElementDefinition resliced = lid.contains("/") ? findReslicedSlice(diffItem, id, lid) : null;
+    if (resliced != null) {
+      template = resliced;
       templateSD = getSourceStructureDefinition();
     } else {
       // the new slice is built from what the other slices were built from, not from the slicer (see findSliceTemplate)

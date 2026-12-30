@@ -3005,6 +3005,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else if (fixed != null && !fixed.isEmpty() && focus == null) {
       ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
     } else {
+      Element source = sourceVersionValue(fixed);
+      if (source != null) {
+        // the value as it was in the version of the content, compared with the content element by element
+        return checkFixedElement(frame, errors, path, focus, source, fixedSource, propName, parent, pattern, context);
+      }
       String value = focus.primitiveValue();
       if (fixed instanceof org.hl7.fhir.model.core.BooleanType)
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), value), I18nConstants._DT_FIXED_WRONG, value, ((org.hl7.fhir.model.core.BooleanType) fixed).asStringValue(), context);
@@ -3095,6 +3100,117 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           warning(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false,  I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_2, value);
         } else {
           ok = rule(frame, errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), path, false, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_IDENTIFIER_IETF_SYSTEM_WRONG_1, value) && ok;
+        }
+      }
+    }
+    return ok;
+  }
+
+  /**
+   * A fixed value or pattern from a profile that was written in another version of FHIR was converted to this model
+   * when it was loaded, and for some types the conversion changes the names and the structure (e.g. in R4, Dosage has
+   * asNeededCodeableConcept and maxDosePerPeriod; here it is asNeededFor and safety.dosePerPeriod). The content is still as it
+   * was written, so comparing it with the converted value reports elements as missing that are there.
+   * 
+   * The converters keep the value as it was with the converted value (see SourceVersionValue). If the content is in that
+   * version, this is that value, read as content of that version, and it is what the content is compared with.
+   * 
+   * Not for primitives (the same text in every version), nor for the types that have their own method here: those are
+   * the same in every version, and they stay with what they have always done. null if there's nothing to use
+   */
+  private Element sourceVersionValue(org.hl7.fhir.model.core.Element fixed) {
+    if (fixed.isPrimitive() || fixed instanceof Quantity || fixed instanceof Identifier || fixed instanceof Coding || fixed instanceof CodeableConcept 
+        || fixed instanceof Period || fixed instanceof Range || fixed instanceof Ratio || fixed instanceof Reference) {
+      return null;
+    }
+    Object data = fixed.getUserData(UserDataNames.SOURCE_VERSION_VALUE);
+    if (!(data instanceof SourceVersionValue)) {
+      return null;
+    }
+    SourceVersionValue source = (SourceVersionValue) data;
+    if (!source.isForVersion(context.getFHIRVersion())) {
+      return null;
+    }
+    Object parsed = source.getCache();
+    if (parsed == null) {
+      try {
+        parsed = new org.hl7.fhir.services.elementmodel.JsonParser(context).parse(source.getJson(), source.getTypeName());
+      } catch (Exception e) {
+        parsed = null;
+      }
+      if (parsed == null) {
+        parsed = Boolean.FALSE; // it can't be read: the converted value is used, and this isn't tried again
+      }
+      source.setCache(parsed);
+    }
+    return parsed instanceof Element ? (Element) parsed : null;
+  }
+
+  /**
+   * Compare a fixed value or pattern with the content, where both are content of the same version (see sourceVersionValue), 
+   * element by element. The rules are those of checkFixedValueByProperties: for a pattern, everything in the pattern must be 
+   * found in the content, and the content may have more; a repeating element of the pattern must match one of the repeats in 
+   * the content. For a fixed value, the content must have the same elements, in the same order, and nothing else. 
+   * Extensions are matched whatever order they are in.
+   */
+  private boolean checkFixedElement(ValidationFrame frame, List<ValidationMessage> errors, String path, Element focus, Element fixed, String fixedSource, String propName, Element parent, boolean pattern, String context) {
+    if (focus == null) {
+      return rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
+    }
+    boolean ok = true;
+    if (fixed.isPrimitive() && (fixed.primitiveValue() != null || !pattern)) {
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(fixed.primitiveValue(), focus.primitiveValue()), I18nConstants._DT_FIXED_WRONG, focus.primitiveValue(), fixed.primitiveValue(), context);
+    }
+    Map<String, List<Element>> fixedChildren = new LinkedHashMap<>();
+    for (Element child : fixed.getChildList()) {
+      if (!"id".equals(child.getName())) {
+        fixedChildren.computeIfAbsent(child.getName(), k -> new ArrayList<>()).add(child);
+      }
+    }
+    Set<Element> used = Collections.newSetFromMap(new IdentityHashMap<>());
+    for (Map.Entry<String, List<Element>> entry : fixedChildren.entrySet()) {
+      String name = entry.getKey();
+      List<Element> fixedValues = entry.getValue();
+      List<Element> content = new ArrayList<>();
+      focus.getNamedChildren(name, content);
+      used.addAll(content);
+      String cpath = path + "." + name;
+      boolean extension = Utilities.existsInList(name, "extension", "modifierExtension");
+      if (!fixedValues.get(0).getProperty().isList()) {
+        ok = checkFixedElement(frame, errors, cpath, content.isEmpty() ? null : content.get(0), fixedValues.get(0), fixedSource, name, focus, pattern, context) && ok;
+      } else if (!pattern && !rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, content.size() == fixedValues.size(), I18nConstants.FIXED_TYPE_CHECKS_DT_COUNT, 
+          Integer.toString(fixedValues.size()), Integer.toString(content.size()), name)) {
+        ok = false;
+      } else if (pattern || extension) {
+        for (Element fv : fixedValues) {
+          boolean found = false;
+          List<ValidationMessage> allErrorsFixed = new ArrayList<>();
+          for (int j = 0; j < content.size() && !found; ++j) {
+            List<ValidationMessage> errorsFixed = new ArrayList<>();
+            checkFixedElement(frame, errorsFixed, cpath, content.get(j), fv, fixedSource, name, focus, pattern, context);
+            if (!hasErrors(errorsFixed)) {
+              found = true;
+            } else {
+              errorsFixed.stream().filter(t -> t.getLevel().ordinal() >= IssueSeverity.ERROR.ordinal()).forEach(t -> allErrorsFixed.add(t));
+            }
+          }
+          if (!found && extension) {
+            ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.EXTENSION_EXT_COUNT_NOTFOUND, fv.getNamedChildValue("url", false)) && ok;
+          } else if (!found) {
+            ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, false, I18nConstants.PATTERN_CHECK_STRING, 
+              fv.isPrimitive() ? fv.primitiveValue() : name, fixedSource, allErrorsFixed) && ok;
+          }
+        }
+      } else {
+        for (int i = 0; i < content.size(); i++) {
+          ok = checkFixedElement(frame, errors, cpath, content.get(i), fixedValues.get(i), fixedSource, name, focus, pattern, context) && ok;
+        }
+      }
+    }
+    if (!pattern) {
+      for (Element child : focus.getChildList()) {
+        if (!used.contains(child) && !"id".equals(child.getName())) {
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.PROFILE_VAL_NOTALLOWED, child.getName(), "fixed value") && ok;
         }
       }
     }
@@ -5750,6 +5866,30 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private List<ElementDefinition> getCriteriaForDiscriminator(ValidationFrame frame, String path, ElementDefinition element, String discriminator, StructureDefinition profile, boolean removeResolve, StructureDefinition srcProfile) throws FHIRException {
+    return getCriteriaForDiscriminator(frame, path, element, discriminator, profile, removeResolve, srcProfile, null);
+  }
+
+  /** the number of profiles that the types of the element name */
+  private int typeProfileCount(ElementDefinition element) {
+    int count = 0;
+    for (TypeRefComponent type : element.getTypeList()) {
+      count = count + type.getProfileList().size();
+    }
+    return count;
+  }
+
+  /**
+   * The elements that have the values for a discriminator of a slice: in the profile itself, and then in each of the
+   * profiles that the type of the slice names.
+   * 
+   * Where the type names more than one profile, content only has to conform to one of them, so what the profiles have 
+   * are alternatives, not things that all apply. They are put in alternatives if there is one, one for each profile 
+   * that has something, and not in the list that is returned. And the look in the profile itself is allowed to fail: 
+   * it can only say what one profile has, and refuses when there are several
+   */
+  private List<ElementDefinition> getCriteriaForDiscriminator(ValidationFrame frame, String path, ElementDefinition element, String discriminator, StructureDefinition profile, boolean removeResolve, StructureDefinition srcProfile, 
+      List<ElementDefinition> alternatives) throws FHIRException {
+    boolean severalProfiles = typeProfileCount(element) > 1;
     List<ElementDefinition> elements = new ArrayList<ElementDefinition>();
     if ("value".equals(discriminator) && element.hasFixed()) {
       elements.add(element);
@@ -5779,7 +5919,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       throw new FHIRException(context.formatMessage(I18nConstants.DISCRIMINATOR_BAD_PATH, e.getMessage(), fp), e);
     }
     long t2 = System.nanoTime();
-    ted = fpe.evaluateDefinition(frame.newFHIRPathFrame(fpe), expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
+    try {
+      ted = fpe.evaluateDefinition(frame.newFHIRPathFrame(fpe), expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
+    } catch (FHIRException e) {
+      if (!severalProfiles) {
+        throw e;
+      }
+      ted = null; // each of the profiles is looked in below
+    }
     frame.getTimeTracker().sd(t2);
     if (ted != null)
       elements.add(ted.getElement());
@@ -5806,8 +5953,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         t2 = System.nanoTime();
         ted = fpe.evaluateDefinition(frame.newFHIRPathFrame(fpe), expr, profile, new TypedElementDefinition(element), srcProfile, dontFollowReference);
         frame.getTimeTracker().sd(t2);
-        if (ted != null)
-          elements.add(ted.getElement());
+        if (ted != null) {
+          if (severalProfiles && alternatives != null) {
+            alternatives.add(ted.getElement());
+          } else {
+            elements.add(ted.getElement());
+          }
+        }
       }
     }
     return elements;
@@ -6312,124 +6464,31 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * @throws IOException
    * @throws FHIRException
    */
-  private boolean sliceMatches(ValidationContext valContext, Element element, String path, ElementDefinition slicer, List<ElementDefinition> slicerSlices, ElementDefinition ed, StructureDefinition profile, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, NodeStack stack, StructureDefinition srcProfile) throws DefinitionException, FHIRException {
-    if (!slicer.getSlicing().hasDiscriminator())
-      return false; // cannot validate in this case
+  private boolean sliceMatches(ValidationContext valContext, Element element, String path, ElementDefinition slicer, List<ElementDefinition> slicerSlices, ElementDefinition ed, StructureDefinition profile, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, NodeStack stack, StructureDefinition srcProfile, SliceTrial sliceTrial, ElementInfo elementInfo) throws DefinitionException, FHIRException {
+    if (!slicer.getSlicing().hasDiscriminator()) {
+      return conformsToSlice(valContext, element, path, slicer, ed, profile, sliceInfo, stack, sliceTrial, elementInfo);
+    }
 
     ExpressionNode n = (ExpressionNode) ed.getUserData(UserDataNames.validator_slice_expression_cache);
     if (n == null) {
       long t = System.nanoTime();
-      // GG: this approach is flawed because it treats discriminators individually rather than collectively
-      StringBuilder expression = new StringBuilder("true");
-      boolean anyFound = false;
-      Set<String> discriminators = new HashSet<>();
-      for (ElementDefinitionSlicingDiscriminatorComponent s : slicer.getSlicing().getDiscriminatorList()) {
-        String discriminator = s.getPath();
-        discriminators.add(discriminator);
-
-        List<ElementDefinition> criteriaElements = getCriteriaForDiscriminator(valContext.getFrame(), path, ed, discriminator, profile, s.getType() == DiscriminatorType.PROFILE, srcProfile);
-        boolean found = false;
-        for (ElementDefinition criteriaElement : criteriaElements) {
-          found = true;
-          if ("0".equals(criteriaElement.getMax())) {
-            expression.append(" and " + discriminator + ".empty()");            
-          } else if (s.getType() == DiscriminatorType.TYPE) {
-            if (!criteriaElement.getPath().contains("[") && discriminator.contains("[")) {
-              discriminator = discriminator.substring(0, discriminator.indexOf('['));
-              String lastNode = tail(discriminator);
-              String type = makeTypeForFHIRPath(criteriaElement.getPath()).substring(lastNode.length());
-              expression.append(" and " + discriminator + " is " + type);
-            } else if (!criteriaElement.hasType() || criteriaElement.getTypeList().size() == 1) {
-              String type = null;
-              if (discriminator.contains("["))
-                discriminator = discriminator.substring(0, discriminator.indexOf('['));
-              if (criteriaElement.hasType()) {
-                type = makeTypeForFHIRPath(criteriaElement.getTypeList().get(0).getWorkingCode());
-              } else if (!criteriaElement.getPath().contains(".")) {
-                type = makeTypeForFHIRPath(criteriaElement.getPath());
-              } else {
-                throw new DefinitionException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_TYPE_BUT_SLICE__IN__HAS_NO_TYPES, discriminator, ed.getId(), profile.getVersionedUrl()));
-              }
-              expression.append(" and " + discriminator + " is " + type);
-            } else if (criteriaElement.getTypeList().size() > 1) {
-              CommaSeparatedStringBuilder cb = new CommaSeparatedStringBuilder(" or ");
-              for (TypeRefComponent tr : criteriaElement.getTypeList()) {
-                String type = makeTypeForFHIRPath(tr.getWorkingCode());
-                cb.append(discriminator + " is " + type);
-              }
-              expression.append(" and (" + cb.toString()+")");
-            } else
-              throw new DefinitionException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_TYPE_BUT_SLICE__IN__HAS_NO_TYPES, discriminator, ed.getId(), profile.getVersionedUrl()));
-          } else if (s.getType() == DiscriminatorType.PROFILE) {
-            if (criteriaElement.getTypeList().size() == 0) {
-              throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE_BASED_DISCRIMINATORS_MUST_HAVE_A_TYPE__IN_PROFILE_, criteriaElement.getId(), profile.getVersionedUrl()));
-            }
-            List<CanonicalType> list = new ArrayList<>();
-            boolean ref = discriminator.endsWith(".resolve()") || discriminator.equals("resolve()");
-            for (TypeRefComponent tr : criteriaElement.getTypeList()) {
-              list.addAll(ref ? tr.getTargetProfileList() : tr.getProfileList()); 
-            }
-            if (list.size() == 0) {
-              // we don't have to find something 
-              // throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE_BASED_DISCRIMINATORS_MUST_HAVE_A_TYPE_WITH_A_PROFILE__IN_PROFILE_, criteriaElement.getId(), profile.getVersionedUrl()));
-            } else if (list.size() > 1) {
-              CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(" or ");
-              for (CanonicalType c : list) {
-                b.append(discriminator + ".conformsTo('" + c.getValue() + "')");
-              }
-              expression.append(" and (" + b + ")");
-            } else {
-              expression.append(" and " + discriminator + ".conformsTo('" + list.get(0).getValue() + "')");
-            }
-          } else if (s.getType() == DiscriminatorType.EXISTS) {
-            if (criteriaElement.hasMin() && criteriaElement.getMin() >= 1) {
-              expression.append(" and (" + discriminator + ".exists())");
-            } else if (criteriaElement.hasMax() && criteriaElement.getMax().equals("0")) {
-              expression.append(" and (" + discriminator + ".exists().not())");
-            } else {
-              throw new FHIRException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_ELEMENT_EXISTENCE_BUT_SLICE__NEITHER_SETS_MIN1_OR_MAX0, discriminator, ed.getId()));
-            }
-          } else if (s.getType() == DiscriminatorType.POSITION) {
-            // we don't evaluate this one using FHIRPath, and it can't share 
-            if (slicer.getSlicing().getDiscriminatorList().size() != 1) {
-              throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, discriminators, ed.getId(), profile.getVersionedUrl(), discriminators));
-            } else {
-              int offset = 0;
-              for (ElementDefinition ts : slicerSlices) {
-                if (ts == ed) {
-                  break;
-                } else if (!ts.getMax().equals(Integer.toString(ts.getMin()))) {
-                  throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, discriminators, ed.getId(), profile.getVersionedUrl(), discriminators));                  
-                } else {
-                  offset = offset + ts.getMin();
-                }
-              }
-              int maxPos = (ed.getMax().equals("*") ? Integer.MAX_VALUE : offset + Integer.parseInt(ed.getMax()));
-              int position = path.endsWith("]") ? Integer.parseInt(path.substring(path.lastIndexOf("[")+1).replace("]", "")) : 0;
-              return position >= offset && position < maxPos;
-            }                        
-          } else if (criteriaElement.hasFixed()) {
-            buildFixedExpression(ed, expression, discriminator, criteriaElement);
-          } else if (criteriaElement.hasPattern()) {
-            buildPattternExpression(ed, expression, discriminator, criteriaElement);
-          } else if (criteriaElement.hasBinding() && criteriaElement.getBinding().hasStrength() && criteriaElement.getBinding().getStrength().equals(BindingStrength.REQUIRED) && criteriaElement.getBinding().hasValueSet()) {
-            expression.append(" and (" + discriminator + " memberOf '" + criteriaElement.getBinding().getValueSet() + "')");
-          } else {
-            found = false;
-          }
-          if (found)
+      String expression = sliceExpression(valContext.getFrame(), path, slicer, slicerSlices, ed, profile, srcProfile);
+      if (expression == null) {
+        // a position discriminator: the slices before this one have a fixed size, and the position of the element says which slice it is in 
+        int offset = 0;
+        for (ElementDefinition ts : slicerSlices) {
+          if (ts == ed) {
             break;
+          }
+          offset = offset + ts.getMin();
         }
-        if (found)
-          anyFound = true;
-      }
-      if (!anyFound) {
-          throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, 
-              CommaSeparatedStringBuilder.join("|", discriminators), ed.getId(), profile.getVersionedUrl(), discriminators));
+        int maxPos = (ed.getMax().equals("*") ? Integer.MAX_VALUE : offset + Integer.parseInt(ed.getMax()));
+        int position = path.endsWith("]") ? Integer.parseInt(path.substring(path.lastIndexOf("[")+1).replace("]", "")) : 0;
+        return position >= offset && position < maxPos;
       }
 
       try {
-        n = parseExpression(valContext.getFrame(), slicer, FHIRPathExpressionFixer.fixExpr(expression.toString(), null, context.getFHIRVersion()), true);
+        n = parseExpression(valContext.getFrame(), slicer, FHIRPathExpressionFixer.fixExpr(expression, null, context.getFHIRVersion()), true);
       } catch (FHIRLexerException e) {
         if (STACK_TRACE) e.printStackTrace();
         throw new FHIRException(context.formatMessage(I18nConstants.PROBLEM_PROCESSING_EXPRESSION__IN_PROFILE__PATH__, expression, profile.getVersionedUrl(), path, e.getMessage()));
@@ -6455,6 +6514,159 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       }
     }
     return pass;
+  }
+
+  /**
+   * The FHIRPath expression that says whether an element is in a slice, built from the discriminators of the slicer and the 
+   * values that the slice has for them. null if the slicing is by position, which is not done by an expression.
+   * 
+   * This throws an exception if the slice can't be matched: it has no value for any of the discriminators, or what it 
+   * has can't be used. That's found when content is validated, and the profile validator uses this to find it in the
+   * profile itself (see StructureDefinitionValidator)
+   * 
+   * @param path - of the content, for reporting any errors
+   * @param slicer - the definition of how slicing is determined (for a reslice, the slice that is resliced)
+   * @param slicerSlices - the slices of the slicer
+   * @param ed - the slice
+   */
+  public String sliceExpression(ValidationFrame frame, String path, ElementDefinition slicer, List<ElementDefinition> slicerSlices, ElementDefinition ed, StructureDefinition profile, StructureDefinition srcProfile) throws DefinitionException, FHIRException {
+    // GG: this approach is flawed because it treats discriminators individually rather than collectively
+    StringBuilder expression = new StringBuilder("true");
+    boolean anyFound = false;
+    Set<String> discriminators = new HashSet<>();
+    for (ElementDefinitionSlicingDiscriminatorComponent s : slicer.getSlicing().getDiscriminatorList()) {
+      String discriminator = s.getPath();
+      discriminators.add(discriminator);
+
+      List<ElementDefinition> alternatives = new ArrayList<>();
+      List<ElementDefinition> criteriaElements = getCriteriaForDiscriminator(frame, path, ed, discriminator, profile, s.getType() == DiscriminatorType.PROFILE, srcProfile, alternatives);
+      boolean found = false;
+      for (ElementDefinition criteriaElement : criteriaElements) {
+        found = true;
+        if ("0".equals(criteriaElement.getMax())) {
+          expression.append(" and " + discriminator + ".empty()");            
+        } else if (s.getType() == DiscriminatorType.TYPE) {
+          if (!criteriaElement.getPath().contains("[") && discriminator.contains("[")) {
+            discriminator = discriminator.substring(0, discriminator.indexOf('['));
+            String lastNode = tail(discriminator);
+            String type = makeTypeForFHIRPath(criteriaElement.getPath()).substring(lastNode.length());
+            expression.append(" and " + discriminator + " is " + type);
+          } else if (!criteriaElement.hasType() || criteriaElement.getTypeList().size() == 1) {
+            String type = null;
+            if (discriminator.contains("["))
+              discriminator = discriminator.substring(0, discriminator.indexOf('['));
+            if (criteriaElement.hasType()) {
+              type = makeTypeForFHIRPath(criteriaElement.getTypeList().get(0).getWorkingCode());
+            } else if (!criteriaElement.getPath().contains(".")) {
+              type = makeTypeForFHIRPath(criteriaElement.getPath());
+            } else {
+              throw new DefinitionException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_TYPE_BUT_SLICE__IN__HAS_NO_TYPES, discriminator, ed.getId(), profile.getVersionedUrl()));
+            }
+            expression.append(" and " + discriminator + " is " + type);
+          } else if (criteriaElement.getTypeList().size() > 1) {
+            CommaSeparatedStringBuilder cb = new CommaSeparatedStringBuilder(" or ");
+            for (TypeRefComponent tr : criteriaElement.getTypeList()) {
+              String type = makeTypeForFHIRPath(tr.getWorkingCode());
+              cb.append(discriminator + " is " + type);
+            }
+            expression.append(" and (" + cb.toString()+")");
+          } else
+            throw new DefinitionException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_TYPE_BUT_SLICE__IN__HAS_NO_TYPES, discriminator, ed.getId(), profile.getVersionedUrl()));
+        } else if (s.getType() == DiscriminatorType.PROFILE) {
+          if (criteriaElement.getTypeList().size() == 0) {
+            throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE_BASED_DISCRIMINATORS_MUST_HAVE_A_TYPE__IN_PROFILE_, criteriaElement.getId(), profile.getVersionedUrl()));
+          }
+          List<CanonicalType> list = new ArrayList<>();
+          boolean ref = discriminator.endsWith(".resolve()") || discriminator.equals("resolve()");
+          for (TypeRefComponent tr : criteriaElement.getTypeList()) {
+            list.addAll(ref ? tr.getTargetProfileList() : tr.getProfileList()); 
+          }
+          if (list.size() == 0) {
+            // we don't have to find something 
+            // throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE_BASED_DISCRIMINATORS_MUST_HAVE_A_TYPE_WITH_A_PROFILE__IN_PROFILE_, criteriaElement.getId(), profile.getVersionedUrl()));
+          } else if (list.size() > 1) {
+            CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder(" or ");
+            for (CanonicalType c : list) {
+              b.append(discriminator + ".conformsTo('" + c.getValue() + "')");
+            }
+            expression.append(" and (" + b + ")");
+          } else {
+            expression.append(" and " + discriminator + ".conformsTo('" + list.get(0).getValue() + "')");
+          }
+        } else if (s.getType() == DiscriminatorType.EXISTS) {
+          if (criteriaElement.hasMin() && criteriaElement.getMin() >= 1) {
+            expression.append(" and (" + discriminator + ".exists())");
+          } else if (criteriaElement.hasMax() && criteriaElement.getMax().equals("0")) {
+            expression.append(" and (" + discriminator + ".exists().not())");
+          } else {
+            throw new FHIRException(context.formatMessage(I18nConstants.DISCRIMINATOR__IS_BASED_ON_ELEMENT_EXISTENCE_BUT_SLICE__NEITHER_SETS_MIN1_OR_MAX0, discriminator, ed.getId()));
+          }
+        } else if (s.getType() == DiscriminatorType.POSITION) {
+          // we don't evaluate this one using FHIRPath, and it can't share 
+          if (slicer.getSlicing().getDiscriminatorList().size() != 1) {
+            throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, discriminators, ed.getId(), profile.getVersionedUrl(), discriminators));
+          } else {
+            for (ElementDefinition ts : slicerSlices) {
+              if (ts == ed) {
+                break;
+              } else if (!ts.getMax().equals(Integer.toString(ts.getMin()))) {
+                throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, discriminators, ed.getId(), profile.getVersionedUrl(), discriminators));                  
+              }
+            }
+            return null; // matched by position, not by an expression
+          }                        
+        } else if (criteriaElement.hasFixed()) {
+          buildFixedExpression(ed, expression, discriminator, criteriaElement);
+        } else if (criteriaElement.hasPattern()) {
+          buildPattternExpression(ed, expression, discriminator, criteriaElement);
+        } else if (criteriaElement.hasBinding() && criteriaElement.getBinding().hasStrength() && criteriaElement.getBinding().getStrength().equals(BindingStrength.REQUIRED) && criteriaElement.getBinding().hasValueSet()) {
+          expression.append(" and (" + discriminator + " memberOf '" + criteriaElement.getBinding().getValueSet() + "')");
+        } else {
+          found = false;
+        }
+        if (found)
+          break;
+      }
+      if (!found && (s.getType() == DiscriminatorType.VALUE || s.getType() == DiscriminatorType.PATTERN) && alternatives.size() > 1 && alternatives.size() == typeProfileCount(ed)) {
+        // the type of the slice names several profiles, and content has to conform to one of them: it's in the slice if it
+        // has the value that any one of them has for the discriminator. If one of them has no value for it, the discriminator
+        // can't say whether content is in the slice, and it's as if there were nothing for it 
+        List<String> options = new ArrayList<>();
+        for (ElementDefinition alternative : alternatives) {
+          StringBuilder option = new StringBuilder("true");
+          if (alternative.hasFixed()) {
+            buildFixedExpression(ed, option, discriminator, alternative);
+          } else if (alternative.hasPattern()) {
+            buildPattternExpression(ed, option, discriminator, alternative);
+          } else if (alternative.hasBinding() && alternative.getBinding().hasStrength() && alternative.getBinding().getStrength().equals(BindingStrength.REQUIRED) && alternative.getBinding().hasValueSet()) {
+            option.append(" and (" + discriminator + " memberOf '" + alternative.getBinding().getValueSet() + "')");
+          } else {
+            options = null;
+            break;
+          }
+          options.add(option.toString());
+        }
+        if (options != null) {
+          expression.append(" and ((" + String.join(") or (", options) + "))");
+          found = true;
+        }
+      }
+      if (found)
+        anyFound = true;
+    }
+    if (!anyFound) {
+        throw new DefinitionException(context.formatMessagePlural(slicer.getSlicing().getDiscriminatorList().size(), I18nConstants.Could_not_match_discriminator_for_slice_in_profile, 
+            CommaSeparatedStringBuilder.join("|", discriminators), ed.getId(), profile.getVersionedUrl(), discriminators));
+    }
+    return expression.toString();
+  }
+
+  /**
+   * the elements that a slice has for a discriminator, which have the values that the discriminator is matched by: in the
+   * profile itself, and in the profiles of the type(s) of the slice. For the profile validator
+   */
+  public List<ElementDefinition> discriminatorCriteria(ValidationFrame frame, ElementDefinition slice, ElementDefinitionSlicingDiscriminatorComponent discriminator, StructureDefinition profile) throws FHIRException {
+    return getCriteriaForDiscriminator(frame, slice.getPath(), slice, discriminator.getPath(), profile, discriminator.getType() == DiscriminatorType.PROFILE, profile);
   }
 
   private String makeTypeForFHIRPath(String type) {
@@ -7758,7 +7970,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
     List<ElementInfo> children = listChildren(element, stack);
     BooleanHolder bh = new BooleanHolder();
-    List<String> problematicPaths = assignChildren(valContext, errors, profile, element, resource, stack, childDefinitions, children, bh);
+    SliceTrial sliceTrial = new SliceTrial(definition, resource, element, actualType, inCodeableConcept, checkDisplayInContext, extensionUrl, pct, mode);
+    List<String> problematicPaths = assignChildren(valContext, errors, profile, element, resource, stack, childDefinitions, children, bh, sliceTrial);
     ok = bh.ok() && ok;
     // record what each child was matched to now, before any of them is validated, so that an invariant that asks
     // which slice an element is in (slice()) gets the answer for all of them
@@ -8399,6 +8612,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     boolean ok = true;
     // 3. report any definitions that have a cardinality problem
     for (ElementDefinition ed : childDefinitions.getList()) {
+      if (isDefaultSlice(ed) && !isClosedSlicing(slicerOf(childDefinitions.getList(), ed))) {
+        continue; // a default slice is only allowed when the slicing is closed. Anywhere else, it is ignored
+      }
       if (!ed.hasRepresentation(PropertyRepresentation.XHTML) && !ed.hasRepresentation(PropertyRepresentation.XMLTEXT)) { // xhtml.value is XMLText in <R3
         int count = 0;
         List<ElementDefinition> slices = null;
@@ -8485,7 +8701,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   private List<String> assignChildren(ValidationContext valContext, List<ValidationMessage> errors, StructureDefinition profile, Element element, Element resource,
-    NodeStack stack, SourcedChildDefinitions childDefinitions, List<ElementInfo> children, BooleanHolder bh) throws DefinitionException {
+    NodeStack stack, SourcedChildDefinitions childDefinitions, List<ElementInfo> children, BooleanHolder bh, SliceTrial sliceTrial) throws DefinitionException {
     // 2. assign children to a definition
     // for each definition, for each child, check whether it belongs in the slice
     ElementDefinition slicer = null;
@@ -8565,7 +8781,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           if (ei.getSliceInfo() == null) {
             ei.setSliceInfo(new ArrayList<>());
           }
-          unsupportedSlicing = matchSlice(valContext, errors, ei.getSliceInfo(), profile, stack, slicer, slicerSlices, unsupportedSlicing, problematicPaths, sliceOffset, i, childDefinitions.getSource(), ed, childUnsupportedSlicing, ei, bh);
+          unsupportedSlicing = matchSlice(valContext, errors, ei.getSliceInfo(), profile, stack, slicer, slicerSlices, unsupportedSlicing, problematicPaths, sliceOffset, i, childDefinitions.getSource(), ed, childUnsupportedSlicing, ei, bh, sliceTrial);
+        }
+      }
+      if (!unsupportedSlicing) {
+        for (ElementInfo ei : children) {
+          assignDefaultSlice(childDefinitions, ei);
         }
       }
       int last = -1;
@@ -8579,7 +8800,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (!unsupportedSlicing) {
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
             if (ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPEN ||
-                ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND && true /* TODO: replace "true" with condition to check that this element is at "end" */) {
+                ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND && isAfterTheSlices(children, ei)) {
               if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(valContext.getFrame(), ei, profile)) { 
                 slicingHint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
@@ -8587,6 +8808,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_, profile == null ? "" : context.formatMessage(I18nConstants.DEFINED_IN_THE_PROFILE) + " "+profile.getVersionedUrl()) + errorSummaryForSlicingAsHtml(ei.getSliceInfo()),
                     ei.getSliceInfo(), I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_);
               }
+            } else if (ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND) {
+              // content that is in no slice is only allowed at the end, and something that is in a slice comes after this
+              bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE_ATEND, 
+                  (profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()), errorSummaryForSlicing(ei.getSliceInfo())));
             } else if (ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED) {
               bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE, (profile == null ? "" : "defined in the profile " + profile.getVersionedUrl()), errorSummaryForSlicing(ei.getSliceInfo())));
             }
@@ -8622,15 +8847,16 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         if (ei.getSlice() != null && ei.getIndex() == last && ei.getSlice().getSlicing().getOrdered()) {
           bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() == null) || (ei.getSliceindex() >= lastSlice) || isXmlAttr, I18nConstants.VALIDATION_VAL_PROFILE_SLICEORDER, profile.getVersionedUrl(), ei.getName()));
         }
+        int previous = last;
         if (ei.getDefinition() == null || !isXmlAttr) {
           last = ei.getIndex();
           lastei = ei;
         }
         if (ei.getSlice() != null) {
           lastSlice = ei.getSliceindex();
-        } else {
+        } else if (ei.getIndex() != previous) {
           lastSlice = -1;
-        }
+        } // else it is content of the same slicing that is in no slice: the slices after it still have to follow the slices before it
       }
     }
     return problematicPaths;
@@ -8758,7 +8984,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean matchSlice(ValidationContext valContext, List<ValidationMessage> errors, List<ValidationMessage> sliceInfo, StructureDefinition profile, NodeStack stack,
     ElementDefinition slicer, List<ElementDefinition> slicerSlices, boolean unsupportedSlicing, List<String> problematicPaths, int sliceOffset, int i, StructureDefinition sd, ElementDefinition elementDefinition,
-    boolean childUnsupportedSlicing, ElementInfo elementInfo, BooleanHolder bh) {
+    boolean childUnsupportedSlicing, ElementInfo elementInfo, BooleanHolder bh, SliceTrial sliceTrial) {
     boolean match = false;
     if (slicer == null || slicer == elementDefinition) {
       String elementDefinitionName;
@@ -8768,16 +8994,17 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         elementDefinitionName = tail(elementDefinition.getPath());
       match = nameMatches(elementInfo.getName(), elementDefinitionName, elementDefinition);
     } else {
-      if (nameMatches(elementInfo.getName(), tail(elementDefinition.getPath()), elementDefinition))
+      // the default slice has no values for the discriminators, and nothing is matched to it: see assignDefaultSlice 
+      if (!isDefaultSlice(elementDefinition) && nameMatches(elementInfo.getName(), tail(elementDefinition.getPath()), elementDefinition))
         try {
           ElementDefinition resliced = reslicedSlice(slicerSlices, elementDefinition);
           if (resliced == null) {
-            match = sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), slicer, slicerSlices, elementDefinition, profile, errors, sliceInfo, stack, profile);
+            match = sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), slicer, slicerSlices, elementDefinition, profile, errors, sliceInfo, stack, profile, sliceTrial, elementInfo);
           } else {
             // a reslice (phone/work) of a slice that says how it is resliced: the element has to be in that slice (phone), which was
             // decided by the discriminators of its slicer, and then it's matched by the discriminators of that slice 
             match = isInSlice(elementInfo.getDefinition(), resliced) && 
-                sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), resliced, reslicesOf(slicerSlices, resliced), elementDefinition, profile, errors, sliceInfo, stack, profile);
+                sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), resliced, reslicesOf(slicerSlices, resliced), elementDefinition, profile, errors, sliceInfo, stack, profile, sliceTrial, elementInfo);
           }
           if (match) {
             elementInfo.setSlice(slicer);
@@ -8831,6 +9058,136 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       problematicPaths.add(elementDefinition.getPath());
     }
     return unsupportedSlicing;
+  }
+
+  /**
+   * for content that is in no slice, where the slicing is openAtEnd: true if nothing after it is in a slice of that
+   * slicing. Content that is in no slice is only allowed at the end
+   */
+  private boolean isAfterTheSlices(List<ElementInfo> children, ElementInfo ei) {
+    boolean after = false;
+    for (ElementInfo t : children) {
+      if (t == ei) {
+        after = true;
+      } else if (after && t.getSlice() == ei.getDefinition()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * What it takes to check an element against a slice while the slices are being matched (see conformsToSlice): what
+   * validateElement was given for the element that the slicing is in
+   */
+  private static class SliceTrial {
+    private final ElementDefinition definition;
+    private final Element resource;
+    private final Element parent;
+    private final String actualType;
+    private final boolean inCodeableConcept;
+    private final boolean checkDisplayInContext;
+    private final String extensionUrl;
+    private final ResourcePercentageLogger pct;
+    private final ValidationMode mode;
+
+    SliceTrial(ElementDefinition definition, Element resource, Element parent, String actualType, boolean inCodeableConcept, boolean checkDisplayInContext, String extensionUrl, ResourcePercentageLogger pct, ValidationMode mode) {
+      this.definition = definition;
+      this.resource = resource;
+      this.parent = parent;
+      this.actualType = actualType;
+      this.inCodeableConcept = inCodeableConcept;
+      this.checkDisplayInContext = checkDisplayInContext;
+      this.extensionUrl = extensionUrl;
+      this.pct = pct;
+      this.mode = mode;
+    }
+  }
+
+  /**
+   * A slicing doesn't have to have a discriminator. Without one, the only way to tell which slice an element is in is to
+   * check it against the slice: it is in the slice if it meets all the rules of the slice, and of everything in it. (The
+   * specification says so, and that this is hard to do, and so discouraged.) 
+   * 
+   * The element is checked against the slice as it would be if it had been matched to it, into a list of its own. If that
+   * has no errors, it's in the slice. This is done on the element itself, so it records that the element was checked 
+   * against the slice whether or not it is in it, as trying an element against each of the profiles for a type does 
+   */
+  private boolean conformsToSlice(ValidationContext valContext, Element element, String path, ElementDefinition slicer, ElementDefinition slice, StructureDefinition profile, 
+      List<ValidationMessage> sliceInfo, NodeStack stack, SliceTrial sliceTrial, ElementInfo elementInfo) {
+    if (sliceTrial == null || elementInfo == null) {
+      return false;
+    }
+    ElementInfo trial = new ElementInfo(elementInfo.getName(), element, path, elementInfo.getCount());
+    trial.setDefinition(profile, slice);
+    List<ValidationMessage> trialErrors = new ArrayList<>();
+    checkChildByDefinition(valContext, trialErrors, profile, sliceTrial.definition, sliceTrial.resource, sliceTrial.parent, sliceTrial.actualType, stack, sliceTrial.inCodeableConcept, 
+        sliceTrial.checkDisplayInContext, trial, sliceTrial.extensionUrl, slice, false, sliceTrial.pct, sliceTrial.mode);
+    List<ValidationMessage> problems = new ArrayList<>();
+    for (ValidationMessage vm : trialErrors) {
+      if (vm.getLevel().ordinal() >= IssueSeverity.ERROR.ordinal()) {
+        problems.add(vm);
+      }
+    }
+    if (problems.isEmpty()) {
+      return true;
+    }
+    slicingHint(valContext.getFrame(), sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), 
+        context.formatMessage(I18nConstants.DOES_NOT_CONFORM_TO_SLICE_, slice.getSliceName(), errorSummaryForSlicing(problems)), 
+        context.formatMessage(I18nConstants.DOES_NOT_CONFORM_TO_SLICE_, slice.getSliceName(), errorSummaryForSlicingAsHtml(problems)), problems);
+    return false;
+  }
+
+  private static final String DEFAULT_SLICE_NAME = "@default";
+
+  /**
+   * The default slice: the slice with the name @default, which has the rules for the content that is in none of the other
+   * slices. It's only allowed when the slicing is closed, and it has no values for the discriminators
+   */
+  private boolean isDefaultSlice(ElementDefinition ed) {
+    return DEFAULT_SLICE_NAME.equals(ed.getSliceName());
+  }
+
+  private boolean isClosedSlicing(ElementDefinition slicer) {
+    return slicer != null && slicer.hasSlicing() && slicer.getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED;
+  }
+
+  /** the element that slice is a slice of: the last one before it in the list with the same path, that is not a slice */
+  private ElementDefinition slicerOf(List<ElementDefinition> list, ElementDefinition slice) {
+    ElementDefinition slicer = null;
+    for (ElementDefinition t : list) {
+      if (t == slice) {
+        break;
+      }
+      if (t.getPath().equals(slice.getPath()) && !t.hasSliceName()) {
+        slicer = t;
+      }
+    }
+    return slicer;
+  }
+
+  /**
+   * If the element is in none of the slices of a closed slicing, and the slicing has a default slice, it is in that slice.
+   * This is done once all the other slices have been matched. When the slicing isn't closed, the default slice is ignored
+   */
+  private void assignDefaultSlice(SourcedChildDefinitions childDefinitions, ElementInfo ei) {
+    ElementDefinition slicer = ei.getDefinition();
+    if (slicer == null || slicer.hasSliceName() || !isClosedSlicing(slicer)) {
+      return;
+    }
+    List<ElementDefinition> list = childDefinitions.getList();
+    int slicerIndex = list.indexOf(slicer);
+    for (int i = slicerIndex + 1; slicerIndex >= 0 && i < list.size(); i++) {
+      ElementDefinition t = list.get(i);
+      if (t.getPath().equals(slicer.getPath()) && isDefaultSlice(t)) {
+        ei.setDefinition(childDefinitions.getSource(), t);
+        ei.setSlice(slicer);
+        ei.setAdditionalSlice(false);
+        ei.setIndex(slicerIndex);
+        ei.setSliceindex(i - (slicerIndex + 1));
+        return;
+      }
+    }
   }
 
   /**

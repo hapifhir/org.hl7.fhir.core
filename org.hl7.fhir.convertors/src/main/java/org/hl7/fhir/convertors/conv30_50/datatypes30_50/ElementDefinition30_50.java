@@ -63,6 +63,9 @@ public class ElementDefinition30_50 {
       tgt.setFixed(ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().convertType(src.getFixed()));
     if (src.hasPattern())
       tgt.setPattern(ConversionContext30_50.INSTANCE.getVersionConvertor_30_50().convertType(src.getPattern()));
+    // the validator compares these with STU3 content, so the STU3 values are kept with them (and passed on from R5 to R6)
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.dstu3.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.addExample(convertElementDefinitionExampleComponent(t));
     if (src.hasMinValue())

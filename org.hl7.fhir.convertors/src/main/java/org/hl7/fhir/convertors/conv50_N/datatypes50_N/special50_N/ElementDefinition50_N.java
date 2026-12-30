@@ -58,6 +58,9 @@ public class ElementDefinition50_N {
       tgt.setOrderMeaningElement(org.hl7.fhir.convertors.conv50_N.datatypes50_N.primitive50_N.String50_N.convertString(src.getOrderMeaningElement()));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "fixed", tgt, tgt.getExtension());
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "pattern", tgt, tgt.getExtension());
+    // the validator compares these with content in the version they came from, so the values in that version are kept with them
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.getExampleList().add(convertElementDefinitionExampleComponent(t));
     org.hl7.fhir.convertors.conv50_N.datatypes50_N.special50_N.CrossVersionElements50_N.choiceToR6(src, src.getExtension(), src.fhirType(), "minValue", tgt, tgt.getExtension());

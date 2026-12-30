@@ -21,8 +21,7 @@
     self.setMin(getMin());
     self.setMax(getMax());
   }
- 
-  
+
   public String typeSummary() {
     CommaSeparatedStringBuilder b = new CommaSeparatedStringBuilder();
     for (TypeRefComponent tr : getTypeList()) {
@@ -195,3 +194,6 @@
     }
     return false;
   }
+
+  @Getter @Setter private Object sourcePattern;
+  @Getter @Setter private Object sourceFixed;

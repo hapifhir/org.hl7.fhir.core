@@ -65,6 +65,9 @@ public class ElementDefinition40_N {
     CrossVersionElements40_N.choiceToR6(src, src.getExtension(), src.fhirType(), "fixed", tgt, tgt.getExtension());
     // the types R4 and R6 allow differ: a value of a type the other version doesn't allow is an extension
     CrossVersionElements40_N.choiceToR6(src, src.getExtension(), src.fhirType(), "pattern", tgt, tgt.getExtension());
+    // the validator compares these with R4 content, so the R4 values are kept with them
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
     for (org.hl7.fhir.r4.model.ElementDefinition.ElementDefinitionExampleComponent t : src.getExample())
       tgt.addExample(convertElementDefinitionExampleComponent(t));
     // the types R4 and R6 allow differ: a value of a type the other version doesn't allow is an extension
