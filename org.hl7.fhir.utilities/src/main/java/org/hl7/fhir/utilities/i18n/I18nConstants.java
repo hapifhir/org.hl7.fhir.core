@@ -13,6 +13,10 @@ public class I18nConstants {
   public static final String ATTEMPT_TO_A_SLICE_AN_ELEMENT_THAT_DOES_NOT_REPEAT__FROM__IN_ = "Attempt_to_a_slice_an_element_that_does_not_repeat__from__in_";
   public static final String ATTEMPT_TO_CHANGE_SLICING = "ATTEMPT_TO_CHANGE_SLICING";
   public static final String SLICING_RESTATED_REDUNDANTLY = "SLICING_RESTATED_REDUNDANTLY";
+  public static final String SLICE_SLICING_WITHOUT_RESLICES = "SLICE_SLICING_WITHOUT_RESLICES";
+  public static final String SLICE_SLICING_WITHOUT_SLICER = "SLICE_SLICING_WITHOUT_SLICER";
+  public static final String SLICE_IMPLIED_NOT_FOUND = "SLICE_IMPLIED_NOT_FOUND";
+  public static final String SLICE_IMPLIED_NOT_KNOWN = "SLICE_IMPLIED_NOT_KNOWN";
   public static final String ATTEMPT_TO_REPLACE_ELEMENT_NAME_FOR_A_NONCHOICE_TYPE = "Attempt_to_replace_element_name_for_a_nonchoice_type";
   public static final String ATTEMPT_TO_USE_A_SNAPSHOT_ON_PROFILE__AS__BEFORE_IT_IS_GENERATED = "Attempt_to_use_a_snapshot_on_profile__as__before_it_is_generated";
   public static final String ATTEMPT_TO_USE_TERMINOLOGY_SERVER_WHEN_NO_TERMINOLOGY_SERVER_IS_AVAILABLE = "Attempt_to_use_Terminology_server_when_no_Terminology_server_is_available";
@@ -392,6 +396,7 @@ public class I18nConstants {
   public static final String FHIRPATH_UNKNOWN_TYPE = "FHIRPATH_UNKNOWN_TYPE";
   public static final String FHIRPATH_WRONG_PARAM_TYPE = "FHIRPATH_WRONG_PARAM_TYPE";
   public static final String FIXED_TYPE_CHECKS_DT_ADDRESS_LINE = "Fixed_Type_Checks_DT_Address_Line";
+  public static final String FIXED_TYPE_CHECKS_DT_COUNT = "Fixed_Type_Checks_DT_Count";
   public static final String FIXED_TYPE_CHECKS_DT_NAME_FAMILY = "Fixed_Type_Checks_DT_Name_Family";
   public static final String FIXED_TYPE_CHECKS_DT_NAME_GIVEN = "Fixed_Type_Checks_DT_Name_Given";
   public static final String FIXED_TYPE_CHECKS_DT_NAME_PREFIX = "Fixed_Type_Checks_DT_Name_Prefix";
@@ -622,6 +627,7 @@ public class I18nConstants {
   public static final String PROFILE_COMPLIES_WITH_MISSING = "PROFILE_COMPLIES_WITH_MISSING";
   public static final String PROFILE_COMPLIES_WITH_MISSING_ELEMENT = "PROFILE_COMPLIES_WITH_MISSING_ELEMENT";
   public static final String PROFILE_COMPLIES_WITH_NOT_VALID = "PROFILE_COMPLIES_WITH_NOT_VALID";
+  public static final String PROFILE_COMPLIES_WITH_NOT_COMPARABLE = "PROFILE_COMPLIES_WITH_NOT_COMPARABLE";
   public static final String PROFILE_COMPLIES_WITH_NO_VS = "PROFILE_COMPLIES_WITH_NO_VS";
   public static final String PROFILE_COMPLIES_WITH_NO_VS_EXP = "PROFILE_COMPLIES_WITH_NO_VS_EXP";
   public static final String PROFILE_COMPLIES_WITH_NO_VS_NO = "PROFILE_COMPLIES_WITH_NO_VS_NO";
@@ -786,6 +792,7 @@ public class I18nConstants {
   public static final String SD_ELEMENT_PATTERN_NO_FIXED = "SD_ELEMENT_PATTERN_NO_FIXED";
   public static final String SD_ELEMENT_PATTERN_WRONG_TYPE = "SD_ELEMENT_PATTERN_WRONG_TYPE";
   public static final String SD_ELEMENT_REASON_DERIVED = "SD_ELEMENT_REASON_DERIVED";
+  public static final String SD_ELEMENT_REASON_DERIVED_PATTERN = "SD_ELEMENT_REASON_DERIVED_PATTERN";
   public static final String SD_EXTENSION_COMPLIES_WITH_ERROR = "SD_EXTENSION_COMPLIES_WITH_ERROR";
   public static final String SD_EXTENSION_COMPLIES_WITH_UNKNOWN = "SD_EXTENSION_COMPLIES_WITH_UNKNOWN";
   public static final String SD_EXTENSION_COMPLIES_WITH_WARNING = "SD_EXTENSION_COMPLIES_WITH_WARNING";
@@ -1265,6 +1272,7 @@ public class I18nConstants {
   public static final String VALIDATION_VAL_PROFILE_NOSNAPSHOT = "Validation_VAL_Profile_NoSnapshot";
   public static final String VALIDATION_VAL_PROFILE_NOTALLOWED = "Validation_VAL_Profile_NotAllowed";
   public static final String VALIDATION_VAL_PROFILE_NOTSLICE = "Validation_VAL_Profile_NotSlice";
+  public static final String VALIDATION_VAL_PROFILE_NOTRESLICE = "Validation_VAL_Profile_NotReslice";
   public static final String VALIDATION_VAL_PROFILE_NOTYPE = "Validation_VAL_Profile_NoType";
   public static final String VALIDATION_VAL_PROFILE_NO_VALUE = "VALIDATION_VAL_PROFILE_NO_VALUE";
   public static final String VALIDATION_VAL_PROFILE_OTHER_VERSION = "VALIDATION_VAL_PROFILE_OTHER_VERSION";

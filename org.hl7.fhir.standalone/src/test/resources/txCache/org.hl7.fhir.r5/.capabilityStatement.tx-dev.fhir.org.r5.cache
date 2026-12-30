@@ -35,7 +35,7 @@
     "url" : "http://hl7.org/fhir/uv/application-feature/StructureDefinition/feature"
   }],
   "url" : "https://tx-dev.fhir.org/r5/CapabilityStatement/tx",
-  "version" : "5.0.0-1.2.5",
+  "version" : "5.0.0-1.2.6-snapshot",
   "name" : "FHIRTerminologyServer",
   "title" : "FHIR Terminology Server",
   "status" : "active",
@@ -50,8 +50,8 @@
   "instantiates" : ["http://hl7.org/fhir/CapabilityStatement/terminology-server"],
   "software" : {
     "name" : "FHIRsmith",
-    "version" : "1.2.5",
-    "releaseDate" : "2026-12-27"
+    "version" : "1.2.6-snapshot",
+    "releaseDate" : "2026-12-29T18:42:44.938Z"
   },
   "implementation" : {
     "description" : "FHIR Server running at https://tx-dev.fhir.org/r5",

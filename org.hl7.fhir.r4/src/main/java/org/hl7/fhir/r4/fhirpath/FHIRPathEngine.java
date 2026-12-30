@@ -8616,7 +8616,8 @@ public class FHIRPathEngine {
     boolean okToNotResolve = false;
 
     if (expr.getKind() == Kind.Name) {
-      if (element.getElement().hasSlicing()) {
+      // a slice that has a slicing is resliced: the slicing is for its reslices, and the slice is still the element to look in
+      if (element.getElement().hasSlicing() && !element.getElement().hasSliceName()) {
         ElementDefinition slice = pickMandatorySlice(sd, element.getElement());
         if (slice == null) {
           throw makeException(frame, expr, I18nConstants.FHIRPATH_DISCRIMINATOR_NAME_ALREADY_SLICED, element.getElement().getId());
@@ -8639,7 +8640,7 @@ public class FHIRPathEngine {
           childDefinitions = profileUtilities.getChildMap(sd, sd.getSnapshot().getElementFirstRep());
         }
         for (ElementDefinition t : childDefinitions) {
-          if (tailMatches(t, expr.getName()) && !t.hasSlicing()) { // GG: slicing is a problem here. This is for an exetnsion with a fixed value (type slicing) 
+          if (tailMatches(t, expr.getName()) && (!t.hasSlicing() || t.hasSliceName())) { // not the slicer. A slice that has a slicing is resliced, and it's a slice like any other; // GG: slicing is a problem here. This is for an exetnsion with a fixed value (type slicing) 
             focus = new TypedElementDefinition(t);
             break;
           }

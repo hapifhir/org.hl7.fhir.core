@@ -58,6 +58,13 @@ public class FhirSettingsPOJO {
   private Boolean ignoreDefaultPackageServers;
 
   /**
+   * How many threads a tool may use for work that it can do in parallel, when the user doesn't say on the command
+   * line: a whole number of 0 or more, or "*" to let the tool choose. In the file this is either a JSON number or
+   * a string. Used by the IG publisher (see its -threads and -threaded parameters).
+   */
+  private String threads;
+
+  /**
    * This globally turns off the following:
    *   * requiring all web access to be via https protocol
    *   * preventing access to private and non-public servers
@@ -95,6 +102,7 @@ public class FhirSettingsPOJO {
       .txFhirLocal(overlay(a.getTxFhirLocal(), b.getTxFhirLocal()))
       .txEcosystem(overlay(a.getTxEcosystem(), b.getTxEcosystem()))
       .ignoreDefaultPackageServers(overlay(a.getIgnoreDefaultPackageServers(), b.getIgnoreDefaultPackageServers()))
+      .threads(overlay(a.getThreads(), b.getThreads()))
       .ssrfProtectionEnabled(overlay(a.getSsrfProtectionEnabled(), b.getSsrfProtectionEnabled()))
       .servers(concat(a.getServers(), b.getServers()))
       .certificateSources(concat(a.getCertificateSources(), b.getCertificateSources()))

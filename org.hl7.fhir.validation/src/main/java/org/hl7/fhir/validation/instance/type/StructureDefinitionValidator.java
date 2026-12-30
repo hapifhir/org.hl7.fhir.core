@@ -749,7 +749,7 @@ public class StructureDefinitionValidator extends BaseValidator {
           Element fixed = element.getNamedChild("fixed");
           if (fixed != null) {
             NodeStack fn = stack.push(fixed, 0, null, null);            
-            if (rule(valContext.getFrame(), errors, "2024-03-26", IssueType.INVALID, fn, fixed.fhirType().equals(ed.getFixed().fhirType()), I18nConstants.SD_ELEMENT_FIXED_WRONG_TYPE, fixed.fhirType(), ed.getFixed().fhirType())) {
+            if (rule(valContext.getFrame(), errors, "2024-03-26", IssueType.INVALID, fn, fixed.fhirType().equals(ed.getFixed().fhirType()), I18nConstants.SD_ELEMENT_FIXED_WRONG_TYPE, ed.getFixed().fhirType(), fixed.fhirType())) {
               ok = ((org.hl7.fhir.validation.instance.InstanceValidator) parent).checkFixedValue(valContext.getFrame(), errors, path, fixed, ed.getFixed(), base.getVersionedUrl(), "fixed", element, false, context.formatMessage(I18nConstants.SD_ELEMENT_REASON_DERIVED, base.getVersionedUrl())) && ok;
 
             } else {
@@ -757,15 +757,13 @@ public class StructureDefinitionValidator extends BaseValidator {
             }
           }
         } else {
-          Element pattern = element.getNamedChild("pattern");
-          if (pattern != null) {
-            NodeStack fn = stack.push(pattern, 0, null, null);  
-            if (rule(valContext.getFrame(), errors, "2024-03-26", IssueType.INVALID, fn, ed.hasFixed(), I18nConstants.SD_ELEMENT_PATTERN_NO_FIXED, pattern.fhirType())) {
-              if (rule(valContext.getFrame(), errors, "2024-03-26", IssueType.INVALID, fn, pattern.fhirType().equals(ed.getFixed().fhirType()), I18nConstants.SD_ELEMENT_PATTERN_WRONG_TYPE, pattern.fhirType(), ed.getFixed().fhirType())) {
-                ok = ((org.hl7.fhir.validation.instance.InstanceValidator) parent).checkFixedValue(valContext.getFrame(), errors, path, pattern, ed.getFixed(), base.getVersionedUrl(), "pattern", element, true, context.formatMessage(I18nConstants.SD_ELEMENT_REASON_DERIVED, base.getVersionedUrl())) && ok;
-              } else {
-                ok = false;
-              }
+          // the base has a pattern: this element can repeat it, add to it, or have a fixed value that contains it 
+          String vname = element.hasChild("pattern", false) ? "pattern" : "fixed";
+          Element value = element.getNamedChild(vname, false);
+          if (value != null) {
+            NodeStack fn = stack.push(value, 0, null, null);  
+            if (rule(valContext.getFrame(), errors, "2024-03-26", IssueType.INVALID, fn, value.fhirType().equals(ed.getPattern().fhirType()), I18nConstants.SD_ELEMENT_PATTERN_WRONG_TYPE, ed.getPattern().fhirType(), value.fhirType())) {
+              ok = ((org.hl7.fhir.validation.instance.InstanceValidator) parent).checkFixedValue(valContext.getFrame(), errors, path, value, ed.getPattern(), base.getVersionedUrl(), vname, element, true, context.formatMessage(I18nConstants.SD_ELEMENT_REASON_DERIVED_PATTERN, base.getVersionedUrl())) && ok;
             } else {
               ok = false;
             }
@@ -922,20 +920,20 @@ public class StructureDefinitionValidator extends BaseValidator {
       }
       cc++;
     }    
+    // the prohibitions on defaultValue[x], fixed[x], pattern[x], minValue[x] and maxValue[x] in the interpretation table are not enforced (FHIR-60569)
     if (snapshot) {
       if (constraint) {
         if (path.contains(".")) {
           // nothing
         } else {
-          ok = prohibited(valContext.getFrame(), errors, stack, "constraint", element, "sliceName", "slicing", "requirements", "nameReference", "defaultValue", "meaningWhenMissing", "fixed", "pattern", "example", "minValue", "maxValue", "maxLength") && ok;
+          ok = prohibited(valContext.getFrame(), errors, stack, "constraint", element, "sliceName", "slicing", "requirements", "nameReference", "meaningWhenMissing", "example", "maxLength") && ok;
         }
       } else {
         if (path.contains(".")) {
           ok = required(valContext.getFrame(), errors, stack,  "specialization", element, "min", "max") && ok;
-          ok = prohibited(valContext.getFrame(), errors, stack,  "specialization", element, "sliceName", /* allowed in element on .extension "slicing", */
-              "fixed", "pattern", "minValue", "maxValue") && ok; // "maxLength" - was prohibited, but it's used like this in the core spec.
+          ok = prohibited(valContext.getFrame(), errors, stack,  "specialization", element, "sliceName" /* allowed in element on .extension "slicing", */) && ok; // "maxLength" - was prohibited, but it's used like this in the core spec.
         } else {
-          ok = prohibited(valContext.getFrame(), errors, stack,  "specialization", element, "sliceName", "slicing", "requirements", "nameReference", "defaultValue", "fixed", "pattern", "example", "minValue", "maxValue"/*, "maxLength"*/) && ok;
+          ok = prohibited(valContext.getFrame(), errors, stack,  "specialization", element, "sliceName", "slicing", "requirements", "nameReference", "example"/*, "maxLength"*/) && ok;
         }      
       }
     }

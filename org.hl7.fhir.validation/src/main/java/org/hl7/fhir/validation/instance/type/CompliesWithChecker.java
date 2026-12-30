@@ -10,6 +10,7 @@ import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.utilities.TerminologyUtilities;
 import org.hl7.fhir.model.utilities.ValueSetUtilities;
 import org.hl7.fhir.services.client.ITerminologyClientN;
+import org.hl7.fhir.services.conformance.profile.TypeProfileRootMerger;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.terminology.ExpansionOptions;
 import org.hl7.fhir.services.terminology.ITerminologyClientManager;
@@ -470,18 +471,14 @@ public class CompliesWithChecker {
       }
     }
     if (authority.hasMinValue()) {
-      if (notGreaterThan(authority.getMinValue(), claimee.getMinValue())) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "minValue", describeValue(authority.getMinValue()), describeValue(claimee.getMinValue()),claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "minValue", authority.getMinValue(), claimee.getMinValue(), false, claimee.getId());
     }
     if (authority.hasMaxValue()) {
-      if (notLessThan(authority.getMaxValue(), claimee.getMaxValue())) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxValue", describeValue(authority.getMaxValue()), describeValue(claimee.getMaxValue()),claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "maxValue", authority.getMaxValue(), claimee.getMaxValue(), true, claimee.getId());
     }
     if (authority.hasMaxLength()) {
-      if (authority.getMaxLength() < claimee.getMaxLength()) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", Integer.toString(authority.getMaxLength()), Integer.toString(claimee.getMaxLength()),claimee.getId()), IssueSeverity.ERROR));
+      if (!claimee.hasMaxLength() || authority.getMaxLength() < claimee.getMaxLength()) {
+        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxLength", Integer.toString(authority.getMaxLength()), claimee.hasMaxLength() ? Integer.toString(claimee.getMaxLength()) : null, claimee.getId()), IssueSeverity.ERROR));
       }
     }
     if (authority.hasMustHaveValue()) {
@@ -625,41 +622,20 @@ public class CompliesWithChecker {
     return false;
   }
 
-  private boolean notLessThan(DataType v1, DataType v2) {
-    if (v2 == null) {
-      return true;
+  /**
+   * A profile that claims to comply with another has to be at least as strict as it. So it's an error if the claimee has 
+   * no limit, or a limit that allows more than the limit of the authority does (a lower minimum, or a higher maximum).
+   * If the two limits can't be compared (e.g. quantities with different units), the claim can't be checked: a warning   
+   */
+  private void checkLimit(List<ValidationMessage> messages, String claimeePath, String name, DataType authority, DataType claimee, boolean max, String claimeeId) {
+    Integer c = claimee == null ? null : TypeProfileRootMerger.compareValues(claimee, authority);
+    if (claimee != null && c == null) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_COMPARABLE, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.WARNING));
+    } else if (claimee == null || (max ? c > 0 : c < 0)) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.ERROR));
     }
-    if (!v1.fhirType().equals(v2.fhirType())) {
-      return true;
-    }
-    switch (v1.fhirType()) {
-    case "date" :
-    case "dateTime":
-    case "instant":
-      return !((DateTimeType) v1).before((DateTimeType) v2);
-    case "time":
-      return v1.primitiveValue().compareTo(v2.primitiveValue()) >= 0;
-    case "decimal":
-      return ((DecimalType) v1).compareTo((DecimalType) v2) >= 0;
-    case "integer":
-    case "integer64":
-    case "positiveInt":
-    case "unsignedInt":
-      int i1 = Integer.parseInt(v1.toString());
-      int i2 = Integer.parseInt(v2.toString());
-      return i1 >= i2; 
-    case "Quantity":
-      Quantity q1 = (Quantity) v1;
-      Quantity q2 = (Quantity) v2;
-      
-    default: 
-      return true;
-    }
-  }
-
-  private boolean notGreaterThan(DataType minValue, DataType minValue2) {
-    // TODO Auto-generated method stub
-    return false;
   }
 
   private boolean hasType(TypeRefComponent tr, List<TypeRefComponent> types) {

@@ -8,10 +8,10 @@ import org.hl7.fhir.r5.context.IWorkerContext;
 import org.hl7.fhir.r5.extensions.ExtensionDefinitions;
 import org.hl7.fhir.r5.extensions.ExtensionUtilities;
 import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.BaseDateTimeType;
 import org.hl7.fhir.r5.model.CanonicalType;
 import org.hl7.fhir.r5.model.CodeType;
 import org.hl7.fhir.r5.model.DataType;
-import org.hl7.fhir.r5.model.DateTimeType;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionSlicingComponent;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent;
@@ -26,11 +26,18 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.Stack;
 
 /**
@@ -57,6 +64,17 @@ public class SnapshotGenerationPreProcessor {
   }
 
   public void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal) {
+    process(diff, srcOriginal, new ArrayList<String>());
+  }
+
+  /**
+   * as process(diff, srcOriginal), and also adds the elements for inherited slices that the differential has rules inside
+   * of, but no element for (see insertImpliedSliceElements)
+   * 
+   * @param base the profile that the snapshot is generated from, with its snapshot
+   */
+  public void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal, StructureDefinition base) {
+    insertImpliedSliceElements(diff.getElement(), base);
     process(diff, srcOriginal, new ArrayList<String>());
   }
 
@@ -88,6 +106,114 @@ public class SnapshotGenerationPreProcessor {
     }
   }
   
+  /**
+   * The differential can be sparse: a rule for something in a slice (Patient.identifier:a.value) doesn't have to come after
+   * an element for the slice itself (Patient.identifier:a). The rest of the snapshot generation works out what an element
+   * belongs to from its path and from the slice elements before it, so without the slice element, the rule was applied to
+   * the unsliced element (Patient.identifier.value) - to all the repetitions, and not to the slice.
+   * 
+   * So the element for the slice is added here, to the working copy of the differential, with nothing but its id, path and
+   * slice name. That is only done for a slice that the snapshot of the base has, by its id: an element like that has nothing
+   * to define a new slice with. Anything else is left as it was - profiles in use have rules for content in slices that are
+   * not defined anywhere, or that are defined in the profile of a type, and they are not changed by this. The element is
+   * marked, and it's an error if it is taken for a new slice all the same (see ProfilePathProcessor, SLICE_IMPLIED_NOT_FOUND).
+   * 
+   * This goes by the ids, and only where the id and the path of the element agree, name by name
+   */
+  private void insertImpliedSliceElements(List<ElementDefinition> list, StructureDefinition base) {
+    Map<String, ElementDefinition> baseIds = new HashMap<>();
+    for (ElementDefinition ed : base.getSnapshot().getElement()) {
+      if (ed.hasId()) {
+        baseIds.put(ed.getId(), ed);
+      }
+    }
+    if (baseIds.isEmpty()) {
+      return; // a snapshot with no ids (they are not required): there's nothing to go by, and nothing to say
+    }
+    Set<String> reported = new HashSet<>();
+    Set<ElementDefinition> added = Collections.newSetFromMap(new IdentityHashMap<>());
+    int i = 0;
+    int index = 0; // of the element in the differential of the profile, which doesn't have the elements added here 
+    while (i < list.size()) {
+      ElementDefinition implied = impliedSliceElement(list, list.get(i));
+      if (implied != null && !baseIds.containsKey(implied.getId())) {
+        // nothing is changed for this one, but its id says something that isn't so, and the profile is told
+        if (reported.add(implied.getId())) {
+          utils.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, "StructureDefinition.differential.element["+index+"]", 
+              context.formatMessage(I18nConstants.SLICE_IMPLIED_NOT_KNOWN, list.get(i).getId(), implied.getId(), base.getVersionedUrl()), ValidationMessage.IssueSeverity.WARNING));
+        }
+        implied = null;
+      }
+      if (implied == null) {
+        if (!added.contains(list.get(i))) {
+          index++;
+        }
+        i++;
+      } else {
+        if (baseIds.get(implied.getId()).hasExtension(ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE)) {
+          // the base has this slice because the snapshot generator added it, for a type that the slices didn't cover. Those
+          // aren't inherited as such: this profile makes the type slice itself, from this element, as it would if it had it
+          implied.clearUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE);
+        }
+        added.add(implied);
+        list.add(i, implied); // and then this one is looked at, for a slice inside a slice
+      }
+    }
+  }
+
+  /**
+   * the element for the first slice that the id of the element is inside, that has no element in the list, if there is one
+   */
+  private ElementDefinition impliedSliceElement(List<ElementDefinition> list, ElementDefinition ed) {
+    if (!ed.hasId() || !ed.hasPath() || !ed.getId().contains(":")) {
+      return null;
+    }
+    String id = ed.getId();
+    String path = ed.getPath();
+    int idPos = 0;
+    int pathPos = 0;
+    while (true) {
+      int idEnd = id.indexOf('.', idPos);
+      int pathEnd = path.indexOf('.', pathPos);
+      if (idEnd < 0 || pathEnd < 0) {
+        return null; // the last name: the element itself, or the id and the path don't have the same number of names
+      }
+      String idName = id.substring(idPos, idEnd);
+      String pathName = path.substring(pathPos, pathEnd);
+      int colon = idName.indexOf(':');
+      if (!(colon < 0 ? idName : idName.substring(0, colon)).equals(pathName)) {
+        return null; // the id doesn't follow the path
+      }
+      if (colon >= 0) {
+        String sliceId = id.substring(0, idEnd);
+        String slicePath = path.substring(0, pathEnd);
+        String sliceName = idName.substring(colon + 1);
+        if (sliceName.isEmpty()) {
+          return null;
+        }
+        if (!hasSliceElement(list, sliceId, slicePath, sliceName)) {
+          ElementDefinition slice = new ElementDefinition();
+          slice.setId(sliceId);
+          slice.setPath(slicePath);
+          slice.setSliceName(sliceName);
+          slice.setUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE, true);
+          return slice;
+        }
+      }
+      idPos = idEnd + 1;
+      pathPos = pathEnd + 1;
+    }
+  }
+
+  private boolean hasSliceElement(List<ElementDefinition> list, String id, String path, String sliceName) {
+    for (ElementDefinition t : list) {
+      if (id.equals(t.getId()) || (!t.hasId() && path.equals(t.getPath()) && sliceName.equals(t.getSliceName()))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private StructureDefinition shallowClone(StructureDefinition src, StructureDefinitionDifferentialComponent diff) {
     StructureDefinition sd = new StructureDefinition();
     sd.setUrl(src.getUrl());
@@ -578,9 +704,13 @@ public class SnapshotGenerationPreProcessor {
       }
       return isLower(vurl, path, property+".value", q1.getValueElement(), q2.getValueElement());
     } else if (v1.isDateTime() && v2.isDateTime()) {
-      DateTimeType d1 = (DateTimeType) v1;
-      DateTimeType d2 = (DateTimeType) v2;
-      return d1.before(d2);      
+      // a date, a dateTime or an instant
+      Date d1 = ((BaseDateTimeType) v1).getValue();
+      Date d2 = ((BaseDateTimeType) v2).getValue();
+      if (d1 == null || d2 == null) {
+        throw new FHIRException(context.formatMessage(I18nConstants.SD_ADDITIONAL_BASE_INCOMPATIBLE_VALUES, vurl, path+"."+property, v1.primitiveValue(), v2.primitiveValue()));
+      }
+      return d1.before(d2);
     } else if (Utilities.isDecimal(v1.primitiveValue(), true) && Utilities.isDecimal(v2.primitiveValue(), true)) {
       BigDecimal d1 = new BigDecimal(v1.primitiveValue());
       BigDecimal d2 = new BigDecimal(v2.primitiveValue());

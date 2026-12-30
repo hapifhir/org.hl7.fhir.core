@@ -760,7 +760,7 @@ public class ProfileUtilities {
 
         // we actually delegate the work to a subroutine so we can re-enter it with a different cursors
         StructureDefinitionDifferentialComponent diff = cloneDiff(derived.getDifferential()); // we make a copy here because we're sometimes going to hack the differential while processing it. Have to migrate user data back afterwards
-        new SnapshotGenerationPreProcessor(this).process(diff, derived);
+        new SnapshotGenerationPreProcessor(this).process(diff, derived, base);
         
         StructureDefinitionSnapshotComponent baseSnapshot  = base.getSnapshot();
         if (derived.getDerivation() == TypeDerivationRule.SPECIALIZATION) {
@@ -829,6 +829,7 @@ public class ProfileUtilities {
           }
         }
         setIds(derived, false);
+        checkSliceSlicings(derived); // after the ids are set: it goes by them
 
           log.debug("Differential: ");
           int debugPad = 0;
@@ -1413,6 +1414,45 @@ public class ProfileUtilities {
       return false;
     }
     return true;
+  }
+
+  /**
+   * A slice can have a slicing of its own, that says how the slice is resliced (phone, with phone/work and phone/home). If
+   * this profile gives a slice a slicing, and the slice has no reslices, here or inherited, the slicing has no effect: it
+   * doesn't change the slicing that the slice is part of, which is what was probably meant. So there's a warning.
+   * A slicing that only restates the slicing of the slicer isn't kept in the snapshot, so it isn't seen here
+   */
+  private void checkSliceSlicings(StructureDefinition derived) {
+    List<ElementDefinition> list = derived.getSnapshot().getElementList();
+    for (int i = 0; i < list.size(); i++) {
+      ElementDefinition slice = list.get(i);
+      if (slice.hasSliceName() && slice.hasSlicing() && slice.hasId()) {
+        int diffIndex = -1;
+        List<ElementDefinition> diff = derived.getDifferential().getElementList();
+        for (int j = 0; j < diff.size(); j++) {
+          if (slice.getId().equals(diff.get(j).getId()) && diff.get(j).hasSlicing()) {
+            diffIndex = j;
+          }
+        }
+        boolean resliced = false;
+        for (int j = i + 1; j < list.size() && list.get(j).getPath().startsWith(slice.getPath()); j++) {
+          if (list.get(j).getPath().equals(slice.getPath()) && list.get(j).hasSliceName() && list.get(j).getSliceName().startsWith(slice.getSliceName() + "/")) {
+            resliced = true;
+          }
+        }
+        ElementDefinition slicer = null;
+        for (int j = i - 1; j >= 0 && slicer == null; j--) {
+          if (list.get(j).getPath().equals(slice.getPath()) && !list.get(j).hasSliceName()) {
+            slicer = list.get(j);
+          }
+        }
+        if (diffIndex >= 0 && !resliced && slicer != null && slicer.hasSlicing()) {
+          addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, "StructureDefinition.differential.element[" + diffIndex + "]",
+              context.formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_RESLICES, slicer.getId(), summarizeSlicing(slicer.getSlicing()), slice.getId(), summarizeSlicing(slice.getSlicing()), slice.getSliceName()),
+              IssueSeverity.WARNING));
+        }
+      }
+    }
   }
 
   private void checkGroupConstraints(StructureDefinition derived) {
@@ -3008,7 +3048,38 @@ public class ProfileUtilities {
       // e.g. a uri and a canonical with the same value
       return Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue());
     }
-    return v1.equalsDeep(v2);
+    return sameValueDeep(v1, v2);
+  }
+
+  /**
+   * true if the two values have the same content: the same type, the same primitive values as they are written 
+   * (so 2020 and 2020-01-01 are different, which they aren't for equalsDeep), and the same children in the same order 
+   */
+  private boolean sameValueDeep(Base v1, Base v2) {
+    if (!v1.fhirType().equals(v2.fhirType())) {
+      return false;
+    }
+    if (v1.isPrimitive() && !Utilities.stringsEqual(v1.primitiveValue(), v2.primitiveValue())) {
+      return false;
+    }
+    List<org.hl7.fhir.model.Property> c1 = v1.getChildren();
+    List<org.hl7.fhir.model.Property> c2 = v2.getChildren();
+    if (c1.size() != c2.size()) {
+      return false;
+    }
+    for (int i = 0; i < c1.size(); i++) {
+      List<Base> l1 = c1.get(i).getValues();
+      List<Base> l2 = c2.get(i).getValues();
+      if (l1.size() != l2.size()) {
+        return false;
+      }
+      for (int j = 0; j < l1.size(); j++) {
+        if (!sameValueDeep(l1.get(j), l2.get(j))) {
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /**
@@ -3035,7 +3106,8 @@ public class ProfileUtilities {
         for (Base pv : pp.getValues()) {
           boolean found = false;
           for (Base vv : vp.getValues()) {
-            if (meetsPattern(vv, pv)) {
+            // the type matters for a choice: valueCode 'a' doesn't meet a pattern of valueString 'a'
+            if (pv.fhirType().equals(vv.fhirType()) && meetsPattern(vv, pv)) {
               found = true;
               break;
             }
