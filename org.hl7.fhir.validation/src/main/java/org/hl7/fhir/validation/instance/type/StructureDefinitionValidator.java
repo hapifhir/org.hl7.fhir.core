@@ -217,8 +217,9 @@ public class StructureDefinitionValidator extends BaseValidator {
         // the differential's elements by id, for the snapshot's checks. null when there's no differential: an empty
         // map is a differential whose elements have no ids
         Map<String, Element> diffById = new HashMap<>();
+        Set<String> badSlicings = new HashSet<>(); // see noteBadSlicing
         for (Element differential : differentials) {
-          ok = validateElementList(valContext, errors, differential, stack.push(differential, -1, null, null), false, snapshots.size() > 0, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, null) && ok;
+          ok = validateElementList(valContext, errors, differential, stack.push(differential, -1, null, null), false, snapshots.size() > 0, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, null, badSlicings) && ok;
           for (Element de : differential.getChildrenByName("element")) {
             String id = de.getNamedChildValue("id", false);
             if (id != null) {
@@ -227,11 +228,11 @@ public class StructureDefinitionValidator extends BaseValidator {
           }
         }
         for (Element snapshotE : snapshots) {
-          ok = validateElementList(valContext, errors, snapshotE, stack.push(snapshotE, -1, null, null), true, true, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, differentials.isEmpty() ? null : diffById) && ok;
+          ok = validateElementList(valContext, errors, snapshotE, stack.push(snapshotE, -1, null, null), true, true, sd, typeName, logical, constraint, src.getNamedChildValue("type", false), src.getNamedChildValue("url", false), src.getNamedChildValue("version", false), src.getNamedChildValue("type", false), base, experimental, differentials.isEmpty() ? null : diffById, badSlicings) && ok;
         }
         if (!(differentials.isEmpty() && snapshots.isEmpty())) {
           ok = checkPossibleValues(valContext.getFrame(), errors, sd, stack.push(snapshots.isEmpty() ? differentials.get(0) : snapshots.get(0), -1, null, null)) && ok;
-          ok = checkSlicing(valContext.getFrame(), errors, sd, stack.push(snapshots.isEmpty() ? differentials.get(0) : snapshots.get(0), -1, null, null)) && ok;
+          ok = checkSlicing(valContext.getFrame(), errors, sd, stack.push(snapshots.isEmpty() ? differentials.get(0) : snapshots.get(0), -1, null, null), badSlicings) && ok;
         }
         // a profile on Observation that fixes a LOINC code: check what it allows against what LOINC says
         if (constraint && "Observation".equals(typeName) && sd.hasSnapshot()) {
@@ -643,20 +644,28 @@ public class StructureDefinitionValidator extends BaseValidator {
     }
   }
 
+  /** the slicing on this element has a discriminator that isn't valid. That's reported, and the slices aren't checked against it (see checkSliceGroup) */
+  private void noteBadSlicing(Set<String> badSlicings, Element element) {
+    String id = element.getNamedChildValue("id", false);
+    if (id != null) {
+      badSlicings.add(id);
+    }
+  }
+
   private boolean validateElementList(ValidationContext valContext, List<ValidationMessage> errors, Element elementList, NodeStack stack, boolean snapshot, boolean hasSnapshot, StructureDefinition sd, String typeName, boolean logical, boolean constraint, String rootPath, 
-      String profileUrl, String profileVersion, String profileType, StructureDefinition base, boolean experimental, Map<String, Element> diffById) {
+      String profileUrl, String profileVersion, String profileType, StructureDefinition base, boolean experimental, Map<String, Element> diffById, Set<String> badSlicings) {
     Map<String, SourcedInvariant> invariantMap = new HashMap<>();
     boolean ok = true;
     List<Element> elements = elementList.getChildrenByName("element");
     int cc = 0;
     for (Element element : elements) {
-      ok = validateElementDefinition(valContext, errors, elements, element, stack.push(element, cc, null, null), snapshot, hasSnapshot, sd, typeName, logical, constraint, invariantMap, rootPath, profileUrl, profileVersion, profileType, base, experimental, diffById) && ok;
+      ok = validateElementDefinition(valContext, errors, elements, element, stack.push(element, cc, null, null), snapshot, hasSnapshot, sd, typeName, logical, constraint, invariantMap, rootPath, profileUrl, profileVersion, profileType, base, experimental, diffById, badSlicings) && ok;
       cc++;
     }    
     return ok;
   }
 
-  private boolean validateElementDefinition(ValidationContext valContext, List<ValidationMessage> errors, List<Element> elements, Element element, NodeStack stack, boolean snapshot, boolean hasSnapshot, StructureDefinition sd, String typeName, boolean logical, boolean constraint, Map<String, SourcedInvariant> invariantMap, String rootPath, String profileUrl, String profileVersion, String profileType, StructureDefinition base, boolean experimental, Map<String, Element> diffById) {
+  private boolean validateElementDefinition(ValidationContext valContext, List<ValidationMessage> errors, List<Element> elements, Element element, NodeStack stack, boolean snapshot, boolean hasSnapshot, StructureDefinition sd, String typeName, boolean logical, boolean constraint, Map<String, SourcedInvariant> invariantMap, String rootPath, String profileUrl, String profileVersion, String profileType, StructureDefinition base, boolean experimental, Map<String, Element> diffById, Set<String> badSlicings) {
     boolean ok = true;
     boolean typeMustSupport = false;
     String path = element.getNamedChildValue("path", false);
@@ -725,9 +734,11 @@ public class StructureDefinitionValidator extends BaseValidator {
               TypeDetails eval = fpe.checkOnTypes(null, fpFrame, "Resource", tn, td, fpe.parse(fpFrame, pathExp), warnings, true); // appInfo must be null (or a ValidationContext): there are no external constants in discriminator paths
               if (eval.isEmpty()) {
                 ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_NOT_VALID, pathExp, path) && ok;
+                noteBadSlicing(badSlicings, element);
               } 
             } catch (Exception e) {
                 ok = rule(valContext.getFrame(), errors, "2024-11-06", IssueType.INVALID, dStack, false, I18nConstants.SD_PATH_ERROR, pathExp, path, e.getMessage()) && ok;
+                noteBadSlicing(badSlicings, element);
             }
           }
         }
@@ -1021,7 +1032,20 @@ public class StructureDefinitionValidator extends BaseValidator {
     return ok;
   }
 
-  private static final String DEFAULT_SLICE_NAME = "@default";
+  private static final String DEFAULT_SLICE_NAME = org.hl7.fhir.validation.instance.InstanceValidator.DEFAULT_SLICE_NAME;
+  private static final String SLICE_RULE_DATE = "2026-12-30";
+
+  /** what the checks on the slices in a snapshot work with */
+  private static class SliceChecks {
+    private ValidationFrame frame;
+    private List<ValidationMessage> errors;
+    private StructureDefinition sd;
+    private NodeStack stack; // for the list of elements (the snapshot, or the differential) that the messages are located in
+    private Map<String, Element> elements = new HashMap<>(); // the elements in that list that have ids, by id
+    private Map<String, Integer> indexes = new HashMap<>(); // and where they are in it
+    private Set<String> diffIds; // the ids of the elements in the differential. null: it has no ids, and there's nothing to go by
+    private Set<String> badSlicings; // the ids of the elements with a slicing that has a discriminator path that is already reported
+  }
 
   /**
    * Check the slices in the snapshot for what the snapshot generator doesn't look at, and that would otherwise only be found
@@ -1034,38 +1058,117 @@ public class StructureDefinitionValidator extends BaseValidator {
    * - a slicing that is openAtEnd has to be ordered
    * 
    * The reslices of a slice (phone/work and phone/home, of phone) are checked the way that they are matched: by the slicing 
-   * of the slice that they reslice if it has one, and by the slicing of the slicer if it doesn't 
+   * of the slice that they reslice if it has one, and by the slicing of the slicer if it doesn't.
+   * 
+   * The snapshot has everything that the profile inherits, and a problem in that is for the profile that it comes from: the 
+   * author of this one can't fix it. So a slice is only reported if the differential has something for it, or for what is in it
    */
-  private boolean checkSlicing(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack) {
+  private boolean checkSlicing(ValidationFrame frame, List<ValidationMessage> errors, StructureDefinition sd, NodeStack stack, Set<String> badSlicings) {
+    SliceChecks c = new SliceChecks();
+    c.frame = frame;
+    c.errors = errors;
+    c.sd = sd;
+    c.stack = stack;
+    c.badSlicings = badSlicings;
+    int index = 0;
+    for (Element e : stack.getElement().getChildrenByName("element")) {
+      String id = e.getNamedChildValue("id", false);
+      if (id != null && !c.elements.containsKey(id)) {
+        c.elements.put(id, e);
+        c.indexes.put(id, index);
+      }
+      index++;
+    }
+    for (ElementDefinition ed : sd.getDifferential().getElementList()) {
+      if (ed.hasId()) {
+        if (c.diffIds == null) {
+          c.diffIds = new HashSet<>();
+        }
+        c.diffIds.add(ed.getId());
+      }
+    }
+
     boolean ok = true;
     List<ElementDefinition> list = sd.getSnapshot().getElementList();
     for (int i = 0; i < list.size(); i++) {
       ElementDefinition slicer = list.get(i);
-      // openAtEnd: content that is in none of the slices is allowed, but only after the slices. That only means something when
-      // the slices are in order. This is checked in the snapshot, since a differential can say one of the two and inherit the other 
-      if (slicer.hasSlicing() && slicer.getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND) {
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, slicer.getSlicing().getOrdered(), I18nConstants.SD_SLICING_OPENATEND_NOT_ORDERED, describe(slicer)) && ok;
+      if (!slicer.hasSlicing() || !slicer.hasPath() || !inDifferential(c, slicer)) {
+        continue;
       }
-      if (!slicer.hasSlicing() || slicer.hasSliceName() || !slicer.hasPath()) {
+      // openAtEnd requires that the slices are ordered. This is checked in the snapshot, since a differential can say one of the two 
+      // and inherit the other 
+      if (slicer.getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND) {
+        ok = sliceRule(c, slicer, slicer.getSlicing().getOrdered(), I18nConstants.SD_SLICING_OPENATEND_NOT_ORDERED, describe(slicer)) && ok;
+      }
+      if (slicer.hasSliceName()) {
         continue;
       }
       List<ElementDefinition> slices = slicesOf(list, i);
       if (slices.isEmpty()) {
         continue;
       }
-      ok = checkDefaultSlice(frame, errors, stack, sd, slicer, slices) && ok;
-      ok = checkSliceGroup(frame, errors, stack, sd, slicer, slicer, slices, resliceGroup(slices, null)) && ok;
+      ok = checkDefaultSlice(c, slicer, slices) && ok;
+      ok = checkSliceGroup(c, slicer, slicer, slices, resliceGroup(slices, null)) && ok;
       for (ElementDefinition slice : slices) {
         List<ElementDefinition> reslices = resliceGroup(slices, slice.getSliceName());
         if (!reslices.isEmpty() && !DEFAULT_SLICE_NAME.equals(slice.getSliceName())) {
-          ok = checkSliceGroup(frame, errors, stack, sd, slice, slice.hasSlicing() ? slice : slicer, slices, reslices) && ok;
+          // matched as the instance validator matches them: by the slicing of the slice, with its reslices, if it has a slicing
           if (slice.hasSlicing()) {
-            ok = checkReslicesInSlice(frame, errors, stack, sd, slicer, slice, reslices) && ok;
+            ok = checkSliceGroup(c, slice, slice, allReslices(slices, slice.getSliceName()), reslices) && ok;
+            ok = checkReslicesInSlice(c, slicer, slice, reslices) && ok;
+          } else {
+            ok = checkSliceGroup(c, slice, slicer, slices, reslices) && ok;
           }
         }
       }
     }
     return ok;
+  }
+
+  /** true if the differential has an element for this one, or for anything in it (including its slices) */
+  private boolean inDifferential(SliceChecks c, ElementDefinition ed) {
+    if (c.diffIds == null || !ed.hasId()) {
+      return true;
+    }
+    String id = ed.getId();
+    for (String d : c.diffIds) {
+      if (d.startsWith(id) && (d.length() == id.length() || d.charAt(id.length()) == '.' || d.charAt(id.length()) == ':' || d.charAt(id.length()) == '/')) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** true if the differential has an element for this one itself */
+  private boolean statedInDifferential(SliceChecks c, ElementDefinition ed) {
+    return c.diffIds == null || !ed.hasId() || c.diffIds.contains(ed.getId());
+  }
+
+  // the messages are located at the element they are about, if it is in the list of elements that is being reported on 
+  private boolean sliceRule(SliceChecks c, ElementDefinition at, boolean pass, String msg, Object... args) {
+    Element e = at.hasId() ? c.elements.get(at.getId()) : null;
+    if (e == null) {
+      return rule(c.frame, c.errors, SLICE_RULE_DATE, IssueType.BUSINESSRULE, c.stack, pass, msg, args);
+    }
+    return rule(c.frame, c.errors, SLICE_RULE_DATE, IssueType.BUSINESSRULE, e.line(), e.col(), c.stack.getLiteralPath() + ".element[" + c.indexes.get(at.getId()) + "]", pass, msg, args);
+  }
+
+  private void sliceWarning(SliceChecks c, ElementDefinition at, IssueType type, String msg, Object... args) {
+    Element e = at.hasId() ? c.elements.get(at.getId()) : null;
+    if (e == null) {
+      warning(c.frame, c.errors, SLICE_RULE_DATE, type, c.stack, false, msg, args);
+    } else {
+      warning(c.frame, c.errors, SLICE_RULE_DATE, type, e.line(), e.col(), c.stack.getLiteralPath() + ".element[" + c.indexes.get(at.getId()) + "]", false, msg, args);
+    }
+  }
+
+  private void sliceHint(SliceChecks c, ElementDefinition at, boolean pass, String msg, Object... args) {
+    Element e = at.hasId() ? c.elements.get(at.getId()) : null;
+    if (e == null) {
+      hint(c.frame, c.errors, SLICE_RULE_DATE, IssueType.BUSINESSRULE, c.stack, pass, msg, args);
+    } else {
+      hint(c.frame, c.errors, SLICE_RULE_DATE, IssueType.BUSINESSRULE, e.line(), e.col(), c.stack.getLiteralPath() + ".element[" + c.indexes.get(at.getId()) + "]", pass, msg, args);
+    }
   }
 
   /** the slices of the slicer at index, at any depth of reslicing: the elements with the same path, in the same parent */
@@ -1100,36 +1203,47 @@ public class StructureDefinitionValidator extends BaseValidator {
     return res;
   }
 
-  private boolean checkDefaultSlice(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, StructureDefinition sd, ElementDefinition slicer, List<ElementDefinition> slices) {
+  /** the reslices of the named slice, at any depth (see InstanceValidator.reslicesOf) */
+  private List<ElementDefinition> allReslices(List<ElementDefinition> slices, String name) {
+    List<ElementDefinition> res = new ArrayList<>();
+    for (ElementDefinition t : slices) {
+      if (t.getSliceName().startsWith(name + "/")) {
+        res.add(t);
+      }
+    }
+    return res;
+  }
+
+  private boolean checkDefaultSlice(SliceChecks c, ElementDefinition slicer, List<ElementDefinition> slices) {
     boolean ok = true;
     for (ElementDefinition slice : slices) {
       String name = slice.getSliceName();
+      if (!statedInDifferential(c, slicer) && !inDifferential(c, slice)) {
+        continue;
+      }
       if (name.startsWith(DEFAULT_SLICE_NAME + "/")) {
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, false, I18nConstants.SD_SLICE_DEFAULT_RESLICED, sliceId(slicer, DEFAULT_SLICE_NAME)) && ok;
+        ok = sliceRule(c, slice, false, I18nConstants.SD_SLICE_DEFAULT_RESLICED, sliceId(slicer, DEFAULT_SLICE_NAME)) && ok;
       } else if (name.equals(DEFAULT_SLICE_NAME)) {
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, !slice.hasSlicing(), I18nConstants.SD_SLICE_DEFAULT_RESLICED, describe(slice)) && ok;
+        ok = sliceRule(c, slice, !slice.hasSlicing(), I18nConstants.SD_SLICE_DEFAULT_RESLICED, describe(slice)) && ok;
         if (isTypeSlicing(slicer.getSlicing())) {
-          ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, false, I18nConstants.SD_SLICE_DEFAULT_TYPE_SLICING, describe(slice), describe(slicer)) && ok;
+          ok = sliceRule(c, slice, false, I18nConstants.SD_SLICE_DEFAULT_TYPE_SLICING, describe(slice), describe(slicer)) && ok;
         } else {
-          ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, slicer.getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED, I18nConstants.SD_SLICE_DEFAULT_NOT_CLOSED, 
+          ok = sliceRule(c, slice, slicer.getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED, I18nConstants.SD_SLICE_DEFAULT_NOT_CLOSED, 
               describe(slice), describe(slicer), slicer.getSlicing().hasRules() ? slicer.getSlicing().getRules().toCode() : "none") && ok;
-          // what the default slice has for the discriminators can only be what the slicer has for them, which all the slices have
-          String own = sliceExpression(frame, sd, slicer, slices, slice);
-          ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, own == null || own.equals(sliceExpression(frame, sd, slicer, slices, slicer)), I18nConstants.SD_SLICE_DEFAULT_HAS_DISCRIMINATOR, 
-              describe(slice), describe(slicer), describeDiscriminators(slicer.getSlicing())) && ok;
+          // a fixed value or a pattern for a discriminator, other than one that the slicer has for all its slices. A binding or a type
+          // on the element is not a value: the default slice has those whether it states anything or not (the system of a ContactPoint)
+          for (ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent discriminator : slicer.getSlicing().getDiscriminatorList()) {
+            if (discriminator.getType() == ElementDefinition.DiscriminatorType.VALUE || discriminator.getType() == ElementDefinition.DiscriminatorType.PATTERN) {
+              DataType own = discriminatorValue(c, slice, discriminator);
+              DataType all = own == null ? null : discriminatorValue(c, slicer, discriminator);
+              ok = sliceRule(c, slice, own == null || (all != null && Base.compareDeep(own, all, false)), I18nConstants.SD_SLICE_DEFAULT_HAS_DISCRIMINATOR, 
+                  describe(slice), describe(slicer), describeDiscriminators(slicer.getSlicing())) && ok;
+            }
+          }
         }
       }
     }
     return ok;
-  }
-
-  /** the expression that a slice is matched by, or null if there isn't one: it can't be matched, or it's matched by position */
-  private String sliceExpression(ValidationFrame frame, StructureDefinition sd, ElementDefinition slicer, List<ElementDefinition> slices, ElementDefinition slice) {
-    try {
-      return ((org.hl7.fhir.validation.instance.InstanceValidator) parent).sliceExpression(frame, slice.getPath(), slicer, slices, slice, sd, sd);
-    } catch (Exception e) {
-      return null;
-    }
   }
 
   /**
@@ -1137,29 +1251,37 @@ public class StructureDefinitionValidator extends BaseValidator {
    * 
    * @param owner the slicer, or the slice that is resliced: the slices are its slices
    * @param slicer the element with the slicing that the slices are matched by: owner, unless owner is a slice with no slicing
-   * @param allSlices all the slices of the slicer, at any depth
+   * @param slicerSlices the slices that the instance validator matches with (the slices of the slicer; for a slice with a slicing, its reslices)
    * @param slices the slices to check
    */
-  private boolean checkSliceGroup(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, StructureDefinition sd, ElementDefinition owner, ElementDefinition slicer, List<ElementDefinition> allSlices, List<ElementDefinition> slices) {
+  private boolean checkSliceGroup(SliceChecks c, ElementDefinition owner, ElementDefinition slicer, List<ElementDefinition> slicerSlices, List<ElementDefinition> slices) {
     boolean ok = true;
+    boolean all = statedInDifferential(c, owner) || statedInDifferential(c, slicer);
     ElementDefinition.ElementDefinitionSlicingComponent slicing = slicer.getSlicing();
     // closed: everything is in one of the slices, so they have to allow what is required. The default slice is one of them
     if (owner.hasSlicing() && owner.getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED && owner.getMin() > 0) {
       int total = 0;
       boolean limited = true;
+      boolean report = all;
       for (ElementDefinition slice : slices) {
+        report = report || inDifferential(c, slice);
         if (!slice.hasMax() || "*".equals(slice.getMax()) || !Utilities.isInteger(slice.getMax())) {
           limited = false;
         } else {
           total = total + slice.getMaxAsInt();
         }
       }
-      if (limited) {
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, total >= owner.getMin(), I18nConstants.SD_SLICE_CLOSED_MAX_BELOW_MIN, describe(owner), total, owner.getMin()) && ok;
+      if (limited && report) {
+        ok = sliceRule(c, owner, total >= owner.getMin(), I18nConstants.SD_SLICE_CLOSED_MAX_BELOW_MIN, describe(owner), total, owner.getMin()) && ok;
       }
     }
     if (!slicing.hasDiscriminator()) {
-      return ok; // nothing is matched to the slices when content is validated
+      // content is matched to these slices by checking it against each of them (see InstanceValidator.conformsToSlice), and there are
+      // no values for discriminators to look at here
+      return ok; 
+    }
+    if (slicer.hasId() && c.badSlicings.contains(slicer.getId())) {
+      return ok; // a discriminator that is not valid is reported for the slicing, and none of the slices can be matched by it 
     }
     Map<String, ElementDefinition> expressions = new HashMap<>();
     List<ElementDefinition> matched = new ArrayList<>();
@@ -1167,25 +1289,40 @@ public class StructureDefinitionValidator extends BaseValidator {
       if (DEFAULT_SLICE_NAME.equals(slice.getSliceName()) || !typeProfilesKnown(slice)) {
         continue; // nothing is matched to the default slice. A profile that isn't known is reported for the type
       }
+      boolean report = all || inDifferential(c, slice);
       String expression = null;
       try {
-        expression = ((org.hl7.fhir.validation.instance.InstanceValidator) parent).sliceExpression(frame, slice.getPath(), slicer, allSlices, slice, sd, sd);
+        expression = ((org.hl7.fhir.validation.instance.InstanceValidator) parent).sliceExpression(c.frame, slice.getPath(), slicer, slicerSlices, slice, c.sd, c.sd);
       } catch (FHIRException e) {
-        // this is what stops any content for the slicer from being validated at all (SLICING_CANNOT_BE_EVALUATED)
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, false, I18nConstants.SD_SLICE_NOT_MATCHABLE, describe(slice), e.getMessage()) && ok;
+        if (report) {
+          // this is what stops any content for the slicer from being validated at all (SLICING_CANNOT_BE_EVALUATED)
+          ok = sliceRule(c, slice, false, I18nConstants.SD_SLICE_NOT_MATCHABLE, describe(slice), e.getMessage()) && ok;
+        }
         continue;
       } catch (RuntimeException e) {
-        warning(frame, errors, "2026-12-30", IssueType.EXCEPTION, stack, false, I18nConstants.SD_SLICE_CHECK_FAILED, describe(slice), e.getMessage() == null ? e.getClass().getName() : e.getMessage());
+        if (report && e.getMessage() != null) {
+          sliceWarning(c, slice, IssueType.EXCEPTION, I18nConstants.SD_SLICE_CHECK_FAILED, describe(slice), e.getMessage());
+        } else if (report) {
+          sliceWarning(c, slice, IssueType.EXCEPTION, I18nConstants.SD_SLICE_CHECK_FAILED_NO_DETAIL, describe(slice));
+        }
         continue;
       }
       matched.add(slice);
-      if (expression != null) {
+      // a slice that is prohibited is not somewhere that content can be, and several of them can be prohibited the same way (the 
+      // snapshot generator does that itself, for the type slices of the types that a profile no longer allows)
+      if (expression != null && !"0".equals(slice.getMax())) {
         ElementDefinition other = expressions.putIfAbsent(expression, slice);
-        // anything in both of them is an error when it is validated (VALIDATION_VAL_PROFILE_MATCHMULTIPLE)
-        ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, other == null, I18nConstants.SD_SLICE_SAME_DISCRIMINATOR, other == null ? null : describe(other), describe(slice), describeDiscriminators(slicing)) && ok;
+        if (other != null && (report || inDifferential(c, other))) {
+          // anything in both of them is an error when it is validated (VALIDATION_VAL_PROFILE_MATCHMULTIPLE)
+          if (owner != slicer) {
+            ok = sliceRule(c, slice, false, I18nConstants.SD_RESLICE_SAME_DISCRIMINATOR, describe(other), describe(slice), describe(owner), describe(slicer), describeDiscriminators(slicing)) && ok;
+          } else {
+            ok = sliceRule(c, slice, false, I18nConstants.SD_SLICE_SAME_DISCRIMINATOR, describe(other), describe(slice), describeDiscriminators(slicing)) && ok;
+          }
+        }
       }
     }
-    checkDecimalDiscriminators(frame, errors, stack, sd, slicing, matched);
+    checkDecimalDiscriminators(c, all, slicing, matched);
     return ok;
   }
 
@@ -1193,7 +1330,7 @@ public class StructureDefinitionValidator extends BaseValidator {
    * A decimal that a slice is matched by is matched as it is written: 2.5 is not 2.50. Two slices with the same number, 
    * written differently, are different slices, which may not be what was meant
    */
-  private void checkDecimalDiscriminators(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, StructureDefinition sd, ElementDefinition.ElementDefinitionSlicingComponent slicing, List<ElementDefinition> slices) {
+  private void checkDecimalDiscriminators(SliceChecks c, boolean all, ElementDefinition.ElementDefinitionSlicingComponent slicing, List<ElementDefinition> slices) {
     for (ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent discriminator : slicing.getDiscriminatorList()) {
       if (discriminator.getType() != ElementDefinition.DiscriminatorType.VALUE && discriminator.getType() != ElementDefinition.DiscriminatorType.PATTERN) {
         continue;
@@ -1201,7 +1338,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       List<ElementDefinition> seen = new ArrayList<>();
       List<String> values = new ArrayList<>();
       for (ElementDefinition slice : slices) {
-        DataType value = discriminatorValue(frame, sd, slice, discriminator);
+        DataType value = discriminatorValue(c, slice, discriminator);
         if (value == null) {
           continue;
         }
@@ -1210,8 +1347,10 @@ public class StructureDefinitionValidator extends BaseValidator {
         }
         java.math.BigDecimal d = new java.math.BigDecimal(value.primitiveValue());
         for (int i = 0; i < seen.size(); i++) {
-          hint(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, values.get(i).equals(value.primitiveValue()) || new java.math.BigDecimal(values.get(i)).compareTo(d) != 0, 
-              I18nConstants.SD_SLICE_DECIMAL_PRECISION, describe(seen.get(i)), describe(slice), discriminator.getPath(), values.get(i), value.primitiveValue());
+          if (all || inDifferential(c, slice) || inDifferential(c, seen.get(i))) {
+            sliceHint(c, slice, values.get(i).equals(value.primitiveValue()) || new java.math.BigDecimal(values.get(i)).compareTo(d) != 0, 
+                I18nConstants.SD_SLICE_DECIMAL_PRECISION, describe(seen.get(i)), describe(slice), discriminator.getPath(), values.get(i), value.primitiveValue());
+          }
         }
         seen.add(slice);
         values.add(value.primitiveValue());
@@ -1220,9 +1359,9 @@ public class StructureDefinitionValidator extends BaseValidator {
   }
 
   /** the fixed value or the pattern that a slice has for a discriminator, if it has one */
-  private DataType discriminatorValue(ValidationFrame frame, StructureDefinition sd, ElementDefinition slice, ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent discriminator) {
+  private DataType discriminatorValue(SliceChecks c, ElementDefinition slice, ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent discriminator) {
     try {
-      for (ElementDefinition criteria : ((org.hl7.fhir.validation.instance.InstanceValidator) parent).discriminatorCriteria(frame, slice, discriminator, sd)) {
+      for (ElementDefinition criteria : ((org.hl7.fhir.validation.instance.InstanceValidator) parent).discriminatorCriteria(c.frame, slice, discriminator, c.sd)) {
         if (criteria.hasFixed()) {
           return criteria.getFixed();
         }
@@ -1241,20 +1380,23 @@ public class StructureDefinitionValidator extends BaseValidator {
    * and then it's matched by the discriminators of that slice. So if a reslice has another value for a discriminator of the 
    * slicer than the slice it reslices has, nothing can be in it 
    */
-  private boolean checkReslicesInSlice(ValidationFrame frame, List<ValidationMessage> errors, NodeStack stack, StructureDefinition sd, ElementDefinition slicer, ElementDefinition slice, List<ElementDefinition> reslices) {
+  private boolean checkReslicesInSlice(SliceChecks c, ElementDefinition slicer, ElementDefinition slice, List<ElementDefinition> reslices) {
     boolean ok = true;
     for (ElementDefinition.ElementDefinitionSlicingDiscriminatorComponent discriminator : slicer.getSlicing().getDiscriminatorList()) {
       if (discriminator.getType() != ElementDefinition.DiscriminatorType.VALUE && discriminator.getType() != ElementDefinition.DiscriminatorType.PATTERN) {
         continue;
       }
-      DataType value = discriminatorValue(frame, sd, slice, discriminator);
+      DataType value = discriminatorValue(c, slice, discriminator);
       if (value == null) {
         continue;
       }
       for (ElementDefinition reslice : reslices) {
-        DataType rvalue = discriminatorValue(frame, sd, reslice, discriminator);
+        if (!statedInDifferential(c, slice) && !inDifferential(c, reslice)) {
+          continue;
+        }
+        DataType rvalue = discriminatorValue(c, reslice, discriminator);
         if (rvalue != null && value.isPrimitive() && rvalue.isPrimitive()) {
-          ok = rule(frame, errors, "2026-12-30", IssueType.BUSINESSRULE, stack, Utilities.stringsEqual(value.primitiveValue(), rvalue.primitiveValue()), I18nConstants.SD_RESLICE_CONTRADICTS, 
+          ok = sliceRule(c, reslice, Utilities.stringsEqual(value.primitiveValue(), rvalue.primitiveValue()), I18nConstants.SD_RESLICE_CONTRADICTS, 
               describe(reslice), describe(slice), discriminator.getPath(), rvalue.primitiveValue(), value.primitiveValue()) && ok;
         }
       }
@@ -1320,9 +1462,9 @@ public class StructureDefinitionValidator extends BaseValidator {
       if (n.contains(":")) {
         n = n.substring(0, n.indexOf(":"));
       }
-      String p = pathNames.get(i);
-      // a choice can be named for one of its types in either of them (value[x] / valueQuantity)
-      matches = n.equals(p) || (n.endsWith("[x]") && p.startsWith(n.substring(0, n.length() - 3))) || (p.endsWith("[x]") && n.startsWith(p.substring(0, p.length() - 3)));
+      // the names have to be the same, as they do for the snapshot generator (SnapshotGenerationPreProcessor.impliedSliceElement):
+      // a choice that is named for one of its types in one of them and not in the other (value[x] / valueQuantity) doesn't match
+      matches = n.equals(pathNames.get(i));
     }
     if (!warning(frame, errors, "2026-12-30", IssueType.INVALID, stack, matches, I18nConstants.SD_ELEMENT_ID_PATH_MISMATCH, id, path)) {
       return ok;

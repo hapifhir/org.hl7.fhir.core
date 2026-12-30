@@ -366,13 +366,7 @@ public class ProfilePathProcessor {
         outcome.setUserData(UserDataNames.SNAPSHOT_auto_added_slicing, true);
         // a slice with a slicing of its own is being resliced, and the differential has to show both slicings, as it does
         // when the base is sliced already (see processPathWithSlicedBase): an error, and the generation goes on (#2596)
-        for (ElementDefinition slice : diffMatches) {
-          if (slice.hasSliceName() && slice.hasSlicing() && !slicingMatches(outcome.getSlicing(), slice.getSlicing())) {
-            profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(slice),
-                profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, slice.getId(), ProfileUtilities.summarizeSlicing(slice.getSlicing()), 
-                    outcome.getPath(), ProfileUtilities.summarizeSlicing(outcome.getSlicing()), getUrl()), ValidationMessage.IssueSeverity.ERROR));
-          }
-        }
+        checkSliceSlicingsHaveSlicer(diffMatches, outcome.getSlicing());
       } else {
         outcome.setSlicing(diffMatches.get(0).getSlicing().copy());
         for (int i = 1; i < diffMatches.size(); i++) {
@@ -697,13 +691,33 @@ public class ProfilePathProcessor {
    */
   private ElementDefinition findReslicedSlice(ElementDefinition diffItem, String id, String lid) {
     profileUtilities.generateIds(getResult().getElement(), getUrl(), getSourceStructureDefinition().getType(), getSourceStructureDefinition());
-    String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.indexOf("/")); // this is wrong if there's more than one reslice (todo: one thing at a time)
+    String baseId = id.substring(0, id.length() - lid.length()) + lid.substring(0, lid.lastIndexOf("/")); // phone/work/day reslices phone/work
     ElementDefinition resliced = profileUtilities.getById(getResult().getElement(), baseId);
     if (resliced == null) {
       profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(diffItem),
           profileUtilities.getContext().formatMessage(I18nConstants.SLICE_RESLICE_NO_PARENT, id, baseId, getUrl()), ValidationMessage.IssueSeverity.ERROR));
     }
     return resliced;
+  }
+
+  /**
+   * The differential doesn't have the slicer, and a slice has a slicing that isn't the slicing of the slicer: it is being 
+   * resliced, and the differential has to show both slicings. That's an error, and the generation goes on (#2596), with the
+   * slicing kept as the reslicing of the slice (see setSliceSlicing). The slicer is named by the id that it has to be 
+   * given: the id of the slice, without the name of the slice (the element in the base has no slice in its id)
+   */
+  private void checkSliceSlicingsHaveSlicer(List<ElementDefinition> diffMatches, ElementDefinitionSlicingComponent slicerSlicing) {
+    for (ElementDefinition slice : diffMatches) {
+      if (slice.hasSliceName() && slice.hasSlicing() && !slicingMatches(slicerSlicing, slice.getSlicing())) {
+        String slicerId = slice.getPath();
+        if (slice.hasId() && slice.getId().lastIndexOf(':') > slice.getId().lastIndexOf('.')) {
+          slicerId = slice.getId().substring(0, slice.getId().lastIndexOf(':'));
+        }
+        profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(slice),
+            profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, slice.getId(), ProfileUtilities.summarizeSlicing(slice.getSlicing()), 
+                slicerId, ProfileUtilities.summarizeSlicing(slicerSlicing), getUrl()), ValidationMessage.IssueSeverity.ERROR));
+      }
+    }
   }
 
   private boolean restatesSlicing(ElementDefinitionSlicingComponent slicerSlicing, ElementDefinitionSlicingComponent slicing) {
@@ -1646,13 +1660,7 @@ public class ProfilePathProcessor {
       // said about it. A slice with any other slicing is being resliced, wherever it comes in the slices. Reslicing is confusing
       // enough that the differential has to show both slicings: that's an error, and the generation goes on (#2596), with the
       // slicing kept as the reslicing of the slice (see setSliceSlicing)
-      for (ElementDefinition slice : diffMatches) {
-        if (slice.hasSliceName() && slice.hasSlicing() && !slicingMatches(currentBase.getSlicing(), slice.getSlicing())) {
-          profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(slice),
-              profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, slice.getId(), ProfileUtilities.summarizeSlicing(slice.getSlicing()), 
-                  currentBase.getId(), ProfileUtilities.summarizeSlicing(currentBase.getSlicing()), getUrl()), ValidationMessage.IssueSeverity.ERROR));
-        }
-      }
+      checkSliceSlicingsHaveSlicer(diffMatches, currentBase.getSlicing());
     }
     if (slicerInDiff && diffMatches.get(0).hasSlicing()) { // it might be null if the differential doesn't want to say anything about slicing
 //            if (!isExtension)

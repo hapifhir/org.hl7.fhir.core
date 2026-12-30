@@ -54,9 +54,9 @@ public class ElementDefinition14_50 {
         tgt.setFixed(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getFixed()));
       if (src.hasPattern())
         tgt.setPattern(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getPattern()));
-    // the validator compares these with 2016May content, so the 2016May values are kept with them (and passed on from R5 to R6)
-    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
-    org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
+      // the validator compares these with 2016May content, so the 2016May values are kept with them (and passed on from R5 to R6)
+      org.hl7.fhir.convertors.SourceVersionValues.keep(src.getFixed(), tgt.getFixed());
+      org.hl7.fhir.convertors.SourceVersionValues.keep(src.getPattern(), tgt.getPattern());
       if (src.hasExample())
         tgt.addExample().setLabel("General").setValue(ConversionContext14_50.INSTANCE.getVersionConvertor_14_50().convertType(src.getExample()));
       if (src.hasMinValue())

@@ -194,6 +194,3 @@
     }
     return false;
   }
-
-  @Getter @Setter private Object sourcePattern;
-  @Getter @Setter private Object sourceFixed;
