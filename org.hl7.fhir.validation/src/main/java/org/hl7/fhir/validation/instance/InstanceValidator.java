@@ -7908,6 +7908,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against defn "+ei.getDefinition().getId()+" from "+profile.getVersionedUrl()+valContext.getFrame().time());
       ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, ei.getDefinition(), false, pct, mode) && ok;
     }
+    for (ElementDefinition resliced : ei.getReslicedSlices()) {
+      log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against resliced slice "+resliced.getId()+valContext.getFrame().time());
+      ok = checkChildByDefinition(valContext, errors, profile, definition, resource, element, actualType, stack, inCodeableConcept, checkDisplayInContext, ei, extensionUrl, resliced, false, pct, mode) && ok;
+    }
     if (ei.getSlice() != null) {
 
       log.debug(Utilities.padLeft("", ' ', stack.depth())+ "Check "+ei.getPath()+" against slice "+ei.getSlice().getId()+valContext.getFrame().time());
@@ -8406,12 +8410,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (!ed.hasRepresentation(PropertyRepresentation.XHTML) && !ed.hasRepresentation(PropertyRepresentation.XMLTEXT)) { // xhtml.value is XMLText in <R3
         int count = 0;
         List<ElementDefinition> slices = null;
-        if (ed.hasSlicing()) {
+        if (ed.hasSlicing() && !ed.hasSliceName()) {
           slices = profileUtilities.getSliceList(profile, ed);
         }
         for (ElementInfo ei : children) {
           if (ei.getDefinition() == ed || idsMatch(ei.getDefinition(), ed)) {
             count++;
+          } else if (isResliceOf(ei.getDefinition(), ed)) {
+            count++; // an element in a reslice (phone/work) is in the slice that is resliced (phone) too
           } else if (slices != null) {
             for (ElementDefinition sed : slices) {
               if (ei.getDefinition() == sed || idsMatch(ei.getDefinition(), sed)) {
@@ -8540,8 +8546,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         } else if (slicingPath != null && !ed.getPath().startsWith(slicingPath)) {
           slicingPath = null;
         }
-        // where are we with slicing
-        if (ed.hasSlicing()) {
+        // where are we with slicing. A slice that has a slicing is resliced: the slicing is for its reslices (see matchSlice), and it is still a slice of the slicer
+        if (ed.hasSlicing() && !ed.hasSliceName()) {
           if (slicer != null && slicer.getPath().equals(ed.getPath())) {
             String errorContext = "profile " + profile.getVersionedUrl();
             if (resource.hasChild(ID, false) && !resource.getChildValue(ID).isEmpty()) {
@@ -8598,6 +8604,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
               bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.NOTSUPPORTED, ei.line(), ei.col(), ei.getPath(), (ei.getDefinition() != null), I18nConstants.VALIDATION_VAL_PROFILE_NOTALLOWED, profile.getVersionedUrl()));
             }
           }
+        }
+        // an element in a slice that is resliced, where the reslicing is closed, has to be in one of the reslices
+        if (!unsupportedSlicing && ei.getDefinition() != null && ei.getDefinition().hasSliceName() && ei.getDefinition().hasSlicing() 
+            && ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED) {
+          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE, 
+              "of the slice " + ei.getDefinition().getSliceName() + " defined in the profile " + profile.getVersionedUrl(), errorSummaryForSlicing(ei.getSliceInfo())));
         }
         // TODO: Should get the order of elements correct when parsing elements that are XML attributes vs. elements
         boolean isXmlAttr = false;
@@ -8765,7 +8777,15 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else {
       if (nameMatches(elementInfo.getName(), tail(elementDefinition.getPath()), elementDefinition))
         try {
-          match = sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), slicer, slicerSlices, elementDefinition, profile, errors, sliceInfo, stack, profile);
+          ElementDefinition resliced = reslicedSlice(slicerSlices, elementDefinition);
+          if (resliced == null) {
+            match = sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), slicer, slicerSlices, elementDefinition, profile, errors, sliceInfo, stack, profile);
+          } else {
+            // a reslice (phone/work) of a slice that says how it is resliced: the element has to be in that slice (phone), which was
+            // decided by the discriminators of its slicer, and then it's matched by the discriminators of that slice 
+            match = isInSlice(elementInfo.getDefinition(), resliced) && 
+                sliceMatches(valContext, elementInfo.getElement(), elementInfo.getPath(), resliced, reslicesOf(slicerSlices, resliced), elementDefinition, profile, errors, sliceInfo, stack, profile);
+          }
           if (match) {
             elementInfo.setSlice(slicer);
 
@@ -8790,11 +8810,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         String existingName = elementInfo.getDefinition() == null || !elementInfo.getDefinition().hasSliceName() ? null : elementInfo.getDefinition().getSliceName();
         String matchingName = elementDefinition.hasSliceName() ? elementDefinition.getSliceName() : null;
         if (existingName != null && matchingName != null) {
+          // the rules of the slice that is resliced still apply to the element (see checkChild)
           if (matchingName.startsWith(existingName+"/")) {
             isOk = true;
+            elementInfo.getReslicedSlices().add(elementInfo.getDefinition());
           } else if (existingName.startsWith(matchingName+"/")) {
             update = false;
             isOk = true;
+            elementInfo.getReslicedSlices().add(elementDefinition);
           }
         }
       }
@@ -8815,6 +8838,43 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       problematicPaths.add(elementDefinition.getPath());
     }
     return unsupportedSlicing;
+  }
+
+  /**
+   * for a reslice (phone/work): the slice it reslices (phone), if that slice has a slicing of its own. If it doesn't
+   * (snapshots used to leave it out), the reslice is matched like any other slice of the slicer
+   */
+  private ElementDefinition reslicedSlice(List<ElementDefinition> slicerSlices, ElementDefinition slice) {
+    if (slicerSlices == null || !slice.hasSliceName() || !slice.getSliceName().contains("/")) {
+      return null;
+    }
+    String name = slice.getSliceName().substring(0, slice.getSliceName().lastIndexOf("/"));
+    for (ElementDefinition t : slicerSlices) {
+      if (name.equals(t.getSliceName())) {
+        return t.hasSlicing() ? t : null;
+      }
+    }
+    return null;
+  }
+
+  private List<ElementDefinition> reslicesOf(List<ElementDefinition> slicerSlices, ElementDefinition slice) {
+    List<ElementDefinition> res = new ArrayList<>();
+    for (ElementDefinition t : slicerSlices) {
+      if (isResliceOf(t, slice)) {
+        res.add(t);
+      }
+    }
+    return res;
+  }
+
+  /** true if definition is a reslice, at any depth, of slice (phone/work or phone/work/x of phone) */
+  private boolean isResliceOf(ElementDefinition definition, ElementDefinition slice) {
+    return definition != null && definition.hasSliceName() && slice.hasSliceName() && definition.getPath().equals(slice.getPath()) 
+        && definition.getSliceName().startsWith(slice.getSliceName() + "/");
+  }
+
+  private boolean isInSlice(ElementDefinition definition, ElementDefinition slice) {
+    return definition == slice || isResliceOf(definition, slice);
   }
 
   private String slicingSummary(ElementDefinitionSlicingComponent slicing) {

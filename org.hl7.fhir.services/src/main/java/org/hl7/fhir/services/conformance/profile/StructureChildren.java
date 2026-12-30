@@ -63,18 +63,27 @@ public class StructureChildren {
     if (stored instanceof StructureChildren) {
       return (StructureChildren) stored;
     }
-    long version = context.getDefinitionsVersion();
-    StructureChildren res = new StructureChildren(context);
-    if (canStore) {
-      context.storeAnalysis(StructureChildren.class, res, version);
-      // another thread may have stored one at the same time: use whichever one the context has now
+    if (!canStore) {
+      return new StructureChildren(context);
+    }
+    // storing one replaces the one that the context has. So only one thread at a time looks and then stores: otherwise
+    // two threads that both find nothing each store their own, and the one that stored first goes on to use something
+    // that the context no longer has, and that nobody else will ever be given. Nothing else happens while this is held,
+    // and it's only got to when the context has none (once, and then once each time its definitions change)
+    synchronized (CREATE_LOCK) {
       stored = context.retrieveAnalysis(StructureChildren.class);
       if (stored instanceof StructureChildren) {
         return (StructureChildren) stored;
       }
+      long version = context.getDefinitionsVersion();
+      StructureChildren res = new StructureChildren(context);
+      // if the definitions have changed since the version was read, it isn't stored, and it's just for this caller
+      context.storeAnalysis(StructureChildren.class, res, version);
+      return res;
     }
-    return res;
   }
+
+  private static final Object CREATE_LOCK = new Object();
 
   private final IWorkerContext context;
   private final Map<String, ChildMapEntry> childMaps = new ConcurrentHashMap<>();

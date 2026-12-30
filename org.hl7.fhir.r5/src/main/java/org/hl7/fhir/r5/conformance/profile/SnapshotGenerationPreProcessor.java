@@ -27,12 +27,15 @@ import org.hl7.fhir.utilities.CommaSeparatedStringBuilder;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.validation.ValidationMessage;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.Stack;
 
 /**
@@ -59,6 +62,17 @@ public class SnapshotGenerationPreProcessor {
   }
 
   public void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal) {
+    process(diff, srcOriginal, new ArrayList<String>());
+  }
+
+  /**
+   * as process(diff, srcOriginal), and also adds the elements for inherited slices that the differential has rules inside
+   * of, but no element for (see insertImpliedSliceElements)
+   * 
+   * @param base the profile that the snapshot is generated from, with its snapshot
+   */
+  public void process(StructureDefinitionDifferentialComponent diff, StructureDefinition srcOriginal, StructureDefinition base) {
+    insertImpliedSliceElements(diff.getElement(), base);
     process(diff, srcOriginal, new ArrayList<String>());
   }
 
@@ -90,6 +104,104 @@ public class SnapshotGenerationPreProcessor {
     }
   }
   
+  /**
+   * The differential can be sparse: a rule for something in a slice (Patient.identifier:a.value) doesn't have to come after
+   * an element for the slice itself (Patient.identifier:a). The rest of the snapshot generation works out what an element
+   * belongs to from its path and from the slice elements before it, so without the slice element, the rule was applied to
+   * the unsliced element (Patient.identifier.value) - to all the repetitions, and not to the slice.
+   * 
+   * So the element for the slice is added here, to the working copy of the differential, with nothing but its id, path and
+   * slice name. That is only done for a slice that the snapshot of the base has, by its id: an element like that has nothing
+   * to define a new slice with. Anything else is left as it was - profiles in use have rules for content in slices that are
+   * not defined anywhere, or that are defined in the profile of a type, and they are not changed by this. The element is
+   * marked, and it's an error if it is taken for a new slice all the same (see ProfilePathProcessor, SLICE_IMPLIED_NOT_FOUND).
+   * 
+   * This goes by the ids, and only where the id and the path of the element agree, name by name
+   */
+  private void insertImpliedSliceElements(List<ElementDefinition> list, StructureDefinition base) {
+    Set<String> baseIds = new HashSet<>();
+    for (ElementDefinition ed : base.getSnapshot().getElement()) {
+      if (ed.hasId()) {
+        baseIds.add(ed.getId());
+      }
+    }
+    Set<String> reported = new HashSet<>();
+    int i = 0;
+    int index = 0; // of the element in the differential of the profile, which doesn't have the elements added here 
+    while (i < list.size()) {
+      ElementDefinition implied = impliedSliceElement(list, list.get(i));
+      if (implied != null && !baseIds.contains(implied.getId())) {
+        // nothing is changed for this one, but its id says something that isn't so, and the profile is told
+        if (reported.add(implied.getId())) {
+          utils.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, "StructureDefinition.differential.element["+index+"]", 
+              context.formatMessage(I18nConstants.SLICE_IMPLIED_NOT_KNOWN, list.get(i).getId(), implied.getId(), base.getVersionedUrl()), ValidationMessage.IssueSeverity.WARNING));
+        }
+        implied = null;
+      }
+      if (implied == null) {
+        if (!list.get(i).hasUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE)) {
+          index++;
+        }
+        i++;
+      } else {
+        list.add(i, implied); // and then this one is looked at, for a slice inside a slice
+      }
+    }
+  }
+
+  /**
+   * the element for the first slice that the id of the element is inside, that has no element in the list, if there is one
+   */
+  private ElementDefinition impliedSliceElement(List<ElementDefinition> list, ElementDefinition ed) {
+    if (!ed.hasId() || !ed.hasPath() || !ed.getId().contains(":")) {
+      return null;
+    }
+    String id = ed.getId();
+    String path = ed.getPath();
+    int idPos = 0;
+    int pathPos = 0;
+    while (true) {
+      int idEnd = id.indexOf('.', idPos);
+      int pathEnd = path.indexOf('.', pathPos);
+      if (idEnd < 0 || pathEnd < 0) {
+        return null; // the last name: the element itself, or the id and the path don't have the same number of names
+      }
+      String idName = id.substring(idPos, idEnd);
+      String pathName = path.substring(pathPos, pathEnd);
+      int colon = idName.indexOf(':');
+      if (!(colon < 0 ? idName : idName.substring(0, colon)).equals(pathName)) {
+        return null; // the id doesn't follow the path
+      }
+      if (colon >= 0) {
+        String sliceId = id.substring(0, idEnd);
+        String slicePath = path.substring(0, pathEnd);
+        String sliceName = idName.substring(colon + 1);
+        if (sliceName.isEmpty()) {
+          return null;
+        }
+        if (!hasSliceElement(list, sliceId, slicePath, sliceName)) {
+          ElementDefinition slice = new ElementDefinition();
+          slice.setId(sliceId);
+          slice.setPath(slicePath);
+          slice.setSliceName(sliceName);
+          slice.setUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE, true);
+          return slice;
+        }
+      }
+      idPos = idEnd + 1;
+      pathPos = pathEnd + 1;
+    }
+  }
+
+  private boolean hasSliceElement(List<ElementDefinition> list, String id, String path, String sliceName) {
+    for (ElementDefinition t : list) {
+      if (id.equals(t.getId()) || (!t.hasId() && path.equals(t.getPath()) && sliceName.equals(t.getSliceName()))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private StructureDefinition shallowClone(StructureDefinition src, StructureDefinitionDifferentialComponent diff) {
     StructureDefinition sd = new StructureDefinition();
     sd.setUrl(src.getUrl());
