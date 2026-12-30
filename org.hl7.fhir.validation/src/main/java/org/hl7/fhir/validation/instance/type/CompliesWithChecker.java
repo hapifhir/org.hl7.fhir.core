@@ -471,14 +471,10 @@ public class CompliesWithChecker {
       }
     }
     if (authority.hasMinValue()) {
-      if (limitIsLooser(authority.getMinValue(), claimee.getMinValue(), false)) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "minValue", describeValue(authority.getMinValue()), describeValue(claimee.getMinValue()),claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "minValue", authority.getMinValue(), claimee.getMinValue(), false, claimee.getId());
     }
     if (authority.hasMaxValue()) {
-      if (limitIsLooser(authority.getMaxValue(), claimee.getMaxValue(), true)) {
-        messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, "maxValue", describeValue(authority.getMaxValue()), describeValue(claimee.getMaxValue()),claimee.getId()), IssueSeverity.ERROR));
-      }
+      checkLimit(messages, claimeePath, "maxValue", authority.getMaxValue(), claimee.getMaxValue(), true, claimee.getId());
     }
     if (authority.hasMaxLength()) {
       if (!claimee.hasMaxLength() || authority.getMaxLength() < claimee.getMaxLength()) {
@@ -627,19 +623,19 @@ public class CompliesWithChecker {
   }
 
   /**
-   * A profile that claims to comply with another has to be at least as strict as it. So this is true if the 
-   * claimee has no limit, or a limit that allows more than the limit of the authority does (a lower minimum, 
-   * or a higher maximum), or if the two can't be compared (e.g. quantities with different units)  
+   * A profile that claims to comply with another has to be at least as strict as it. So it's an error if the claimee has 
+   * no limit, or a limit that allows more than the limit of the authority does (a lower minimum, or a higher maximum).
+   * If the two limits can't be compared (e.g. quantities with different units), the claim can't be checked: a warning   
    */
-  private boolean limitIsLooser(DataType authority, DataType claimee, boolean max) {
-    if (claimee == null) {
-      return true;
+  private void checkLimit(List<ValidationMessage> messages, String claimeePath, String name, DataType authority, DataType claimee, boolean max, String claimeeId) {
+    Integer c = claimee == null ? null : TypeProfileRootMerger.compareValues(claimee, authority);
+    if (claimee != null && c == null) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_COMPARABLE, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.WARNING));
+    } else if (claimee == null || (max ? c > 0 : c < 0)) {
+      messages.add(new ValidationMessage(Source.InstanceValidator, IssueType.BUSINESSRULE, claimeePath, 
+          context.formatMessage(I18nConstants.PROFILE_COMPLIES_WITH_NOT_VALID, name, describeValue(authority), describeValue(claimee), claimeeId), IssueSeverity.ERROR));
     }
-    Integer c = TypeProfileRootMerger.compareValues(claimee, authority);
-    if (c == null) {
-      return true;
-    }
-    return max ? c > 0 : c < 0;
   }
 
   private boolean hasType(TypeRefComponent tr, List<TypeRefComponent> types) {

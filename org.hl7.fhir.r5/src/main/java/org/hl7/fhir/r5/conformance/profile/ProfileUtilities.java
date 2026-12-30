@@ -962,6 +962,7 @@ public class ProfileUtilities {
           }
         }
         setIds(derived, false);
+        checkSliceSlicings(derived); // after the ids are set: it goes by them
 
           log.debug("Differential: ");
           int debugPad = 0;
@@ -1506,6 +1507,45 @@ public class ProfileUtilities {
     return sd != null && type.size() == 1 && sd.getType().equals(type.get(0).getCode()); 
   }
 
+
+  /**
+   * A slice can have a slicing of its own, that says how the slice is resliced (phone, with phone/work and phone/home). If
+   * this profile gives a slice a slicing, and the slice has no reslices, here or inherited, the slicing has no effect: it
+   * doesn't change the slicing that the slice is part of, which is what was probably meant. So there's a warning.
+   * A slicing that only restates the slicing of the slicer isn't kept in the snapshot, so it isn't seen here
+   */
+  private void checkSliceSlicings(StructureDefinition derived) {
+    List<ElementDefinition> list = derived.getSnapshot().getElement();
+    for (int i = 0; i < list.size(); i++) {
+      ElementDefinition slice = list.get(i);
+      if (slice.hasSliceName() && slice.hasSlicing() && slice.hasId()) {
+        int diffIndex = -1;
+        List<ElementDefinition> diff = derived.getDifferential().getElement();
+        for (int j = 0; j < diff.size(); j++) {
+          if (slice.getId().equals(diff.get(j).getId()) && diff.get(j).hasSlicing()) {
+            diffIndex = j;
+          }
+        }
+        boolean resliced = false;
+        for (int j = i + 1; j < list.size() && list.get(j).getPath().startsWith(slice.getPath()); j++) {
+          if (list.get(j).getPath().equals(slice.getPath()) && list.get(j).hasSliceName() && list.get(j).getSliceName().startsWith(slice.getSliceName() + "/")) {
+            resliced = true;
+          }
+        }
+        ElementDefinition slicer = null;
+        for (int j = i - 1; j >= 0 && slicer == null; j--) {
+          if (list.get(j).getPath().equals(slice.getPath()) && !list.get(j).hasSliceName()) {
+            slicer = list.get(j);
+          }
+        }
+        if (diffIndex >= 0 && !resliced && slicer != null && slicer.hasSlicing()) {
+          addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, "StructureDefinition.differential.element[" + diffIndex + "]",
+              context.formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_RESLICES, slicer.getId(), summarizeSlicing(slicer.getSlicing()), slice.getId(), summarizeSlicing(slice.getSlicing()), slice.getSliceName()),
+              IssueSeverity.WARNING));
+        }
+      }
+    }
+  }
 
   private void checkGroupConstraints(StructureDefinition derived) {
     List<ElementDefinition> toRemove = new ArrayList<>();

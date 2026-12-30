@@ -627,6 +627,7 @@ public class I18nConstants {
   public static final String PROFILE_COMPLIES_WITH_MISSING = "PROFILE_COMPLIES_WITH_MISSING";
   public static final String PROFILE_COMPLIES_WITH_MISSING_ELEMENT = "PROFILE_COMPLIES_WITH_MISSING_ELEMENT";
   public static final String PROFILE_COMPLIES_WITH_NOT_VALID = "PROFILE_COMPLIES_WITH_NOT_VALID";
+  public static final String PROFILE_COMPLIES_WITH_NOT_COMPARABLE = "PROFILE_COMPLIES_WITH_NOT_COMPARABLE";
   public static final String PROFILE_COMPLIES_WITH_NO_VS = "PROFILE_COMPLIES_WITH_NO_VS";
   public static final String PROFILE_COMPLIES_WITH_NO_VS_EXP = "PROFILE_COMPLIES_WITH_NO_VS_EXP";
   public static final String PROFILE_COMPLIES_WITH_NO_VS_NO = "PROFILE_COMPLIES_WITH_NO_VS_NO";
@@ -1234,7 +1235,6 @@ public class I18nConstants {
   public static final String UNSUPPORTED_CODEABLECONCEPT_PATTERN__USING_TEXT__FOR_DISCRIMINATOR_FOR_SLICE_ = "Unsupported_CodeableConcept_pattern__using_text__for_discriminator_for_slice_";
   public static final String UNSUPPORTED_FIXED_PATTERN_TYPE_FOR_DISCRIMINATOR_FOR_SLICE__ = "Unsupported_fixed_pattern_type_for_discriminator_for_slice__";
   public static final String UNSUPPORTED_FIXED_VALUE_TYPE_FOR_DISCRIMINATOR_FOR_SLICE__ = "Unsupported_fixed_value_type_for_discriminator_for_slice__";
-  public static final String UNSUPPORTED_DECIMAL_SIZE_FOR_DISCRIMINATOR_FOR_SLICE = "UNSUPPORTED_DECIMAL_SIZE_FOR_DISCRIMINATOR_FOR_SLICE";
   public static final String UNSUPPORTED_IDENTIFIER_PATTERN_NO_PROPERTY_NOT_SUPPORTED_FOR_DISCRIMINATOR_FOR_SLICE = "UNSUPPORTED_IDENTIFIER_PATTERN_NO_PROPERTY_NOT_SUPPORTED_FOR_DISCRIMINATOR_FOR_SLICE";
   public static final String UNSUPPORTED_IDENTIFIER_PATTERN_PROPERTY_NOT_SUPPORTED_FOR_DISCRIMINATOR_FOR_SLICE = "UNSUPPORTED_IDENTIFIER_PATTERN_PROPERTY_NOT_SUPPORTED_FOR_DISCRIMINATOR_FOR_SLICE";
   public static final String UNSUPPORTED_IDENTIFIER_PATTERN__EXTENSIONS_ARE_NOT_ALLOWED__FOR_DISCRIMINATOR_FOR_SLICE_ = "Unsupported_Identifier_pattern__extensions_are_not_allowed__for_discriminator_for_slice_";
@@ -1272,6 +1272,7 @@ public class I18nConstants {
   public static final String VALIDATION_VAL_PROFILE_NOSNAPSHOT = "Validation_VAL_Profile_NoSnapshot";
   public static final String VALIDATION_VAL_PROFILE_NOTALLOWED = "Validation_VAL_Profile_NotAllowed";
   public static final String VALIDATION_VAL_PROFILE_NOTSLICE = "Validation_VAL_Profile_NotSlice";
+  public static final String VALIDATION_VAL_PROFILE_NOTRESLICE = "Validation_VAL_Profile_NotReslice";
   public static final String VALIDATION_VAL_PROFILE_NOTYPE = "Validation_VAL_Profile_NoType";
   public static final String VALIDATION_VAL_PROFILE_NO_VALUE = "VALIDATION_VAL_PROFILE_NO_VALUE";
   public static final String VALIDATION_VAL_PROFILE_OTHER_VERSION = "VALIDATION_VAL_PROFILE_OTHER_VERSION";

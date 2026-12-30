@@ -32,8 +32,11 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.Stack;
 
@@ -118,18 +121,22 @@ public class SnapshotGenerationPreProcessor {
    * This goes by the ids, and only where the id and the path of the element agree, name by name
    */
   private void insertImpliedSliceElements(List<ElementDefinition> list, StructureDefinition base) {
-    Set<String> baseIds = new HashSet<>();
+    Map<String, ElementDefinition> baseIds = new HashMap<>();
     for (ElementDefinition ed : base.getSnapshot().getElement()) {
       if (ed.hasId()) {
-        baseIds.add(ed.getId());
+        baseIds.put(ed.getId(), ed);
       }
     }
+    if (baseIds.isEmpty()) {
+      return; // a snapshot with no ids (they are not required): there's nothing to go by, and nothing to say
+    }
     Set<String> reported = new HashSet<>();
+    Set<ElementDefinition> added = Collections.newSetFromMap(new IdentityHashMap<>());
     int i = 0;
     int index = 0; // of the element in the differential of the profile, which doesn't have the elements added here 
     while (i < list.size()) {
       ElementDefinition implied = impliedSliceElement(list, list.get(i));
-      if (implied != null && !baseIds.contains(implied.getId())) {
+      if (implied != null && !baseIds.containsKey(implied.getId())) {
         // nothing is changed for this one, but its id says something that isn't so, and the profile is told
         if (reported.add(implied.getId())) {
           utils.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, "StructureDefinition.differential.element["+index+"]", 
@@ -138,11 +145,17 @@ public class SnapshotGenerationPreProcessor {
         implied = null;
       }
       if (implied == null) {
-        if (!list.get(i).hasUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE)) {
+        if (!added.contains(list.get(i))) {
           index++;
         }
         i++;
       } else {
+        if (baseIds.get(implied.getId()).hasExtension(ExtensionDefinitions.EXT_IMPLIED_TYPE_SLICE)) {
+          // the base has this slice because the snapshot generator added it, for a type that the slices didn't cover. Those
+          // aren't inherited as such: this profile makes the type slice itself, from this element, as it would if it had it
+          implied.clearUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE);
+        }
+        added.add(implied);
         list.add(i, implied); // and then this one is looked at, for a slice inside a slice
       }
     }

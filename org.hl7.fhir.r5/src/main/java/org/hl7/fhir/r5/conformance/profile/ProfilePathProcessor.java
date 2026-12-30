@@ -366,14 +366,11 @@ public class ProfilePathProcessor {
             if (!slicingMatches(diffMatches.get(0).getSlicing(), diffMatches.get(i).getSlicing())) {
               // a different slicing on a slice doesn't change the slicing that the slice is part of: it says how the slice is resliced
               // (FHIR-60572). That's kept in the snapshot (see setSliceSlicing), and it does nothing until the slice has reslices
+              // (see ProfileUtilities.checkSliceSlicings)
               if (!diffMatches.get(i).hasSliceName()) {
                 profileUtilities.getMessages().add(new ValidationMessage(Source.InstanceValidator, ValidationMessage.IssueType.BUSINESSRULE, diffMatches.get(0).getPath(),
                   profileUtilities.getContext().formatMessage(I18nConstants.ATTEMPT_TO_CHANGE_SLICING, diffMatches.get(0).getId(), slicingSummary(diffMatches.get(0).getSlicing()), diffMatches.get(i).getId(), slicingSummary(diffMatches.get(i).getSlicing())),
                   IssueSeverity.ERROR));
-              } else if (!hasReslices(diffMatches, diffMatches.get(i).getSliceName())) {
-                profileUtilities.getMessages().add(new ValidationMessage(Source.InstanceValidator, ValidationMessage.IssueType.BUSINESSRULE, diffMatches.get(0).getPath(),
-                  profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_RESLICES, diffMatches.get(0).getId(), slicingSummary(diffMatches.get(0).getSlicing()), diffMatches.get(i).getId(), slicingSummary(diffMatches.get(i).getSlicing()), diffMatches.get(i).getSliceName()),
-                  IssueSeverity.WARNING));
               }
             } else {
               profileUtilities.getMessages().add(new ValidationMessage(Source.InstanceValidator, ValidationMessage.IssueType.BUSINESSRULE, diffMatches.get(0).getPath(),
@@ -592,7 +589,28 @@ public class ProfilePathProcessor {
   }
 
   private String diffPath(ElementDefinition ed) {
-    return "StructureDefinition.differential.element[" + differential.getElement().indexOf(ed) + "]";
+    // the index in the differential of the profile. This differential is a copy of that one, and elements may have been
+    // added to it (see SnapshotGenerationPreProcessor): they are not counted, and one of them gets the index of what follows it
+    int index = 0;
+    boolean copy = false;
+    for (ElementDefinition t : differential.getElement()) {
+      if (t.hasUserData(UserDataNames.SNAPSHOT_diff_source)) {
+        copy = true;
+        break;
+      }
+    }
+    if (!copy) {
+      return "StructureDefinition.differential.element[" + differential.getElement().indexOf(ed) + "]";
+    }
+    for (ElementDefinition t : differential.getElement()) {
+      if (t == ed) {
+        break;
+      }
+      if (t.hasUserData(UserDataNames.SNAPSHOT_diff_source)) {
+        index++;
+      }
+    }
+    return "StructureDefinition.differential.element[" + index + "]";
   }
 
   private String slicingSummary(ElementDefinitionSlicingComponent s) {
@@ -607,20 +625,42 @@ public class ProfilePathProcessor {
    */
   private void setSliceSlicing(ElementDefinition outcome, ElementDefinition inheritedSlice, ElementDefinition diffSlice) {
     outcome.setSlicing(null);
+    boolean fromBase = inheritedSlice != null && inheritedSlice.hasSlicing();
+    boolean fromDiff = diffSlice != null && diffSlice.hasSliceName() && diffSlice.hasSlicing();
+    if (!fromBase && !fromDiff) {
+      return;
+    }
     ElementDefinitionSlicingComponent slicerSlicing = null;
     for (ElementDefinition ed : getResult().getElement()) {
       if (ed.getPath().equals(outcome.getPath()) && !ed.hasSliceName() && ed.hasSlicing()) {
         slicerSlicing = ed.getSlicing(); // the last one is the slicer of this slice
       }
     }
-    if (inheritedSlice != null && inheritedSlice.hasSlicing() && !restatesSlicing(slicerSlicing, inheritedSlice.getSlicing())) {
+    if (fromBase && !restatesSlicing(slicerSlicing, inheritedSlice.getSlicing())) {
       outcome.setSlicing(inheritedSlice.getSlicing().copy());
     }
-    if (diffSlice != null && diffSlice.hasSliceName() && diffSlice.hasSlicing() && !restatesSlicing(slicerSlicing, diffSlice.getSlicing())) {
-      if (outcome.hasSlicing()) {
-        profileUtilities.updateFromSlicing(outcome.getSlicing(), diffSlice.getSlicing());
-      } else {
+    if (fromDiff && !restatesSlicing(slicerSlicing, diffSlice.getSlicing())) {
+      if (!outcome.hasSlicing()) {
         outcome.setSlicing(diffSlice.getSlicing().copy());
+      } else {
+        // the slice is resliced in the base, and the differential has a slicing for it too. It can only add to the one it
+        // inherits, the same as for the slicing of a slicer. If it doesn't, that's an error, and the inherited one stands
+        ElementDefinitionSlicingComponent dSlice = diffSlice.getSlicing();
+        ElementDefinitionSlicingComponent bSlice = outcome.getSlicing();
+        String problem = null;
+        if (dSlice.hasOrderedElement() && bSlice.hasOrderedElement() && !profileUtilities.orderMatches(dSlice.getOrderedElement(), bSlice.getOrderedElement())) {
+          problem = I18nConstants.SLICING_RULES_ON_DIFFERENTIAL__DO_NOT_MATCH_THOSE_ON_BASE___ORDER___;
+        } else if (!profileUtilities.discriminatorMatches(dSlice.getDiscriminator(), bSlice.getDiscriminator())) {
+          problem = I18nConstants.SLICING_RULES_ON_DIFFERENTIAL__DO_NOT_MATCH_THOSE_ON_BASE___DISCIMINATOR___;
+        } else if (!profileUtilities.ruleMatches(dSlice.getRules(), bSlice.getRules())) {
+          problem = I18nConstants.SLICING_RULES_ON_DIFFERENTIAL__DO_NOT_MATCH_THOSE_ON_BASE___RULE___;
+        }
+        if (problem == null) {
+          profileUtilities.updateFromSlicing(outcome.getSlicing(), dSlice);
+        } else {
+          profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(diffSlice),
+              profileUtilities.getContext().formatMessage(problem, ProfileUtilities.summarizeSlicing(dSlice), ProfileUtilities.summarizeSlicing(bSlice), diffSlice.getId(), getUrl()), ValidationMessage.IssueSeverity.ERROR));
+        }
       }
     }
   }
@@ -631,17 +671,10 @@ public class ProfilePathProcessor {
    */
   private void checkNotImpliedSlice(ElementDefinition diffItem) {
     if (diffItem.hasUserData(UserDataNames.SNAPSHOT_IMPLIED_SLICE)) {
-      throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.SLICE_IMPLIED_NOT_FOUND, diffItem.getId(), getUrl()));
+      // an error, and the generation goes on (#2596): the slice is made as a new slice, with nothing but its name
+      profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, "StructureDefinition.differential",
+          profileUtilities.getContext().formatMessage(I18nConstants.SLICE_IMPLIED_NOT_FOUND, diffItem.getId(), getUrl()), ValidationMessage.IssueSeverity.ERROR));
     }
-  }
-
-  private boolean hasReslices(List<ElementDefinition> slices, String sliceName) {
-    for (ElementDefinition t : slices) {
-      if (t.hasSliceName() && t.getSliceName().startsWith(sliceName + "/")) {
-        return true;
-      }
-    }
-    return false;
   }
 
   private boolean restatesSlicing(ElementDefinitionSlicingComponent slicerSlicing, ElementDefinitionSlicingComponent slicing) {
@@ -1055,7 +1088,7 @@ public class ProfilePathProcessor {
       // differential is applied, since the differential overrides both the base and the type profile
       mergeTypeProfileRoot(outcome, typeProfileForRoot, getProfileName() + "." + outcome.getPath(), typeProfileStatus);
     }
-    if (currentBase.hasSliceName() && currentBase.getSliceName().equals(diffMatches.get(0).getSliceName())) {
+    if (inheritedSlice) {
       outcome.setUserData(UserDataNames.SNAPSHOT_INHERITED_INLINE_EXTENSION, true); // constraining an existing slice - see checkExtensionDoco
     }
     profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), isTrimDifferential(), getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, fromSlicer);
@@ -1578,14 +1611,23 @@ public class ProfilePathProcessor {
     // first - check that the slicing is ok
     boolean closed = currentBase.getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED;
     int diffpos = 0;
-    if (diffMatches.get(0).hasSliceName() && diffMatches.get(0).hasSlicing()) {
-      // a slice with a slicing, and the differential hasn't restated the slicer before it. The slicing would be for reslicing the
-      // slice, but it was taken as the slicing of the slicer, and the slice as the slicer. Reslicing is confusing enough that the
-      // differential has to show both slicings, so this is stopped, and it asks for the slicer to be restated
-      throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, diffMatches.get(0).getId(), 
-          ProfileUtilities.summarizeSlicing(diffMatches.get(0).getSlicing()), currentBase.getId(), ProfileUtilities.summarizeSlicing(currentBase.getSlicing()), getUrl()));
+    // the first of the elements in the differential is the slicer, unless it's a slice. A slice with a slicing used to be taken
+    // for the slicer, and its slicing for the slicing of the slicer
+    boolean slicerInDiff = !diffMatches.get(0).hasSliceName();
+    if (!slicerInDiff) {
+      // the differential doesn't restate the slicer. A slice that restates the slicing of the slicer says nothing, and nothing is
+      // said about it. A slice with any other slicing is being resliced, wherever it comes in the slices. Reslicing is confusing
+      // enough that the differential has to show both slicings: that's an error, and the generation goes on (#2596), with the
+      // slicing kept as the reslicing of the slice (see setSliceSlicing)
+      for (ElementDefinition slice : diffMatches) {
+        if (slice.hasSliceName() && slice.hasSlicing() && !slicingMatches(currentBase.getSlicing(), slice.getSlicing())) {
+          profileUtilities.addMessage(new ValidationMessage(ValidationMessage.Source.ProfileValidator, ValidationMessage.IssueType.BUSINESSRULE, diffPath(slice),
+              profileUtilities.getContext().formatMessage(I18nConstants.SLICE_SLICING_WITHOUT_SLICER, slice.getId(), ProfileUtilities.summarizeSlicing(slice.getSlicing()), 
+                  currentBase.getId(), ProfileUtilities.summarizeSlicing(currentBase.getSlicing()), getUrl()), ValidationMessage.IssueSeverity.ERROR));
+        }
+      }
     }
-    if (diffMatches.get(0).hasSlicing()) { // it might be null if the differential doesn't want to say anything about slicing
+    if (slicerInDiff && diffMatches.get(0).hasSlicing()) { // it might be null if the differential doesn't want to say anything about slicing
 //            if (!isExtension)
 //              diffpos++; // if there's a slice on the first, we'll ignore any content it has
       ElementDefinition.ElementDefinitionSlicingComponent dSlice = diffMatches.get(0).getSlicing();
@@ -1600,7 +1642,7 @@ public class ProfilePathProcessor {
     ElementDefinition outcome = profileUtilities.updateURLs(getUrl(), getWebUrl(), currentBase.copy(), cursors.baseSource, true);
     outcome.setPath(profileUtilities.fixedPathDest(getContextPathTarget(), outcome.getPath(), getRedirector(), getContextPathSource()));
     profileUtilities.updateFromBase(outcome, currentBase, getSourceStructureDefinition().getUrl());
-    if (diffMatches.get(0).hasSlicing() || !diffMatches.get(0).hasSliceName()) {
+    if (slicerInDiff) {
       profileUtilities.updateFromSlicing(outcome.getSlicing(), diffMatches.get(0).getSlicing());
       // a data type profile on the slicer (if it isn't already in the base): merge the constraints on its root (before the differential)
       Map<String, String> typeProfileStatus = new HashMap<>();
@@ -1610,8 +1652,6 @@ public class ProfilePathProcessor {
       }
       profileUtilities.updateFromDefinition(outcome, diffMatches.get(0), getProfileName(), closed, getUrl(), getSourceStructureDefinition(), getDerived(), diffPath(diffMatches.get(0)), mapHelper, false); // if there's no slice, we don't want to update the unsliced description
       markTypeProfileConstraints(outcome, currentBase, typeProfileStatus);
-    } else if (!diffMatches.get(0).hasSliceName()) {
-      diffMatches.get(0).setUserData(UserDataNames.SNAPSHOT_GENERATED_IN_SNAPSHOT, outcome); // because of updateFromDefinition isn't called
     } else {
       outcome.setUserData(UserDataNames.SNAPSHOT_auto_added_slicing, true);
     }
@@ -1626,7 +1666,7 @@ public class ProfilePathProcessor {
     if (profileUtilities.hasInnerDiffMatches(getDifferential(), currentBasePath, cursors.diffCursor, getDiffLimit(), cursors.base.getElement(), false)) {
       int newBaseLimit = profileUtilities.findEndOfElement(cursors.base, cursors.baseCursor);
       int ndx = getDifferential().getElement().indexOf(diffMatches.get(0));
-      int newDiffCursor = ndx + (diffMatches.get(0).hasSlicing() ? 1 : 0);
+      int newDiffCursor = ndx + (slicerInDiff && diffMatches.get(0).hasSlicing() ? 1 : 0);
       int newDiffLimit = profileUtilities.findEndOfElement(getDifferential(), ndx);
       if (newBaseLimit == cursors.baseCursor) {
         if (cursors.base.getElement().get(cursors.baseCursor).getType().size() != 1) {

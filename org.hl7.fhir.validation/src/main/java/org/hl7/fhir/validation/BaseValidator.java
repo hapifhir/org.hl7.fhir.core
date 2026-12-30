@@ -823,11 +823,12 @@ public class BaseValidator {
   }
 
   /**
-   * The value of a numeric extension (integer, decimal etc). null if the element doesn't have the extension, or the
-   * extension has no value (only an id or extensions, which is legal), or the value isn't a number, or it's a number
-   * with so many digits or such an exponent (1e1000000000) that it's no use as a limit: intValue() and longValue() say
-   * that is 0, and how long they take to say so depends on the version of java
+   * The longest text of a decimal in an instance that is parsed as it is. The time it takes to parse a decimal goes up
+   * with the square of the number of digits (seconds for a million of them), and an instance can have any number of them.
+   * Longer text is worked on as text (see decimalPlaces and compareDecimal)
    */
+  private static final int MAX_DECIMAL_TEXT = 1000;
+
   /**
    * The number of decimal places that the value of a decimal has: 1.50 has 2, and 1.5e1 (which is 15) has none
    */
@@ -836,12 +837,127 @@ public class BaseValidator {
       return 0;
     }
     try {
+      if (v.length() > MAX_DECIMAL_TEXT) {
+        // the same answer, from the text: the digits after the decimal point, less the exponent
+        int exp = indexOfExponent(v);
+        int dot = v.lastIndexOf('.', exp);
+        long places = (dot < 0 ? 0 : exp - dot - 1) - readExponent(v, exp);
+        return (int) Math.max(0, Math.min(Integer.MAX_VALUE, places));
+      }
       return Math.max(0, new java.math.BigDecimal(v).scale());
     } catch (NumberFormatException e) {
       return v.contains(".") ? v.length() - v.lastIndexOf(".") - 1 : 0;
     }
   }
 
+  /**
+   * Compares the value of a decimal from an instance, given as text, with a limit: less than 0, 0, or more than 0 as the
+   * value is less than, the same as, or more than the limit.
+   *
+   * Text that is longer than MAX_DECIMAL_TEXT isn't parsed as it is. It is compared by its first MAX_DECIMAL_TEXT
+   * significant digits, and if that says it is the same as the limit, by whether any of the digits left out is not 0:
+   * that is the same answer as comparing all of it
+   *
+   * @throws NumberFormatException if the text is not a decimal
+   */
+  protected int compareDecimal(String value, java.math.BigDecimal limit) {
+    if (value.length() <= MAX_DECIMAL_TEXT) {
+      return new java.math.BigDecimal(value).compareTo(limit);
+    }
+    boolean negative = value.startsWith("-");
+    int start = negative || value.startsWith("+") ? 1 : 0;
+    int exp = indexOfExponent(value);
+    StringBuilder digits = new StringBuilder(); // the first significant digits
+    long pointShift = 0; // how many of the digits from the first significant one are before the decimal point (less than 0: zeros after it) 
+    boolean seenPoint = false;
+    boolean droppedNonZero = false;
+    for (int i = start; i < exp; i++) {
+      char ch = value.charAt(i);
+      if (ch == '.') {
+        if (seenPoint) {
+          throw new NumberFormatException("Two decimal points");
+        }
+        seenPoint = true;
+      } else if (ch < '0' || ch > '9') {
+        throw new NumberFormatException("Not a digit: " + ch);
+      } else if (digits.length() == 0 && ch == '0') {
+        if (seenPoint) {
+          pointShift--;
+        }
+      } else if (digits.length() < MAX_DECIMAL_TEXT) {
+        digits.append(ch);
+        if (!seenPoint) {
+          pointShift++;
+        }
+      } else {
+        if (!seenPoint) {
+          pointShift++;
+        }
+        if (ch != '0') {
+          droppedNonZero = true;
+        }
+      }
+    }
+    if (digits.length() == 0) {
+      return java.math.BigDecimal.ZERO.compareTo(limit);
+    }
+    // the value is 0.[digits] x 10^(pointShift + exponent)
+    long scale = digits.length() - pointShift - readExponent(value, exp);
+    int c;
+    if (scale > Integer.MAX_VALUE) {
+      c = java.math.BigDecimal.ZERO.compareTo(limit); // too small to be anything but next to 0
+      if (c == 0) {
+        c = negative ? -1 : 1;
+      }
+      return c;
+    } else if (scale < Integer.MIN_VALUE) {
+      return negative ? -1 : 1; // too large to be anything but beyond the limit
+    }
+    java.math.BigDecimal v = new java.math.BigDecimal(new java.math.BigInteger(digits.toString()), (int) scale);
+    c = (negative ? v.negate() : v).compareTo(limit);
+    if (c == 0 && droppedNonZero) {
+      c = negative ? -1 : 1;
+    }
+    return c;
+  }
+
+  /** where the exponent of a decimal starts in its text (the e or E), or the length of the text if it has none */
+  private int indexOfExponent(String v) {
+    for (int i = 0; i < v.length(); i++) {
+      char ch = v.charAt(i);
+      if (ch == 'e' || ch == 'E') {
+        return i;
+      }
+    }
+    return v.length();
+  }
+
+  /**
+   * the exponent of a decimal, that starts at exp in its text (see indexOfExponent). 0 if it has none
+   *
+   * @throws NumberFormatException if it's not a whole number, or it's beyond anything that a decimal could have
+   */
+  private long readExponent(String v, int exp) {
+    if (exp >= v.length()) {
+      return 0;
+    }
+    String s = v.substring(exp + 1);
+    if (s.length() > MAX_DECIMAL_TEXT) {
+      throw new NumberFormatException("The exponent is too long");
+    }
+    long value = Long.parseLong(s);
+    if (value > Integer.MAX_VALUE || value < Integer.MIN_VALUE) {
+      throw new NumberFormatException("The exponent is out of range");
+    }
+    return value;
+  }
+
+  /**
+   * The value of a numeric extension (integer, decimal etc). null if the element doesn't have the extension, or the
+   * extension has no value (only an id or extensions, which is legal), or the value isn't a number, or it's a number
+   * with so many digits or such an exponent (1e1000000000) that it's no use as a limit: intValue() and longValue() say
+   * that is 0, and how long they take to say so depends on the version of java
+   */
   protected java.math.BigDecimal readNumberExtension(org.hl7.fhir.model.core.Element e, String url) {
     String s = ExtensionUtilities.readStringExtension(e, url);
     if (s == null) {

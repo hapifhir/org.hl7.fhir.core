@@ -4771,8 +4771,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean checkDecimalMaxValue(String value, BigDecimal min) {
     try {
-      BigDecimal v = new BigDecimal(value);
-      return v.compareTo(min) <= 0;      
+      return compareDecimal(value, min) <= 0; // not new BigDecimal(value): the text can be any length
     } catch (Exception e) {
       return false; // this will be another error somewhere else
     }
@@ -4788,8 +4787,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   private boolean checkDecimalMinValue(String value, BigDecimal min) {
     try {
-      BigDecimal v = new BigDecimal(value);
-      return v.compareTo(min) >= 0;      
+      return compareDecimal(value, min) >= 0; // not new BigDecimal(value): the text can be any length
     } catch (Exception e) {
       return false; // this will be another error somewhere else
     }
@@ -6766,8 +6764,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (p.hasExtension())
         throw new DefinitionException(context.formatMessage(I18nConstants.UNSUPPORTED_CODEABLECONCEPT_PATTERN__EXTENSIONS_ARE_NOT_ALLOWED__FOR_DISCRIMINATOR_FOR_SLICE_, discriminator, ed.getId()));
       if (p instanceof DecimalType) {
-        // compared with the element, as for a fixed value, so that it is compared as a number: the value property is compared as text 
-        expression.append("(" + fhirPathDecimal(ed, discriminator, (DecimalType) p) + " in " + discriminator + ")");
+        expression.append(fhirPathDecimalMatch(discriminator, (DecimalType) p));
         return;
       }
       if (quotes) {        
@@ -6801,7 +6798,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       } else if (fixed instanceof IntegerType) {
         expression.append(((IntegerType) fixed).asStringValue());
       } else if (fixed instanceof DecimalType) {
-        expression.append(fhirPathDecimal(ed, discriminator, (DecimalType) fixed));
+        expression.append("true) and " + fhirPathDecimalMatch(discriminator, (DecimalType) fixed));
+        return;
       } else if (fixed instanceof BooleanType) {
         expression.append(((BooleanType) fixed).asStringValue());
       } else
@@ -6811,19 +6809,13 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   /**
-   * a FHIRPath decimal literal for a value from a profile. FHIRPath has no exponent form, so 1e3 is written as 1000.0 (with a decimal
-   * point, so that it is not read as an integer, which has a much smaller range). The slice is chosen by number; the exact character
-   * match is then made when the element is checked against the fixed value or pattern.
-   *
-   * A value that the FHIRPath engine would not compare as a number, or that is too long to write out, is an error in the profile
+   * a FHIRPath test that one of the values of the discriminator is the decimal value from a profile, as text: a fixed value
+   * or a pattern for a decimal is an exact character match (2.5 is not 2.50, and 1e3 is not 1000), and an element that isn't an
+   * exact match is not in the slice. So the values are compared as text, not as numbers - which also means that it doesn't
+   * matter how large or how precise the value is
    */
-  private String fhirPathDecimal(ElementDefinition ed, String discriminator, DecimalType d) throws DefinitionException {
-    BigDecimal v = d.getValue();
-    if (v == null || !FHIRPathEngine.isNormalSizeDecimal(v)) {
-      throw new DefinitionException(context.formatMessage(I18nConstants.UNSUPPORTED_DECIMAL_SIZE_FOR_DISCRIMINATOR_FOR_SLICE, discriminator, ed.getId(), d.asStringValue()));
-    }
-    String s = v.toPlainString();
-    return s.contains(".") ? s : s + ".0";
+  private String fhirPathDecimalMatch(String discriminator, DecimalType d) {
+    return "(" + fhirPathString(d.primitiveValue()) + " in " + discriminator + ".select($this.toString()))";
   }
 
   /** a FHIRPath string literal for a value from a profile, quoted and escaped (#2867) */
@@ -8605,11 +8597,12 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
             }
           }
         }
-        // an element in a slice that is resliced, where the reslicing is closed, has to be in one of the reslices
+        // an element in a slice that is resliced, where the reslicing is closed, has to be in one of the reslices. A slice that has
+        // a slicing and no reslices isn't resliced: the slicing has no effect, whatever its rules are
         if (!unsupportedSlicing && ei.getDefinition() != null && ei.getDefinition().hasSliceName() && ei.getDefinition().hasSlicing() 
-            && ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED) {
-          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTSLICE, 
-              "of the slice " + ei.getDefinition().getSliceName() + " defined in the profile " + profile.getVersionedUrl(), errorSummaryForSlicing(ei.getSliceInfo())));
+            && ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.CLOSED && !reslicesOf(childDefinitions.getList(), ei.getDefinition()).isEmpty()) {
+          bh.see(rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INVALID, ei.line(), ei.col(), ei.getPath(), false, I18nConstants.VALIDATION_VAL_PROFILE_NOTRESLICE, 
+              ei.getDefinition().getSliceName(), profile.getVersionedUrl(), errorSummaryForSlicing(ei.getSliceInfo())));
         }
         // TODO: Should get the order of elements correct when parsing elements that are XML attributes vs. elements
         boolean isXmlAttr = false;
