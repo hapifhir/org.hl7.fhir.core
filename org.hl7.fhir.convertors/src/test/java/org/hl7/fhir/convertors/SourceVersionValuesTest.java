@@ -1,10 +1,5 @@
 package org.hl7.fhir.convertors;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_30_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_40_N;
 import org.hl7.fhir.convertors.factory.VersionConvertorFactory_43_N;
@@ -15,6 +10,11 @@ import org.hl7.fhir.model.core.StructureDefinition;
 import org.hl7.fhir.utilities.SourceVersionValue;
 import org.hl7.fhir.utilities.UserDataNames;
 import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The fixed values and patterns of complex types in a profile keep the value as it was in the version the profile was

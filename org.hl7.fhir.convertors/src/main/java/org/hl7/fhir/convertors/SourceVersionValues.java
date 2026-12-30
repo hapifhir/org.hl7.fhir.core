@@ -1,9 +1,9 @@
 package org.hl7.fhir.convertors;
 
-import java.io.IOException;
-
 import org.hl7.fhir.utilities.SourceVersionValue;
 import org.hl7.fhir.utilities.UserDataNames;
+
+import java.io.IOException;
 
 /**
  * Keeps the original of a value with the value it is converted to (see {@link SourceVersionValue}), for the fixed
