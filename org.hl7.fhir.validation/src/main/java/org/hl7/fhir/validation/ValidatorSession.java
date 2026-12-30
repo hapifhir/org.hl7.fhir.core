@@ -219,6 +219,19 @@ public class ValidatorSession {
     return attachmentContents;
   }
 
+  private final Map<Object, Object> sourceVersionElements = Collections.synchronizedMap(new IdentityHashMap<>());
+
+  /**
+   * The fixed values and patterns of profiles that were written in another version of FHIR, as they were in that version 
+   * (see org.hl7.fhir.utilities.SourceVersionValue), parsed with the context of this session: by the SourceVersionValue 
+   * (matched by identity), the element, or Boolean.FALSE for one that couldn't be parsed. They are parsed once in a session.
+   * What is kept with the profile is shared by every session that has the profile, so nothing that belongs to a context is 
+   * kept there. This is not content, and forgetContent() leaves it
+   */
+  public Map<Object, Object> getSourceVersionElements() {
+    return sourceVersionElements;
+  }
+
   private final Map<Element, CompletableFuture<BundleIndex>> bundleIndexes = Collections.synchronizedMap(new IdentityHashMap<>());
 
   /**

@@ -10612,3 +10612,352 @@ v: {
 
 }
 -------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "22298006"
+}, "url": "http://snomed.info/sct/731000124108?fhir_vs", "version": "http://snomed.info/sct/731000124108", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://example.org/StructureDefinition/sct-edition-us-all]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "4678088027555201251"}####
+v: {
+  "display" : "Myocardial infarction",
+  "code" : "22298006",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/731000124108/version/20260901",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Analysing http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108 for validation purposes\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Parameters: disp-lang=en-US, generate-narrative\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Prepare include[0]: \"(http://snomed.info/sct)\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Validate \"[http://snomed.info/sct#22298006 (\"undefined\")]\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Check \"http://snomed.info/sct#22298006\"\n2ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901 for http://snomed.info/sct|http://snomed.info/sct/731000124108\n2ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: check code in (http://snomed.info/sct) at Coding\n33ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Code \"22298006\" found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "22298006"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Myocardial infarction",
+  "code" : "22298006",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#22298006 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#22298006\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"22298006\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "387713003"
+}, "url": "http://snomed.info/sct/731000124108?fhir_vs=isa/64572001", "version": "http://snomed.info/sct/731000124108", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://example.org/StructureDefinition/sct-edition-us-isa]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-6739728168090031542"}####
+v: {
+  "display" : "Surgical procedure",
+  "code" : "387713003",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/731000124108/version/20260901",
+  "severity" : "error",
+  "error" : "The provided code 'http://snomed.info/sct#387713003' is not in the value set 'http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Analysing http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108 for validation purposes\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Parameters: disp-lang=en-US, generate-narrative\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a64572001)\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Validate \"[http://snomed.info/sct#387713003 (\"undefined\")]\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Check \"http://snomed.info/sct#387713003\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901 for http://snomed.info/sct|http://snomed.info/sct/731000124108\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: check code in (http://snomed.info/sct)(conceptis-a64572001) at Coding\n60ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Filter concept is-a 64572001: Code \"387713003\" not found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://snomed.info/sct#387713003' is not in the value set 'http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "387713003"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Surgical procedure",
+  "code" : "387713003",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/900000000000207008/version/20260701",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#387713003 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#387713003\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"387713003\" found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "22298006"
+}, "url": "http://snomed.info/sct/731000124108?fhir_vs=isa/64572001", "version": "http://snomed.info/sct/731000124108", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://example.org/StructureDefinition/sct-edition-us-isa]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "-6739728168090031542"}####
+v: {
+  "display" : "Myocardial infarction",
+  "code" : "22298006",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/731000124108/version/20260901",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Analysing http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108 for validation purposes\n0ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Parameters: disp-lang=en-US, generate-narrative\n0ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Prepare include[0]: \"(http://snomed.info/sct)(conceptis-a64572001)\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Validate \"[http://snomed.info/sct#22298006 (\"undefined\")]\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Check \"http://snomed.info/sct#22298006\"\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901 for http://snomed.info/sct|http://snomed.info/sct/731000124108\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: check code in (http://snomed.info/sct)(conceptis-a64572001) at Coding\n1ms http://snomed.info/sct/731000124108?fhir_vs=isa/64572001|http://snomed.info/sct/731000124108: Filter concept is-a 64572001: Code \"22298006\" found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "445001000124104"
+}, "url": "http://snomed.info/sct/731000124108?fhir_vs", "version": "http://snomed.info/sct/731000124108", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://example.org/StructureDefinition/sct-edition-us-all]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "4678088027555201251"}####
+v: {
+  "display" : "Vaccination delayed",
+  "code" : "445001000124104",
+  "system" : "http://snomed.info/sct",
+  "version" : "http://snomed.info/sct/731000124108/version/20260901",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Analysing http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108 for validation purposes\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Parameters: disp-lang=en-US, generate-narrative\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Prepare include[0]: \"(http://snomed.info/sct)\"\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Validate \"[http://snomed.info/sct#445001000124104 (\"undefined\")]\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Check \"http://snomed.info/sct#445001000124104\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901 for http://snomed.info/sct|http://snomed.info/sct/731000124108\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: check code in (http://snomed.info/sct) at Coding\n9ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Code \"445001000124104\" found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "445001000124104"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "445001000124104",
+  "system" : "http://snomed.info/sct",
+  "severity" : "error",
+  "error" : "Unknown code '445001000124104' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/900000000000207008/version/20260701' (International Edition)",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#445001000124104 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#445001000124104\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"445001000124104\" not found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code '445001000124104' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/900000000000207008/version/20260701' (International Edition)"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "32570581000036105"
+}, "url": "http://snomed.info/sct/731000124108?fhir_vs", "version": "http://snomed.info/sct/731000124108", "langs":"en-US", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "externalSource":"StructureDefinition[http://example.org/StructureDefinition/sct-edition-us-all]", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}, "definitions": "4678088027555201251"}####
+v: {
+  "code" : "32570581000036105",
+  "system" : "http://snomed.info/sct",
+  "severity" : "error",
+  "error" : "The provided code 'http://snomed.info/sct#32570581000036105' is not in the value set 'http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108'; Unknown code '32570581000036105' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/731000124108/version/20260901' (US Edition)",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Analysing http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108 for validation purposes\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Parameters: disp-lang=en-US, generate-narrative\n0ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Prepare include[0]: \"(http://snomed.info/sct)\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: \"http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Validate \"[http://snomed.info/sct#32570581000036105 (\"undefined\")]\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Check \"http://snomed.info/sct#32570581000036105\"\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901 for http://snomed.info/sct|http://snomed.info/sct/731000124108\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108: Code \"32570581000036105\" not found in http://snomed.info/sct|http://snomed.info/sct/731000124108/version/20260901: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code '32570581000036105' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/731000124108/version/20260901' (US Edition)"
+    },
+    "expression" : ["Coding.code"]
+  },
+  {
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "not-in-vs"
+      }],
+      "text" : "The provided code 'http://snomed.info/sct#32570581000036105' is not in the value set 'http://snomed.info/sct/731000124108?fhir_vs|http://snomed.info/sct/731000124108'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://snomed.info/sct",
+  "code" : "32570581000036105"
+}, "valueSet" :null, "langs":"en-US", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "32570581000036105",
+  "system" : "http://snomed.info/sct",
+  "severity" : "error",
+  "error" : "Unknown code '32570581000036105' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/900000000000207008/version/20260701' (International Edition)",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Validate \"[http://snomed.info/sct#32570581000036105 (\"undefined\")]\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Check \"http://snomed.info/sct#32570581000036105\"\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: CodeSystem found: http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701 for http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: check code in (http://snomed.info/sct) at Coding\n1ms http://snomed.info/sct/vs|http://snomed.info/sct/900000000000207008/version/20260701: Code \"32570581000036105\" not found in http://snomed.info/sct|http://snomed.info/sct/900000000000207008/version/20260701: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code '32570581000036105' in the CodeSystem 'http://snomed.info/sct' version 'http://snomed.info/sct/900000000000207008/version/20260701' (International Edition)"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------

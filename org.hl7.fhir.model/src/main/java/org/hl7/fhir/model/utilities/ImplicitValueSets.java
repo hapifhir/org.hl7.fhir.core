@@ -38,6 +38,8 @@ import org.hl7.fhir.utilities.Utilities;
 
 public class ImplicitValueSets {
 
+  private static final String SCT = "http://snomed.info/sct";
+
   private Parameters expParameters;
 
   public ImplicitValueSets(Parameters expParameters) {
@@ -50,28 +52,16 @@ public class ImplicitValueSets {
     }
     
     if (url.startsWith("http://snomed.info/sct")) {
-      return generateImplicitSnomedValueSet(url, defaultVersion("http://snomed.info/sct"));
+      return generateImplicitSnomedValueSet(url, null);
     }
     if (url.startsWith("http://loinc.org/vs")) {
-      return generateImplicitLoincValueSet(url, defaultVersion("http://loinc.org"));
+      return generateImplicitLoincValueSet(url, null);
     }
     if (url.equals("http://unitsofmeasure.org/vs")) {
       return allUcumValueSet();
     }
     if (url.equals("http://hl7.org/fhir/ValueSet/mimetypes")) {
       return generateImplicitMimetypesValueSet(url);
-    }
-    return null;
-  }
-
-  private String defaultVersion(String url) {
-    for (Parameters.ParametersParameterComponent p : expParameters.getParameterList()) {
-      if ("default-version".equals(p.getName())) {
-        String u = p.getValue().primitiveValue();
-        if (u.startsWith(url+"|")) {
-          return u.substring(u.indexOf("|")+1);
-        }
-      }
     }
     return null;
   }
@@ -114,8 +104,72 @@ public class ImplicitValueSets {
     return url.startsWith("http://snomed.info/sct") && url.contains("?fhir_vs");
   }
 
+  /**
+   * The version of SNOMED CT that the implicit value set with this url (with or without a |version) is for, or null
+   * if neither the url nor the expansion parameters fix one: the server then uses its default (which system-version
+   * may set)
+   */
+  public String versionForSCTValueSet(String url) {
+    return versionForSCTValueSet(url, null);
+  }
+
+  /**
+   * In order: force-system-version, whatever the url says. Then the edition or version that the url starts with
+   * (http://snomed.info/sct/{edition}[/version/{date}]?fhir_vs...), then a |version after the url, then the version
+   * the caller has. A system-version that is a version of that edition is used in place of the edition
+   */
+  private String versionForSCTValueSet(String url, String version) {
+    String forced = fixedVersion("force-system-version", null);
+    if (forced != null) {
+      return forced;
+    }
+    int q = url.indexOf("?");
+    int pipe = q < 0 ? -1 : url.indexOf("|", q);
+    if (pipe >= 0 && pipe < url.length() - 1) {
+      version = url.substring(pipe+1);
+    }
+    if (q > SCT.length() + 1 && url.startsWith(SCT+"/")) {
+      version = url.substring(0, q);
+    }
+    if (Utilities.noString(version)) {
+      return null;
+    }
+    String dated = fixedVersion("system-version", version);
+    return dated != null ? dated : version;
+  }
+
+  /**
+   * The version in the first expansion parameter with this name that is for SNOMED CT, and that starts with
+   * prefix (if there is one)
+   */
+  private String fixedVersion(String name, String prefix) {
+    if (expParameters != null) {
+      for (Parameters.ParametersParameterComponent p : expParameters.getParameterList()) {
+        if (name.equals(p.getName()) && p.hasValue() && p.getValue().primitiveValue() != null) {
+          String v = p.getValue().primitiveValue();
+          if (v.startsWith(SCT+"|") && v.length() > SCT.length() + 1) {
+            String ver = v.substring(SCT.length() + 1);
+            if (prefix == null || ver.equals(prefix) || ver.startsWith(prefix+"/")) {
+              return ver;
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
+
   private ValueSet generateImplicitSnomedValueSet(String url, String version) {
-    String query = url.substring(url.indexOf("?")+1);
+    int q = url.indexOf("?");
+    if (q < 0) {
+      return null;
+    }
+    version = versionForSCTValueSet(url, version);
+    int pipe = url.indexOf("|", q);
+    if (pipe >= 0) {
+      url = url.substring(0, pipe);
+    }
+    String query = url.substring(q+1);
     if ("fhir_vs".equals(query)) {
       ValueSet vs = new ValueSet();
       vs.setUrl(url);
@@ -125,7 +179,7 @@ public class ImplicitValueSets {
       vs.setDescription("Value Set for All SNOMED CT Concepts");
       vs.setCopyright("This value set includes content from SNOMED CT, which is copyright © 2002+ International Health Terminology Standards Development Organisation (SNOMED International), and distributed by agreement between SNOMED International and HL7. Implementer use of SNOMED CT is not covered by this agreement");
       vs.setStatus(PublicationStatus.ACTIVE);
-      vs.getCompose().addInclude().setSystem("http://snomed.info/sct");
+      vs.getCompose().addInclude().setSystem(SCT).setVersion(version);
       vs.setWebPath("https://browser.ihtsdotools.org/");
       return vs;
     } else if (query.startsWith("fhir_vs=isa/")) {
@@ -138,7 +192,7 @@ public class ImplicitValueSets {
       vs.setDescription("SNOMED CT Concepts that is-a "+sct);
       vs.setCopyright("This value set includes content from SNOMED CT, which is copyright © 2002+ International Health Terminology Standards Development Organisation (SNOMED International), and distributed by agreement between SNOMED International and HL7. Implementer use of SNOMED CT is not covered by this agreement");
       vs.setStatus(PublicationStatus.ACTIVE);
-      vs.getCompose().addInclude().setSystem("http://snomed.info/sct").addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.ISA).setValue(sct);
+      vs.getCompose().addInclude().setSystem(SCT).setVersion(version).addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.ISA).setValue(sct);
       vs.setWebPath("https://browser.ihtsdotools.org/?perspective=full&conceptId1="+sct);
       return vs;
     } else if (query.equals("fhir_vs=refset")) {
@@ -150,7 +204,7 @@ public class ImplicitValueSets {
       vs.setDescription("SNOMED CT Reference Sets");
       vs.setCopyright("This value set includes content from SNOMED CT, which is copyright © 2002+ International Health Terminology Standards Development Organisation (SNOMED International), and distributed by agreement between SNOMED International and HL7. Implementer use of SNOMED CT is not covered by this agreement");
       vs.setStatus(PublicationStatus.ACTIVE);
-      vs.getCompose().addInclude().setSystem("http://snomed.info/sct").addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.ISA).setValue("refset-base");
+      vs.getCompose().addInclude().setSystem(SCT).setVersion(version).addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.ISA).setValue("refset-base");
       return vs;
     } else if (query.startsWith("fhir_vs=refset/")) {
       String srt = query.substring(15);
@@ -162,7 +216,7 @@ public class ImplicitValueSets {
       vs.setDescription("SNOMED CT Reference Set "+srt);
       vs.setCopyright("This value set includes content from SNOMED CT, which is copyright © 2002+ International Health Terminology Standards Development Organisation (SNOMED International), and distributed by agreement between SNOMED International and HL7. Implementer use of SNOMED CT is not covered by this agreement");
       vs.setStatus(PublicationStatus.ACTIVE);
-      vs.getCompose().addInclude().setSystem("http://snomed.info/sct").addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.IN).setValue(srt);
+      vs.getCompose().addInclude().setSystem(SCT).setVersion(version).addFilter().setProperty("concept").setOp(Enumerations.FilterOperator.IN).setValue(srt);
       vs.setWebPath("https://browser.ihtsdotools.org/?perspective=full&conceptId1="+srt);
       return vs;
     } else {

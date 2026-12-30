@@ -3005,7 +3005,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     } else if (fixed != null && !fixed.isEmpty() && focus == null) {
       ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
     } else {
-      Element source = sourceVersionValue(fixed);
+      Element source = sourceVersionValue(frame, fixed);
       if (source != null) {
         // the value as it was in the version of the content, compared with the content element by element
         return checkFixedElement(frame, errors, path, focus, source, fixedSource, propName, parent, pattern, context);
@@ -3116,11 +3116,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
    * version, this is that value, read as content of that version, and it is what the content is compared with.
    * 
    * Not for primitives (the same text in every version), nor for the types that have their own method here: those are
-   * the same in every version, and they stay with what they have always done. null if there's nothing to use
+   * the same in every version, and they stay with what they have always done (see SourceVersionValue.isKeptFor, which the
+   * converters go by too). null if there's nothing to use
    */
-  private Element sourceVersionValue(org.hl7.fhir.model.core.Element fixed) {
-    if (fixed.isPrimitive() || fixed instanceof Quantity || fixed instanceof Identifier || fixed instanceof Coding || fixed instanceof CodeableConcept 
-        || fixed instanceof Period || fixed instanceof Range || fixed instanceof Ratio || fixed instanceof Reference) {
+  private Element sourceVersionValue(ValidationFrame frame, org.hl7.fhir.model.core.Element fixed) {
+    if (fixed.isPrimitive() || !SourceVersionValue.isKeptFor(fixed.fhirType())) {
       return null;
     }
     Object data = fixed.getUserData(UserDataNames.SOURCE_VERSION_VALUE);
@@ -3131,17 +3131,20 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (!source.isForVersion(context.getFHIRVersion())) {
       return null;
     }
-    Object parsed = source.getCache();
+    // parsed with the context of this session, and kept in the session: the SourceVersionValue is shared with other sessions 
+    Map<Object, Object> cache = frame.getSession().getSourceVersionElements();
+    Object parsed = cache.get(source);
     if (parsed == null) {
       try {
         parsed = new org.hl7.fhir.services.elementmodel.JsonParser(context).parse(source.getJson(), source.getTypeName());
       } catch (Exception e) {
+        log.debug("Unable to read the " + source.getVersion() + " form of a fixed value or pattern of type " + source.getTypeName() + ", so the converted value is used: " + e.getMessage());
         parsed = null;
       }
       if (parsed == null) {
-        parsed = Boolean.FALSE; // it can't be read: the converted value is used, and this isn't tried again
+        parsed = Boolean.FALSE; // it can't be read: the converted value is used, and this isn't tried again in this session
       }
-      source.setCache(parsed);
+      cache.put(source, parsed);
     }
     return parsed instanceof Element ? (Element) parsed : null;
   }
@@ -3158,8 +3161,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       return rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, parent == null ? -1 : parent.line(), parent == null ? -1 : parent.col(), path, false, I18nConstants.PROFILE_VAL_MISSINGELEMENT, propName, fixedSource);
     }
     boolean ok = true;
-    if (fixed.isPrimitive() && (fixed.primitiveValue() != null || !pattern)) {
+    if (fixed.isPrimitive() && fixed.primitiveValue() != null) {
       ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, check(fixed.primitiveValue(), focus.primitiveValue()), I18nConstants._DT_FIXED_WRONG, focus.primitiveValue(), fixed.primitiveValue(), context);
+    } else if (fixed.isPrimitive() && !pattern) {
+      // a fixed value that has no value, only extensions: the content can't have a value either. A pattern says nothing about it 
+      ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, focus.line(), focus.col(), path, focus.primitiveValue() == null, I18nConstants.FIXED_VALUE_HAS_NO_VALUE, focus.primitiveValue(), fixedSource);
     }
     Map<String, List<Element>> fixedChildren = new LinkedHashMap<>();
     for (Element child : fixed.getChildList()) {
@@ -3171,8 +3177,14 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     for (Map.Entry<String, List<Element>> entry : fixedChildren.entrySet()) {
       String name = entry.getKey();
       List<Element> fixedValues = entry.getValue();
+      // by the name as it is in the content: for a choice, that has the type in it (asNeededCodeableConcept). Element.getNamedChildren
+      // looks for that only up to a number of children, and then by the name of the choice 
       List<Element> content = new ArrayList<>();
-      focus.getNamedChildren(name, content);
+      for (Element child : focus.getChildList()) {
+        if (name.equals(child.getName())) {
+          content.add(child);
+        }
+      }
       used.addAll(content);
       String cpath = path + "." + name;
       boolean extension = Utilities.existsInList(name, "extension", "modifierExtension");
@@ -3182,14 +3194,20 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           Integer.toString(fixedValues.size()), Integer.toString(content.size()), name)) {
         ok = false;
       } else if (pattern || extension) {
+        // for a fixed value, each of the repeats in the content is the match for one of the fixed repeats, and not for two of them
+        Set<Element> matched = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Element fv : fixedValues) {
           boolean found = false;
           List<ValidationMessage> allErrorsFixed = new ArrayList<>();
           for (int j = 0; j < content.size() && !found; ++j) {
+            if (!pattern && matched.contains(content.get(j))) {
+              continue;
+            }
             List<ValidationMessage> errorsFixed = new ArrayList<>();
             checkFixedElement(frame, errorsFixed, cpath, content.get(j), fv, fixedSource, name, focus, pattern, context);
             if (!hasErrors(errorsFixed)) {
               found = true;
+              matched.add(content.get(j));
             } else {
               errorsFixed.stream().filter(t -> t.getLevel().ordinal() >= IssueSeverity.ERROR.ordinal()).forEach(t -> allErrorsFixed.add(t));
             }
@@ -3210,7 +3228,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (!pattern) {
       for (Element child : focus.getChildList()) {
         if (!used.contains(child) && !"id".equals(child.getName())) {
-          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.PROFILE_VAL_NOTALLOWED, child.getName(), "fixed value") && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.FIXED_VALUE_ELEMENT_NOT_ALLOWED, child.getName(), fixedSource) && ok;
         }
       }
     }
@@ -3306,7 +3324,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     if (!pattern) {
       for (Element child : focus.getChildList()) {
         if (!used.contains(child) && !Utilities.existsInList(child.getName(), "id", "extension")) {
-          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.PROFILE_VAL_NOTALLOWED, child.getName(), "fixed value") && ok;
+          ok = rule(frame, errors, NO_RULE_DATE, IssueType.VALUE, child.line(), child.col(), path + "." + child.getName(), false, I18nConstants.FIXED_VALUE_ELEMENT_NOT_ALLOWED, child.getName(), fixedSource) && ok;
         }
       }
     }
@@ -6543,7 +6561,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       boolean found = false;
       for (ElementDefinition criteriaElement : criteriaElements) {
         found = true;
-        if ("0".equals(criteriaElement.getMax())) {
+        if ("0".equals(criteriaElement.getMax()) && criteriaElement != ed) {
+          // the element that the discriminator names is prohibited in this slice, so what is in the slice doesn't have it. Not when
+          // that element is the slice itself ($this): a slice that is prohibited is still matched by what it has for the discriminator,
+          // and then what is matched to it is an error. With this, nothing was matched to it, and the content was accepted
           expression.append(" and " + discriminator + ".empty()");            
         } else if (s.getType() == DiscriminatorType.TYPE) {
           if (!criteriaElement.getPath().contains("[") && discriminator.contains("[")) {
@@ -6651,6 +6672,19 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           found = true;
         }
       }
+      if (!found && (s.getType() == DiscriminatorType.VALUE || s.getType() == DiscriminatorType.PATTERN)) {
+        // the element that the discriminator names has no value, but the slice (or something else above that element) might 
+        // have a fixed value or a pattern that has a value for it
+        ElementDefinition enclosing = enclosingDiscriminatorValue(frame, path, ed, s.getPath(), profile, srcProfile);
+        if (enclosing != null) {
+          if (enclosing.hasFixed()) {
+            buildFixedExpression(ed, expression, s.getPath(), enclosing);
+          } else {
+            buildPattternExpression(ed, expression, s.getPath(), enclosing);
+          }
+          found = true;
+        }
+      }
       if (found)
         anyFound = true;
     }
@@ -6662,11 +6696,99 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
   }
 
   /**
+   * A slice can say what it has for a discriminator with a fixed value or a pattern on the element that the discriminator names 
+   * (Patient.identifier:mrn.system, fixed to a uri), or with one on an element above that, which has a value for it: the slice 
+   * itself (Patient.identifier:mrn, with a pattern for an Identifier that has a system), or anything between the two. This looks 
+   * for the second, starting with the element that is closest to the one that the discriminator names. 
+   * 
+   * Only for a discriminator that is a path of names (system, type.coding), and only where the value has exactly one thing at the
+   * path. Returns an element with that as its fixed value or its pattern, as it was on the element it was found on, or null
+   */
+  private ElementDefinition enclosingDiscriminatorValue(ValidationFrame frame, String path, ElementDefinition slice, String discriminator, StructureDefinition profile, StructureDefinition srcProfile) {
+    if (discriminator == null) {
+      return null;
+    }
+    List<String> names = new ArrayList<>();
+    int start = 0;
+    for (int i = 0; i <= discriminator.length(); i++) {
+      if (i == discriminator.length() || discriminator.charAt(i) == '.') {
+        if (i == start) {
+          return null;
+        }
+        names.add(discriminator.substring(start, i));
+        start = i + 1;
+      } else if (!Character.isLetterOrDigit(discriminator.charAt(i))) {
+        return null; // $this, or a function: not a path of names
+      }
+    }
+    for (int depth = names.size() - 1; depth >= 0; depth--) {
+      // the element that the first [depth] names lead to. None of them: the slice itself
+      ElementDefinition enclosing = slice;
+      if (depth > 0) {
+        try {
+          List<ElementDefinition> list = getCriteriaForDiscriminator(frame, path, slice, String.join(".", names.subList(0, depth)), profile, false, srcProfile, null);
+          enclosing = list.isEmpty() ? null : list.get(0);
+        } catch (FHIRException e) {
+          enclosing = null;
+        }
+      }
+      if (enclosing == null || !(enclosing.hasFixed() || enclosing.hasPattern())) {
+        continue;
+      }
+      Base value = enclosing.hasFixed() ? enclosing.getFixed() : enclosing.getPattern();
+      for (int i = depth; i < names.size() && value != null; i++) {
+        value = singleChild(value, names.get(i));
+      }
+      if (value instanceof DataType && !value.isEmpty()) {
+        ElementDefinition res = new ElementDefinition();
+        res.setPath(slice.getPath() + "." + discriminator);
+        if (enclosing.hasFixed()) {
+          res.setFixed((DataType) value);
+        } else {
+          res.setPattern((DataType) value);
+        }
+        return res;
+      }
+    }
+    return null;
+  }
+
+  /** the value of the named child, if there is exactly one. A choice is named without its type (value) */
+  private Base singleChild(Base value, String name) {
+    for (String n : new String[] { name, name + "[x]" }) {
+      try {
+        Property p = value.getChildByName(n);
+        if (p != null && p.hasValues()) {
+          return p.getValues().size() == 1 ? p.getValues().get(0) : null;
+        }
+      } catch (Exception e) {
+        // not a child of this type
+      }
+    }
+    return null;
+  }
+
+  /**
    * the elements that a slice has for a discriminator, which have the values that the discriminator is matched by: in the
-   * profile itself, and in the profiles of the type(s) of the slice. For the profile validator
+   * profile itself, and in the profiles of the type(s) of the slice, and then what a fixed value or a pattern above the
+   * element has for it (see enclosingDiscriminatorValue). For the profile validator
    */
   public List<ElementDefinition> discriminatorCriteria(ValidationFrame frame, ElementDefinition slice, ElementDefinitionSlicingDiscriminatorComponent discriminator, StructureDefinition profile) throws FHIRException {
-    return getCriteriaForDiscriminator(frame, slice.getPath(), slice, discriminator.getPath(), profile, discriminator.getType() == DiscriminatorType.PROFILE, profile);
+    List<ElementDefinition> res = new ArrayList<>(getCriteriaForDiscriminator(frame, slice.getPath(), slice, discriminator.getPath(), profile, discriminator.getType() == DiscriminatorType.PROFILE, profile));
+    if (discriminator.getType() == DiscriminatorType.VALUE || discriminator.getType() == DiscriminatorType.PATTERN) {
+      boolean hasValue = false;
+      for (ElementDefinition t : res) {
+        hasValue = hasValue || t.hasFixed() || t.hasPattern();
+      }
+      if (!hasValue) {
+        // as for sliceExpression: the value can be in a fixed value or a pattern on the slice, or on something else above the element
+        ElementDefinition enclosing = enclosingDiscriminatorValue(frame, slice.getPath(), slice, discriminator.getPath(), profile, profile);
+        if (enclosing != null) {
+          res.add(enclosing);
+        }
+      }
+    }
+    return res;
   }
 
   private String makeTypeForFHIRPath(String type) {
@@ -8799,8 +8921,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         }
         if (!unsupportedSlicing) {
           if (ei.isAdditionalSlice() && ei.getDefinition() != null) {
+            // openAtEnd requires that the slicing is ordered. If it isn't, that is an error in the profile, which is reported when the
+            // profile is validated (SD_SLICING_OPENATEND_NOT_ORDERED), and for content, the slicing is treated as open 
             if (ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPEN ||
-                ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND && isAfterTheSlices(children, ei)) {
+                ei.getDefinition().getSlicing().getRules() == ElementDefinition.SlicingRules.OPENATEND && (!ei.getDefinition().getSlicing().getOrdered() || isAfterTheSlices(children, ei))) {
               if (!ignoreSlicingHint(ei.getDefinition(), profile) && !isGenericExtensionInExtensionDefinition(valContext.getFrame(), ei, profile)) { 
                 slicingHint(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.INFORMATIONAL, ei.line(), ei.col(), ei.getPath(), false, isProfile(slicer) || isCritical(ei.getSliceInfo()), 
                     context.formatMessage(I18nConstants.THIS_ELEMENT_DOES_NOT_MATCH_ANY_KNOWN_SLICE_,
@@ -9134,11 +9258,11 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     }
     slicingHint(valContext.getFrame(), sliceInfo, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, false, isProfile(slicer), 
         context.formatMessage(I18nConstants.DOES_NOT_CONFORM_TO_SLICE_, slice.getSliceName(), errorSummaryForSlicing(problems)), 
-        context.formatMessage(I18nConstants.DOES_NOT_CONFORM_TO_SLICE_, slice.getSliceName(), errorSummaryForSlicingAsHtml(problems)), problems);
+        context.formatMessage(I18nConstants.DOES_NOT_CONFORM_TO_SLICE_, Utilities.escapeXml(slice.getSliceName()), errorSummaryForSlicingAsHtml(problems)), problems);
     return false;
   }
 
-  private static final String DEFAULT_SLICE_NAME = "@default";
+  public static final String DEFAULT_SLICE_NAME = "@default";
 
   /**
    * The default slice: the slice with the name @default, which has the rules for the content that is in none of the other
