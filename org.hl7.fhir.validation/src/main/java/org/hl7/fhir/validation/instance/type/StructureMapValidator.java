@@ -101,6 +101,7 @@ public class StructureMapValidator extends BaseValidator {
     private StructureDefinition sd;
     private ElementDefinition ed;
     private String type;
+    private boolean constant;
     
     
     protected VariableDefn(String name, String mode) {
@@ -131,6 +132,7 @@ public class StructureMapValidator extends BaseValidator {
       n.sd = sd;
       n.ed = ed;
       n.type = type;
+      n.constant = constant;
       return n;
     }
 
@@ -280,17 +282,14 @@ public class StructureMapValidator extends BaseValidator {
       return null;
     }
 
+    /** the source variable, target variable, or constant with this name: the order the mapping engine uses */
     public VariableDefn getVariable(String name) {
-      if (name == null) {
-        return null;
+      VariableDefn source = getVariable(name, SOURCE);
+      if (source != null && !source.constant) {
+        return source;
       }
-      VariableDefn t = null;
-      for (VariableDefn v : list) {
-        if (name.equals(v.getName())) {
-          t = (t == null) ? v : null;
-        }
-      }
-      return t;
+      VariableDefn target = getVariable(name, TARGET);
+      return target != null ? target : source;
     }
 
     public void add(String pname, VariableDefn v) {
@@ -374,6 +373,7 @@ public class StructureMapValidator extends BaseValidator {
         ok = rule(valContext.getFrame(), errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_NAME_MISSING) && ok;
       } else {
         v = constantVars.add(name, "source");
+        v.constant = true;
       }
       if (value == null || value.isEmpty()) {
         ok = rule(valContext.getFrame(), errors, "2026-09-01", IssueType.INVALID, constant.line(), constant.col(), stack.getLiteralPath(), false, I18nConstants.SM_CONSTANT_VALUE_MISSING, name) && ok;
@@ -866,21 +866,22 @@ public class StructureMapValidator extends BaseValidator {
           rule(frame, errors, "2023-03-01", IssueType.UNKNOWN, target.line(), target.col(), stack.getLiteralPath(), variables.hasVariable(context, TARGET), I18nConstants.SM_TARGET_CONTEXT_UNKNOWN, context);
       if (ok) {
         contextVariable = variables.getVariable(context, TARGET);
-      }
-      if (ok && contextVariable.hasTypeInfo()) {
-        String listMode = target.getChildValue("listMode");
-        String listRuleId = target.getChildValue("listRuleId");
-        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null || "share".equals(listMode), I18nConstants.SM_LIST_RULE_ID_ONLY_WHEN_SHARE);
-        if (!ruleInfo.isList()) {
-          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listMode == null, I18nConstants.SM_NO_LIST_MODE_NEEDED);
-          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null, I18nConstants.SM_NO_LIST_RULE_ID_NEEDED);
-        }
+        // the variable is declared even if the type of its context isn't known: nested rules can use it
         if (variable != null) {
           if (rule(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), idIsValid(variable), I18nConstants.SM_NAME_INVALID, variable)) {
             outputVariable = variables.add(variable, contextVariable.getMode()); // may overwrite
           } else {
             ok = false;
           }
+        }
+      }
+      if (contextVariable != null && contextVariable.hasTypeInfo()) {
+        String listMode = target.getChildValue("listMode");
+        String listRuleId = target.getChildValue("listRuleId");
+        warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null || "share".equals(listMode), I18nConstants.SM_LIST_RULE_ID_ONLY_WHEN_SHARE);
+        if (!ruleInfo.isList()) {
+          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listMode == null, I18nConstants.SM_NO_LIST_MODE_NEEDED);
+          warning(frame, errors, "2023-03-01", IssueType.INVALID, target.line(), target.col(), stack.getLiteralPath(), listRuleId == null, I18nConstants.SM_NO_LIST_RULE_ID_NEEDED);
         }
 
         List<Element> elements = getPathElements(target, false);
@@ -1129,7 +1130,7 @@ public class StructureMapValidator extends BaseValidator {
     try {
       Element expression = params.get(params.size() - 1);
       TypeDetails details = checkEvaluateExpression(frame, variables, expression, expression.getChildValue("value"), contextVariable);
-      if (details.getTypes().size() == 1) {
+      if (details != null && details.getTypes().size() == 1) {
         String type = TypeDetails.FhirTypeName(details.getType());
         if (type != null && details.getType().startsWith(TypeDetails.FP_NS)) {
           StructureDefinition typeDefinition = this.context.fetchTypeDefinition(type);
@@ -1145,9 +1146,14 @@ public class StructureMapValidator extends BaseValidator {
     return null;
   }
 
+  /** the type of the expression, or null if the type of its context isn't known */
   private TypeDetails checkEvaluateExpression(ValidationFrame frame, VariableSet variables, Element expression, String value, VariableDefn contextVariable) throws Exception {
     FHIRPathEngine.FHIRPathEvaluationFrame fpFrame = frame.newFHIRPathFrame(fpe);
     fpFrame.setLocation(expression.getPath());
+    if (contextVariable != null && !contextVariable.hasTypeInfo()) {
+      fpe.parse(fpFrame, value); // the type of the context isn't known, so only the syntax can be checked
+      return null;
+    }
     if (contextVariable == null) {
       return fpe.check(variables, fpFrame, (String) null, (String) null, (String) null, fpe.parse(fpFrame, value));
     }
