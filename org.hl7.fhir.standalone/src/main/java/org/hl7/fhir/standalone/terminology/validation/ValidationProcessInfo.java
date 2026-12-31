@@ -4,11 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 import org.hl7.fhir.model.core.OperationOutcome.IssueSeverity;
 import org.hl7.fhir.model.core.OperationOutcome.OperationOutcomeIssueComponent;
-import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
-
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
+import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
