@@ -23,9 +23,12 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.model.extensions.ExtensionDefinitions;
 import org.hl7.fhir.model.extensions.ExtensionUtilities;
 import org.hl7.fhir.model.fml.StructureMap;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapModelModeVS;
+import org.hl7.fhir.model.fml.StructureMap.StructureMapStructureComponent;
 import org.hl7.fhir.model.utilities.TerminologyServiceErrorClass;
 import org.hl7.fhir.model.utilities.*;
 import org.hl7.fhir.services.client.EFhirClientException;
+import org.hl7.fhir.services.client.ITerminologyClientFactoryN;
 import org.hl7.fhir.services.client.TerminologyClientR6;
 import org.hl7.fhir.services.conformance.profile.ProfileUtilities;
 import org.hl7.fhir.services.conformance.profile.SnapshotGenerator;
@@ -37,6 +40,8 @@ import org.hl7.fhir.services.renderers.OperationOutcomeRenderer;
 import org.hl7.fhir.services.terminology.*;
 import org.hl7.fhir.services.utilities.CoreVersionPinner;
 import org.hl7.fhir.services.utilities.PackageHackerRN;
+import org.hl7.fhir.services.xver.XVerExtensionManager;
+import org.hl7.fhir.services.xver.XVerExtensionManagerFactory;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientContext;
 import org.hl7.fhir.standalone.terminology.client.TerminologyClientManager;
 import org.hl7.fhir.standalone.terminology.client.TerminologyServerAccess;
@@ -53,6 +58,7 @@ import org.hl7.fhir.standalone.terminology.utilities.ValueSetProcessBase;
 import org.hl7.fhir.standalone.terminology.validation.VSCheckerException;
 import org.hl7.fhir.standalone.terminology.validation.ValueSetValidator;
 import org.hl7.fhir.utilities.filesystem.ManagedFileAccess;
+import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.i18n.I18nBase;
 import org.hl7.fhir.utilities.i18n.I18nConstants;
 import org.hl7.fhir.utilities.i18n.subtag.LanguageSubtagRegistry;
@@ -337,6 +343,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   protected TerminologyCache txCache;
   private volatile TxDefinitionsHasher definitionsHasher; // made when the context is sealed, or on first use before that
   protected TimeTracker clock;
+  protected String revision; // of the definitions, if what was loaded said (version.info)
+  protected String date; // of the definitions, if what was loaded said (version.info)
+  protected boolean progress;
+  protected boolean canNoTS;
+  protected volatile XVerExtensionManager xverManager; // made when the context is sealed, or on first use before that
   private boolean tlogging = true;
   private IWorkerContextManager.ICanonicalResourceLocator locator;
   protected String userAgent;
@@ -445,6 +456,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         terminologyClientManager.setExpansionParameters(expansionParameters.get());
       }
       cachingAllowed = other.cachingAllowed;
+      revision = other.revision;
+      date = other.date;
+      progress = other.progress;
+      canNoTS = other.canNoTS;
+      // not the other's cross-version extension manager: that one works on the other context. This gets its own
       // the package information is needed to resolve canonicals with the dependencies of the package of the
       // referencing resource (see populatePVList), without it the copy falls back to the latest version
       packages.putAll(other.packages);
@@ -897,7 +913,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
    * anything that it otherwise makes on first use
    */
   protected void prepareForSealing() {
-    // nothing here
+    getXVer();
   }
 
   /**
@@ -3755,16 +3771,56 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return null;
   }
 
+  /**
+   * A structure definition that is returned has its snapshot, if the context can generate one (see
+   * setSnapshotGenerator()). If that fails, it's logged, and the definition is returned without one
+   */
+  @Override
   public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules, String version, Resource sourceForReference) {
+    T resource;
     try {
-      return fetchResourceWithException(class_, uri, rules, version, sourceForReference);
+      resource = fetchResourceWithException(class_, uri, rules, version, sourceForReference);
     } catch (FHIRException e) {
       return fetchFailed(uri, e);
     }
+    if (resource instanceof StructureDefinition) {
+      StructureDefinition structureDefinition = (StructureDefinition)resource;
+      generateSnapshot(structureDefinition, "4");
+    }
+    return resource;
   }
 
-
+  /**
+   * A structure definition that is returned has its snapshot, if the context can generate one (see
+   * setSnapshotGenerator()). If that fails, it's logged, and the definition is returned without one.
+   * fetchResourceRaw() is the same without the snapshot
+   */
+  @Override
   public <T extends Resource> T fetchResource(Class<T> class_, String uri, VersionResolutionRules rules) {
+    T r = fetchResourceNoSnapshot(class_, uri, rules);
+    if (r instanceof StructureDefinition) {
+      StructureDefinition p = (StructureDefinition)r;
+      try {
+        fillOutSnapshot(p);
+      } catch (Exception e) {
+        // not sure what to do in this case?
+        log.error("Unable to generate snapshot @3 for "+uri+": "+e.getMessage());
+        logger.logDebugMessage(ILoggingService.LogCategory.GENERATE, ExceptionUtils.getStackTrace(e));
+      }
+    }
+    return r;
+  }
+
+  /**
+   * As fetchResource(), but a structure definition is returned as it is, whether or not it has a snapshot
+   */
+  @Override
+  public <T extends Resource> T fetchResourceRaw(Class<T> class_, String uri, VersionResolutionRules rules) {
+    return fetchResourceNoSnapshot(class_, uri, rules);
+  }
+
+  // not something a subclass can override: fetchResource() and fetchResourceRaw() must not end up calling each other
+  private <T extends Resource> T fetchResourceNoSnapshot(Class<T> class_, String uri, VersionResolutionRules rules) {
     try {
       return fetchResourceWithException(class_, uri, rules, null, null);
     } catch (FHIRException e) {
@@ -4955,5 +5011,133 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     if (generator != null) {
       generator.generateSnapshot(this, sd);
     }
+  }
+
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactoryN factory, org.hl7.fhir.services.client.ITerminologyClientN client, String ecosystemUrl) {
+    checkNotSealed("terminology server");
+    terminologyClientManager.setFactory(factory);
+    if (txLog == null) {
+      txLog = client.getLogger();
+    }
+    try {
+      terminologyClientManager.setMasterClient(client, ecosystemUrl);
+      txLog("Connect to "+client.getAddress());
+    } catch (Exception e) {
+      if (canRunWithoutTerminology) {
+        noTerminologyServer = true;
+        logger.logMessage("==============!! Running without terminology server !! ==============");
+        if (terminologyClientManager.getMasterClient() != null) {
+          logger.logMessage("txServer = "+ terminologyClientManager.getMasterClient().getId());
+          logger.logMessage("Error = "+e.getMessage()+"");
+        }
+        logger.logMessage("=====================================================================");
+      } else {
+        e.printStackTrace();
+        throw new TerminologyServiceException(e);
+      }
+    }      
+  }
+  
+  /**
+   * Connect to a terminology server. ecosystemUrl is the ecosystem coordination server
+   * (tx-reg) consulted to route requests to other servers - typically
+   * FhirSettings.getTxEcosystem() - or null to use the one server for everything
+   */
+  public void connectToTSServer(ITerminologyClientFactoryN factory, String address, String software, String log, String ecosystemUrl) {
+    checkNotSealed("terminology server");
+    try {
+      terminologyClientManager.setFactory(factory);
+      if (log != null) {
+        if (log.endsWith(".htm") || log.endsWith(".html")) {
+          txLog = new HTMLClientLogger(log);
+        } else if (log.endsWith(".txt") || log.endsWith(".log")) {
+          txLog = new TextClientLogger(log);
+        } else {
+          throw new IllegalArgumentException("Unknown extension for text file logging: \"" + log + "\" expected: .html, .htm, .txt or .log");
+        }
+      }
+      org.hl7.fhir.services.client.ITerminologyClientN client = factory.makeClientN(this.getModelContext(),"tx-server", ManagedWebAccess.makeSecureRef(address), software, txLog);
+      // txFactory.makeClient("Tx-Server", txServer, "fhir/publisher", null)
+//      terminologyClientManager.setLogger(txLog);
+//      terminologyClientManager.setUserAgent(userAgent);
+      connectToTSServer(factory, client, ecosystemUrl);
+      
+    } catch (Exception e) {
+      e.printStackTrace();
+      throw new FHIRException(formatMessage(canNoTS ? I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER_USE_PARAMETER_TX_NA_TUN_RUN_WITHOUT_USING_TERMINOLOGY_SERVICES_TO_VALIDATE_LOINC_SNOMED_ICDX_ETC_ERROR__ : I18nConstants.UNABLE_TO_CONNECT_TO_TERMINOLOGY_SERVER, e.getMessage(), address), e);
+    }
+  }
+
+  @Override
+  public String getFHIRVersion() {
+    return version;
+  }
+
+  
+  public List<StructureMap> findTransformsforSource(String url) {
+    List<StructureMap> res = new ArrayList<StructureMap>();
+    for (StructureMap map : fetchResourcesByType(StructureMap.class)) {
+      boolean match = false;
+      boolean ok = true;
+      for (StructureMapStructureComponent t : map.getStructureList()) {
+        if (t.getMode() == StructureMapModelModeVS.SOURCE) {
+          match = match || t.getUrl().equals(url);
+          ok = ok && t.getUrl().equals(url);
+        }
+      }
+      if (match && ok)
+        res.add(map);
+    }
+    return res;
+  }
+
+  public String listMapUrls() {
+    return Utilities.listCanonicalUrls(transforms.keys());
+  }
+
+  public boolean isProgress() {
+    return progress;
+  }
+
+  public void setProgress(boolean progress) {
+    checkNotSealed("progress");
+    this.progress = progress;
+  }
+
+  public void setClock(TimeTracker tt) {
+    checkNotSealed("clock");
+    clock = tt;
+  }
+
+  public boolean isCanNoTS() {
+    return canNoTS;
+  }
+
+  public void setCanNoTS(boolean canNoTS) {
+    checkNotSealed("canNoTS");
+    this.canNoTS = canNoTS;
+  }
+
+  /**
+   * Made when the context is sealed (see prepareForSealing()), so that the threads that share it from then on all
+   * find it there. Before that it's made on first use, and there's only the one thread
+   */
+  public XVerExtensionManager getXVer() {
+    XVerExtensionManager x = xverManager;
+    if (x == null) {
+      x = XVerExtensionManagerFactory.createExtensionManager(this);
+      xverManager = x;
+    }
+    return x;
+  }
+
+  // only for testing (and transient)
+  public void setXVerManager(XVerExtensionManager value) {
+    xverManager = value;
   }
 }
