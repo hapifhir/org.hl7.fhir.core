@@ -4934,8 +4934,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
     byte[] hash = null;
     String hash64 = null;
     
-    if (element.hasChild("size", false)) {
-      String sz = element.getChildValue("size");
+    // a primitive may be there with extensions and no value (a data-absent-reason, say): there's nothing to check then
+    String sz = element.getChildValue("size");
+    if (sz != null) {
       if (rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, Utilities.isLong(sz), I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz)) {
         size = Long.parseLong(sz);
         ok = rule(frame, errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path, size >= 0, I18nConstants.TYPE_SPECIFIC_CHECKS_DT_ATT_SIZE_INVALID, sz) && ok;
@@ -4943,8 +4944,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
         ok = false;
       }
     }
-    if (element.hasChild("hash")) {
-      hash64 = element.getChildValue("hash");
+    hash64 = element.getChildValue("hash");
+    if (hash64 != null) {
       hash = readBase64Data(frame, errors, theStack, "hash", hash64);
       if (hash == null) {
         ok = false;
