@@ -605,22 +605,6 @@ public class CodeSystemUtilities extends TerminologyUtilities {
     return res;
   }
 
-  public static ConceptDefinitionComponent findCodeOrAltCode(@Nonnull List<ConceptDefinitionComponent> list, @Nonnull String code) {
-    for (ConceptDefinitionComponent c : list) {
-      if (c.getCode() != null && c.getCode().equals(code))
-        return c;
-      for (ConceptPropertyComponent p : c.getProperty()) {
-        if ("alternateCode".equals(p.getCode()) && p.hasValue() && p.getValue().isPrimitive() && code.equals(p.getValue().primitiveValue())) {
-          return c;
-        }
-      }
-      ConceptDefinitionComponent s = findCodeOrAltCode(c.getConcept(), code);
-      if (s != null)
-        return s;
-    }
-    return null;
-  }
-
   public static void markStatus(@Nonnull CodeSystem cs, String wg, StandardsStatus status, String fmm, String normativeVersion, String thisVersion) throws FHIRException {
     if (wg != null) {
       if (!ExtensionUtilities.hasExtension(cs, ExtensionDefinitions.EXT_WORKGROUP) || 
@@ -788,6 +772,11 @@ public class CodeSystemUtilities extends TerminologyUtilities {
       if ((parent != null)) {
         crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
       }
+      // the hierarchy can also be stated from the other end, by the #child property
+      String child = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#child");
+      if (child != null) {
+        crossLinkChildren(cs.getConcept(), cs.getConcept(), child);
+      }
       cs.setUserData(USER_DATA_CROSS_LINKED, true);
     }
   }
@@ -855,6 +844,40 @@ public class CodeSystemUtilities extends TerminologyUtilities {
       }
     }
     
+  }
+
+  /**
+   * As crossLinkConcepts, for the #child property: the concept it names is a child of the concept that has it
+   */
+  private static void crossLinkChildren(List<ConceptDefinitionComponent> root, List<ConceptDefinitionComponent> focus, String child) {
+    for (ConceptDefinitionComponent def : focus) {
+      for (ConceptPropertyComponent pc : getPropertyValues(def, child)) {
+        String code = pc.hasValue() ? pc.getValue().primitiveValue() : null;
+        ConceptDefinitionComponent tgt = code == null ? null : findCode(root, code);
+        if (tgt == null || isSelfOrDescendant(tgt, def)) {
+          // not defined in this code system, or the link would close a circle (see crossLinkConcepts): no link
+          continue;
+        }
+        if (!def.hasUserData(USER_DATA_CROSS_LINK)) {
+          def.setUserData(USER_DATA_CROSS_LINK, new ArrayList<>());
+        }
+        @SuppressWarnings("unchecked")
+        List<ConceptDefinitionComponent> children = (List<ConceptDefinitionComponent>) def.getUserData(USER_DATA_CROSS_LINK);
+        boolean known = false;
+        for (ConceptDefinitionComponent c : def.getConcept()) {
+          known = known || c == tgt;
+        }
+        for (ConceptDefinitionComponent c : children) {
+          known = known || c == tgt;
+        }
+        if (!known) {
+          children.add(tgt);
+        }
+      }
+      if (def.hasConcept()) {
+        crossLinkChildren(root, def.getConcept(), child);
+      }
+    }
   }
 
   public static boolean hasHierarchy(@Nonnull CodeSystem cs) {

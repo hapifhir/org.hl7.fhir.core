@@ -1147,6 +1147,9 @@
     "uri" : "http://hl7.org/fhir/testscript-profile-origin-types"
   },
   {
+    "uri" : "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags"
+  },
+  {
     "uri" : "http://hl7.org/fhir/transaction-mode"
   },
   {
@@ -3304,6 +3307,9 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/diagnosistype"
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/diagnosticreport-relevant-information-types"
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/dicom-audit-lifecycle"
   },
   {
@@ -3322,6 +3328,21 @@
     "uri" : "http://terminology.hl7.org/CodeSystem/dose-rate-type"
   },
   {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-emergency"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-inpatient"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-outpatient"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-businessstatus-type"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/encounter-reason-use"
+  },
+  {
     "uri" : "http://terminology.hl7.org/CodeSystem/encounter-special-arrangements"
   },
   {
@@ -3332,6 +3353,9 @@
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/endpoint-connection-type"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/endpoint-environment"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/endpoint-payload-type"
@@ -3512,6 +3536,9 @@
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/implantStatus"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/include-associated-data"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/insurance-coverage-type"
@@ -3713,6 +3740,9 @@
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/push-type-available"
+  },
+  {
+    "uri" : "http://terminology.hl7.org/CodeSystem/qualification-status"
   },
   {
     "uri" : "http://terminology.hl7.org/CodeSystem/question-max-occurs"
@@ -5768,6 +5798,12 @@
   },
   {
     "uri" : "https://www.iana.org/time-zones"
+  },
+  {
+    "uri" : "https://www.isbt128.org/uri"
+  },
+  {
+    "uri" : "https://www.isbt128.org/uri/productdescriptioncode"
   },
   {
     "uri" : "https://www.usps.com/"

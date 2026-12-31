@@ -719,4 +719,14 @@ class UtilitiesTest {
   void testIsIntegerBounds(String s, boolean expected) {
     Assertions.assertEquals(expected, Utilities.isInteger(s), s);
   }
+
+  @Test
+  void testRightTrim() {
+    Assertions.assertEquals("x", Utilities.rightTrim("x")); // a single character used to be lost
+    Assertions.assertEquals("x", Utilities.rightTrim("x \t\n"));
+    Assertions.assertEquals("xy", Utilities.rightTrim("xy"));
+    Assertions.assertEquals(" x y", Utilities.rightTrim(" x y  "));
+    Assertions.assertEquals("", Utilities.rightTrim(""));
+    Assertions.assertEquals("", Utilities.rightTrim("   "));
+  }
 }

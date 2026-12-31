@@ -1265,7 +1265,7 @@ public class ProfileUtilities {
     List<Extension> list = derived.getExtensionsByUrl(ExtensionDefinitions.EXT_OBLIGATION_INHERITS_NEW, ExtensionDefinitions.EXT_OBLIGATION_INHERITS_OLD);
     for (Extension ext : list) {
       StructureDefinition op = findProfile(ext.getValueCanonicalType(), derived);
-      if (op != null && ExtensionUtilities.readBoolExtension(op, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
+      if (isObligationProfile(op)) {
         if (derived.getBaseDefinitionNoVersion().equals(op.getBaseDefinitionNoVersion())) {
           obligationProfiles.add(op);
         }
@@ -1610,6 +1610,7 @@ public class ProfileUtilities {
           }
         }
       }
+      first = false; // only the first element can be the root
     }    
   }
 
@@ -2399,6 +2400,13 @@ public class ProfileUtilities {
       if (sd == null) {
           log.debug("Failed to find referenced profile: " + type.getProfileList());
       }
+      if (sd != null && sd.isGeneratingSnapshot()) {
+        // the elements of this profile are wanted (the differential goes below an element of this type), and its
+        // snapshot is still being generated - which can only be because it, or something it uses, wants the elements
+        // of the profile that is being generated here. Neither can be finished first. (A profile that only names the
+        // other as a type, and says nothing below it, needs no more than its root, and doesn't get here)
+        throw new DefinitionException(context.formatMessage(I18nConstants.SNAPSHOT_CIRCULAR_TYPE_PROFILES, src == null ? "?" : src.getVersionedUrl(), sd.getVersionedUrl()));
+      }
         
     }
     if (sd == null)
@@ -2798,9 +2806,28 @@ public class ProfileUtilities {
   }
 
 
+  /** whether the profile is marked as an obligation profile: by the flag as it is published, or by one of the two URLs it had before */
+  public static boolean isObligationProfile(StructureDefinition sd) {
+    return sd != null && ExtensionUtilities.readBoolExtension(sd, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD);
+  }
+
+  private boolean isWeakerBinding(BindingStrength derived, BindingStrength base) {
+    return bindingRank(derived) < bindingRank(base);
+  }
+
+  private int bindingRank(BindingStrength strength) {
+    switch (strength) {
+    case REQUIRED: return 4;
+    case EXTENSIBLE: return 3;
+    case PREFERRED: return 2;
+    case EXAMPLE: return 1;
+    default: return 0;
+    }
+  }
+
   protected boolean ruleMatches(SlicingRules diff, SlicingRules base) {
     return (diff == null) || (base == null) || (diff == base) || (base == SlicingRules.OPEN) ||
-        ((diff == SlicingRules.OPENATEND && base == SlicingRules.CLOSED));
+        ((diff == SlicingRules.CLOSED && base == SlicingRules.OPENATEND)); // (can be closed, but not opened)
   }
 
   protected boolean isSlicedToOneOnly(ElementDefinition e) {
@@ -3302,7 +3329,8 @@ public class ProfileUtilities {
 
       if (derived.hasMinElement()) {
         if (!Base.compareDeep(derived.getMinElement(), base.getMinElement(), false)) {
-          if (derived.getMin() < base.getMin() && !derived.hasSliceName()) // in a slice, minimum cardinality rules do not apply
+          // (a new slice can have a lower minimum than the element it is a slice of. A slice that the base defines can't go below its own minimum)
+          if (derived.getMin() < base.getMin() && (!derived.hasSliceName() || base.hasUserData(UserDataNames.SNAPSHOT_INHERITED_INLINE_EXTENSION))) // (the flag is set while a slice that the base defines is being constrained)
             addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, pn+"."+source.getPath(), "Element "+base.getPath()+": derived min ("+Integer.toString(derived.getMin())+") cannot be less than the base min ("+Integer.toString(base.getMin())+") in "+srcSD.getVersionedUrl(), IssueSeverity.ERROR));
           base.setMinElement(derived.getMinElement().copy(Base.COPY_DATA));
         } else if (trimDifferential)
@@ -3515,7 +3543,13 @@ public class ProfileUtilities {
         }
         
         if (!base.hasBinding() || !Base.compareDeep(derived.getBinding(), base.getBinding(), false)) {
-          if (base.hasBinding() && base.getBinding().getStrength() == BindingStrength.REQUIRED && derived.getBinding().getStrength() != BindingStrength.REQUIRED)
+          // a binding can be made stronger, not weaker (required > extensible > preferred > example). A binding that
+          // states no strength changes nothing about it: the element gets the strength of the base (which is all there
+          // is, if the binding is only here because an obligation profile has one for the element)
+          // (an obligation profile states a binding only to add additional bindings, and the strength it has to give is
+          // not a statement about the element: for one of those, only a change from required is refused, as before)
+          if (base.hasBinding() && base.getBinding().hasStrength() && derived.getBinding().hasStrength() && isWeakerBinding(derived.getBinding().getStrength(), base.getBinding().getStrength())
+              && (base.getBinding().getStrength() == BindingStrength.REQUIRED || !isObligationProfile(derivedSrc)))
             addMessage(new ValidationMessage(Source.ProfileValidator, IssueType.BUSINESSRULE, pn+"."+derived.getPath(), "illegal attempt to change the binding on "+derived.getPath()+" from "+describeStrength(base.getBinding())+" to "+describeStrength(derived.getBinding()), IssueSeverity.ERROR));
 //            throw new DefinitionException("StructureDefinition "+pn+" at "+derived.getPath()+": illegal attempt to change a binding from "+base.getBinding().getStrength().toCode()+" to "+derived.getBinding().getStrength().toCode());
           else if (base.hasBinding() && derived.hasBinding() && base.getBinding().getStrength() == BindingStrength.REQUIRED && base.getBinding().hasValueSet() && derived.getBinding().hasValueSet()) {

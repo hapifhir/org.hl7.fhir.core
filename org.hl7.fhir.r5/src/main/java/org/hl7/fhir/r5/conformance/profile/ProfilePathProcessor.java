@@ -2460,6 +2460,8 @@ public class ProfilePathProcessor {
           throw new DefinitionException(profileUtilities.getContext().formatMessage(I18nConstants.ADDING_WRONG_PATH_IN_PROFILE___VS_, getProfileName(), outcome.getPath(), cursors.resultPathBase));
         debugCheck(outcome);
         ProfileUtilities.markExtensions(outcome, false, sourceStructureDefinition);
+        // (the obligations that the profile inherits for this element: it is not in the differential, but it gets them all the same)
+        profileUtilities.updateFromObligationProfiles(outcome);
         addToResult(outcome); // so we just copy it in
         outcome.setUserData(UserDataNames.SNAPSHOT_BASE_MODEL, getSourceStructureDefinition().getUrl());
         outcome.setUserData(UserDataNames.SNAPSHOT_BASE_PATH, cursors.resultPathBase);

@@ -161,6 +161,8 @@ public class TypeManager implements IContextTypeServices {
     // filled in as it's asked: the answer for a type is the same whoever works it out
     private final Map<String, Boolean> canonical = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile List<String> canonicalResourceNames;
+    private final Map<String, Boolean> metadata = new java.util.concurrent.ConcurrentHashMap<>();
+    private volatile List<String> metadataResourceNames;
 
     Derived(List<Indexed> all) {
       Set<String> names = new HashSet<>();
@@ -187,6 +189,7 @@ public class TypeManager implements IContextTypeServices {
 
   private static final String FHIR_SD_ROOT = "http://hl7.org/fhir/StructureDefinition/";
   private static final String CANONICAL_RESOURCE = "CanonicalResource";
+  private static final String METADATA_RESOURCE = "MetadataResource";
 
   private final CanonicalResourceManager<StructureDefinition> structures;
   private final Supplier<String> fhirVersion;
@@ -431,7 +434,7 @@ public class TypeManager implements IContextTypeServices {
     if (res == null) {
       Indexed ix = definitionFor(current, type);
       String version = fhirVersion == null ? null : fhirVersion.get();
-      res = ix != null && isCanonicalResource(d, ix, new HashSet<>());
+      res = ix != null && implementsInterface(d, ix, CANONICAL_RESOURCE, new HashSet<>());
       if (!res && version != null && (ix == null || !VersionUtilities.isR5Plus(version))) {
         res = VersionUtilities.getCanonicalResourceNames(version).contains(type);
       }
@@ -454,13 +457,17 @@ public class TypeManager implements IContextTypeServices {
     return fhir == null || fhir.isEmpty() ? types.get(0) : fhir.get(0);
   }
 
-  private boolean isCanonicalResource(Derived d, Indexed ix, Set<String> visited) {
+  /**
+   * whether the type is the interface, is based on it, or says that it implements it (directly, or through
+   * another interface that it implements: MetadataResource implements CanonicalResource)
+   */
+  private boolean implementsInterface(Derived d, Indexed ix, String name, Set<String> visited) {
     while (ix != null && visited.add(ix.url)) {
-      if (CANONICAL_RESOURCE.equals(ix.type)) {
+      if (name.equals(ix.type)) {
         return true;
       }
       for (String implemented : ix.implemented) {
-        if ((FHIR_SD_ROOT + CANONICAL_RESOURCE).equals(implemented) || isCanonicalResource(d, d.byUrl.get(implemented), visited)) {
+        if ((FHIR_SD_ROOT + name).equals(implemented) || implementsInterface(d, d.byUrl.get(implemented), name, visited)) {
           return true;
         }
       }
@@ -483,6 +490,46 @@ public class TypeManager implements IContextTypeServices {
       }
       list = Collections.unmodifiableList(Utilities.sorted(names));
       d.canonicalResourceNames = list;
+    }
+    return list;
+  }
+
+  @Override
+  public boolean isMetadataResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    State current = state;
+    Derived d = current.derived();
+    Boolean res = d.metadata.get(type);
+    if (res == null) {
+      Indexed ix = definitionFor(current, type);
+      String version = fhirVersion == null ? null : fhirVersion.get();
+      res = ix != null && implementsInterface(d, ix, METADATA_RESOURCE, new HashSet<>());
+      if (!res && version != null && (ix == null || !VersionUtilities.isR5Plus(version))) {
+        res = VersionUtilities.getMetadataResourceNames(version).contains(type);
+      }
+      if (ix != null) {
+        d.metadata.put(type, res);
+      }
+    }
+    return res;
+  }
+
+  @Override
+  public List<String> getMetadataResourceNames() {
+    State current = state;
+    Derived d = current.derived();
+    List<String> list = d.metadataResourceNames;
+    if (list == null) {
+      Set<String> names = new HashSet<>();
+      for (Indexed ix : current.all) {
+        if (ix.kind == StructureDefinitionKind.RESOURCE && !ix.isAbstract && isMetadataResource(ix.type)) {
+          names.add(ix.type);
+        }
+      }
+      list = Collections.unmodifiableList(Utilities.sorted(names));
+      d.metadataResourceNames = list;
     }
     return list;
   }

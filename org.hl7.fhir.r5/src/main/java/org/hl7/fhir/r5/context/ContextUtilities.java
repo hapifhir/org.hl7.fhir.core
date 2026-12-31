@@ -274,6 +274,14 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
         xverManager = XVerExtensionManagerFactory.createExtensionManager(context);
       }
       pu.setXver(xverManager);
+      // an element with no path (or an empty one) can't be placed, and sorting the differential would just leave it
+      // out: the profile would then be used without what that element says. So it's refused here, before anything
+      // is generated, and the profile has no snapshot
+      for (ElementDefinition ed : p.getDifferential().getElement()) {
+        if (!ed.hasPath() || ed.getPath().isEmpty()) {
+          throw new DefinitionException(context.formatMessage(I18nConstants.NO_PATH_ON_ELEMENT_IN_DIFFERENTIAL_IN_, p.getUrl()));
+        }
+      }
       if (sd.getDerivation() == TypeDerivationRule.CONSTRAINT) {
         pu.sortDifferential(sd, p, p.getUrl(), errors, true);
       }
@@ -286,7 +294,10 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
         if ((!ProfileUtilities.isSuppressIgnorableExceptions() && msg.getLevel() == ValidationMessage.IssueSeverity.ERROR) || msg.getLevel() == ValidationMessage.IssueSeverity.FATAL) {
           if (!msg.isIgnorableError()) {
             throw new DefinitionException(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
-          } else {
+          } else if (!(p.hasSourcePackage() && p.getSourcePackage().isCore())) {
+            // not for a profile from a core package: the snapshot is generated anyway, and no one reading the log can
+            // do anything about the profile (e.g. example-composition, which is published without a snapshot, and
+            // whose slices add up to more than the minimum of the element they slice)
             log.error(context.formatMessage(I18nConstants.PROFILE___ELEMENT__ERROR_GENERATING_SNAPSHOT_, p.getName(), p.getUrl(), msg.getLocation(), msg.getMessage()));
           }
         }
@@ -532,6 +543,41 @@ public class ContextUtilities implements ProfileKnowledgeProvider {
       }
     }
     return res;
+  }
+
+  /**
+   * @return whether resources of the type are metadata resources: the definition says that it implements
+   *   MetadataResource (directly, or through what it is based on or implements). Before R5 no definition says so,
+   *   and the known list (VersionUtilities.getMetadataResourceNames) is used as well
+   */
+  public boolean isMetadataResource(String type) {
+    if (type == null) {
+      return false;
+    }
+    StructureDefinition sd = context.fetchTypeDefinition(type);
+    if (implementsMetadataResource(sd, new HashSet<>())) {
+      return true;
+    }
+    return (sd == null || !VersionUtilities.isR5Plus(context.getVersion())) && VersionUtilities.getMetadataResourceNames(context.getVersion()).contains(type);
+  }
+
+  private boolean implementsMetadataResource(StructureDefinition sd, Set<String> visited) {
+    while (sd != null && visited.add(sd.getVersionedUrl())) {
+      if ("MetadataResource".equals(sd.getType())) {
+        return true;
+      }
+      for (Extension ext : sd.getExtensionsByUrl(ExtensionDefinitions.EXT_RESOURCE_IMPLEMENTS)) {
+        String implemented = ext.hasValue() ? ext.getValue().primitiveValue() : null;
+        if ("http://hl7.org/fhir/StructureDefinition/MetadataResource".equals(implemented)) {
+          return true;
+        }
+        if (implemented != null && implementsMetadataResource(context.fetchResource(StructureDefinition.class, implemented, IWorkerContext.VersionResolutionRules.defaultRule()), visited)) {
+          return true;
+        }
+      }
+      sd = context.fetchResource(StructureDefinition.class, sd.getBaseDefinition(), ExtensionUtilities.getVersionResolutionRules(sd.getBaseDefinitionElement()));
+    }
+    return false;
   }
 
   private boolean isCanonicalResource(StructureDefinition sd, Set<String> visited) {

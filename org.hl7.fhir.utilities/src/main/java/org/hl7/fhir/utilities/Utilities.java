@@ -1349,7 +1349,29 @@ public class Utilities {
       return true;
     if (Utilities.noString(l) || Utilities.noString(r))
       return false;
-    return l.toLowerCase().equals(r.toLowerCase());
+    return normaliseWhitespace(l).toLowerCase().equals(normaliseWhitespace(r).toLowerCase());
+  }
+
+  /**
+   * The text with no white space at either end, and each run of white space inside it as one space (FHIRPath
+   * string equivalence: "normalizing whitespace")
+   */
+  public static String normaliseWhitespace(String s) {
+    StringBuilder b = new StringBuilder(s.length());
+    boolean pending = false;
+    for (int i = 0; i < s.length(); i++) {
+      char ch = s.charAt(i);
+      if (Character.isWhitespace(ch)) {
+        pending = b.length() > 0;
+      } else {
+        if (pending) {
+          b.append(' ');
+          pending = false;
+        }
+        b.append(ch);
+      }
+    }
+    return b.toString();
   }
 
 
@@ -2260,11 +2282,12 @@ public class Utilities {
   }
 
   public static String rightTrim(String s) {
+    // i is the last character that is not white space, or -1 if there is none
     int i = s.length()-1;
-    while (i > 0 && Character.isWhitespace(s.charAt(i))) {
+    while (i >= 0 && Character.isWhitespace(s.charAt(i))) {
       i--;
     }
-    return i == 0 ? "" : s.substring(0, i+1);
+    return i < 0 ? "" : s.substring(0, i+1);
   }
 
   public static String urlTail(String url) {

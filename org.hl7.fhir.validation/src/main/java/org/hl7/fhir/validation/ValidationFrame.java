@@ -377,6 +377,20 @@ public class ValidationFrame implements IValidationFrame {
   private final List<TrackedLocationRelatedMessage> trackedMessages = new ArrayList<>();
 
   /**
+   * what the check of a code with no binding said (as the base definition of Extension checks the value of an
+   * extension). It is withdrawn when a binding checks the same element: the binding decides which version of
+   * the code system the code and its display are checked against
+   */
+  @Getter
+  private final List<TrackedLocationRelatedMessage> unboundCodeMessages = new ArrayList<>();
+
+  /**
+   * the elements whose code a binding has checked, so that a check with no binding doesn't check them again
+   */
+  @Getter
+  private final Set<Object> elementsCheckedByBinding = Collections.newSetFromMap(new IdentityHashMap<>());
+
+  /**
    * the tracked messages that have been withdrawn. They are taken out of the errors at the end of the call
    */
   @Getter

@@ -105,7 +105,11 @@ public class LoincChecker extends CodeSystemChecker {
     addName(knownNames, "answers-for");
     addName(knownNames, "answer");
     addName(knownNames, "answer-list");
-
+    // the filter for who holds the copyright (LOINC or 3rdParty), defined on the FHIR page about LOINC
+    addName(knownNames, "copyright");
+    // tx.fhir.org's own filter for the members of an answer list, which it keeps for backwards compatibility
+    // (the defined filter is answers-for)
+    addName(knownNames, "LIST");
   }
 
   @Override
@@ -121,7 +125,6 @@ public class LoincChecker extends CodeSystemChecker {
         "SYSTEM",
         "SCALE_TYP",
         "METHOD_TYP",
-        "CLASS",
         "answer-list",
         "MAP_TO",
         "analyte",
@@ -165,11 +168,15 @@ public class LoincChecker extends CodeSystemChecker {
         "document-type-of-service",
         "answers-for",
         "answer",
-        "answer-list")) {
+        "answer-list",
+        "LIST")) {
         return new PropertyValidationRules(PropertyFilterType.Code, CodeValidationRule.Error, addToOps(ops, PropertyOperation.Equals, PropertyOperation.Exists, PropertyOperation.RegEx, PropertyOperation.In, PropertyOperation.NotIn)).setChange(true);      
       }
       
+      // CLASS is a string property: its value is the name of the class (PULM). The Part code for the class is
+      // also widely used, and servers take either, so the value is not checked as a code
       if (Utilities.existsInList(property,
+          "CLASS",
           "VersionLastChanged",
           "CHNG_TYPE",
           "DefinitionDescription",

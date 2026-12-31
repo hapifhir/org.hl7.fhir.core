@@ -21,6 +21,7 @@ import org.hl7.fhir.r4.utils.client.network.ResourceRequest;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.http.ManagedWebAccessUtils;
 
 import java.io.IOException;
 import java.net.URI;
@@ -123,11 +124,40 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     this.maxResultSetSize = maxResultSetSize;
   }
 
+  /**
+   * One request for the server's metadata, made again (see ManagedWebAccessUtils.CONNECT_RETRY_PAUSES) while the
+   * server can't be found or connected to (its name doesn't resolve, the connection is refused): that is usually
+   * momentary, this is the first request made of a server, and without the metadata the server can't be used at
+   * all. A server that answers isn't asked again, whatever it answers, and nor is one that timed out
+   */
+  private Resource fetchMetadata(URI resourceUri, String format, String message) throws IOException {
+    for (int attempt = 0; ; attempt++) {
+      try {
+        return client.issueGetResourceRequest(resourceUri, format, generateHeaders(false), message, timeoutNormal).getReference();
+      } catch (IOException e) {
+        if (attempt >= ManagedWebAccessUtils.CONNECT_RETRY_PAUSES.length || !ManagedWebAccessUtils.isConnectFailure(e)) {
+          throw e;
+        }
+        try {
+          pauseBeforeRetry(ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt]);
+        } catch (InterruptedException interrupted) {
+          Thread.currentThread().interrupt();
+          throw e;
+        }
+      }
+    }
+  }
+
+  /** The wait before the server's metadata is asked for again */
+  protected void pauseBeforeRetry(long millis) throws InterruptedException {
+    Thread.sleep(millis);
+  }
+
   public TerminologyCapabilities getTerminologyCapabilities() {
     TerminologyCapabilities capabilities = null;
     try {
-      capabilities = (TerminologyCapabilities) client.issueGetResourceRequest(resourceAddress.resolveMetadataTxCaps(),
-          withVer(getPreferredResourceFormat(), "4.0"), generateHeaders(false), "TerminologyCapabilities", timeoutNormal).getReference();
+      capabilities = (TerminologyCapabilities) fetchMetadata(resourceAddress.resolveMetadataTxCaps(),
+          withVer(getPreferredResourceFormat(), "4.0"), "TerminologyCapabilities");
     } catch (Exception e) {
       throw new FHIRException("Error fetching the server's terminology capabilities: "+e.getMessage(), e);
     }
@@ -137,19 +167,18 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
   public CapabilityStatement getCapabilitiesStatementQuick() {
     CapabilityStatement conformance = null;
     try {
-      conformance = (CapabilityStatement) client.issueGetResourceRequest(resourceAddress.resolveMetadataUri(true),
-          withVer(getPreferredResourceFormat(), "4.0"), generateHeaders(false), "CapabilitiesStatement", timeoutNormal).getReference();
+      conformance = (CapabilityStatement) fetchMetadata(resourceAddress.resolveMetadataUri(true),
+          withVer(getPreferredResourceFormat(), "4.0"), "CapabilitiesStatement");
     } catch (Exception e) {
-      throw new FHIRException("Error fetching the server's conformance statement", e);
+      throw new FHIRException("Error fetching the server's capability statement: " + e.getMessage(), e);
     }
     return conformance;
   }
 
   public CapabilityStatement getCapabilitiesStatement() throws EFhirClientException {
    try {
-     return (CapabilityStatement) client.issueGetResourceRequest(resourceAddress.resolveMetadataUri(false),
-         withVer(getPreferredResourceFormat(), "4.0"), generateHeaders(false), "CapabilitiesStatement-Quick", timeoutNormal)
-         .getReference();
+     return (CapabilityStatement) fetchMetadata(resourceAddress.resolveMetadataUri(false),
+         withVer(getPreferredResourceFormat(), "4.0"), "CapabilitiesStatement-Quick");
    } catch (Exception e) {
      throw new FHIRException("Error fetching the server's capability statement: " + e.getMessage(), e);
    }

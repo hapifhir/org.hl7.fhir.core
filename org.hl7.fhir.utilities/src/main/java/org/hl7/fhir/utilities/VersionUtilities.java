@@ -669,6 +669,25 @@ public class VersionUtilities {
 
 
   /**
+   * The resources that are metadata resources (canonical resources that also have the content that the
+   * MetadataResource interface defines). From R5 on, the definition of a resource says that it implements
+   * MetadataResource, and this list is not needed. Before that nothing says so, and the resources that have these
+   * names are taken to be the metadata resources
+   *
+   * @param version FHIR version string
+   * @return the names of the metadata resources (a new set each time)
+   */
+  public static Set<String> getMetadataResourceNames(String version) {
+    Set<String> res = new HashSet<String>();
+    for (String n : new String[] { "ActivityDefinition", "ChargeItemDefinition", "Citation", "CodeSystem", "ConceptMap", "ConditionDefinition", "EventDefinition",
+        "Evidence", "EvidenceReport", "EvidenceVariable", "Library", "Measure", "MedicationKnowledge", "NamingSystem", "ObservationDefinition", "PlanDefinition",
+        "Questionnaire", "SpecimenDefinition", "ValueSet" }) {
+      res.add(n);
+    }
+    return res;
+  }
+
+  /**
    * same as getCanonicalResourceNames but add R5 supported types that are canonical too
    */
   public static Set<String> getExtendedCanonicalResourceNames(String version) {

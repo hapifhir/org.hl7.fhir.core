@@ -1,6 +1,12 @@
 package org.hl7.fhir.validation.codesystem;
 
+import org.hl7.fhir.model.core.Enumerations.FilterOperator;
+import org.hl7.fhir.model.core.Enumerations.PublicationStatus;
+import org.hl7.fhir.model.core.ValueSet;
+import org.hl7.fhir.model.core.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.model.core.ValueSet.ValueSetExpansionContainsComponent;
 import org.hl7.fhir.services.context.IWorkerContext;
+import org.hl7.fhir.services.terminology.ValueSetExpansionOutcome;
 import org.hl7.fhir.services.elementmodel.Element;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
@@ -15,14 +21,29 @@ import org.hl7.fhir.validation.instance.type.ValueSetValidator.PropertyValidatio
 import org.hl7.fhir.validation.instance.utils.NodeStack;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.EnumSet;
 import java.util.List;
 
 public class SnomedCTChecker extends CodeSystemChecker {
-  private boolean noTag = false;
-  private List<String> noTags = new ArrayList<>();
-  private boolean hasTag = false;
-  private List<String> tags = new ArrayList<>();
+  /**
+   * the code system of the semantic tags of SNOMED CT that a terminology server derives from the editions it holds
+   * (FHIRsmith does): a concept for each tag, with the editions it is used in as the property edition
+   */
+  public static final String SEMANTIC_TAGS_SYSTEM = "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags";
+
+  /**
+   * When there is no list of tags (no terminology server, or one that doesn't have the list): the longest trailing
+   * bracket that is taken to be a semantic tag, counting the brackets. The longest tag of the International Edition
+   * (2026-07) is "(foundation metadata concept)", 29 characters, and translated editions have longer ones (the
+   * Dutch "(farmaceutisch product en vorm)" is 31). The length is not what tells a tag from some other bracket at
+   * the end of a term - most of those are short - it only rules out the very long ones
+   */
+  private static final int MAX_SEMANTIC_TAG_LENGTH = 32;
+
+  private List<String> displays = new ArrayList<>();
   
   public SnomedCTChecker(IWorkerContext context, XVerExtensionManager xverManager, List<ValidationMessage> errors) {
     super(context, xverManager, errors);
@@ -31,10 +52,24 @@ public class SnomedCTChecker extends CodeSystemChecker {
   public void checkConcept(String code, String display) {
     super.checkConcept(code, display);
     if (!Utilities.noString(display)) {
-      int s = display.lastIndexOf("(");
-      int e = display.lastIndexOf(")");
-      boolean tagged = e == display.length() - 1 && s > -1 && s > display.length() - 20;
-      if (tagged) {
+      displays.add(display);
+    }
+  }
+
+  public void finish(ValidationFrame frame, Element inc, NodeStack stack) {
+    super.finish(frame, inc, stack);
+    if (displays.isEmpty()) {
+      return;
+    }
+    // a display with a semantic tag is a fully specified name. Whether what a display ends in is a tag is asked of
+    // the terminology server's list of them, once in a session; with no list, any bracket that isn't too long counts
+    Set<String> knownTags = semanticTags(frame, inc.getNamedChildValue("version"));
+    List<String> tags = new ArrayList<>();
+    List<String> noTags = new ArrayList<>();
+    boolean hasTag = false;
+    boolean noTag = false;
+    for (String display : displays) {
+      if (hasSemanticTag(display, knownTags)) {
         hasTag = true;
         if (tags.size() < 5) {
           tags.add(display);
@@ -44,12 +79,73 @@ public class SnomedCTChecker extends CodeSystemChecker {
         if (noTags.size() < 5) {
           noTags.add(display);
         }
-      }      
+      }
     }
+    hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString()); 
   }
-  public void finish(ValidationFrame frame, Element inc, NodeStack stack) {
-    super.finish(frame, inc, stack);
-    hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString());           
+
+  /** whether the display ends in a semantic tag: one of the known tags, or (if there are none) a bracket that isn't too long */
+  static boolean hasSemanticTag(String display, Set<String> knownTags) {
+    int s = display.lastIndexOf("(");
+    int e = display.lastIndexOf(")");
+    if (e != display.length() - 1 || s < 0) {
+      return false;
+    }
+    if (knownTags == null || knownTags.isEmpty()) {
+      return display.length() - s <= MAX_SEMANTIC_TAG_LENGTH;
+    }
+    return s > 0 && display.charAt(s - 1) == ' ' && knownTags.contains(display.substring(s + 1, e));
+  }
+
+  /**
+   * The semantic tags, from the terminology server: those of the edition the include names a version of, if the
+   * server has that edition, or else those of every edition it has. Empty if there is no server, or it has no list
+   */
+  private Set<String> semanticTags(ValidationFrame frame, String version) {
+    if (context.isNoTerminologyServer() || frame.getSettings().isNoTerminologyChecks()) {
+      return Collections.emptySet();
+    }
+    String edition = editionOf(version);
+    if (edition != null) {
+      Set<String> tags = frame.getSession().getSctSemanticTags(edition, () -> fetchSemanticTags(edition));
+      if (!tags.isEmpty()) {
+        return tags;
+      }
+    }
+    return frame.getSession().getSctSemanticTags("", () -> fetchSemanticTags(null));
+  }
+
+  /** http://snomed.info/sct/{module} from a version (which may go on with /version/{date}); null if it isn't one */
+  static String editionOf(String version) {
+    if (version == null || !version.startsWith("http://snomed.info/sct/")) {
+      return null;
+    }
+    int i = version.indexOf("/version/");
+    return i > 0 ? version.substring(0, i) : version;
+  }
+
+  private Set<String> fetchSemanticTags(String edition) {
+    Set<String> tags = new HashSet<>();
+    try {
+      ValueSet vs = new ValueSet();
+      vs.setStatus(PublicationStatus.ACTIVE);
+      vs.setUrl(SEMANTIC_TAGS_SYSTEM.replace("/CodeSystem/", "/ValueSet/") + (edition == null ? "" : "-" + edition.substring(edition.lastIndexOf("/") + 1)));
+      ConceptSetComponent inc = vs.getCompose().addInclude().setSystem(SEMANTIC_TAGS_SYSTEM);
+      if (edition != null) {
+        inc.addFilter().setProperty("edition").setOp(FilterOperator.EQUAL).setValue(edition);
+      }
+      ValueSetExpansionOutcome exp = context.expandVS(vs, true, false);
+      if (exp != null && exp.isOk() && exp.getValueset() != null) {
+        for (ValueSetExpansionContainsComponent c : exp.getValueset().getExpansion().getContainsList()) {
+          if (c.hasCode()) {
+            tags.add(c.getCode());
+          }
+        }
+      }
+    } catch (Exception e) {
+      // no list: the length of the bracket decides
+    }
+    return tags;
   }
 
   @Override

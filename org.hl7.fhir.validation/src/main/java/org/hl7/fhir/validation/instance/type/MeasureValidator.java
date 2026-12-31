@@ -387,7 +387,11 @@ public class MeasureValidator extends BaseValidator {
             }
           } else if (id != null) {
             mg = getGroupForId(id, m.measure());
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_LINKID, linkId) && ok;
+            if (mg == null && cc != null) {
+              // the id of an element is not a link to the measure: when it finds nothing, the code still identifies the group
+              mg = getGroupForCode(cc, m.measure());
+            }
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_ID, id) && ok;
             if (mg != null) {
               ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, genCC(cc), genCC(mg.getCode())) && ok;
             }
@@ -457,6 +461,10 @@ public class MeasureValidator extends BaseValidator {
   }
 
   private boolean codesMatch(CodeableConcept cc, CodeableConcept code) {
+    if (!cc.hasCoding() && !code.hasCoding()) {
+      // neither has a code: they are the same if they have the same text
+      return cc.hasText() && cc.getText().equals(code.getText());
+    }
     for (Coding c : cc.getCodingList()) {
       if (code.hasCoding(c)) {
         return true;
@@ -648,10 +656,13 @@ public class MeasureValidator extends BaseValidator {
           }
         } else if (id != null) {
           mgp = getGroupPopForId(id, mg);
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgp != null, I18nConstants.MEASURE_MR_GRP_POP_UNK_LINKID, id) && ok;
+          if (mgp == null && cc != null) {
+            mgp = getGroupPopForCode(cc, mg);
+          }
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgp != null, I18nConstants.MEASURE_MR_GRP_POP_UNK_ID, id) && ok;
           if (mgp != null) {
             ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgp.getCode() == null || codesMatch(cc, mgp.getCode()),
-              I18nConstants.MEASURE_MR_GRP_POP_CODE_MISMATCH, linkId, genCC(cc), genCC(mgp.getCode())) && ok;
+              I18nConstants.MEASURE_MR_GRP_POP_CODE_MISMATCH, id, genCC(cc), genCC(mgp.getCode())) && ok;
           }
         } else {
           mgp = getGroupPopForCode(cc, mg);
@@ -724,7 +735,8 @@ public class MeasureValidator extends BaseValidator {
     ResolvedReference rr = ((InstanceValidator) parent).localResolve(valContext.getFrame(), ref, ns, new ArrayList<>(), ns.getLiteralPath(), valContext.getRootResource(), valContext.getGroupingResource(), sr, bh);
     Element tgt;
     if (rr != null) {
-      tgt = rr.getResource();
+      // the target itself (a contained List, say), not the resource that it was found in
+      tgt = rr.getFocus() != null ? rr.getFocus() : rr.getResource();
     } else {
       tgt = fetcher.fetch(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ref);
     }
@@ -743,13 +755,13 @@ public class MeasureValidator extends BaseValidator {
         case "Organization":
           return subCount + 1;
         case "List": 
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, "List", ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, "List"));
           return -1; // for now
         case "Group":
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, "Group", ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, "Group"));
           return -1; // for now
         default: 
-          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, parts[0], ref));
+          b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_UNRESOLVED, ref, parts[0]));
           return -1;
         }
       } else {
@@ -771,10 +783,10 @@ public class MeasureValidator extends BaseValidator {
     case "List": 
       return subCount + tgt.getChildren("entry").size();
     case "Group":
-      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, "Group", ref));
+      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, ref, "Group"));
       return -1; // for now
     default: 
-      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, tgt.fhirType(), ref));
+      b.append(context.formatMessage(I18nConstants.MEASURE_MR_GRP_POP_COUNT_REF_UNPROCESSIBLE, ref, tgt.fhirType()));
       return -1;
     }
   }
@@ -799,16 +811,19 @@ public class MeasureValidator extends BaseValidator {
           mgs = getGroupStratifierForLinkId(linkId, mg);
           ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_LINKID, linkId) && ok;
           if (mgs != null) {
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, genCC(cc), genCC(mgs.getCode())) && ok;              
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, linkId == null ? "" : linkId, genCC(cc), genCC(mgs.getCode())) && ok;              
           }
         } else if (id != null) {
           mgs = getGroupStratifierForId(id, mg);
-          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_LINKID, id) && ok;
+          if (mgs == null && cc != null) {
+            mgs = getGroupStratifierForCode(cc, mg);
+          }
+          ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_ID, id) && ok;
         } else {
           mgs = getGroupStratifierForCode(cc, mg);
           ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_CODE, genCC(cc)) && ok;
           if (mgs != null) {
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, genCC(cc), genCC(mgs.getCode())) && ok;
+            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, linkId == null ? "" : linkId, genCC(cc), genCC(mgs.getCode())) && ok;
           }
         }
         if (mgs != null) {
@@ -834,7 +849,7 @@ public class MeasureValidator extends BaseValidator {
       if (!strats.contains(mgs)) {
         ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), stack.getLiteralPath(), false, 
             VersionUtilities.isR5Plus(context.getFHIRVersion()) ? I18nConstants.MEASURE_MR_GRP_STRAT_MISSING_BY_CODE_R5 :  I18nConstants.MEASURE_MR_GRP_STRAT_MISSING_BY_CODE,
-                genCC(mgs.getCode()), mg.hasLinkId() ? mgs.getLinkId() : "", mg.hasId() ? mgs.getId() : "") && ok;
+                genCC(mgs.getCode()), mgs.hasLinkId() ? mgs.getLinkId() : "", mgs.hasId() ? mgs.getId() : "") && ok;
       }
     }
     return true;

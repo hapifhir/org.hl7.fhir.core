@@ -594,7 +594,7 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     return Utilities.stringSet("CodeSystem", "ValueSet", "ConceptMap", "NamingSystem", 
                          "StructureDefinition", // "StructureMap",
                          "SearchParameter", "OperationDefinition", "CapabilityStatement", "Conformance",
-                         "Questionnaire", "ImplementationGuide", "Measure" );
+                         "Questionnaire", "ImplementationGuide", "Measure", "CompartmentDefinition" );
   }
  
   @Override

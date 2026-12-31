@@ -127,68 +127,6 @@ public class ValueSetProcessBase {
     this.opContext = opContext;
   }
 
-  public static class AlternateCodesProcessingRules {
-    private boolean all;
-    private List<String> uses = new ArrayList<>();
-    
-    public AlternateCodesProcessingRules(boolean b) {
-      all = b;
-    }
-
-    private void seeParameter(DataType value) {
-      if (value != null) {
-        if (value instanceof BooleanType) {
-          all = ((BooleanType) value).booleanValue();
-          uses.clear();
-        } else if (value.isPrimitive()) {
-          String s = value.primitiveValue();
-          if (!Utilities.noString(s)) {
-            uses.add(s);
-          }
-        }
-      }
-    }
-
-    public void seeParameters(Parameters pp) {
-      for (ParametersParameterComponent p : pp.getParameter()) {
-        String name = p.getName();
-        if ("includeAlternateCodes".equals(name)) {
-          DataType value = p.getValue();
-          seeParameter(value);
-        }
-      }
-    }
-
-    public void seeValueSet(ValueSet vs) {
-      if (vs != null) {
-        for (Extension ext : vs.getCompose().getExtension()) {
-          if (Utilities.existsInList(ext.getUrl(), ExtensionDefinitions.EXT_VS_EXP_PARAM_NEW, ExtensionDefinitions.EXT_VS_EXP_PARAM_OLD)) {
-            String name = ext.getExtensionString("name");
-            Extension value = ext.getExtensionByUrl("value");
-            if ("includeAlternateCodes".equals(name) && value != null && value.hasValue()) {
-              seeParameter(value.getValue());
-            }
-          }
-        }
-      }
-    }
-
-    public boolean passes(List<Extension> extensions) {
-      if (all) {
-        return true;
-      }
-
-      for (Extension ext : extensions) {
-        if (ExtensionDefinitions.EXT_CS_ALTERNATE_USE.equals(ext.getUrl())) {
-          if (ext.hasValueCoding() && Utilities.existsInList(ext.getValueCoding().getCode(), uses)) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-  }
-
   protected List<OperationOutcomeIssueComponent> makeIssue(IssueSeverity level, IssueType type, String location, String message, OpIssueCode code, String server, String msgId) {
     OperationOutcomeIssueComponent result = new OperationOutcomeIssueComponent();
     switch (level) {
@@ -633,8 +571,6 @@ public class ValueSetProcessBase {
     return allErrors;
   }
 
-  protected AlternateCodesProcessingRules altCodeParams = new AlternateCodesProcessingRules(false);
-  protected AlternateCodesProcessingRules allAltCodes = new AlternateCodesProcessingRules(true);
 
   protected String presentVersionList(Collection<String> versions) {
     List<String> list = Utilities.sorted(versions);

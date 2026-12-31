@@ -211,6 +211,10 @@ public class StructureDefinitionValidator extends BaseValidator {
           }
         }
         List<Element> differentials = src.getChildrenByName("differential");
+        // with no differential, there's nothing to say what this definition adds to its base, and the rules about
+        // that (what a profile is allowed to change, what an obligation profile can say, and so on) are not applied
+        warning(valContext.getFrame(), errors, "2026-12-31", IssueType.INFORMATIONAL, stack.getLiteralPath(),
+            !differentials.isEmpty() || !src.hasChild("snapshot", false) || !src.hasChild("baseDefinition", false), I18nConstants.SD_NO_DIFFERENTIAL);
         List<Element> snapshots = src.getChildrenByName("snapshot");
         boolean logical = "logical".equals(src.getNamedChildValue("kind", false));
         boolean constraint = "constraint".equals(src.getNamedChildValue("derivation", false));
@@ -244,8 +248,9 @@ public class StructureDefinitionValidator extends BaseValidator {
         }
 
         // obligation profile support
-        if (src.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
-          Element ext = src.getExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD);
+        // (the flag as it is published, and the two URLs that it had before that)
+        if (src.hasExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD)) {
+          Element ext = src.getExtension(ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD);
           Element value = ext.getNamedChild("value", false);
           if (value != null && "true".equals(value.primitiveValue())) {
             if (rule(valContext.getFrame(), errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), "constraint".equals(src.getNamedChildValue("derivation", false)), I18nConstants.SD_OBGLIGATION_PROFILE_DERIVATION)) {
@@ -355,9 +360,13 @@ public class StructureDefinitionValidator extends BaseValidator {
   }
 
   private String getFixedValue(Element src) {
-    Element diff = src.getNamedChild("differential", false);
-    if (diff != null) {
-      for (Element ed : diff.getChildrenByName("element")) {
+    Element list = src.getNamedChild("differential", false);
+    if (list == null) {
+      // a definition can have only a snapshot: then that is where the value is
+      list = src.getNamedChild("snapshot", false);
+    }
+    if (list != null) {
+      for (Element ed : list.getChildrenByName("element")) {
         String path = ed.getNamedChildValue("path", false);
         if ("Extension.url".equals(path)) {
           return ed.getNamedChildValue("fixed", false);
@@ -374,7 +383,7 @@ public class StructureDefinitionValidator extends BaseValidator {
       StructureDefinition sd = context.fetchResource(StructureDefinition.class, tgt, ElementModelUtilities.getVersionResolutionRules(extension.getNamedChild("value")));
       if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), sd != null, 
           I18nConstants.SD_OBGLIGATION_INHERITS_PROFILE_TARGET_NOT_FOUND, tgt))  {
-        if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), ExtensionUtilities.readBoolExtension(sd, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD),
+        if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), ExtensionUtilities.readBoolExtension(sd, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_NEW, ExtensionDefinitions.EXT_OBLIGATION_PROFILE_FLAG_OLD),
             I18nConstants.SD_OBGLIGATION_INHERITS_PROFILE_NOT_RIGHT_TYPE, tgt)) {
           String base = src.getNamedChildValue("baseDefinition", false);
           if (rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), base != null && base.equals(sd.getBaseDefinition()), 
@@ -439,6 +448,14 @@ public class StructureDefinitionValidator extends BaseValidator {
           } else {
             ok = false;
           }
+        } else if (child.getName().equals("sliceName")) {
+          // an obligation on a slice that the base defines: the element has to name the slice, and it can't be a new one
+          ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, stack.getLiteralPath(), child.primitiveValue() != null && child.primitiveValue().equals(bd.getSliceName()),
+              I18nConstants.SD_OBGLIGATION_PROFILE_ILLEGAL, id, child.getName()) && ok;
+        } else if (child.getName().equals("type")) {
+          // obligations can be put on a type: it has to be a type of the base, with nothing but extensions added
+          ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, stack.getLiteralPath(), isTypeOfBaseWithOnlyExtensions(child, bd),
+              I18nConstants.SD_OBGLIGATION_PROFILE_ILLEGAL, id, child.getName()) && ok;
         } else if (child.getName().equals("path")) {
           ok = rule(frame, errors, "2023-05-27", IssueType.INVALID, stack.getLiteralPath(), child.primitiveValue().equals(bd.getPath()), 
               I18nConstants.SD_OBGLIGATION_PROFILE_PATH_WRONG, id, child.primitiveValue(), bd.getPath()) && ok;
@@ -452,6 +469,19 @@ public class StructureDefinitionValidator extends BaseValidator {
     } else {
       return false;
     }
+  }
+
+  private boolean isTypeOfBaseWithOnlyExtensions(Element type, ElementDefinition bd) {
+    String code = type.getNamedChildValue("code", false);
+    if (code == null || bd.getType(code) == null) {
+      return false;
+    }
+    for (Element child : type.getChildList()) {
+      if (!Utilities.existsInList(child.getName(), "code", "extension", "id")) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private boolean validateObligationProfileElementBinding(ValidationFrame frame, List<ValidationMessage> errors, Element element, NodeStack nstack, String id, ElementDefinition bd) {
@@ -545,6 +575,15 @@ public class StructureDefinitionValidator extends BaseValidator {
     return ok;
   }
 
+  private boolean hasElementWithId(StructureDefinition sd, String id) {
+    for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
+      if (id.equals(ed.getId())) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   private boolean checkElementDefinition(ValidationFrame frame, List<ValidationMessage> errors, NodeStack n, Element ec, String path) throws IOException {
     boolean ok = true;
     String startVer;
@@ -593,6 +632,8 @@ public class StructureDefinitionValidator extends BaseValidator {
         if (sd == null) {
           ok = false;
           rule(frame, errors, "2025-07-25", IssueType.INVALID, n.getLiteralPath(), false, versionList.size() == 1 ? I18nConstants.SD_CONTEXT_SHOULD_ELEMENT_NOT_FOUND : I18nConstants.SD_CONTEXT_SHOULD_ELEMENT_NOT_FOUND_VER, path, ctxt.getFHIRVersion());
+        } else if (path.contains("#") && hasElementWithId(sd, pp)) {
+          // an element id in the profile, which can have slice names in it (Observation.component:SystolicBP)
         } else {
           DefinitionNavigator dn = new DefinitionNavigator(ctxt, sd, false, true);
           for (int i = 1; i < p.length; i++) {
@@ -1770,6 +1811,19 @@ public class StructureDefinitionValidator extends BaseValidator {
               ok = checkImposedInvariant(valContext.getFrame(), errors, stack, key, expression, source) && ok;
             }
             SourcedInvariant inv = findInvariantInBase(base, key);
+            if (inv == null) {
+              // not a key of what this is derived from. If another type or resource of the specification has the key
+              // with another expression, the key is not unique: that matters for what is published, and is otherwise
+              // something for the author to know
+              SourcedInvariant other = findInvariantInOtherStructures(key);
+              if (other != null && !other.getInv().equals(expression)) {
+                if (valContext.getFrame().getSettings().isForPublication()) {
+                  inv = other;
+                } else {
+                  warning(valContext.getFrame(), errors, "2026-12-31", IssueType.INVALID, stack, false, I18nConstants.ED_INVARIANT_KEY_ALREADY_USED, key, other.getSd(), other.getInv());
+                }
+              }
+            }
             if (rule(valContext.getFrame(), errors, "2023-07-27", IssueType.INVALID, stack, inv == null || inv.getInv().equals(expression), I18nConstants.ED_INVARIANT_KEY_ALREADY_USED, key, inv == null ? "??" : inv.getSd(), inv == null  ? "??" : inv.getInv())) {
               if (invariantMap.containsKey(key)) { 
                 SourcedInvariant src = invariantMap.get(key);
@@ -1932,6 +1986,10 @@ public class StructureDefinitionValidator extends BaseValidator {
         }
       }
     }
+    return null;
+  }
+
+  private SourcedInvariant findInvariantInOtherStructures(String key) {
     for (StructureDefinition sd : StructureDefinitionUtilities.allBaseStructures(context)) {
       for (ElementDefinition ed : sd.getSnapshot().getElementList()) {
         for (ElementDefinitionConstraintComponent inv : ed.getConstraintList()) {

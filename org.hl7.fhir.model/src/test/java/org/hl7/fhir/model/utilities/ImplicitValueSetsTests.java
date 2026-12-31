@@ -92,6 +92,41 @@ class ImplicitValueSetsTests {
     assertEquals(US, ivs.generateImplicitValueSet(US+"?fhir_vs", AU).getCompose().getIncludeFirstRep().getVersion());
   }
 
+  private void checkEcl(String url, String expectedUrl, String expectedVersion, String expectedEcl) {
+    check(params(null, null), url, expectedUrl, expectedVersion);
+    ValueSet vs = new ImplicitValueSets(null).generateImplicitValueSet(url);
+    assertEquals(1, vs.getCompose().getIncludeFirstRep().getFilterList().size());
+    assertEquals("constraint", vs.getCompose().getIncludeFirstRep().getFilterFirstRep().getProperty());
+    assertEquals("=", vs.getCompose().getIncludeFirstRep().getFilterFirstRep().getOp().toCode());
+    assertEquals(expectedEcl, vs.getCompose().getIncludeFirstRep().getFilterFirstRep().getValue());
+  }
+
+  @Test
+  void testExpressionConstraint() {
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002", SCT+"?fhir_vs=ecl/<<365581002", null, "<<365581002");
+    checkEcl(SCT+"?fhir_vs=ecl/%3C%3C365581002", SCT+"?fhir_vs=ecl/%3C%3C365581002", null, "<<365581002");
+    checkEcl(SCT+"?fhir_vs=ecl/%3C%20404684003%20%3A%20363698007%20%3D%20%3C%3C%2039057004", SCT+"?fhir_vs=ecl/%3C%20404684003%20%3A%20363698007%20%3D%20%3C%3C%2039057004", null, "< 404684003 : 363698007 = << 39057004");
+    checkEcl(US+"?fhir_vs=ecl/<<365581002", US+"?fhir_vs=ecl/<<365581002", US, "<<365581002");
+    // a + is not a space, and what isn't validly escaped is used as it is
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002:[1..3]363698007=#+3", SCT+"?fhir_vs=ecl/<<365581002:[1..3]363698007=#+3", null, "<<365581002:[1..3]363698007=#+3");
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002%ZZ", SCT+"?fhir_vs=ecl/<<365581002%ZZ", null, "<<365581002%ZZ");
+  }
+
+  @Test
+  void testExpressionConstraintWithTerms() {
+    // the | around a term is not the start of a version
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002 |Finding of marital status|", SCT+"?fhir_vs=ecl/<<365581002 |Finding of marital status|", null, "<<365581002 |Finding of marital status|");
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002 |Finding of marital status||"+US_DATED, SCT+"?fhir_vs=ecl/<<365581002 |Finding of marital status|", US_DATED, "<<365581002 |Finding of marital status|");
+    checkEcl(SCT+"?fhir_vs=ecl/<<365581002|"+US, SCT+"?fhir_vs=ecl/<<365581002", US, "<<365581002");
+  }
+
+  @Test
+  void testNoExpressionConstraint() {
+    ImplicitValueSets ivs = new ImplicitValueSets(params(null, null));
+    assertNull(ivs.generateImplicitValueSet(SCT+"?fhir_vs=ecl/"));
+    assertNull(ivs.generateImplicitValueSet(SCT+"?fhir_vs=ecl/%20%20"));
+  }
+
   @Test
   void testNotAValueSet() {
     ImplicitValueSets ivs = new ImplicitValueSets(params(null, null));

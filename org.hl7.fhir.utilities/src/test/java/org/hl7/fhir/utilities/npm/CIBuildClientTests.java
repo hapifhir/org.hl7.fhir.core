@@ -101,6 +101,36 @@ public class CIBuildClientTests {
       + ciBuildClient.getRootUrl() + "/ig/qas.json could not be read (");
   }
 
+  /** a build server that answers, with an error, is asked once more (the file may have been changing), and that's all */
+  @Test
+  void aBuildServerThatAnswersWithAnErrorIsAskedOnceMore() {
+    MockWebServer server = new MockWebServer();
+    java.util.List<Long> pauses = new java.util.ArrayList<>();
+    CIBuildClient ciBuildClient = getCiBuildClient(server, pauses);
+    server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+      @Override
+      public MockResponse dispatch(okhttp3.mockwebserver.RecordedRequest request) {
+        return new MockResponse().setResponseCode(503);
+      }
+    });
+    org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class, () -> ciBuildClient.loadFromCIBuild(DUMMY_PACKAGE, null));
+    assertThat(pauses).containsExactly(1000L);
+    assertThat(server.getRequestCount()).isEqualTo(2);
+  }
+
+  /** a build server that can't be connected to is tried a few more times, further apart, before the build goes on without it */
+  @Test
+  void aBuildServerThatCantBeReachedIsTriedAgain() throws IOException {
+    MockWebServer server = new MockWebServer();
+    java.util.List<Long> pauses = new java.util.ArrayList<>();
+    CIBuildClient ciBuildClient = getCiBuildClient(server, pauses);
+    server.shutdown(); // nothing is listening on the port now: connection refused
+    org.hl7.fhir.exceptions.FHIRException e = org.junit.jupiter.api.Assertions.assertThrows(org.hl7.fhir.exceptions.FHIRException.class,
+      () -> ciBuildClient.loadFromCIBuild(DUMMY_PACKAGE, null));
+    assertThat(e.getMessage()).startsWith("Unable to load the package '" + DUMMY_PACKAGE + "' from the current build server: the list of builds at ");
+    assertThat(pauses).containsExactly(1000L, 2000L, 5000L, 10000L);
+  }
+
   @Test
   public void testOnlyOneQasQueryUnderRefreshThreshold() throws IOException, InterruptedException {
     MockWebServer server = new MockWebServer();
@@ -218,6 +248,17 @@ public class CIBuildClientTests {
     return new CIBuildClient(serverRoot.toString().substring(0, serverRoot.toString().length() - 1), 1000, false);
   }
 
+
+  /** a client that records the pauses before its retries of qas.json, instead of waiting */
+  private static CIBuildClient getCiBuildClient(MockWebServer server, java.util.List<Long> pauses) {
+    HttpUrl serverRoot = server.url("");
+    return new CIBuildClient(serverRoot.toString().substring(0, serverRoot.toString().length() - 1), 1000, false) {
+      @Override
+      protected void pauseBeforeRetry(long millis) {
+        pauses.add(millis);
+      }
+    };
+  }
 
   private static void enqueueJson(MockWebServer server, String qasJson) {
     byte[] payload = qasJson.getBytes(StandardCharsets.UTF_8);

@@ -7,6 +7,7 @@ import org.hl7.fhir.utilities.FileUtilities;
 import org.hl7.fhir.utilities.Utilities;
 import org.hl7.fhir.utilities.http.HTTPResult;
 import org.hl7.fhir.utilities.http.ManagedWebAccess;
+import org.hl7.fhir.utilities.http.ManagedWebAccessUtils;
 import org.hl7.fhir.utilities.json.model.JsonArray;
 import org.hl7.fhir.utilities.json.model.JsonElement;
 import org.hl7.fhir.utilities.json.model.JsonObject;
@@ -179,21 +180,41 @@ public class CIBuildClient {
 
   private void checkCIServerQueried() {
     if (System.currentTimeMillis() - ciLastQueriedTimeStamp > ciQueryInterval) {
-      try {
-        updateFromCIServer();
-        ciQueryError = null;
-      } catch (Exception e) {
+      Exception failure = null;
+      for (int attempt = 0; ; attempt++) {
         try {
-          // we always pause a second and try again - the most common reason to be here is that the file was being changed on the server
-          Thread.sleep(1000);
           updateFromCIServer();
           ciQueryError = null;
-        } catch (Exception e2) {
-          ciQueryError = e2.getMessage() == null ? e2.getClass().getSimpleName() : e2.getMessage();
-          log.debug("Error connecting to build server - running without build (" + ciQueryError + ")");
+          return;
+        } catch (Exception e) {
+          failure = e;
+          long pause;
+          if (attempt == 0) {
+            // we always pause a second and try again - the most common reason to be here is that the file was being changed on the server
+            pause = 1000;
+          } else if (attempt <= ManagedWebAccessUtils.CONNECT_RETRY_PAUSES.length && ManagedWebAccessUtils.isConnectFailure(e)) {
+            // the server couldn't be found or connected to (most often its name didn't resolve): that's usually momentary, so
+            // it's tried a few more times, further apart. Whatever the server answers isn't asked for again
+            pause = ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt - 1];
+          } else {
+            break;
+          }
+          try {
+            pauseBeforeRetry(pause);
+          } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            break;
+          }
         }
       }
+      ciQueryError = failure.getMessage() == null ? failure.getClass().getSimpleName() : failure.getMessage();
+      log.debug("Error connecting to build server - running without build (" + ciQueryError + ")");
     }
+  }
+
+  /** The wait before qas.json is asked for again */
+  protected void pauseBeforeRetry(long millis) throws InterruptedException {
+    Thread.sleep(millis);
   }
 
   private void updateFromCIServer() throws IOException {

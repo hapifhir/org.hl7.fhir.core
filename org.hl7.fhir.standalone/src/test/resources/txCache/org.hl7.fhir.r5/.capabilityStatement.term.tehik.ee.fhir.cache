@@ -1,6 +1,6 @@
 {
   "resourceType" : "CapabilityStatement",
-  "id" : "e53b8d01-4b87-4ee7-ae4b-19b40538e23b",
+  "id" : "7914b9fa-820d-4f60-832f-196e97711efe",
   "text" : {
     "status" : "generated",
     "div" : "<div xmlns=\"http://www.w3.org/1999/xhtml\">HAPI FHIR Server</div>"
@@ -43,7 +43,7 @@
     "url" : "http://hl7.org/fhir/uv/application-feature/StructureDefinition/feature"
   }],
   "url" : "https://term.tehik.ee/fhir/metadata",
-  "version" : "7.2.2.1798326697635",
+  "version" : "7.2.2.1796046990222",
   "name" : "FHIR_Conformance_statement_for_Ontoserver",
   "title" : "FHIR Conformance statement for OntoserverÂ®",
   "status" : "active",

@@ -7,6 +7,7 @@ import org.hl7.fhir.standalone.context.SimpleWorkerContext;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -36,8 +37,7 @@ class FHIRPathCalendarKeywordTests {
     "days|http://unitsofmeasure.org|d|$this * 2|days",
     "days|http://unitsofmeasure.org|d|$this + $this|days",
     "days|http://unitsofmeasure.org|wk|$this * 2|wk",
-    "years|null|null|$this * 2|years",
-    "years|http://example.org/units|years|$this * 2|years"
+    "years|null|null|$this * 2|years"
   })
   void testCodeDecides(String unit, String system, String code, String expression, String expectedUnit) {
     Quantity q = new Quantity().setValue(2).setUnit(unit).setSystem(system).setCode(code);
@@ -46,5 +46,16 @@ class FHIRPathCalendarKeywordTests {
     Quantity r = (Quantity) result.get(0);
     Assertions.assertEquals(expectedUnit, r.getUnit(), unit + "/" + code + ": " + expression);
     Assertions.assertEquals(code, r.getCode(), unit + "/" + code + ": " + expression);
+  }
+
+  /**
+   * A code from a system that isn't UCUM is not the unit of a FHIRPath Quantity, whatever the unit (display text)
+   * says: the Quantity doesn't convert to one, and arithmetic with it has no result
+   */
+  @Test
+  void testCodeFromAnotherSystem() {
+    Quantity q = new Quantity().setValue(2).setUnit("years").setSystem("http://example.org/units").setCode("years");
+    Assertions.assertTrue(fp.evaluate(q, "$this * 2").isEmpty());
+    Assertions.assertTrue(fp.evaluate(q, "$this + $this").isEmpty());
   }
 }

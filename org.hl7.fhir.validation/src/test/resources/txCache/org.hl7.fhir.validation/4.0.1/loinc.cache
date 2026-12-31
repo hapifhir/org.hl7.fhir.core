@@ -30,7 +30,7 @@ v: {
   "error" : "Wrong Display Name 'O2 % BldC Oximetry' for http://loinc.org#59408-5. Valid display is one of 3 choices: 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US), 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US) or 'SaO2 % BldA PulseOx' (en-US) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n4ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n4ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n4ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n4ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n4ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n5ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#59408-5\"\n5ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n5ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n7ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#2708-6\"\n8ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n8ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[1]\n8ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"2708-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#59408-5\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#2708-6\"\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[1]\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"2708-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -167,7 +167,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1'; Wrong Display Name 'Flow Rate' for http://loinc.org#3151-8. Valid display is one of 3 choices: 'Inhaled oxygen flow rate' (en-US), 'Inhaled oxygen flow rate' (en-US) or 'Inhaled O2 flow rate' (en-US) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#3151-8 (\"Flow Rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#3151-8\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#3151-8 (\"Flow Rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#3151-8\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -419,7 +419,7 @@ v: {
   "error" : "Wrong Display Name 'O2 % BldC Oximetry' for http://loinc.org#59408-5. Valid display is one of 3 choices: 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US), 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US) or 'SaO2 % BldA PulseOx' (en-US) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#59408-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"59408-5\" found in http://loinc.org|2.83\n2ms http://loinc.org/vs|2.83: Check \"http://loinc.org#2708-6\"\n2ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n2ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[1]\n2ms http://loinc.org/vs|2.83: Code \"2708-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#59408-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"59408-5\" found in http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#2708-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[1]\n1ms http://loinc.org/vs|2.83: Code \"2708-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -560,7 +560,7 @@ v: {
   "error" : "Wrong Display Name 'O2 % BldC Oximetry' for http://loinc.org#59408-5. Valid display is one of 3 choices: 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US), 'Oxygen saturation in Arterial blood by Pulse oximetry' (en-US) or 'SaO2 % BldA PulseOx' (en-US) (for the language(s) 'en-US')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Analysing http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0 for validation purposes\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Prepare include[0]: \"(http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8)\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Prepare include[1]: \"(^http://hl7.org/fhir/ValueSet/observation-vitalsignresult)\"\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check \"http://loinc.org#59408-5\"\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: check code in (http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Code \"59408-5\" found in http://loinc.org|2.83\n3ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check \"http://loinc.org#2708-6\"\n3ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: check code in (http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8) at CodeableConcept.coding[1]\n3ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check included value set http://hl7.org/fhir/ValueSet/observation-vitalsignresult\n3ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#2708-6\"\n3ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[1]\n3ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"2708-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Analysing http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0 for validation purposes\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Prepare include[0]: \"(http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8)\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Prepare include[1]: \"(^http://hl7.org/fhir/ValueSet/observation-vitalsignresult)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Validate \"[http://loinc.org#59408-5 (\"O2 % BldC Oximetry\"), http://loinc.org#2708-6 (\"Oxygen saturation in Arterial blood\")]\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check \"http://loinc.org#59408-5\"\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: check code in (http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Code \"59408-5\" found in http://loinc.org|2.83\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check \"http://loinc.org#2708-6\"\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: check code in (http://loinc.org)(59576-9,8289-1,77606-2,59408-5,3150-0,3151-8) at CodeableConcept.coding[1]\n2ms http://hl7.org/fhir/us/core/ValueSet/us-core-vital-signs|4.0.0: Check included value set http://hl7.org/fhir/ValueSet/observation-vitalsignresult\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#2708-6\"\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[1]\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"2708-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -929,7 +929,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11502-2 (\"undefined\")]\"\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11502-2\"\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n9ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11502-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11502-2 (\"undefined\")]\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11502-2\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n5ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11502-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1349,7 +1349,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP185982-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP185982-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP185982-8\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP185982-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP185982-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n3ms http://loinc.org/vs|2.83: Code \"LP185982-8\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1502,7 +1502,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#18776-5 (\"Plan of care note\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#18776-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n5ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"18776-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#18776-5 (\"Plan of care note\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#18776-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"18776-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -1535,7 +1535,7 @@ v: {
   "error" : "Wrong Display Name 'Patient summary Document' for http://loinc.org#60591-5. Valid display is 'Patient Summary' (de-AT) (for the language(s) 'de-CH')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=de-CH, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n5ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=de-CH, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n10ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -2299,7 +2299,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#29463-7\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"29463-7\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#29463-7\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"29463-7\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2391,7 +2391,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2483,7 +2483,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#39156-5 (\"Body mass index (BMI) [Ratio]\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#39156-5\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"39156-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#39156-5 (\"Body mass index (BMI) [Ratio]\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#39156-5\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"39156-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2575,7 +2575,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#85354-9 (\"Blood pressure panel with all children optional\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#85354-9 (\"Blood pressure panel with all children optional\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2605,7 +2605,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8480-6\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8480-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8480-6\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8480-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2635,7 +2635,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2859,7 +2859,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n7ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#57024-2 (\"Health Quality Measure Document\")]\"\n7ms http://loinc.org/vs|2.83: Check \"http://loinc.org#57024-2\"\n7ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n7ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n7ms http://loinc.org/vs|2.83: Code \"57024-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#57024-2 (\"Health Quality Measure Document\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#57024-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"57024-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -2889,7 +2889,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11488-4 (\"Consult note\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11488-4\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n5ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11488-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11488-4 (\"Consult note\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11488-4\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n6ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11488-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -3535,56 +3535,6 @@ v: {
 -------------------------------------------------------------------------------------
 {"code" : {
   "system" : "http://loinc.org",
-  "code" : "3084-1"
-}, "url": "http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0", "version": "4.0.1", "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}, "definitions": "-8092856335996370998"}####
-v: {
-  "display" : "Urate [Mass/volume] in Serum or Plasma",
-  "code" : "3084-1",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "severity" : "error",
-  "error" : "The provided code 'http://loinc.org#3084-1' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#3084-1 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#3084-1\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "The provided code 'http://loinc.org#3084-1' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
   "code" : "29463-7",
   "display" : "Body weight"
 }, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
@@ -3686,7 +3636,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#8302-2 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#8302-2 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -3741,7 +3691,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#85354-9 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#85354-9 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -3778,56 +3728,6 @@ v: {
 -------------------------------------------------------------------------------------
 {"code" : {
   "system" : "http://loinc.org",
-  "code" : "105992-2"
-}, "url": "http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0", "version": "4.0.1", "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}, "definitions": "-8092856335996370998"}####
-v: {
-  "display" : "Alcoholic drinks per week",
-  "code" : "105992-2",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "severity" : "error",
-  "error" : "The provided code 'http://loinc.org#105992-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#105992-2 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#105992-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "The provided code 'http://loinc.org#105992-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
-  "system" : "http://loinc.org",
   "code" : "72166-2",
   "display" : "Tobacco smoking status"
 }, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
@@ -3855,56 +3755,6 @@ v: {
 }
 -------------------------------------------------------------------------------------
 {"code" : {
-  "system" : "http://loinc.org",
-  "code" : "72166-2"
-}, "url": "http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0", "version": "4.0.1", "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}, "definitions": "-8092856335996370998"}####
-v: {
-  "display" : "Tobacco smoking status",
-  "code" : "72166-2",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "severity" : "error",
-  "error" : "The provided code 'http://loinc.org#72166-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#72166-2 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#72166-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "The provided code 'http://loinc.org#72166-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
   "coding" : [{
     "system" : "http://loinc.org",
     "code" : "60591-5",
@@ -3927,7 +3777,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -4209,56 +4059,6 @@ v: {
 }
 -------------------------------------------------------------------------------------
 {"code" : {
-  "system" : "http://loinc.org",
-  "code" : "2951-2"
-}, "url": "http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0", "version": "4.0.1", "langs":"", "useServer":"true", "useClient":"false", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
-  "resourceType" : "Parameters",
-  "parameter" : [{
-    "name" : "profile-url",
-    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
-  },
-  {
-    "name" : "defaultDisplayLanguage",
-    "valueCode" : "en-US"
-  }]
-}, "definitions": "-8092856335996370998"}####
-v: {
-  "display" : "Sodium [Moles/volume] in Serum or Plasma",
-  "code" : "2951-2",
-  "system" : "http://loinc.org",
-  "version" : "2.83",
-  "severity" : "error",
-  "error" : "The provided code 'http://loinc.org#2951-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'",
-  "class" : "UNKNOWN",
-  "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Validate \"[http://loinc.org#2951-2 (\"undefined\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: Check \"http://loinc.org#2951-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at Coding",
-  "issues" : {
-  "resourceType" : "OperationOutcome",
-  "issue" : [{
-    "extension" : [{
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
-      "valueString" : "None_of_the_provided_codes_are_in_the_value_set_one"
-    },
-    {
-      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
-      "valueUrl" : "https://tx-dev.fhir.org/r4"
-    }],
-    "severity" : "error",
-    "code" : "code-invalid",
-    "details" : {
-      "coding" : [{
-        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
-        "code" : "not-in-vs"
-      }],
-      "text" : "The provided code 'http://loinc.org#2951-2' is not in the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult--0|4.0.1'"
-    },
-    "expression" : ["Coding.code"]
-  }]
-}
-
-}
--------------------------------------------------------------------------------------
-{"code" : {
   "coding" : [{
     "system" : "http://loinc.org",
     "code" : "8867-4",
@@ -4281,7 +4081,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -4381,7 +4181,7 @@ v: {
   "error" : "A definition for CodeSystem 'http://loinc.org' version 'current' could not be found, so the code cannot be validated. Valid versions: 2.77 or 2.83",
   "class" : "CODESYSTEM_UNSUPPORTED_VERSION",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org|current#56445-0 (\"Medication summary Doc\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org|current#56445-0\"\n16ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n16ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n18ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"56445-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org|current#56445-0 (\"Medication summary Doc\")]\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org|current#56445-0\"\n6639ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n6639ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n6643ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"56445-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -4504,7 +4304,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Validate \"[http://loinc.org#34133-9 (\"Summary of episode note\")]\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Check \"http://loinc.org#34133-9\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: check code in (http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes)) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Code \"34133-9\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes))\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Validate \"[http://loinc.org#34133-9 (\"Summary of episode note\")]\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Check \"http://loinc.org#34133-9\"\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: check code in (http://loinc.org)(55107-7,74155-3,51851-4,67851-6,34744-3,34873-0,68552-9,67852-4,68471-2,68483-7,64058-1,64070-6,64053-2,64054-0,34862-3,64062-3,64078-9,64066-4,64060-7,64074-8,... +6381 more (6401 codes)) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/c80-doc-typecodes|4.0.1: Code \"34133-9\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -4654,7 +4454,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -4777,7 +4577,7 @@ v: {
   "error" : "Wrong Display Name 'History of Immunization Narrative' for http://loinc.org#11369-6. Valid display is one of 3 choices: 'History of Immunization note' (en-US), 'History of Immunization note' (en-US) or 'Hx of Immunization note' (en-US) (for the language(s) 'en-NZ')",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11369-6 (\"History of Immunization Narrative\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11369-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11369-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11369-6 (\"History of Immunization Narrative\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11369-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11369-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -5046,7 +4846,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8310-5 (\"Body temperature\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8310-5\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8310-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8310-5 (\"Body temperature\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8310-5\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8310-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5078,7 +4878,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP6872-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP6872-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP6872-8\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP6872-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP6872-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP6872-8\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5138,7 +4938,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5198,7 +4998,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#9279-1 (\"Respiratory rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#9279-1\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"9279-1\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#9279-1 (\"Respiratory rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#9279-1\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"9279-1\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5293,7 +5093,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8480-6\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8480-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8480-6\"\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n2ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8480-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5323,7 +5123,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5383,7 +5183,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#8480-6 (\"Systolic blood pressure\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#8480-6\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"8480-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5443,7 +5243,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8302-2 (\"Body height\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8302-2\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8302-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5563,7 +5363,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#72166-2 (\"Tobacco smoking status\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#72166-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"72166-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#72166-2 (\"Tobacco smoking status\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#72166-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"72166-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5623,7 +5423,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-NZ, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#60591-5 (\"Patient summary Document\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#60591-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"60591-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5803,7 +5603,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8462-4 (\"Diastolic blood pressure\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8462-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8462-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5863,7 +5663,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#29463-7\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"29463-7\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#29463-7 (\"Body weight\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#29463-7\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"29463-7\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -5954,7 +5754,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#18842-5 (\"Discharge Summary\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#18842-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"18842-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#18842-5 (\"Discharge Summary\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#18842-5\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"18842-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -6070,7 +5870,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#8867-4 (\"Heart rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#8867-4\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"8867-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -6132,7 +5932,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#883-9 (\"ABO group [Type] in Blood\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#883-9\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"883-9\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#883-9 (\"ABO group [Type] in Blood\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#883-9\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"883-9\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -6589,7 +6389,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Analysing http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13 for validation purposes\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Parameters: disp-lang=en-US, generate-narrative\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Prepare include[0]: \"(http://loinc.org)(29463-7,8339-4)\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Validate \"[http://loinc.org|2.83#29463-7 (\"Body weight\")]\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Check \"http://loinc.org|2.83#29463-7\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: check code in (http://loinc.org)(29463-7,8339-4) at Coding\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Code \"29463-7\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Analysing http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13 for validation purposes\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Parameters: disp-lang=en-US, generate-narrative\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Prepare include[0]: \"(http://loinc.org)(29463-7,8339-4)\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Validate \"[http://loinc.org|2.83#29463-7 (\"Body weight\")]\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Check \"http://loinc.org|2.83#29463-7\"\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: check code in (http://loinc.org)(29463-7,8339-4) at Coding\n2ms http://fhir.de/ValueSet/VitalSignDE_Body_Weight_Loinc|0.9.13: Code \"29463-7\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -6650,7 +6450,7 @@ v: {
   "error" : "No valid coding was found for the value set 'http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1'",
   "class" : "UNKNOWN",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#3151-8 (\"Inhaled oxygen flow rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#3151-8\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#3151-8 (\"Inhaled oxygen flow rate\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#3151-8\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]",
   "issues" : {
   "resourceType" : "OperationOutcome",
   "issue" : [{
@@ -7057,7 +6857,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n2ms http://loinc.org/vs/LL4048-6|2.83: Analysing http://loinc.org/vs/LL4048-6|2.83 for validation purposes\n2ms http://loinc.org/vs/LL4048-6|2.83: Parameters: disp-lang=en-US, generate-narrative\n2ms http://loinc.org/vs/LL4048-6|2.83: Prepare include[0]: \"(http://loinc.org)(LA26398-0,LA26399-8,LA26400-4,LA26401-2,LA26402-0,LA26403-8,LA26404-6,LA26405-3,LA26406-1,LA26407-9,LA26408-7,LA26808-8,LA26414-5,LA26415-2,LA26417-8,LA26418-6,LA26419-4,LA26420-2,LA26809-6,LA26810-4,... +3 more (23 codes))\"\n2ms http://loinc.org/vs/LL4048-6|2.83: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://loinc.org/vs/LL4048-6|2.83: Validate \"[http://loinc.org#LA26398-0 (\"undefined\")]\"\n2ms http://loinc.org/vs/LL4048-6|2.83: Check \"http://loinc.org#LA26398-0\"\n2ms http://loinc.org/vs/LL4048-6|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://loinc.org/vs/LL4048-6|2.83: check code in (http://loinc.org)(LA26398-0,LA26399-8,LA26400-4,LA26401-2,LA26402-0,LA26403-8,LA26404-6,LA26405-3,LA26406-1,LA26407-9,LA26408-7,LA26808-8,LA26414-5,LA26415-2,LA26417-8,LA26418-6,LA26419-4,LA26420-2,LA26809-6,LA26810-4,... +3 more (23 codes)) at CodeableConcept.coding[0]\n2ms http://loinc.org/vs/LL4048-6|2.83: Code \"LA26398-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n2ms http://loinc.org/vs/LL4048-6|2.83: Analysing http://loinc.org/vs/LL4048-6|2.83 for validation purposes\n2ms http://loinc.org/vs/LL4048-6|2.83: Parameters: disp-lang=en-US, generate-narrative\n2ms http://loinc.org/vs/LL4048-6|2.83: Prepare include[0]: \"(http://loinc.org)(LA26398-0,LA26399-8,LA26400-4,LA26401-2,LA26402-0,LA26403-8,LA26404-6,LA26405-3,LA26406-1,LA26407-9,LA26408-7,LA26808-8,LA26414-5,LA26415-2,LA26417-8,LA26418-6,LA26419-4,LA26420-2,LA26809-6,LA26810-4,... +3 more (23 codes))\"\n2ms http://loinc.org/vs/LL4048-6|2.83: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://loinc.org/vs/LL4048-6|2.83: Validate \"[http://loinc.org#LA26398-0 (\"undefined\")]\"\n3ms http://loinc.org/vs/LL4048-6|2.83: Check \"http://loinc.org#LA26398-0\"\n3ms http://loinc.org/vs/LL4048-6|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://loinc.org/vs/LL4048-6|2.83: check code in (http://loinc.org)(LA26398-0,LA26399-8,LA26400-4,LA26401-2,LA26402-0,LA26403-8,LA26404-6,LA26405-3,LA26406-1,LA26407-9,LA26408-7,LA26808-8,LA26414-5,LA26415-2,LA26417-8,LA26418-6,LA26419-4,LA26420-2,LA26809-6,LA26810-4,... +3 more (23 codes)) at CodeableConcept.coding[0]\n3ms http://loinc.org/vs/LL4048-6|2.83: Code \"LA26398-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -7098,7 +6898,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n3ms http://loinc.org/vs/LL378-1|2.83: Analysing http://loinc.org/vs/LL378-1|2.83 for validation purposes\n3ms http://loinc.org/vs/LL378-1|2.83: Parameters: disp-lang=en-US, generate-narrative\n3ms http://loinc.org/vs/LL378-1|2.83: Prepare include[0]: \"(http://loinc.org)(LA6683-2,LA6684-0,LA10429-1,LA18194-3,LA18195-0,LA18196-8,LA18197-6,LA26807-0)\"\n3ms http://loinc.org/vs/LL378-1|2.83: CodeSystem found: \"http://loinc.org|2.83\"\n3ms http://loinc.org/vs/LL378-1|2.83: Validate \"[http://loinc.org#LA6684-0 (\"undefined\")]\"\n3ms http://loinc.org/vs/LL378-1|2.83: Check \"http://loinc.org#LA6684-0\"\n3ms http://loinc.org/vs/LL378-1|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://loinc.org/vs/LL378-1|2.83: check code in (http://loinc.org)(LA6683-2,LA6684-0,LA10429-1,LA18194-3,LA18195-0,LA18196-8,LA18197-6,LA26807-0) at CodeableConcept.coding[0]\n3ms http://loinc.org/vs/LL378-1|2.83: Code \"LA6684-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n2ms http://loinc.org/vs/LL378-1|2.83: Analysing http://loinc.org/vs/LL378-1|2.83 for validation purposes\n2ms http://loinc.org/vs/LL378-1|2.83: Parameters: disp-lang=en-US, generate-narrative\n2ms http://loinc.org/vs/LL378-1|2.83: Prepare include[0]: \"(http://loinc.org)(LA6683-2,LA6684-0,LA10429-1,LA18194-3,LA18195-0,LA18196-8,LA18197-6,LA26807-0)\"\n3ms http://loinc.org/vs/LL378-1|2.83: CodeSystem found: \"http://loinc.org|2.83\"\n3ms http://loinc.org/vs/LL378-1|2.83: Validate \"[http://loinc.org#LA6684-0 (\"undefined\")]\"\n3ms http://loinc.org/vs/LL378-1|2.83: Check \"http://loinc.org#LA6684-0\"\n3ms http://loinc.org/vs/LL378-1|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://loinc.org/vs/LL378-1|2.83: check code in (http://loinc.org)(LA6683-2,LA6684-0,LA10429-1,LA18194-3,LA18195-0,LA18196-8,LA18197-6,LA26807-0) at CodeableConcept.coding[0]\n3ms http://loinc.org/vs/LL378-1|2.83: Code \"LA6684-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -7460,7 +7260,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#3016-3 (\"Thyrotropin [Units/volume] in Serum or Plasma\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#3016-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"3016-3\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#3016-3 (\"Thyrotropin [Units/volume] in Serum or Plasma\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#3016-3\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"3016-3\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -7627,7 +7427,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11502-2 (\"Laboratory report\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11502-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11502-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11502-2 (\"Laboratory report\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11502-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11502-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -7853,7 +7653,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#85354-9 (\"Blood pressure panel with all children optional\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Analysing http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Prepare include[0]: \"(http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0)\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Validate \"[http://loinc.org#85354-9 (\"Blood pressure panel with all children optional\")]\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Check \"http://loinc.org#85354-9\"\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: check code in (http://loinc.org)(85353-1,9279-1,8867-4,2708-6,8310-5,8302-2,9843-4,29463-7,39156-5,85354-9,8480-6,8462-4,8478-0) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/ValueSet/observation-vitalsignresult|4.0.1: Code \"85354-9\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -7882,7 +7682,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Analysing http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0 for validation purposes\n0ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Prepare include[0]: \"(http://loinc.org)\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Validate \"[http://loinc.org#100066-0 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Check \"http://loinc.org#100066-0\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Code \"100066-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Analysing http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0 for validation purposes\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Prepare include[0]: \"(http://loinc.org)\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Validate \"[http://loinc.org#100066-0 (\"undefined\")]\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Check \"http://loinc.org#100066-0\"\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://hl7.org/fhir/test/ValueSet/package-version-test-valueset|0.2.0: Code \"100066-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8099,7 +7899,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LA20296-2 (\"Administering\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LA20296-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LA20296-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LA20296-2 (\"Administering\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LA20296-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LA20296-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8183,7 +7983,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Prepare include[0]: \"(http://loinc.org)(LA20271-5,LA20335-8,LA20336-6,LA20337-4,LA20338-2,LA20339-0,LA20340-8,LA20341-6,LA20342-4,LA20343-2)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Validate \"[http://loinc.org#LA20271-5 (\"Medications\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Check \"http://loinc.org#LA20271-5\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: check code in (http://loinc.org)(LA20271-5,LA20335-8,LA20336-6,LA20337-4,LA20338-2,LA20339-0,LA20340-8,LA20341-6,LA20342-4,LA20343-2) at Coding\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Code \"LA20271-5\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Prepare include[0]: \"(http://loinc.org)(LA20271-5,LA20335-8,LA20336-6,LA20337-4,LA20338-2,LA20339-0,LA20340-8,LA20341-6,LA20342-4,LA20343-2)\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Validate \"[http://loinc.org#LA20271-5 (\"Medications\")]\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Check \"http://loinc.org#LA20271-5\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: check code in (http://loinc.org)(LA20271-5,LA20335-8,LA20336-6,LA20337-4,LA20338-2,LA20339-0,LA20340-8,LA20341-6,LA20342-4,LA20343-2) at Coding\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2654-3: Code \"LA20271-5\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8239,7 +8039,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Prepare include[0]: \"(http://loinc.org)(LA20275-6,LA20314-3,LA20315-0,LA4489-6)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Validate \"[http://loinc.org#LA20275-6 (\"Incorrect action (process failure or error) (e.g., such as administering overdose or incorrect medication)\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Check \"http://loinc.org#LA20275-6\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: check code in (http://loinc.org)(LA20275-6,LA20314-3,LA20315-0,LA4489-6) at Coding\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Code \"LA20275-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Prepare include[0]: \"(http://loinc.org)(LA20275-6,LA20314-3,LA20315-0,LA4489-6)\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Validate \"[http://loinc.org#LA20275-6 (\"Incorrect action (process failure or error) (e.g., such as administering overdose or incorrect medication)\")]\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Check \"http://loinc.org#LA20275-6\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: check code in (http://loinc.org)(LA20275-6,LA20314-3,LA20315-0,LA4489-6) at Coding\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2660-0: Code \"LA20275-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8267,7 +8067,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Prepare include[0]: \"(http://loinc.org)(LA20276-4,LA20302-8,LA20303-6,LA20304-4,LA20305-1,LA20306-9,LA20307-7,LA20308-5,LA20309-3,LA20310-1,LA20311-9,LA20312-7,LA20345-7,LA20313-5,LA20318-4)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Validate \"[http://loinc.org#LA20276-4 (\"Incorrect patient\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Check \"http://loinc.org#LA20276-4\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: check code in (http://loinc.org)(LA20276-4,LA20302-8,LA20303-6,LA20304-4,LA20305-1,LA20306-9,LA20307-7,LA20308-5,LA20309-3,LA20310-1,LA20311-9,LA20312-7,LA20345-7,LA20313-5,LA20318-4) at Coding\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Code \"LA20276-4\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Prepare include[0]: \"(http://loinc.org)(LA20276-4,LA20302-8,LA20303-6,LA20304-4,LA20305-1,LA20306-9,LA20307-7,LA20308-5,LA20309-3,LA20310-1,LA20311-9,LA20312-7,LA20345-7,LA20313-5,LA20318-4)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Validate \"[http://loinc.org#LA20276-4 (\"Incorrect patient\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Check \"http://loinc.org#LA20276-4\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: check code in (http://loinc.org)(LA20276-4,LA20302-8,LA20303-6,LA20304-4,LA20305-1,LA20306-9,LA20307-7,LA20308-5,LA20309-3,LA20310-1,LA20311-9,LA20312-7,LA20345-7,LA20313-5,LA20318-4) at Coding\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2661-8: Code \"LA20276-4\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8295,7 +8095,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Prepare include[0]: \"(http://loinc.org)(LA20279-8,LA20291-3,LA20292-1,LA20293-9,LA20294-7,LA20295-4,LA20296-2,LA20297-0,LA4489-6,LA20318-4)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Validate \"[http://loinc.org#LA20296-2 (\"Administering\")]\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Check \"http://loinc.org#LA20296-2\"\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: check code in (http://loinc.org)(LA20279-8,LA20291-3,LA20292-1,LA20293-9,LA20294-7,LA20295-4,LA20296-2,LA20297-0,LA4489-6,LA20318-4) at Coding\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Code \"LA20296-2\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1 for validation purposes\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Prepare include[0]: \"(http://loinc.org)(LA20279-8,LA20291-3,LA20292-1,LA20293-9,LA20294-7,LA20295-4,LA20296-2,LA20297-0,LA4489-6,LA20318-4)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Validate \"[http://loinc.org#LA20296-2 (\"Administering\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Check \"http://loinc.org#LA20296-2\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: check code in (http://loinc.org)(LA20279-8,LA20291-3,LA20292-1,LA20293-9,LA20294-7,LA20295-4,LA20296-2,LA20297-0,LA4489-6,LA20318-4) at Coding\n2ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2669-1: Code \"LA20296-2\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8351,7 +8151,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3 for validation purposes\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Prepare include[0]: \"(http://loinc.org)(LA33-6,LA32-8)\"\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Validate \"[http://loinc.org#LA33-6 (\"Yes\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Check \"http://loinc.org#LA33-6\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: check code in (http://loinc.org)(LA33-6,LA32-8) at Coding\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Code \"LA33-6\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Analysing http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3 for validation purposes\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n0ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Prepare include[0]: \"(http://loinc.org)(LA33-6,LA32-8)\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Validate \"[http://loinc.org#LA33-6 (\"Yes\")]\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Check \"http://loinc.org#LA33-6\"\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: check code in (http://loinc.org)(LA33-6,LA32-8) at Coding\n1ms http://hl7.org/fhir/uv/sdc/Questionnaire/questionnaire-sdc-profile-example-loinc-3.0#ll2828-3: Code \"LA33-6\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8459,7 +8259,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n1ms http://example.com/yesno: Analysing http://example.com/yesno for validation purposes\n1ms http://example.com/yesno: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n1ms http://example.com/yesno: Prepare include[0]: \"(http://loinc.org)(LA33-6,LA32-8)\"\n1ms http://example.com/yesno: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://example.com/yesno: Validate \"[http://loinc.org#LA32-8 (\"undefined\")]\"\n1ms http://example.com/yesno: Check \"http://loinc.org#LA32-8\"\n1ms http://example.com/yesno: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://example.com/yesno: check code in (http://loinc.org)(LA33-6,LA32-8) at Coding\n1ms http://example.com/yesno: Code \"LA32-8\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n0ms http://example.com/yesno: Analysing http://example.com/yesno for validation purposes\n0ms http://example.com/yesno: Parameters: disp-lang=en-US, generate-narrative, default-to-latest\n0ms http://example.com/yesno: Prepare include[0]: \"(http://loinc.org)(LA33-6,LA32-8)\"\n1ms http://example.com/yesno: CodeSystem found: \"http://loinc.org|2.83\"\n1ms http://example.com/yesno: Validate \"[http://loinc.org#LA32-8 (\"undefined\")]\"\n1ms http://example.com/yesno: Check \"http://loinc.org#LA32-8\"\n1ms http://example.com/yesno: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n1ms http://example.com/yesno: check code in (http://loinc.org)(LA33-6,LA32-8) at Coding\n1ms http://example.com/yesno: Code \"LA32-8\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8662,7 +8462,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n0ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11503-0 (\"undefined\")]\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11503-0\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n4ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11503-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Analysing http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1 for validation purposes\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Parameters: disp-lang=en-US, generate-narrative\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Prepare include[0]: \"(http://loinc.org)(SCALE_TYP=Doc)\"\n1ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: \"http://loinc.org|2.83\"\n2ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Validate \"[http://loinc.org#11503-0 (\"undefined\")]\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Check \"http://loinc.org#11503-0\"\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: CodeSystem found: http://loinc.org|2.83 for http://loinc.org\n3ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: check code in (http://loinc.org)(SCALE_TYP=Doc) at CodeableConcept.coding[0]\n5ms http://hl7.org/fhir/ValueSet/doc-typecodes|4.0.1: Filter SCALE_TYP = Doc: Code \"11503-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8693,7 +8493,7 @@ v: {
   "system" : "http://loinc.org",
   "version" : "2.83",
   "server" : "https://tx-dev.fhir.org/r4",
-  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11503-0 (\"Medical records\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11503-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11503-0\" found in http://loinc.org|2.83",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#11503-0 (\"Medical records\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#11503-0\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at CodeableConcept.coding[0]\n1ms http://loinc.org/vs|2.83: Code \"11503-0\" found in http://loinc.org|2.83",
   "issues" : {
   "resourceType" : "OperationOutcome"
 }
@@ -8888,8 +8688,8 @@ e: {
   "experimental" : false,
   "date" : "2023-05-25T18:08:12-06:00",
   "expansion" : {
-    "identifier" : "urn:uuid:3c232277-17de-475f-9287-f71816aad040",
-    "timestamp" : "2026-12-27T11:23:45.743Z",
+    "identifier" : "urn:uuid:95b35291-8a31-49c7-a289-04d7e12ea0fb",
+    "timestamp" : "2026-12-31T22:09:59.848Z",
     "total" : 0,
     "parameter" : [{
       "name" : "excludeNested",
@@ -8906,5 +8706,317 @@ e: {
   }
 },
   "error" : ""
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LA9040-2"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Ongoing",
+  "code" : "LA9040-2",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LA9040-2 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LA9040-2\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LA9040-2\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LL6136-7"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Met/Not met/Ongoing/Unable to assess",
+  "code" : "LL6136-7",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LL6136-7 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LL6136-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LL6136-7\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "100002-5"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Specimen care is maintained",
+  "code" : "100002-5",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#100002-5 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#100002-5\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"100002-5\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LL361-7"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Y/N",
+  "code" : "LL361-7",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LL361-7 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LL361-7\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LL361-7\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LL1746-8"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "PhenX20_37_noise type",
+  "code" : "LL1746-8",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LL1746-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LL1746-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LL1746-8\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LP6527-8"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Spirometry",
+  "code" : "LP6527-8",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP6527-8 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP6527-8\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP6527-8\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "80764-4"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Pain Medicine Plan of Care Note",
+  "code" : "80764-4",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#80764-4 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#80764-4\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"80764-4\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "Glucose"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "Glucose",
+  "system" : "http://loinc.org",
+  "severity" : "error",
+  "error" : "Unknown code 'Glucose' in the CodeSystem 'http://loinc.org' version '2.83'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#Glucose (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#Glucose\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"Glucose\" not found in http://loinc.org|2.83: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'Glucose' in the CodeSystem 'http://loinc.org' version '2.83'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "LP14635-4"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "display" : "Glucose",
+  "code" : "LP14635-4",
+  "system" : "http://loinc.org",
+  "version" : "2.83",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n1ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#LP14635-4 (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#LP14635-4\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"LP14635-4\" found in http://loinc.org|2.83",
+  "issues" : {
+  "resourceType" : "OperationOutcome"
+}
+
+}
+-------------------------------------------------------------------------------------
+{"code" : {
+  "system" : "http://loinc.org",
+  "code" : "DOC"
+}, "valueSet" :null, "langs":"", "useServer":"true", "useClient":"true", "guessSystem":"false", "noAbstract":"false", "activeOnly":"false", "membershipOnly":"false", "displayWarningMode":"false", "versionFlexible":"false", "useValueSetDisplays":"true", "profile": {
+  "resourceType" : "Parameters",
+  "parameter" : [{
+    "name" : "profile-url",
+    "valueString" : "http://hl7.org/fhir/ExpansionProfile/dc8fd4bc-091a-424a-8a3b-6198ef146891"
+  },
+  {
+    "name" : "defaultDisplayLanguage",
+    "valueCode" : "en-US"
+  }]
+}}####
+v: {
+  "code" : "DOC",
+  "system" : "http://loinc.org",
+  "severity" : "error",
+  "error" : "Unknown code 'DOC' in the CodeSystem 'http://loinc.org' version '2.83'",
+  "class" : "UNKNOWN",
+  "server" : "https://tx-dev.fhir.org/r4",
+  "diagnostics" : "0ms tx-op\n0ms http://loinc.org/vs|2.83: Validate \"[http://loinc.org#DOC (\"undefined\")]\"\n1ms http://loinc.org/vs|2.83: Check \"http://loinc.org#DOC\"\n1ms http://loinc.org/vs|2.83: CodeSystem found: http://loinc.org|2.83 for http://loinc.org|2.83\n1ms http://loinc.org/vs|2.83: check code in (http://loinc.org) at Coding\n1ms http://loinc.org/vs|2.83: Code \"DOC\" not found in http://loinc.org|2.83: undefined",
+  "issues" : {
+  "resourceType" : "OperationOutcome",
+  "issue" : [{
+    "extension" : [{
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-message-id",
+      "valueString" : "Unknown_Code_in_Version"
+    },
+    {
+      "url" : "http://hl7.org/fhir/StructureDefinition/operationoutcome-issue-server",
+      "valueUrl" : "https://tx-dev.fhir.org/r4"
+    }],
+    "severity" : "error",
+    "code" : "code-invalid",
+    "details" : {
+      "coding" : [{
+        "system" : "http://hl7.org/fhir/tools/CodeSystem/tx-issue-type",
+        "code" : "invalid-code"
+      }],
+      "text" : "Unknown code 'DOC' in the CodeSystem 'http://loinc.org' version '2.83'"
+    },
+    "expression" : ["Coding.code"]
+  }]
+}
+
 }
 -------------------------------------------------------------------------------------

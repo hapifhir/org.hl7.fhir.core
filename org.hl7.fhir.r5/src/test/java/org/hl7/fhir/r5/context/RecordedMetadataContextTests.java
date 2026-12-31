@@ -155,7 +155,7 @@ class RecordedMetadataContextTests {
   void aFailureToConnectIsNotKeptAsTheExpansion() throws IOException {
     record(SYSTEM);
     ITerminologyClient5 candidate = client(CANDIDATE, "1", SYSTEM);
-    doThrow(new FHIRException("Error fetching the server's conformance statement: not found", new EFhirClientException(404, "not found")))
+    doThrow(new FHIRException("Error fetching the server's capability statement: not found", new EFhirClientException(404, "not found")))
       .when(candidate).getCapabilitiesStatement();
     var outcome = run(client(MAIN, "1"), candidate).expandVS(valueSet(), true, false);
     assertEquals(TerminologyServiceErrorClass.SERVER_ERROR, outcome.getErrorClass(), outcome.getError());

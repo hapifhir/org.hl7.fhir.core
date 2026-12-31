@@ -294,6 +294,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   private final CanonicalResourceManager<OperationDefinition> operations = new CanonicalResourceManager<OperationDefinition>(false);
   private final CanonicalResourceManager<PlanDefinition> plans = new CanonicalResourceManager<PlanDefinition>(false);
   private final CanonicalResourceManager<ActorDefinition> actors = new CanonicalResourceManager<ActorDefinition>(false);
+  private final CanonicalResourceManager<CompartmentDefinition> compartments = new CanonicalResourceManager<CompartmentDefinition>(false);
   private final CanonicalResourceManager<Requirements> requirements = new CanonicalResourceManager<Requirements>(false);
   private final CanonicalResourceManager<NamingSystem> systems = new CanonicalResourceManager<NamingSystem>(false);
 
@@ -600,6 +601,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return requirements.register(r, packageInfo);
       case "ActorDefinition":
         return actors.register(r, packageInfo);
+      case "CompartmentDefinition":
+        return compartments.register(r, packageInfo);
     }
     return false;
   }
@@ -683,6 +686,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           requirements.see((Requirements) m, packageInfo);
         } else if (r instanceof ActorDefinition) {
           actors.see((ActorDefinition) m, packageInfo);
+        } else if (r instanceof CompartmentDefinition) {
+          compartments.see((CompartmentDefinition) m, packageInfo);
         }
       }
      } finally {
@@ -810,7 +815,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
   private List<CanonicalResourceManager<?>> allManagers() {
     return Arrays.asList(codeSystems, valueSets, maps, transforms, structures, measures, libraries, guides, capstmts,
-      searchParameters, questionnaires, operations, plans, actors, requirements, systems);
+      searchParameters, questionnaires, operations, plans, actors, compartments, requirements, systems);
   }
 
   /**
@@ -1867,7 +1872,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
     // if the server doesn't know the system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
-    boolean toServer = options.isUseServer() && terminologyClientManager.hasClient();
+    boolean toServer = options.isUseServer() && hasUsableTerminologyServer();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
@@ -2146,7 +2151,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vsc.getOpContext().note("Validate " + code.toString() + " @ " + path + " against " + (vs == null ? "null" : vs.getVersionedUrl()));
         }
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && hasUsableTerminologyServer());
         vsc.setExternalSource((CanonicalResource) options.getExternalSource());
         if (!ValueSetUtilities.isServerSide(code.getSystem())) {
           res = vsc.validateCode(path, code.copy(Base.COPY_NOTHING));
@@ -2180,7 +2185,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && !hasUsableTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2191,7 +2196,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && !hasUsableTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
     if (!options.isUseServer()) {
@@ -2596,7 +2601,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       try {
         ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && terminologyClientManager.hasClient());
+        vsc.setThrowToServer(options.isUseServer() && hasUsableTerminologyServer());
         res = vsc.validateCode("CodeableConcept", code);
         if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
@@ -2626,7 +2631,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !terminologyClientManager.hasClient()) {
+    if (localError != null && !hasUsableTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2636,7 +2641,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !terminologyClientManager.hasClient()) {
+    if (localWarning != null && !hasUsableTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
 
@@ -3064,6 +3069,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     return parameters;
   }
 
+  /**
+   * Whether there is a terminology server that may be asked: there is a client, and the context has not been
+   * told to work without a terminology server
+   */
+  private boolean hasUsableTerminologyServer() {
+    return terminologyClientManager.hasClient() && !noTerminologyServer;
+  }
+
   @Override
   public boolean isNoTerminologyServer() {
     return noTerminologyServer || !terminologyClientManager.hasClient();
@@ -3234,6 +3247,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (actors.has(uri)) {
           return (T) actors.getByPackage(uri, version, pvlist);
         }
+        if (compartments.has(uri)) {
+          return (T) compartments.getByPackage(uri, version, pvlist);
+        }
         if (requirements.has(uri)) {
           return (T) requirements.getByPackage(uri, version, pvlist);
         }
@@ -3289,6 +3305,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) maps.getByPackage(uri, version, pvlist);
       } else if (class_ == ActorDefinition.class) {
         return (T) actors.getByPackage(uri, version, pvlist);
+      } else if (class_ == CompartmentDefinition.class) {
+        return (T) compartments.getByPackage(uri, version, pvlist);
       } else if (class_ == Requirements.class) {
         return (T) requirements.getByPackage(uri, version, pvlist);
       } else if (class_ == PlanDefinition.class) {
@@ -3393,6 +3411,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       if (actors.has(uri)) {
         return actors.getPackageInfo(uri, version);
       }
+      if (compartments.has(uri)) {
+        return compartments.getPackageInfo(uri, version);
+      }
       if (requirements.has(uri)) {
         return requirements.getPackageInfo(uri, version);
       }
@@ -3467,6 +3488,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (actors.has(uri)) {
           return (T) actors.get(uri, version);
         }
+        if (compartments.has(uri)) {
+          return (T) compartments.get(uri, version);
+        }
         if (requirements.has(uri)) {
           return (T) requirements.get(uri, version);
         }
@@ -3493,6 +3517,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return (T) requirements.get(uri, version);
       } else if ("ActorDefinition".equals(cls)) {
         return (T) actors.get(uri, version);
+      } else if ("CompartmentDefinition".equals(cls)) {
+        return (T) compartments.get(uri, version);
       } else if ("ValueSet".equals(cls)) {
         return (T) valueSets.get(uri, version);
       } else if ("CodeSystem".equals(cls)) {
@@ -3584,6 +3610,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         res.addAll((List<T>) questionnaires.getList());
         res.addAll((List<T>) systems.getList());
         res.addAll((List<T>) actors.getList());
+        res.addAll((List<T>) compartments.getList());
         res.addAll((List<T>) requirements.getList());
       } else if (class_ == ImplementationGuide.class) {
         res.addAll((List<T>) guides.getList());
@@ -3605,6 +3632,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         res.addAll((List<T>) systems.getList());
       } else if (class_ == ActorDefinition.class) {
         res.addAll((List<T>) actors.getList());
+      } else if (class_ == CompartmentDefinition.class) {
+        res.addAll((List<T>) compartments.getList());
       } else if (class_ == Requirements.class) {
         res.addAll((List<T>) requirements.getList());
       } else if (class_ == ConceptMap.class) {
@@ -3664,6 +3693,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         res.addAll((List<T>) questionnaires.getVersionList(url));
         res.addAll((List<T>) systems.getVersionList(url));
         res.addAll((List<T>) actors.getVersionList(url));
+        res.addAll((List<T>) compartments.getVersionList(url));
         res.addAll((List<T>) requirements.getVersionList(url));
       } else if (class_ == ImplementationGuide.class) {
         res.addAll((List<T>) guides.getVersionList(url));
@@ -3685,6 +3715,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         res.addAll((List<T>) systems.getVersionList(url));
       } else if (class_ == ActorDefinition.class) {
         res.addAll((List<T>) actors.getVersionList(url));
+      } else if (class_ == CompartmentDefinition.class) {
+        res.addAll((List<T>) compartments.getVersionList(url));
       } else if (class_ == Requirements.class) {
         res.addAll((List<T>) requirements.getVersionList(url));
       } else if (class_ == ConceptMap.class) {
@@ -3842,6 +3874,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         if (actors.has(uri)) {
           return actors.exists(uri, version);
         }
+        if (compartments.has(uri)) {
+          return compartments.exists(uri, version);
+        }
         if (requirements.has(uri)) {
           return requirements.exists(uri, version);
         }
@@ -3867,6 +3902,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return requirements.exists(uri, version);
       } else if ("ActorDefinition".equals(cls)) {
         return actors.exists(uri, version);
+      } else if ("CompartmentDefinition".equals(cls)) {
+        return compartments.exists(uri, version);
       } else if ("ValueSet".equals(cls)) {
         return valueSets.exists(uri, version);
       } else if ("CodeSystem".equals(cls)) {
@@ -3968,6 +4005,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         systems.drop(id);
       } else if (fhirType.equals("ActorDefinition")) {
         actors.drop(id);
+      } else if (fhirType.equals("CompartmentDefinition")) {
+        compartments.drop(id);
       } else if (fhirType.equals("Requirements")) {
         requirements.drop(id);
       }
@@ -4119,6 +4158,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
 
     if (actors.has(url)) {
       return actors.get(url).getWebPath();
+    }
+    if (compartments.has(url)) {
+      return compartments.get(url).getWebPath();
     }
 
     if (requirements.has(url)) {
@@ -4274,6 +4316,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     plans.setVersion(version);
     systems.setVersion(version);
     actors.setVersion(version);
+    compartments.setVersion(version);
     requirements.setVersion(version);
   }
 
@@ -4312,7 +4355,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public int countAllCaches() {
     return codeSystems.size() + valueSets.size() + maps.size() + transforms.size() + structures.size() + measures.size() + libraries.size() +
       guides.size() + capstmts.size() + searchParameters.size() + questionnaires.size() + operations.size() + plans.size() +
-      systems.size() + actors.size() + requirements.size();
+      systems.size() + actors.size() + compartments.size() + requirements.size();
   }
 
   /** the code systems used so far: a copy, so that it can be read while other threads validate */
@@ -4397,6 +4440,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     operations.unload();
     plans.unload();
     actors.unload();
+    compartments.unload();
     requirements.unload();
     systems.unload();
 
@@ -4598,6 +4642,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           }
         } else if (class_ == ActorDefinition.class || class_ == Resource.class || class_ == null) {
           for (ActorDefinition cr : actors.getForUrl(uri)) {
+            res.add((T) cr);
+          }
+        } else if (class_ == CompartmentDefinition.class || class_ == Resource.class || class_ == null) {
+          for (CompartmentDefinition cr : compartments.getForUrl(uri)) {
             res.add((T) cr);
           }
         } else if (class_ == Requirements.class || class_ == Resource.class || class_ == null) {

@@ -66,7 +66,7 @@ public class XhtmlValidator extends BaseValidator {
       "a.charset", "a.type", "a.name", "a.href", "a.hreflang", "a.rel", "a.rev", "a.shape", "a.coords", "img.src",
       "img.alt", "img.longdesc", "img.height", "img.width", "img.usemap", "img.ismap", "map.name", "area.shape",
       "area.coords", "area.href", "area.nohref", "area.alt", "table.summary", "table.width", "table.border",
-      "table.frame", "table.rules", "table.cellspacing", "table.cellpadding", "pre.space", "td.nowrap"));
+      "table.frame", "table.rules", "table.cellspacing", "table.cellpadding", "pre.space", "td.nowrap", "th.nowrap"));
   private static final HashSet<String> HTML_BLOCK_LIST = new HashSet<>(Arrays.asList("div",  "blockquote", "table", "ol", "ul", "p"));
   
   private List<ValidationMessage> errors;
@@ -131,11 +131,15 @@ public class XhtmlValidator extends BaseValidator {
         case "br": case "img": case "hr":
           ok = noChildren(frame, cpath, c) && ok;
           break;
-        case "a": case "b": case "em": case "i": case "strong": case "small": case "big": case "sub": 
+        case "a":
+          // an anchor can't be inside another one (XHTML 1.0, appendix B). The other inline elements can be nested
+          para = true;
+          noRecursion = true;
+          break;
+        case "b": case "em": case "i": case "strong": case "small": case "big": case "sub": 
         case "sup": case "code": case "tt": case "dfn": case "q": case "var": case "abbr": case "acronym":
         case "cite": case "bdo": case "kbd": case "samp":
           para = true;
-          noRecursion = true;
           break;
         case "span": 
           para = true;
@@ -176,8 +180,12 @@ public class XhtmlValidator extends BaseValidator {
         case "dl" : 
           ok = onlyChildren(frame, cpath, c, "dd", "dt") && ok;
           break;
-        case "dd" : case "dt": 
+        case "dt": 
           para = true;
+          ok = parent(frame, cpath, c, x, "dl") && ok;
+          break;
+        case "dd":
+          // a definition can hold block content (a list, a paragraph), where a term can only hold text
           ok = parent(frame, cpath, c, x, "dl") && ok;
           break;
         case "map" : 

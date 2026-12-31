@@ -8,6 +8,7 @@ import org.hl7.fhir.model.core.*;
 import org.hl7.fhir.utilities.FHIRBaseToolingClient;
 import org.hl7.fhir.utilities.ToolingClientLogger;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.http.ManagedWebAccessUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -168,8 +169,13 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
    * Fetch the server's metadata in the preferred format, and if the server won't give it in that format, in each of
    * the other formats in turn. Only a server that answers, but not in the format asked for (a 406 or 415, or an
    * answer that can't be read), is asked again in another format. If the server can't be reached, or answers with
-   * any other error, asking again in another format won't help, and the fetch fails at once (with that error as the
+   * any other error, asking again in another format won't help, and the fetch fails (with that error as the
    * cause).
+   * <p>
+   * A server that can't be found or connected to (its name doesn't resolve, the connection is refused) is tried again
+   * a few times first, with a growing pause, in the same format: this is the first request made of a server, it's
+   * where a momentary network failure shows up, and without the metadata the server can't be used at all. A server
+   * that answers isn't asked again, whatever it answers, and nor is one that timed out.
    * <p>
    * If only another format works, a client that isn't frozen uses that format from then on. A frozen client is
    * shared - other threads are building requests in its format - so its format can't change, and the fetch fails:
@@ -182,11 +188,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
     for (ResourceFormat attemptedResourceFormat : getResourceFormatsWithPreferredFirst(preferred)) {
       T output;
       try {
-        output = (T) client.issueGetResourceRequest(resourceUri,
-          withVer(attemptedResourceFormat.getHeader(), "5.0"),
-          generateHeaders(false),
-          message,
-          timeoutNormal).getReference();
+        output = fetchMetadata(resourceUri, attemptedResourceFormat, message);
       } catch (EFhirClientException e) {
         if (!isFormatProblem(e)) {
           throw new FHIRException(exceptionMessage + ": " + e.getMessage(), e);
@@ -208,6 +210,39 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
       return output;
     }
     throw new FHIRException(exceptionMessage + (last == null ? "" : ": " + last.getMessage()), last);
+  }
+
+  /**
+   * One request for the server's metadata, made again (see ManagedWebAccessUtils.CONNECT_RETRY_PAUSES) while the
+   * server can't be found or connected to. Any other failure is the caller's to deal with
+   */
+  private <T extends Resource> T fetchMetadata(URI resourceUri, ResourceFormat format, String message) throws IOException {
+    for (int attempt = 0; ; attempt++) {
+      try {
+        return (T) client.issueGetResourceRequest(resourceUri,
+          withVer(format.getHeader(), "5.0"),
+          generateHeaders(false),
+          message,
+          timeoutNormal).getReference();
+      } catch (IOException e) {
+        if (attempt >= ManagedWebAccessUtils.CONNECT_RETRY_PAUSES.length || !ManagedWebAccessUtils.isConnectFailure(e)) {
+          throw e;
+        }
+        long pause = ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt];
+        logger.warn("Unable to connect to " + resourceUri + " (" + e.getMessage() + "): trying again in " + (pause / 1000) + " seconds");
+        try {
+          pauseBeforeRetry(pause);
+        } catch (InterruptedException interrupted) {
+          Thread.currentThread().interrupt();
+          throw e;
+        }
+      }
+    }
+  }
+
+  /** The wait before the server's metadata is asked for again */
+  protected void pauseBeforeRetry(long millis) throws InterruptedException {
+    Thread.sleep(millis);
   }
 
   /**
@@ -237,7 +272,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
 
       capabilityStatement = getCapabilities(resourceAddress.resolveMetadataUri(false),
 
-        "CapabilitiesStatement", "Error fetching the server's conformance statement");
+        "CapabilitiesStatement", "Error fetching the server's capability statement");
     return capabilityStatement;
   }
 

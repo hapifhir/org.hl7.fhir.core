@@ -3,8 +3,6 @@ package org.hl7.fhir.validation;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.http.NameValuePair;
-import org.apache.http.client.utils.URLEncodedUtils;
 import org.hl7.fhir.convertors.factory.*;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.model.Base;
@@ -49,7 +47,6 @@ import org.hl7.fhir.validation.service.utils.ValidationLevel;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 import java.util.*;
 import javax.annotation.Nullable;
@@ -1541,7 +1538,7 @@ public class BaseValidator {
     } else if (fullUrl == null) {
       //This isn't a problem for signatures - if it's a signature, we won't have a resolution for a relative reference.  For anything else, this is an error
       // but this rule doesn't apply for batches or transactions
-      rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, Utilities.existsInList(type, "batch-response", "transaction-response") || path.startsWith("Bundle.signature"), I18nConstants.BUNDLE_BUNDLE_FULLURL_MISSING);
+      rule(frame, errors, NO_RULE_DATE, IssueType.REQUIRED, -1, -1, path, Utilities.existsInList(type, "batch", "transaction", "batch-response", "transaction-response") || path.startsWith("Bundle.signature"), I18nConstants.BUNDLE_BUNDLE_FULLURL_MISSING);
       return null;
 
     } else if (StringUtils.countMatches(ref, '/') != 1 && StringUtils.countMatches(ref, '/') != 3) {
@@ -1655,28 +1652,33 @@ public class BaseValidator {
       return false;
     }
 
-    List<NameValuePair> nameValuePairs = URLEncodedUtils.parse(query, StandardCharsets.UTF_8);
-    if (nameValuePairs.isEmpty()) {
-      return false;
+    // the query is checked as it is written, not decoded: an = or an & that is part of a value has to be escaped
+    // (%3D, %26), and then it is not one that separates anything
+    int count = 0;
+    int start = 0;
+    while (start <= query.length()) {
+      int end = query.indexOf('&', start);
+      if (end == -1) {
+        end = query.length();
+      }
+      String pair = query.substring(start, end);
+      start = end + 1;
+      if (pair.isEmpty()) {
+        continue;
+      }
+      int eq = pair.indexOf('=');
+      if (eq == -1) {
+        return false; // a name with no value
+      }
+      if (!SEARCH_URL_PARAM_NAME.matcher(pair.substring(0, eq)).matches()) {
+        return false;
+      }
+      if (!SEARCH_URL_PARAM_VALUE.matcher(pair.substring(eq + 1)).matches()) {
+        return false;
+      }
+      count++;
     }
-
-    for (NameValuePair nameValuePair : nameValuePairs) {
-      if (nameValuePair.getName() == null) {
-        return false;
-      }
-      boolean nameIsValid = SEARCH_URL_PARAM_NAME.matcher(nameValuePair.getName()).matches();
-      if (!nameIsValid) {
-        return false;
-      }
-      if (nameValuePair.getValue() == null) {
-        return false;
-      }
-      boolean valueIsValid = SEARCH_URL_PARAM_VALUE.matcher(nameValuePair.getValue()).matches();
-      if (!valueIsValid) {
-        return false;
-      }
-    }
-    return true;
+    return count > 0;
   }
 
   public XVerExtensionStatus xverStatus(String url) {

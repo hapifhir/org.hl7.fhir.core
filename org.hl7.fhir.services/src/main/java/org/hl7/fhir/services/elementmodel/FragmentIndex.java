@@ -103,7 +103,8 @@ public class FragmentIndex {
       if (x.getAttribute("id") != null) {
         add(x.getAttribute("id"), new FragmentMatch(FragmentMatchKind.XHTML_ID, path+"@id", null));
       }
-      if ("a".equals(x.getName()) && x.getAttribute("name") != null) {
+      // (an anchor with the same id and name is one target, not two)
+      if ("a".equals(x.getName()) && x.getAttribute("name") != null && !x.getAttribute("name").equals(x.getAttribute("id"))) {
         add(x.getAttribute("name"), new FragmentMatch(FragmentMatchKind.XHTML_NAME, path+"@name", null));
       }
       if (x.hasChildren()) {
