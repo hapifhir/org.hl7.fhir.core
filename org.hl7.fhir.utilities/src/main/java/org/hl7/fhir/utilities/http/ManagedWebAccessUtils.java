@@ -32,6 +32,23 @@ public class ManagedWebAccessUtils {
    * been long), an address refused by the SSRF protection (an UnknownHostException with a cause), internet access
    * prohibited by policy, and above all any answer from the server
    */
+  /**
+   * @return the address as it can be written to a log: without the user name and password that it may have in it
+   *   (https://user:secret@host/...)
+   */
+  public static String forLog(java.net.URI uri) {
+    if (uri == null) {
+      return null;
+    }
+    String s = uri.toString();
+    String userInfo = uri.getRawUserInfo();
+    if (userInfo == null) {
+      return s;
+    }
+    int i = s.indexOf(userInfo + "@");
+    return i < 0 ? s : s.substring(0, i) + s.substring(i + userInfo.length() + 1);
+  }
+
   public static boolean isConnectFailure(Throwable e) {
     for (int depth = 0; e != null && depth < 10; depth++) {
       if (e instanceof UnknownHostException) {

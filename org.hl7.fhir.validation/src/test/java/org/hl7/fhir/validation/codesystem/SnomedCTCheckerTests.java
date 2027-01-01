@@ -44,8 +44,10 @@ class SnomedCTCheckerTests {
     "Abscess (morphologic abnormality)|true",
     "Some refset (foundation metadata concept)|true",
     "Geneesmiddel (farmaceutisch product en vorm)|true",
-    // with no list, any bracket that isn't too long counts
-    "Conductor (musical)|true",
+    // with no list, the fallback list is used: a bracket that is not one of its tags is not a tag
+    "Conductor (musical)|false",
+    "Koorts (bevinding)|true",
+    "Fever(finding)|false",
     "Exempt (& [exempt from military service] or [conscientious objector])|false",
     "Fever|false",
     "Fever (finding) present|false"

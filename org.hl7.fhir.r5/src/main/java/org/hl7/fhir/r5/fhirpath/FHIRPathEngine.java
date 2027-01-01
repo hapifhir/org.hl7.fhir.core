@@ -4053,6 +4053,9 @@ public class FHIRPathEngine {
     if (q.hasCode()) {
       return !q.hasSystem() || "http://unitsofmeasure.org".equals(q.getSystem());
     }
+    if (!q.hasUnit()) {
+      return true; // no unit and no code: it counts as '1' (see isPlastic)
+    }
     return q.hasUnit() && Utilities.existsInList(q.getUnit(), "year", "years", "month", "months", "week", "weeks", "day", "days", "hour", "hours",
       "minute", "minutes", "second", "seconds", "millisecond", "milliseconds");
   }
@@ -4407,9 +4410,6 @@ public class FHIRPathEngine {
     }
     return result;
   }
-
-  // more than any date or time can be moved by, in any unit (9999 years is about 3.2E14 milliseconds)
-  private static final BigDecimal MAX_DATE_ARITHMETIC = new BigDecimal("1E15");
 
   private static boolean inIntRange(long value) {
     return value >= Integer.MIN_VALUE && value <= Integer.MAX_VALUE;
@@ -6344,11 +6344,16 @@ public class FHIRPathEngine {
       Integer wholeExp = n1.get(0).hasType("integer", "unsignedInt", "positiveInt") ? asInt(n1.get(0).primitiveValue()) : null;
       if (whole != null && wholeExp != null && wholeExp >= 0) {
         // an Integer to the power of an Integer is an Integer (if it is too big for one: no result)
-        try {
-          result.add(new IntegerType(java.math.BigInteger.valueOf(whole).pow(Math.min(wholeExp, 64)).intValueExact()).noExtensions());
-        } catch (ArithmeticException ex) {
-          if (Math.abs(whole) <= 1) {
-            result.add(new IntegerType(whole == -1 && wholeExp % 2 == 0 ? 1 : whole).noExtensions());
+        if (whole == 0 || whole == 1 || whole == -1) {
+          // these never get too big, whatever the exponent: the sign of -1 goes by whether the exponent is odd
+          int r = whole == 0 ? (wholeExp == 0 ? 1 : 0) : (whole == 1 || wholeExp % 2 == 0) ? 1 : -1;
+          result.add(new IntegerType(r).noExtensions());
+        } else {
+          try {
+            // (anything else to a power over 64 is too big, so the exponent needn't be any bigger than that)
+            result.add(new IntegerType(java.math.BigInteger.valueOf(whole).pow(Math.min(wholeExp, 64)).intValueExact()).noExtensions());
+          } catch (ArithmeticException ex) {
+            // too big for an Integer: no result
           }
         }
         return result;
@@ -7319,6 +7324,11 @@ public class FHIRPathEngine {
   private List<Base> funcToDecimal(ExecutionContext context, List<Base> focus, ExpressionNode expr) {
     String s = convertToString(context.frame, focus);
     List<Base> result = new ArrayList<Base>();
+    if (focus.size() == 1 && focus.get(0).hasType("decimal", "integer", "unsignedInt", "positiveInt") && focus.get(0).primitiveValue() != null && isNormalSizeDecimal(s)) {
+      // already a number, however it is written (1e3 is a decimal, though it's not text that converts to one)
+      result.add(new DecimalType(focus.get(0).primitiveValue()).noExtensions());
+      return result;
+    }
     if (isDecimalText(s) && isNormalSizeDecimal(s)) {
       result.add(new DecimalType(s).noExtensions());
     }
@@ -7631,16 +7641,6 @@ public class FHIRPathEngine {
 
 
   /**
-   * isDistinct() and distinct() compare every pair of items with doEquals(), which is slow for big collections. When every
-   * item is a primitive with a value that isn't a date or a quantity, doEquals() compares the primitive values as they are,
-   * or, if either is a decimal, as numbers (decEqual()). Then two items are equal exactly when the keys returned here are
-   * equal: a decimal's key is its number written canonically (1e2, 100.0 and 100 are all 100), and the collection has to go
-   * pair by pair if it has a decimal and any other item whose text isn't already its canonical number (e.g. the string
-   * '1.0', which equals the decimal 1 but not the string '1'), or a decimal too big to compare as a number
-   *
-   * @return a key for each item, or null if the items have to be compared pair by pair
-   */
-  /**
    * The types that a primitive value can be equal to values of: its own, and those that convert implicitly to it
    * or that it converts implicitly to (https://hl7.org/fhirpath/#conversion): the numbers (Integer converts to
    * Decimal), the dates (Date converts to DateTime), Time, Boolean, and String - all the FHIR types that are
@@ -7660,11 +7660,22 @@ public class FHIRPathEngine {
     }
   }
 
+  /**
+   * isDistinct() and distinct() compare every pair of items with doEquals(), which is slow for big collections. When every
+   * item is a primitive with a value that isn't a date or a quantity, doEquals() compares the primitive values as they are,
+   * or, if either is a decimal, as numbers (decEqual()). Then two items are equal exactly when the keys returned here are
+   * equal: a decimal's key is its number written canonically (1e2, 100.0 and 100 are all 100), and the collection has to go
+   * pair by pair if it has a decimal and any other item whose text isn't already its canonical number (e.g. the string
+   * '1.0', which equals the decimal 1 but not the string '1'), or a decimal too big to compare as a number
+   *
+   * @return a key for each item, or null if the items have to be compared pair by pair
+   */
   private List<String> equalityKeys(List<Base> focus) {
     List<String> keys = new ArrayList<>(focus.size());
     boolean hasDecimal = false;
     for (Base b : focus) {
-      if (b == null || !b.isPrimitive() || makeQuantity(b) != null || b.hasType("date", "dateTime", "instant")) {
+      // (a time is compared by its parts, like the dates: 10:30:00 equals 10:30:00.0)
+      if (b == null || !b.isPrimitive() || makeQuantity(b) != null || b.hasType("date", "dateTime", "instant", "time")) {
         return null;
       }
       String v = b.primitiveValue();
@@ -8101,18 +8112,21 @@ public class FHIRPathEngine {
 
   private List<Base> funcMatchesFull(ExecutionContext context, List<Base> focus, ExpressionNode exp) throws FHIRException {
     List<Base> result = new ArrayList<Base>();
-    String sw = convertToString(context.frame, execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true));
+    List<Base> swb = execute(context, baseToList(context.thisItem), exp.getParameters().get(0), true);
+    String sw = convertToString(context.frame, swb);
 
-    if (focus.size() == 1 && !Utilities.noString(sw)) {
+    // (the same rules as matches() for what there is nothing to say about)
+    if (focus.size() == 0 || swb.size() == 0 || Utilities.noString(sw)) {
+      // nothing to match, or nothing to match it with: empty
+    } else if (focus.size() == 1) {
       if (focus.get(0).hasType(FHIR_TYPES_STRING) || context.frame.settings.doImplicitStringConversion) {
         String st = convertToString(focus.get(0));
         if (Utilities.noString(st)) {
-          result.add(new BooleanType(false).noExtensions());
+          // an empty string: empty
         } else {
           boolean ok;
           try {
-            boolean matched = RegexTimeout.matches(st, "(?s)" + sw, context.frame.settings.regexTimeoutMillis);
-            ok = matched;
+            ok = RegexTimeout.matches(st, "(?s)" + sw, context.frame.settings.regexTimeoutMillis);
           } catch (TimeoutException e) {
             throw new FHIRException("Timeout evaluating regex: " + sw, e);
           }

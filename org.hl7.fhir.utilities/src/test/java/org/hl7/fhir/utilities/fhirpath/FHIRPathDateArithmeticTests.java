@@ -210,6 +210,8 @@ class FHIRPathDateArithmeticTests {
       sub(D, "0001", "1", "year", null),
       add(D, "2014-06-15", "1E16", "days", null),
       add(D, "2014-06-15", "1E400", "days", null),
+      add(D, "2014-06-15", "1E-400", "days", null),
+      add(DT, "2014-06-15T10:30:00", "1E-400", "milliseconds", null),
       add(D, "2014-06-15", "100000000", "years", null),
       add(DT, "2014-06-15T10:30:00", "1E16", "seconds", null),
       add(D, "2014-13-01", "1", "day", null),

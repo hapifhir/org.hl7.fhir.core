@@ -81,6 +81,11 @@ public abstract class CodeSystemChecker extends BaseValidator {
     return set;
   }
 
+  /** anything there is to say about the use of a property in a filter, whatever it is used for (a name that is deprecated, say) */
+  public void checkFilterProperty(ValidationFrame frame, NodeStack stack, String property) {
+    // nothing, by default
+  }
+
   public PropertyValidationRules rulesForFilter(String property, EnumSet<PropertyOperation> ops) {
     switch (property) {
     case "concept" :

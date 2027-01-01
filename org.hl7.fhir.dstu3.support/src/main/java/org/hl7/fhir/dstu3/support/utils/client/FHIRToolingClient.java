@@ -160,7 +160,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
         "TerminologyCapabilities",
         timeoutNormal).getReference();
     } catch (Exception e) {
-      throw new FHIRException("Error fetching the server's terminology capabilities", e);
+      throw new FHIRException("Error fetching the server's terminology capabilities: " + e.getMessage(), e);
     }
     return capabilities;
   }
@@ -174,7 +174,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
         "CapabilitiesStatement",
         timeoutNormal).getReference();
     } catch (Exception e) {
-      throw new FHIRException("Error fetching the server's conformance statement", e);
+      throw new FHIRException("Error fetching the server's capability statement: " + e.getMessage(), e);
     }
     return conformance;
   }

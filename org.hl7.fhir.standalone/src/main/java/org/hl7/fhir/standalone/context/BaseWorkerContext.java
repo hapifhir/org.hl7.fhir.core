@@ -1888,7 +1888,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
     // the codes left for the server whose system isn't known here, with the local warning validateCode() gives
     // if the server doesn't know the system either
     Map<CodingValidationRequest, String> localWarnings = new IdentityHashMap<>();
-    boolean toServer = options.isUseServer() && hasUsableTerminologyServer();
+    boolean toServer = options.isUseServer() && !isNoTerminologyServer();
     if (options.isUseClient()) {
       for (CodingValidationRequest t : codes) {
         // as validateCode() does, a code from a code system that is only checked on the server isn't checked here. Not
@@ -2167,7 +2167,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
           vsc.getOpContext().note("Validate " + code.toString() + " @ " + path + " against " + (vs == null ? "null" : vs.getVersionedUrl()));
         }
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && hasUsableTerminologyServer());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         vsc.setExternalSource((CanonicalResource) options.getExternalSource());
         if (!ValueSetUtilities.isServerSide(code.getSystem())) {
           res = vsc.validateCode(path, code.copy(Base.COPY_NOTHING));
@@ -2201,7 +2201,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !hasUsableTerminologyServer()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2212,7 +2212,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !hasUsableTerminologyServer()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
     if (!options.isUseServer()) {
@@ -2585,7 +2585,11 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   }
 
   @Override
-  public ValidationResult validateCode(ValidationOptions options, CodeableConcept code, ValueSet vs) {
+  public ValidationResult validateCode(ValidationOptions options, CodeableConcept source, ValueSet vs) {
+    // The validator fills in what it works out on the codings it's given (a system and version it inferred, marks in
+    // their user data), so it works on a copy, as it does for a single Coding: what the caller passed might be frozen,
+    // or be in use on another thread. (Not the batch: that works differently at source)
+    CodeableConcept code = source.copy(Base.COPY_NOTHING);
     String supplementError = supplementWithCodeSystemUrl(vs, code.getCodingList());
     if (supplementError != null) {
       return supplementWithCodeSystemUrlResult(supplementError);
@@ -2617,7 +2621,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       try {
         ValueSetValidator vsc = constructValueSetCheckerSimple(options, vs);
         vsc.setUnknownSystems(unknownSystems);
-        vsc.setThrowToServer(options.isUseServer() && hasUsableTerminologyServer());
+        vsc.setThrowToServer(options.isUseServer() && !isNoTerminologyServer());
         res = vsc.validateCode("CodeableConcept", code);
         if (cachingAllowed && res.getErrorClass() != TerminologyServiceErrorClass.SERVER_ERROR) { // the server might answer next time
           txCache.cacheValidation(cacheToken, res, TerminologyCache.TRANSIENT);
@@ -2647,7 +2651,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       }
     }
 
-    if (localError != null && !hasUsableTerminologyServer()) {
+    if (localError != null && isNoTerminologyServer()) {
       if (unknownSystems.size() > 0) {
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.CODESYSTEM_UNSUPPORTED, issues).setUnknownSystems(unknownSystems);
       } else if (type == TerminologyServiceErrorClass.INTERNAL_ERROR) {
@@ -2657,7 +2661,7 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
         return new ValidationResult(IssueSeverity.ERROR, localError, TerminologyServiceErrorClass.UNKNOWN, issues);
       }
     }
-    if (localWarning != null && !hasUsableTerminologyServer()) {
+    if (localWarning != null && isNoTerminologyServer()) {
       return new ValidationResult(IssueSeverity.WARNING, formatMessage(I18nConstants.UNABLE_TO_VALIDATE_CODE_WITHOUT_USING_SERVER, localWarning), TerminologyServiceErrorClass.BLOCKED_BY_OPTIONS, issues);
     }
 
@@ -3083,14 +3087,6 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       parameters.freeze();
     }
     return parameters;
-  }
-
-  /**
-   * Whether there is a terminology server that may be asked: there is a client, and the context has not been
-   * told to work without a terminology server
-   */
-  private boolean hasUsableTerminologyServer() {
-    return terminologyClientManager.hasClient() && !noTerminologyServer;
   }
 
   @Override
@@ -4477,7 +4473,14 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   /**
    * Lets go of what the context holds for terminology (the terminology cache, and the caches on the terminology
    * servers) and the binaries. The definitions stay: they can still be fetched afterwards, but nothing that needs
-   * terminology can be done
+   * terminology can be done.
+   *
+   * This is for shutting down, and it reaches further than this context. A copy of a context shares the terminology
+   * cache of the context it was copied from (see copy()), so unloading any one of them unloads the cache for all of
+   * them: the context it was copied from, and every other copy, can't do anything that uses the cache afterwards
+   * (TerminologyCache throws an IllegalStateException). That is intended. So this is not how to let go of one copy
+   * while the others are still in use - just stop using that one - and it must not be called while another thread is
+   * using this context, or one that shares its cache
    */
   public void unload() {
 

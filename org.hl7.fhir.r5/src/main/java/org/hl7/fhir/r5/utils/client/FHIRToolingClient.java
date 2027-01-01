@@ -195,7 +195,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
         if (!isFormatProblem(e)) {
           throw new FHIRException(exceptionMessage + ": " + e.getMessage(), e);
         }
-        logger.warn("Failed attempt to fetch " + resourceUri + " as " + attemptedResourceFormat.getHeader(), e);
+        logger.warn("Failed attempt to fetch " + ManagedWebAccessUtils.forLog(resourceUri) + " as " + attemptedResourceFormat.getHeader(), e);
         last = e;
         continue;
       } catch (IOException e) {
@@ -231,7 +231,7 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
           throw e;
         }
         long pause = ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt];
-        logger.warn("Unable to connect to " + resourceUri + " (" + e.getMessage() + "): trying again in " + (pause / 1000) + " seconds");
+        logger.warn("Unable to connect to " + ManagedWebAccessUtils.forLog(resourceUri) + " (" + e.getMessage() + "): trying again in " + (pause / 1000) + " seconds");
         try {
           pauseBeforeRetry(pause);
         } catch (InterruptedException interrupted) {

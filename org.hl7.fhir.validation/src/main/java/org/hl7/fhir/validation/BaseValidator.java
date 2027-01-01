@@ -1670,7 +1670,14 @@ public class BaseValidator {
       if (eq == -1) {
         return false; // a name with no value
       }
-      if (!SEARCH_URL_PARAM_NAME.matcher(pair.substring(0, eq)).matches()) {
+      // (the name is decoded - given%3Aexact is given:exact. The value is not: see above)
+      String name;
+      try {
+        name = Utilities.URLDecode(pair.substring(0, eq));
+      } catch (Exception e) {
+        return false; // not a valid escape
+      }
+      if (!SEARCH_URL_PARAM_NAME.matcher(name).matches()) {
         return false;
       }
       if (!SEARCH_URL_PARAM_VALUE.matcher(pair.substring(eq + 1)).matches()) {

@@ -316,8 +316,9 @@ public class CodeSystemValidator extends BaseValidator {
     }
 
     Set<String> codes = new HashSet<>();
-    // if the code system says that it is not case sensitive: its codes in lower case, with the code as defined
-    Map<String, String> codesIgnoringCase = "false".equals(caseSensitive) ? new HashMap<>() : null;
+    // unless the code system says that it is case sensitive (if it doesn't say, that isn't known, and it can't be
+    // relied on): its codes in lower case, with the code as defined
+    Map<String, String> codesIgnoringCase = !"true".equals(caseSensitive) ? new HashMap<>() : null;
 
     List<Element> concepts = cs.getChildrenByName("concept");
     int i = 0;
@@ -499,9 +500,12 @@ public class CodeSystemValidator extends BaseValidator {
             break;
           case "http://hl7.org/fhir/concept-properties#deprecated" :
             // defined in the code system of concept properties (the date a concept was deprecated), but itself
-            // deprecated there: the status of a concept is said with the status property
+            // deprecated there in favour of deprecationDate. That is so from R5 on: before that it's the only one
             ukp = KnownProperty.Deprecated;
-            warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_DEPRECATED_PROPERTY, uri, "http://hl7.org/fhir/concept-properties#status");
+            if (VersionUtilities.isR5Plus(context.getFHIRVersion())) {
+              warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_PROPERTY_DEPRECATED_PROPERTY, uri,
+                  "http://hl7.org/fhir/concept-properties#deprecationDate", "http://hl7.org/fhir/concept-properties#status");
+            }
             break;
           case "http://hl7.org/fhir/concept-properties#retirementDate" :
             ukp = KnownProperty.RetirementDate;
@@ -697,11 +701,11 @@ public class CodeSystemValidator extends BaseValidator {
       ok = rule(valContext.getFrame(), errors, "2025-01-09", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE, code) && ok;             
     } else if (codesIgnoringCase != null && code != null) {
       // in a code system that is not case sensitive, a code that differs from another only by case is that code
-      String other = codesIgnoringCase.get(code.toLowerCase());
+      String other = codesIgnoringCase.get(code.toLowerCase(Locale.ROOT));
       if (other != null) {
         ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.BUSINESSRULE, cs.line(), cs.col(), stack.getLiteralPath(), false, I18nConstants.CODESYSTEM_DUPLICATE_CODE_CASE, code, other) && ok;
       } else {
-        codesIgnoringCase.put(code.toLowerCase(), code);
+        codesIgnoringCase.put(code.toLowerCase(Locale.ROOT), code);
       }
     }
     codes.add(code);

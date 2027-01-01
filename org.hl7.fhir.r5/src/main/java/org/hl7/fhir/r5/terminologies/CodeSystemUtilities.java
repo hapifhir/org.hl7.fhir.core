@@ -773,7 +773,7 @@ public class CodeSystemUtilities extends TerminologyUtilities {
         crossLinkConcepts(cs.getConcept(), cs.getConcept(), parent);
       }
       // the hierarchy can also be stated from the other end, by the #child property
-      String child = getPropertyByUrl(cs, "http://hl7.org/fhir/concept-properties#child");
+      String child = getPropertyByUrl(cs, CodeSystemHierarchy.CHILD_PROPERTY_URI);
       if (child != null) {
         crossLinkChildren(cs.getConcept(), cs.getConcept(), child);
       }

@@ -858,6 +858,7 @@ public class ValueSetValidator extends BaseValidator {
         pok = warning(frame, errors, "2024-03-09", IssueType.INVALID, stack, knownNames.contains(property), I18nConstants.VALUESET_UNKNOWN_FILTER_PROPERTY, property, system, CommaSeparatedStringBuilder.join(",", knownNames));
       }
       if (pok) {
+        csChecker.checkFilterProperty(frame, stack, property);
         PropertyValidationRules rules = csChecker.rulesForFilter(property, EnumSet.noneOf(PropertyOperation.class));
         if (rules != null) {
           if (!rules.getOps().isEmpty()) {

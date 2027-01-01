@@ -138,8 +138,10 @@ public class FHIRToolingClient extends FHIRBaseToolingClient {
         if (attempt >= ManagedWebAccessUtils.CONNECT_RETRY_PAUSES.length || !ManagedWebAccessUtils.isConnectFailure(e)) {
           throw e;
         }
+        long pause = ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt];
+        org.slf4j.LoggerFactory.getLogger(FHIRToolingClient.class).warn("Unable to connect to " + ManagedWebAccessUtils.forLog(resourceUri) + " (" + e.getMessage() + "): trying again in " + (pause / 1000) + " seconds");
         try {
-          pauseBeforeRetry(ManagedWebAccessUtils.CONNECT_RETRY_PAUSES[attempt]);
+          pauseBeforeRetry(pause);
         } catch (InterruptedException interrupted) {
           Thread.currentThread().interrupt();
           throw e;

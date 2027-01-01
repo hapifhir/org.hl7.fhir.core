@@ -90,6 +90,8 @@ public class FHIRPathDateArithmetic {
   private FHIRPathDateArithmetic() {
   }
 
+  private static final int MAX_DIGITS = 50;
+
   /**
    * @param kind what the value is
    * @param value the value, as it is written: 2014, 2014-03-01, 2014-03-01T10:30:00.000+10:00, 10:30 (a
@@ -107,6 +109,11 @@ public class FHIRPathDateArithmetic {
       throw new UnitNotAllowedException(unit, kind);
     }
     if (value == null || amount == null || amount.abs().compareTo(MAX) > 0) {
+      return null;
+    }
+    if (amount.scale() > MAX_DIGITS || amount.precision() > MAX_DIGITS) {
+      // an amount with more digits than any date or time has use for (1E-400, say): working with it as it is
+      // would write all those digits out, so there's no result for it, as for one that is too big
       return null;
     }
     Parsed v = parse(kind, value);

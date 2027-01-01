@@ -549,7 +549,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
             // another coding is in the value set, and there isn't one. And a message that says the code
             // system is known, but can't be used here, stays as it is
             String issId = iss.getExtensionString(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
-            if (valueset != null && !I18nConstants.UNKNOWN_CODESYSTEM_NO_CONTENT.equals(issId) && !I18nConstants.UNKNOWN_CODESYSTEM_NEEDS_SERVER.equals(issId)) {
+            // ... and so does one that says the code is not in the version that was used in place of the one the
+            // coding names: it's about the code, and the text for a code system that could not be found would lose that
+            if (valueset != null && !I18nConstants.UNKNOWN_CODESYSTEM_NO_CONTENT.equals(issId) && !I18nConstants.UNKNOWN_CODESYSTEM_NEEDS_SERVER.equals(issId)
+                && !I18nConstants.UNKNOWN_CODE_IN_VERSION.equals(issId) && !I18nConstants.UNKNOWN_CODE_IN.equals(issId)) {
               iss.getDetails().setText(msg1);
               iss.removeExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID);
               iss.addExtension(ExtensionDefinitions.EXT_ISSUE_MSG_ID, new StringType(I18nConstants.UNKNOWN_CODESYSTEM_CODING_NOT_CHECKED));
@@ -646,10 +649,6 @@ public class ValueSetValidator extends ValueSetProcessBase {
     return res;
   }
 
-  /**
-   * true if there are codings whose code system could not be found, and every coding that isn't
-   * valid is one of them: nothing failed except that the code systems aren't known
-   */
   /** whether the issues say that a code is not a code of its code system (an error) */
   private boolean saysCodeIsUnknown(List<OperationOutcomeIssueComponent> issues) {
     for (OperationOutcomeIssueComponent iss : issues) {
@@ -660,6 +659,10 @@ public class ValueSetValidator extends ValueSetProcessBase {
     return false;
   }
 
+  /**
+   * true if there are codings whose code system could not be found, and every coding that isn't
+   * valid is one of them: nothing failed except that the code systems aren't known
+   */
   private boolean failedOnlyOnUnknownSystems(Map<Integer, ValidationResult> codingResults, Map<Integer, List<OperationOutcomeIssueComponent>> unresolvedSystemIssues) {
     if (unresolvedSystemIssues.isEmpty()) {
       return false;
@@ -1876,7 +1879,7 @@ public class ValueSetValidator extends ValueSetProcessBase {
     } else if (vc.getDisplay() == null) {
       // no display and no designation at all: the display is none of the displays of the code
       String msg = context.formatMessage(I18nConstants.NO_KNOWN_DISPLAY_NONE, code.getDisplay(), code.getSystem(), code.getCode());
-      return new ValidationResult(dispWarningStatus(), msg, code.getSystem(), cs.getVersion(), cc, cc.getDisplay(), makeIssue(dispWarning(), IssueType.INVALID, path+".display", msg, OpIssueCode.Display, null, I18nConstants.NO_KNOWN_DISPLAY_NONE));
+      return new ValidationResult(dispWarningStatus(), msg, code.getSystem(), cs.getVersion(), cc, cc.getDisplay(), makeIssue(dispWarning(), IssueType.INVALID, path+".display", msg, OpIssueCode.Display, null, I18nConstants.NO_KNOWN_DISPLAY_NONE)).setStatus(inactive, status);
     } else if (!code.getDisplay().equals(vc.getDisplay())) {
       String msg = context.formatMessage(I18nConstants.NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_ERR, code.getDisplay(), code.getSystem(), code.getCode(), options.langSummary(), vc.getDisplay());
       return new ValidationResult(IssueSeverity.ERROR, msg, code.getSystem(), cs.getVersion(), cc, cc.getDisplay(), makeIssue(dispWarning(), IssueType.INVALID, path+".display", msg, OpIssueCode.Display, null, I18nConstants.NO_VALID_DISPLAY_FOUND_NONE_FOR_LANG_ERR)).setStatus(inactive, status).setErrorIsDisplayIssue(true);

@@ -715,9 +715,16 @@ public class BundleValidator extends BaseValidator {
     while (path.startsWith("/")) {
       path = path.substring(1);
     }
-    String[] parts = path.split("\\/");
-    if (parts.length == 0 || Utilities.noString(parts[0]) || parts[0].startsWith("$")) {
-      return true; // an operation, or nothing to compare
+    String[] parts = Utilities.simpleSplit(path, "/");
+    if (parts.length == 0 || Utilities.noString(parts[0])) {
+      return true; // nothing to compare
+    }
+    for (String part : parts) {
+      if (part.startsWith("$")) {
+        // an operation, on the system, a type ([type]/$op) or an instance ([type]/[id]/$op): what is posted to it
+        // is whatever the operation takes (a Parameters resource, usually), not a resource of that type
+        return true;
+      }
     }
     ok = rule(frame, errors, "2026-12-31", IssueType.INVALID, request.line(), request.col(), rstack.getLiteralPath(), parts[0].equals(rtype), I18nConstants.BUNDLE_ENTRY_REQUEST_TYPE_MISMATCH, method, url, rtype) && ok;
     if (ok && "PUT".equals(method) && parts.length == 1 && !url.contains("?")) {

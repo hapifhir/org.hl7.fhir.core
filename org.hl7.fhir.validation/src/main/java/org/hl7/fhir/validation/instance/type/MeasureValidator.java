@@ -383,7 +383,7 @@ public class MeasureValidator extends BaseValidator {
             mg = getGroupForLinkId(linkId, m.measure());
             ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_LINKID, linkId) && ok;
             if (mg != null) {
-              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, genCC(cc), genCC(mg.getCode())) && ok;
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, linkId, genCC(cc), genCC(mg.getCode())) && ok;
             }
           } else if (id != null) {
             mg = getGroupForId(id, m.measure());
@@ -393,7 +393,7 @@ public class MeasureValidator extends BaseValidator {
             }
             ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mg != null, I18nConstants.MEASURE_MR_GRP_UNK_ID, id) && ok;
             if (mg != null) {
-              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, genCC(cc), genCC(mg.getCode())) && ok;
+              ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mg.getCode() == null || codesMatch(cc, mg.getCode()), I18nConstants.MEASURE_MR_GRP_CODE_MISMATCH, id, genCC(cc), genCC(mg.getCode())) && ok;
             }
           } else {
             mg = getGroupForCode(cc, m.measure());
@@ -822,9 +822,6 @@ public class MeasureValidator extends BaseValidator {
         } else {
           mgs = getGroupStratifierForCode(cc, mg);
           ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), mgs != null, I18nConstants.MEASURE_MR_GRP_STRAT_UNK_CODE, genCC(cc)) && ok;
-          if (mgs != null) {
-            ok = rule(hostContext.getFrame(), errors, NO_RULE_DATE, IssueType.BUSINESSRULE, mrg.line(), mrg.col(), ns.getLiteralPath(), cc == null || mgs.getCode() == null || codesMatch(cc, mgs.getCode()), I18nConstants.MEASURE_MR_GRP_STRAT_CODE_MISMATCH, linkId == null ? "" : linkId, genCC(cc), genCC(mgs.getCode())) && ok;
-          }
         }
         if (mgs != null) {
           

@@ -245,6 +245,18 @@ public class BaseWorkerContextTests {
     }
   }
 
+  /** The context validates a copy of the CodeableConcept it's given, so it's matched by content */
+  public static class CodeableConceptMatcher implements ArgumentMatcher<CodeableConcept> {
+    private final CodeableConcept left;
+
+    CodeableConceptMatcher(CodeableConcept left) { this.left = left; }
+
+    @Override
+    public boolean matches(CodeableConcept right) {
+      return right != null && left.equalsDeep(right);
+    }
+  }
+
   public static class ParametersMatcher implements ArgumentMatcher<Parameters> {
     final private Parameters left;
 
@@ -649,13 +661,13 @@ public class BaseWorkerContextTests {
     CodeableConcept codeableConcept = new CodeableConcept();
     ValueSet valueSet = new ValueSet();
 
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(CacheTestUtils.validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(CacheTestUtils.validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
     Mockito.doReturn(cachedValidationResult).when(terminologyCache).getValidation(cacheToken);
 
     ValidationResult actualValidationResult = context.validateCode(CacheTestUtils.validationOptions, codeableConcept, valueSet);
     assertEquals(cachedValidationResult, actualValidationResult);
 
-    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode("CodeableConcept", codeableConcept);
+    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode(eq("CodeableConcept"), any(CodeableConcept.class));
     Mockito.verify(terminologyCache).getValidation(cacheToken);
     Mockito.verify(terminologyCache, times(0)).cacheValidation(any(), any(), anyBoolean());
   }
@@ -667,12 +679,13 @@ public class BaseWorkerContextTests {
 
     CodeableConcept codeableConcept = new CodeableConcept();
     ValueSet valueSet = new ValueSet();
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(CacheTestUtils.validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(CacheTestUtils.validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
 
     ValidationResult validationResultB = context.validateCode(CacheTestUtils.validationOptions, codeableConcept, valueSet);
     assertEquals(createdValidationResult, validationResultB);
 
-    Mockito.verify(valueSetCheckerSimple).validateCode("CodeableConcept", codeableConcept);
+    // the validator writes to what it's given, so it gets a copy, and not what the caller passed
+    Mockito.verify(valueSetCheckerSimple).validateCode(eq("CodeableConcept"), argThat((CodeableConcept c) -> c != codeableConcept && c.equalsDeep(codeableConcept)));
     Mockito.verify(terminologyCache).cacheValidation(eq(cacheToken), same(createdValidationResult), eq(false));
     Mockito.verify(context, times(0)).validateOnServer2(any(), any(), any(), any(), any());
   }
@@ -685,18 +698,18 @@ public class BaseWorkerContextTests {
     ValueSet valueSet = new ValueSet();
 
     ValidationOptions validationOptions = CacheTestUtils.validationOptions.withNoClient();
-    Mockito.doReturn(pIn).when(context).constructParameters(validationOptions, codeableConcept);
+    Mockito.doReturn(pIn).when(context).constructParameters(same(validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)));
 
     TerminologyClientContext terminologyClientContext = context.getTxClientManager().getMaster();
 
     Mockito.doReturn(createdValidationResult).when(context).validateOnServer2(same(terminologyClientContext), same(valueSet), same(pIn),same(validationOptions), eq(Collections.emptySet()));
-    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(validationOptions, codeableConcept, valueSet, expParameters);
+    Mockito.doReturn(cacheToken).when(terminologyCache).generateValidationToken(same(validationOptions), argThat(new CodeableConceptMatcher(codeableConcept)), same(valueSet), same(expParameters));
 
     ValidationResult validationResultB = context.validateCode(validationOptions, codeableConcept, valueSet);
 
     assertSame(createdValidationResult, validationResultB);
 
-    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode("CodeableConcept", codeableConcept);
+    Mockito.verify(valueSetCheckerSimple, times(0)).validateCode(eq("CodeableConcept"), any(CodeableConcept.class));
     Mockito.verify(terminologyCache).cacheValidation(eq(cacheToken), same(createdValidationResult), eq(true));
     Mockito.verify(context).validateOnServer2(same(terminologyClientContext), same(valueSet), same(pIn), same(validationOptions), eq(Collections.emptySet()));
   }

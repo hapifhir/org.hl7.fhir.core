@@ -585,9 +585,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
     } finally {
       copyingExpansion = false;
     }
-    if (np == null) {
-      np = t;
-    }
+    np = t;
     for (ValueSetExpansionContainsComponent c : focus.getContains())
       addCodeAndDescendents(wc, c, np, expParams, filters, noInactive, vsProps, vsSrc, exp, langDisplay);
   }
@@ -655,9 +653,7 @@ public class ValueSetExpander extends ValueSetProcessBase {
       ValueSetExpansionContainsComponent t = addCode(wc, system, version, code, def.getDisplay(), cs.getLanguage(), parent, withLanguage(cs, def.getDesignation()), expParams,
         abs, inc, filters, noInactive, dep, vsProps, makeCSProps(def.getDefinition(), def.getProperty()), cs,
         null, def.getExtension(), null, exp, vstatus) ;
-      if (np == null) {
-        np = t;
-      }
+      np = t;
     }
     if (depth > 0) {
       for (ConceptDefinitionComponent c : def.getConcept()) {
@@ -2256,15 +2252,17 @@ public class ValueSetExpander extends ValueSetProcessBase {
         }
       }
     } else if ("code".equals(fc.getProperty()) && fc.getOp() == FilterOperator.REGEX) {
-      ExecuteWithTimeout.runWithTimeout(REGEX_TIMEOUT_LIMIT, "Regex filter evaluation", () -> {
-        for (ConceptDefinitionComponent def : cs.getConcept()) {
-          if (exclude) {
-            excludeCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, imports, null, new RegexFilter(allErrors, fc.getValue()), filters, exp, Integer.MAX_VALUE);
-          } else {
-            addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, null, new RegexFilter(allErrors, fc.getValue()), noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
-          }
+      // The filter stops the walk itself when the time is up (see RegexFilter), on this thread. It isn't run on another
+      // thread with a timeout: a walk that has timed out there can't be stopped, and goes on changing the expansion
+      // while this thread reports the failure
+      RegexFilter regexFilter = new RegexFilter(allErrors, fc.getValue(), REGEX_TIMEOUT_LIMIT);
+      for (ConceptDefinitionComponent def : cs.getConcept()) {
+        if (exclude) {
+          excludeCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, imports, null, regexFilter, filters, exp, Integer.MAX_VALUE);
+        } else {
+          addCodeAndDescendents(wc, cs, inc.getSystem(), cs.getVersion(), def, null, expParams, imports, null, regexFilter, noInactive, exp.getProperty(), filters, exp, Integer.MAX_VALUE);
         }
-      });
+      }
     } else {
       throw fail(I18nConstants.VS_EXP_FILTER_UNK, focus.getVersionedUrl(), fc.getProperty(), fc.getOp());
     }

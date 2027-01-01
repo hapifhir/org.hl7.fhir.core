@@ -1598,8 +1598,8 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
 
   /** whether the path spec leads through the element with this path: each segment of the path matches, as far as it goes */
   private boolean pathIsUnder(String actualPath, String pathSpec) {
-    String[] ap = actualPath.split("\\.");
-    String[] ps = pathSpec.split("\\.");
+    String[] ap = Utilities.simpleSplit(actualPath, ".");
+    String[] ps = Utilities.simpleSplit(pathSpec, ".");
     if (ap.length >= ps.length) {
       return false;
     }
@@ -1685,7 +1685,7 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           return false; // not something that is checked this way
         }
       } catch (Exception e) {
-        return true; // it couldn't be checked, so nothing can be said
+        return false; // it couldn't be checked: leave it to the ordinary check of each repeat, which reports why
       }
       if (vr == null || vr.isOk()) {
         return true; // one of them conforms (or there is no answer)

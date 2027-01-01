@@ -106,10 +106,14 @@ public class ValidationProcessInfo {
     return false;
   }
 
+  /** not used any more: a code from a fragment is reported by a note (see isFragmentNote) */
+  @Deprecated(forRemoval = true)
   public boolean isFragment() {
     return isFromFragment;
   }
 
+  /** not used any more: a code from a fragment is reported by a note (see isFragmentNote) */
+  @Deprecated(forRemoval = true)
   public void markFromFragment() {
     isFromFragment = true;
   }

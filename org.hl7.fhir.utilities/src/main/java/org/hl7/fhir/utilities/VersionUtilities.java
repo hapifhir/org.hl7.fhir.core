@@ -668,23 +668,22 @@ public class VersionUtilities {
   }
 
 
+  private static final Set<String> METADATA_RESOURCE_NAMES = Set.of("ActivityDefinition", "ChargeItemDefinition", "Citation", "CodeSystem", "ConceptMap",
+      "ConditionDefinition", "EventDefinition", "Evidence", "EvidenceReport", "EvidenceVariable", "Library", "Measure", "MedicationKnowledge", "NamingSystem",
+      "ObservationDefinition", "PlanDefinition", "Questionnaire", "SpecimenDefinition", "ValueSet");
+
   /**
    * The resources that are metadata resources (canonical resources that also have the content that the
    * MetadataResource interface defines). From R5 on, the definition of a resource says that it implements
    * MetadataResource, and this list is not needed. Before that nothing says so, and the resources that have these
-   * names are taken to be the metadata resources
+   * names are taken to be the metadata resources: the list is that of R5, whatever the version is (a resource that
+   * the version doesn't have is just not found)
    *
-   * @param version FHIR version string
-   * @return the names of the metadata resources (a new set each time)
+   * @param version FHIR version string. Not used for now: there is one list for all the versions before R5
+   * @return the names of the metadata resources (the same set each time: it can't be changed)
    */
   public static Set<String> getMetadataResourceNames(String version) {
-    Set<String> res = new HashSet<String>();
-    for (String n : new String[] { "ActivityDefinition", "ChargeItemDefinition", "Citation", "CodeSystem", "ConceptMap", "ConditionDefinition", "EventDefinition",
-        "Evidence", "EvidenceReport", "EvidenceVariable", "Library", "Measure", "MedicationKnowledge", "NamingSystem", "ObservationDefinition", "PlanDefinition",
-        "Questionnaire", "SpecimenDefinition", "ValueSet" }) {
-      res.add(n);
-    }
-    return res;
+    return METADATA_RESOURCE_NAMES;
   }
 
   /**

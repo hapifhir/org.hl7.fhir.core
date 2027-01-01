@@ -1,5 +1,9 @@
 package org.hl7.fhir.validation.codesystem;
 
+import org.hl7.fhir.utilities.i18n.I18nConstants;
+import org.hl7.fhir.utilities.validation.ValidationMessage.IssueType;
+import org.hl7.fhir.validation.instance.utils.NodeStack;
+import org.hl7.fhir.validation.ValidationFrame;
 import org.hl7.fhir.services.context.IWorkerContext;
 import org.hl7.fhir.services.xver.XVerExtensionManager;
 import org.hl7.fhir.utilities.Utilities;
@@ -110,6 +114,12 @@ public class LoincChecker extends CodeSystemChecker {
     // tx.fhir.org's own filter for the members of an answer list, which it keeps for backwards compatibility
     // (the defined filter is answers-for)
     addName(knownNames, "LIST");
+  }
+
+  @Override
+  public void checkFilterProperty(ValidationFrame frame, NodeStack stack, String property) {
+    // LIST is tx.fhir.org's older name for answers-for: it still works there, and it isn't defined anywhere
+    warning(frame, errors, "2026-12-31", IssueType.BUSINESSRULE, stack, !"LIST".equals(property), I18nConstants.LOINC_FILTER_LIST_DEPRECATED);
   }
 
   @Override

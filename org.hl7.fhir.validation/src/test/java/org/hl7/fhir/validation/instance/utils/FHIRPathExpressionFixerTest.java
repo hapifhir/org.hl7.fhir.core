@@ -80,6 +80,20 @@ class FHIRPathExpressionFixerTest {
     assertSame(expr, FHIRPathExpressionFixer.fixExpr(expr, "ele-1", "4.0.1"));
   }
 
+  /** the regex for decimal in R5 was published with a brace too many: it's used without it */
+  @Test
+  void testDecimalRegex() {
+    String regex = FHIRPathExpressionFixer.fixRegex("-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,17})?([eE][+-]?[0-9]{1,9}})?");
+    for (String ok : new String[] {"1", "-1.5", "1e5", "1e05", "1E+02", "1e-05", "1e+0", "1e-0", "1.5E123456789"}) {
+      org.junit.jupiter.api.Assertions.assertTrue(ok.matches(regex), ok);
+    }
+    for (String bad : new String[] {"1e", "1e+", "1e5}", "1.5E1234567890", "01", "1."}) {
+      org.junit.jupiter.api.Assertions.assertFalse(bad.matches(regex), bad);
+    }
+    assertNull(FHIRPathExpressionFixer.fixRegex(null));
+    assertEquals("[a-z]+", FHIRPathExpressionFixer.fixRegex("[a-z]+"));
+  }
+
   @Test
   void testNullExpression() {
     assertNull(FHIRPathExpressionFixer.fixExpr(null, "ele-1", "4.0.1"));

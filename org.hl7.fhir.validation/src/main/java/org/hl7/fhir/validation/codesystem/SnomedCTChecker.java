@@ -35,13 +35,23 @@ public class SnomedCTChecker extends CodeSystemChecker {
   public static final String SEMANTIC_TAGS_SYSTEM = "http://hl7.org/fhir/tools/CodeSystem/snomed-semantic-tags";
 
   /**
-   * When there is no list of tags (no terminology server, or one that doesn't have the list): the longest trailing
-   * bracket that is taken to be a semantic tag, counting the brackets. The longest tag of the International Edition
-   * (2026-07) is "(foundation metadata concept)", 29 characters, and translated editions have longer ones (the
-   * Dutch "(farmaceutisch product en vorm)" is 31). The length is not what tells a tag from some other bracket at
-   * the end of a term - most of those are short - it only rules out the very long ones
+   * The semantic tags to go by when the terminology server has no list of them (or there is no server): those of
+   * the International, US, UK, Canadian and Dutch editions, as tx.fhir.org listed them in 
+   * CodeSystem/1-snomed-semantic-tags on 2027-01-01. Tags of other editions are not known then: a display that
+   * ends in one is not taken for a fully specified name
    */
-  private static final int MAX_SEMANTIC_TAG_LENGTH = 32;
+  static final Set<String> FALLBACK_SEMANTIC_TAGS = Set.of(
+      "OWL metadata concept", "aandoening", "administration method", "afwijkende morfologie", "assessment scale", "attribute", "attribuut",
+      "basic dose form", "beoordelingsschaal", "beroep", "bevinding", "body structure", "calculation", "cel", "cell", "cell structure",
+      "celstructuur", "clinical drug", "core metadata concept", "disorder", "disposition", "dose form", "eigenschap", "environment", "event",
+      "farmaceutisch product", "farmaceutisch product en vorm", "finding", "foundation metadata concept", "fysiek object", "fysische kracht",
+      "gebeurtenis", "gegevensobject", "geographic location", "gradering", "intended site", "kwalificatiewaarde", "lichaamsstructuur",
+      "link assertion", "medicinal product", "medicinal product form", "metadata", "monster", "morphologic abnormality", "namespace concept",
+      "navigational concept", "observable entity", "occupation", "omgeving", "organism", "organisme", "packaged clinical drug", "person", "persoon",
+      "physical force", "physical object", "procedure", "product", "qualifier value", "racial group", "ras", "real clinical drug",
+      "real packaged clinical drug", "record artifact", "regime/therapie", "regime/therapy", "release characteristic", "religie/filosofie",
+      "religion/philosophy", "role", "situatie", "situation", "sociaal concept", "social concept", "specimen", "staging scale", "state of matter",
+      "substance", "substantie", "supplier", "transformation", "tumor staging", "unit of presentation", "verrichting", "waarneembare entiteit");
 
   private List<String> displays = new ArrayList<>();
   
@@ -62,7 +72,7 @@ public class SnomedCTChecker extends CodeSystemChecker {
       return;
     }
     // a display with a semantic tag is a fully specified name. Whether what a display ends in is a tag is asked of
-    // the terminology server's list of them, once in a session; with no list, any bracket that isn't too long counts
+    // the terminology server's list of them, once in a session; with no list, the fallback list is used
     Set<String> knownTags = semanticTags(frame, inc.getNamedChildValue("version"));
     List<String> tags = new ArrayList<>();
     List<String> noTags = new ArrayList<>();
@@ -84,7 +94,7 @@ public class SnomedCTChecker extends CodeSystemChecker {
     hint(frame, errors, "2023-07-21", IssueType.BUSINESSRULE, inc.line(), inc.col(), stack.getLiteralPath(), !(noTag && hasTag), I18nConstants.VALUESET_CONCEPT_DISPLAY_SCT_TAG_MIXED, tags.toString(), noTags.toString()); 
   }
 
-  /** whether the display ends in a semantic tag: one of the known tags, or (if there are none) a bracket that isn't too long */
+  /** whether the display ends in a semantic tag: one of the known tags, or (if there are none) one of the tags in the fallback list */
   static boolean hasSemanticTag(String display, Set<String> knownTags) {
     int s = display.lastIndexOf("(");
     int e = display.lastIndexOf(")");
@@ -92,7 +102,7 @@ public class SnomedCTChecker extends CodeSystemChecker {
       return false;
     }
     if (knownTags == null || knownTags.isEmpty()) {
-      return display.length() - s <= MAX_SEMANTIC_TAG_LENGTH;
+      knownTags = FALLBACK_SEMANTIC_TAGS;
     }
     return s > 0 && display.charAt(s - 1) == ' ' && knownTags.contains(display.substring(s + 1, e));
   }
@@ -100,6 +110,7 @@ public class SnomedCTChecker extends CodeSystemChecker {
   /**
    * The semantic tags, from the terminology server: those of the edition the include names a version of, if the
    * server has that edition, or else those of every edition it has. Empty if there is no server, or it has no list
+   * (or couldn't be asked): the fallback list is used then
    */
   private Set<String> semanticTags(ValidationFrame frame, String version) {
     if (context.isNoTerminologyServer() || frame.getSettings().isNoTerminologyChecks()) {
@@ -143,7 +154,7 @@ public class SnomedCTChecker extends CodeSystemChecker {
         }
       }
     } catch (Exception e) {
-      // no list: the length of the bracket decides
+      // no list: the fallback list is used
     }
     return tags;
   }
