@@ -2814,8 +2814,9 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       if (!rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", "Extension".equals(ex.getType()), I18nConstants.EXTENSION_EXT_NOT_EXTENSION, ex.getVersionedUrl(), ex.getType())) {
         return false;
       }
-      // the definition says how many times the extension can be on an element
-      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", !exceedsExtensionMax(container, element, url, ex),
+      // the definition says how many times the extension can be on an element. In a profile, that's reported in the differential, where
+      // it was introduced, and not again in the snapshot - or in the snapshot of every profile derived from it, whose author didn't write it
+      ok = rule(valContext.getFrame(), errors, "2026-12-31", IssueType.STRUCTURE, element.line(), element.col(), path + "[url='" + url + "']", inDerivedSnapshot(resource, stack) || !exceedsExtensionMax(container, element, url, ex),
           I18nConstants.EXTENSION_EXT_MAX_EXCEEDED, ex.getVersionedUrl(), ex.getSnapshot().getElementFirstRep().getMax()) && ok;
       // check internal definitions are coherent
       if (isModifier) {
