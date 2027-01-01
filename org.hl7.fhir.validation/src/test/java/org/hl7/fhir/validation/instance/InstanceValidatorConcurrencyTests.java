@@ -29,6 +29,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -489,6 +490,32 @@ class InstanceValidatorConcurrencyTests {
     env.validate(session, CASES.get("(unknown meta.profile)"));
     env.validate(session, CASES.get("(unknown meta.profile)"));
     assertEquals(1, env.fetcher.profileFetches.get() - before, "two calls in one session ask once");
+  }
+
+  /** another thread stores a fetched resource just after this one looked for it and didn't find it: it's still resolved */
+  @Test
+  void aReferenceFetchedByAnotherThreadMeanwhileIsResolved() throws Exception {
+    byte[] content = CASES.get("(fragment references)");
+    Element fetchedByOtherThread = baseline.parse(PATIENT_FETCHED.getBytes(StandardCharsets.UTF_8));
+    Map<String, Element> fetchCache = new HashMap<>() {
+      @Override
+      public Element get(Object key) {
+        Element found = super.get(key);
+        if (FETCHED_PATIENT.equals(key)) {
+          putIfAbsent(FETCHED_PATIENT, fetchedByOtherThread);
+        }
+        return found;
+      }
+    };
+    ValidatorSession session = new ValidatorSession(baseline.settings) {
+      @Override
+      public Map<String, Element> getFetchCache() {
+        return fetchCache;
+      }
+    };
+
+    assertEquals(baseline.validate(baseline.session(), content), baseline.validate(session, content));
+    assertTrue(fetchCache.containsKey(FETCHED_PATIENT), "the reference was looked for in the fetch cache");
   }
 
   /** a check on the test itself: the cases are meant to give the validator something to say */

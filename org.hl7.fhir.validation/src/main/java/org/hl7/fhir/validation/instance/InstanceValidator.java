@@ -5870,8 +5870,10 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
           } else {
             Element ext = null;
             Map<String, Element> fetchCache = valContext.getFrame().getSession().getFetchCache();
-            ext = fetchCache.get(ref);
-            if (ext == null && !fetchCache.containsKey(ref)) { // (null in the cache: it couldn't be resolved before)
+            // null in the cache: it couldn't be resolved before. So containsKey() before get(), or a resource another thread adds in between looks like that null
+            if (fetchCache.containsKey(ref)) {
+              ext = fetchCache.get(ref);
+            } else {
               try {
                 ext = fetcher.fetch(resourceValidator(), valContext.getFrame(), valContext.getAppContext(), ref);
               } catch (Exception e) {
