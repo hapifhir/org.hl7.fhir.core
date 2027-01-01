@@ -51,7 +51,7 @@
   "software" : {
     "name" : "FHIRsmith",
     "version" : "1.2.7-snapshot",
-    "releaseDate" : "2026-12-31T21:49:17.428Z"
+    "releaseDate" : "2026-12-31T21:48:44.360Z"
   },
   "implementation" : {
     "description" : "FHIR Server running at https://tx-dev.fhir.org/r5",
