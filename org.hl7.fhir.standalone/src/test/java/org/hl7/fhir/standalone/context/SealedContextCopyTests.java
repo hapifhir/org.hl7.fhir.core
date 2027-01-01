@@ -1,8 +1,12 @@
 package org.hl7.fhir.standalone.context;
 
+import org.hl7.fhir.model.core.ActorDefinition;
+import org.hl7.fhir.model.core.CanonicalResource;
 import org.hl7.fhir.model.core.CodeSystem;
+import org.hl7.fhir.model.core.CompartmentDefinition;
 import org.hl7.fhir.model.core.Parameters;
 import org.hl7.fhir.model.core.Parameters.ParametersParameterComponent;
+import org.hl7.fhir.model.core.Requirements;
 import org.hl7.fhir.model.core.StringType;
 import org.hl7.fhir.services.context.IOIDServices;
 import org.hl7.fhir.standalone.testing.TestingUtilities;
@@ -66,6 +70,23 @@ class SealedContextCopyTests {
     assertEquals("original", context.fetchCodeSystem(URL).getTitle());
   }
 
+  private <T extends CanonicalResource> void checkIsCopied(T r, Class<T> class_) throws Exception {
+    String url = "http://example.org/" + r.fhirType() + "/copy-test";
+    r.setId("copy-test");
+    r.setUrl(url);
+    context.cacheResource(r);
+    SimpleWorkerContext copy = new SimpleWorkerContext(context);
+    assertSame(r, copy.fetchResource(class_, url));
+    assertTrue(copy.fetchResourcesByType(class_).contains(r));
+  }
+
+  @Test
+  void aCopyHasTheActorsCompartmentsAndRequirements() throws Exception {
+    checkIsCopied(new ActorDefinition(), ActorDefinition.class);
+    checkIsCopied(new CompartmentDefinition(), CompartmentDefinition.class);
+    checkIsCopied(new Requirements(), Requirements.class);
+  }
+
   private static String parameter(Parameters p, String name) {
     for (ParametersParameterComponent pp : p.getParameterList()) {
       if (name.equals(pp.getName())) {
@@ -76,7 +97,7 @@ class SealedContextCopyTests {
   }
 
   @Test
-  void theDisplayLanguageIsPutBackAfterTheExpansionParametersAreReplaced() throws Exception {
+  void theDisplayLanguageIsAddedWhenTheExpansionParametersAreReplaced() throws Exception {
     context.setExpansionParameters(new Parameters());
     context.setLocale(Locale.GERMAN);
     context.seal();
@@ -85,16 +106,14 @@ class SealedContextCopyTests {
     Parameters replacement = new Parameters();
     replacement.addParameter().setName("other").setValue(new StringType("x"));
     context.setExpansionParameters(replacement);
-    assertNull(parameter(context.getExpansionParameters(), "defaultDisplayLanguage"));
-
-    context.setLocale(Locale.GERMAN); // what the validation engine does for every validator: the locale it already has
     assertEquals("de", parameter(context.getExpansionParameters(), "defaultDisplayLanguage"));
     assertEquals("x", parameter(context.getExpansionParameters(), "other"));
+    assertNull(parameter(replacement, "defaultDisplayLanguage"), "what was passed in isn't changed");
 
-    // and once it's there, setting the locale again changes nothing
-    Parameters before = context.getExpansionParameters();
+    // so setting the locale again (the validation engine does, for every validator) changes nothing at all
+    Parameters before = context.getExpansionParametersForCacheToken();
     context.setLocale(Locale.GERMAN);
-    assertEquals(before.getParameterList().size(), context.getExpansionParameters().getParameterList().size());
+    assertSame(before, context.getExpansionParametersForCacheToken());
 
     // one that the user set is left alone
     Parameters users = new Parameters();

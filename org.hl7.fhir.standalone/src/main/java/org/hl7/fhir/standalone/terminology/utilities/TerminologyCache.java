@@ -102,7 +102,7 @@ import javax.annotation.Nullable;
  * <h2>Threads</h2>
  *
  * <p>A worker context's terminology operations run on many threads at once, and they all use its one cache. Everything
- * this class holds in memory is read and changed under {@code lock} (the context's lock): the named caches and what
+ * this class holds in memory is read and changed under {@code lock}: the named caches and what
  * their entries depend on, the server ids, and the value sets and code systems fetched from servers. The files that
  * record the last two - servers.ini and the externals files - are written from a copy taken under the lock; the
  * externals files outside it, in the order the copies were taken, so an older copy never overwrites a newer one. The
@@ -582,7 +582,8 @@ public class TerminologyCache {
   private long externalsCopies;
   private final Map<String, Long> externalsWritten = new HashMap<>();
 
-  @Getter @Setter private static boolean noCaching;
+  // whether this cache keeps nothing that a server says. Any thread can be using the cache when it's set
+  @Getter @Setter private volatile boolean noCaching;
   @Getter @Setter private static boolean cacheErrors;
 
   /**
@@ -617,7 +618,7 @@ public class TerminologyCache {
   }
 
   /**
-   * @param lock the object the cache synchronizes on (normally the worker context's lock)
+   * @param lock the object the cache synchronizes on (nothing else has to share it)
    * @param folder where the persistent entries are kept, or null (or the legacy "n/a") for a
    *   memory only cache. There is no implicit default folder: see the class documentation, and
    *   {@link #defaultFolder(String)} for the shared per-version one.
@@ -628,7 +629,7 @@ public class TerminologyCache {
   }
 
   /**
-   * @param lock the object the cache synchronizes on (normally the worker context's lock)
+   * @param lock the object the cache synchronizes on (nothing else has to share it)
    * @param folder where the persistent entries are kept, or null (or the legacy "n/a") for a
    *   memory only cache. There is no implicit default folder: see the class documentation, and
    *   {@link #defaultFolder(String)} for the shared per-version one.
@@ -669,9 +670,8 @@ public class TerminologyCache {
     }
   }
 
-  // use lock from the context
   /**
-   * @param lock the object the cache synchronizes on (normally the worker context's lock)
+   * @param lock the object the cache synchronizes on (nothing else has to share it)
    * @param folder where the persistent entries are kept, or null (or the legacy "n/a") for a
    *   memory only cache. There is no implicit default folder: see the class documentation, and
    *   {@link #defaultFolder(String)} for the shared per-version one.
@@ -681,7 +681,7 @@ public class TerminologyCache {
   }
 
   /**
-   * @param lock the object the cache synchronizes on (normally the worker context's lock)
+   * @param lock the object the cache synchronizes on (nothing else has to share it)
    * @param folder where the persistent entries are kept, or null (or the legacy "n/a") for a
    *   memory only cache. There is no implicit default folder: see the class documentation, and
    *   {@link #defaultFolder(String)} for the shared per-version one.

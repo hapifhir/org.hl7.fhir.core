@@ -689,7 +689,9 @@ public class ValidationService {
       String sv = validationEngineParameters.getStatedFHIRVersion() != null ? validationEngineParameters.getStatedFHIRVersion() : validationEngine.getContext().getFHIRVersion();
       txCacheFolder = sv == null ? null : TerminologyCache.defaultFolder(sv);
     }
-    validationEngine.getContext().initTxCache(new TerminologyCache(new Object(), txCacheFolder, validationEngine.getContext()));
+    TerminologyCache cache = new TerminologyCache(new Object(), txCacheFolder, validationEngine.getContext());
+    cache.setNoCaching(validationEngineParameters.isNoInternalCaching());
+    validationEngine.getContext().initTxCache(cache);
     if (validationEngine.getContext().getTxCache() == null || validationEngine.getContext().getTxCache().getFolder() == null) {
       log.info("  No Terminology Cache");
     } else {
@@ -746,8 +748,6 @@ public class ValidationService {
       validationEngine.getPolicyAdvisor().setPolicyAdvisor(new BasePolicyAdvisorForFullValidation(validationEngine.getPolicyAdvisor() == null ? refpol : validationEngine.getPolicyAdvisor().getReferencePolicy(),
         validationEngine.getCheckReferencesTo()));
     }
-    TerminologyCache.setNoCaching(validationEngineParameters.isNoInternalCaching());
-
 
     validationEngine.prepare(); // generate any missing snapshots
     log.info("  ...go! (" + timeTracker.milestone() + ")");

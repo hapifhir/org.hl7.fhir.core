@@ -1392,13 +1392,15 @@ public class TerminologyCacheTests implements ResourceLoaderTests {
     Coding coding = new Coding().setSystem("http://example.org/sys").setCode("code");
     CacheToken token = cache.generateValidationToken(CacheTestUtils.validationOptions, coding, valueSet, new Parameters());
 
-    TerminologyCache.setNoCaching(true);
-    try {
-      cache.cacheValidation(token, new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "v", null), false);
-      assertNull(cache.getValidation(token));
-    } finally {
-      TerminologyCache.setNoCaching(false);
-    }
+    cache.setNoCaching(true);
+    cache.cacheValidation(token, new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "v", null), false);
+    assertNull(cache.getValidation(token));
+
+    // it's that cache's own business: another one still caches
+    TerminologyCache other = createEmptyTerminologyCache();
+    CacheToken otherToken = other.generateValidationToken(CacheTestUtils.validationOptions, coding, valueSet, new Parameters());
+    other.cacheValidation(otherToken, new ValidationResult(ValidationMessage.IssueSeverity.INFORMATION, "v", null), false);
+    assertNotNull(other.getValidation(otherToken));
   }
 
   @Test

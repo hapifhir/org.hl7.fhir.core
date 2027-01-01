@@ -30,6 +30,7 @@ class StoredAnalysisTests {
     assertNull(ctxt.retrieveAnalysis(StoredAnalysisTests.class));
   }
 
+  @SuppressWarnings("removal") // it has to work until it is removed
   @Test
   void anAnalysisWorkedOutWhileTheDefinitionsChangedIsNotKept() throws Exception {
     SimpleWorkerContext ctxt = new SimpleWorkerContext.SimpleWorkerContextBuilder(ModelContext.fullCoreContext()).fromNothing();

@@ -140,7 +140,10 @@ public interface IWorkerContext {
    *
    * @param className - the class name asking for analysis to be stored
    * @param analysis the object to store if there's been a change
+   * @deprecated this keeps an analysis that missed what was loaded while it was being worked out. Use
+   *   {@link #storeAnalysis(Class, Object, long)}, which doesn't
    */
+  @Deprecated(forRemoval = true)
   public void storeAnalysis(Class className, Object analysis);
 
   /**
@@ -165,6 +168,7 @@ public interface IWorkerContext {
    * @param analysis the object to store
    * @param startingDefinitionsVersion the value of getDefinitionsVersion() before the analysis was started
    */
+  @SuppressWarnings("removal") // for contexts that only have the one without the version
   default void storeAnalysis(Class className, Object analysis, long startingDefinitionsVersion) {
     storeAnalysis(className, analysis);
   }
