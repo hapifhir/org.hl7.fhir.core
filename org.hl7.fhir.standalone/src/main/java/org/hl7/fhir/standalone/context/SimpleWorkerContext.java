@@ -93,7 +93,8 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
     IResourceValidator makeValidator(IWorkerContext ctxts, XVerExtensionManager xverManager) throws FHIRException;
   }
 
-  public class InternalCanonicalResourceProxy extends CanonicalResourceProxy {
+  // static: a proxy can outlive the context it was made in (see BaseWorkerContext.loadAndCollect())
+  public static class InternalCanonicalResourceProxy extends CanonicalResourceProxy {
 
     public InternalCanonicalResourceProxy(String type, String id, String url, String version) {
       super(type, id, url, version, null, null, null);
@@ -140,6 +141,16 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   public SimpleWorkerContext(SimpleWorkerContext other) throws IOException, FHIRException {
     super(other.modelContext);
     copy(other);
+  }
+
+  /**
+   * A copy of some other kind of context, to load packages with. What is particular to a SimpleWorkerContext starts
+   * as it does in a new one: no packages are noted as loaded, and there is no package manager or loader factory
+   */
+  protected SimpleWorkerContext(BaseWorkerContext other) throws IOException, FHIRException {
+    super(other.modelContext);
+    packageLoadController = new PackageLoadController();
+    super.copy(other);
   }
 
   @Override
@@ -980,12 +991,6 @@ public class SimpleWorkerContext extends BaseWorkerContext implements IWorkerCon
   public String loadedPackageSummary() {
      return getLoadedPackages().toString();
   }
-
-  @Override
-  public String getSpecUrl() {
-    return VersionUtilities.getSpecUrl(getFHIRVersion())+"/";
-  }
-
 
 
   @Override

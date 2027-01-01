@@ -1,38 +1,40 @@
 # Known threading issues
 
-Problems that have been found but deliberately not fixed yet. The current behaviour is the best for single-threaded
-use, which matters most. They do matter when one worker context is shared by several threads, for example the
-validator in server mode, where each request runs on its own thread.
+Problems that have been found and not fixed yet, where code that's meant to be thread safe isn't. When you find one that
+isn't going to be fixed straight away, describe it here: where it is, how it's shared, what goes wrong, and how to fix it.
 
 See "Thread Safety" in readme.md for what this module, `org.hl7.fhir.services` and `org.hl7.fhir.model` are expected
 to guarantee.
 
-## 1. `ContextUtilities.allStructures()` fills its list as it goes
+## 1. A set that can't all be added is left partly added
 
-- **Where:** `org.hl7.fhir.services/.../context/ContextUtilities.java`, `allStructures()` and its field
-  `allStructuresList`. The r5 copy, `org.hl7.fhir.r5/.../context/ContextUtilities.java`, has the same code.
-- **How it's shared:** `FHIRPathEngine` stores a `FHIRPathAnalysis` in the worker context (`storeAnalysis`). Every
-  FHIRPathEngine that uses that context shares it, and it includes a `ContextUtilities` (`analysis.cu`). The type
-  checks call `analysis.cu.allStructures()`, which is used to find a type and its descendants.
-- **The problem:** the first call fills an `ArrayList` one item at a time. It decides whether to start by checking
-  `allStructuresList.isEmpty()`, and there's no locking. So when two threads make the first call at the same time:
-  - a second thread can see the list as soon as the first item is added, and gets a partial list. FHIRPath type checks
-    then miss types.
-  - both threads can fill it, so it has duplicates, or the `ArrayList` is corrupted by two threads adding at once.
-- **How to fix it:** build the list in a local variable and publish it complete. For example, use a `volatile` field
-  that's assigned once the list is finished, and treat null as "not built yet". Or stop sharing the
-  `ContextUtilities` through the stored analysis, and give each FHIRPathEngine its own. That costs one
-  `allStructures()` build per engine.
+- **Where:** `BaseWorkerContext.addAsSet()`, which adds a package, or a set of resources, to a sealed context.
+- **The problem:** the set is added holding the lock, so that no one sees part of it. But if one of the resources is
+  refused part way through (a duplicate, in a context that doesn't allow them), the ones before it stay, and other threads
+  then see part of the set.
+- **How to fix it:** check that the whole set can be added before adding any of it (as
+  `CanonicalResourceManager.seeAll()` does), or drop what was added.
 
-## 2. `ContextUtilities.oidCache` is a plain `HashMap`
+## 2. Two caches that use one folder can lose each other's entries
 
-- **Where:** `org.hl7.fhir.services/.../context/ContextUtilities.java`, the field `oidCache` and `oid2Uri()`. The r5
-  copy has the same code.
-- **How it's shared:** the same way as item 1. The `ContextUtilities` stored in the shared `FHIRPathAnalysis` is used
-  by every FHIRPathEngine on the context.
-- **The problem:** `oid2Uri()` reads the map and adds to it on every lookup it hasn't seen before, with no locking. A
-  `HashMap` written to by two threads at once can lose entries or be corrupted, and reading it while another thread
-  writes can give wrong results. It also stores null for an OID that isn't known, and uses `containsKey` and then
-  `get`, which is two steps that another thread can come between.
-- **How to fix it:** a `ConcurrentHashMap`. Note that it can't hold null, so an unknown OID needs a marker value
-  instead.
+- **Where:** `TerminologyCache`: `servers.ini`, `vs-externals.json` and `cs-externals.json`.
+- **The problem:** each cache writes these from what it has in memory. Two caches on the same folder, in one process or
+  in two, don't know what the other has added, so one can drop the other's entries, or give two servers the same id.
+  Copies of a context aren't affected, since they share one cache.
+- **How to avoid it:** use one cache for a folder, and share it between contexts (`initTxCache(TerminologyCache)`).
+
+## 3. Some settings are static
+
+- **Where:** `BaseWorkerContext.allowedToIterateTerminologyResources`, `TerminologyCache.maxCacheSize` and
+  `cacheErrors`, and `TerminologyClientContext.allowNonConformantServers`, `canAllowNonConformantServers` and
+  `canUseCacheId`.
+- **The problem:** they apply to every context in the process, and some aren't volatile, so a change may not be seen by
+  threads that are already running.
+- **How to avoid it:** set them once, before any context is shared. To fix it, make them settings of the object they
+  are about, as was done for `TerminologyCache.noCaching`.
+
+## Fixed
+
+`ContextUtilities.allStructures()`, which filled its list as it went, and `ContextUtilities.oidCache`, a plain `HashMap`,
+were listed here. Both are fixed in the R6 code (see `StructureDefinitionUtilities.allStructures()` and `OIDServices`). The
+R5 code still has both, and keeps them: it's for a single thread.

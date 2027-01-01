@@ -463,6 +463,101 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
     return res;
   }
 
+  // ---- looking up now, and loading later ---------------------------------------------------------------------------
+  // For a caller that holds a lock of its own while it looks things up (the worker context does): what's found is
+  // settled when one of these returns, and nothing is loaded until the supplier is asked, which the caller does once
+  // it has let go of its lock. The methods that return resources are these, asked at once
+
+  /** as get(system, version): null if there's no such resource */
+  Supplier<T> lookup(String system, String version) {
+    return deferred(read(() -> resolve(system, version)));
+  }
+
+  /** as getByPackage(system, version, pvlist): null if there's no such resource */
+  Supplier<T> lookupByPackage(String system, String version, List<String> pvlist) {
+    return deferred(read(() -> resolveByPackage(system, version, pvlist)));
+  }
+
+  /** as getList(): never null */
+  Supplier<List<T>> lookupList() {
+    List<CachedCanonicalResource<T>> entries = entries();
+    return () -> load(entries);
+  }
+
+  /** as getForUrl(url): never null */
+  Supplier<List<T>> lookupForUrl(String url) {
+    List<CachedCanonicalResource<T>> entries = read(() -> {
+      List<CachedCanonicalResource<T>> list = listForUrl.get(url);
+      return list == null ? new ArrayList<CachedCanonicalResource<T>>() : new ArrayList<>(list);
+    });
+    return () -> {
+      List<T> res = new ArrayList<>();
+      for (CachedCanonicalResource<T> t : entries) {
+        res.add(t.fetch());
+      }
+      return res;
+    };
+  }
+
+  /** as getVersionList(url): never null */
+  Supplier<List<T>> lookupVersionList(String url) {
+    List<CachedCanonicalResource<T>> entries = read(() -> {
+      List<CachedCanonicalResource<T>> list = new ArrayList<>();
+      for (CachedCanonicalResource<T> t : allResources) {
+        if (url.equals(t.getUrl())) {
+          list.add(t);
+        }
+      }
+      // the core versions that are only there for a reference that names them are still versions of the url
+      for (CachedCanonicalResource<T> t : new LinkedHashSet<>(pinnedOnly.values())) {
+        if (url.equals(t.getUrl())) {
+          list.add(t);
+        }
+      }
+      return list;
+    });
+    return () -> {
+      List<T> res = new ArrayList<>();
+      for (CachedCanonicalResource<T> t : entries) {
+        T r = t.getResource();
+        if (!res.contains(r)) {
+          res.add(r);
+        }
+      }
+      return res;
+    };
+  }
+
+  /** as getAllSupplements(): never null */
+  Supplier<List<T>> lookupAllSupplements() {
+    List<CachedCanonicalResource<T>> entries = read(() -> {
+      List<CachedCanonicalResource<T>> res = new ArrayList<>();
+      for (List<CachedCanonicalResource<T>> list : supplements.values()) {
+        res.addAll(list);
+      }
+      return res;
+    });
+    return () -> load(entries);
+  }
+
+  /** as getSupplements(url, version, pvlist): never null */
+  Supplier<List<T>> lookupSupplements(String url, String version, List<String> pvlist) {
+    List<CachedCanonicalResource<T>> entries = read(() -> findSupplements(url, version, pvlist));
+    return () -> load(entries);
+  }
+
+  /** as getSupplements(cr): never null */
+  Supplier<List<T>> lookupSupplements(T cr) {
+    if (cr == null) {
+      return ArrayList::new;
+    }
+    return lookupSupplements(cr.getUrl(), cr.getVersion(), cr.hasSourcePackage() ? Collections.singletonList(cr.getSourcePackage().getVID()) : null);
+  }
+
+  private Supplier<T> deferred(CachedCanonicalResource<T> cr) {
+    return cr == null ? null : cr::fetch;
+  }
+
   private T fetch(CachedCanonicalResource<T> cr) {
     return cr == null ? null : cr.fetch();
   }
@@ -1318,15 +1413,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public List<T> getForUrl(String url) {
-    List<CachedCanonicalResource<T>> entries = read(() -> {
-      List<CachedCanonicalResource<T>> list = listForUrl.get(url);
-      return list == null ? new ArrayList<CachedCanonicalResource<T>>() : new ArrayList<>(list);
-    });
-    List<T> res = new ArrayList<>();
-    for (CachedCanonicalResource<T> t : entries) {
-      res.add(t.fetch());
-    }
-    return res;
+    return lookupForUrl(url).get();
   }
 
   /**
@@ -1523,26 +1610,11 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
 
   /** every supplement, whatever it supplements */
   public List<T> getAllSupplements() {
-    return load(read(() -> {
-      List<CachedCanonicalResource<T>> res = new ArrayList<>();
-      for (List<CachedCanonicalResource<T>> list : supplements.values()) {
-        res.addAll(list);
-      }
-      return res;
-    }));
+    return lookupAllSupplements().get();
   }
 
   public List<T> getSupplements(T cr) {
-    if (cr == null) {
-      return new ArrayList<T>();
-    }
-    if (cr.hasSourcePackage()) {
-      List<String> pvl = new ArrayList<>();
-      pvl.add(cr.getSourcePackage().getVID());
-      return getSupplements(cr.getUrl(), cr.getVersion(), pvl);
-    } else {
-      return getSupplements(cr.getUrl(), cr.getVersion(), null);
-    }
+    return lookupSupplements(cr).get();
   }
 
   public List<T> getSupplements(String url) {
@@ -1554,7 +1626,7 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public List<T> getSupplements(String url, String version, List<String> pvlist) {
-    return load(read(() -> findSupplements(url, version, pvlist)));
+    return lookupSupplements(url, version, pvlist).get();
   }
 
   // holding a lock
@@ -1611,33 +1683,11 @@ public class CanonicalResourceManager<T extends CanonicalResource> {
   }
 
   public List<T> getList() {
-    return load(entries());
+    return lookupList().get();
   }
 
   public List<T> getVersionList(String url) {
-    List<CachedCanonicalResource<T>> entries = read(() -> {
-      List<CachedCanonicalResource<T>> list = new ArrayList<>();
-      for (CachedCanonicalResource<T> t : allResources) {
-        if (url.equals(t.getUrl())) {
-          list.add(t);
-        }
-      }
-      // the core versions that are only there for a reference that names them are still versions of the url
-      for (CachedCanonicalResource<T> t : new LinkedHashSet<>(pinnedOnly.values())) {
-        if (url.equals(t.getUrl())) {
-          list.add(t);
-        }
-      }
-      return list;
-    });
-    List<T> res = new ArrayList<>();
-    for (CachedCanonicalResource<T> t : entries) {
-      T r = t.getResource();
-      if (!res.contains(r)) {
-        res.add(r);
-      }
-    }
-    return res;
+    return lookupVersionList(url).get();
   }
 
   public List<T> getSortedList() {

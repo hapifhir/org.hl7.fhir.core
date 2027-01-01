@@ -418,8 +418,9 @@ public class StructureChildren {
     if (stored instanceof XVerExtensionManager) {
       return (XVerExtensionManager) stored;
     }
+    long version = context.getDefinitionsVersion(); // before it's made: see storeAnalysis()
     XVerExtensionManager xver = XVerExtensionManagerFactory.createExtensionManager(context);
-    context.storeAnalysis(XVerExtensionManager.class, xver);
+    context.storeAnalysis(XVerExtensionManager.class, xver, version);
     return xver;
   }
 
