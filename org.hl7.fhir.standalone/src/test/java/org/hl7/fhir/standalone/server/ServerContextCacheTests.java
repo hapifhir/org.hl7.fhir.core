@@ -237,6 +237,12 @@ class ServerContextCacheTests {
           }
         }
         verify(slow).createWorkerContext(any(), any()); // once
+        if (works) {
+          // or the next time round, it's these leases that are counted, and it doesn't wait for the threads
+          for (Future<ServerContextCache.Lease> f : results) {
+            f.get().close();
+          }
+        }
       } finally {
         carryOn.countDown();
         pool.shutdownNow();
