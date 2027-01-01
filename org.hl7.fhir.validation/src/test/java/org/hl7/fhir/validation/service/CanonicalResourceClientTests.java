@@ -13,10 +13,10 @@ import org.hl7.fhir.utilities.settings.ServerDetailsPOJO;
 import org.hl7.fhir.validation.instance.utils.CanonicalResourceClient;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -29,15 +29,17 @@ class CanonicalResourceClientTests
 
     // the tool's user agent, then this library's version (see VersionUtil.toolingUserAgent)
     assertEquals("fhir/validator/" + VersionUtil.getVersion() + " fhir-core/" + VersionUtil.getVersion(), client.getUserAgent());
+    assertThat(client.getAddress()).startsWith("https://dummyserver/fhir");
   }
 
   @Test
-  void testFetchReadsTheResourceFromItsServer() throws IOException, URISyntaxException {
+  void testFetchReadsTheResourceFromItsServer() throws Exception {
     try (MockWebServer server = new MockWebServer()) {
       server.start();
-      ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(
-        ServerDetailsPOJO.builder().url(server.url("/").toString()).type("fhir").authenticationType("none")
-          .allowHttp(true).allowPrivateNetwork(true).build())).build());
+      ServerDetailsPOJO serverDetails = ServerDetailsPOJO.builder()
+        .url(server.url("/").toString()).type("fhir").authenticationType("none")
+        .allowHttp(true).allowPrivateNetwork(true).build();
+      ManagedWebAccess.loadFromSettings(FhirSettingsPOJO.builder().servers(List.of(serverDetails)).build());
       String url = server.url("/fhir/StructureDefinition/test-patient").toString();
       server.enqueue(new MockResponse().setResponseCode(302).setHeader("Location", server.url("/StructureDefinition-test-patient.xml")));
       server.enqueue(new MockResponse().setHeader("Content-Type", "text/xml")
@@ -47,9 +49,12 @@ class CanonicalResourceClientTests
       when(context.getFHIRVersion()).thenReturn("4.0.1");
       when(context.getModelContext()).thenReturn(ModelContext.fullCoreContext());
 
-      CanonicalResource resource = new CanonicalResourceClient(context).fetch(url + "|1.0.0");
+      String versionedUrl = url + "|1.0.0";
 
-      assertEquals(url + "|1.0.0", resource.getVersionedUrl());
+      CanonicalResource resource = new CanonicalResourceClient(context).fetch(versionedUrl);
+
+      assertEquals(versionedUrl, resource.getVersionedUrl());
+      assertEquals("/fhir/StructureDefinition/test-patient", server.takeRequest().getPath());
     } finally {
       ManagedWebAccess.loadFromFHIRSettings();
     }
