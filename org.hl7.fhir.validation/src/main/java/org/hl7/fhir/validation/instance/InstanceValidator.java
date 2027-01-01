@@ -2457,8 +2457,30 @@ public class InstanceValidator extends BaseValidator  implements IResourceValida
       String display = element.getNamedChildValue("display", false);
       return checkCodedElement(valContext, errors, path, element, profile, theElementCntext, inCodeableConcept, checkDisplay, stack, code, system, version, display);
     } else {
+      return checkCodingSystemIsAbsolute(valContext, errors, path, element);
+    }
+  }
+
+  /**
+   * A coding in a CodeableConcept is checked against the terminology as part of the CodeableConcept, and the rule
+   * that Coding.system is an absolute reference was only reported if the terminology check happened to say so -
+   * which it doesn't once the system is known to be unsupported, so the error came and went with the order the
+   * codes were checked in. So the rule is checked here for every coding, unless the terminology check already
+   * reported it for this coding
+   */
+  private boolean checkCodingSystemIsAbsolute(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element) {
+    String system = element.getNamedChildValue("system", false);
+    if (system == null || isCodeSystemReferenceValid(system)) {
       return true;
     }
+    String systemPath = path + ".system";
+    String msg = context.formatMessage(I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE);
+    for (ValidationMessage vm : errors) {
+      if (systemPath.equals(vm.getLocation()) && msg.equals(vm.getMessage())) {
+        return !vm.isError();
+      }
+    }
+    return rule(valContext.getFrame(), errors, NO_RULE_DATE, IssueType.CODEINVALID, element.line(), element.col(), systemPath, false, I18nConstants.TERMINOLOGY_TX_SYSTEM_RELATIVE);
   }
 
   private boolean checkCodedElement(ValidationContext valContext, List<ValidationMessage> errors, String path, Element element, StructureDefinition profile, ElementDefinition theElementCntext, boolean inCodeableConcept, boolean checkDisplay, NodeStack stack,

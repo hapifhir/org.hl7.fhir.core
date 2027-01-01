@@ -427,6 +427,9 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       capstmts.copy(other.capstmts);
       measures.copy(other.measures);
       libraries.copy(other.libraries);
+      actors.copy(other.actors);
+      compartments.copy(other.compartments);
+      requirements.copy(other.requirements);
 
       // being sealed isn't copied: see seal()
 
@@ -796,6 +799,82 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       // Not staging.unload(): that would also empty the terminology cache, which the copy shares with this context
       staging.terminologyClientManager.shutdown();
     }
+  }
+
+  /** A resource that was loaded into a context directly, not lazily: see loadAndCollect() */
+  private static class LoadedResourceProxy extends CanonicalResourceProxy {
+    private LoadedResourceProxy(CanonicalResource resource) {
+      super(resource.fhirType(), resource.getId(), resource.getUrl(), resource.getVersion(), null, null, null);
+      setResource(resource);
+      updateInfo(); // for what depends on the type of the resource
+    }
+
+    @Override
+    public CanonicalResource loadResource() throws FHIRException {
+      throw new FHIRException("The resource " + getUrl() + " is already loaded"); // can't happen: it's never let go of
+    }
+  }
+
+  /**
+   * Loads the content of a package into this context, which must not be sealed yet, and returns what was loaded, in
+   * order, so that once this context has been sealed - which generates the snapshots, and freezes everything - it can be
+   * added to other contexts (see addReadyResources()).
+   *
+   * @param loader loads the package into the context it is given, which is this one
+   * @param packageInfo the package. Everything that's returned has this as its source package, or the one that the
+   *   loader registered it with
+   */
+  protected List<CanonicalResourceProxy> loadAndCollect(SetLoader loader, PackageInformation packageInfo) throws IOException, FHIRException {
+    checkNotSealed("the packages that are being got ready");
+    List<SetMember> members = new ArrayList<>();
+    setMembers = members;
+    try {
+      loader.loadInto(this);
+    } finally {
+      setMembers = null;
+    }
+    List<CanonicalResourceProxy> res = new ArrayList<>();
+    for (SetMember m : members) {
+      if (m.proxy != null) {
+        res.add(m.proxy);
+      } else if (m.resource instanceof CanonicalResource) { // nothing else can be looked up
+        // it can't be given its package once it's frozen, and not every way of loading has done that
+        if (m.resource.getSourcePackage() == null) {
+          m.resource.setSourcePackage(packageInfo);
+        }
+        res.add(new LoadedResourceProxy((CanonicalResource) m.resource));
+      }
+    }
+    return res;
+  }
+
+  /**
+   * Adds the content of a package that another context with the same model context has got ready (see
+   * loadAndCollect()), and that is frozen, or will be when it's loaded. It's shared with every context it's added to,
+   * so nothing here changes it: the package hacker has seen it already, and isn't asked again
+   *
+   * @param packageInfo the package: the same object that the resources have as their source package, since that can't
+   *   be changed any more
+   */
+  protected void addReadyResources(Collection<? extends CanonicalResourceProxy> proxies, PackageInformation packageInfo) throws FHIRException {
+    packages.put(packageInfo.getVID(), packageInfo); // even if there's nothing in it: its dependencies matter
+    for (CanonicalResourceProxy p : proxies) {
+      if (!p.isSealed()) {
+        throw new IllegalStateException("The resource " + p + " from " + packageInfo.getVID() + " has not been got ready");
+      }
+      registerFixedResourceFromPackage(p, packageInfo);
+      if (p instanceof LoadedResourceProxy) {
+        // there's no index to say what its OIDs are
+        oidServices.seeResource(p.getResource(), packageInfo.getVID());
+      }
+    }
+  }
+
+  /**
+   * @return what is known about a package that something in this context came from, or null
+   */
+  protected PackageInformation getPackageInformation(String vid) {
+    return packages.get(vid);
   }
 
   /**
@@ -5143,4 +5222,10 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
   public void setXVerManager(XVerExtensionManager value) {
     xverManager = value;
   }
+
+  @Override
+  public String getSpecUrl() {
+    return VersionUtilities.getSpecUrl(getFHIRVersion())+"/";
+  }
+
 }

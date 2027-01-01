@@ -410,6 +410,8 @@ public abstract class BaseWorkerContext extends I18nBase implements IWorkerConte
       capstmts.copy(other.capstmts);
       measures.copy(other.measures);
       libraries.copy(other.libraries);
+      actors.copy(other.actors);
+      requirements.copy(other.requirements);
 
       allowLoadingDuplicates = other.allowLoadingDuplicates;
       name = other.name;
