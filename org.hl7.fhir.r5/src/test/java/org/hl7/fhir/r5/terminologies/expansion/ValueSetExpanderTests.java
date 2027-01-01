@@ -193,6 +193,11 @@ class ValueSetExpanderTests {
     checkSnomedExpansion("vs-exclude-sct-multi.json", FhirSettings.getTxEcosystem());
   }
 
+  private static MockResponse authoritative(String server) {
+    return new MockResponse().setHeader("Content-Type", "application/json")
+      .setBody("{\"formatVersion\":\"1\",\"authoritative\":[{\"url\":\"" + server + "\"}]}");
+  }
+
   /**
    * Czech + Estonian editions. Only tx.hl7.cz has the Czech edition, and only term.tehik.ee has the Estonian one,
    * so it takes two servers. The registry is a local one, because the real one doesn't always list both of them
@@ -203,17 +208,11 @@ class ValueSetExpanderTests {
       registry.setDispatcher(new Dispatcher() {
         @Override
         public MockResponse dispatch(RecordedRequest request) {
-          String system = request.getRequestUrl().queryParameter("url");
-          String server = switch (system) {
-            case "http://snomed.info/sct|http://snomed.info/sct/11000279109" -> "https://tx.hl7.cz/r5";
-            case "http://snomed.info/sct|http://snomed.info/sct/11000181102" -> "https://term.tehik.ee/fhir";
-            default -> null;
+          return switch (request.getRequestUrl().queryParameter("url")) {
+            case "http://snomed.info/sct|http://snomed.info/sct/11000279109" -> authoritative("https://tx.hl7.cz/r5");
+            case "http://snomed.info/sct|http://snomed.info/sct/11000181102" -> authoritative("https://term.tehik.ee/fhir");
+            default -> new MockResponse().setResponseCode(404);
           };
-          if (server == null) {
-            return new MockResponse().setResponseCode(404);
-          }
-          return new MockResponse().setHeader("Content-Type", "application/json")
-            .setBody("{\"formatVersion\":\"1\",\"authoritative\":[{\"url\":\"" + server + "\"}]}");
         }
       });
       registry.start();
