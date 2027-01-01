@@ -1,5 +1,9 @@
 package org.hl7.fhir.r5.terminologies.expansion;
 
+import okhttp3.mockwebserver.Dispatcher;
+import okhttp3.mockwebserver.MockResponse;
+import okhttp3.mockwebserver.MockWebServer;
+import okhttp3.mockwebserver.RecordedRequest;
 import org.hl7.fhir.r5.context.ExpansionOptions;
 import org.hl7.fhir.r5.context.SimpleWorkerContext;
 import org.hl7.fhir.r5.formats.JsonParser;
@@ -14,6 +18,7 @@ import org.hl7.fhir.r5.terminologies.client.TerminologyClient5R5;
 import org.hl7.fhir.r5.terminologies.utilities.TerminologyOperationContext;
 import org.hl7.fhir.r5.test.utils.TestingUtilities;
 import org.hl7.fhir.utilities.Utilities;
+import org.hl7.fhir.utilities.http.ManagedWebAccess;
 import org.hl7.fhir.utilities.settings.FhirSettings;
 import org.hl7.fhir.utilities.validation.ValidationOptions;
 import org.junit.jupiter.api.Test;
@@ -96,11 +101,11 @@ class ValueSetExpanderTests {
   // value sets are shared with the validator test cases (validator/vs-exclude-*.json in fhir-test-cases).
   // As for the publisher, answers come from the txCache when they are there: the server is only asked when it's rebuilt.
 
-  private static SimpleWorkerContext txContext() throws IOException {
+  private static SimpleWorkerContext txContext(String registry) throws IOException {
     SimpleWorkerContext context = new SimpleWorkerContext(TestingUtilities.getSharedWorkerContext());
     // the answers are recorded in the txCache: only contact the server if one is missing
     context.getTxClientManager().setUseRecordedMetadata(true);
-    context.connectToTSServer(new TerminologyClient5R5.TerminologyClientR5Factory(), "https://tx-dev.fhir.org", "ValueSetExpanderTests", Utilities.path("[tmp]", "tx-log.html"), FhirSettings.getTxEcosystem());
+    context.connectToTSServer(new TerminologyClient5R5.TerminologyClientR5Factory(), "https://tx-dev.fhir.org", "ValueSetExpanderTests", Utilities.path("[tmp]", "tx-log.html"), registry);
     return context;
   }
 
@@ -136,7 +141,7 @@ class ValueSetExpanderTests {
 
   @Test
   void testExcludeOnServerSideCodeSystem() throws IOException {
-    SimpleWorkerContext context = txContext();
+    SimpleWorkerContext context = txContext(FhirSettings.getTxEcosystem());
     ValueSet exp = expandAsPublisher(context, loadValueSet(context, "vs-exclude-loinc.json"));
     Set<String> codes = codes(exp.getExpansion().getContains(), new HashSet<>());
 
@@ -166,8 +171,8 @@ class ValueSetExpanderTests {
       "280797561000119107", "300996004", "313377641000119105", "426749004", "440028005", "440059007", "489609371000119104",
       "49436004", "706923002", "715395008", "762247006");
 
-  private static void checkSnomedExpansion(String name) throws IOException {
-    SimpleWorkerContext context = txContext();
+  private static void checkSnomedExpansion(String name, String registry) throws IOException {
+    SimpleWorkerContext context = txContext(registry);
     ValueSet exp = expandAsPublisher(context, loadValueSet(context, name));
     Set<String> codes = codes(exp.getExpansion().getContains(), new HashSet<>());
 
@@ -185,15 +190,37 @@ class ValueSetExpanderTests {
    */
   @Test
   void testExcludeOnOneServer() throws IOException {
-    checkSnomedExpansion("vs-exclude-sct-multi.json");
+    checkSnomedExpansion("vs-exclude-sct-multi.json", FhirSettings.getTxEcosystem());
   }
 
   /**
    * Czech + Estonian editions. Only tx.hl7.cz has the Czech edition, and only term.tehik.ee has the Estonian one,
-   * so it takes two servers
+   * so it takes two servers. The registry is a local one, because the real one doesn't always list both of them
    */
   @Test
   void testExcludeAcrossServers() throws IOException {
-    checkSnomedExpansion("vs-exclude-sct-split.json");
+    try (MockWebServer registry = new MockWebServer()) {
+      registry.setDispatcher(new Dispatcher() {
+        @Override
+        public MockResponse dispatch(RecordedRequest request) {
+          String system = request.getRequestUrl().queryParameter("url");
+          String server = switch (system) {
+            case "http://snomed.info/sct|http://snomed.info/sct/11000279109" -> "https://tx.hl7.cz/r5";
+            case "http://snomed.info/sct|http://snomed.info/sct/11000181102" -> "https://term.tehik.ee/fhir";
+            default -> null;
+          };
+          if (server == null) {
+            return new MockResponse().setResponseCode(404);
+          }
+          return new MockResponse().setHeader("Content-Type", "application/json")
+            .setBody("{\"formatVersion\":\"1\",\"authoritative\":[{\"url\":\"" + server + "\"}]}");
+        }
+      });
+      registry.start();
+      ManagedWebAccess.setSsrfProtectionEnabled(false); // the registry is http, on localhost
+      checkSnomedExpansion("vs-exclude-sct-split.json", registry.url("/tx-reg").toString());
+    } finally {
+      ManagedWebAccess.setSsrfProtectionEnabled(true);
+    }
   }
 }

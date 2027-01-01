@@ -37,6 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The tests skip (with a reason) when the ecosystem is unreachable, or when the coordination
  * server is not language aware yet (no languages / language-support properties in the resolve
  * response) - so they become live automatically once the updated registry server is deployed.
+ * The Czech routing test also skips while the coordination server doesn't list tx.hl7.cz.
  */
 public class TerminologyClientManagerEcosystemTest {
 
@@ -64,10 +65,11 @@ public class TerminologyClientManagerEcosystemTest {
    * language must mark its entries (languages on authoritative matches, language-support
    * on candidates). Before the updated server is deployed, these tests skip rather than fail.
    */
-  private static void assumeLanguageAwareEcosystem() {
+  private static JsonObject assumeLanguageAwareEcosystem() {
     boolean languageAware = false;
+    JsonObject json = null;
     try {
-      JsonObject json = JsonParser.parseObjectFromUrl(Utilities.pathURL(monitorUrl(),
+      json = JsonParser.parseObjectFromUrl(Utilities.pathURL(monitorUrl(),
           "resolve?fhirVersion=R4&url="+Utilities.URLEncode(EDQM)+"&language=cs"));
       for (JsonObject item : json.getJsonObjects("authoritative")) {
         if (item.has("languages")) {
@@ -83,6 +85,7 @@ public class TerminologyClientManagerEcosystemTest {
     } catch (Exception e) {
       Assumptions.assumeTrue(languageAware, "the ecosystem at "+monitorUrl()+" is not reachable: "+e.getMessage());
     }
+    return json;
   }
 
   private static ITerminologyClient5 makeFakeClient(final String address) {
@@ -149,7 +152,9 @@ public class TerminologyClientManagerEcosystemTest {
 
   @Test
   public void testEdqmInCzechRoutesToCzechServer() throws IOException {
-    assumeLanguageAwareEcosystem();
+    JsonObject resolution = assumeLanguageAwareEcosystem();
+    Assumptions.assumeTrue(resolution.getJsonObjects("authoritative").stream().anyMatch(server -> CZ_SERVER.equals(server.asString("url"))),
+        "the coordination server at "+monitorUrl()+" doesn't list "+CZ_SERVER+" at the moment");
     TerminologyClientManager mgr = makeManager();
     TerminologyClientContext tc = mgr.chooseServer(null, systems(), false, "cs");
     assertEquals(CZ_SERVER, tc.getAddress(),
